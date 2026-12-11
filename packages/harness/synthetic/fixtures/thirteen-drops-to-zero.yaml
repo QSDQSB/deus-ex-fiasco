@@ -1,0 +1,17 @@
+id: synthetic.thirteen-drops-to-zero
+title: Thirteen drops straight to zero
+ruleset: synthetic
+rules: [SYN-GAP]
+provenance:
+  independent: true
+  basis: Worked by hand from rules 1, 5 and 4, starting at 14. Written before SYN-GAP is implemented.
+players: []
+setup: { start: 14 }
+steps:
+  - expect:
+      status: TERMINAL
+      outcome: { finished: true }
+      events:
+        - { type: Decremented, payload: { by: 1, to: 13 }, rules: [SYN-AUTO] }
+        - { type: Decremented, payload: { by: 13, to: 0 }, rules: [SYN-GAP] }
+      pending: []

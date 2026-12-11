@@ -1,0 +1,11 @@
+id: synthetic.setup-rejects-bad-start
+title: A start value outside the legal range is refused at setup
+ruleset: synthetic
+rules: [SYN-AUTO]
+provenance:
+  independent: true
+  basis: The synthetic game is defined for whole starts from 0 to 100.
+players: []
+setup: { start: 101 }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,4 @@
+# The authorities that rule entries may cite. Nothing is pinned yet: that is
+# milestone M0. Until `rulesetVersion` is set, registering a rule fails the build.
+rulesetVersion: null
+sources: []

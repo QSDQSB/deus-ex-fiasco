@@ -1,0 +1,12 @@
+{
+  "name": "@clocktower/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@clocktower/domain": "workspace:*",
+    "@clocktower/engine": "workspace:*",
+    "@clocktower/harness": "workspace:*",
+    "@clocktower/rulesets": "workspace:*"
+  }
+}
