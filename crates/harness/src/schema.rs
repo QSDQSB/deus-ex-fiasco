@@ -16,6 +16,10 @@ pub enum Authority {
     Guidance,
     /// An unofficial copy of official text, pinned to be compared with it. It never justifies a rule.
     Crosscheck,
+    /// An English counterpart of official Chinese text, written by this
+    /// project where the English text is silent. A rule may cite it only
+    /// beside the Chinese passage it renders.
+    Inferred,
 }
 
 /// The language a pinned source is written in.
@@ -42,6 +46,9 @@ pub struct SourceDoc {
     pub file: Option<String>,
     /// Hash of the bytes of `file`.
     pub sha256: Option<String>,
+    /// For an inferred text: the id of the official Chinese source it renders.
+    #[serde(rename = "inferredFrom")]
+    pub inferred_from: Option<String>,
     pub notes: Option<String>,
 }
 
@@ -100,11 +107,12 @@ pub struct Rule {
     pub id: String,
     pub ruleset: String,
     pub title: String,
-    /// The English passage, or a local ruling. Absent only where the English
-    /// text is silent and the rule rests on the Chinese passage alone.
-    pub source: Option<RuleSource>,
+    /// The English passage, or a local ruling. Where the official English text
+    /// is silent, this is the English counterpart inferred from the Chinese
+    /// passage, and `source_zh` is then required.
+    pub source: RuleSource,
     /// The Chinese passage: added once it has been compared with the English
-    /// one, or standing alone where the English text is silent.
+    /// one, and always present beside an inferred English text.
     #[serde(rename = "sourceZh")]
     pub source_zh: Option<Citation>,
     /// Preconditions, triggering context and timing.
@@ -230,12 +238,6 @@ impl Rule {
         if !is_rule_id(&self.id) {
             found.push(format!(
                 "\"{}\" is not a rule id; they look like TB-POISONER-1",
-                self.id
-            ));
-        }
-        if self.source.is_none() && self.source_zh.is_none() {
-            found.push(format!(
-                "rule {} cites nothing; it needs a source, a sourceZh or a house rule",
                 self.id
             ));
         }

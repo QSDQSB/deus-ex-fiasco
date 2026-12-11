@@ -510,33 +510,64 @@ fn catches_a_chinese_citation_of_english_text() {
 }
 
 #[test]
-fn a_rule_may_rest_on_a_chinese_passage_alone_but_not_on_nothing() {
+fn a_rule_may_rest_on_inferred_english_only_beside_the_chinese_it_renders() {
+    let entry_for = |id: &str, authority: &str, language: &str, extra: &str| {
+        format!(
+            "  - id: {id}\n    title: {id}\n    authority: {authority}\n    language: {language}\n    version: '0'\n    retrieved: 2026-12-11\n{extra}"
+        )
+    };
     let sources = synthetic_sources()
-        + "  - id: synthetic-zh\n    title: The same rules in Chinese\n    authority: official\n    language: zh\n    version: '0'\n    retrieved: 2026-12-11\n";
+        + &entry_for("synthetic-zh", "official", "zh", "")
+        + &entry_for("other-zh", "official", "zh", "")
+        + &entry_for(
+            "synthetic-inferred",
+            "inferred",
+            "en",
+            "    inferredFrom: synthetic-zh\n",
+        );
     let english = "  source: { ref: synthetic-rules, locator: rule 1 }\n";
-    let chinese_only = |rules: String| {
-        with_entry(rules, "SYN-AUTO", |entry| {
-            entry.replace(
-                english,
-                "  sourceZh: { ref: synthetic-zh, locator: rule 1 }\n",
-            )
-        })
+    let rewritten = |replacement: &'static str| {
+        move |rules: String| {
+            with_entry(rules, "SYN-AUTO", |entry| {
+                entry.replace(english, replacement)
+            })
+        }
     };
     assert_eq!(
-        violations_after("chinese-only", chinese_only, Some(&sources)),
+        violations_after(
+            "inferred-anchored",
+            rewritten(
+                "  source: { ref: synthetic-inferred, locator: rule 1 }\n  sourceZh: { ref: synthetic-zh, locator: rule 1 }\n"
+            ),
+            Some(&sources)
+        ),
         Vec::<String>::new()
     );
-    let violations = violations_after(
-        "cites-nothing",
-        |rules| with_entry(rules, "SYN-AUTO", |entry| entry.replace(english, "")),
-        None,
-    );
-    assert_eq!(violations.len(), 1, "{violations:?}");
-    assert!(
-        violations[0].ends_with(
-            "rules/synthetic.yaml: rule SYN-AUTO cites nothing; it needs a source, a sourceZh or a house rule"
+    let expected = "rule SYN-AUTO rests on \"synthetic-inferred\", which is inferred from the Chinese text, so its sourceZh must cite \"synthetic-zh\"";
+    assert_eq!(
+        violations_after(
+            "inferred-alone",
+            rewritten("  source: { ref: synthetic-inferred, locator: rule 1 }\n"),
+            Some(&sources)
         ),
-        "{violations:?}"
+        [expected]
+    );
+    assert_eq!(
+        violations_after(
+            "inferred-elsewhere",
+            rewritten(
+                "  source: { ref: synthetic-inferred, locator: rule 1 }\n  sourceZh: { ref: other-zh, locator: rule 1 }\n"
+            ),
+            Some(&sources)
+        ),
+        [expected]
+    );
+    let orphan = synthetic_sources() + &entry_for("synthetic-inferred", "inferred", "en", "");
+    assert_eq!(
+        violations_after("inferred-orphan", |rules| rules, Some(&orphan)),
+        [
+            "source synthetic-inferred is inferred but does not say which Chinese source it is inferredFrom"
+        ]
     );
 }
 

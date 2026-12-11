@@ -23,15 +23,14 @@ pub struct FixtureReport {
 
 /// Which texts a rule rests on. The Chinese passage is added once it has been
 /// compared with the English one, so `English` marks a rule still to compare.
-/// `Chinese` marks a rule the English text is silent on.
+/// `InferredEnglish` marks a rule the official English text is silent on: its
+/// English wording was inferred from the Chinese passage it also cites.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cites {
     English,
     EnglishAndChinese,
-    Chinese,
+    InferredEnglish,
     HouseRule,
-    /// A malformed entry that cites nothing; the build reports it.
-    Nothing,
 }
 
 #[derive(Clone, Debug)]
@@ -102,12 +101,15 @@ fn source_text_problem(location: &SuiteLocation, source: &SourceDoc) -> Option<S
 
 /// Why `citation` cannot stand as a rule's passage in `language`, if it cannot.
 fn citation_problem(
-    sources: &BTreeMap<&String, (Authority, Language)>,
+    sources: &BTreeMap<&String, &SourceDoc>,
     citation: &Citation,
     language: Language,
 ) -> Option<String> {
     let name = &citation.r#ref;
-    match sources.get(name) {
+    match sources
+        .get(name)
+        .map(|source| (source.authority, source.language))
+    {
         None => Some(format!(
             "cites source \"{name}\", which is not in sources.yaml"
         )),
@@ -117,7 +119,7 @@ fn citation_problem(
         Some((Authority::Crosscheck, _)) => Some(format!(
             "cites source \"{name}\", which is a cross-check copy and cannot justify a rule"
         )),
-        Some((Authority::Official, pinned)) => match (language, pinned) {
+        Some((Authority::Official | Authority::Inferred, pinned)) => match (language, pinned) {
             (Language::En, Language::En) | (Language::Zh, Language::Zh) => None,
             (Language::En, Language::Zh) => Some(format!(
                 "cites \"{name}\" as its source, but that text is Chinese; the Chinese passage goes in sourceZh"
@@ -140,12 +142,47 @@ pub fn run_conformance(
     let mut violations = suite.problems.clone();
     let mut notes = Vec::new();
     let rules: BTreeMap<&String, &Rule> = suite.rules.iter().map(|(_, r)| (&r.id, r)).collect();
-    let sources: BTreeMap<&String, (Authority, Language)> = suite
+    let sources: BTreeMap<&String, &SourceDoc> = suite
         .sources
         .sources
         .iter()
-        .map(|source| (&source.id, (source.authority, source.language)))
+        .map(|source| (&source.id, source))
         .collect();
+    // The official Chinese source an inferred English text renders, by the
+    // inferred text's id.
+    let rendered = |name: &String| {
+        sources
+            .get(name)
+            .filter(|source| source.authority == Authority::Inferred)
+            .map(|source| source.inferred_from.as_ref())
+    };
+    for source in &suite.sources.sources {
+        let id = &source.id;
+        match (source.authority, &source.inferred_from) {
+            (Authority::Inferred, None) => violations.push(format!(
+                "source {id} is inferred but does not say which Chinese source it is inferredFrom"
+            )),
+            (Authority::Inferred, Some(origin)) => {
+                let official_chinese = sources.get(origin).is_some_and(|origin| {
+                    origin.authority == Authority::Official && origin.language == Language::Zh
+                });
+                if !official_chinese {
+                    violations.push(format!(
+                        "source {id} is inferredFrom \"{origin}\", which is not an official Chinese source"
+                    ));
+                }
+                if source.language != Language::En {
+                    violations.push(format!("source {id} is inferred, so it must be English"));
+                }
+            }
+            (Authority::Official | Authority::Guidance | Authority::Crosscheck, Some(_)) => {
+                violations.push(format!(
+                    "source {id} says inferredFrom but is not an inferred text"
+                ))
+            }
+            (Authority::Official | Authority::Guidance | Authority::Crosscheck, None) => {}
+        }
+    }
 
     for id in duplicates(suite.sources.sources.iter().map(|source| &source.id)) {
         violations.push(format!("source {id} is pinned more than once"));
@@ -173,15 +210,32 @@ pub fn run_conformance(
     for (_, rule) in &suite.rules {
         let (id, status) = (&rule.id, shown(rule.status));
         let english = match &rule.source {
-            Some(RuleSource::Cited(citation)) => citation_problem(&sources, citation, Language::En),
-            Some(RuleSource::Local(_)) | None => None,
+            RuleSource::Cited(citation) => citation_problem(&sources, citation, Language::En),
+            RuleSource::Local(_) => None,
+        };
+        // An inferred English text stands only beside the Chinese passage it renders.
+        let unanchored = match &rule.source {
+            RuleSource::Cited(citation) => match rendered(&citation.r#ref) {
+                Some(origin) => {
+                    let cited = rule.source_zh.as_ref().map(|zh| &zh.r#ref);
+                    (cited != origin).then(|| {
+                        format!(
+                            "rests on \"{}\", which is inferred from the Chinese text, so its sourceZh must cite \"{}\"",
+                            citation.r#ref,
+                            origin.map_or("?", String::as_str)
+                        )
+                    })
+                }
+                None => None,
+            },
+            RuleSource::Local(_) => None,
         };
         let chinese = rule
             .source_zh
             .as_ref()
             .and_then(|citation| citation_problem(&sources, citation, Language::Zh));
         violations.extend(
-            [english, chinese]
+            [english, chinese, unanchored]
                 .into_iter()
                 .flatten()
                 .map(|problem| format!("rule {id} {problem}")),
@@ -312,11 +366,12 @@ pub fn run_conformance(
                 title: rule.title.clone(),
                 status: rule.status,
                 cites: match (&rule.source, &rule.source_zh) {
-                    (Some(RuleSource::Local(_)), _) => Cites::HouseRule,
-                    (Some(RuleSource::Cited(_)), Some(_)) => Cites::EnglishAndChinese,
-                    (Some(RuleSource::Cited(_)), None) => Cites::English,
-                    (None, Some(_)) => Cites::Chinese,
-                    (None, None) => Cites::Nothing,
+                    (RuleSource::Local(_), _) => Cites::HouseRule,
+                    (RuleSource::Cited(citation), _) if rendered(&citation.r#ref).is_some() => {
+                        Cites::InferredEnglish
+                    }
+                    (RuleSource::Cited(_), Some(_)) => Cites::EnglishAndChinese,
+                    (RuleSource::Cited(_), None) => Cites::English,
                 },
                 reviewed_by: rule.review.as_ref().map(|review| review.by),
                 evidence,
@@ -367,9 +422,8 @@ pub fn format_ledger(report: &ConformanceReport) -> String {
             String::from(match row.cites {
                 Cites::English => "en only",
                 Cites::EnglishAndChinese => "en+zh",
-                Cites::Chinese => "zh only",
+                Cites::InferredEnglish => "zh (en inferred)",
                 Cites::HouseRule => "house rule",
-                Cites::Nothing => "nothing",
             })
         };
         let width = |pick: &dyn Fn(&LedgerRow) -> String| {
