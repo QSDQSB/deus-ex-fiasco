@@ -96,6 +96,7 @@ The synthetic ruleset in `packages/harness/synthetic` is a made-up counting game
 ## Commands
 
 ```sh
+pnpm install     # once per fresh checkout
 pnpm check       # typecheck, lint and test: run before every commit
 pnpm test        # tests only; `pnpm test <pattern>` for one file
 pnpm ledger      # coverage ledger: each rule with its status and evidence
