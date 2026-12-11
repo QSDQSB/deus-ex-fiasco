@@ -4,7 +4,7 @@ A deterministic rule engine and semantic reasoning framework for Blood on the Cl
 
 ## Status
 
-Skeleton. The kernel, the conformance harness and the working rules are in place and tested against a synthetic ruleset. No Blood on the Clocktower rule is implemented: that starts once the official sources are pinned.
+Skeleton. The kernel, the conformance harness and the working rules are in place and tested against a synthetic ruleset. The official sources for the three base scripts are pinned, in English and Chinese, under `specs/sources/`. No Blood on the Clocktower rule is implemented yet.
 
 ## Getting started
 

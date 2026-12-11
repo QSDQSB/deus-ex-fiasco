@@ -4,18 +4,20 @@ The registry is the list of every mechanical rule the engine is meant to impleme
 
 ## Sources
 
-`sources.yaml` pins the sources and the version of the ruleset as a whole.
+`sources.yaml` pins the sources and the version of the ruleset as a whole. It is written by `cargo pin` from `pin-plan.yaml`, the list of what to pin; do not edit it by hand.
 
 ```yaml
-rulesetVersion: 2026-12 # null until sources are pinned; no rule may be registered before that
+rulesetVersion: "2026-12-11" # no rule may be registered while this is null
 sources:
-  - id: wiki-example-page
-    title: Title of the page
-    authority: official # or guidance, or crosscheck
-    url: address of the page
-    version: the revision id of the page, or the retrieval date of a site without revisions
+  - id: en-wiki-washerwoman
+    title: "Washerwoman"
+    authority: official # or guidance, crosscheck or inferred
+    language: en # or zh
+    url: the permanent address of the pinned version
+    version: the revision id of the page, or what else identifies the text of a site without revisions
     retrieved: 2026-12-11
-    sha256: hash of the committed text of that revision
+    file: specs/sources/en-wiki/washerwoman.wiki
+    sha256: hash of that file
 ```
 
 The rules are pinned in English and in Chinese (`specs/decisions.md`, D15 and D16):
@@ -27,9 +29,19 @@ The rules are pinned in English and in Chinese (`specs/decisions.md`, D15 and D1
 | `clocktower-wiki.gstonegames.com`, 钟楼百科, the official Chinese wiki | Chinese | The full rule text, by page revision |
 | `ran.dogyupi.com`, 鱼皮血染钟楼助手, an unofficial tool | Chinese | Its copy of the character text, to compare with 钟楼百科 |
 
-The text of every pinned source is committed under `specs/sources/` so that everyone, including agents with no network access, reads the same words. A wiki page is pinned to one revision, which has a permanent id; both wikis serve revisions through their MediaWiki API to a client that identifies itself. A site without revisions is pinned by retrieval date and content hash.
+The text of every pinned source is committed under `specs/sources/` so that everyone, including agents with no network access, reads the same words. The build recomputes each file's hash, so a source edited after pinning fails it.
 
-A page can change after it is pinned. Moving a pin means re-reading the source and rechecking every rule that cites it.
+| Directory | Source id | Holds |
+| --- | --- | --- |
+| `specs/sources/script-tool/` | `script-tool-roles`, `-jinxes`, `-nightsheet` | The script tool's JSON data, as served |
+| `specs/sources/en-wiki/` | `en-wiki-<slug>` | Wikitext of the pinned revision of an English wiki page |
+| `specs/sources/zh-wiki/` | `zh-wiki-<slug>` | Wikitext of the pinned revision of a 钟楼百科 page |
+| `specs/sources/zh-ran/` | `zh-ran-<slug>` | Visible text of a ran.dogyupi.com character page |
+| `specs/sources/en-inferred/` | `en-inferred-<slug>` | English this repository inferred from Chinese passages the English text lacks (D25). Written here, not fetched |
+
+A character's slug is its id in the script tool's data (`washerwoman`, `fortuneteller`), the same in all three directories, so the texts about one character are found by name. A wiki page is pinned to one revision, which has a permanent id; both wikis serve revisions through their MediaWiki API to a client that identifies itself. A site without revisions is pinned by retrieval date and content hash.
+
+A page can change after it is pinned. `cargo pin` fetches everything in the plan again at its current version; the diff shows which texts moved. Moving a pin means re-reading the source and rechecking every rule that cites it. When a Chinese page moves, the English inferred from it must be inferred again: each inferred file records the hash of the Chinese text it was read from, and `cargo pin` refuses it until it matches.
 
 A pinned source carries one of three weights:
 
@@ -38,10 +50,13 @@ A pinned source carries one of three weights:
 | `official` | From the two wikis: character pages of the three base scripts, the core rules and glossary, the night order of each script. The script tool's data | Rule entries cite these |
 | `guidance` | Storyteller advice | Context for later decision assistance. A rule may not cite it, and the build refuses one that does |
 | `crosscheck` | The ran.dogyupi.com copy of a text | Compared with the official text it was compiled from. A rule may not cite it, and the build refuses one that does |
+| `inferred` | English written in this repository from a Chinese passage the English text lacks; the entry names that Chinese source as `inferredFrom` | A rule may cite it as `source` only together with that Chinese passage as `sourceZh` (D25) |
 
 Where a single page holds both rules and advice, pin it as `official` and cite only its rules sections by locator.
 
 The Chinese and the English text of a rule should say the same thing. If they do not, that is a conflict, and neither wins by default: record the rule as `UNRESOLVED_RULING` naming both passages and raise it with the project owner at once (D17). A difference between a `crosscheck` copy and the official text it copies is recorded and reported in the same way.
+
+`language-differences.md` is the comparison of all pinned pairs made right after pinning (D23): every candidate difference found, with both passages quoted. Read the entries for a character before registering its rules. An item there is open until the project owner has ruled on it.
 
 Pinning a source, or moving a pin, is a decision for the project owner.
 
@@ -53,10 +68,14 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
 - id: TB-EXAMPLE-1 # stable; never reused for a different rule
   ruleset: tb
   title: One sentence saying what the rule does
-  source:
-    ref: wiki-example-page # an id from sources.yaml
+  source: # the English passage
+    ref: en-wiki-example # an id from sources.yaml
     locator: where in the source, precisely enough to find again
     quote: the sentence the rule rests on
+  sourceZh: # the Chinese passage; added once it has been compared with the English one
+    ref: zh-wiki-example
+    locator: where in the source
+    quote: the sentence
   timing: Preconditions, trigger and timing.
   required: [what must happen]
   permitted: [what the Storyteller may choose]
@@ -71,6 +90,17 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
     reviewer: rule-reviewer
     basis: What was compared with what.
 ```
+
+`source` must be an official or inferred English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language. A rule citing inferred English must cite, as `sourceZh`, the Chinese source that English was inferred from; locate both by the finding id that heads the passage in the inferred file. The ledger shows what each rule rests on:
+
+| Ledger | Meaning |
+| --- | --- |
+| `en+zh` | Both passages are cited and say the same |
+| `en only` | Nobody has yet compared the two texts for this rule (D22) |
+| `zh (en inferred)` | The English text is silent, so the rule cites the Chinese passage and the English inferred from it (D25) |
+| `house rule` | A local ruling |
+
+If the two texts both speak and differ, the rule is `UNRESOLVED_RULING` until the project owner rules; the ruling is then recorded in `specs/decisions.md` and on the entry.
 
 A local ruling that no official source states is recorded with `source: { houseRule: <name and version> }` instead of a reference. It is never described as official.
 

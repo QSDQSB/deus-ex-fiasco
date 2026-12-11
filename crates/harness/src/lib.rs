@@ -13,12 +13,13 @@ mod run;
 mod schema;
 
 pub use conformance::{
-    ConformanceReport, FixtureReport, LedgerRow, assert_conformance, format_ledger, run_conformance,
+    Cites, ConformanceReport, FixtureReport, LedgerRow, assert_conformance, format_ledger,
+    run_conformance,
 };
 pub use load::{Suite, SuiteLocation, load_suite};
 pub use matching::mismatches;
 pub use run::{FixtureRun, run_fixture};
 pub use schema::{
-    Authority, Citation, Expect, Fixture, FixtureInput, FixtureStep, HouseRule, Provenance, Review,
-    ReviewerKind, Rule, RuleSource, SourceDoc, SourcesFile,
+    Authority, Citation, Expect, Fixture, FixtureInput, FixtureStep, HouseRule, Language,
+    Provenance, Review, ReviewerKind, Rule, RuleSource, SourceDoc, SourcesFile,
 };

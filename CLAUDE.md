@@ -24,7 +24,7 @@ You know a great deal about this game from training. Some of it is outdated, som
 
 Where the sources are silent or contradict each other, record the rule as `UNRESOLVED_RULING` and have the engine ask the Storyteller. Where a local ruling is adopted, record it as a house rule. Never present an invented ordering or interpretation as official.
 
-The rules are pinned in English and in Chinese, and the two texts should agree. If they differ, that is a conflict: record it, have the engine ask, and raise it with the user at once. Do not follow whichever reading seems more plausible.
+The rules are pinned in English and in Chinese, and the two texts should agree. Where only the Chinese text speaks, the rule cites the English inferred from that passage under `specs/sources/en-inferred/`, always together with the Chinese passage itself; inferred English is labelled as such and is never official text. If both speak and differ, that is a conflict: record it, have the engine ask, and raise it with the user at once. Do not follow whichever reading seems more plausible.
 
 This applies to counts and lists as much as to behaviour: how many characters a script has and what the night order is are facts to read from the pinned source, not to recall.
 
@@ -92,7 +92,9 @@ A rule's status in the registry is a claim about evidence, and the build checks 
 | `crates/synthetic` | A made-up counting game that tests the kernel and harness | domain, engine |
 | `crates/harness` | Fixture runner, registry checks, ledger | domain, runtime |
 | `apps/cli` | Thin driver over the runtime; no game logic | anything |
-| `specs/ruleset-registry` | Pinned sources and the rule entries | |
+| `apps/pin` | Fetches the sources in the pin plan and writes `sources.yaml` | anything |
+| `specs/ruleset-registry` | The pin plan, the pinned sources and the rule entries | |
+| `specs/sources` | The committed text of every pinned source, never edited; `en-inferred/` holds the English this repository inferred from Chinese passages | |
 | `tests/fixtures` | Machine-readable cases for the real rulesets | |
 
 The first five are the core and are `no_std`. The harness never depends on `rulesets`; rulesets are handed to it. `specs/execution-semantics.md` describes the kernel contract.
@@ -108,13 +110,15 @@ cargo lint                 # clippy with warnings as errors
 cargo fmt --all            # apply formatting
 cargo ledger               # coverage ledger: each rule with its status and evidence
 cargo play <ruleset> '<setup json>'   # play a game from the terminal
+cargo pin                  # fetch every source in the pin plan again (network; the owner decides)
+cargo pin inferred         # check the inferred English against the pinned Chinese text and record it (offline)
 ```
 
 ## Working on rules
 
 Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then the vocabulary, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
 
-`cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned. Until the sources are pinned (milestone M0 in the specification), no Blood on the Clocktower rule may be registered or implemented, and the build refuses a registry without a pinned version.
+`cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned, and `specs/sources/` holds the pinned text. A rule may rest only on that text. If a rule needs a page that is not pinned, stop and ask: adding to the pin plan, or moving a pin, is the user's decision.
 
 ## When you are unsure
 

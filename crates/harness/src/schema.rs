@@ -16,6 +16,18 @@ pub enum Authority {
     Guidance,
     /// An unofficial copy of official text, pinned to be compared with it. It never justifies a rule.
     Crosscheck,
+    /// An English counterpart of official Chinese text, written by this
+    /// project where the English text is silent. A rule may cite it only
+    /// beside the Chinese passage it renders.
+    Inferred,
+}
+
+/// The language a pinned source is written in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    En,
+    Zh,
 }
 
 /// One pinned source.
@@ -25,11 +37,18 @@ pub struct SourceDoc {
     pub id: String,
     pub title: String,
     pub authority: Authority,
+    pub language: Language,
     /// Edition, revision or app version: whatever identifies the text that was read.
     pub version: String,
     pub retrieved: String,
     pub url: Option<String>,
+    /// Repository path of the committed text of the pinned version. Comes with `sha256`.
+    pub file: Option<String>,
+    /// Hash of the bytes of `file`.
     pub sha256: Option<String>,
+    /// For an inferred text: the id of the official Chinese source it renders.
+    #[serde(rename = "inferredFrom")]
+    pub inferred_from: Option<String>,
     pub notes: Option<String>,
 }
 
@@ -88,7 +107,14 @@ pub struct Rule {
     pub id: String,
     pub ruleset: String,
     pub title: String,
+    /// The English passage, or a local ruling. Where the official English text
+    /// is silent, this is the English counterpart inferred from the Chinese
+    /// passage, and `source_zh` is then required.
     pub source: RuleSource,
+    /// The Chinese passage: added once it has been compared with the English
+    /// one, and always present beside an inferred English text.
+    #[serde(rename = "sourceZh")]
+    pub source_zh: Option<Citation>,
     /// Preconditions, triggering context and timing.
     pub timing: Option<String>,
     #[serde(default)]

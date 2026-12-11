@@ -1,4 +1,3086 @@
-# The authorities that rule entries may cite. Nothing is pinned yet: that is
-# milestone M0. Until `rulesetVersion` is set, registering a rule fails the build.
-rulesetVersion: null
-sources: []
+# Written by `cargo pin` from pin-plan.yaml. Do not edit by hand: change the
+# plan and pin again, then read the diff.
+
+rulesetVersion: "2026-12-11"
+sources:
+  - id: script-tool-roles
+    title: "Script tool character data"
+    authority: official
+    language: en
+    url: "https://script.bloodontheclocktower.com/assets/roles-DdRu3fye.json"
+    version: "roles-DdRu3fye.json"
+    retrieved: 2026-12-11
+    file: specs/sources/script-tool/roles.json
+    sha256: 6b90ddb1d237edcf51cac7dee3ea2b4c2461c61e1a9fff99f8d4d909b1b75cad
+  - id: script-tool-jinxes
+    title: "Script tool jinxes"
+    authority: official
+    language: en
+    url: "https://script.bloodontheclocktower.com/assets/jinxes-BsySdBZj.json"
+    version: "jinxes-BsySdBZj.json"
+    retrieved: 2026-12-11
+    file: specs/sources/script-tool/jinxes.json
+    sha256: 5d3d8d0ac194fb1ea44af79b74f9e4bdc09712aef2123c3a3ef2b6c43efa7df7
+  - id: script-tool-nightsheet
+    title: "Script tool night order"
+    authority: official
+    language: en
+    url: "https://script.bloodontheclocktower.com/assets/index-Ce_FCy8Y.js"
+    version: "index-Ce_FCy8Y.js"
+    retrieved: 2026-12-11
+    file: specs/sources/script-tool/nightsheet.json
+    sha256: 99a2815bb31bcec3e107bf7f1c2fb305e301d317981d855704d3d954ec4c3f75
+    notes: "Decoded from the data URL the bundle registers as /data/nightsheet.json. Bundle sha256 71adecc73d7c48512ce1e74570aaf96bdec01e6ba106e3d0a07051977a03296b."
+  - id: en-wiki-rules-explanation
+    title: "Rules Explanation"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=1310"
+    version: "1310"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/rules-explanation.wiki
+    sha256: dcc318218842d92c908ec9382494f7001929e95e62474bcf62e04cd383d91189
+    notes: "Wikitext of the revision of 2023-04-03T01:12:13Z."
+  - id: en-wiki-setup
+    title: "Setup"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=1361"
+    version: "1361"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/setup.wiki
+    sha256: 9ac52fc2b49bbdb14c2938957a03da9654e53e43df994f03169a3980b8675692
+    notes: "Wikitext of the revision of 2023-04-05T07:14:26Z."
+  - id: en-wiki-abilities
+    title: "Abilities"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=1376"
+    version: "1376"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/abilities.wiki
+    sha256: 7cc7632e73e8ebf3f07d747bd15b3c5ff6db7db20e45c3889e16bc601a479b40
+    notes: "Wikitext of the revision of 2023-04-18T15:12:18Z."
+  - id: en-wiki-states
+    title: "States"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=1039"
+    version: "1039"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/states.wiki
+    sha256: 9d99771412548f80e1d1d49c280fc6f92b92e4abe4b965ad6635d9b4cc31d440
+    notes: "Wikitext of the revision of 2023-03-23T01:23:10Z."
+  - id: en-wiki-alignment
+    title: "Alignment"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=508"
+    version: "508"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/alignment.wiki
+    sha256: a5d2d95d7d4ceb2d14c0326ab89817886d9cfa55ca83052fafef04db8388ee19
+    notes: "Wikitext of the revision of 2023-03-05T14:51:03Z."
+  - id: en-wiki-character-types
+    title: "Character Types"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=1495"
+    version: "1495"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/character-types.wiki
+    sha256: 0558da745c592375f1a9286eccec61eb7cf535b986f982e7a2276955fb15ed20
+    notes: "Wikitext of the revision of 2023-05-09T20:01:37Z."
+  - id: en-wiki-glossary
+    title: "Glossary"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3403"
+    version: "3403"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/glossary.wiki
+    sha256: e6d927eeaf4ebef13109e6370eae63e9536637a989820bab1ed31c25d095dcb0
+    notes: "Wikitext of the revision of 2026-11-13T14:52:34Z."
+  - id: en-wiki-script-tb
+    title: "Trouble Brewing"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3254"
+    version: "3254"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/script-tb.wiki
+    sha256: fedac95fc1e750a5620c4b45ae3be841eb3ffdc7b4d3dc16d766624c7ce64159
+    notes: "Wikitext of the revision of 2026-11-11T20:52:52Z."
+  - id: en-wiki-script-bmr
+    title: "Bad Moon Rising"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3255"
+    version: "3255"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/script-bmr.wiki
+    sha256: 5c7b33f7965d5615af99292c5a95374ede1385024cb500934c28afb0a81554f0
+    notes: "Wikitext of the revision of 2026-11-11T20:54:30Z."
+  - id: en-wiki-script-snv
+    title: "Sects & Violets"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3315"
+    version: "3315"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/script-snv.wiki
+    sha256: 704cd4041778e044cd49d51d460c9adb65598f52f4f02c91b9495652fa5df069
+    notes: "Wikitext of the revision of 2026-11-12T11:10:35Z."
+  - id: en-wiki-storyteller-advice
+    title: "Storyteller Advice"
+    authority: guidance
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=2552"
+    version: "2552"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/storyteller-advice.wiki
+    sha256: 9ddb0953b1d6a993d390096a7a163ae572ea82e11bd81426947cbc13afba5d12
+    notes: "Wikitext of the revision of 2024-11-26T19:52:20Z."
+  - id: en-wiki-chef
+    title: "Chef"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3193"
+    version: "3193"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/chef.wiki
+    sha256: 8117acaff3112bdf0266eccbd49c122931bc0ae791368f1bf861c3c46a5226e5
+    notes: "Wikitext of the revision of 2026-11-11T00:49:24Z."
+  - id: en-wiki-investigator
+    title: "Investigator"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3194"
+    version: "3194"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/investigator.wiki
+    sha256: 0cf4ad0c8d1135dffd04fa23a7f40e26845bfa563438f1d4a5e1c27658aaf935
+    notes: "Wikitext of the revision of 2026-11-11T00:50:19Z."
+  - id: en-wiki-washerwoman
+    title: "Washerwoman"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=2630"
+    version: "2630"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/washerwoman.wiki
+    sha256: 06c25bdad61310bc8f623379ae27b33d1cf850146d7f57f5d1ac1dcc7959a81a
+    notes: "Wikitext of the revision of 2024-12-08T15:02:41Z."
+  - id: en-wiki-librarian
+    title: "Librarian"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3256"
+    version: "3256"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/librarian.wiki
+    sha256: 611436fd673423c16a030d51cb069e5d307e1d89e2f3f1a03b933e720f03e933
+    notes: "Wikitext of the revision of 2026-11-11T20:57:28Z."
+  - id: en-wiki-empath
+    title: "Empath"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3197"
+    version: "3197"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/empath.wiki
+    sha256: 9d0e54ea7d2e503f2433010b40ab823a9b32b214c39c0228a6656d9df2afc17a
+    notes: "Wikitext of the revision of 2026-11-11T00:56:31Z."
+  - id: en-wiki-fortuneteller
+    title: "Fortune Teller"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3200"
+    version: "3200"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/fortuneteller.wiki
+    sha256: 730bde8fbd2c1f453518dd010fd694ee29a010a252be45d0d87c9b47a19919c6
+    notes: "Wikitext of the revision of 2026-11-11T01:10:29Z."
+  - id: en-wiki-undertaker
+    title: "Undertaker"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3202"
+    version: "3202"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/undertaker.wiki
+    sha256: 9df9ed8a9866a1fc1e77946d75ad0964f2985b4cb0372b90447569cc272f8def
+    notes: "Wikitext of the revision of 2026-11-11T02:01:57Z."
+  - id: en-wiki-monk
+    title: "Monk"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3257"
+    version: "3257"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/monk.wiki
+    sha256: 55f98eacbac20fd86dc6806e9c1dc4d21ab6fca5fae95df94095a5e62442ac7a
+    notes: "Wikitext of the revision of 2026-11-11T21:02:01Z."
+  - id: en-wiki-slayer
+    title: "Slayer"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3259"
+    version: "3259"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/slayer.wiki
+    sha256: 8534ee4b231d086ed4088172434c4ecfadcb1c317c7030bddee42651ef37a2b4
+    notes: "Wikitext of the revision of 2026-11-11T21:03:58Z."
+  - id: en-wiki-soldier
+    title: "Soldier"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3260"
+    version: "3260"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/soldier.wiki
+    sha256: 05ceca577304e71e12f926d73b2444fd925ebbad6dbb2d651453f37b8b482593
+    notes: "Wikitext of the revision of 2026-11-11T21:04:25Z."
+  - id: en-wiki-ravenkeeper
+    title: "Ravenkeeper"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3258"
+    version: "3258"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/ravenkeeper.wiki
+    sha256: f3e005577e7f083591d23ddcfbf270d9fe6dc42dcb96977949a5325cb970e655
+    notes: "Wikitext of the revision of 2026-11-11T21:02:49Z."
+  - id: en-wiki-mayor
+    title: "Mayor"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3261"
+    version: "3261"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/mayor.wiki
+    sha256: 03bcb322d9717f576b0dea99b962213ccfe800f9d041af82c26b8bd84adc5cc3
+    notes: "Wikitext of the revision of 2026-11-11T21:05:54Z."
+  - id: en-wiki-virgin
+    title: "Virgin"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3211"
+    version: "3211"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/virgin.wiki
+    sha256: 041b0b7e3bd0ae4a9806dd33e45cd8a5ba97553c46b00059bdd98bfa698512f9
+    notes: "Wikitext of the revision of 2026-11-11T10:38:01Z."
+  - id: en-wiki-butler
+    title: "Butler"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3262"
+    version: "3262"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/butler.wiki
+    sha256: 16edb38a3cddb7628fcae174e71ed5047b0a88470549e5981ef456ddd4c8706c
+    notes: "Wikitext of the revision of 2026-11-11T21:06:33Z."
+  - id: en-wiki-drunk
+    title: "Drunk"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3271"
+    version: "3271"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/drunk.wiki
+    sha256: cc7508314d6e20a74aacfab3791dae133e94675b29f128fd884ba0aeafcc5aac
+    notes: "Wikitext of the revision of 2026-11-11T21:33:09Z."
+  - id: en-wiki-recluse
+    title: "Recluse"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3229"
+    version: "3229"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/recluse.wiki
+    sha256: 26e60f29e72e75b6c15b92b08f596a980a70cde180a643850c16465c194be575
+    notes: "Wikitext of the revision of 2026-11-11T11:44:33Z."
+  - id: en-wiki-saint
+    title: "Saint"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3270"
+    version: "3270"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/saint.wiki
+    sha256: 055996a6cbc92668ae64f6ded57252829402d036facfd7a2ceb9bc9e69c161f1
+    notes: "Wikitext of the revision of 2026-11-11T21:32:17Z."
+  - id: en-wiki-poisoner
+    title: "Poisoner"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3234"
+    version: "3234"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/poisoner.wiki
+    sha256: 7d605eb14bfa9a51bdd565d0e981a5cd5de12fb813bd2ba20971456b6fbd6e7c
+    notes: "Wikitext of the revision of 2026-11-11T11:55:47Z."
+  - id: en-wiki-spy
+    title: "Spy"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3269"
+    version: "3269"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/spy.wiki
+    sha256: 7e83379d0312c17fd8c687f56c8563bcb002ec09a814b154f2ac7f21204f1e06
+    notes: "Wikitext of the revision of 2026-11-11T21:31:16Z."
+  - id: en-wiki-scarletwoman
+    title: "Scarlet Woman"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3267"
+    version: "3267"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/scarletwoman.wiki
+    sha256: 7f662a1c614ca2debbebf58d030d4943e6766b1acac8f430a550f8320080da89
+    notes: "Wikitext of the revision of 2026-11-11T21:30:00Z."
+  - id: en-wiki-baron
+    title: "Baron"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3268"
+    version: "3268"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/baron.wiki
+    sha256: b59a01783e7c4b76d191f0e96ee12a37ebc82dd88f98f3e43ea9a4955e167e74
+    notes: "Wikitext of the revision of 2026-11-11T21:30:43Z."
+  - id: en-wiki-imp
+    title: "Imp"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3242"
+    version: "3242"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/imp.wiki
+    sha256: 6c7670a5e11c61029818a2c5a24d9a31c5153c934f667958f86ab3cc711e64ac
+    notes: "Wikitext of the revision of 2026-11-11T12:54:29Z."
+  - id: en-wiki-grandmother
+    title: "Grandmother"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3313"
+    version: "3313"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/grandmother.wiki
+    sha256: 8b267e98596406a318766927cbad457b5b2a924a332a1959e3e3175fc89bb192
+    notes: "Wikitext of the revision of 2026-11-12T10:55:04Z."
+  - id: en-wiki-sailor
+    title: "Sailor"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3311"
+    version: "3311"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/sailor.wiki
+    sha256: cecaa3f19c34af1ca6f8bd9ecc5c032407b112e7a4b70497d491ff2fceda6979
+    notes: "Wikitext of the revision of 2026-11-12T10:51:43Z."
+  - id: en-wiki-chambermaid
+    title: "Chambermaid"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3310"
+    version: "3310"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/chambermaid.wiki
+    sha256: 2b84945d0c6aafc38f8857b14383a3add51124c32f416834da6893418d0e4269
+    notes: "Wikitext of the revision of 2026-11-12T10:40:59Z."
+  - id: en-wiki-innkeeper
+    title: "Innkeeper"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3305"
+    version: "3305"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/innkeeper.wiki
+    sha256: 57b883d70c59a96e4f28b44052c98fc58ca0250b76113c2f54d08b3d95f84631
+    notes: "Wikitext of the revision of 2026-11-12T01:32:10Z."
+  - id: en-wiki-gambler
+    title: "Gambler"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3304"
+    version: "3304"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/gambler.wiki
+    sha256: 1e855977025491b5b9820dead2b969e67dec8f4172fe3f1ebee31b8cd1e09a29
+    notes: "Wikitext of the revision of 2026-11-12T01:26:49Z."
+  - id: en-wiki-exorcist
+    title: "Exorcist"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3309"
+    version: "3309"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/exorcist.wiki
+    sha256: b04d918fcb12139f3a6ec81297f16c05ece64cb463b37b1841fc6d05801e051c
+    notes: "Wikitext of the revision of 2026-11-12T10:29:27Z."
+  - id: en-wiki-gossip
+    title: "Gossip"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3302"
+    version: "3302"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/gossip.wiki
+    sha256: ca76987f8d71f3089d4d8454a22dd30c913524a098edc9324adc8b16abe6fe0c
+    notes: "Wikitext of the revision of 2026-11-12T01:21:43Z."
+  - id: en-wiki-courtier
+    title: "Courtier"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3299"
+    version: "3299"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/courtier.wiki
+    sha256: fd691e031a56c6c222f978e1ab5bb8f67f2d2af6fc759e64ab6c9255994cc84d
+    notes: "Wikitext of the revision of 2026-11-12T01:14:43Z."
+  - id: en-wiki-professor
+    title: "Professor"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3298"
+    version: "3298"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/professor.wiki
+    sha256: 18ccfaba42d47ccf4f6b0d2451a369e229fcd1178e6863355c4a79e840465841
+    notes: "Wikitext of the revision of 2026-11-12T01:09:05Z."
+  - id: en-wiki-minstrel
+    title: "Minstrel"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3295"
+    version: "3295"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/minstrel.wiki
+    sha256: e1b8988e7be1877f4f0b7a0d4f2c75b66c2fe308d33e13d4fe570a270d636540
+    notes: "Wikitext of the revision of 2026-11-12T01:00:07Z."
+  - id: en-wiki-tealady
+    title: "Tea Lady"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3293"
+    version: "3293"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/tealady.wiki
+    sha256: 46b932103277a0f519b3a03a068591b9e1c84546074c7fe53a5d4dc517f8a870
+    notes: "Wikitext of the revision of 2026-11-12T00:54:35Z."
+  - id: en-wiki-fool
+    title: "Fool"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3288"
+    version: "3288"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/fool.wiki
+    sha256: c002c0514ee8b3ec966aacd31e6ac924c6d1d6c97cb5fdfe0d52a4159a8d70b8
+    notes: "Wikitext of the revision of 2026-11-12T00:19:00Z."
+  - id: en-wiki-pacifist
+    title: "Pacifist"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3290"
+    version: "3290"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/pacifist.wiki
+    sha256: 97484583160f01a44b087aed744f8714ba30c66f27a2f6c1873ad38127c9d0cc
+    notes: "Wikitext of the revision of 2026-11-12T00:46:53Z."
+  - id: en-wiki-goon
+    title: "Goon"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3286"
+    version: "3286"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/goon.wiki
+    sha256: e2842eb904acf45ab9215351c667bde12cad0df963ba8c14c33301b8861b249a
+    notes: "Wikitext of the revision of 2026-11-12T00:10:09Z."
+  - id: en-wiki-lunatic
+    title: "Lunatic"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3112"
+    version: "3112"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/lunatic.wiki
+    sha256: 51ca24d6fb26e53e2254a1467eef8c8640bb074039ca9b68a7eeed08ab495e26
+    notes: "Wikitext of the revision of 2026-07-08T12:25:54Z."
+  - id: en-wiki-tinker
+    title: "Tinker"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3282"
+    version: "3282"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/tinker.wiki
+    sha256: 4e5e747ce08f26578b8527bbd2799bbb61e03a16b7232569c5ab288f4cc53a7d
+    notes: "Wikitext of the revision of 2026-11-11T23:28:21Z."
+  - id: en-wiki-moonchild
+    title: "Moonchild"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3281"
+    version: "3281"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/moonchild.wiki
+    sha256: 4caf3b95bc077196fdaf01b80a334b69fe5c7bdb84a6a95fc183aac0ab72ceb6
+    notes: "Wikitext of the revision of 2026-11-11T23:21:57Z."
+  - id: en-wiki-godfather
+    title: "Godfather"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3279"
+    version: "3279"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/godfather.wiki
+    sha256: 43d3523ad3ee3f35fcf0fd613d697fe45a76e91e346b0b9316e7f4556896a110
+    notes: "Wikitext of the revision of 2026-11-11T23:11:14Z."
+  - id: en-wiki-devilsadvocate
+    title: "Devil's Advocate"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3278"
+    version: "3278"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/devilsadvocate.wiki
+    sha256: c68dce19159f1fa796dc3b9ebea1fd970161bda848d326847817547ab1aadd03
+    notes: "Wikitext of the revision of 2026-11-11T22:56:52Z."
+  - id: en-wiki-assassin
+    title: "Assassin"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3273"
+    version: "3273"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/assassin.wiki
+    sha256: 5be88f1b25d894c423ccfdd13bb0e4cb7b30755f13e8634f8a1d3cb1af916d10
+    notes: "Wikitext of the revision of 2026-11-11T22:16:34Z."
+  - id: en-wiki-mastermind
+    title: "Mastermind"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3253"
+    version: "3253"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/mastermind.wiki
+    sha256: 942c4b66be9837a7ec6bb4063a2c83998bc0b5679b9dfb73f74f7e8b45b74db3
+    notes: "Wikitext of the revision of 2026-11-11T20:49:06Z."
+  - id: en-wiki-pukka
+    title: "Pukka"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3249"
+    version: "3249"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/pukka.wiki
+    sha256: 9bf3925853a74043c4c3cd3895b494c40262bce32764387a792f219c5d373f51
+    notes: "Wikitext of the revision of 2026-11-11T19:33:11Z."
+  - id: en-wiki-shabaloth
+    title: "Shabaloth"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3265"
+    version: "3265"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/shabaloth.wiki
+    sha256: 5b9eedd8c9470a5a2777f55a3a41d843126a9d330cffbdb0a6374cecbf2d8fdb
+    notes: "Wikitext of the revision of 2026-11-11T21:16:31Z."
+  - id: en-wiki-po
+    title: "Po"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3266"
+    version: "3266"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/po.wiki
+    sha256: 58af8b53ab8a46f986c47a23067796c50ac9a14a5709fc50255b547814b85970
+    notes: "Wikitext of the revision of 2026-11-11T21:28:10Z."
+  - id: en-wiki-zombuul
+    title: "Zombuul"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3263"
+    version: "3263"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/zombuul.wiki
+    sha256: a6c0a5699f1202563a23a9d008cb77f3e7bce63c7f2c2b6aa6038ca488de4aed
+    notes: "Wikitext of the revision of 2026-11-11T21:14:50Z."
+  - id: en-wiki-clockmaker
+    title: "Clockmaker"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3369"
+    version: "3369"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/clockmaker.wiki
+    sha256: cea96edd0baf75c04555bdc2906ce15ca5cb71940651e9ab983af7384292111d
+    notes: "Wikitext of the revision of 2026-11-13T01:39:24Z."
+  - id: en-wiki-snakecharmer
+    title: "Snake Charmer"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3367"
+    version: "3367"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/snakecharmer.wiki
+    sha256: a8f375bc9083c47db31992b86f426cc475286869688653c953b7d01907405110
+    notes: "Wikitext of the revision of 2026-11-13T01:02:54Z."
+  - id: en-wiki-mathematician
+    title: "Mathematician"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3365"
+    version: "3365"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/mathematician.wiki
+    sha256: cb0d7ec104627fa208266b507628e4d01c7e6a932038ecd2bfe6dd43c3dd3af6
+    notes: "Wikitext of the revision of 2026-11-13T00:54:39Z."
+  - id: en-wiki-dreamer
+    title: "Dreamer"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3368"
+    version: "3368"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/dreamer.wiki
+    sha256: b29206bc0d534911dc1dc9c2a273f43ea9b310487a6b391013c47d5503a66974
+    notes: "Wikitext of the revision of 2026-11-13T01:28:11Z."
+  - id: en-wiki-flowergirl
+    title: "Flowergirl"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3362"
+    version: "3362"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/flowergirl.wiki
+    sha256: 4d087c3edfca6d826f23e9b22183df53c672f94f24f6d8de6e4dd1d72fca9afc
+    notes: "Wikitext of the revision of 2026-11-13T00:43:18Z."
+  - id: en-wiki-towncrier
+    title: "Town Crier"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3360"
+    version: "3360"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/towncrier.wiki
+    sha256: 820df117d15c9b5c2279a9dbbfa57f33340bf1fa583550105c93e210ae713094
+    notes: "Wikitext of the revision of 2026-11-13T00:35:12Z."
+  - id: en-wiki-oracle
+    title: "Oracle"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3358"
+    version: "3358"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/oracle.wiki
+    sha256: f45da86e3c8292317eeca99e47055210cc29d43c3658a8af3f545970b327711f
+    notes: "Wikitext of the revision of 2026-11-13T00:26:25Z."
+  - id: en-wiki-savant
+    title: "Savant"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3777"
+    version: "3777"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/savant.wiki
+    sha256: 258f1b13c70c2d9947a1517fbf32245fa0f9c42cc2e5cdbd1cea234c7c8e32f6
+    notes: "Wikitext of the revision of 2026-12-11T05:07:50Z."
+  - id: en-wiki-seamstress
+    title: "Seamstress"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3775"
+    version: "3775"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/seamstress.wiki
+    sha256: 8b753cab7bb2c5f27396ffab82f92b59b7b633c2a429c8796c57c1d1ccce67e8
+    notes: "Wikitext of the revision of 2026-12-10T09:40:09Z."
+  - id: en-wiki-philosopher
+    title: "Philosopher"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3773"
+    version: "3773"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/philosopher.wiki
+    sha256: df77625886c40e09684718887a9c06f6800328b0869122ebd341e09a8c4dafef
+    notes: "Wikitext of the revision of 2026-12-10T09:34:38Z."
+  - id: en-wiki-artist
+    title: "Artist"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3771"
+    version: "3771"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/artist.wiki
+    sha256: 89893a698727f1a2671863a52dce1602c533ec4cdd3c640ea522a22df675b6eb
+    notes: "Wikitext of the revision of 2026-12-10T09:17:53Z."
+  - id: en-wiki-juggler
+    title: "Juggler"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3769"
+    version: "3769"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/juggler.wiki
+    sha256: c132428a778c412e8054962e0196fd59dfd52f6bb20db0a3a4de3c09b94e2b61
+    notes: "Wikitext of the revision of 2026-12-10T09:08:01Z."
+  - id: en-wiki-sage
+    title: "Sage"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3767"
+    version: "3767"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/sage.wiki
+    sha256: 04ab08fe22134d54cc2307c41a2b2901927f5cac08dc3dcbcd9704cb7e2aa0c1
+    notes: "Wikitext of the revision of 2026-12-10T08:52:42Z."
+  - id: en-wiki-sweetheart
+    title: "Sweetheart"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3761"
+    version: "3761"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/sweetheart.wiki
+    sha256: c14c78152c0b11ef196ed273f8cec6f9eb93b3513577f1408d727f68b7384255
+    notes: "Wikitext of the revision of 2026-12-10T08:32:29Z."
+  - id: en-wiki-klutz
+    title: "Klutz"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3758"
+    version: "3758"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/klutz.wiki
+    sha256: 1546f1004c74796a3d1b40dc7413be9215c8dd2db3eea3524d7ac2da6c1aa525
+    notes: "Wikitext of the revision of 2026-12-08T10:16:37Z."
+  - id: en-wiki-barber
+    title: "Barber"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3764"
+    version: "3764"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/barber.wiki
+    sha256: 543b21b30926fd534c05131d6fe181187aacf69174ccc7aaec019dc20cd17992
+    notes: "Wikitext of the revision of 2026-12-10T08:41:54Z."
+  - id: en-wiki-mutant
+    title: "Mutant"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3765"
+    version: "3765"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/mutant.wiki
+    sha256: cde4d6e76ffa8e740cfc54936c4fff7619546b7781f426c80c7d9ed0b577fcbe
+    notes: "Wikitext of the revision of 2026-12-10T08:44:05Z."
+  - id: en-wiki-witch
+    title: "Witch"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3754"
+    version: "3754"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/witch.wiki
+    sha256: ac7c6cca413728e8ee6eefeb592287aa9dc380f20d8ff0b512b92bc96e6efc64
+    notes: "Wikitext of the revision of 2026-12-08T10:05:35Z."
+  - id: en-wiki-cerenovus
+    title: "Cerenovus"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3752"
+    version: "3752"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/cerenovus.wiki
+    sha256: d903ef69eac883068212daa70165a190c5acd1585a8fa5845b6682e8a434e222
+    notes: "Wikitext of the revision of 2026-12-08T10:00:57Z."
+  - id: en-wiki-pithag
+    title: "Pit-Hag"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3750"
+    version: "3750"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/pithag.wiki
+    sha256: c4513e91a8ecf9a3012d3c0957cf0548c177648c7e1f28c3a3fb6d5b78d36ddc
+    notes: "Wikitext of the revision of 2026-12-08T09:46:06Z."
+  - id: en-wiki-eviltwin
+    title: "Evil Twin"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3756"
+    version: "3756"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/eviltwin.wiki
+    sha256: bd838939be6b3891fed0734382ab1e53ba7c62313b6d3736043ef4d3e7d38018
+    notes: "Wikitext of the revision of 2026-12-08T10:07:55Z."
+  - id: en-wiki-nodashii
+    title: "No Dashii"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3744"
+    version: "3744"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/nodashii.wiki
+    sha256: 16f8a6c899b8ff723a3753ad4ed66fe383edbc63e9702d2e3e4e502467947c47
+    notes: "Wikitext of the revision of 2026-12-08T08:25:06Z."
+  - id: en-wiki-vigormortis
+    title: "Vigormortis"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3743"
+    version: "3743"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/vigormortis.wiki
+    sha256: cefc683d8175f5e50baff2c042aea07fbd36e7adb3b8509f8776558e5719837a
+    notes: "Wikitext of the revision of 2026-12-08T08:20:30Z."
+  - id: en-wiki-vortox
+    title: "Vortox"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3746"
+    version: "3746"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/vortox.wiki
+    sha256: fe45d1a93059197b00f4c1061eacec279be6383344cf3e9226f11d3b07170b19
+    notes: "Wikitext of the revision of 2026-12-08T08:44:26Z."
+  - id: en-wiki-fanggu
+    title: "Fang Gu"
+    authority: official
+    language: en
+    url: "https://wiki.bloodontheclocktower.com/index.php?oldid=3741"
+    version: "3741"
+    retrieved: 2026-12-11
+    file: specs/sources/en-wiki/fanggu.wiki
+    sha256: 1b58d73a5b74cac034b3b66e1e618b07a2c65f34474bc88c14ab81028f3145e8
+    notes: "Wikitext of the revision of 2026-12-08T08:11:26Z."
+  - id: zh-wiki-rules-summary
+    title: "规则概要"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2819"
+    version: "2819"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/rules-summary.wiki
+    sha256: 358c1f05e64574b40f074a641d743021f974a60eef41feda4a9fef81fe78a3c0
+    notes: "Wikitext of the revision of 2023-03-02T02:31:15Z."
+  - id: zh-wiki-important-details
+    title: "重要细节"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4183"
+    version: "4183"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/important-details.wiki
+    sha256: 0ad4b0b776a3c73642565eb515b9051146b9276ddb0af0fc4e0acfa9221cf48a
+    notes: "Wikitext of the revision of 2024-04-01T07:44:16Z."
+  - id: zh-wiki-glossary
+    title: "术语汇总"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6017"
+    version: "6017"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/glossary.wiki
+    sha256: ebe4c1776bd2f552609455859945aa21cb71fb442abe7e4cef6c22b1bc01c9c8
+    notes: "Wikitext of the revision of 2026-05-29T11:24:16Z."
+  - id: zh-wiki-rules-explanation
+    title: "规则解释"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4178"
+    version: "4178"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/rules-explanation.wiki
+    sha256: 46a6c01ad9b4c9fdaffc679132e740a79372099a72ddc29263fd367f2cbc6b24
+    notes: "Wikitext of the revision of 2024-03-30T05:28:48Z."
+  - id: zh-wiki-night-order
+    title: "夜晚行动顺序一览"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6544"
+    version: "6544"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/night-order.wiki
+    sha256: 66eb874ad6dbe727473e93afa0e108fc268af3f195c557555a6873864dd3d8e9
+    notes: "Wikitext of the revision of 2026-10-20T11:25:32Z."
+  - id: zh-wiki-jinxes
+    title: "相克规则"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6584"
+    version: "6584"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/jinxes.wiki
+    sha256: 2d83baa4ccd59f528a61dc16984ebcb27c22e213d5f5fb8d2a0bf9982712dfc0
+    notes: "Wikitext of the revision of 2026-12-03T02:05:46Z."
+  - id: zh-wiki-script-tb
+    title: "暗流涌动"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2716"
+    version: "2716"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/script-tb.wiki
+    sha256: c71793156165478caed2bc9ecfaaa7e4c61b07624cf828dd68045fd45daaf53d
+    notes: "Wikitext of the revision of 2023-01-08T09:50:38Z."
+  - id: zh-wiki-script-bmr
+    title: "黯月初升"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2731"
+    version: "2731"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/script-bmr.wiki
+    sha256: 7a33689c3919c5b25b3985313a03c463b3edc6b71a113a8e8faefde2fcd51dc1
+    notes: "Wikitext of the revision of 2023-01-08T10:28:01Z."
+  - id: zh-wiki-script-snv
+    title: "梦殒春宵"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5102"
+    version: "5102"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/script-snv.wiki
+    sha256: f80a77fcc4b31c28f7a96f4360e2b040d8de6d2bd608e38ecb02cbb7ef4499a3
+    notes: "Wikitext of the revision of 2025-02-21T14:02:00Z."
+  - id: zh-wiki-storyteller-advice
+    title: "给说书人的建议"
+    authority: guidance
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6547"
+    version: "6547"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/storyteller-advice.wiki
+    sha256: 9049c73b5e13355e16a757c400841d2a448e25b1f5b79146da02b47027ded4ee
+    notes: "Wikitext of the revision of 2026-10-26T07:31:54Z."
+  - id: zh-wiki-chef
+    title: "厨师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2956"
+    version: "2956"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/chef.wiki
+    sha256: 80721b218ea406d54c0fc88544e4a0a0044b7edc7ebde4f58a24a614785a92a2
+    notes: "Wikitext of the revision of 2023-04-10T12:38:50Z."
+  - id: zh-wiki-investigator
+    title: "调查员"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6197"
+    version: "6197"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/investigator.wiki
+    sha256: a8f3144d1ac84edd8e10c5ac30daaba645c73cb4837809d117c9d9bf65eb4c40
+    notes: "Wikitext of the revision of 2026-06-13T03:20:17Z."
+  - id: zh-wiki-washerwoman
+    title: "洗衣妇"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2953"
+    version: "2953"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/washerwoman.wiki
+    sha256: 7006c412428873d8ddc13880b9a5fdd93f762e277f44c4fcced110d4ae020770
+    notes: "Wikitext of the revision of 2023-04-10T12:35:55Z."
+  - id: zh-wiki-librarian
+    title: "图书管理员"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6235"
+    version: "6235"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/librarian.wiki
+    sha256: 8a1929dad935571eaf5ef8a6c8ee50232f08224391b364a9a153e29aa6689ab4
+    notes: "Wikitext of the revision of 2026-06-22T01:36:56Z."
+  - id: zh-wiki-empath
+    title: "共情者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2957"
+    version: "2957"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/empath.wiki
+    sha256: 9763cf7383a2c67ca7e34d64a79a42ace669142a6ec35efe8f4d5eb667f84de2
+    notes: "Wikitext of the revision of 2023-04-10T12:40:19Z."
+  - id: zh-wiki-fortuneteller
+    title: "占卜师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4355"
+    version: "4355"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/fortuneteller.wiki
+    sha256: 0927badd99d710fddc65a335eeec7d9a0f83b9deaa6778c0420ca058a80e2a92
+    notes: "Wikitext of the revision of 2024-05-21T02:02:01Z."
+  - id: zh-wiki-undertaker
+    title: "送葬者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6585"
+    version: "6585"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/undertaker.wiki
+    sha256: 51281f7a44dc99c473f5feebd46b6fce58582bb111f5f0c21cbbf70a0603b4da
+    notes: "Wikitext of the revision of 2026-12-04T16:35:44Z."
+  - id: zh-wiki-monk
+    title: "僧侣"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6470"
+    version: "6470"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/monk.wiki
+    sha256: 653efc81a272b5b656096f25792e10e0862369935c3e2e421355f475d1d4078f
+    notes: "Wikitext of the revision of 2026-08-07T11:17:20Z."
+  - id: zh-wiki-slayer
+    title: "猎手"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6237"
+    version: "6237"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/slayer.wiki
+    sha256: 70e88e31005a2336459cc56604a924940a1bd78d9999aac7dd044653e1878026
+    notes: "Wikitext of the revision of 2026-06-22T01:38:59Z."
+  - id: zh-wiki-soldier
+    title: "士兵"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6469"
+    version: "6469"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/soldier.wiki
+    sha256: ff408570fe53964cb2fc8c00dcb3bf9bc0355babf38ec663f75b4e477910c43d
+    notes: "Wikitext of the revision of 2026-08-07T11:17:19Z."
+  - id: zh-wiki-ravenkeeper
+    title: "守鸦人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4870"
+    version: "4870"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/ravenkeeper.wiki
+    sha256: 600333ea216afa72736386fddb7e1a1e7692372a42d3e87eacdfe936ada539ba
+    notes: "Wikitext of the revision of 2024-12-05T10:23:03Z."
+  - id: zh-wiki-mayor
+    title: "镇长"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6239"
+    version: "6239"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/mayor.wiki
+    sha256: be0958b6fe4fb7d0732d1cdfb46e9683ec8da567a3da1a7b4b3d18ed6694f285
+    notes: "Wikitext of the revision of 2026-06-22T01:39:33Z."
+  - id: zh-wiki-virgin
+    title: "贞洁者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4018"
+    version: "4018"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/virgin.wiki
+    sha256: 9fa99e31f5589f5e1f2a179b5af9a662b702a30e6765ce48df6aa1a183c18b5e
+    notes: "Wikitext of the revision of 2024-01-31T02:04:42Z."
+  - id: zh-wiki-butler
+    title: "管家"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6063"
+    version: "6063"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/butler.wiki
+    sha256: 125107b7306bca6a29bd5640aeac8089429887b5bdb0356438245e1f9874389f
+    notes: "Wikitext of the revision of 2026-06-09T13:09:20Z."
+  - id: zh-wiki-drunk
+    title: "酒鬼"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6550"
+    version: "6550"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/drunk.wiki
+    sha256: d749ad17cb2f003451221fa4793512bd6283242900899f33c53d024a1902b0dc
+    notes: "Wikitext of the revision of 2026-10-31T08:40:24Z."
+  - id: zh-wiki-recluse
+    title: "陌客"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6246"
+    version: "6246"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/recluse.wiki
+    sha256: 68308a8ed09e419d9e6868b5e02c0ba8e6c2532befc6cf5f32f77f86ac5311d4
+    notes: "Wikitext of the revision of 2026-06-22T01:45:11Z."
+  - id: zh-wiki-saint
+    title: "圣徒"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4886"
+    version: "4886"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/saint.wiki
+    sha256: 4ccfb90bf2b54d6ec6bd8e18262e909a0dbe45b6fcde48b4b68dc12fa404a46b
+    notes: "Wikitext of the revision of 2024-12-05T10:37:22Z."
+  - id: zh-wiki-poisoner
+    title: "投毒者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5857"
+    version: "5857"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/poisoner.wiki
+    sha256: e1938e42d01a3cb91fa8dabfcb2aef81006be28382bf88172d336f8dbaf57c00
+    notes: "Wikitext of the revision of 2026-01-28T08:16:17Z."
+  - id: zh-wiki-spy
+    title: "间谍"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6248"
+    version: "6248"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/spy.wiki
+    sha256: ac4e43581604be10eaffec862a8b71e550def5cba63891eded4e99a23ef956e0
+    notes: "Wikitext of the revision of 2026-06-22T01:46:45Z."
+  - id: zh-wiki-scarletwoman
+    title: "红唇女郎"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6413"
+    version: "6413"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/scarletwoman.wiki
+    sha256: 2aa1bec8703bee9634f4eea179c73ee89ba9479946077949b2f077b8132f2c15
+    notes: "Wikitext of the revision of 2026-07-17T14:58:42Z."
+  - id: zh-wiki-baron
+    title: "男爵"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6143"
+    version: "6143"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/baron.wiki
+    sha256: 980e73d99f1e2a81e99e6c7546278291297327240a34f068e5b3768e5891762b
+    notes: "Wikitext of the revision of 2026-06-13T02:43:00Z."
+  - id: zh-wiki-imp
+    title: "小恶魔"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6230"
+    version: "6230"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/imp.wiki
+    sha256: e55600483a989685efcbfa1fbc1186da6271e027d8273d0ddfcf7b61afe5921b
+    notes: "Wikitext of the revision of 2026-06-17T05:28:58Z."
+  - id: zh-wiki-grandmother
+    title: "祖母"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6162"
+    version: "6162"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/grandmother.wiki
+    sha256: a3ed56ac5130d306339454d3b57c12dffdf14e32590899c5ea28e0c86d62b719
+    notes: "Wikitext of the revision of 2026-06-13T02:53:02Z."
+  - id: zh-wiki-sailor
+    title: "水手"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6479"
+    version: "6479"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/sailor.wiki
+    sha256: 72047ac18b9d53540fb97ee527b3415fe09dcfdf710ce9f1e83e6ba6a8a869dc
+    notes: "Wikitext of the revision of 2026-08-14T06:22:41Z."
+  - id: zh-wiki-chambermaid
+    title: "侍女"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4776"
+    version: "4776"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/chambermaid.wiki
+    sha256: d7694c7357a5e39e3e55434db9099ffbb5052e1a55d4512048798fe4c30284b9
+    notes: "Wikitext of the revision of 2024-11-11T08:24:07Z."
+  - id: zh-wiki-innkeeper
+    title: "旅店老板"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6163"
+    version: "6163"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/innkeeper.wiki
+    sha256: d115cc5b9265a8eebca69ce90a2199a880e6e4051823a1e35171cbeae89725ff
+    notes: "Wikitext of the revision of 2026-06-13T02:53:10Z."
+  - id: zh-wiki-gambler
+    title: "赌徒"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6359"
+    version: "6359"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/gambler.wiki
+    sha256: 736bdb8260cb6f08032074fa66a974ae97e1d9036b06cc4d38c40823872710ca
+    notes: "Wikitext of the revision of 2026-07-03T05:57:34Z."
+  - id: zh-wiki-exorcist
+    title: "驱魔人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6223"
+    version: "6223"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/exorcist.wiki
+    sha256: 8531624734926b404a70bf5d00ff45d6339ca49355121b14c148b22ecb7ba70a
+    notes: "Wikitext of the revision of 2026-06-16T12:10:17Z."
+  - id: zh-wiki-gossip
+    title: "造谣者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3537"
+    version: "3537"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/gossip.wiki
+    sha256: abbe383bb18c6970f4d3acc2cd3ebc3fd3064252e47f622665893e74fa5e49fe
+    notes: "Wikitext of the revision of 2023-11-23T02:18:24Z."
+  - id: zh-wiki-courtier
+    title: "侍臣"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6195"
+    version: "6195"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/courtier.wiki
+    sha256: 480998023dd818412406a2fc7aa27ec1119a4bfcecf2daa57e67e4d87f355ba0
+    notes: "Wikitext of the revision of 2026-06-13T03:20:00Z."
+  - id: zh-wiki-professor
+    title: "教授"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5030"
+    version: "5030"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/professor.wiki
+    sha256: 090082eb174367e92758a54c21ca75bac7f72a82d4e34f270ac4fd5e453e1c85
+    notes: "Wikitext of the revision of 2025-01-10T07:21:17Z."
+  - id: zh-wiki-minstrel
+    title: "吟游诗人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5429"
+    version: "5429"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/minstrel.wiki
+    sha256: 447b30ee36e5f0b89a1bdb95ba913029b2d3f60974f43a57159fe674659c0410
+    notes: "Wikitext of the revision of 2025-08-22T00:16:32Z."
+  - id: zh-wiki-tealady
+    title: "茶艺师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2997"
+    version: "2997"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/tealady.wiki
+    sha256: 0c56b331acf4f022e06071667575bc74902f305d892a461f3032eb5d10462888
+    notes: "Wikitext of the revision of 2023-04-11T03:23:19Z."
+  - id: zh-wiki-fool
+    title: "弄臣"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5306"
+    version: "5306"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/fool.wiki
+    sha256: be5cfac4d1c89161ffcb85459506fbf479ad1c1e7f73e2d309b55ef26eca9bb9
+    notes: "Wikitext of the revision of 2025-06-28T04:21:22Z."
+  - id: zh-wiki-pacifist
+    title: "和平主义者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4893"
+    version: "4893"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/pacifist.wiki
+    sha256: d611c9d1bf284c3cdcfa38f4988a05a2e7a5328944f644288cd1b307fcc3fa89
+    notes: "Wikitext of the revision of 2024-12-05T10:46:07Z."
+  - id: zh-wiki-goon
+    title: "莽夫"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6559"
+    version: "6559"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/goon.wiki
+    sha256: edb51e9381483deca6ff19cd7834041f50e8bff8efb06718b82c2b90196dfafd
+    notes: "Wikitext of the revision of 2026-11-17T00:27:47Z."
+  - id: zh-wiki-lunatic
+    title: "疯子"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6548"
+    version: "6548"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/lunatic.wiki
+    sha256: 744c4ddf1012ea9dcfb4c6c058c7f1c9d5b52510234b128e58ee6a6db50185b3
+    notes: "Wikitext of the revision of 2026-10-29T07:50:22Z."
+  - id: zh-wiki-tinker
+    title: "修补匠"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3000"
+    version: "3000"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/tinker.wiki
+    sha256: b6367131e068da2dd3a40484d8a4a406e1cc5ec09ec65dede3770edeac9471e0
+    notes: "Wikitext of the revision of 2023-04-11T05:00:16Z."
+  - id: zh-wiki-moonchild
+    title: "月之子"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6560"
+    version: "6560"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/moonchild.wiki
+    sha256: 9cd0463bae24bd3582cceb5405234868609cd34f0d9b7917f33ca28ba1d4fb56
+    notes: "Wikitext of the revision of 2026-11-17T00:28:38Z."
+  - id: zh-wiki-godfather
+    title: "教父"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6176"
+    version: "6176"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/godfather.wiki
+    sha256: a9566d2e0454c169ed67dc070c58aebc0ccc22bc1359312ab679e455f8be0f07
+    notes: "Wikitext of the revision of 2026-06-13T03:06:20Z."
+  - id: zh-wiki-devilsadvocate
+    title: "魔鬼代言人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4894"
+    version: "4894"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/devilsadvocate.wiki
+    sha256: 7bdd02b6b9e5a2bb634b34f8cb78389f61d858f7a4e1b2378089e3278042980a
+    notes: "Wikitext of the revision of 2024-12-05T10:46:35Z."
+  - id: zh-wiki-assassin
+    title: "刺客"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3006"
+    version: "3006"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/assassin.wiki
+    sha256: 97f315d0172b359d88a5999195323d7aa50a7bea987525b1863e89bd471fb45f
+    notes: "Wikitext of the revision of 2023-04-11T05:14:04Z."
+  - id: zh-wiki-mastermind
+    title: "主谋"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6133"
+    version: "6133"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/mastermind.wiki
+    sha256: 4d18d31c447f4ef1ea62577597244ba3dfa54f2ce44e449264dd54e9f103f372
+    notes: "Wikitext of the revision of 2026-06-13T02:37:13Z."
+  - id: zh-wiki-pukka
+    title: "普卡"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6450"
+    version: "6450"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/pukka.wiki
+    sha256: f5608342f470a093bf84f88dc0e4671093fd1456749bfe5544476659674cbf73
+    notes: "Wikitext of the revision of 2026-07-24T05:06:30Z."
+  - id: zh-wiki-shabaloth
+    title: "沙巴洛斯"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5027"
+    version: "5027"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/shabaloth.wiki
+    sha256: d240f7e195527553f38379ed9e3ba872365187e58ab8683595703cbd1d870b36
+    notes: "Wikitext of the revision of 2025-01-05T03:26:46Z."
+  - id: zh-wiki-po
+    title: "珀"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5414"
+    version: "5414"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/po.wiki
+    sha256: 5ea5ab6568d702dc4e9604d45f485210b36f4e59652f2bcaa2b70c19e0dd502e
+    notes: "Wikitext of the revision of 2025-08-15T08:42:28Z."
+  - id: zh-wiki-zombuul
+    title: "僵怖"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5599"
+    version: "5599"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/zombuul.wiki
+    sha256: 57f767afd538e670ce56bac7a2bbd9295d67b64dd4070e28cb5eb1280fe06ae6
+    notes: "Wikitext of the revision of 2025-11-11T14:21:56Z."
+  - id: zh-wiki-clockmaker
+    title: "钟表匠"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6181"
+    version: "6181"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/clockmaker.wiki
+    sha256: 51a4393246c618ccee2a7b5ee2076f289d7f19fdad07a6a729d3a786a86bdf0f
+    notes: "Wikitext of the revision of 2026-06-13T03:10:58Z."
+  - id: zh-wiki-snakecharmer
+    title: "舞蛇人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6410"
+    version: "6410"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/snakecharmer.wiki
+    sha256: 5b736b1c5b8465e7ab9b2e2beefb09f59d36366a2b5aace63d4145c608c13cfc
+    notes: "Wikitext of the revision of 2026-07-16T15:18:32Z."
+  - id: zh-wiki-mathematician
+    title: "数学家"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6442"
+    version: "6442"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/mathematician.wiki
+    sha256: cdd2002b0110a09463e0084c2415e334aef0024f7635d7b914814a9a89233e1c
+    notes: "Wikitext of the revision of 2026-07-21T01:59:59Z."
+  - id: zh-wiki-dreamer
+    title: "筑梦师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3046"
+    version: "3046"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/dreamer.wiki
+    sha256: 53ca18c52267b871c0041d1b4101f486f83bace0005aa7261493b3aa4cacfdf7
+    notes: "Wikitext of the revision of 2023-04-18T04:58:54Z."
+  - id: zh-wiki-flowergirl
+    title: "卖花女孩"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4890"
+    version: "4890"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/flowergirl.wiki
+    sha256: 6c250f4f45fd465f3e3793e79150a9307bae7092bda3210806f06530b772d9f0
+    notes: "Wikitext of the revision of 2024-12-05T10:39:16Z."
+  - id: zh-wiki-towncrier
+    title: "城镇公告员"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4969"
+    version: "4969"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/towncrier.wiki
+    sha256: 2861bba3cb8e6daf6d73c52e06c2f279126445227ec5c1314c568c9c3663e70d
+    notes: "Wikitext of the revision of 2024-12-25T07:44:12Z."
+  - id: zh-wiki-oracle
+    title: "神谕者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3768"
+    version: "3768"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/oracle.wiki
+    sha256: 78e04260b807d901ee7b22005ec3e24a4c68ce53d08c5b6db889223b70de865d
+    notes: "Wikitext of the revision of 2024-01-09T09:09:21Z."
+  - id: zh-wiki-savant
+    title: "博学者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5128"
+    version: "5128"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/savant.wiki
+    sha256: f65940a46c892de58583ab6a1679f6325a309382127670f5ff07ef361492287e
+    notes: "Wikitext of the revision of 2025-03-28T05:30:46Z."
+  - id: zh-wiki-seamstress
+    title: "女裁缝"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5160"
+    version: "5160"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/seamstress.wiki
+    sha256: ba0feacd19f649c8680fd5c84ab013f3e65d363c4eaeec2c3ee3c6b35e19d3e2
+    notes: "Wikitext of the revision of 2025-04-30T12:39:42Z."
+  - id: zh-wiki-philosopher
+    title: "哲学家"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5125"
+    version: "5125"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/philosopher.wiki
+    sha256: 9b1c00ed6cef563836b1a7b1eeae9d531ed19674fce690138dff7e29436601be
+    notes: "Wikitext of the revision of 2025-03-27T11:33:40Z."
+  - id: zh-wiki-artist
+    title: "艺术家"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5126"
+    version: "5126"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/artist.wiki
+    sha256: 08362a9e7459db7e12d5fef860b7442cdd404a39e52e5e0a1c12337260aaee46
+    notes: "Wikitext of the revision of 2025-03-27T11:34:49Z."
+  - id: zh-wiki-juggler
+    title: "杂耍艺人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5407"
+    version: "5407"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/juggler.wiki
+    sha256: 07955ed2b7c1f8c914a314b157bf90c784c112c7b3710b880afc1b7abab5aa72
+    notes: "Wikitext of the revision of 2025-08-14T12:01:54Z."
+  - id: zh-wiki-sage
+    title: "贤者"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6157"
+    version: "6157"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/sage.wiki
+    sha256: 13f7c264eb0ef60b00e306ad4a60f14e60d2d1d1d0bd1aff6a1f6d20115a945a
+    notes: "Wikitext of the revision of 2026-06-13T02:48:35Z."
+  - id: zh-wiki-sweetheart
+    title: "心上人"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3059"
+    version: "3059"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/sweetheart.wiki
+    sha256: 1a2dcf22187ba5a0281d41841c32b5d02bb84de6dc0244b8a740eaee78fcccae
+    notes: "Wikitext of the revision of 2023-04-18T05:22:03Z."
+  - id: zh-wiki-klutz
+    title: "呆瓜"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5106"
+    version: "5106"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/klutz.wiki
+    sha256: 7be6fe419c82d00dec6b472c496738e6a20feae3dffa51feb9c00c042a0f99e0
+    notes: "Wikitext of the revision of 2025-02-26T03:01:05Z."
+  - id: zh-wiki-barber
+    title: "理发师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5874"
+    version: "5874"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/barber.wiki
+    sha256: 39805e2f19646e9e8260e3f2258e0e93d7688b07f563d754a42dc7b40424d269
+    notes: "Wikitext of the revision of 2026-02-10T03:08:24Z."
+  - id: zh-wiki-mutant
+    title: "畸形秀演员"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4970"
+    version: "4970"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/mutant.wiki
+    sha256: 1026a4fcba19e7807d7037e19dca524932157b54a9d54d4f5706978a2ed7dd09
+    notes: "Wikitext of the revision of 2024-12-25T07:46:00Z."
+  - id: zh-wiki-witch
+    title: "女巫"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4971"
+    version: "4971"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/witch.wiki
+    sha256: 3c1a75e2f88d7098e5816508d469b5ecc316fd0a721a9c3bf712799839cac0b2
+    notes: "Wikitext of the revision of 2024-12-25T07:48:56Z."
+  - id: zh-wiki-cerenovus
+    title: "洗脑师"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4198"
+    version: "4198"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/cerenovus.wiki
+    sha256: 2d4bd29cb1dd876a413f885d7c4f0df5f1f53f172608355c0584f50eb7f58eba
+    notes: "Wikitext of the revision of 2024-04-09T06:48:56Z."
+  - id: zh-wiki-pithag
+    title: "麻脸巫婆"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6212"
+    version: "6212"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/pithag.wiki
+    sha256: 8850ed24c939a0f369c3f2b382fa5767511fe0b4f9dde574536e2677daee1332
+    notes: "Wikitext of the revision of 2026-06-13T12:06:30Z."
+  - id: zh-wiki-eviltwin
+    title: "镜像双子"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6145"
+    version: "6145"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/eviltwin.wiki
+    sha256: 588c8f7a46658ce3aeefc5f90c0acb75421ea857b3a6afa2f7bdd37b7a0cc1de
+    notes: "Wikitext of the revision of 2026-06-13T02:43:19Z."
+  - id: zh-wiki-nodashii
+    title: "诺-达鲺"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5652"
+    version: "5652"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/nodashii.wiki
+    sha256: 8c6fc3fb2db3d59efd33e9180b8af28871ec7f025023cb80a2ec7cd0f6c5c6d7
+    notes: "Wikitext of the revision of 2025-12-01T07:44:11Z."
+  - id: zh-wiki-vigormortis
+    title: "亡骨魔"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6134"
+    version: "6134"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/vigormortis.wiki
+    sha256: 9520bd0c20fc21a274ac6450e7bb2490ce6ee34bb53e8880e035185ac836d275
+    notes: "Wikitext of the revision of 2026-06-13T02:37:52Z."
+  - id: zh-wiki-vortox
+    title: "涡流"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6198"
+    version: "6198"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/vortox.wiki
+    sha256: 36716eb890bd93b2fed5d27f67ccdc6c7a13fa67900a4a11a685580c0c3608ff
+    notes: "Wikitext of the revision of 2026-06-13T03:21:32Z."
+  - id: zh-wiki-fanggu
+    title: "方古"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6554"
+    version: "6554"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/fanggu.wiki
+    sha256: eb9d8c7182f64ae37efde5e13196794e773712f67e20790164927eed2a1cd5e7
+    notes: "Wikitext of the revision of 2026-11-08T06:00:58Z."
+  - id: zh-ran-chef
+    title: "厨师 (Chef)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/chef"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/chef.txt
+    sha256: f92b53a9f28b5d56eea75bde0bafec5819913e8869e7e1bdda2d25b04cd656fd
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-investigator
+    title: "调查员 (Investigator)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/investigator"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/investigator.txt
+    sha256: 70540521e9e8290d63b8e4f1c1b51c8f136f0652c3b0c26fd87670069871cc7e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-washerwoman
+    title: "洗衣妇 (Washerwoman)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/washerwoman"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/washerwoman.txt
+    sha256: 16f7c5e14db34f023c087b22651161655579e7b40c4aa531836692def99a4a93
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-librarian
+    title: "图书管理员 (Librarian)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/librarian"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/librarian.txt
+    sha256: 89b3b7704f4ccfa07b567c8f07fbef9520ad26180c94d991d94e13c384d90d9d
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-empath
+    title: "共情者 (Empath)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/empath"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/empath.txt
+    sha256: 52681f9f6c441fec962cb5efb371d44ece358556c7200b15e06ec789fad6526e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-fortuneteller
+    title: "占卜师 (Fortune Teller)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/fortune_teller"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/fortuneteller.txt
+    sha256: 906fd62176675564b7396738e062ce34e974aa216ed4880225400831c43f6f18
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-undertaker
+    title: "送葬者 (Undertaker)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/undertaker"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/undertaker.txt
+    sha256: 8e3f388391ca99c763e4d6d006afa53eae032736c54771f41386fcaebbc2d5d5
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-monk
+    title: "僧侣 (Monk)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/monk"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/monk.txt
+    sha256: 1c22e26bd0eef2a9c8765e3e3f0f4f5ca2fca13bb9ebfe040b97d9e8a8b71201
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-slayer
+    title: "猎手 (Slayer)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/slayer"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/slayer.txt
+    sha256: 79679c29b65bb8dc830598b0ff1fba1722151d86871bd1cb3aa557121bff6bd7
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-soldier
+    title: "士兵 (Soldier)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/soldier"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/soldier.txt
+    sha256: 42c20d8fbeeff8e3660ba4dae0f5ff79da96ea4708b13e397325152c70f78fed
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-ravenkeeper
+    title: "守鸦人 (Ravenkeeper)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/ravenkeeper"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/ravenkeeper.txt
+    sha256: 89d6b9dbdf6867a7f8a469745bcc92f5c00711ce8b71ac8c48c9490bffbeec52
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-mayor
+    title: "镇长 (Mayor)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/mayor"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/mayor.txt
+    sha256: b1d5ce41320f7f9aac1155d4ef3f6b66741173a2d5cc9298dc090e17af5052c2
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-virgin
+    title: "贞洁者 (Virgin)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/virgin"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/virgin.txt
+    sha256: 0a9c6cfeb0b144012243ce5db33f0ff7f2ada8b0ccd82caa3097f6a837acf850
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-butler
+    title: "管家 (Butler)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/butler"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/butler.txt
+    sha256: 6cc5990e35d15ab73230fcaf99c6713f58c229f8b9d07ed92649d6a899915009
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-drunk
+    title: "酒鬼 (Drunk)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/drunk"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/drunk.txt
+    sha256: e8ce5c4a4bdb28bd63c0496f82c9c030c7e4af78bc4c5094b462fa5053969b82
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-recluse
+    title: "陌客 (Recluse)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/recluse"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/recluse.txt
+    sha256: cb5595dd08f02382fb7802d37c5189b386112e1ab1e6ce8f15eff70708549cff
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-saint
+    title: "圣徒 (Saint)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/saint"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/saint.txt
+    sha256: 1e9e1c700dcb7e6400754eed6cc37b056bbc575415340c2667dddb3bef251869
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-poisoner
+    title: "投毒者 (Poisoner)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/poisoner"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/poisoner.txt
+    sha256: 55f4ffd170bde75f344d1942c8b57536a80db83b58a730e4a84b27986a147ab1
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-spy
+    title: "间谍 (Spy)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/spy"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/spy.txt
+    sha256: 946405d00ee2e712525efce6fcc44f3439919ed1264f0395270e6e2bbebbb0b4
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-scarletwoman
+    title: "红唇女郎 (Scarlet Woman)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/scarlet_woman"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/scarletwoman.txt
+    sha256: cf41f7079f4430351b545c4e1b059f7dd20568cf8100e68d1ad00e9f611dc9c6
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-baron
+    title: "男爵 (Baron)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/baron"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/baron.txt
+    sha256: f268fde79272dcc9d3cf4f932200d286c3cafaa282ca3e3dac516dbb844ee2ff
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-imp
+    title: "小恶魔 (Imp)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/imp"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/imp.txt
+    sha256: 7dbf600909d47949bb29723e0b33ce751eec7c3d2b9e8fd0070576fb8dd30e13
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-grandmother
+    title: "祖母 (Grandmother)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/grandmother"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/grandmother.txt
+    sha256: 9e9fdf056be9e7e4353e486f7fccfd1036a33fc360240dabaf40d689fd903a51
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-sailor
+    title: "水手 (Sailor)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/sailor"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/sailor.txt
+    sha256: d9f72c35e9d34c092d5d90103946194fd5e2d290ad8b76c5591adaec4f6466d6
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-chambermaid
+    title: "侍女 (Chambermaid)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/chambermaid"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/chambermaid.txt
+    sha256: 7f59f7c266c0440205edc52c01fd32ec6b4c082b536190d32d91cb584f4883f8
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-innkeeper
+    title: "旅店老板 (Innkeeper)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/innkeeper"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/innkeeper.txt
+    sha256: 9771ba3af03fdb01dd622b1f7cf10aa7c12a3205750b22d70e3613677659809a
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-gambler
+    title: "赌徒 (Gambler)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/gambler"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/gambler.txt
+    sha256: eafcb6830116df48045542d3bb54f6b916d4bd81bd3f2c5185ad63dbfdec8615
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-exorcist
+    title: "驱魔人 (Exorcist)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/exorcist"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/exorcist.txt
+    sha256: 132ffa84e6098678ef7b28174196d7d68bcbc39a4e39f29b04e7a8be77abbb65
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-gossip
+    title: "造谣者 (Gossip)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/gossip"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/gossip.txt
+    sha256: d7cf84c45afd80c6bfae78928f47a45994c6a6a0708426ff9547622f5382e5ba
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-courtier
+    title: "侍臣 (Courtier)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/courtier"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/courtier.txt
+    sha256: 0edb56747e1d3effdcbe7f3277f2b579867aafa2a93ce19ff51c48f203aa6dfd
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-professor
+    title: "教授 (Professor)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/professor"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/professor.txt
+    sha256: ab32e3874b1a8cab68ceb1b192ce4df0db66d1bb573484e70f8d7f92cea420a4
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-minstrel
+    title: "吟游诗人 (Minstrel)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/minstrel"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/minstrel.txt
+    sha256: a1bbc4ca28863d697996911dcb6acc013119552d85152aa2fd6223ff3ec8355b
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-tealady
+    title: "茶艺师 (Tea Lady)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/tea_lady"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/tealady.txt
+    sha256: 2421bfba218d87cce1d8d3e5b8d61e0058e20e7123c67995d3e0caca3b859e42
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-fool
+    title: "弄臣 (Fool)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/fool"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/fool.txt
+    sha256: 1e093479d146c5a1b90220a7ad1068ba20dc685d228ac8c18be0088d9c75352e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-pacifist
+    title: "和平主义者 (Pacifist)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/pacifist"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/pacifist.txt
+    sha256: c81f2c3946f03d371f6c3220c73fc3a7ad1d94411026d49dc950a5982f48ca4a
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-goon
+    title: "莽夫 (Goon)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/goon"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/goon.txt
+    sha256: 7d1aba3e3c8256219526239ccbd321f81857e6c7b8f27cc3df1bafb10f52b24e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-lunatic
+    title: "疯子 (Lunatic)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/lunatic"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/lunatic.txt
+    sha256: c9d066aef4ccc9286a8e183efbb1b526ebcb1b98c8c2e1c23d3df8de769517d6
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-tinker
+    title: "修补匠 (Tinker)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/tinker"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/tinker.txt
+    sha256: c029f9e05bbb76f07c2c87df6ba5fd062a70e5947e75ecc0be4d0b7b0ee723ff
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-moonchild
+    title: "月之子 (Moonchild)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/moonchild"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/moonchild.txt
+    sha256: 3b4ce7a9187589ad619ea9fa45c6498b15a6dd840d4dbba890bbc2042ec9dff9
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-godfather
+    title: "教父 (Godfather)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/godfather"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/godfather.txt
+    sha256: 07006af81ffda2a53cc17c09f1f1661515552a110b006f8f66912a77715e22b8
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-devilsadvocate
+    title: "魔鬼代言人 (Devil's Advocate)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/devils_advocate"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/devilsadvocate.txt
+    sha256: c8017962afd0c84726374c72ce10d11ad93d8b3629749386761b3599508ecead
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-assassin
+    title: "刺客 (Assassin)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/assassin"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/assassin.txt
+    sha256: 1c543054beafa6de3d6cec14175fd43d083296e05e45342e5873b2ff0ae70217
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-mastermind
+    title: "主谋 (Mastermind)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/mastermind"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/mastermind.txt
+    sha256: 7ee15946795b0629f9ce46f2502133ffc7d5dbc6f29d82e592bd1445172893f0
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-pukka
+    title: "普卡 (Pukka)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/pukka"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/pukka.txt
+    sha256: de931447bbe2433eaef480af82d69ba70f15d9292567be45a45ce699102ebd2c
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-shabaloth
+    title: "沙巴洛斯 (Shabaloth)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/shabaloth"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/shabaloth.txt
+    sha256: 737ee2177445ef5783cead3e5fc2c9a00bc35489d2d822390a32bffd1a634ed0
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-po
+    title: "珀 (Po)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/po"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/po.txt
+    sha256: 15ee2a20c94fb5793eadffa7ca91d514ea003ef5181ca6441237a2927cc23d99
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-zombuul
+    title: "僵怖 (Zombuul)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/zombuul"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/zombuul.txt
+    sha256: 819191017208892300d4c74832dcc3d054f964c12698fd8168538cf4bb613108
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-clockmaker
+    title: "钟表匠 (Clockmaker)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/clockmaker"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/clockmaker.txt
+    sha256: ec1824326a72816bfbbbd8e012debdec607cdf90b07b153082144d18da476b33
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-snakecharmer
+    title: "舞蛇人 (Snake Charmer)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/snake_charmer"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/snakecharmer.txt
+    sha256: 592aa7395f4856a3cefdfd72018f41f1042dd91cd52b7f96829b2e043c8cb6bb
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-mathematician
+    title: "数学家 (Mathematician)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/mathematician"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/mathematician.txt
+    sha256: 644dfc5180b928de2d58adb1f16c58aa99ff5932edbfad6e39f717fcc8acef6a
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-dreamer
+    title: "筑梦师 (Dreamer)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/dreamer"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/dreamer.txt
+    sha256: e1f6489938753336bd0d651b0cf17bc97122cebd2c8e76377a620bac163ba081
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-flowergirl
+    title: "卖花女孩 (Flowergirl)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/flowergirl"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/flowergirl.txt
+    sha256: e23834cd1221de1b3acf2b7d2020c309c8925386f56942e9966c53d20e77818c
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-towncrier
+    title: "城镇公告员 (Town Crier)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/town_crier"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/towncrier.txt
+    sha256: 0dec3c9e31a71d0d79d0fba00bd4745edf29b3d3fa23effd015b80d11be874c0
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-oracle
+    title: "神谕者 (Oracle)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/oracle"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/oracle.txt
+    sha256: 3e814c92f687642f94bb0dde37080370bc14675d89a81453757540b08f8bb23f
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-savant
+    title: "博学者 (Savant)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/savant"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/savant.txt
+    sha256: 91d2f4088ab239ce03eaa54ce18de8d318b2ae75dc33769fc601cd85b88af8d9
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-seamstress
+    title: "女裁缝 (Seamstress)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/seamstress"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/seamstress.txt
+    sha256: afd2c4b2c85a32aa960e19699e05ac7d31881fcaefc31000c2974516fe5ac839
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-philosopher
+    title: "哲学家 (Philosopher)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/philosopher"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/philosopher.txt
+    sha256: 915c39c1e7c0a1febf738c01c42c5d0ad929538faad672fbc119ec175b1fb03e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-artist
+    title: "艺术家 (Artist)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/artist"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/artist.txt
+    sha256: aa401a1d9c52cb3dbb0367efacc6f832927faef4399ea7380f8fcea92a7576a6
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-juggler
+    title: "杂耍艺人 (Juggler)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/juggler"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/juggler.txt
+    sha256: 2b691f7cc5b85100bfe96bcbd26e86c93b443187c43fe4827f0ef4cb1698d91e
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-sage
+    title: "贤者 (Sage)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/sage"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/sage.txt
+    sha256: 6955739d8e6c393b6fb609b03b1c6a717b2db1accb73a731db82f36fb1dc0ac3
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-sweetheart
+    title: "心上人 (Sweetheart)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/sweetheart"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/sweetheart.txt
+    sha256: 5b153803649b4c437a668ffcc9fc63b95f84754966bdad1d227eb69fb2aa6f98
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-klutz
+    title: "呆瓜 (Klutz)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/klutz"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/klutz.txt
+    sha256: 511989529eb1042065eeef1c65ae019cf4fa831474ce660c9dae65afab9b16fb
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-barber
+    title: "理发师 (Barber)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/barber"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/barber.txt
+    sha256: 3f2300d20ce4272e97ac9f9f7bcb7c4d93096f5192a9dbdeff7e74c585fc01a8
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-mutant
+    title: "畸形秀演员 (Mutant)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/mutant"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/mutant.txt
+    sha256: 80279faf8021b76552d9029348b8231fd458848224fba12a9530ecaee2c13950
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-witch
+    title: "女巫 (Witch)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/witch"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/witch.txt
+    sha256: 22983b9d69dfcc22843bbbcab24d3518121edd688d5e2bd2194e1de2ca6ee57d
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-cerenovus
+    title: "洗脑师 (Cerenovus)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/cerenovus"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/cerenovus.txt
+    sha256: 6fc949e64187ab1cee0eb3b992ba0a9c8fc3d6b4519773c11b4ec945297718a0
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-pithag
+    title: "麻脸巫婆 (Pit-Hag)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/pit-hag"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/pithag.txt
+    sha256: 16fe0a4a47aa9acc2810deb123c448d3a70f0a85de0683a5f1fad1aec5b05662
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-eviltwin
+    title: "镜像双子 (Evil Twin)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/evil_twin"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/eviltwin.txt
+    sha256: b0ca9c3d6cb7ad4716c9fcebb482172967dd9aede7ffa97dc83ff778e1d92409
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-nodashii
+    title: "诺-达鲺 (No Dashii)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/no_dashii"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/nodashii.txt
+    sha256: a46378ec44abbdc735334f10c62281717ca9787e7594afa6b1412a45520b7ad7
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-vigormortis
+    title: "亡骨魔 (Vigormortis)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/vigormortis"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/vigormortis.txt
+    sha256: 45de904e66303d62d1660747bff5f1e62c8a62e7145ebb2296f970f9132384ba
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-vortox
+    title: "涡流 (Vortox)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/vortox"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/vortox.txt
+    sha256: d4868610d403ac9da65a3c4f50445263343c06bcb54917599d0c886ed989131d
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  - id: zh-ran-fanggu
+    title: "方古 (Fang Gu)"
+    authority: crosscheck
+    language: zh
+    url: "https://ran.dogyupi.com/roles/fang_gu"
+    version: "2026-12-11"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-ran/fanggu.txt
+    sha256: cc9e49aee4f7094810d8efa117e21c4bed6ef1355296abb93a6c31a97bdbb9a4
+    notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
+  # English inferred in this repository from Chinese passages (D25); not official text.
+  - id: en-inferred-artist
+    title: "Artist: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-artist
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5126"
+    version: "5126"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/artist.md
+    sha256: 16c0d7825edcecc4396d2d676ad02592b5265d5c5450a86be456d38e22b8146b
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-artist. Not official English text."
+  - id: en-inferred-assassin
+    title: "Assassin: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-assassin
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3006"
+    version: "3006"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/assassin.md
+    sha256: 1f4c3743849ffdf0385e2a26a478f4119e5c036ebec21e91e6ede7454ea36723
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-assassin. Not official English text."
+  - id: en-inferred-barber
+    title: "Barber: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-barber
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5874"
+    version: "5874"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/barber.md
+    sha256: 919a896d6c3df451ff29eac101fd88754458cfc6d2c27688369cfb001c895b7a
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-barber. Not official English text."
+  - id: en-inferred-butler
+    title: "Butler: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-butler
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6063"
+    version: "6063"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/butler.md
+    sha256: 726a1eed55aacccadc1dad385d7b787d36f16562d4c1a182266fbe9e4941d335
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-butler. Not official English text."
+  - id: en-inferred-cerenovus
+    title: "Cerenovus: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-cerenovus
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4198"
+    version: "4198"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/cerenovus.md
+    sha256: 1beeae2196e8ae9c89af8e6924c3e9a61867ddb576bfc47d8f4a2d00159988e1
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-cerenovus. Not official English text."
+  - id: en-inferred-chambermaid
+    title: "Chambermaid: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-chambermaid
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4776"
+    version: "4776"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/chambermaid.md
+    sha256: b0355a1bc5ad79e6acf3dc5feeef8a8e741cb4cc61dae832ad0a88958fe60a54
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-chambermaid. Not official English text."
+  - id: en-inferred-chef
+    title: "Chef: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-chef
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2956"
+    version: "2956"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/chef.md
+    sha256: 919b4a795bf527f51cff6c89511566ff342af78e8d65a311a25e95785e0dafbb
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-chef. Not official English text."
+  - id: en-inferred-clockmaker
+    title: "Clockmaker: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-clockmaker
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6181"
+    version: "6181"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/clockmaker.md
+    sha256: 190df1513facf7696a8b8ea1d4ed486bf8d1431323a38affed5d879ef1d4fffb
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-clockmaker. Not official English text."
+  - id: en-inferred-courtier
+    title: "Courtier: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-courtier
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6195"
+    version: "6195"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/courtier.md
+    sha256: 86f71ef9fb80578333d6187764a59dcfc3a887044cd9b5f2a951812970a7af64
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-courtier. Not official English text."
+  - id: en-inferred-devilsadvocate
+    title: "Devil's Advocate: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-devilsadvocate
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4894"
+    version: "4894"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/devilsadvocate.md
+    sha256: b5734b81bccd408b86f81ab36612e1c7e4da23ea74e9f2458d8ccdd5791bd12e
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-devilsadvocate. Not official English text."
+  - id: en-inferred-drunk
+    title: "Drunk: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-drunk
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6550"
+    version: "6550"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/drunk.md
+    sha256: 9ebf6868149adb4eb0653df222af923dfd3512c0dddd6741adede6a4fa9fc9be
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-drunk. Not official English text."
+  - id: en-inferred-empath
+    title: "Empath: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-empath
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2957"
+    version: "2957"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/empath.md
+    sha256: ab0b0f5038480fbc8b8c95c2207e75982b417e2a9f321d87587a4ebc14b905f7
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-empath. Not official English text."
+  - id: en-inferred-eviltwin
+    title: "Evil Twin: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-eviltwin
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6145"
+    version: "6145"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/eviltwin.md
+    sha256: 8b640d1fe4ca4ad1c45c1bd77790fe070f2e53fcaaa92f7f6aff8b72583afaa2
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-eviltwin. Not official English text."
+  - id: en-inferred-exorcist
+    title: "Exorcist: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-exorcist
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6223"
+    version: "6223"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/exorcist.md
+    sha256: 6f918f4b82d8babaf352bf67c68fb746d367ee47f693f5e3cc4e7b2940c92d6c
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-exorcist. Not official English text."
+  - id: en-inferred-fanggu
+    title: "Fang Gu: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-fanggu
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6554"
+    version: "6554"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/fanggu.md
+    sha256: 4bc5f1d17220750cbe0097b9e877d0d374e151e1ca8ea2ffc488bb79798d25c0
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-fanggu. Not official English text."
+  - id: en-inferred-flowergirl
+    title: "Flowergirl: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-flowergirl
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4890"
+    version: "4890"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/flowergirl.md
+    sha256: 6eac8999ad051d225d2db7bf900ae98af256eb8113894c7504f86fbf550a8280
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-flowergirl. Not official English text."
+  - id: en-inferred-fortuneteller
+    title: "Fortune Teller: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-fortuneteller
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4355"
+    version: "4355"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/fortuneteller.md
+    sha256: 26c0284d91dde818f7e7cb85f38d16f8230c4fc7d358e4981cf70887b36c62fa
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-fortuneteller. Not official English text."
+  - id: en-inferred-gambler
+    title: "Gambler: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-gambler
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6359"
+    version: "6359"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/gambler.md
+    sha256: 83d757de89afe18ffe69bad1339c38b620373f0ae36af04609e768a82eeddd1f
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-gambler. Not official English text."
+  - id: en-inferred-godfather
+    title: "Godfather: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-godfather
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6176"
+    version: "6176"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/godfather.md
+    sha256: 76e445e6c26db5cb23ca39d89d7023e06d18afc5b93011986ba222315dc77c25
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-godfather. Not official English text."
+  - id: en-inferred-goon
+    title: "Goon: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-goon
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6559"
+    version: "6559"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/goon.md
+    sha256: b0619cae9f0eae87459394ca0628a0d2451e01cc6e3ba1fe4e3d44ac2878e7e6
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-goon. Not official English text."
+  - id: en-inferred-gossip
+    title: "Gossip: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-gossip
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3537"
+    version: "3537"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/gossip.md
+    sha256: c700332c839426b70d9e0b262d6eb915b59a2fe4091b4b12d58008caab86bbf6
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-gossip. Not official English text."
+  - id: en-inferred-grandmother
+    title: "Grandmother: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-grandmother
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6162"
+    version: "6162"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/grandmother.md
+    sha256: c5f78f7f22dae8f164589006667b4f86ef712390cb2b299b0d31ec9bf3352e11
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-grandmother. Not official English text."
+  - id: en-inferred-imp
+    title: "Imp: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-imp
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6230"
+    version: "6230"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/imp.md
+    sha256: 5e2a323d3ca2c3c183bf01b253808aa747ee17c2b489efff723f65c8ea918709
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-imp. Not official English text."
+  - id: en-inferred-important-details
+    title: "Important details (重要细节): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-important-details
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4183"
+    version: "4183"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/important-details.md
+    sha256: dc2e9bbafcfcc96d11e314d21fb6e87ca460ccd00165811ebd3fe20bca115c36
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-important-details. Not official English text."
+  - id: en-inferred-innkeeper
+    title: "Innkeeper: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-innkeeper
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6163"
+    version: "6163"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/innkeeper.md
+    sha256: 7f61946b635a904e5e020d152492590ee6093aa01ec0805b0f6e526ed9b8c157
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-innkeeper. Not official English text."
+  - id: en-inferred-investigator
+    title: "Investigator: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-investigator
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6197"
+    version: "6197"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/investigator.md
+    sha256: 1d882595e23a580962386db5d1568dbc156f9f6fc8aa9b5ba4f448b84b25ba84
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-investigator. Not official English text."
+  - id: en-inferred-juggler
+    title: "Juggler: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-juggler
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5407"
+    version: "5407"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/juggler.md
+    sha256: bb665c26022fbf1f937b0a643458c2ad893741770dcdce64083f9d8f147ecb51
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-juggler. Not official English text."
+  - id: en-inferred-librarian
+    title: "Librarian: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-librarian
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6235"
+    version: "6235"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/librarian.md
+    sha256: f2b5c04a356ed028b45338f1bdb7e5acbcc9d6474aa01cb6ea5074efd048d192
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-librarian. Not official English text."
+  - id: en-inferred-lunatic
+    title: "Lunatic: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-lunatic
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6548"
+    version: "6548"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/lunatic.md
+    sha256: 6e2feb827e78480e2643e5c2ba424b9bc56d89222eeebe4a3cd7bb5b69ac3e3b
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-lunatic. Not official English text."
+  - id: en-inferred-mastermind
+    title: "Mastermind: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-mastermind
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6133"
+    version: "6133"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/mastermind.md
+    sha256: d125352ec5e781626f3908a65f2c7f617108a31544025fe6adede6f3285b41bf
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-mastermind. Not official English text."
+  - id: en-inferred-mathematician
+    title: "Mathematician: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-mathematician
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6442"
+    version: "6442"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/mathematician.md
+    sha256: e06a85a634ff2508c41e1988c9f9caefbe98e5775317d9ba6231d93ab0b94855
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-mathematician. Not official English text."
+  - id: en-inferred-mayor
+    title: "Mayor: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-mayor
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6239"
+    version: "6239"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/mayor.md
+    sha256: 3b80672304b5484b924bc99daad73f59fb6c2d36b3fd6e42061908cfd7037f11
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-mayor. Not official English text."
+  - id: en-inferred-minstrel
+    title: "Minstrel: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-minstrel
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5429"
+    version: "5429"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/minstrel.md
+    sha256: 51d8d462d80e5d306f8b68b7650a75ea64754da41f3eee87380c4a5c963ca2b7
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-minstrel. Not official English text."
+  - id: en-inferred-monk
+    title: "Monk: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-monk
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6470"
+    version: "6470"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/monk.md
+    sha256: af33fd2523b1e95b2243142e808720cf72eed2403ea38f5654d9b00bf4016859
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-monk. Not official English text."
+  - id: en-inferred-nodashii
+    title: "No Dashii: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-nodashii
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5652"
+    version: "5652"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/nodashii.md
+    sha256: 3f18a6efc476744eb16b75188bc26c1ed00d508974accc146d78aae75d99ef81
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-nodashii. Not official English text."
+  - id: en-inferred-philosopher
+    title: "Philosopher: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-philosopher
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5125"
+    version: "5125"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/philosopher.md
+    sha256: e613e238962b7c761b1730998736ef126554bb36b2b59094ff19260b80665d0d
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-philosopher. Not official English text."
+  - id: en-inferred-pithag
+    title: "Pit-Hag: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-pithag
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6212"
+    version: "6212"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/pithag.md
+    sha256: c8503349db7b585d1f064d168fbc67afa27d1faf8fbd2593755a61a49e26083d
+    notes: "8 passages, each rendered in English in this repository from zh-wiki-pithag. Not official English text."
+  - id: en-inferred-poisoner
+    title: "Poisoner: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-poisoner
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5857"
+    version: "5857"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/poisoner.md
+    sha256: 21eb5f770bc4644162667023520960de117a13a180692c7b96b05970b04fa925
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-poisoner. Not official English text."
+  - id: en-inferred-professor
+    title: "Professor: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-professor
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5030"
+    version: "5030"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/professor.md
+    sha256: 989a4bcbbcf51c20feb4479c88640bb3287ff95c348717182b70a551f3984c1d
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-professor. Not official English text."
+  - id: en-inferred-pukka
+    title: "Pukka: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-pukka
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6450"
+    version: "6450"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/pukka.md
+    sha256: ab8a9d29b09f2a0354eba9fb773ceb92c850172cd226219f46d2d7d5db375282
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-pukka. Not official English text."
+  - id: en-inferred-ravenkeeper
+    title: "Ravenkeeper: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-ravenkeeper
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4870"
+    version: "4870"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/ravenkeeper.md
+    sha256: eaa156a3c6030c05bfcc06688fb8dbda00c9546feea88ca69a3ad69a127b9d26
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-ravenkeeper. Not official English text."
+  - id: en-inferred-recluse
+    title: "Recluse: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-recluse
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6246"
+    version: "6246"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/recluse.md
+    sha256: f1a8df686206ce5404ed708672754ed2f490fbdd22b0d67161fc5647522bafb6
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-recluse. Not official English text."
+  - id: en-inferred-rules-summary
+    title: "Rules summary (规则概要): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-rules-summary
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2819"
+    version: "2819"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/rules-summary.md
+    sha256: 895c1b7a8ce927418c65c83b19aba4de08201d9f54c0c698fe2ba17a144cdc29
+    notes: "13 passages, each rendered in English in this repository from zh-wiki-rules-summary. Not official English text."
+  - id: en-inferred-sailor
+    title: "Sailor: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-sailor
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6479"
+    version: "6479"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/sailor.md
+    sha256: 6835a369516f30ec7f7894d92e4b7b832fe125de7430cee445104cffbe6c2f2f
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-sailor. Not official English text."
+  - id: en-inferred-saint
+    title: "Saint: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-saint
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4886"
+    version: "4886"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/saint.md
+    sha256: a5991785fdebafa8244dd79adc9246ee99358a96381d74d2725b752fab8f07e6
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-saint. Not official English text."
+  - id: en-inferred-scarletwoman
+    title: "Scarlet Woman: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-scarletwoman
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6413"
+    version: "6413"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/scarletwoman.md
+    sha256: 773a80eda309c15783a36af1d372047dc0ca7a83784e90d71da9a3ddba93d3a1
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-scarletwoman. Not official English text."
+  - id: en-inferred-seamstress
+    title: "Seamstress: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-seamstress
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5160"
+    version: "5160"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/seamstress.md
+    sha256: 7ac00e2dccb9469bc435d9c44072e7d04538d2afc1560358d1d515e7d22b17c6
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-seamstress. Not official English text."
+  - id: en-inferred-shabaloth
+    title: "Shabaloth: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-shabaloth
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5027"
+    version: "5027"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/shabaloth.md
+    sha256: 2afe0a9aa06df8ad3639aa2dc31c961b414ddad9466f75a77b79ad5943c9f7fe
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-shabaloth. Not official English text."
+  - id: en-inferred-slayer
+    title: "Slayer: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-slayer
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6237"
+    version: "6237"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/slayer.md
+    sha256: cf36b149be046c56ae8489a24501f1bd45458e44dfc9026a423897ed600dde08
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-slayer. Not official English text."
+  - id: en-inferred-snakecharmer
+    title: "Snake Charmer: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-snakecharmer
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6410"
+    version: "6410"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/snakecharmer.md
+    sha256: fda772fddfe7d459b64e2f7e5f926dbd89899fd808d8d49d4e883ac5f80a3982
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-snakecharmer. Not official English text."
+  - id: en-inferred-soldier
+    title: "Soldier: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-soldier
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6469"
+    version: "6469"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/soldier.md
+    sha256: aa158da3f441382b0dd5a19d7a7d8a0d4da4a8cc4668eecd312812d2bdc973c7
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-soldier. Not official English text."
+  - id: en-inferred-spy
+    title: "Spy: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-spy
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6248"
+    version: "6248"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/spy.md
+    sha256: 865eb525d6fc715eb635824bc0091bb23096cef2771f341784857270e0e7e62c
+    notes: "10 passages, each rendered in English in this repository from zh-wiki-spy. Not official English text."
+  - id: en-inferred-sweetheart
+    title: "Sweetheart: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-sweetheart
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3059"
+    version: "3059"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/sweetheart.md
+    sha256: 8ff3a6a5a9cc5ce5ddb210a920735a40d7444f92bcb8918c160bef4480b203e5
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-sweetheart. Not official English text."
+  - id: en-inferred-tealady
+    title: "Tea Lady: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-tealady
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2997"
+    version: "2997"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/tealady.md
+    sha256: 6c34a8be89a0cef9f00732abf6f6b641e5aaef6c4e3fdee913e3ae3adb3860a7
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-tealady. Not official English text."
+  - id: en-inferred-towncrier
+    title: "Town Crier: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-towncrier
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4969"
+    version: "4969"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/towncrier.md
+    sha256: e94209f54143d754600331d03b95b8d1ddb08c54c627038939600efdb51875f4
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-towncrier. Not official English text."
+  - id: en-inferred-undertaker
+    title: "Undertaker: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-undertaker
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6585"
+    version: "6585"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/undertaker.md
+    sha256: 24d882d1d61b49e8a08c57b02dae6913d930d5ad00729484e7718c26e0dc351c
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-undertaker. Not official English text."
+  - id: en-inferred-vigormortis
+    title: "Vigormortis: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-vigormortis
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6134"
+    version: "6134"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/vigormortis.md
+    sha256: 56de342dd18dc7077aff56f6bce2cfb9e6a76f59fb95e3a8de761d03d7f8d5ff
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-vigormortis. Not official English text."
+  - id: en-inferred-virgin
+    title: "Virgin: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-virgin
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4018"
+    version: "4018"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/virgin.md
+    sha256: f3d4f74864f3830f80879a253ece3054e6d967c1ba5c4c0ddc6a8da8f6daf2a7
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-virgin. Not official English text."
+  - id: en-inferred-vortox
+    title: "Vortox: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-vortox
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6198"
+    version: "6198"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/vortox.md
+    sha256: 5564ca7aba5067ba06143f94fc7bd2af20261d383b4ce9affe9bf77379d75105
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-vortox. Not official English text."
+  - id: en-inferred-washerwoman
+    title: "Washerwoman: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-washerwoman
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=2953"
+    version: "2953"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/washerwoman.md
+    sha256: a9cdd16a4d9f6f042f0448f374cd01ead6273f087de4088d0ab9f59256a51e76
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-washerwoman. Not official English text."
+  - id: en-inferred-witch
+    title: "Witch: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-witch
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4971"
+    version: "4971"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/witch.md
+    sha256: f21f54c227020ed7a9c861cf44e2f6bdca5f85a6dc67e900157debf19c5fdbe2
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-witch. Not official English text."
+  - id: en-inferred-zombuul
+    title: "Zombuul: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-zombuul
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5599"
+    version: "5599"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/zombuul.md
+    sha256: 5f48a63f3209afe7fb093ae6cb0b0cf02b1ce4be1da9b5b838d1af45c29b5a6f
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-zombuul. Not official English text."

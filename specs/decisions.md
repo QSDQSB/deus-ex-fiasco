@@ -66,10 +66,37 @@ Trouble Brewing, Bad Moon Rising and Sects & Violets, as in the specification. C
 **D19. The hosts the cloud environment allows.**
 `wiki.bloodontheclocktower.com`, `script.bloodontheclocktower.com`, `bloodontheclocktower.com` and `www.bloodontheclocktower.com` for English; `clocktower-wiki.gstonegames.com` and `ran.dogyupi.com` for Chinese. Both wikis are read through their MediaWiki API by a client that identifies itself.
 
-## Open
+**D20. What is pinned.**
+The list is `specs/ruleset-registry/pin-plan.yaml`, and `cargo pin` pins exactly that: 240 sources on 2026-12-11.
+- The script tool's character data, jinxes and night order.
+- From the English wiki: the 72 character pages, Rules Explanation, Setup, Abilities, States, Alignment, Character Types, Glossary, the three script pages, and Storyteller Advice as guidance.
+- From 钟楼百科: the same 72 characters, 规则概要, 重要细节, 术语汇总, 规则解释, 夜晚行动顺序一览, 相克规则, the three script pages, and 给说书人的建议 as guidance.
+- From ran.dogyupi.com: its 72 character pages, as cross-check copies.
 
-How a rule entry cites the English and the Chinese passage together, and how a cross-check comparison is recorded, are settled when the sources are pinned (M0). Until then the registry format cites one source per rule.
+Which characters belong to a script is read from the script tool's data, not from a wiki category. Travellers are left out, as the specification excludes them. So is "Qutler", a page created on 1 April 2026 in the English wiki's Trouble Brewing category that the script tool's data does not contain.
+
+**D21. The three base scripts have 72 characters.**
+Closes D10. The script tool's data gives 22 for Trouble Brewing, 25 for Bad Moon Rising and 25 for Sects & Violets, Travellers aside, and both wikis have a page for each. The specification's 75 (§2 and §12) is superseded.
+
+**D22. A rule cites its English passage, and its Chinese passage once the two have been compared.**
+`source` must be an official English text or a house rule. `sourceZh` is added when someone has compared the Chinese passage with the English one, and must be an official Chinese text. The build refuses either in the wrong language, and the ledger shows which rules are still `en only`.
+
+**D23. Every English and Chinese pair is compared right after pinning.**
+Before any rule is registered, an agent compares each character and rules page in the two languages, and each ran.dogyupi.com copy with 钟楼百科, and reports candidate differences in `specs/ruleset-registry/language-differences.md`. The agent flags and decides nothing; each difference is a conflict for the project owner under D17.
+
+**D24. How the text is fetched and kept.**
+`cargo pin` (`apps/pin`) fetches every source in the plan at its current version, checks it, and only then replaces `specs/sources/` and writes `sources.yaml`; a moved pin shows up as a diff to read. A wiki page is kept as the wikitext of its revision, checked against the hash the wiki gives. The helper site's pages are kept as their visible text. The night order is decoded from the script tool's application bundle, which carries it embedded. The title of a character's 钟楼百科 page comes from the helper site's link and is accepted only if that page names the character in English. The build recomputes the hash of every committed text, so an edited source fails it. `cargo pin` uses the network and is not among the pre-approved commands of D12.
+
+**D25. Where the English text is silent, the rule cites English inferred from the Chinese passage.**
+Refines D22. The comparison of D23 found 347 candidate differences; in 170 of them only 钟楼百科 says anything, mostly in its rule-detail and reminder-token sections. The rules keep one English version all the same. Each such finding was checked again by a subagent against both pages, and where the Chinese passage is sound and nothing in the English contradicts it, the subagent wrote an English rendering of exactly that passage. The renderings are committed under `specs/sources/en-inferred/`, one file per Chinese page, each quoting its Chinese passage exactly and labelled as inferred, not official. `cargo pin inferred` checks every quote and the hash of the Chinese text each file was read from, and records the files in `sources.yaml` with authority `inferred` and the Chinese source they come from (`inferredFrom`). A rule may cite an inferred passage as `source` only together with the Chinese passage it renders as `sourceZh`; the build refuses anything else, and the ledger shows such a rule as `zh (en inferred)`. Every rule cites English, so a rule resting on Chinese text alone is refused. A finding the second reading judged a conflict or unclear gets no English; it is brought to the owner under D17. If a Chinese page is pinned again at another revision, the English inferred from it is inferred again before `cargo pin` accepts it.
+(The owner first ruled that the Chinese text could justify a rule alone, then replaced that ruling with this one on the same day.)
+
+**D26. The night order follows 钟楼百科.**
+An owner's ruling on a conflict under D17. On other nights the script tool and the 钟楼百科 page 夜晚行动顺序一览 order six characters differently: Butler and Undertaker in Trouble Brewing, Courtier, Innkeeper and Professor in Bad Moon Rising, Pit-Hag in Sects & Violets. The Chinese page says it moved them on purpose. The engine uses the Chinese page's recommended order, and rules about night order cite `zh-wiki-night-order`. The first night is the same in both.
+
+**D27. Two-sided differences are ruled on per character, when its rules are registered.**
+The 165 findings of `language-differences.md` that quote both texts, 30 of them about an ability line, are brought to the project owner character by character as that character's rules are written, starting with the first M1 slice (D14). Nothing is ruled on before it is needed.
 
 ## Sequencing
 
-The skeleton is merged on its own. Pinning the sources (M0) follows in a separate change, then the survey of community projects, then the M1 vertical slice.
+The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). Next come the survey of community projects, then the M1 vertical slice.
