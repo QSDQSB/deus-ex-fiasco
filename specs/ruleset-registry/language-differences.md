@@ -6,7 +6,7 @@ The findings themselves are not rulings. Where both texts speak and differ, the 
 
 ## Rulings so far
 
-- **Text only in Chinese** can justify a rule alone (D25). This covers the findings whose English side is "absent"; they need no further ruling unless the Chinese passage itself is unclear.
+- **Text only in Chinese** is cited through English inferred from it (D25). Each finding whose English side is "absent" was read again; its entry below says what came of it: the inferred English in `specs/sources/en-inferred/`, or a conflict or an unclear passage for the owner.
 - **Night order:** the engine follows 钟楼百科's recommended order (D26).
 - **Findings that quote both texts** are ruled on per character when its rules are registered (D27). None has been ruled on yet.
 
@@ -88,12 +88,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "[[厨师]]的能力探查的是相邻玩家，且并未加“存活”这一附加条件。"
 - The Chinese page states explicitly that the Chef's ability looks at neighbouring players with no "alive" condition. The English page does not say whether dead players count.
+- Second reading (D25): English inferred in `en-inferred-chef`, under chef.3.
 
 **chef.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "在游戏中途产生的[[厨师]]，获取到的信息仍然会考虑仍然在游戏中的所有玩家（已经提前离开游戏的旅行者则不算在内）。"
 - The Chinese page says a Chef created mid-game counts all players still in the game, excluding Travellers who have already left. The English page says nothing about a Chef created mid-game or about departed Travellers.
+- Second reading (D25): English inferred in `en-inferred-chef`, under chef.4.
 
 ### investigator (Investigator / 调查员)
 
@@ -108,18 +110,21 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在仅有一名爪牙且为[[间谍]]的情况下，[[调查员]]可能会将[[间谍]]当作非爪牙角色，从而得知没有爪牙在场。"
 - The Chinese page says that when the only Minion is the Spy, the Investigator may register the Spy as a non-Minion and learn that no Minions are in play. The English page has no such outcome.
+- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: ""You start knowing that 1 of 2 players is a particular Minion."". The outcome rests on the Chinese ability text, which adds "or you learn that no Minion is in play"; the English ability states only that the Investigator learns that 1 of 2 players is a particular Minion and has no zero outcome (unlike the English Librarian ability), so learning that no Minion is in play is not compatible with the English text.
 
 **investigator.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "此时有新的[[调查员]]产生时，也会因此得知“0”。"
 - The Chinese page says an Investigator created mid-game when no Minion is in play (it names the Pit-Hag as a cause) learns "0". The English page does not cover this case.
+- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: ""You start knowing that 1 of 2 players is a particular Minion."". The Chinese gives the Investigator a "0" outcome that comes from the Chinese ability's "or you learn that no Minion is in play" clause, which the English ability does not contain, so the two texts differ on whether the Investigator can learn "0" at all.
 
 **investigator.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "但即使如此，说书人也应该让[[调查员]]得知爪牙角色"
 - The Chinese page says a drunk or poisoned Investigator may be shown a wrong player, a wrong character or both, but the Storyteller should still show a Minion character. The English page gives no instruction for a drunk or poisoned Investigator.
+- Second reading (D25): English inferred in `en-inferred-investigator`, under investigator.4.
 
 **investigator.5** · how to run · could change play: unsure
 
@@ -134,12 +139,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在极端情况下（如5人局且有[[男爵]]在场时），洗衣妇会得知自己与任意一名玩家之中有[[洗衣妇]]"
 - The Chinese page says the Washerwoman can never learn that no Townsfolk is in play, and that in an extreme case (5 players with a Baron) she learns that herself or any other player is the Washerwoman; it also tells the Storyteller to adjust the setup to avoid this. The English page says nothing about this case.
+- Second reading (D25): English inferred in `en-inferred-washerwoman`, under washerwoman.1.
 
 **washerwoman.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "但即使如此，说书人也应该让洗衣妇得知镇民角色"
 - The Chinese page says a drunk or poisoned Washerwoman may be shown a wrong player, a wrong character or both, but the Storyteller should still show a Townsfolk character. The English page gives no instruction for a drunk or poisoned Washerwoman.
+- Second reading (D25): English inferred in `en-inferred-washerwoman`, under washerwoman.2.
 
 **washerwoman.3** · how to run · could change play: unsure
 
@@ -154,24 +161,28 @@ Notes from the comparison:
 - English: absent
 - Chinese: "或者，如果说书人由于场上无外来者而未放置这两个标记，则对图书管理员展示手势“0”。"
 - The Chinese How to Run tells the Storyteller to place no tokens and show a "0" gesture when no Outsider is in play. The English How to Run gives no procedure for the zero case (the English ability text and an example do mention the zero outcome).
+- Second reading (D25): English inferred in `en-inferred-librarian`, under librarian.1.
 
 **librarian.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "但即使如此，说书人也应该让[[图书管理员]]得知外来者角色"
 - The Chinese page says a drunk or poisoned Librarian may be shown a wrong player, a wrong character or both, but the Storyteller should still show an Outsider character. The English page gives no instruction for a drunk or poisoned Librarian.
+- Second reading (D25): English inferred in `en-inferred-librarian`, under librarian.2.
 
 **librarian.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "因此醉酒或中毒的[[图书管理员]]在某些情况下，说书人也可以给出“0”这样的信息以进行信息混淆。"
 - The Chinese page says the Storyteller may in some cases give "0" to a drunk or poisoned Librarian as false information. The English page does not address this.
+- Second reading (D25): English inferred in `en-inferred-librarian`, under librarian.3.
 
 **librarian.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "[[图书管理员]]能将[[间谍]]当作外来者，并得知[[间谍]]和任意其他玩家之中有一个任意外来者角色。"
 - The Chinese page states that the Spy can register as an Outsider to the Librarian, who then learns that the Spy or any other player is any Outsider character. The English page does not mention the Spy at all.
+- Second reading (D25): English inferred in `en-inferred-librarian`, under librarian.4.
 
 **librarian.5** · how to run · could change play: unsure
 
@@ -186,6 +197,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "因此在当晚复活的角色（通常会是在[[共情者]]行动之前复活），也可能会因为成为与[[共情者]]邻近的存活玩家，从而影响[[共情者]]获取的信息。"
 - The Chinese page adds that a player resurrected that night can become one of the Empath's alive neighbours and so change the Empath's number. The English page says the information is accurate at dawn but does not mention resurrection.
+- Second reading (D25): English inferred in `en-inferred-empath`, under empath.1.
 
 ### fortuneteller (Fortune Teller / 占卜师)
 
@@ -206,30 +218,35 @@ Notes from the comparison:
 - English: absent
 - Chinese: "以为自己是[[占卜师]]的[[酒鬼]]因为不具有[[占卜师]]的能力，也就因此不会有“干扰项”这个标记。[[提线木偶]]同理。"
 - The Chinese page says a Drunk (or Marionette) who thinks they are the Fortune Teller has no Red Herring token. The English page does not address this.
+- Second reading (D25): English inferred in `en-inferred-fortuneteller`, under fortuneteller.3.
 
 **fortuneteller.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "[[占卜师]]因为选择“干扰项”而得知“是”不会计入到[[数学家]]的能力检测中"
 - The Chinese page gives a Mathematician interaction: a "yes" caused by the Red Herring does not count for the Mathematician, but a "no" on the Red Herring while drunk or poisoned does. The English page has no Mathematician interaction.
+- Second reading (D25): English inferred in `en-inferred-fortuneteller`, under fortuneteller.4.
 
 **fortuneteller.5** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "如果[[涡流]]在场，[[占卜师]]仅仅选中了“干扰项”会得知“是”"
 - The Chinese page gives a Vortox interaction: with a Vortox in play, a Fortune Teller who chose only the Red Herring (no Demon) learns "yes". The English page has no Vortox interaction.
+- Second reading (D25): English inferred in `en-inferred-fortuneteller`, under fortuneteller.5.
 
 **fortuneteller.6** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "会让[[占卜师]]不再把“干扰项”错认成恶魔。"
 - The Chinese page gives a Barista interaction: while the Barista's "true information" effect applies, the Red Herring no longer registers as a Demon to the Fortune Teller. The English page has no Barista interaction.
+- Second reading (D25): English inferred in `en-inferred-fortuneteller`, under fortuneteller.6.
 
 **fortuneteller.7** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "移除时机：占卜师死亡或离场时。"
 - The Chinese reminder-token section says the Red Herring token is removed when the Fortune Teller dies or leaves play. The English page gives no instruction on removing the RED HERRING token.
+- Second reading (D25): English inferred in `en-inferred-fortuneteller`, under fortuneteller.7.
 
 **fortuneteller.8** · how to run · could change play: unsure
 
@@ -250,6 +267,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在夜晚因处决而死亡的玩家其角色不会被[[送葬者]]得知。"
 - The Chinese page states that a player who dies by execution at night is not learned by the Undertaker. The English page has no statement about executions at night.
+- Second reading (D25): English inferred in `en-inferred-undertaker`, under undertaker.2.
 
 **undertaker.3** · clarification · could change play: possibly
 
@@ -262,18 +280,21 @@ Notes from the comparison:
 - English: absent
 - Chinese: "如果白天无人被处决，或发生了处决但无人死亡，但[[涡流]]在场，[[送葬者]]不会因此得知错误的信息。"
 - The Chinese page gives a Vortox interaction: with no death by execution, the Undertaker gets no information and so no false information from the Vortox. The English page has no Vortox interaction.
+- Second reading (D25): English inferred in `en-inferred-undertaker`, under undertaker.4.
 
 **undertaker.5** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "放置条件：在因处决而死亡的玩家的角色标记旁放置，而不论此时送葬者是否醉酒中毒。"
 - The Chinese reminder-token section says the DIED TODAY token is placed whether or not the Undertaker is drunk or poisoned. The English How to Run does not mention drunkenness or poisoning.
+- Second reading (D25): English inferred in `en-inferred-undertaker`, under undertaker.5.
 
 **undertaker.6** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "因此如果送葬者在游戏中途产生，仍然要根据当前情况补放标记，而不是因为没有放置标记便不在夜晚告知送葬者信息。"
 - The Chinese page says an Undertaker created mid-game still gets the token placed retroactively and is told that day's executed character that night. The English page does not cover an Undertaker created mid-game.
+- Second reading (D25): English inferred in `en-inferred-undertaker`, under undertaker.6.
 
 ### monk (Monk / 僧侣)
 
@@ -306,6 +327,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "[[僧侣]]无法保护的效果包括：复活（[[沙巴洛斯]]和[[哈迪寂亚]]），来自与该玩家（保护目标）阵营相同的恶魔对他进行的角色变化，照看[[小怪宝]]，成为[[痢蛭]]的寄生对象"
 - The Chinese page lists Demon effects the Monk does not stop: resurrection (Shabaloth, Al-Hadikhia), character change by a Demon of the same alignment as the target, babysitting Lil' Monsta, and becoming the Lleech's host (only the poisoning is prevented). The English page has no list of unprotected effects.
+- Second reading (D25): English inferred in `en-inferred-monk`, under monk.5.
 
 **monk.6** · clarification · could change play: unsure
 
@@ -332,6 +354,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "移除时机：猎手死亡或离场时。"
 - The Chinese reminder-token section says the NO ABILITY token is removed when the Slayer dies or leaves play. The English page gives no instruction on removing it.
+- Second reading (D25): English inferred in `en-inferred-slayer`, under slayer.3.
 
 ### soldier (Soldier / 士兵)
 
@@ -358,6 +381,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "[[士兵]]无法免疫的效果包括：来自与该玩家（保护目标）阵营相同的恶魔对他进行的角色变化，照看[[小怪宝]]，成为[[痢蛭]]的寄生对象"
 - The Chinese page lists Demon effects the Soldier is not immune to: character change by a Demon of the same alignment, babysitting Lil' Monsta, and becoming the Lleech's host (only the poisoning is prevented). The English page has no list of such effects.
+- Second reading (D25): English inferred in `en-inferred-soldier`, under soldier.4.
 
 ### ravenkeeper (Ravenkeeper / 守鸦人)
 
@@ -372,12 +396,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "醉酒或中毒的[[守鸦人]]，或是以为自己是[[守鸦人]]的[[酒鬼]]或[[提线木偶]]如果在夜晚死亡，仍然会被唤醒并使用能力。"
 - The Chinese page says a drunk or poisoned Ravenkeeper, or a Drunk or Marionette who thinks they are the Ravenkeeper, is still woken to use the ability when dying at night. The English page gives no instruction for these cases.
+- Second reading (D25): English inferred in `en-inferred-ravenkeeper`, under ravenkeeper.2.
 
 **ravenkeeper.3** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "只要[[守鸦人]]死在夜晚，不论因什么原因而死，他都能被唤醒并使用能力。"
 - The Chinese page states explicitly that the Ravenkeeper is woken whatever the cause of the death at night. The English page says "If you die at night" without commenting on the cause.
+- Second reading (D25): the English text already says this: "If the Ravenkeeper died tonight, wake them.". No English inferred.
 
 ### mayor (Mayor / 镇长)
 
@@ -830,6 +856,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在绝大多数情况下，祖母得知的角色都应该是善良角色。"
 - The Chinese adds a rule detail that the character shown to the Grandmother should be a good character "in the vast majority of cases", with a rationale about what an evil character would reveal; this wording leaves room for exceptions. The English has no such statement and only describes the Grandchild as a good Townsfolk or Outsider.
+- Second reading (D25): English inferred (a recommendation to the Storyteller) in `en-inferred-grandmother`, under grandmother.2.
 
 ### sailor (Sailor / 水手)
 
@@ -844,12 +871,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "若此时水手醉酒中毒，不放置该标记。"
 - The Chinese states that if the Sailor is drunk or poisoned when choosing, no DRUNK reminder is placed (nobody becomes drunk). The English page does not state this.
+- Second reading (D25): English inferred in `en-inferred-sailor`, under sailor.2.
 
 **sailor.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "移除时机：在黄昏时，或水手死亡或离场时。"
 - The Chinese says the Sailor's DRUNK reminder is removed at dusk or when the Sailor dies or leaves play. The English page gives only "until dusk" and does not say the drunkenness ends when the Sailor dies or leaves.
+- Second reading (D25): English inferred in `en-inferred-sailor`, under sailor.3.
 
 ### chambermaid (Chambermaid / 侍女)
 
@@ -864,6 +893,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "[[引路人]]：侍女会得知引路人是否醒来，即使她是在引路人之前醒来。"
 - The Chinese lists an extra jinx with a character (引路人, from the Chinese-only 华灯 series) that the English page does not list. The Mathematician jinx is in both.
+- Second reading (D25): English inferred in `en-inferred-chambermaid`, under chambermaid.2.
 
 **chambermaid.3** · example · could change play: unsure
 
@@ -884,12 +914,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "若此时旅店老板醉酒中毒，不放置该标记。"
 - The Chinese states that if the Innkeeper is drunk or poisoned when choosing, the "cannot die" reminders are not placed. The English page has no explicit instruction for this (it only describes the case of the Innkeeper being made drunk by their own choice).
+- Second reading (D25): English inferred in `en-inferred-innkeeper`, under innkeeper.2.
 
 **innkeeper.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "放置时机：在成功放置了旅店老板的“不会死亡”提示标记后。"
 - The Chinese says the DRUNK reminder is placed only after the "cannot die" reminders were successfully placed, so a drunk or poisoned Innkeeper makes nobody drunk. The English does not say whether a malfunctioning Innkeeper still makes one chosen player drunk.
+- Second reading (D25): English inferred in `en-inferred-innkeeper`, under innkeeper.3.
 
 **innkeeper.4** · only in chinese · could change play: possibly
 
@@ -910,6 +942,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "若此时赌徒醉酒中毒，则无论猜测正确与否，均不放置该标记。"
 - The Chinese states that a drunk or poisoned Gambler does not die whether the guess is right or wrong (and that the death marker is placed only if the Gambler "can die"). The English page says nothing about a drunk or poisoned Gambler.
+- Second reading (D25): English inferred in `en-inferred-gambler`, under gambler.1.
 
 ### exorcist (Exorcist / 驱魔人)
 
@@ -936,24 +969,28 @@ Notes from the comparison:
 - English: absent
 - Chinese: "（如果驱魔人指向上一夜选择过的玩家，摇头表示否定，并让他指向另一名玩家。）"
 - The Chinese "how to run" tells the Storyteller to shake their head and have the Exorcist choose again if they point at last night's player. The English states the restriction but gives no instruction for an invalid choice.
+- Second reading (D25): English inferred in `en-inferred-exorcist`, under exorcist.4.
 
 **exorcist.5** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "不论驱魔人是否醉酒中毒，都要放置该标记。"
 - The Chinese says the CHOSEN reminder is placed even when the Exorcist is drunk or poisoned (so the "different to last night" restriction is tracked regardless). The English does not say whether a drunk or poisoned Exorcist's choice is marked.
+- Second reading (D25): English inferred in `en-inferred-exorcist`, under exorcist.5.
 
 **exorcist.6** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "移除时机：在驱魔人选择了下一个目标后，或驱魔人死亡或离场时。"
 - The Chinese says the CHOSEN reminder stays until the Exorcist chooses the next target, or the Exorcist dies or leaves play. The English never says when the CHOSEN reminder is removed (relevant to how long a player counts as "Exorcist-chosen").
+- Second reading (D25): English inferred in `en-inferred-exorcist`, under exorcist.6.
 
 **exorcist.7** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "[[姑获鸟]]：一名已获得过爪牙能力的姑获鸟被驱魔人选中，他能够因为爪牙的能力被唤醒。"
 - The Chinese lists an extra jinx with a character (姑获鸟, from the Chinese-only 华灯 series) that the English page does not list. The Leviathan, Riot and Yaggababble jinxes are in both.
+- Second reading (D25): English inferred in `en-inferred-exorcist`, under exorcist.7.
 
 ### gossip (Gossip / 造谣者)
 
@@ -962,6 +999,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "因此如果造谣者在游戏中途产生，仍然要根据当前情况补放标记（如果那个玩家在白天进行了公开声明且为真）"
 - The Chinese says that if a Gossip comes into being mid-game, the ability still applies retroactively: if that player made a true public statement that day, a player still dies that night. The English page says nothing about a Gossip created mid-game.
+- Second reading (D25): English inferred in `en-inferred-gossip`, under gossip.1.
 
 **gossip.2** · only in chinese · could change play: possibly
 
@@ -988,6 +1026,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "如果侍臣死亡或离场，则改为移除标记。"
 - The Chinese says the Courtier's DRUNK reminders are removed if the Courtier dies or leaves play, ending the drunkenness early. The English page describes the drunkenness pausing while the Courtier is drunk or poisoned but says nothing about the Courtier dying or leaving.
+- Second reading (D25): English inferred in `en-inferred-courtier`, under courtier.3.
 
 **courtier.4** · how to run · could change play: unsure
 
@@ -1026,18 +1065,21 @@ Notes from the comparison:
 - English: absent
 - Chinese: "如果在城镇广场上没有死亡玩家，则无需唤醒教授（即使可能已经有人死亡，但还未被说书人告知）。"
 - The Chinese says the Professor need not be woken when no player is shown as dead in the town square, even if someone has already died but has not yet been announced. The English says to wake the Professor each night except the first, with no such exception.
+- Second reading (D25): English inferred in `en-inferred-professor`, under professor.2.
 
 **professor.3** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "[[侍女]]也不会因此检测到教授因为自身能力被唤醒。"
 - The Chinese adds an interaction: in the situation of finding 2, the Chambermaid does not detect the Professor as having woken due to their ability. The English page has no such interaction.
+- Second reading (D25): English inferred in `en-inferred-professor`, under professor.3.
 
 **professor.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "[[狸猫]]：如果狸猫与使用过能力的教授交换角色，新教授仍然失去能力。"
 - The Chinese lists a jinx with a character (狸猫, from the Chinese-only 华灯 series); the English page lists no jinxes for the Professor.
+- Second reading (D25): English inferred in `en-inferred-professor`, under professor.4.
 
 **professor.5** · clarification · could change play: unsure
 
@@ -1058,6 +1100,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "吟游诗人死亡或离场时，也要移除此标记。"
 - The Chinese says the EVERYONE IS DRUNK reminder is also removed when the Minstrel dies or leaves play, ending the drunkenness early. The English only says the reminder is removed at dusk tomorrow.
+- Second reading (D25): English inferred in `en-inferred-minstrel`, under minstrel.2.
 
 ### tealady (Tea Lady / 茶艺师)
 
@@ -1066,6 +1109,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "移除时机：茶艺师死亡或离场时，或由于动态检测条件不满足时。"
 - The Chinese states explicitly that the "cannot die" reminders are removed when the Tea Lady dies or leaves play. The English page only describes removing them when a neighbour is evil and does not mention the Tea Lady dying or leaving.
+- Second reading (D25): English inferred in `en-inferred-tealady`, under tealady.1.
 
 ### fool (Fool / 弄臣)
 
@@ -1094,6 +1138,7 @@ No difference found.
 - English: absent
 - Chinese: "（此范例假设了侍女是当夜首个使用能力选择莽夫的角色，且莽夫仍为善良，因此在本该得知0的基础上因为醉酒所以得知了1）"
 - Chinese adds the assumptions behind the Chambermaid example (Chambermaid is the first to choose the Goon that night, the Goon is still good, the true answer would have been 0). English gives the example with no assumptions stated.
+- Second reading (D25): English inferred in `en-inferred-goon`, under goon.3.
 
 **goon.4** · example · could change play: unsure
 
@@ -1106,6 +1151,7 @@ No difference found.
 - English: absent
 - Chinese: "放置时机：每个夜晚，莽夫第一次被其他玩家使用自身能力（不论该能力是否会产生任何效果，是否该玩家在选择时醉酒中毒）选择时。"
 - Chinese says the Goon triggers regardless of whether the choosing player's ability would have any effect. English only covers the case where the choosing player was already drunk or poisoned.
+- Second reading (D25): English inferred in `en-inferred-goon`, under goon.5.
 
 ### lunatic (Lunatic / 疯子)
 
@@ -1114,6 +1160,7 @@ No difference found.
 - English: absent
 - Chinese: "在线上游戏中，你可以不依照实体的初始设置规则进行游戏设置，而是在任何情况下（疯子以为的恶魔与真恶魔同一种类或不同种类皆可）都向疯子和真恶魔发送恶魔角色标记。"
 - Chinese adds an alternative setup procedure for online games (send a Demon token to both the Lunatic and the real Demon, and tell all players the distribution differs from the physical rules). English has no such instruction.
+- Second reading (D25): English inferred in `en-inferred-lunatic`, under lunatic.1.
 
 **lunatic.2** · how to run · could change play: possibly
 
@@ -1126,6 +1173,7 @@ No difference found.
 - English: absent
 - Chinese: "** [[戏子（改）]]：疯子不会因为戏子（改）能力参与互认，也不会因为戏子（改）的能力醉酒。"
 - Chinese lists an extra jinx with a character (戏子（改）) that does not appear on the English page. English lists only the Mathematician jinx.
+- Second reading (D25): English inferred in `en-inferred-lunatic`, under lunatic.3.
 
 ### tinker (Tinker / 修补匠)
 
@@ -1152,18 +1200,21 @@ No difference found.
 - English: absent
 - Chinese: "特殊说明：由于教父的能力为回溯型能力，因此如果教父在游戏中途产生，仍然要根据当前情况补放标记，而不是因为没有放置标记便不在夜晚唤醒教父。"
 - Chinese says a Godfather created mid-game still wakes to kill tonight if an Outsider died earlier that day. English says nothing about a Godfather created mid-game.
+- Second reading (D25): English inferred in `en-inferred-godfather`, under godfather.1.
 
 **godfather.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "放置条件：在死亡的外来者角色标记旁放置，而不论此时教父是否醉酒中毒。"
 - Chinese says the DIED TODAY reminder is placed whether or not the Godfather is drunk or poisoned at the time of the Outsider's death. English does not address a Godfather who is drunk or poisoned during the day.
+- Second reading (D25): English inferred in `en-inferred-godfather`, under godfather.2.
 
 **godfather.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "**[[戏子]]：互为克星的角色在同一时间里只能有其中一个角色在场。"
 - Chinese lists an extra jinx with a character (戏子) that does not appear on the English page. English lists only the Heretic jinx.
+- Second reading (D25): English inferred in `en-inferred-godfather`, under godfather.3.
 
 ### devilsadvocate (Devil's Advocate / 魔鬼代言人)
 
@@ -1172,6 +1223,7 @@ No difference found.
 - English: absent
 - Chinese: "移除时机：在魔鬼代言人选择了下一个目标后，或魔鬼代言人死亡或离场时。"
 - Chinese says the SURVIVES EXECUTION reminder is removed when the Devil's Advocate dies or leaves play (and otherwise stays until the next target is chosen). English does not say what happens to the protection if the Devil's Advocate dies or leaves play before the execution.
+- Second reading (D25): English inferred in `en-inferred-devilsadvocate`, under devilsadvocate.1.
 
 **devilsadvocate.2** · how to run · could change play: possibly
 
@@ -1184,12 +1236,14 @@ No difference found.
 - English: absent
 - Chinese: "如果魔鬼代言人醉酒中毒，该标记不会有任何效果，但你仍然需要放置该标记，用于提示在下一夜让魔鬼代言人不能选择今夜选择的这名玩家。"
 - Chinese says a choice made while drunk or poisoned gives no protection but still counts as "last night's choice" for the different-player restriction. English does not address a drunk or poisoned Devil's Advocate.
+- Second reading (D25): English inferred in `en-inferred-devilsadvocate`, under devilsadvocate.3.
 
 **devilsadvocate.4** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "（注：此时说书人宣布的是修补匠被处决，然后死亡，但并没有说明死亡原因，因此可能会被其他玩家误以为修补匠是死于处决）"
 - Chinese adds how the Storyteller announces the protected Tinker's death in the example (executed, then died, cause not stated). English gives the example without this instruction.
+- Second reading (D25): English inferred in `en-inferred-devilsadvocate`, under devilsadvocate.4.
 
 **devilsadvocate.5** · example · could change play: unsure
 
@@ -1204,6 +1258,7 @@ No difference found.
 - English: absent
 - Chinese: "* 如果刺客攻击了尚未触发能力的僵怖（不论因为什么理由），僵怖会死去，但在死后触发能力且仍存活。"
 - Chinese has a rule for the Assassin attacking a Zombuul that has not yet used its ability: the Zombuul dies, then its ability triggers and it remains alive. English has no statement on Assassin versus Zombuul.
+- Second reading (D25): English inferred in `en-inferred-assassin`, under assassin.1.
 
 **assassin.2** · ability · could change play: possibly
 
@@ -1216,6 +1271,7 @@ No difference found.
 - English: absent
 - Chinese: "放置条件：只要刺客选择了玩家，不论刺客是否醉酒中毒，都会将此标记放置在刺客角色标记旁。"
 - Chinese states explicitly that the NO ABILITY reminder is placed whenever the Assassin chooses a player, even if the Assassin was drunk or poisoned. English does not state explicitly whether a drunk or poisoned Assassin's choice uses up the ability.
+- Second reading (D25): English inferred in `en-inferred-assassin`, under assassin.3.
 
 **assassin.4** · example · could change play: unsure
 
@@ -1248,6 +1304,7 @@ No difference found.
 - English: absent
 - Chinese: "**[[梼杌]]：主谋在梼杌的能力判断中被当作“不具有能力”。"
 - Chinese lists two extra jinxes with characters (梼杌 and 姑获鸟) that do not appear on the English page. English lists four jinxes (Al-Hadikhia, Alchemist, Lleech, Vigormortis).
+- Second reading (D25): English inferred in `en-inferred-mastermind`, under mastermind.4.
 
 ### pukka (Pukka / 普卡)
 
@@ -1256,12 +1313,14 @@ No difference found.
 - English: absent
 - Chinese: "移除时机：当普卡的能力满足让被中毒标记的角色死亡时，在结算完该角色的“死亡触发能力”后移除，或普卡死亡或离场时移除。"
 - Chinese says the Pukka's POISONED reminder is removed when the Pukka dies or leaves play. English does not say what happens to the poisoned player when the Pukka dies or leaves play.
+- Second reading (D25): English inferred in `en-inferred-pukka`, under pukka.1.
 
 **pukka.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "若该玩家已死亡或无法被普卡杀死，直接移除“中毒”标记。"
 - Chinese gives a general rule: if the previously poisoned player is already dead or cannot be killed by the Pukka, the poison is simply removed. English states this only for the Innkeeper case and is silent on an already dead poisoned player.
+- Second reading (D25): English inferred in `en-inferred-pukka`, under pukka.2.
 
 **pukka.3** · clarification · could change play: possibly
 
@@ -1286,6 +1345,7 @@ No difference found.
 - English: absent
 - Chinese: "**[[戏子]]：在戏子存在于剧本中时，普卡可以在游戏中任意时候向说书人示意自己“想要死亡”。说书人会在当晚杀死这名玩家。"
 - Chinese lists extra jinxes with characters (戏子 and 戏子（改）) that do not appear on the English page. English lists only the Summoner jinx.
+- Second reading (D25): English inferred in `en-inferred-pukka`, under pukka.6.
 
 ### shabaloth (Shabaloth / 沙巴洛斯)
 
@@ -1300,6 +1360,7 @@ No difference found.
 - English: absent
 - Chinese: "如果沙巴洛斯当前醉酒中毒，无人复活，跳过此标记的放置步骤。"
 - Chinese states that nobody is regurgitated while the Shabaloth is drunk or poisoned. English does not address regurgitation by a drunk or poisoned Shabaloth.
+- Second reading (D25): English inferred in `en-inferred-shabaloth`, under shabaloth.2.
 
 **shabaloth.3** · clarification · could change play: possibly
 
@@ -1324,18 +1385,21 @@ No difference found.
 - English: absent
 - Chinese: "特殊说明：由于僵怖的能力为回溯型能力，因此如果僵怖在游戏中途产生，仍然要根据当前情况补放标记，而不是因为没有放置标记便在夜晚唤醒僵怖。"
 - Chinese says a Zombuul created mid-game does not wake tonight if a player died earlier that day. English says nothing about a Zombuul created mid-game.
+- Second reading (D25): English inferred in `en-inferred-zombuul`, under zombuul.1.
 
 **zombuul.2** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "放置条件：在死亡的玩家角色标记旁放置，而不论此时僵怖是否醉酒中毒。"
 - Chinese says the DIED TODAY reminder is placed whether or not the Zombuul is drunk or poisoned at the time of the death. English does not address a Zombuul that is drunk or poisoned during the day.
+- Second reading (D25): English inferred in `en-inferred-zombuul`, under zombuul.2.
 
 **zombuul.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "**[[戏子]]：在戏子存在于剧本中时，僵怖可以在游戏中任意时候向说书人示意自己“想要死亡”。无论僵怖是否触发过“假死”，当晚僵怖会变为死亡状态。"
 - Chinese lists extra jinxes with characters (戏子 and 戏子（改）) that do not appear on the English page. English lists only the Summoner jinx.
+- Second reading (D25): English inferred in `en-inferred-zombuul`, under zombuul.3.
 
 ## Sects & Violets
 
@@ -2027,12 +2091,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在夜晚，玩家仍可自由发言，但是说书人应该禁止玩家聊到与当晚有关的任何事情" (rules-summary.wiki)
 - Chinese says players may still talk at night but the Storyteller should forbid any talk about that night's events. The English files have no rule about talking at night beyond the general "You may say whatever you want at any time."
+- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "You may say whatever you want at any time.". The English rules sheet lets players say whatever they want at any time, which is not compatible with the Storyteller forbidding talk about that night's matters at night; in addition the English glossary (First night) makes not talking about characters before the end of the first night a rule, where this passage only has the Storyteller advise it.
 
 **phases-of-a-day-and-a-night.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "(1)同时唤醒所有的爪牙，告诉他们谁是恶魔。" (rules-summary.wiki)
 - Chinese gives a first-night procedure: wake all Minions together first and show them the Demon, then wake the Demon. The English files define what Minion info and Demon info contain but give no procedure or order for them.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under phases-of-a-day-and-a-night.2.
 
 **phases-of-a-day-and-a-night.3** · rule · could change play: yes
 
@@ -2045,18 +2111,21 @@ Notes from the comparison:
 - English: absent
 - Chinese: "如果没有人在夜晚死亡，也需要告诉玩家，但是不要说为什么没有人死亡。" (rules-summary.wiki)
 - Chinese requires the Storyteller to tell the players when nobody died in the night (without the reason), and to announce deaths immediately at dawn. The English files do not state this.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under phases-of-a-day-and-a-night.4.
 
 **phases-of-a-day-and-a-night.5** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "因此如果需要进行私聊，需要告知所有人正在与某位玩家进行私聊。" (rules-summary.wiki)
 - Chinese adds a rule for online games: a player who has a private chat must tell everyone that they are chatting privately with that player. The English files have no such rule.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under phases-of-a-day-and-a-night.5.
 
 **phases-of-a-day-and-a-night.6** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "说书人不应该以任何形式参与到玩家的聊天行为中！！！" (rules-summary.wiki)
 - Chinese forbids the Storyteller from taking part in players' chats in any form (its example is creating a group chat for the evil players). The English files do not state this.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under phases-of-a-day-and-a-night.6.
 
 **phases-of-a-day-and-a-night.7** · rule · could change play: possibly
 
@@ -2071,30 +2140,35 @@ Notes from the comparison:
 - English: absent
 - Chinese: "同一时间只能有一名玩家被提名。" (rules-summary.wiki)
 - Chinese states that only one nomination can be open at a time: no new nomination until the vote on the current one has ended. The English files do not state this.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under nominations.1.
 
 **nominations.2** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "没错，玩家可以对自己发起提名。" (important-details.wiki)
 - Chinese states explicitly that a player may nominate themself. The English files do not say whether self-nomination is allowed.
+- Second reading (D25): English inferred in `en-inferred-important-details`, under nominations.2.
 
 **nominations.3** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "即将被处决的玩家如果当天还没有发起过提名，也仍可以发起提名。" (rules-summary.wiki)
 - Chinese states that the player currently about to be executed may still nominate if they have not nominated today. The English files do not address this.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under nominations.3.
 
 **nominations.4** · only in chinese · could change play: unsure
 
 - English: absent
 - Chinese: "在投票之前，给被提名的玩家一个为自己辩护的机会" (rules-summary.wiki)
 - Chinese inserts a step between nomination and vote: the nominated player is given a chance to defend themself. The English files have no such step.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under nominations.4.
 
 **nominations.5** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "就给出当天的最后一次提名机会" (rules-summary.wiki)
 - Chinese says the Storyteller decides when there have been enough nominations and closes them with a final call. The English files say the Storyteller calls for nominations but not who ends them or how.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under nominations.5.
 
 ### Voting
 
@@ -2111,12 +2185,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在处决结束后，白天阶段随即结束。" (rules-summary.wiki)
 - Chinese puts the execution in an execution phase after nominations close and says the day ends immediately after the execution. The English files say there is at most one execution per day but not when it happens or that the day ends with it.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under executions-and-exile.1.
 
 **executions-and-exile.2** · only in chinese · could change play: possibly
 
 - English: absent
 - Chinese: "或宣布这名玩家被处决但没有死亡，如果他因为任何效果导致不死的话" (rules-summary.wiki)
 - Chinese says the Storyteller announces either that the executed player dies or that the player was executed but did not die. The English files say an executed player may remain alive but do not say what is announced.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under executions-and-exile.2.
 
 **executions-and-exile.3** · glossary term · could change play: unsure
 
@@ -2137,6 +2213,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "死亡玩家的角色不会公开。" (rules-summary.wiki)
 - Chinese states that a dead player's character is not revealed. The English files do not state this explicitly.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under death-and-what-a-dead-player-can-and-cannot-do.1.
 
 ### Drunkenness and poisoning
 
@@ -2157,6 +2234,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "生死类互动干扰能力是例外，它包含了即时型效果和持续型效果两个部分，在醉酒中毒时只会让持续型效果部分失效" (important-details.wiki)
 - Both languages say a persistent ability stops while its owner is drunk or poisoned and resumes afterwards. Chinese adds an exception for a class of abilities it calls life-and-death interaction-interference abilities: only their persistent part stops, and the instant part that already took effect stays in effect. The English files have no such exception.
+- Second reading (D25): **unclear, for the owner**; no English inferred. The exception applies to a class the passage calls 生死类互动干扰能力, which none of the eleven files defines (the passage itself defers to the 互动干扰 page, which is not among them) and for which the English glossary has no term, so it cannot be rendered in English without guessing what the class is.
 
 **drunkenness-and-poisoning.4** · glossary term · could change play: unsure
 
@@ -2249,24 +2327,28 @@ Notes from the comparison:
 - English: absent
 - Chinese: "但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。" (important-details.wiki)
 - Chinese says a first-night ability of a character created mid-game is resolved as soon as possible, but that most information abilities should be resolved after all effects that cause death. English only says such an ability "functions tonight".
+- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "A "start knowing" character gains knowledge on the first night or, if such a character is created mid-game, at that point instead.". For a first-night information character created mid-game the English glossary fixes the moment the knowledge is gained as the point of creation, while this passage (qualifying the preceding sentence about such characters) says most information abilities should be resolved after all effects that cause death, which is a different timing.
 
 **how-abilities-work-and-when-they-stop-working.3** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "角色能力与核心规则冲突时，以角色能力为准。" (important-details.wiki)
 - Chinese states a precedence rule: when a character ability conflicts with the core rules, the ability wins. The English files do not state this rule.
+- Second reading (D25): English inferred in `en-inferred-important-details`, under how-abilities-work-and-when-they-stop-working.3.
 
 **how-abilities-work-and-when-they-stop-working.4** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "如果规则书中没有提及 “你不能做某件事情”，那么你就可以做这件事情。" (important-details.wiki)
 - Chinese states a general rule that anything the rulebook does not forbid is allowed, with a list of examples. The English files do not state this rule.
+- Second reading (D25): English inferred in `en-inferred-important-details`, under how-abilities-work-and-when-they-stop-working.4.
 
 **how-abilities-work-and-when-they-stop-working.5** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "在夜晚选择“任意玩家”，意思就是可以选择自己或是选择已死亡的玩家" (important-details.wiki)
 - Chinese states that choosing "any player" at night includes choosing yourself or a dead player. The English files give no general rule about who "any player" covers.
+- Second reading (D25): English inferred in `en-inferred-important-details`, under how-abilities-work-and-when-they-stop-working.5.
 
 **how-abilities-work-and-when-they-stop-working.6** · rule · could change play: unsure
 
@@ -2299,12 +2381,14 @@ Notes from the comparison:
 - English: absent
 - Chinese: "无论游戏中恶魔出现的数量，他们是善良的还是邪恶的，善良阵营必须在所有恶魔都死亡时才能赢得游戏胜利。" (rules-summary.wiki)
 - Chinese states that however many Demons there are and whether they are good or evil, good wins only when all of them are dead. The English files do not say how a good Demon or several Demons affect the win condition, beyond the glossary entry in the previous finding.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under how-the-game-ends-and-who-wins.4.
 
 **how-the-game-ends-and-who-wins.5** · only in chinese · could change play: yes
 
 - English: absent
 - Chinese: "如果两个阵营同时达成胜利条件，善良阵营获胜。" (rules-summary.wiki)
 - Chinese states that if both teams meet their win condition at the same time, good wins. The English files have no rule for a simultaneous win.
+- Second reading (D25): English inferred in `en-inferred-rules-summary`, under how-the-game-ends-and-who-wins.5.
 
 **how-the-game-ends-and-who-wins.6** · rule · could change play: unsure
 
@@ -2325,6 +2409,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "定下你的规则，并在接下来的游戏中遵守它。" (important-details.wiki)
 - Both languages give the Storyteller the final decision. Chinese adds that when unsure the Storyteller sets a ruling, keeps to it for the rest of the game, and tells the players how such details will be handled. The English files do not state this.
+- Second reading (D25): English inferred in `en-inferred-important-details`, under storyteller-authority-and-general-principles.1.
 
 ### Other glossary definitions that differ
 

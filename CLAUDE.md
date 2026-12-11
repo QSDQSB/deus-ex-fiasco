@@ -24,7 +24,7 @@ You know a great deal about this game from training. Some of it is outdated, som
 
 Where the sources are silent or contradict each other, record the rule as `UNRESOLVED_RULING` and have the engine ask the Storyteller. Where a local ruling is adopted, record it as a house rule. Never present an invented ordering or interpretation as official.
 
-The rules are pinned in English and in Chinese, and the two texts should agree. Where only one of them speaks, a rule may rest on that text alone. If both speak and differ, that is a conflict: record it, have the engine ask, and raise it with the user at once. Do not follow whichever reading seems more plausible.
+The rules are pinned in English and in Chinese, and the two texts should agree. Where only the Chinese text speaks, the rule cites the English inferred from that passage under `specs/sources/en-inferred/`, always together with the Chinese passage itself; inferred English is labelled as such and is never official text. If both speak and differ, that is a conflict: record it, have the engine ask, and raise it with the user at once. Do not follow whichever reading seems more plausible.
 
 This applies to counts and lists as much as to behaviour: how many characters a script has and what the night order is are facts to read from the pinned source, not to recall.
 
@@ -94,7 +94,7 @@ A rule's status in the registry is a claim about evidence, and the build checks 
 | `apps/cli` | Thin driver over the runtime; no game logic | anything |
 | `apps/pin` | Fetches the sources in the pin plan and writes `sources.yaml` | anything |
 | `specs/ruleset-registry` | The pin plan, the pinned sources and the rule entries | |
-| `specs/sources` | The committed text of every pinned source; never edited | |
+| `specs/sources` | The committed text of every pinned source, never edited; `en-inferred/` holds the English this repository inferred from Chinese passages | |
 | `tests/fixtures` | Machine-readable cases for the real rulesets | |
 
 The first five are the core and are `no_std`. The harness never depends on `rulesets`; rulesets are handed to it. `specs/execution-semantics.md` describes the kernel contract.
@@ -111,6 +111,7 @@ cargo fmt --all            # apply formatting
 cargo ledger               # coverage ledger: each rule with its status and evidence
 cargo play <ruleset> '<setup json>'   # play a game from the terminal
 cargo pin                  # fetch every source in the pin plan again (network; the owner decides)
+cargo pin inferred         # check the inferred English against the pinned Chinese text and record it (offline)
 ```
 
 ## Working on rules

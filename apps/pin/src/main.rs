@@ -2,6 +2,12 @@
 //! at its current version, commit the text under `specs/sources/` and write
 //! `specs/ruleset-registry/sources.yaml`.
 //!
+//! `cargo pin inferred` fetches nothing. It checks the English texts under
+//! `specs/sources/en-inferred/`, which this repository writes from Chinese
+//! passages the English text lacks, against the pinned Chinese text, and
+//! rewrites only their entries at the end of `sources.yaml`. A full pin
+//! writes those entries too.
+//!
 //! It only fetches and records. What is pinned is decided in the plan, and a
 //! changed pin shows up as a diff for a person to read. Requests go through
 //! `curl`, so the machine's own proxy and certificate settings apply.
@@ -577,9 +583,159 @@ fn write(root: &Path, plan: &Plan, pinned: &[Pinned], retrieved: &str) -> Result
     .map_err(|error| format!("sources.yaml: {error}"))
 }
 
+/// Starts the part of `sources.yaml` that lists the inferred English texts.
+const INFERRED_SECTION: &str =
+    "  # English inferred in this repository from Chinese passages (D25); not official text.\n";
+/// Line of an inferred file naming the Chinese source and the hash of the text it was read from.
+const INFERRED_FROM: &str = "Inferred from: ";
+/// Line of an inferred file after which comes a Chinese passage, quoted with `> `.
+const CHINESE_PASSAGE: &str = "Chinese passage:";
+
+#[derive(Deserialize)]
+struct Recorded {
+    sources: Vec<RecordedSource>,
+}
+
+#[derive(Deserialize)]
+struct RecordedSource {
+    id: String,
+    authority: String,
+    language: String,
+    url: Option<String>,
+    version: String,
+    retrieved: String,
+    file: Option<String>,
+    sha256: Option<String>,
+}
+
+/// Checks one inferred file against the pinned Chinese text it renders and
+/// returns its entry for `sources.yaml`.
+fn inferred_entry(
+    root: &Path,
+    recorded: &[RecordedSource],
+    slug: &str,
+    file: &str,
+) -> Result<String, String> {
+    let bytes = fs::read(root.join(file)).map_err(|error| format!("{file}: {error}"))?;
+    let text = String::from_utf8(bytes.clone()).map_err(|_| format!("{file} is not UTF-8"))?;
+    let title = text
+        .lines()
+        .find_map(|line| line.strip_prefix("# "))
+        .ok_or(format!("{file} has no title line"))?;
+    let (origin, hash) = text
+        .lines()
+        .find_map(|line| line.strip_prefix(INFERRED_FROM))
+        .and_then(|rest| rest.split_once(", sha256 "))
+        .ok_or(format!(
+            "{file} has no line \"{INFERRED_FROM}<source id>, sha256 <hash>\""
+        ))?;
+    let chinese = recorded
+        .iter()
+        .find(|source| source.id == origin)
+        .filter(|source| source.authority == "official" && source.language == "zh")
+        .ok_or(format!(
+            "{file} is inferred from {origin}, which is not a pinned official Chinese source"
+        ))?;
+    if chinese.sha256.as_deref() != Some(hash.trim()) {
+        return Err(format!(
+            "{file} was inferred from another version of {origin}; the Chinese text changed, so infer the English again"
+        ));
+    }
+    let chinese_file = chinese
+        .file
+        .as_ref()
+        .ok_or(format!("{origin} has no committed text"))?;
+    let chinese_text = fs::read_to_string(root.join(chinese_file))
+        .map_err(|error| format!("{chinese_file}: {error}"))?;
+    let mut lines = text.lines();
+    let mut passages = 0_usize;
+    while let Some(line) = lines.next() {
+        if line.trim() != CHINESE_PASSAGE {
+            continue;
+        }
+        let passage = lines
+            .by_ref()
+            .find(|line| !line.trim().is_empty())
+            .and_then(|line| line.strip_prefix("> "))
+            .ok_or(format!(
+                "{file}: \"{CHINESE_PASSAGE}\" is not followed by a passage quoted with \"> \""
+            ))?;
+        if !chinese_text.contains(passage) {
+            return Err(format!(
+                "{file}: this passage is not in {chinese_file}: {passage}"
+            ));
+        }
+        passages += 1;
+    }
+    if passages == 0 {
+        return Err(format!("{file} quotes no Chinese passage"));
+    }
+    Ok(format!(
+        "  - id: en-inferred-{slug}\n    title: {}\n    authority: inferred\n    language: en\n    inferredFrom: {origin}\n    url: {}\n    version: {}\n    retrieved: {}\n    file: {file}\n    sha256: {}\n    notes: {}\n",
+        quoted(title),
+        quoted(chinese.url.as_deref().unwrap_or_default()),
+        quoted(&chinese.version),
+        chinese.retrieved,
+        hex(&Sha256::digest(&bytes)),
+        quoted(&format!(
+            "{passages} passages, each rendered in English in this repository from {origin}. Not official English text."
+        )),
+    ))
+}
+
+/// Rewrites the inferred entries at the end of `sources.yaml` and returns how many there are.
+fn write_inferred(root: &Path) -> Result<usize, String> {
+    let path = root.join("specs/ruleset-registry/sources.yaml");
+    let current = fs::read_to_string(&path).map_err(|error| format!("sources.yaml: {error}"))?;
+    let recorded: Recorded =
+        serde_saphyr::from_str(&current).map_err(|error| format!("sources.yaml: {error}"))?;
+    let pinned = current
+        .split_once(INFERRED_SECTION)
+        .map_or(current.as_str(), |(before, _)| before);
+    let directory = root.join("specs/sources/en-inferred");
+    let mut slugs = Vec::new();
+    if directory.exists() {
+        for item in fs::read_dir(&directory).map_err(|error| error.to_string())? {
+            let name = item
+                .map_err(|error| error.to_string())?
+                .file_name()
+                .into_string()
+                .map_err(|name| format!("en-inferred/{name:?} is not a UTF-8 name"))?;
+            let slug = name
+                .strip_suffix(".md")
+                .ok_or(format!("en-inferred/{name} is not a .md file"))?;
+            slugs.push(String::from(slug));
+        }
+    }
+    // Directory order is not stable; the entries are.
+    slugs.sort();
+    let mut out = String::from(pinned);
+    if !slugs.is_empty() {
+        out.push_str(INFERRED_SECTION);
+    }
+    for slug in &slugs {
+        let file = format!("specs/sources/en-inferred/{slug}.md");
+        out.push_str(&inferred_entry(root, &recorded.sources, slug, &file)?);
+    }
+    fs::write(&path, out).map_err(|error| format!("sources.yaml: {error}"))?;
+    Ok(slugs.len())
+}
+
 fn main() -> ExitCode {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    match pin(&root) {
+    let mode = std::env::args().nth(1);
+    let outcome = match mode.as_deref() {
+        None => pin(&root).and_then(|()| {
+            write_inferred(&root).map_err(|problem| {
+                format!("{problem}\nsources.yaml now lists no inferred English: fix the cause and run `cargo pin inferred`")
+            })
+        }),
+        Some("inferred") => write_inferred(&root),
+        Some(other) => Err(format!(
+            "unknown mode \"{other}\"; run `cargo pin` or `cargo pin inferred`"
+        )),
+    };
+    match outcome.map(|count| eprintln!("{count} inferred English texts recorded")) {
         Ok(()) => ExitCode::SUCCESS,
         Err(problem) => {
             eprintln!("Pinning failed.\n{problem}");
