@@ -102,6 +102,10 @@ pub fn run_conformance(
                     "rule {id} cites source \"{}\", which is guidance and cannot justify a rule",
                     citation.r#ref
                 )),
+                Some(Authority::Crosscheck) => violations.push(format!(
+                    "rule {id} cites source \"{}\", which is a cross-check copy and cannot justify a rule",
+                    citation.r#ref
+                )),
                 Some(Authority::Official) => {}
             }
         }

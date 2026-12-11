@@ -33,4 +33,4 @@ This crate cannot name `std`, so it cannot read a clock, a file or the environme
 
 ## What you may not use as a source
 
-Your own recall of the game, community pages that are not pinned, other implementations, and the synthetic ruleset. Another project's behaviour can suggest a question to check against the source. It cannot answer one.
+Your own recall of the game, community pages that are not pinned or are pinned only as a cross-check, other implementations, and the synthetic ruleset. Another project's behaviour can suggest a question to check against the source. It cannot answer one.

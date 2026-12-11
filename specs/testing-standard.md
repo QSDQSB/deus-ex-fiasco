@@ -91,7 +91,7 @@ A rule's evidence on the ledger is the worst result among its fixtures. `UNSUPPO
 
 A fixture is _gating_ once every rule it is evidence for claims an implementation. Before that it documents expected behaviour, runs, and is reported, but does not fail the build. This is what lets fixtures be written before the code.
 
-The build also fails on a malformed registry or fixture file, a duplicate id, a fixture citing an unregistered rule or a rule of another ruleset, a rule citing a source that is not pinned or that is only guidance, a review recorded on a rule that is not verified, and any rule registered while `sources.yaml` pins no ruleset version.
+The build also fails on a malformed registry or fixture file, a duplicate id, a fixture citing an unregistered rule or a rule of another ruleset, a rule citing a source that is not pinned or that is only guidance or a cross-check copy, a review recorded on a rule that is not verified, and any rule registered while `sources.yaml` pins no ruleset version.
 
 The ledger prints notes that do not fail the build: an `IMPLEMENTED_UNVERIFIED` rule with passing independent evidence is ready for review, and an `UNIMPLEMENTED` rule whose fixtures all pass probably has a stale status.
 

@@ -49,6 +49,27 @@ Refines D3 for Phase 1 acceptance (§12). A human reviews every rule that involv
 **D14. The first M1 slice is the first three stress-test groups.**
 Of the table in §6: Poisoner, Empath, Drunk; Spy, Recluse; Virgin, Scarlet Woman. That exercises scheduling, malfunction, perceived identity, contextual registration and triggered consequences before anything is generalised.
 
+**D15. English rules are pinned from the wiki text and from the script tool's data.**
+Refines D6. The official script tool (`script.bloodontheclocktower.com`) ships data files for every character: its id, ability line and night reminders, the jinxes and the night sheet. They are pinned as a second `official` source, for ids, ability lines, night order and jinxes; the wiki remains the source of the full rule text. The tool is an application without revision ids, so it is pinned by retrieval date and content hash, with the extracted data committed like the wiki text. No icons or artwork are taken. Nothing is pinned from the shop site `bloodontheclocktower.com`.
+
+**D16. Chinese rules are cited from 钟楼百科, and ran.dogyupi.com is pinned as a cross-check.**
+Extends D6 and D7, which named only the English wiki. 钟楼百科 (`clocktower-wiki.gstonegames.com`) describes itself as the official Chinese reference site, run by 集石. It is a MediaWiki and is pinned by revision in the same way, as `official`. 鱼皮血染钟楼助手 (`ran.dogyupi.com`) describes itself as an unofficial tool whose character text is compiled from 钟楼百科, with the original page prevailing. It is where the Chinese version of a character or script is looked up, and its text is pinned as `crosscheck`: compared with 钟楼百科, any difference recorded, and never cited by a rule.
+Neither site declares a licence, so the caveat of D6 about a private repository covers their text too.
+
+**D17. A difference between the Chinese and the English text is a conflict for the project owner.**
+It should not happen. When it does, neither language wins by default and nobody picks the more plausible reading. The rule is recorded as `UNRESOLVED_RULING` naming both passages, so the engine asks the Storyteller in the meantime, and the conflict is raised with the project owner at once. The owner's ruling is recorded on the entry.
+A difference between ran.dogyupi.com and 钟楼百科 is recorded and reported in the same way; the cited text is 钟楼百科.
+
+**D18. Phase 1 stays the three base scripts, in both languages.**
+Trouble Brewing, Bad Moon Rising and Sects & Violets, as in the specification. Chinese text is pinned for those characters only. The Chinese-original sets (华灯初上, 山雨欲来), the other character sets and community homebrew listed on the Chinese sites are out of scope until a later phase is decided.
+
+**D19. The hosts the cloud environment allows.**
+`wiki.bloodontheclocktower.com`, `script.bloodontheclocktower.com`, `bloodontheclocktower.com` and `www.bloodontheclocktower.com` for English; `clocktower-wiki.gstonegames.com` and `ran.dogyupi.com` for Chinese. Both wikis are read through their MediaWiki API by a client that identifies itself.
+
+## Open
+
+How a rule entry cites the English and the Chinese passage together, and how a cross-check comparison is recorded, are settled when the sources are pinned (M0). Until then the registry format cites one source per rule.
+
 ## Sequencing
 
 The skeleton is merged on its own. Pinning the sources (M0) follows in a separate change, then the survey of community projects, then the M1 vertical slice.

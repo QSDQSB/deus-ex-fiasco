@@ -14,6 +14,8 @@ pub enum Authority {
     Official,
     /// Advice on running the game. Pinned for context; it never justifies a rule.
     Guidance,
+    /// An unofficial copy of official text, pinned to be compared with it. It never justifies a rule.
+    Crosscheck,
 }
 
 /// One pinned source.

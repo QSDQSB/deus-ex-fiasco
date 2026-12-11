@@ -24,6 +24,8 @@ You know a great deal about this game from training. Some of it is outdated, som
 
 Where the sources are silent or contradict each other, record the rule as `UNRESOLVED_RULING` and have the engine ask the Storyteller. Where a local ruling is adopted, record it as a house rule. Never present an invented ordering or interpretation as official.
 
+The rules are pinned in English and in Chinese, and the two texts should agree. If they differ, that is a conflict: record it, have the engine ask, and raise it with the user at once. Do not follow whichever reading seems more plausible.
+
 This applies to counts and lists as much as to behaviour: how many characters a script has and what the night order is are facts to read from the pinned source, not to recall.
 
 ### The Storyteller decides, the engine executes

@@ -432,6 +432,19 @@ fn catches_a_rule_resting_on_guidance() {
 }
 
 #[test]
+fn catches_a_rule_resting_on_a_cross_check_copy() {
+    let sources = fs::read_to_string(location().registry_dir.join("sources.yaml"))
+        .unwrap()
+        .replace("authority: official", "authority: crosscheck");
+    let violations = violations_after("crosscheck", |rules| rules, Some(&sources));
+    assert_eq!(violations.len(), 5, "{violations:?}");
+    assert_eq!(
+        violations[0],
+        "rule SYN-AUTO cites source \"synthetic-rules\", which is a cross-check copy and cannot justify a rule"
+    );
+}
+
+#[test]
 fn catches_a_misspelt_key_in_an_entry() {
     let violations = violations_after(
         "misspelt",

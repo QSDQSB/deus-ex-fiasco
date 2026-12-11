@@ -11,25 +11,37 @@ rulesetVersion: 2026-12 # null until sources are pinned; no rule may be register
 sources:
   - id: wiki-example-page
     title: Title of the page
-    authority: official # or guidance
+    authority: official # or guidance, or crosscheck
     url: address of the page
-    version: the revision id of the page
+    version: the revision id of the page, or the retrieval date of a site without revisions
     retrieved: 2026-12-11
     sha256: hash of the committed text of that revision
 ```
 
-The sources are pages of the official wiki. Each is pinned to one revision, which has a permanent id, and the text of that revision is committed under `specs/sources/` so that everyone, including agents with no network access, reads the same words. The wiki serves revisions through its MediaWiki API to a client that identifies itself; ordinary page requests are refused.
+The rules are pinned in English and in Chinese (`specs/decisions.md`, D15 and D16):
 
-A page can change after it is pinned. Moving a pin to a newer revision means re-reading the page and rechecking every rule that cites it.
-
-Two kinds of page are pinned, and they do not carry the same weight:
-
-| Authority | Pages | Use |
+| Site | Language | What is pinned |
 | --- | --- | --- |
-| `official` | Character pages of the three base scripts; the core rules and glossary; the night order of each script | Rule entries cite these |
+| `wiki.bloodontheclocktower.com`, the official wiki | English | The full rule text, by page revision |
+| `script.bloodontheclocktower.com`, the official script tool | English | Its data files: character ids, ability lines, night order, jinxes |
+| `clocktower-wiki.gstonegames.com`, 钟楼百科, the official Chinese wiki | Chinese | The full rule text, by page revision |
+| `ran.dogyupi.com`, 鱼皮血染钟楼助手, an unofficial tool | Chinese | Its copy of the character text, to compare with 钟楼百科 |
+
+The text of every pinned source is committed under `specs/sources/` so that everyone, including agents with no network access, reads the same words. A wiki page is pinned to one revision, which has a permanent id; both wikis serve revisions through their MediaWiki API to a client that identifies itself. A site without revisions is pinned by retrieval date and content hash.
+
+A page can change after it is pinned. Moving a pin means re-reading the source and rechecking every rule that cites it.
+
+A pinned source carries one of three weights:
+
+| Authority | Sources | Use |
+| --- | --- | --- |
+| `official` | From the two wikis: character pages of the three base scripts, the core rules and glossary, the night order of each script. The script tool's data | Rule entries cite these |
 | `guidance` | Storyteller advice | Context for later decision assistance. A rule may not cite it, and the build refuses one that does |
+| `crosscheck` | The ran.dogyupi.com copy of a text | Compared with the official text it was compiled from. A rule may not cite it, and the build refuses one that does |
 
 Where a single page holds both rules and advice, pin it as `official` and cite only its rules sections by locator.
+
+The Chinese and the English text of a rule should say the same thing. If they do not, that is a conflict, and neither wins by default: record the rule as `UNRESOLVED_RULING` naming both passages and raise it with the project owner at once (D17). A difference between a `crosscheck` copy and the official text it copies is recorded and reported in the same way.
 
 Pinning a source, or moving a pin, is a decision for the project owner.
 
@@ -64,4 +76,4 @@ A local ruling that no official source states is recorded with `source: { houseR
 
 The statuses and what the build requires of each are in `specs/testing-standard.md`. The entry does not list its tests: fixtures name the rules they are evidence for, and `cargo ledger` joins the two.
 
-Cite by locator and quote only the sentence a rule depends on; the full passage is in `specs/sources/`. That text is copyrighted and carries no open licence. It is in this repository because the repository is private (`specs/decisions.md`, D6).
+Cite by locator and quote only the sentence a rule depends on; the full passage is in `specs/sources/`. That text is copyrighted and none of the sites declares an open licence. It is in this repository because the repository is private (`specs/decisions.md`, D6 and D16).
