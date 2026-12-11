@@ -921,6 +921,16 @@ sources:
     file: specs/sources/zh-wiki/jinxes.wiki
     sha256: 2d83baa4ccd59f528a61dc16984ebcb27c22e213d5f5fb8d2a0bf9982712dfc0
     notes: "Wikitext of the revision of 2026-12-03T02:05:46Z."
+  - id: zh-wiki-interference
+    title: "互动干扰"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6296"
+    version: "6296"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/interference.wiki
+    sha256: ebcab3e118f1896e7141159bc104d1cd1878d0916b74756d9cf61b53d9507521
+    notes: "Wikitext of the revision of 2026-07-01T08:24:34Z."
   - id: zh-wiki-script-tb
     title: "暗流涌动"
     authority: official

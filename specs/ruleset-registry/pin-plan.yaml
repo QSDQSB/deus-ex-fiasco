@@ -37,6 +37,7 @@ zhWiki:
     - { slug: rules-explanation, title: 规则解释, authority: official }
     - { slug: night-order, title: 夜晚行动顺序一览, authority: official }
     - { slug: jinxes, title: 相克规则, authority: official }
+    - { slug: interference, title: 互动干扰, authority: official }
     - { slug: script-tb, title: 暗流涌动, authority: official }
     - { slug: script-bmr, title: 黯月初升, authority: official }
     - { slug: script-snv, title: 梦殒春宵, authority: official }
