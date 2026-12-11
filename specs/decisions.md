@@ -43,6 +43,12 @@ No exact version is pinned. A new compiler release may add a lint that fails the
 **D12. `.claude/settings.json` pre-approves the project's own commands.**
 `scripts/check` and the `cargo` build, test, lint, format, ledger and play commands run without a permission prompt. Nothing else is pre-approved.
 
+**D13. Release needs targeted human review of agent-verified rules.**
+Refines D3 for Phase 1 acceptance (§12). A human reviews every rule that involves an interaction between characters, every unresolved ruling and house rule, and a sample of the remaining rules. Agent review stands for simple single-character rules outside the sample.
+
+**D14. The first M1 slice is the first three stress-test groups.**
+Of the table in §6: Poisoner, Empath, Drunk; Spy, Recluse; Virgin, Scarlet Woman. That exercises scheduling, malfunction, perceived identity, contextual registration and triggered consequences before anything is generalised.
+
 ## Sequencing
 
 The skeleton is merged on its own. Pinning the sources (M0) follows in a separate change, then the survey of community projects, then the M1 vertical slice.

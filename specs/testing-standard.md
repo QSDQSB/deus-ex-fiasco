@@ -109,7 +109,7 @@ review:
   basis: What was compared with what, and anything left unchecked.
 ```
 
-The ledger shows who reviewed each verified rule, so a release decision can tell agent-reviewed rules from human-reviewed ones.
+The ledger shows who reviewed each verified rule. For a release, a human additionally reviews every rule that involves an interaction between characters, every unresolved ruling and house rule, and a sample of the rest (`specs/decisions.md`, D13).
 
 ## Other tests
 
