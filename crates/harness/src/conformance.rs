@@ -23,11 +23,15 @@ pub struct FixtureReport {
 
 /// Which texts a rule rests on. The Chinese passage is added once it has been
 /// compared with the English one, so `English` marks a rule still to compare.
+/// `Chinese` marks a rule the English text is silent on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cites {
     English,
     EnglishAndChinese,
+    Chinese,
     HouseRule,
+    /// A malformed entry that cites nothing; the build reports it.
+    Nothing,
 }
 
 #[derive(Clone, Debug)]
@@ -169,8 +173,8 @@ pub fn run_conformance(
     for (_, rule) in &suite.rules {
         let (id, status) = (&rule.id, shown(rule.status));
         let english = match &rule.source {
-            RuleSource::Cited(citation) => citation_problem(&sources, citation, Language::En),
-            RuleSource::Local(_) => None,
+            Some(RuleSource::Cited(citation)) => citation_problem(&sources, citation, Language::En),
+            Some(RuleSource::Local(_)) | None => None,
         };
         let chinese = rule
             .source_zh
@@ -308,9 +312,11 @@ pub fn run_conformance(
                 title: rule.title.clone(),
                 status: rule.status,
                 cites: match (&rule.source, &rule.source_zh) {
-                    (RuleSource::Local(_), _) => Cites::HouseRule,
-                    (RuleSource::Cited(_), Some(_)) => Cites::EnglishAndChinese,
-                    (RuleSource::Cited(_), None) => Cites::English,
+                    (Some(RuleSource::Local(_)), _) => Cites::HouseRule,
+                    (Some(RuleSource::Cited(_)), Some(_)) => Cites::EnglishAndChinese,
+                    (Some(RuleSource::Cited(_)), None) => Cites::English,
+                    (None, Some(_)) => Cites::Chinese,
+                    (None, None) => Cites::Nothing,
                 },
                 reviewed_by: rule.review.as_ref().map(|review| review.by),
                 evidence,
@@ -361,7 +367,9 @@ pub fn format_ledger(report: &ConformanceReport) -> String {
             String::from(match row.cites {
                 Cites::English => "en only",
                 Cites::EnglishAndChinese => "en+zh",
+                Cites::Chinese => "zh only",
                 Cites::HouseRule => "house rule",
+                Cites::Nothing => "nothing",
             })
         };
         let width = |pick: &dyn Fn(&LedgerRow) -> String| {

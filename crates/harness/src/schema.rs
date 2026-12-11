@@ -100,9 +100,11 @@ pub struct Rule {
     pub id: String,
     pub ruleset: String,
     pub title: String,
-    /// The English passage, or a local ruling.
-    pub source: RuleSource,
-    /// The Chinese passage, added once it has been compared with the English one.
+    /// The English passage, or a local ruling. Absent only where the English
+    /// text is silent and the rule rests on the Chinese passage alone.
+    pub source: Option<RuleSource>,
+    /// The Chinese passage: added once it has been compared with the English
+    /// one, or standing alone where the English text is silent.
     #[serde(rename = "sourceZh")]
     pub source_zh: Option<Citation>,
     /// Preconditions, triggering context and timing.
@@ -228,6 +230,12 @@ impl Rule {
         if !is_rule_id(&self.id) {
             found.push(format!(
                 "\"{}\" is not a rule id; they look like TB-POISONER-1",
+                self.id
+            ));
+        }
+        if self.source.is_none() && self.source_zh.is_none() {
+            found.push(format!(
+                "rule {} cites nothing; it needs a source, a sourceZh or a house rule",
                 self.id
             ));
         }

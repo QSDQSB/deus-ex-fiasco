@@ -510,6 +510,37 @@ fn catches_a_chinese_citation_of_english_text() {
 }
 
 #[test]
+fn a_rule_may_rest_on_a_chinese_passage_alone_but_not_on_nothing() {
+    let sources = synthetic_sources()
+        + "  - id: synthetic-zh\n    title: The same rules in Chinese\n    authority: official\n    language: zh\n    version: '0'\n    retrieved: 2026-12-11\n";
+    let english = "  source: { ref: synthetic-rules, locator: rule 1 }\n";
+    let chinese_only = |rules: String| {
+        with_entry(rules, "SYN-AUTO", |entry| {
+            entry.replace(
+                english,
+                "  sourceZh: { ref: synthetic-zh, locator: rule 1 }\n",
+            )
+        })
+    };
+    assert_eq!(
+        violations_after("chinese-only", chinese_only, Some(&sources)),
+        Vec::<String>::new()
+    );
+    let violations = violations_after(
+        "cites-nothing",
+        |rules| with_entry(rules, "SYN-AUTO", |entry| entry.replace(english, "")),
+        None,
+    );
+    assert_eq!(violations.len(), 1, "{violations:?}");
+    assert!(
+        violations[0].ends_with(
+            "rules/synthetic.yaml: rule SYN-AUTO cites nothing; it needs a source, a sourceZh or a house rule"
+        ),
+        "{violations:?}"
+    );
+}
+
+#[test]
 fn the_ledger_shows_which_texts_each_rule_cites() {
     let report = conformance();
     assert!(report.rows.iter().all(|row| row.cites == Cites::English));

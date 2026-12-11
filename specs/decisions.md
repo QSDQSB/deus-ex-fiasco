@@ -87,6 +87,15 @@ Before any rule is registered, an agent compares each character and rules page i
 **D24. How the text is fetched and kept.**
 `cargo pin` (`apps/pin`) fetches every source in the plan at its current version, checks it, and only then replaces `specs/sources/` and writes `sources.yaml`; a moved pin shows up as a diff to read. A wiki page is kept as the wikitext of its revision, checked against the hash the wiki gives. The helper site's pages are kept as their visible text. The night order is decoded from the script tool's application bundle, which carries it embedded. The title of a character's 钟楼百科 page comes from the helper site's link and is accepted only if that page names the character in English. The build recomputes the hash of every committed text, so an edited source fails it. `cargo pin` uses the network and is not among the pre-approved commands of D12.
 
+**D25. Where the English text is silent, the Chinese text can justify a rule alone.**
+Refines D22. The comparison of D23 found 347 candidate differences; in 170 of them only 钟楼百科 says anything, mostly in its rule-detail and reminder-token sections. Both wikis are official, and silence is not a contradiction. A rule may therefore cite only a Chinese passage, as `sourceZh` with no `source`, and the ledger shows it as `zh only`. A rule must still cite something. Where the two texts both speak and differ, D17 applies unchanged.
+
+**D26. The night order follows 钟楼百科.**
+An owner's ruling on a conflict under D17. On other nights the script tool and the 钟楼百科 page 夜晚行动顺序一览 order six characters differently: Butler and Undertaker in Trouble Brewing, Courtier, Innkeeper and Professor in Bad Moon Rising, Pit-Hag in Sects & Violets. The Chinese page says it moved them on purpose. The engine uses the Chinese page's recommended order, and rules about night order cite `zh-wiki-night-order`. The first night is the same in both.
+
+**D27. Two-sided differences are ruled on per character, when its rules are registered.**
+The 165 findings of `language-differences.md` that quote both texts, 30 of them about an ability line, are brought to the project owner character by character as that character's rules are written, starting with the first M1 slice (D14). Nothing is ruled on before it is needed.
+
 ## Sequencing
 
-The skeleton was merged on its own. The sources are pinned (M0) in a separate change, followed by the comparison of the two languages (D23), then the survey of community projects, then the M1 vertical slice.
+The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). Next come the survey of community projects, then the M1 vertical slice.

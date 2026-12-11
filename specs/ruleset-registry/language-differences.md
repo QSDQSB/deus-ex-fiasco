@@ -2,7 +2,13 @@
 
 This is the comparison that `specs/decisions.md` D23 asks for, made on 2026-12-11 against ruleset version 2026-12-11. It lists every place found where the pinned English and Chinese texts say different things, or where one says something the other does not.
 
-Nothing here is a ruling. Each item is a candidate conflict for the project owner (D17). Until an item is ruled on, a rule that depends on it is `UNRESOLVED_RULING`.
+The findings themselves are not rulings. Where both texts speak and differ, the item is a candidate conflict for the project owner (D17), and until it is ruled on, a rule that depends on it is `UNRESOLVED_RULING`.
+
+## Rulings so far
+
+- **Text only in Chinese** can justify a rule alone (D25). This covers the findings whose English side is "absent"; they need no further ruling unless the Chinese passage itself is unclear.
+- **Night order:** the engine follows 钟楼百科's recommended order (D26).
+- **Findings that quote both texts** are ruled on per character when its rules are registered (D27). None has been ruled on yet.
 
 ## How it was made
 

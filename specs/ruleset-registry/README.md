@@ -66,7 +66,7 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
 - id: TB-EXAMPLE-1 # stable; never reused for a different rule
   ruleset: tb
   title: One sentence saying what the rule does
-  source: # the English passage; required
+  source: # the English passage
     ref: en-wiki-example # an id from sources.yaml
     locator: where in the source, precisely enough to find again
     quote: the sentence the rule rests on
@@ -89,7 +89,16 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
     basis: What was compared with what.
 ```
 
-`source` must be an official English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language. A rule without `sourceZh` shows in the ledger as `en only`, which means nobody has yet compared the two texts for it (D22). If the comparison finds a difference, the rule is `UNRESOLVED_RULING` until the project owner rules.
+`source` must be an official English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language, and refuses a rule that cites nothing. The ledger shows what each rule rests on:
+
+| Ledger | Meaning |
+| --- | --- |
+| `en+zh` | Both passages are cited and say the same |
+| `en only` | Nobody has yet compared the two texts for this rule (D22) |
+| `zh only` | The English text is silent, so the rule rests on the Chinese passage alone (D25) |
+| `house rule` | A local ruling |
+
+If the two texts both speak and differ, the rule is `UNRESOLVED_RULING` until the project owner rules; the ruling is then recorded in `specs/decisions.md` and on the entry.
 
 A local ruling that no official source states is recorded with `source: { houseRule: <name and version> }` instead of a reference. It is never described as official.
 
