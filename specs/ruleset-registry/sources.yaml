@@ -2402,6 +2402,17 @@ sources:
     sha256: cc9e49aee4f7094810d8efa117e21c4bed6ef1355296abb93a6c31a97bdbb9a4
     notes: "Visible text of the page, extracted by cargo pin. The site has no revisions."
   # English inferred in this repository from Chinese passages (D25); not official text.
+  - id: en-inferred-artist
+    title: "Artist: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-artist
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5126"
+    version: "5126"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/artist.md
+    sha256: 16c0d7825edcecc4396d2d676ad02592b5265d5c5450a86be456d38e22b8146b
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-artist. Not official English text."
   - id: en-inferred-assassin
     title: "Assassin: English inferred from the Chinese text"
     authority: inferred
@@ -2413,6 +2424,39 @@ sources:
     file: specs/sources/en-inferred/assassin.md
     sha256: 1f4c3743849ffdf0385e2a26a478f4119e5c036ebec21e91e6ede7454ea36723
     notes: "2 passages, each rendered in English in this repository from zh-wiki-assassin. Not official English text."
+  - id: en-inferred-barber
+    title: "Barber: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-barber
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5874"
+    version: "5874"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/barber.md
+    sha256: 919a896d6c3df451ff29eac101fd88754458cfc6d2c27688369cfb001c895b7a
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-barber. Not official English text."
+  - id: en-inferred-butler
+    title: "Butler: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-butler
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6063"
+    version: "6063"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/butler.md
+    sha256: 726a1eed55aacccadc1dad385d7b787d36f16562d4c1a182266fbe9e4941d335
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-butler. Not official English text."
+  - id: en-inferred-cerenovus
+    title: "Cerenovus: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-cerenovus
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4198"
+    version: "4198"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/cerenovus.md
+    sha256: 1beeae2196e8ae9c89af8e6924c3e9a61867ddb576bfc47d8f4a2d00159988e1
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-cerenovus. Not official English text."
   - id: en-inferred-chambermaid
     title: "Chambermaid: English inferred from the Chinese text"
     authority: inferred
@@ -2435,6 +2479,17 @@ sources:
     file: specs/sources/en-inferred/chef.md
     sha256: 919b4a795bf527f51cff6c89511566ff342af78e8d65a311a25e95785e0dafbb
     notes: "2 passages, each rendered in English in this repository from zh-wiki-chef. Not official English text."
+  - id: en-inferred-clockmaker
+    title: "Clockmaker: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-clockmaker
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6181"
+    version: "6181"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/clockmaker.md
+    sha256: 190df1513facf7696a8b8ea1d4ed486bf8d1431323a38affed5d879ef1d4fffb
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-clockmaker. Not official English text."
   - id: en-inferred-courtier
     title: "Courtier: English inferred from the Chinese text"
     authority: inferred
@@ -2457,6 +2512,17 @@ sources:
     file: specs/sources/en-inferred/devilsadvocate.md
     sha256: b5734b81bccd408b86f81ab36612e1c7e4da23ea74e9f2458d8ccdd5791bd12e
     notes: "3 passages, each rendered in English in this repository from zh-wiki-devilsadvocate. Not official English text."
+  - id: en-inferred-drunk
+    title: "Drunk: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-drunk
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6550"
+    version: "6550"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/drunk.md
+    sha256: 9ebf6868149adb4eb0653df222af923dfd3512c0dddd6741adede6a4fa9fc9be
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-drunk. Not official English text."
   - id: en-inferred-empath
     title: "Empath: English inferred from the Chinese text"
     authority: inferred
@@ -2468,6 +2534,17 @@ sources:
     file: specs/sources/en-inferred/empath.md
     sha256: ab0b0f5038480fbc8b8c95c2207e75982b417e2a9f321d87587a4ebc14b905f7
     notes: "1 passages, each rendered in English in this repository from zh-wiki-empath. Not official English text."
+  - id: en-inferred-eviltwin
+    title: "Evil Twin: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-eviltwin
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6145"
+    version: "6145"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/eviltwin.md
+    sha256: 8b640d1fe4ca4ad1c45c1bd77790fe070f2e53fcaaa92f7f6aff8b72583afaa2
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-eviltwin. Not official English text."
   - id: en-inferred-exorcist
     title: "Exorcist: English inferred from the Chinese text"
     authority: inferred
@@ -2479,6 +2556,28 @@ sources:
     file: specs/sources/en-inferred/exorcist.md
     sha256: 6f918f4b82d8babaf352bf67c68fb746d367ee47f693f5e3cc4e7b2940c92d6c
     notes: "4 passages, each rendered in English in this repository from zh-wiki-exorcist. Not official English text."
+  - id: en-inferred-fanggu
+    title: "Fang Gu: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-fanggu
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6554"
+    version: "6554"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/fanggu.md
+    sha256: 4bc5f1d17220750cbe0097b9e877d0d374e151e1ca8ea2ffc488bb79798d25c0
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-fanggu. Not official English text."
+  - id: en-inferred-flowergirl
+    title: "Flowergirl: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-flowergirl
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4890"
+    version: "4890"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/flowergirl.md
+    sha256: 6eac8999ad051d225d2db7bf900ae98af256eb8113894c7504f86fbf550a8280
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-flowergirl. Not official English text."
   - id: en-inferred-fortuneteller
     title: "Fortune Teller: English inferred from the Chinese text"
     authority: inferred
@@ -2545,6 +2644,17 @@ sources:
     file: specs/sources/en-inferred/grandmother.md
     sha256: c5f78f7f22dae8f164589006667b4f86ef712390cb2b299b0d31ec9bf3352e11
     notes: "1 passages, each rendered in English in this repository from zh-wiki-grandmother. Not official English text."
+  - id: en-inferred-imp
+    title: "Imp: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-imp
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6230"
+    version: "6230"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/imp.md
+    sha256: 5e2a323d3ca2c3c183bf01b253808aa747ee17c2b489efff723f65c8ea918709
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-imp. Not official English text."
   - id: en-inferred-important-details
     title: "Important details (重要细节): English inferred from the Chinese text"
     authority: inferred
@@ -2578,6 +2688,17 @@ sources:
     file: specs/sources/en-inferred/investigator.md
     sha256: 1d882595e23a580962386db5d1568dbc156f9f6fc8aa9b5ba4f448b84b25ba84
     notes: "1 passages, each rendered in English in this repository from zh-wiki-investigator. Not official English text."
+  - id: en-inferred-juggler
+    title: "Juggler: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-juggler
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5407"
+    version: "5407"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/juggler.md
+    sha256: bb665c26022fbf1f937b0a643458c2ad893741770dcdce64083f9d8f147ecb51
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-juggler. Not official English text."
   - id: en-inferred-librarian
     title: "Librarian: English inferred from the Chinese text"
     authority: inferred
@@ -2611,6 +2732,28 @@ sources:
     file: specs/sources/en-inferred/mastermind.md
     sha256: d125352ec5e781626f3908a65f2c7f617108a31544025fe6adede6f3285b41bf
     notes: "1 passages, each rendered in English in this repository from zh-wiki-mastermind. Not official English text."
+  - id: en-inferred-mathematician
+    title: "Mathematician: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-mathematician
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6442"
+    version: "6442"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/mathematician.md
+    sha256: e06a85a634ff2508c41e1988c9f9caefbe98e5775317d9ba6231d93ab0b94855
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-mathematician. Not official English text."
+  - id: en-inferred-mayor
+    title: "Mayor: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-mayor
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6239"
+    version: "6239"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/mayor.md
+    sha256: 3b80672304b5484b924bc99daad73f59fb6c2d36b3fd6e42061908cfd7037f11
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-mayor. Not official English text."
   - id: en-inferred-minstrel
     title: "Minstrel: English inferred from the Chinese text"
     authority: inferred
@@ -2633,6 +2776,50 @@ sources:
     file: specs/sources/en-inferred/monk.md
     sha256: af33fd2523b1e95b2243142e808720cf72eed2403ea38f5654d9b00bf4016859
     notes: "1 passages, each rendered in English in this repository from zh-wiki-monk. Not official English text."
+  - id: en-inferred-nodashii
+    title: "No Dashii: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-nodashii
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5652"
+    version: "5652"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/nodashii.md
+    sha256: 3f18a6efc476744eb16b75188bc26c1ed00d508974accc146d78aae75d99ef81
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-nodashii. Not official English text."
+  - id: en-inferred-philosopher
+    title: "Philosopher: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-philosopher
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5125"
+    version: "5125"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/philosopher.md
+    sha256: e613e238962b7c761b1730998736ef126554bb36b2b59094ff19260b80665d0d
+    notes: "5 passages, each rendered in English in this repository from zh-wiki-philosopher. Not official English text."
+  - id: en-inferred-pithag
+    title: "Pit-Hag: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-pithag
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6212"
+    version: "6212"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/pithag.md
+    sha256: c8503349db7b585d1f064d168fbc67afa27d1faf8fbd2593755a61a49e26083d
+    notes: "8 passages, each rendered in English in this repository from zh-wiki-pithag. Not official English text."
+  - id: en-inferred-poisoner
+    title: "Poisoner: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-poisoner
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5857"
+    version: "5857"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/poisoner.md
+    sha256: 21eb5f770bc4644162667023520960de117a13a180692c7b96b05970b04fa925
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-poisoner. Not official English text."
   - id: en-inferred-professor
     title: "Professor: English inferred from the Chinese text"
     authority: inferred
@@ -2666,6 +2853,17 @@ sources:
     file: specs/sources/en-inferred/ravenkeeper.md
     sha256: eaa156a3c6030c05bfcc06688fb8dbda00c9546feea88ca69a3ad69a127b9d26
     notes: "1 passages, each rendered in English in this repository from zh-wiki-ravenkeeper. Not official English text."
+  - id: en-inferred-recluse
+    title: "Recluse: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-recluse
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6246"
+    version: "6246"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/recluse.md
+    sha256: f1a8df686206ce5404ed708672754ed2f490fbdd22b0d67161fc5647522bafb6
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-recluse. Not official English text."
   - id: en-inferred-rules-summary
     title: "Rules summary (规则概要): English inferred from the Chinese text"
     authority: inferred
@@ -2688,6 +2886,39 @@ sources:
     file: specs/sources/en-inferred/sailor.md
     sha256: 6835a369516f30ec7f7894d92e4b7b832fe125de7430cee445104cffbe6c2f2f
     notes: "2 passages, each rendered in English in this repository from zh-wiki-sailor. Not official English text."
+  - id: en-inferred-saint
+    title: "Saint: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-saint
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4886"
+    version: "4886"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/saint.md
+    sha256: a5991785fdebafa8244dd79adc9246ee99358a96381d74d2725b752fab8f07e6
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-saint. Not official English text."
+  - id: en-inferred-scarletwoman
+    title: "Scarlet Woman: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-scarletwoman
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6413"
+    version: "6413"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/scarletwoman.md
+    sha256: 773a80eda309c15783a36af1d372047dc0ca7a83784e90d71da9a3ddba93d3a1
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-scarletwoman. Not official English text."
+  - id: en-inferred-seamstress
+    title: "Seamstress: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-seamstress
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=5160"
+    version: "5160"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/seamstress.md
+    sha256: 7ac00e2dccb9469bc435d9c44072e7d04538d2afc1560358d1d515e7d22b17c6
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-seamstress. Not official English text."
   - id: en-inferred-shabaloth
     title: "Shabaloth: English inferred from the Chinese text"
     authority: inferred
@@ -2710,6 +2941,17 @@ sources:
     file: specs/sources/en-inferred/slayer.md
     sha256: cf36b149be046c56ae8489a24501f1bd45458e44dfc9026a423897ed600dde08
     notes: "1 passages, each rendered in English in this repository from zh-wiki-slayer. Not official English text."
+  - id: en-inferred-snakecharmer
+    title: "Snake Charmer: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-snakecharmer
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6410"
+    version: "6410"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/snakecharmer.md
+    sha256: fda772fddfe7d459b64e2f7e5f926dbd89899fd808d8d49d4e883ac5f80a3982
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-snakecharmer. Not official English text."
   - id: en-inferred-soldier
     title: "Soldier: English inferred from the Chinese text"
     authority: inferred
@@ -2721,6 +2963,28 @@ sources:
     file: specs/sources/en-inferred/soldier.md
     sha256: aa158da3f441382b0dd5a19d7a7d8a0d4da4a8cc4668eecd312812d2bdc973c7
     notes: "1 passages, each rendered in English in this repository from zh-wiki-soldier. Not official English text."
+  - id: en-inferred-spy
+    title: "Spy: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-spy
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6248"
+    version: "6248"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/spy.md
+    sha256: 865eb525d6fc715eb635824bc0091bb23096cef2771f341784857270e0e7e62c
+    notes: "10 passages, each rendered in English in this repository from zh-wiki-spy. Not official English text."
+  - id: en-inferred-sweetheart
+    title: "Sweetheart: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-sweetheart
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3059"
+    version: "3059"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/sweetheart.md
+    sha256: 8ff3a6a5a9cc5ce5ddb210a920735a40d7444f92bcb8918c160bef4480b203e5
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-sweetheart. Not official English text."
   - id: en-inferred-tealady
     title: "Tea Lady: English inferred from the Chinese text"
     authority: inferred
@@ -2732,6 +2996,17 @@ sources:
     file: specs/sources/en-inferred/tealady.md
     sha256: 6c34a8be89a0cef9f00732abf6f6b641e5aaef6c4e3fdee913e3ae3adb3860a7
     notes: "1 passages, each rendered in English in this repository from zh-wiki-tealady. Not official English text."
+  - id: en-inferred-towncrier
+    title: "Town Crier: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-towncrier
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4969"
+    version: "4969"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/towncrier.md
+    sha256: e94209f54143d754600331d03b95b8d1ddb08c54c627038939600efdb51875f4
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-towncrier. Not official English text."
   - id: en-inferred-undertaker
     title: "Undertaker: English inferred from the Chinese text"
     authority: inferred
@@ -2743,6 +3018,39 @@ sources:
     file: specs/sources/en-inferred/undertaker.md
     sha256: 24d882d1d61b49e8a08c57b02dae6913d930d5ad00729484e7718c26e0dc351c
     notes: "4 passages, each rendered in English in this repository from zh-wiki-undertaker. Not official English text."
+  - id: en-inferred-vigormortis
+    title: "Vigormortis: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-vigormortis
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6134"
+    version: "6134"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/vigormortis.md
+    sha256: 56de342dd18dc7077aff56f6bce2cfb9e6a76f59fb95e3a8de761d03d7f8d5ff
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-vigormortis. Not official English text."
+  - id: en-inferred-virgin
+    title: "Virgin: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-virgin
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4018"
+    version: "4018"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/virgin.md
+    sha256: f3d4f74864f3830f80879a253ece3054e6d967c1ba5c4c0ddc6a8da8f6daf2a7
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-virgin. Not official English text."
+  - id: en-inferred-vortox
+    title: "Vortox: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-vortox
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6198"
+    version: "6198"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/vortox.md
+    sha256: 5564ca7aba5067ba06143f94fc7bd2af20261d383b4ce9affe9bf77379d75105
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-vortox. Not official English text."
   - id: en-inferred-washerwoman
     title: "Washerwoman: English inferred from the Chinese text"
     authority: inferred
@@ -2754,6 +3062,17 @@ sources:
     file: specs/sources/en-inferred/washerwoman.md
     sha256: a9cdd16a4d9f6f042f0448f374cd01ead6273f087de4088d0ab9f59256a51e76
     notes: "2 passages, each rendered in English in this repository from zh-wiki-washerwoman. Not official English text."
+  - id: en-inferred-witch
+    title: "Witch: English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-witch
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=4971"
+    version: "4971"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/witch.md
+    sha256: f21f54c227020ed7a9c861cf44e2f6bdca5f85a6dc67e900157debf19c5fdbe2
+    notes: "2 passages, each rendered in English in this repository from zh-wiki-witch. Not official English text."
   - id: en-inferred-zombuul
     title: "Zombuul: English inferred from the Chinese text"
     authority: inferred
