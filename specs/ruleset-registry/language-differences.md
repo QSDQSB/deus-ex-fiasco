@@ -6,7 +6,7 @@ The findings themselves are not rulings. Where both texts speak and differ, the 
 
 ## Rulings so far
 
-- **Text only in Chinese** is cited through English inferred from it (D25). Each finding whose English side is "absent" was read again; its entry below says what came of it: the inferred English in `specs/sources/en-inferred/`, or a conflict or an unclear passage for the owner. Of the 170: 159 have inferred English in 62 files (7 of them recommendations to the Storyteller), 2 turned out to be in the English text already (poisoner.3, ravenkeeper.3), 8 are conflicts for the owner (investigator.2, investigator.3, savant.1, snakecharmer.3, pithag.2, pithag.5, phases-of-a-day-and-a-night.1, how-abilities-work-and-when-they-stop-working.2) and 1 is unclear (drunkenness-and-poisoning.3). The second reading was done by subagents, one per batch, and its quotes were checked by script; the English renderings have not been reviewed by a person.
+- **Text only in Chinese** is cited through English inferred from it (D25). Each finding whose English side is "absent" was read again; its entry below says what came of it: the inferred English in `specs/sources/en-inferred/`, or a conflict or an unclear passage for the owner. Of the 170: 159 have inferred English in 62 files (7 of them recommendations to the Storyteller), 2 turned out to be in the English text already (poisoner.3, ravenkeeper.3), 8 are conflicts for the owner (investigator.2, investigator.3, savant.1, snakecharmer.3, pithag.2, pithag.5, phases-of-a-day-and-a-night.1, how-abilities-work-and-when-they-stop-working.2) and 1 is unclear (drunkenness-and-poisoning.3). The owner has since ruled for the Chinese text on the two general-rules conflicts (D28, D29), and the unclear passage was rendered once the page defining its category was pinned (D30); those three now have inferred English too, making 162. The six character conflicts wait for their characters (D27). The second reading was done by subagents, one per batch, and its quotes were checked by script; the English renderings have not been reviewed by a person.
 - **Night order:** the engine follows 钟楼百科's recommended order (D26).
 - **Findings that quote both texts** are ruled on per character when its rules are registered (D27). None has been ruled on yet.
 
@@ -2176,7 +2176,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "在夜晚，玩家仍可自由发言，但是说书人应该禁止玩家聊到与当晚有关的任何事情" (rules-summary.wiki)
 - Chinese says players may still talk at night but the Storyteller should forbid any talk about that night's events. The English files have no rule about talking at night beyond the general "You may say whatever you want at any time."
-- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "You may say whatever you want at any time.". The English rules sheet lets players say whatever they want at any time, which is not compatible with the Storyteller forbidding talk about that night's matters at night; in addition the English glossary (First night) makes not talking about characters before the end of the first night a rule, where this passage only has the Storyteller advise it.
+- Second reading (D25): a conflict; the project owner ruled on it (D28). English inferred in `en-inferred-rules-summary`, under phases-of-a-day-and-a-night.1.
 
 **phases-of-a-day-and-a-night.2** · only in chinese · could change play: possibly
 
@@ -2319,7 +2319,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "生死类互动干扰能力是例外，它包含了即时型效果和持续型效果两个部分，在醉酒中毒时只会让持续型效果部分失效" (important-details.wiki)
 - Both languages say a persistent ability stops while its owner is drunk or poisoned and resumes afterwards. Chinese adds an exception for a class of abilities it calls life-and-death interaction-interference abilities: only their persistent part stops, and the instant part that already took effect stays in effect. The English files have no such exception.
-- Second reading (D25): **unclear, for the owner**; no English inferred. The exception applies to a class the passage calls 生死类互动干扰能力, which none of the eleven files defines (the passage itself defers to the 互动干扰 page, which is not among them) and for which the English glossary has no term, so it cannot be rendered in English without guessing what the class is.
+- Second reading (D25): unclear; the project owner ruled on it (D30). English inferred in `en-inferred-important-details`, under drunkenness-and-poisoning.3.
 
 **drunkenness-and-poisoning.4** · glossary term · could change play: unsure
 
@@ -2412,7 +2412,7 @@ Notes from the comparison:
 - English: absent
 - Chinese: "但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。" (important-details.wiki)
 - Chinese says a first-night ability of a character created mid-game is resolved as soon as possible, but that most information abilities should be resolved after all effects that cause death. English only says such an ability "functions tonight".
-- Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "A "start knowing" character gains knowledge on the first night or, if such a character is created mid-game, at that point instead.". For a first-night information character created mid-game the English glossary fixes the moment the knowledge is gained as the point of creation, while this passage (qualifying the preceding sentence about such characters) says most information abilities should be resolved after all effects that cause death, which is a different timing.
+- Second reading (D25): a conflict; the project owner ruled on it (D29). English inferred in `en-inferred-important-details`, under how-abilities-work-and-when-they-stop-working.2.
 
 **how-abilities-work-and-when-they-stop-working.3** · only in chinese · could change play: yes
 

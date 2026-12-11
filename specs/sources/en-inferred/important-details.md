@@ -2,7 +2,7 @@
 
 Inferred from: zh-wiki-important-details, sha256 0ad4b0b776a3c73642565eb515b9051146b9276ddb0af0fc4e0acfa9221cf48a
 
-This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred: those are open conflicts in specs/ruleset-registry/language-differences.md.
+This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred unless the project owner has ruled for the Chinese text, and the entry says so; the other conflicts are open in specs/ruleset-registry/language-differences.md.
 
 ## nominations.2
 
@@ -15,6 +15,30 @@ Chinese passage:
 Inferred English:
 
 > Yes, a player may nominate themself.
+
+## drunkenness-and-poisoning.3
+
+Kind: rule or clarification
+
+Chinese passage:
+
+> 注：生死类互动干扰能力是例外，它包含了即时型效果和持续型效果两个部分，在醉酒中毒时只会让持续型效果部分失效，但即时型效果部分因为已经生效所以不会再变为无效。
+
+Inferred English:
+
+> Note: life-and-death interaction-interference abilities (生死类互动干扰能力) are the exception. They contain two parts, an instant effect and a persistent effect; being drunk or poisoned makes only the persistent-effect part stop working, but the instant-effect part, because it has already taken effect, does not afterwards become ineffective.
+
+## how-abilities-work-and-when-they-stop-working.2
+
+Kind: rule or clarification. The English text says otherwise; the project owner ruled that the Chinese text applies (D29)
+
+Chinese passage:
+
+> 但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。
+
+Inferred English:
+
+> But note that the great majority of abilities that gain information should be resolved after all effects that cause death.
 
 ## how-abilities-work-and-when-they-stop-working.3
 
