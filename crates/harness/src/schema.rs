@@ -1,0 +1,289 @@
+//! The shapes of the files the harness reads: pinned sources, rule entries and
+//! fixtures. Unknown fields are refused, so a misspelt key is an error and not
+//! a silently ignored expectation.
+
+use clocktower_domain::{DiagnosticCode, Player, RuleStatus, Seq, Status};
+use serde::Deserialize;
+use serde_json::Value;
+
+/// How much weight a pinned source carries.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Authority {
+    /// States the rules. Rule entries cite these.
+    Official,
+    /// Advice on running the game. Pinned for context; it never justifies a rule.
+    Guidance,
+    /// An unofficial copy of official text, pinned to be compared with it. It never justifies a rule.
+    Crosscheck,
+}
+
+/// One pinned source.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceDoc {
+    pub id: String,
+    pub title: String,
+    pub authority: Authority,
+    /// Edition, revision or app version: whatever identifies the text that was read.
+    pub version: String,
+    pub retrieved: String,
+    pub url: Option<String>,
+    pub sha256: Option<String>,
+    pub notes: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SourcesFile {
+    /// Null until the official sources are pinned. No rule may be registered before that.
+    pub ruleset_version: Option<String>,
+    pub sources: Vec<SourceDoc>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Citation {
+    /// An id from `sources.yaml`.
+    pub r#ref: String,
+    pub locator: String,
+    pub quote: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct HouseRule {
+    /// Name and version of the local ruling.
+    pub house_rule: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(untagged)]
+pub enum RuleSource {
+    Cited(Citation),
+    /// An explicitly versioned local ruling. Never to be presented as official.
+    Local(HouseRule),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReviewerKind {
+    Human,
+    Agent,
+}
+
+/// Who checked a rule's fixtures against its source, and what they checked.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Review {
+    pub by: ReviewerKind,
+    pub reviewer: String,
+    pub basis: String,
+}
+
+/// One entry of the rule registry (architecture §6).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    pub id: String,
+    pub ruleset: String,
+    pub title: String,
+    pub source: RuleSource,
+    /// Preconditions, triggering context and timing.
+    pub timing: Option<String>,
+    #[serde(default)]
+    pub required: Vec<String>,
+    #[serde(default)]
+    pub permitted: Vec<String>,
+    #[serde(default)]
+    pub forbidden: Vec<String>,
+    #[serde(default)]
+    pub adjudication: Vec<String>,
+    #[serde(default)]
+    pub interactions: Vec<String>,
+    pub status: RuleStatus,
+    /// Repository path of the implementing file. Required once the status claims an implementation.
+    pub implementation: Option<String>,
+    /// What is unresolved and why. Required for `UNRESOLVED_RULING`.
+    pub unresolved: Option<String>,
+    /// Required for `VERIFIED_AGAINST_CASES`.
+    pub review: Option<Review>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Provenance {
+    /// True only if the expected outcomes were derived from the sources
+    /// without consulting the implementation.
+    pub independent: bool,
+    /// Where the expected outcomes came from: citation and reasoning.
+    pub basis: String,
+    pub author: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FixtureInput {
+    /// Selects the one pending decision this matches.
+    pub decision: Option<Value>,
+    /// A literal decision id, for cases about ids that are not pending.
+    pub decision_id: Option<Seq>,
+    pub answer: Value,
+    /// Overrides the current state version, for cases about stale inputs.
+    pub state_version: Option<Seq>,
+}
+
+fn accepted_by_default() -> bool {
+    true
+}
+
+/// What a step must produce. Values are matched as described in [`crate::mismatches`].
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Expect {
+    #[serde(default = "accepted_by_default")]
+    pub accepted: bool,
+    /// Exactly the codes of the diagnostics a rejection must carry.
+    pub diagnostics: Option<Vec<DiagnosticCode>>,
+    pub status: Option<Status>,
+    pub outcome: Option<Value>,
+    /// Every event this transition commits, in order.
+    pub events: Option<Vec<Value>>,
+    /// Every decision pending afterwards, in order.
+    pub pending: Option<Vec<Value>>,
+    /// Compared with the ruleset's view.
+    pub view: Option<Value>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FixtureStep {
+    pub note: Option<String>,
+    pub input: Option<FixtureInput>,
+    pub expect: Expect,
+}
+
+/// One machine-readable test case (architecture §11).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fixture {
+    pub id: String,
+    pub title: String,
+    pub ruleset: String,
+    /// The registry rules this case is evidence for.
+    pub rules: Vec<String>,
+    pub provenance: Provenance,
+    #[serde(default)]
+    pub assumptions: Vec<String>,
+    pub players: Vec<Player>,
+    pub setup: Value,
+    /// The first step is the opening advance and takes no input; every later step takes one.
+    pub steps: Vec<FixtureStep>,
+}
+
+fn is_rule_id(id: &str) -> bool {
+    let mut parts = id.split('-');
+    let well_formed = |part: &str| {
+        !part.is_empty()
+            && part
+                .chars()
+                .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+    };
+    parts.next().is_some_and(|first| {
+        well_formed(first) && first.starts_with(|c: char| c.is_ascii_uppercase())
+    }) && parts.clone().count() > 0
+        && parts.all(well_formed)
+}
+
+fn is_fixture_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.split(['.', '-']).all(|part| {
+            !part.is_empty()
+                && part
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        })
+}
+
+impl Rule {
+    /// What is wrong with the entry beyond its shape.
+    pub fn problems(&self) -> Vec<String> {
+        let mut found = Vec::new();
+        if !is_rule_id(&self.id) {
+            found.push(format!(
+                "\"{}\" is not a rule id; they look like TB-POISONER-1",
+                self.id
+            ));
+        }
+        found
+    }
+}
+
+impl Fixture {
+    /// What is wrong with the fixture beyond its shape.
+    pub fn problems(&self) -> Vec<String> {
+        let mut found = Vec::new();
+        if !is_fixture_id(&self.id) {
+            found.push(format!(
+                "\"{}\" is not a fixture id; they look like tb.poisoner.first-night",
+                self.id
+            ));
+        }
+        if self.rules.is_empty() {
+            found.push(String::from(
+                "a fixture must name the rules it is evidence for",
+            ));
+        }
+        if self.steps.is_empty() {
+            found.push(String::from("a fixture needs at least one step"));
+        }
+        for (index, step) in self.steps.iter().enumerate() {
+            let at = format!("steps[{index}]");
+            match (&step.input, index) {
+                (Some(_), 0) => found.push(format!("{at}: the first step takes no input")),
+                (None, 1..) => found.push(format!("{at}: this step needs an input")),
+                (None, 0) | (Some(_), 1..) => {}
+            }
+            if let Some(input) = &step.input {
+                if input.decision.is_some() == input.decision_id.is_some() {
+                    found.push(format!(
+                        "{at}: give exactly one of \"decision\" and \"decisionId\""
+                    ));
+                }
+                if input.decision.as_ref().is_some_and(|d| !d.is_object()) {
+                    found.push(format!("{at}: \"decision\" must be a mapping"));
+                }
+            }
+            let expect = &step.expect;
+            if expect.accepted {
+                if expect.events.is_none() || expect.pending.is_none() {
+                    found.push(format!(
+                        "{at}: an accepted step must list all of its \"events\" and \"pending\" decisions"
+                    ));
+                }
+                if expect.diagnostics.is_some() {
+                    found.push(format!(
+                        "{at}: \"diagnostics\" belongs only to a rejected step"
+                    ));
+                }
+            } else {
+                if expect.diagnostics.as_ref().is_none_or(Vec::is_empty) {
+                    found.push(format!(
+                        "{at}: a rejected step must name its \"diagnostics\""
+                    ));
+                }
+                if expect.events.is_some()
+                    || expect.pending.is_some()
+                    || expect.status.is_some()
+                    || expect.view.is_some()
+                    || expect.outcome.is_some()
+                {
+                    found.push(format!(
+                        "{at}: a rejected step changes nothing, so it can only expect \"diagnostics\""
+                    ));
+                }
+            }
+        }
+        found
+    }
+}

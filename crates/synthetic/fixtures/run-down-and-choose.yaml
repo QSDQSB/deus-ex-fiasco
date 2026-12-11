@@ -1,0 +1,33 @@
+id: synthetic.run-down-and-choose
+title: The counter runs down, stops for a choice, and the game ends at zero
+ruleset: synthetic
+rules: [SYN-AUTO, SYN-CHOICE, SYN-END]
+provenance:
+  independent: true
+  basis: Worked by hand from rules 1, 2 and 4, starting at 4.
+players: []
+setup: { start: 4 }
+steps:
+  - note: 4 is covered only by rule 1, so it drops to 3, where rule 2 needs the Storyteller.
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Decremented, by: 1, to: 3 }, rules: [SYN-AUTO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: SYN-CHOICE
+          owner: { role: storyteller }
+          prompt: { type: ChooseDecrement, options: [1, 2] }
+      view: { counter: 3 }
+  - note: Choosing 2 leaves 1, which rule 1 takes to 0, where rule 4 ends the game.
+    input:
+      decision: { rule: SYN-CHOICE }
+      answer: { type: Decrement, by: 2 }
+    expect:
+      status: TERMINAL
+      outcome: { finished: true }
+      events:
+        - { event: { type: Decremented, by: 2, to: 1 }, rules: [SYN-CHOICE] }
+        - { event: { type: Decremented, by: 1, to: 0 }, rules: [SYN-AUTO] }
+      pending: []
+      view: { counter: 0 }

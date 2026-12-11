@@ -1,0 +1,25 @@
+id: synthetic.adjudicated-signal
+title: A human judgement at five decides how far the counter falls
+ruleset: synthetic
+rules: [SYN-ADJUDICATE]
+provenance:
+  independent: false
+  basis: Recorded from engine output as a regression case. Not evidence of correctness.
+players: []
+setup: { start: 5 }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: HumanAdjudication, rule: SYN-ADJUDICATE, prompt: { type: JudgeSignal } }
+  - input:
+      decision: { rule: SYN-ADJUDICATE }
+      answer: { type: Signal, given: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Decremented, by: 1, to: 4 }, rules: [SYN-ADJUDICATE] }
+        - { event: { type: Decremented, by: 1, to: 3 }, rules: [SYN-AUTO] }
+      pending:
+        - { kind: StorytellerDecision, rule: SYN-CHOICE }

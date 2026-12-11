@@ -1,0 +1,15 @@
+# The core is deterministic: every function is a pure function of its arguments.
+# `no_std` already removes clocks, files, the network, the environment and the
+# randomly ordered std hash maps. These are what is left that could hide state.
+disallowed-types = [
+  { path = "core::cell::Cell", reason = "hidden mutable state; state changes only through Ruleset::apply" },
+  { path = "core::cell::RefCell", reason = "hidden mutable state; state changes only through Ruleset::apply" },
+  { path = "core::cell::UnsafeCell", reason = "hidden mutable state; state changes only through Ruleset::apply" },
+  { path = "core::sync::atomic::AtomicBool", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicU32", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicU64", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicUsize", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicI32", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicI64", reason = "hidden global state breaks replay" },
+  { path = "core::sync::atomic::AtomicIsize", reason = "hidden global state breaks replay" },
+]
