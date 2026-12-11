@@ -22,6 +22,7 @@ cargo play synthetic '{"start": 4}'       # play the synthetic game; answer with
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Principles and working rules, for people and coding agents |
 | [specs/architecture.md](specs/architecture.md) | The baseline specification |
+| [specs/decisions.md](specs/decisions.md) | What has been decided since the baseline |
 | [specs/execution-semantics.md](specs/execution-semantics.md) | The kernel contract as built |
 | [specs/testing-standard.md](specs/testing-standard.md) | Fixtures, results and what the build accepts as evidence |
 | [specs/ruleset-registry/README.md](specs/ruleset-registry/README.md) | How rules and their sources are recorded |

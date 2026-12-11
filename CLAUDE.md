@@ -2,7 +2,7 @@
 
 Clocktower is a deterministic rule engine that assists the human Storyteller of an in-person Blood on the Clocktower game. It executes the mechanical rules, validates what the Storyteller enters, and advances the game until a human is needed again. It is not an autonomous Storyteller, and no LLM ever decides a mechanical outcome.
 
-`specs/architecture.md` is the baseline specification. Read it before changing anything structural. This file is about how to work here and why.
+`specs/architecture.md` is the baseline specification, kept as written. `specs/decisions.md` lists what has been decided since and is current where the two differ. Read both before changing anything structural, and do not reopen a recorded decision without the user. This file is about how to work here and why.
 
 ## The idea everything else follows from
 
@@ -117,5 +117,5 @@ Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CL
 ## When you are unsure
 
 - About a rule: find the passage in a pinned source. If it does not settle the question, record `UNRESOLVED_RULING` and say so. Do not settle it from memory or by what is easiest to implement.
-- About the design: the specification lists open decisions in §15, and the kernel's shape is provisional until the vertical slice (M1) has tested it. Raise the question with the user instead of deciding by convenience.
+- About the design: check `specs/decisions.md` first. The specification lists what is still open in §15, and the kernel's shape is provisional until the vertical slice (M1) has tested it. Raise an open question with the user instead of deciding by convenience, and record the answer in the decisions file.
 - If the specification, this file and the code disagree, say so. Do not quietly follow whichever is most convenient.

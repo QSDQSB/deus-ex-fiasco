@@ -11,7 +11,7 @@ You did not write the implementation or the fixtures. If the request shows that 
 ## What to read
 
 - The rule's entry under `specs/ruleset-registry/rules/`, and the entries it names in `interactions`.
-- The source passage the entry cites, as pinned in `specs/ruleset-registry/sources.yaml`. If you cannot read the pinned passage, you cannot review the rule: say so and stop.
+- The source passage the entry cites: the committed text under `specs/sources/` of the revision pinned in `specs/ruleset-registry/sources.yaml`. If you cannot read the pinned passage, you cannot review the rule: say so and stop.
 - Every fixture under `tests/fixtures/` that lists the rule.
 - `specs/testing-standard.md` for what a fixture means.
 

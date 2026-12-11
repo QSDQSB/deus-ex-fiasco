@@ -9,7 +9,7 @@ You write conformance fixtures for a deterministic rule engine. Your fixtures ar
 ## What you may read
 
 - `specs/ruleset-registry/`: the rule entries you were asked about, the entries they reference, and `sources.yaml`.
-- The pinned source passages those entries cite, if they are available in the repository.
+- `specs/sources/`: the committed text of the pinned sources those entries cite.
 - `specs/testing-standard.md` and `tests/CLAUDE.md` for the fixture format and standards.
 - Existing fixtures under `tests/fixtures/`, for format and to avoid duplicates.
 - `crates/synthetic/fixtures/` as examples of the format only. That ruleset is a made-up game and says nothing about the real rules.

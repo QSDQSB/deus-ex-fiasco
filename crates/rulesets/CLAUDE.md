@@ -2,7 +2,7 @@
 
 Rules for the real scripts live here, one module per script. Work in this order. Each step produces something the next one depends on, and skipping ahead is how a guess gets into the engine.
 
-1. **Find the source.** The passage must be in a source pinned in `specs/ruleset-registry/sources.yaml`. If the source is not pinned, stop: pinning sources is a decision for the user, not a side effect of implementing a character.
+1. **Find the source.** The passage must be in a source pinned in `specs/ruleset-registry/sources.yaml`, whose text is under `specs/sources/`. If the source is not pinned, stop: pinning sources is a decision for the user, not a side effect of implementing a character.
 
 2. **Write the registry entry**, with status `UNIMPLEMENTED`. Split a character into rules small enough that each can be tested on its own: usually one for the normal ability, and one for each exception, timing condition or interaction the source describes. Record what is required, what the Storyteller is permitted to choose, what is forbidden, and what needs a human judgement. If the source does not settle something, the status is `UNRESOLVED_RULING` and the `unresolved` field says what is open. `specs/ruleset-registry/README.md` has the format.
 

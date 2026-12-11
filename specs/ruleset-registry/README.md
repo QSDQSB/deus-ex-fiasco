@@ -12,13 +12,15 @@ sources:
   - id: wiki-example-page
     title: Title of the page
     authority: official # or guidance
-    url: where it was fetched from
+    url: address of the page
+    version: the revision id of the page
     retrieved: 2026-12-11
-    version: revision id or last-modified date of the page as fetched
-    sha256: hash of the content as fetched
+    sha256: hash of the committed text of that revision
 ```
 
-The sources are pages of the official wiki, fetched once and pinned by retrieval date and content hash. A wiki page can change after it is pinned; the hash is what a rule is tied to, so a page whose hash no longer matches must be re-read and every rule that cites it rechecked before the pin moves.
+The sources are pages of the official wiki. Each is pinned to one revision, which has a permanent id, and the text of that revision is committed under `specs/sources/` so that everyone, including agents with no network access, reads the same words. The wiki serves revisions through its MediaWiki API to a client that identifies itself; ordinary page requests are refused.
+
+A page can change after it is pinned. Moving a pin to a newer revision means re-reading the page and rechecking every rule that cites it.
 
 Two kinds of page are pinned, and they do not carry the same weight:
 
@@ -62,4 +64,4 @@ A local ruling that no official source states is recorded with `source: { houseR
 
 The statuses and what the build requires of each are in `specs/testing-standard.md`. The entry does not list its tests: fixtures name the rules they are evidence for, and `cargo ledger` joins the two.
 
-Cite by locator and quote only the sentence a rule depends on. The official texts are copyrighted; the registry points into them and does not reproduce them.
+Cite by locator and quote only the sentence a rule depends on; the full passage is in `specs/sources/`. That text is copyrighted and carries no open licence. It is in this repository because the repository is private (`specs/decisions.md`, D6).
