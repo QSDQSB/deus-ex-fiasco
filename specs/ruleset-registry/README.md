@@ -54,6 +54,8 @@ Where a single page holds both rules and advice, pin it as `official` and cite o
 
 The Chinese and the English text of a rule should say the same thing. If they do not, that is a conflict, and neither wins by default: record the rule as `UNRESOLVED_RULING` naming both passages and raise it with the project owner at once (D17). A difference between a `crosscheck` copy and the official text it copies is recorded and reported in the same way.
 
+`language-differences.md` is the comparison of all pinned pairs made right after pinning (D23): every candidate difference found, with both passages quoted. Read the entries for a character before registering its rules. An item there is open until the project owner has ruled on it.
+
 Pinning a source, or moving a pin, is a decision for the project owner.
 
 ## Rules
