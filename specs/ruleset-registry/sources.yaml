@@ -921,6 +921,16 @@ sources:
     file: specs/sources/zh-wiki/jinxes.wiki
     sha256: 2d83baa4ccd59f528a61dc16984ebcb27c22e213d5f5fb8d2a0bf9982712dfc0
     notes: "Wikitext of the revision of 2026-12-03T02:05:46Z."
+  - id: zh-wiki-interference
+    title: "互动干扰"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6296"
+    version: "6296"
+    retrieved: 2026-12-11
+    file: specs/sources/zh-wiki/interference.wiki
+    sha256: ebcab3e118f1896e7141159bc104d1cd1878d0916b74756d9cf61b53d9507521
+    notes: "Wikitext of the revision of 2026-07-01T08:24:34Z."
   - id: zh-wiki-script-tb
     title: "暗流涌动"
     authority: official
@@ -2411,7 +2421,7 @@ sources:
     version: "5126"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/artist.md
-    sha256: 16c0d7825edcecc4396d2d676ad02592b5265d5c5450a86be456d38e22b8146b
+    sha256: 7eac72dd133194194b973541971f57ff7690da0dfa90ba6debc4a894216753b0
     notes: "1 passages, each rendered in English in this repository from zh-wiki-artist. Not official English text."
   - id: en-inferred-assassin
     title: "Assassin: English inferred from the Chinese text"
@@ -2422,7 +2432,7 @@ sources:
     version: "3006"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/assassin.md
-    sha256: 1f4c3743849ffdf0385e2a26a478f4119e5c036ebec21e91e6ede7454ea36723
+    sha256: 3cabb301c69e82561b0bcad69dcd72d73dee0ebb42fbc6c1b647ef74efcd3b33
     notes: "2 passages, each rendered in English in this repository from zh-wiki-assassin. Not official English text."
   - id: en-inferred-barber
     title: "Barber: English inferred from the Chinese text"
@@ -2433,7 +2443,7 @@ sources:
     version: "5874"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/barber.md
-    sha256: 919a896d6c3df451ff29eac101fd88754458cfc6d2c27688369cfb001c895b7a
+    sha256: 44e469cebc24b3ef9ca73a4bf82f20badf1353a7c64b0d3c0cb9beb097e6d342
     notes: "2 passages, each rendered in English in this repository from zh-wiki-barber. Not official English text."
   - id: en-inferred-butler
     title: "Butler: English inferred from the Chinese text"
@@ -2444,7 +2454,7 @@ sources:
     version: "6063"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/butler.md
-    sha256: 726a1eed55aacccadc1dad385d7b787d36f16562d4c1a182266fbe9e4941d335
+    sha256: cf31c8b0a3c132e1f22d362d1455bacc6fad7a5386ff5cf414d0c2cebb5b5257
     notes: "4 passages, each rendered in English in this repository from zh-wiki-butler. Not official English text."
   - id: en-inferred-cerenovus
     title: "Cerenovus: English inferred from the Chinese text"
@@ -2455,7 +2465,7 @@ sources:
     version: "4198"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/cerenovus.md
-    sha256: 1beeae2196e8ae9c89af8e6924c3e9a61867ddb576bfc47d8f4a2d00159988e1
+    sha256: a3d05d50affb8898c11b4f7735809bf8ea5a135444e549d01114fb2425e634b2
     notes: "3 passages, each rendered in English in this repository from zh-wiki-cerenovus. Not official English text."
   - id: en-inferred-chambermaid
     title: "Chambermaid: English inferred from the Chinese text"
@@ -2466,7 +2476,7 @@ sources:
     version: "4776"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/chambermaid.md
-    sha256: b0355a1bc5ad79e6acf3dc5feeef8a8e741cb4cc61dae832ad0a88958fe60a54
+    sha256: 56ad319ba334d841745cca592d636c0491c777a5521741f388565cd6407cbdb3
     notes: "1 passages, each rendered in English in this repository from zh-wiki-chambermaid. Not official English text."
   - id: en-inferred-chef
     title: "Chef: English inferred from the Chinese text"
@@ -2477,7 +2487,7 @@ sources:
     version: "2956"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/chef.md
-    sha256: 919b4a795bf527f51cff6c89511566ff342af78e8d65a311a25e95785e0dafbb
+    sha256: 9d47794a786dc4d36ab07867b01b2e01867cb36de43759f608c36db49e99fa5a
     notes: "2 passages, each rendered in English in this repository from zh-wiki-chef. Not official English text."
   - id: en-inferred-clockmaker
     title: "Clockmaker: English inferred from the Chinese text"
@@ -2488,7 +2498,7 @@ sources:
     version: "6181"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/clockmaker.md
-    sha256: 190df1513facf7696a8b8ea1d4ed486bf8d1431323a38affed5d879ef1d4fffb
+    sha256: 856c6b2d17d08b7a5b471548fd96c23cd7a41eb372647a74648df059beb4eac6
     notes: "4 passages, each rendered in English in this repository from zh-wiki-clockmaker. Not official English text."
   - id: en-inferred-courtier
     title: "Courtier: English inferred from the Chinese text"
@@ -2499,7 +2509,7 @@ sources:
     version: "6195"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/courtier.md
-    sha256: 86f71ef9fb80578333d6187764a59dcfc3a887044cd9b5f2a951812970a7af64
+    sha256: f5d483f60d0a51b0e50df56f2d477a7b2966a2c1c5910fec7f618656f58c9396
     notes: "1 passages, each rendered in English in this repository from zh-wiki-courtier. Not official English text."
   - id: en-inferred-devilsadvocate
     title: "Devil's Advocate: English inferred from the Chinese text"
@@ -2510,7 +2520,7 @@ sources:
     version: "4894"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/devilsadvocate.md
-    sha256: b5734b81bccd408b86f81ab36612e1c7e4da23ea74e9f2458d8ccdd5791bd12e
+    sha256: 93d10223865dbce4ed8cca993f37dc49e2bb74d7ad203042b2ea3d2543a03c58
     notes: "3 passages, each rendered in English in this repository from zh-wiki-devilsadvocate. Not official English text."
   - id: en-inferred-drunk
     title: "Drunk: English inferred from the Chinese text"
@@ -2521,7 +2531,7 @@ sources:
     version: "6550"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/drunk.md
-    sha256: 9ebf6868149adb4eb0653df222af923dfd3512c0dddd6741adede6a4fa9fc9be
+    sha256: 1467ea3a9d45c0a6c04d31c4a6e8f397c7b71ed0e516b4fa14bc28e3475f474f
     notes: "4 passages, each rendered in English in this repository from zh-wiki-drunk. Not official English text."
   - id: en-inferred-empath
     title: "Empath: English inferred from the Chinese text"
@@ -2532,7 +2542,7 @@ sources:
     version: "2957"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/empath.md
-    sha256: ab0b0f5038480fbc8b8c95c2207e75982b417e2a9f321d87587a4ebc14b905f7
+    sha256: 5363cef0feca05b834afa77f30afa5b90df1f52452ec02f4c54a45b39dfe7382
     notes: "1 passages, each rendered in English in this repository from zh-wiki-empath. Not official English text."
   - id: en-inferred-eviltwin
     title: "Evil Twin: English inferred from the Chinese text"
@@ -2543,7 +2553,7 @@ sources:
     version: "6145"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/eviltwin.md
-    sha256: 8b640d1fe4ca4ad1c45c1bd77790fe070f2e53fcaaa92f7f6aff8b72583afaa2
+    sha256: aad3248a85ad71a5bf33349a431a228757b438c44f38d02f631502de2aa03153
     notes: "4 passages, each rendered in English in this repository from zh-wiki-eviltwin. Not official English text."
   - id: en-inferred-exorcist
     title: "Exorcist: English inferred from the Chinese text"
@@ -2554,7 +2564,7 @@ sources:
     version: "6223"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/exorcist.md
-    sha256: 6f918f4b82d8babaf352bf67c68fb746d367ee47f693f5e3cc4e7b2940c92d6c
+    sha256: b29be7d67d05e66bba6a048f85fffbb264077b84d543e0fb90cad17e6d4206d5
     notes: "4 passages, each rendered in English in this repository from zh-wiki-exorcist. Not official English text."
   - id: en-inferred-fanggu
     title: "Fang Gu: English inferred from the Chinese text"
@@ -2565,7 +2575,7 @@ sources:
     version: "6554"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/fanggu.md
-    sha256: 4bc5f1d17220750cbe0097b9e877d0d374e151e1ca8ea2ffc488bb79798d25c0
+    sha256: 628b7c9eeeb5febe093bd9e3648a781a725143b6a3e5ace615213521630c429c
     notes: "1 passages, each rendered in English in this repository from zh-wiki-fanggu. Not official English text."
   - id: en-inferred-flowergirl
     title: "Flowergirl: English inferred from the Chinese text"
@@ -2576,7 +2586,7 @@ sources:
     version: "4890"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/flowergirl.md
-    sha256: 6eac8999ad051d225d2db7bf900ae98af256eb8113894c7504f86fbf550a8280
+    sha256: a3b3b51a2e5443b71074c065d716b02c9404c8c2a564e1fbb5f63296b42416f4
     notes: "1 passages, each rendered in English in this repository from zh-wiki-flowergirl. Not official English text."
   - id: en-inferred-fortuneteller
     title: "Fortune Teller: English inferred from the Chinese text"
@@ -2587,7 +2597,7 @@ sources:
     version: "4355"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/fortuneteller.md
-    sha256: 26c0284d91dde818f7e7cb85f38d16f8230c4fc7d358e4981cf70887b36c62fa
+    sha256: bb5fbbbba97563ffeeac1a1457f304e28100efb17504fa6eb29aa80064f0736c
     notes: "5 passages, each rendered in English in this repository from zh-wiki-fortuneteller. Not official English text."
   - id: en-inferred-gambler
     title: "Gambler: English inferred from the Chinese text"
@@ -2598,7 +2608,7 @@ sources:
     version: "6359"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/gambler.md
-    sha256: 83d757de89afe18ffe69bad1339c38b620373f0ae36af04609e768a82eeddd1f
+    sha256: 3c122ee0e82800cffde97113fab0a3d450910c61483f22bb802633428e974187
     notes: "1 passages, each rendered in English in this repository from zh-wiki-gambler. Not official English text."
   - id: en-inferred-godfather
     title: "Godfather: English inferred from the Chinese text"
@@ -2609,7 +2619,7 @@ sources:
     version: "6176"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/godfather.md
-    sha256: 76e445e6c26db5cb23ca39d89d7023e06d18afc5b93011986ba222315dc77c25
+    sha256: e2a65e40f1733491d02ba0d2acce86fe791657427e1e3a9b8aca85f85793741b
     notes: "3 passages, each rendered in English in this repository from zh-wiki-godfather. Not official English text."
   - id: en-inferred-goon
     title: "Goon: English inferred from the Chinese text"
@@ -2620,7 +2630,7 @@ sources:
     version: "6559"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/goon.md
-    sha256: b0619cae9f0eae87459394ca0628a0d2451e01cc6e3ba1fe4e3d44ac2878e7e6
+    sha256: 6e924e985e3105ef783e950063b7ed9d5b5f5e64ee0bbeed67502a7713a21eee
     notes: "2 passages, each rendered in English in this repository from zh-wiki-goon. Not official English text."
   - id: en-inferred-gossip
     title: "Gossip: English inferred from the Chinese text"
@@ -2631,7 +2641,7 @@ sources:
     version: "3537"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/gossip.md
-    sha256: c700332c839426b70d9e0b262d6eb915b59a2fe4091b4b12d58008caab86bbf6
+    sha256: 82a3892ba4345e6fcd81b09fb89663e3ea392dd21eb9c010b30beba46f82d3b0
     notes: "1 passages, each rendered in English in this repository from zh-wiki-gossip. Not official English text."
   - id: en-inferred-grandmother
     title: "Grandmother: English inferred from the Chinese text"
@@ -2642,7 +2652,7 @@ sources:
     version: "6162"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/grandmother.md
-    sha256: c5f78f7f22dae8f164589006667b4f86ef712390cb2b299b0d31ec9bf3352e11
+    sha256: 5a5f3c41c4a349e23df3707b5e14e23106da303d1c459584145443cc7404d7c8
     notes: "1 passages, each rendered in English in this repository from zh-wiki-grandmother. Not official English text."
   - id: en-inferred-imp
     title: "Imp: English inferred from the Chinese text"
@@ -2653,7 +2663,7 @@ sources:
     version: "6230"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/imp.md
-    sha256: 5e2a323d3ca2c3c183bf01b253808aa747ee17c2b489efff723f65c8ea918709
+    sha256: a26a4405ee6e6f4faae71f63e7ece43a9a500b9f952c27a8ba740afe93b01392
     notes: "1 passages, each rendered in English in this repository from zh-wiki-imp. Not official English text."
   - id: en-inferred-important-details
     title: "Important details (重要细节): English inferred from the Chinese text"
@@ -2664,8 +2674,8 @@ sources:
     version: "4183"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/important-details.md
-    sha256: dc2e9bbafcfcc96d11e314d21fb6e87ca460ccd00165811ebd3fe20bca115c36
-    notes: "5 passages, each rendered in English in this repository from zh-wiki-important-details. Not official English text."
+    sha256: e16868e2603558df284ac342dbcd146d11852b7e5e61284f458af41b1bb11247
+    notes: "7 passages, each rendered in English in this repository from zh-wiki-important-details. Not official English text."
   - id: en-inferred-innkeeper
     title: "Innkeeper: English inferred from the Chinese text"
     authority: inferred
@@ -2675,7 +2685,7 @@ sources:
     version: "6163"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/innkeeper.md
-    sha256: 7f61946b635a904e5e020d152492590ee6093aa01ec0805b0f6e526ed9b8c157
+    sha256: 707e443dbd8ec239e079b9200b7434fce0f951dc317604780a5cb3b8f29178ce
     notes: "2 passages, each rendered in English in this repository from zh-wiki-innkeeper. Not official English text."
   - id: en-inferred-investigator
     title: "Investigator: English inferred from the Chinese text"
@@ -2686,7 +2696,7 @@ sources:
     version: "6197"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/investigator.md
-    sha256: 1d882595e23a580962386db5d1568dbc156f9f6fc8aa9b5ba4f448b84b25ba84
+    sha256: 1ea8a300272e780b07f9782f8a26525cea12a3e7d12da8ba8c617c1c11ccdf6d
     notes: "1 passages, each rendered in English in this repository from zh-wiki-investigator. Not official English text."
   - id: en-inferred-juggler
     title: "Juggler: English inferred from the Chinese text"
@@ -2697,7 +2707,7 @@ sources:
     version: "5407"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/juggler.md
-    sha256: bb665c26022fbf1f937b0a643458c2ad893741770dcdce64083f9d8f147ecb51
+    sha256: 47173abd1b086f4703e83ad6ce04499e9a123290f810472f92f640c2d51bdb1d
     notes: "2 passages, each rendered in English in this repository from zh-wiki-juggler. Not official English text."
   - id: en-inferred-librarian
     title: "Librarian: English inferred from the Chinese text"
@@ -2708,7 +2718,7 @@ sources:
     version: "6235"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/librarian.md
-    sha256: f2b5c04a356ed028b45338f1bdb7e5acbcc9d6474aa01cb6ea5074efd048d192
+    sha256: 5ccf11fed0c711c72e5604b100f681d2673663a110757759e2e7db4b22f94fe1
     notes: "4 passages, each rendered in English in this repository from zh-wiki-librarian. Not official English text."
   - id: en-inferred-lunatic
     title: "Lunatic: English inferred from the Chinese text"
@@ -2719,7 +2729,7 @@ sources:
     version: "6548"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/lunatic.md
-    sha256: 6e2feb827e78480e2643e5c2ba424b9bc56d89222eeebe4a3cd7bb5b69ac3e3b
+    sha256: 41a70d64b7ff962be4c6bc2be713030f4add9e66bfb2bb63db1bd3e47f1a00e3
     notes: "2 passages, each rendered in English in this repository from zh-wiki-lunatic. Not official English text."
   - id: en-inferred-mastermind
     title: "Mastermind: English inferred from the Chinese text"
@@ -2730,7 +2740,7 @@ sources:
     version: "6133"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/mastermind.md
-    sha256: d125352ec5e781626f3908a65f2c7f617108a31544025fe6adede6f3285b41bf
+    sha256: ca6245b31b28e739ed40da40650453e7d2c52e2ec2b8f784cd7a8eba815921fd
     notes: "1 passages, each rendered in English in this repository from zh-wiki-mastermind. Not official English text."
   - id: en-inferred-mathematician
     title: "Mathematician: English inferred from the Chinese text"
@@ -2741,7 +2751,7 @@ sources:
     version: "6442"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/mathematician.md
-    sha256: e06a85a634ff2508c41e1988c9f9caefbe98e5775317d9ba6231d93ab0b94855
+    sha256: 45381e112fc70b52d4b3e33853cb1a05a36eab30697054ccf82139544036e350
     notes: "3 passages, each rendered in English in this repository from zh-wiki-mathematician. Not official English text."
   - id: en-inferred-mayor
     title: "Mayor: English inferred from the Chinese text"
@@ -2752,7 +2762,7 @@ sources:
     version: "6239"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/mayor.md
-    sha256: 3b80672304b5484b924bc99daad73f59fb6c2d36b3fd6e42061908cfd7037f11
+    sha256: 84fa401b857d3a7f933e9011bad950f2e3e399b0c779844448ef9f56b4efc8ee
     notes: "5 passages, each rendered in English in this repository from zh-wiki-mayor. Not official English text."
   - id: en-inferred-minstrel
     title: "Minstrel: English inferred from the Chinese text"
@@ -2763,7 +2773,7 @@ sources:
     version: "5429"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/minstrel.md
-    sha256: 51d8d462d80e5d306f8b68b7650a75ea64754da41f3eee87380c4a5c963ca2b7
+    sha256: ae9ba08894ee8446b64fb072b6d6fae26124c6da6f68986fc809bcfe77059bcb
     notes: "1 passages, each rendered in English in this repository from zh-wiki-minstrel. Not official English text."
   - id: en-inferred-monk
     title: "Monk: English inferred from the Chinese text"
@@ -2774,7 +2784,7 @@ sources:
     version: "6470"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/monk.md
-    sha256: af33fd2523b1e95b2243142e808720cf72eed2403ea38f5654d9b00bf4016859
+    sha256: 5b4cd62496f1fa7b0695cf6da3b753d811caf04d9fa23d593f62d2148637772d
     notes: "1 passages, each rendered in English in this repository from zh-wiki-monk. Not official English text."
   - id: en-inferred-nodashii
     title: "No Dashii: English inferred from the Chinese text"
@@ -2785,7 +2795,7 @@ sources:
     version: "5652"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/nodashii.md
-    sha256: 3f18a6efc476744eb16b75188bc26c1ed00d508974accc146d78aae75d99ef81
+    sha256: 3b1fdd3c463073d6315c35638ae8a6bc494ff3ccf843b5bb273bc877c4078bab
     notes: "2 passages, each rendered in English in this repository from zh-wiki-nodashii. Not official English text."
   - id: en-inferred-philosopher
     title: "Philosopher: English inferred from the Chinese text"
@@ -2796,7 +2806,7 @@ sources:
     version: "5125"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/philosopher.md
-    sha256: e613e238962b7c761b1730998736ef126554bb36b2b59094ff19260b80665d0d
+    sha256: 234fd3be9b6294be3dda9803de4333d6c69403bf6f36dae2de28d8eb9ecae9b8
     notes: "5 passages, each rendered in English in this repository from zh-wiki-philosopher. Not official English text."
   - id: en-inferred-pithag
     title: "Pit-Hag: English inferred from the Chinese text"
@@ -2807,7 +2817,7 @@ sources:
     version: "6212"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/pithag.md
-    sha256: c8503349db7b585d1f064d168fbc67afa27d1faf8fbd2593755a61a49e26083d
+    sha256: 5e402013c0210eb02519731d379e4a5f7c10d3ef31eed8c486e5967f4d8ae37a
     notes: "8 passages, each rendered in English in this repository from zh-wiki-pithag. Not official English text."
   - id: en-inferred-poisoner
     title: "Poisoner: English inferred from the Chinese text"
@@ -2818,7 +2828,7 @@ sources:
     version: "5857"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/poisoner.md
-    sha256: 21eb5f770bc4644162667023520960de117a13a180692c7b96b05970b04fa925
+    sha256: b9aa528c4167c27ef6e7d6eccb8e1245b896de50f7ea1cd3bfaa405d696a3629
     notes: "1 passages, each rendered in English in this repository from zh-wiki-poisoner. Not official English text."
   - id: en-inferred-professor
     title: "Professor: English inferred from the Chinese text"
@@ -2829,7 +2839,7 @@ sources:
     version: "5030"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/professor.md
-    sha256: 989a4bcbbcf51c20feb4479c88640bb3287ff95c348717182b70a551f3984c1d
+    sha256: 2f7853aeaa03e81ee1e4f31763f97cfb79f5299e420aa8a0169fa8546587da76
     notes: "3 passages, each rendered in English in this repository from zh-wiki-professor. Not official English text."
   - id: en-inferred-pukka
     title: "Pukka: English inferred from the Chinese text"
@@ -2840,7 +2850,7 @@ sources:
     version: "6450"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/pukka.md
-    sha256: ab8a9d29b09f2a0354eba9fb773ceb92c850172cd226219f46d2d7d5db375282
+    sha256: e5af763ad52f241a336d9c545039c0ac0740c632dccaf51a0a4d127e07db8b15
     notes: "3 passages, each rendered in English in this repository from zh-wiki-pukka. Not official English text."
   - id: en-inferred-ravenkeeper
     title: "Ravenkeeper: English inferred from the Chinese text"
@@ -2851,7 +2861,7 @@ sources:
     version: "4870"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/ravenkeeper.md
-    sha256: eaa156a3c6030c05bfcc06688fb8dbda00c9546feea88ca69a3ad69a127b9d26
+    sha256: 3fca411baf8e98d3c50b5f1b18c72f7c79d9e74c55ec76077cd4c6e90edee8c7
     notes: "1 passages, each rendered in English in this repository from zh-wiki-ravenkeeper. Not official English text."
   - id: en-inferred-recluse
     title: "Recluse: English inferred from the Chinese text"
@@ -2862,7 +2872,7 @@ sources:
     version: "6246"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/recluse.md
-    sha256: f1a8df686206ce5404ed708672754ed2f490fbdd22b0d67161fc5647522bafb6
+    sha256: 5a6e0f100e0c7bddef3b6a8e7ffc4a2d7da5a2d5a6972994eb5ad789096ba471
     notes: "2 passages, each rendered in English in this repository from zh-wiki-recluse. Not official English text."
   - id: en-inferred-rules-summary
     title: "Rules summary (规则概要): English inferred from the Chinese text"
@@ -2873,8 +2883,8 @@ sources:
     version: "2819"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/rules-summary.md
-    sha256: 895c1b7a8ce927418c65c83b19aba4de08201d9f54c0c698fe2ba17a144cdc29
-    notes: "13 passages, each rendered in English in this repository from zh-wiki-rules-summary. Not official English text."
+    sha256: a1e5299c7540a5989fadce41606d94e2162b61791a13e6531983f5686cf1de90
+    notes: "14 passages, each rendered in English in this repository from zh-wiki-rules-summary. Not official English text."
   - id: en-inferred-sailor
     title: "Sailor: English inferred from the Chinese text"
     authority: inferred
@@ -2884,7 +2894,7 @@ sources:
     version: "6479"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/sailor.md
-    sha256: 6835a369516f30ec7f7894d92e4b7b832fe125de7430cee445104cffbe6c2f2f
+    sha256: ca9e9934044e446ce5308122126fc4534083bdcc77e6e53d9f80a27d0a506d23
     notes: "2 passages, each rendered in English in this repository from zh-wiki-sailor. Not official English text."
   - id: en-inferred-saint
     title: "Saint: English inferred from the Chinese text"
@@ -2895,7 +2905,7 @@ sources:
     version: "4886"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/saint.md
-    sha256: a5991785fdebafa8244dd79adc9246ee99358a96381d74d2725b752fab8f07e6
+    sha256: 850473bc30de346c41616daf217d361e7a0e3ddc1d5144e4ff3d5dba7e94b49b
     notes: "1 passages, each rendered in English in this repository from zh-wiki-saint. Not official English text."
   - id: en-inferred-scarletwoman
     title: "Scarlet Woman: English inferred from the Chinese text"
@@ -2906,7 +2916,7 @@ sources:
     version: "6413"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/scarletwoman.md
-    sha256: 773a80eda309c15783a36af1d372047dc0ca7a83784e90d71da9a3ddba93d3a1
+    sha256: 8d8767010ee93d4ffafadfa326f8b83435ad7e35e33fe934be71b31d2f79c85d
     notes: "3 passages, each rendered in English in this repository from zh-wiki-scarletwoman. Not official English text."
   - id: en-inferred-seamstress
     title: "Seamstress: English inferred from the Chinese text"
@@ -2917,7 +2927,7 @@ sources:
     version: "5160"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/seamstress.md
-    sha256: 7ac00e2dccb9469bc435d9c44072e7d04538d2afc1560358d1d515e7d22b17c6
+    sha256: c6101b2806bfa20967aa987c7acd284fd77b01e5d4087a8eb4299c3593cb1abf
     notes: "1 passages, each rendered in English in this repository from zh-wiki-seamstress. Not official English text."
   - id: en-inferred-shabaloth
     title: "Shabaloth: English inferred from the Chinese text"
@@ -2928,7 +2938,7 @@ sources:
     version: "5027"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/shabaloth.md
-    sha256: 2afe0a9aa06df8ad3639aa2dc31c961b414ddad9466f75a77b79ad5943c9f7fe
+    sha256: 9c531293d1f1d5dc02d8212550411a31c1567d11771f93b34894ed6cd4c06fa6
     notes: "1 passages, each rendered in English in this repository from zh-wiki-shabaloth. Not official English text."
   - id: en-inferred-slayer
     title: "Slayer: English inferred from the Chinese text"
@@ -2939,7 +2949,7 @@ sources:
     version: "6237"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/slayer.md
-    sha256: cf36b149be046c56ae8489a24501f1bd45458e44dfc9026a423897ed600dde08
+    sha256: 8be0a3151e116f33fc5375a413f9b20bb9588b3d621e39d6f1ed7eb76968ba44
     notes: "1 passages, each rendered in English in this repository from zh-wiki-slayer. Not official English text."
   - id: en-inferred-snakecharmer
     title: "Snake Charmer: English inferred from the Chinese text"
@@ -2950,7 +2960,7 @@ sources:
     version: "6410"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/snakecharmer.md
-    sha256: fda772fddfe7d459b64e2f7e5f926dbd89899fd808d8d49d4e883ac5f80a3982
+    sha256: f95c4f6e27c47576d107213f7f93ed908318f5983b16d1d66a29a3373c4088f7
     notes: "2 passages, each rendered in English in this repository from zh-wiki-snakecharmer. Not official English text."
   - id: en-inferred-soldier
     title: "Soldier: English inferred from the Chinese text"
@@ -2961,7 +2971,7 @@ sources:
     version: "6469"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/soldier.md
-    sha256: aa158da3f441382b0dd5a19d7a7d8a0d4da4a8cc4668eecd312812d2bdc973c7
+    sha256: 1bc7c12db7a38bc6a6eba7ffdbb45d16ebedd01717b14604590d1ba0d48b008c
     notes: "1 passages, each rendered in English in this repository from zh-wiki-soldier. Not official English text."
   - id: en-inferred-spy
     title: "Spy: English inferred from the Chinese text"
@@ -2972,7 +2982,7 @@ sources:
     version: "6248"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/spy.md
-    sha256: 865eb525d6fc715eb635824bc0091bb23096cef2771f341784857270e0e7e62c
+    sha256: 039d06eaebdaa8b0535df6a9d0a4e02a51478742cc1f1a9938d687eb4109ff3d
     notes: "10 passages, each rendered in English in this repository from zh-wiki-spy. Not official English text."
   - id: en-inferred-sweetheart
     title: "Sweetheart: English inferred from the Chinese text"
@@ -2983,7 +2993,7 @@ sources:
     version: "3059"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/sweetheart.md
-    sha256: 8ff3a6a5a9cc5ce5ddb210a920735a40d7444f92bcb8918c160bef4480b203e5
+    sha256: 128041b5f3eb482849484a54e348b42b9a46d70ff34d134b279558577b91619d
     notes: "1 passages, each rendered in English in this repository from zh-wiki-sweetheart. Not official English text."
   - id: en-inferred-tealady
     title: "Tea Lady: English inferred from the Chinese text"
@@ -2994,7 +3004,7 @@ sources:
     version: "2997"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/tealady.md
-    sha256: 6c34a8be89a0cef9f00732abf6f6b641e5aaef6c4e3fdee913e3ae3adb3860a7
+    sha256: 29b5954787f99db981161e0c32bdb983057ecf89baa7cfe787e38d7218ec84c3
     notes: "1 passages, each rendered in English in this repository from zh-wiki-tealady. Not official English text."
   - id: en-inferred-towncrier
     title: "Town Crier: English inferred from the Chinese text"
@@ -3005,7 +3015,7 @@ sources:
     version: "4969"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/towncrier.md
-    sha256: e94209f54143d754600331d03b95b8d1ddb08c54c627038939600efdb51875f4
+    sha256: a127d9e41668445cc0098ad4ad9259dc91a8be289f2ed69554a854b521f90314
     notes: "1 passages, each rendered in English in this repository from zh-wiki-towncrier. Not official English text."
   - id: en-inferred-undertaker
     title: "Undertaker: English inferred from the Chinese text"
@@ -3016,7 +3026,7 @@ sources:
     version: "6585"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/undertaker.md
-    sha256: 24d882d1d61b49e8a08c57b02dae6913d930d5ad00729484e7718c26e0dc351c
+    sha256: 710d27ca20b37c3de437f377ad016ce949674f98567d287ed2c03f23d29c4753
     notes: "4 passages, each rendered in English in this repository from zh-wiki-undertaker. Not official English text."
   - id: en-inferred-vigormortis
     title: "Vigormortis: English inferred from the Chinese text"
@@ -3027,7 +3037,7 @@ sources:
     version: "6134"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/vigormortis.md
-    sha256: 56de342dd18dc7077aff56f6bce2cfb9e6a76f59fb95e3a8de761d03d7f8d5ff
+    sha256: a58477128b7f89af9de7d842cba138b6ccb46bc1d74029bc1797ff97adbf742f
     notes: "2 passages, each rendered in English in this repository from zh-wiki-vigormortis. Not official English text."
   - id: en-inferred-virgin
     title: "Virgin: English inferred from the Chinese text"
@@ -3038,7 +3048,7 @@ sources:
     version: "4018"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/virgin.md
-    sha256: f3d4f74864f3830f80879a253ece3054e6d967c1ba5c4c0ddc6a8da8f6daf2a7
+    sha256: b4abe358056c68f5795370c6b97feb0b00ec624f40cb28dac6c98dfa46033a56
     notes: "3 passages, each rendered in English in this repository from zh-wiki-virgin. Not official English text."
   - id: en-inferred-vortox
     title: "Vortox: English inferred from the Chinese text"
@@ -3049,7 +3059,7 @@ sources:
     version: "6198"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/vortox.md
-    sha256: 5564ca7aba5067ba06143f94fc7bd2af20261d383b4ce9affe9bf77379d75105
+    sha256: 1d47ae108f5b0e221829bbbd5213bc5b8e31e59e6ef7edce3d0b0d1ae9993bb6
     notes: "1 passages, each rendered in English in this repository from zh-wiki-vortox. Not official English text."
   - id: en-inferred-washerwoman
     title: "Washerwoman: English inferred from the Chinese text"
@@ -3060,7 +3070,7 @@ sources:
     version: "2953"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/washerwoman.md
-    sha256: a9cdd16a4d9f6f042f0448f374cd01ead6273f087de4088d0ab9f59256a51e76
+    sha256: b91a37f9b514a8d413a5f564ac3f0b8b5d8f67cee01be6ff7e25f4fa5d1bb4e8
     notes: "2 passages, each rendered in English in this repository from zh-wiki-washerwoman. Not official English text."
   - id: en-inferred-witch
     title: "Witch: English inferred from the Chinese text"
@@ -3071,7 +3081,7 @@ sources:
     version: "4971"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/witch.md
-    sha256: f21f54c227020ed7a9c861cf44e2f6bdca5f85a6dc67e900157debf19c5fdbe2
+    sha256: 69fc6b4ae4fde5015b22a481a95abc8fd602e047207ff3cee5d0f865c2fea514
     notes: "2 passages, each rendered in English in this repository from zh-wiki-witch. Not official English text."
   - id: en-inferred-zombuul
     title: "Zombuul: English inferred from the Chinese text"
@@ -3082,5 +3092,5 @@ sources:
     version: "5599"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/zombuul.md
-    sha256: 5f48a63f3209afe7fb093ae6cb0b0cf02b1ce4be1da9b5b838d1af45c29b5a6f
+    sha256: 4cb1b4f49539d2efc540857fac4f9b19447981b4d31a726430a9c0f03e93f295
     notes: "3 passages, each rendered in English in this repository from zh-wiki-zombuul. Not official English text."

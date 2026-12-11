@@ -2,7 +2,7 @@
 
 Inferred from: zh-wiki-vortox, sha256 36716eb890bd93b2fed5d27f67ccdc6c7a13fa67900a4a11a685580c0c3608ff
 
-This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred: those are open conflicts in specs/ruleset-registry/language-differences.md.
+This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred unless the project owner has ruled for the Chinese text, and the entry says so; the other conflicts are open in specs/ruleset-registry/language-differences.md.
 
 ## vortox.4
 

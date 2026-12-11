@@ -67,7 +67,7 @@ Trouble Brewing, Bad Moon Rising and Sects & Violets, as in the specification. C
 `wiki.bloodontheclocktower.com`, `script.bloodontheclocktower.com`, `bloodontheclocktower.com` and `www.bloodontheclocktower.com` for English; `clocktower-wiki.gstonegames.com` and `ran.dogyupi.com` for Chinese. Both wikis are read through their MediaWiki API by a client that identifies itself.
 
 **D20. What is pinned.**
-The list is `specs/ruleset-registry/pin-plan.yaml`, and `cargo pin` pins exactly that: 240 sources on 2026-12-11.
+The list is `specs/ruleset-registry/pin-plan.yaml`, and `cargo pin` pins exactly that: 240 sources on 2026-12-11 (241 since D30).
 - The script tool's character data, jinxes and night order.
 - From the English wiki: the 72 character pages, Rules Explanation, Setup, Abilities, States, Alignment, Character Types, Glossary, the three script pages, and Storyteller Advice as guidance.
 - From 钟楼百科: the same 72 characters, 规则概要, 重要细节, 术语汇总, 规则解释, 夜晚行动顺序一览, 相克规则, the three script pages, and 给说书人的建议 as guidance.
@@ -96,6 +96,15 @@ An owner's ruling on a conflict under D17. On other nights the script tool and t
 
 **D27. Two-sided differences are ruled on per character, when its rules are registered.**
 The 165 findings of `language-differences.md` that quote both texts, 30 of them about an ability line, are brought to the project owner character by character as that character's rules are written, starting with the first M1 slice (D14). Nothing is ruled on before it is needed.
+
+**D28. Talking at night follows 钟楼百科.**
+An owner's ruling on a conflict under D17 (finding `phases-of-a-day-and-a-night.1`). The Chinese rules summary says players may still talk at night but the Storyteller should forbid any talk about that night; the English rules say "You may say whatever you want at any time." The Chinese text applies. Rules about it cite the passage in `zh-wiki-rules-summary` and the English inferred from it, which is marked as following this ruling. The engine cannot observe talk, so any consequence reaches it as an adjudication.
+
+**D29. Information is resolved after the effects that cause death, as 钟楼百科 says.**
+An owner's ruling on a conflict under D17 (finding `how-abilities-work-and-when-they-stop-working.2`). The Chinese 重要细节 page says most information abilities should be resolved after every effect that causes death; the English glossary says a "start knowing" character created mid-game gains its knowledge at the moment it is created. The Chinese text applies. Rules about it cite the passage in `zh-wiki-important-details` and the English inferred from it, marked as following this ruling. "Most" leaves exceptions; each is a rule of its own with its own source.
+
+**D30. The 互动干扰 page is pinned.**
+The 重要细节 page makes an exception for "生死类互动干扰能力" and refers to the page 互动干扰 for what that is; no pinned page defined it (finding `drunkenness-and-poisoning.3`). The owner added that page to the pin plan as `zh-wiki-interference`, which makes 241 pinned sources. Its English, where the English text lacks it, is inferred as under D25.
 
 ## Sequencing
 

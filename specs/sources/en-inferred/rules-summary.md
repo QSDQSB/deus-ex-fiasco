@@ -2,7 +2,19 @@
 
 Inferred from: zh-wiki-rules-summary, sha256 358c1f05e64574b40f074a641d743021f974a60eef41feda4a9fef81fe78a3c0
 
-This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred: those are open conflicts in specs/ruleset-registry/language-differences.md.
+This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred unless the project owner has ruled for the Chinese text, and the entry says so; the other conflicts are open in specs/ruleset-registry/language-differences.md.
+
+## phases-of-a-day-and-a-night.1
+
+Kind: rule or clarification. The English text says otherwise; the project owner ruled that the Chinese text applies (D28)
+
+Chinese passage:
+
+> 在夜晚，玩家仍可自由发言，但是说书人应该禁止玩家聊到与当晚有关的任何事情，也应该建议玩家不在首个夜晚针对自己的角色进行发言。
+
+Inferred English:
+
+> At night, players may still speak freely, but the Storyteller should forbid players from talking about anything related to that night, and should also advise players not to talk about their own characters during the first night.
 
 ## phases-of-a-day-and-a-night.2
 

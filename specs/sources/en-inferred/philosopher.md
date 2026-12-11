@@ -2,7 +2,7 @@
 
 Inferred from: zh-wiki-philosopher, sha256 9b1c00ed6cef563836b1a7b1eeae9d531ed19674fce690138dff7e29436601be
 
-This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred: those are open conflicts in specs/ruleset-registry/language-differences.md.
+This is not official English text. Each passage below is in the official Chinese page (钟楼百科) and not in the official English one. Its English was written in this repository from the Chinese passage, which is quoted exactly as pinned; `cargo pin inferred` checks the quotes and the hash above. A rule may cite a passage here only together with the Chinese passage it renders (D25). Where the two languages disagree, nothing is inferred unless the project owner has ruled for the Chinese text, and the entry says so; the other conflicts are open in specs/ruleset-registry/language-differences.md.
 
 ## philosopher.2
 
