@@ -1,6 +1,6 @@
 use crate::load::{SuiteLocation, load_suite};
 use crate::run::{FixtureRun, run_fixture};
-use crate::schema::{ReviewerKind, Rule, RuleSource};
+use crate::schema::{Authority, ReviewerKind, Rule, RuleSource};
 use clocktower_domain::{FixtureResult, RuleStatus};
 use clocktower_runtime::Playable;
 use serde_json::json;
@@ -71,7 +71,12 @@ pub fn run_conformance(
     let mut violations = suite.problems.clone();
     let mut notes = Vec::new();
     let rules: BTreeMap<&String, &Rule> = suite.rules.iter().map(|(_, r)| (&r.id, r)).collect();
-    let source_ids: BTreeSet<&String> = suite.sources.sources.iter().map(|s| &s.id).collect();
+    let sources: BTreeMap<&String, Authority> = suite
+        .sources
+        .sources
+        .iter()
+        .map(|source| (&source.id, source.authority))
+        .collect();
 
     for id in duplicates(suite.rules.iter().map(|(_, rule)| &rule.id)) {
         violations.push(format!("rule {id} is registered more than once"));
@@ -87,13 +92,18 @@ pub fn run_conformance(
 
     for (_, rule) in &suite.rules {
         let (id, status) = (&rule.id, shown(rule.status));
-        if let RuleSource::Cited(citation) = &rule.source
-            && !source_ids.contains(&citation.r#ref)
-        {
-            violations.push(format!(
-                "rule {id} cites source \"{}\", which is not in sources.yaml",
-                citation.r#ref
-            ));
+        if let RuleSource::Cited(citation) = &rule.source {
+            match sources.get(&citation.r#ref) {
+                None => violations.push(format!(
+                    "rule {id} cites source \"{}\", which is not in sources.yaml",
+                    citation.r#ref
+                )),
+                Some(Authority::Guidance) => violations.push(format!(
+                    "rule {id} cites source \"{}\", which is guidance and cannot justify a rule",
+                    citation.r#ref
+                )),
+                Some(Authority::Official) => {}
+            }
         }
         if claims_implementation(rule.status) {
             match &rule.implementation {

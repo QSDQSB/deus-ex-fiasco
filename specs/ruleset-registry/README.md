@@ -4,20 +4,30 @@ The registry is the list of every mechanical rule the engine is meant to impleme
 
 ## Sources
 
-`sources.yaml` pins the authorities that rules may cite and the version of the ruleset as a whole.
+`sources.yaml` pins the sources and the version of the ruleset as a whole.
 
 ```yaml
 rulesetVersion: 2026-12 # null until sources are pinned; no rule may be registered before that
 sources:
   - id: wiki-example-page
-    title: Title of the page or document
+    title: Title of the page
+    authority: official # or guidance
     url: where it was fetched from
     retrieved: 2026-12-11
     version: revision id or last-modified date of the page as fetched
     sha256: hash of the content as fetched
 ```
 
-The official sources are pages of the official wiki, fetched once and pinned by retrieval date and content hash. A wiki page can change after it is pinned; the hash is what a rule is tied to, so a page whose hash no longer matches must be re-read and every rule that cites it rechecked before the pin moves.
+The sources are pages of the official wiki, fetched once and pinned by retrieval date and content hash. A wiki page can change after it is pinned; the hash is what a rule is tied to, so a page whose hash no longer matches must be re-read and every rule that cites it rechecked before the pin moves.
+
+Two kinds of page are pinned, and they do not carry the same weight:
+
+| Authority | Pages | Use |
+| --- | --- | --- |
+| `official` | Character pages of the three base scripts; the core rules and glossary; the night order of each script | Rule entries cite these |
+| `guidance` | Storyteller advice | Context for later decision assistance. A rule may not cite it, and the build refuses one that does |
+
+Where a single page holds both rules and advice, pin it as `official` and cite only its rules sections by locator.
 
 Pinning a source, or moving a pin, is a decision for the project owner.
 

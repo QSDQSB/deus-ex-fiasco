@@ -19,6 +19,6 @@ pub use load::{Suite, SuiteLocation, load_suite};
 pub use matching::mismatches;
 pub use run::{FixtureRun, run_fixture};
 pub use schema::{
-    Citation, Expect, Fixture, FixtureInput, FixtureStep, HouseRule, Provenance, Review,
+    Authority, Citation, Expect, Fixture, FixtureInput, FixtureStep, HouseRule, Provenance, Review,
     ReviewerKind, Rule, RuleSource, SourceDoc, SourcesFile,
 };

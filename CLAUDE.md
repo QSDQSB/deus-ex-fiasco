@@ -110,7 +110,7 @@ cargo play <ruleset> '<setup json>'   # play a game from the terminal
 
 ## Working on rules
 
-Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
+Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then the vocabulary, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
 
 `cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned. Until the sources are pinned (milestone M0 in the specification), no Blood on the Clocktower rule may be registered or implemented, and the build refuses a registry without a pinned version.
 

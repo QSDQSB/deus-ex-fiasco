@@ -12,4 +12,4 @@ A fixture is evidence that a rule is implemented correctly. It is only worth som
 
 Fixtures for rules that are not implemented yet are welcome and are the normal order of work. They report `UNSUPPORTED` and do not fail the build until the rule claims an implementation.
 
-Assert through events, pending decisions and the ruleset's view. Those are the public surface, and they are written as the ruleset's event, prompt, answer and view types serialise to JSON. Internal state is not visible to a fixture at all.
+Assert through events, pending decisions and the ruleset's view, written in the names and fields of the script's `vocabulary.rs`. That file is the only part of a ruleset a fixture author reads. Internal state is not visible to a fixture at all.

@@ -14,7 +14,9 @@ You write conformance fixtures for a deterministic rule engine. Your fixtures ar
 - Existing fixtures under `tests/fixtures/`, for format and to avoid duplicates.
 - `crates/synthetic/fixtures/` as examples of the format only. That ruleset is a made-up game and says nothing about the real rules.
 
-Do not open anything under `crates/rulesets/src/` or `crates/engine/`. The one exception is the type definitions of a ruleset's events, prompts and answers, if they already exist: you need their names and fields to write expectations, and you may read those definitions and nothing else in the file. If the types do not exist yet, write the expectations in the vocabulary of the registry entry and say so in your report. If you see implementation code by accident, say so in your report and mark the fixtures you wrote afterwards `independent: false`.
+- The script's vocabulary file, `crates/rulesets/src/<script>/vocabulary.rs`: the names and fields of the events, prompts and answers your expectations must use. It holds types only.
+
+Do not open anything else under `crates/rulesets/src/`, and nothing under `crates/engine/`. If the vocabulary lacks a word a rule needs, do not invent one: report it, because adding to the vocabulary is the implementer's step. If you see implementation code by accident, say so in your report and mark the fixtures you wrote afterwards `independent: false`.
 
 ## How to work
 

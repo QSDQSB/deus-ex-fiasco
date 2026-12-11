@@ -6,12 +6,23 @@ use clocktower_domain::{DiagnosticCode, Player, RuleStatus, Seq, Status};
 use serde::Deserialize;
 use serde_json::Value;
 
-/// One pinned authority that rule entries may cite.
+/// How much weight a pinned source carries.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Authority {
+    /// States the rules. Rule entries cite these.
+    Official,
+    /// Advice on running the game. Pinned for context; it never justifies a rule.
+    Guidance,
+}
+
+/// One pinned source.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SourceDoc {
     pub id: String,
     pub title: String,
+    pub authority: Authority,
     /// Edition, revision or app version: whatever identifies the text that was read.
     pub version: String,
     pub retrieved: String,

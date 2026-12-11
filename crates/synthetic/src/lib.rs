@@ -26,50 +26,15 @@ use clocktower_domain::{
     Visibility,
 };
 use clocktower_engine::{Ruleset, Step};
-use serde::{Deserialize, Serialize};
+
+mod vocabulary;
+pub use vocabulary::{Answer, Event, Outcome, Prompt, Setup, View};
 
 pub struct Synthetic;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Setup {
-    pub start: u32,
-}
-
+/// Internal. Fixtures see it only through [`View`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct State {
-    pub counter: u32,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", deny_unknown_fields)]
-pub enum Event {
-    Decremented { by: u32, to: u32 },
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", deny_unknown_fields)]
-pub enum Prompt {
-    /// The Storyteller picks one of `options` to subtract.
-    ChooseDecrement { options: Vec<u32> },
-    /// A human says whether the signal was given.
-    JudgeSignal,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", deny_unknown_fields)]
-pub enum Answer {
-    Decrement { by: u32 },
-    Signal { given: bool },
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Outcome {
-    pub finished: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct View {
     pub counter: u32,
 }
 

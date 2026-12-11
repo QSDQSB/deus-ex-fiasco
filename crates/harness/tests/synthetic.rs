@@ -419,6 +419,19 @@ fn catches_rules_registered_before_any_source_is_pinned() {
 }
 
 #[test]
+fn catches_a_rule_resting_on_guidance() {
+    let sources = fs::read_to_string(location().registry_dir.join("sources.yaml"))
+        .unwrap()
+        .replace("authority: official", "authority: guidance");
+    let violations = violations_after("guidance", |rules| rules, Some(&sources));
+    assert_eq!(violations.len(), 5, "{violations:?}");
+    assert_eq!(
+        violations[0],
+        "rule SYN-AUTO cites source \"synthetic-rules\", which is guidance and cannot justify a rule"
+    );
+}
+
+#[test]
 fn catches_a_misspelt_key_in_an_entry() {
     let violations = violations_after(
         "misspelt",
