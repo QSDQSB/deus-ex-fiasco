@@ -1,6 +1,6 @@
 # Ruleset registry
 
-The registry is the list of every mechanical rule the engine is meant to implement, each tied to the source that states it. Code and fixtures refer to rules by the ids defined here. The schema is `packages/harness/src/schema.ts`.
+The registry is the list of every mechanical rule the engine is meant to implement, each tied to the source that states it. Code and fixtures refer to rules by the ids defined here. The schema is `crates/harness/src/schema.rs`; unknown keys are refused.
 
 ## Sources
 
@@ -9,15 +9,17 @@ The registry is the list of every mechanical rule the engine is meant to impleme
 ```yaml
 rulesetVersion: 2026-12 # null until sources are pinned; no rule may be registered before that
 sources:
-  - id: tb-almanac
-    title: Trouble Brewing almanac
-    version: the edition or revision that was read
+  - id: wiki-example-page
+    title: Title of the page or document
+    url: where it was fetched from
     retrieved: 2026-12-11
-    url: where it was obtained
-    sha256: hash of the file, if there is one
+    version: revision id or last-modified date of the page as fetched
+    sha256: hash of the content as fetched
 ```
 
-Pinning a source is a decision for the project owner. Changing a pinned source means rechecking every rule that cites it.
+The official sources are pages of the official wiki, fetched once and pinned by retrieval date and content hash. A wiki page can change after it is pinned; the hash is what a rule is tied to, so a page whose hash no longer matches must be re-read and every rule that cites it rechecked before the pin moves.
+
+Pinning a source, or moving a pin, is a decision for the project owner.
 
 ## Rules
 
@@ -28,7 +30,7 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
   ruleset: tb
   title: One sentence saying what the rule does
   source:
-    ref: tb-almanac # an id from sources.yaml
+    ref: wiki-example-page # an id from sources.yaml
     locator: where in the source, precisely enough to find again
     quote: the sentence the rule rests on
   timing: Preconditions, trigger and timing.
@@ -38,12 +40,16 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
   adjudication: [what a human must judge]
   interactions: [exceptions and priorities against other rules, by id]
   status: UNIMPLEMENTED
-  implementation: packages/rulesets/src/tb/example.ts # once the status claims one
+  implementation: crates/rulesets/src/tb/example.rs # once the status claims one
   unresolved: What is open and why. # for UNRESOLVED_RULING
+  review: # for VERIFIED_AGAINST_CASES
+    by: agent # or human
+    reviewer: rule-reviewer
+    basis: What was compared with what.
 ```
 
 A local ruling that no official source states is recorded with `source: { houseRule: <name and version> }` instead of a reference. It is never described as official.
 
-The statuses and what the build requires of each are in `specs/testing-standard.md`. The entry does not list its tests: fixtures name the rules they are evidence for, and `pnpm ledger` joins the two.
+The statuses and what the build requires of each are in `specs/testing-standard.md`. The entry does not list its tests: fixtures name the rules they are evidence for, and `cargo ledger` joins the two.
 
 Cite by locator and quote only the sentence a rule depends on. The official texts are copyrighted; the registry points into them and does not reproduce them.

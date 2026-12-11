@@ -1,0 +1,4 @@
+[alias]
+lint = "clippy --workspace --all-targets -- -D warnings"
+ledger = "run --quiet --package clocktower-cli -- ledger"
+play = "run --quiet --package clocktower-cli -- play"

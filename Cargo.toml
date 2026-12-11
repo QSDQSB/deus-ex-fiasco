@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/cli"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+clocktower-domain = { path = "crates/domain" }
+clocktower-engine = { path = "crates/engine" }
+clocktower-runtime = { path = "crates/runtime" }
+clocktower-rulesets = { path = "crates/rulesets" }
+clocktower-synthetic = { path = "crates/synthetic" }
+clocktower-harness = { path = "crates/harness" }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+serde-saphyr = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

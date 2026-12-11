@@ -8,21 +8,20 @@ Skeleton. The kernel, the conformance harness and the working rules are in place
 
 ## Getting started
 
-Needs Node 22.18 or later and pnpm.
+Needs a recent stable Rust toolchain with clippy and rustfmt. It is built and tested with Rust 1.97.
 
 ```sh
-pnpm install
-pnpm check                                  # typecheck, lint, test
-pnpm ledger --synthetic                     # what a coverage ledger looks like
-pnpm cli play synthetic '{"start": 4}'      # play the synthetic game; answer with {"by": 2}
+scripts/check                             # format check, clippy, tests
+cargo ledger --synthetic                  # what a coverage ledger looks like
+cargo play synthetic '{"start": 4}'       # play the synthetic game; answer with {"type": "Decrement", "by": 2}
 ```
 
 ## Where to read
 
-| Document                                                             | About                                                      |
-| -------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                                               | Principles and working rules, for people and coding agents |
-| [specs/architecture.md](specs/architecture.md)                       | The baseline specification                                 |
-| [specs/execution-semantics.md](specs/execution-semantics.md)         | The kernel contract as built                               |
-| [specs/testing-standard.md](specs/testing-standard.md)               | Fixtures, results and what the build accepts as evidence   |
-| [specs/ruleset-registry/README.md](specs/ruleset-registry/README.md) | How rules and their sources are recorded                   |
+| Document | About |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | Principles and working rules, for people and coding agents |
+| [specs/architecture.md](specs/architecture.md) | The baseline specification |
+| [specs/execution-semantics.md](specs/execution-semantics.md) | The kernel contract as built |
+| [specs/testing-standard.md](specs/testing-standard.md) | Fixtures, results and what the build accepts as evidence |
+| [specs/ruleset-registry/README.md](specs/ruleset-registry/README.md) | How rules and their sources are recorded |

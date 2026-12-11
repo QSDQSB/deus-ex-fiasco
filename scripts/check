@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Everything the build requires, in the order that fails fastest.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --all --check
+cargo lint
+cargo test --workspace --quiet

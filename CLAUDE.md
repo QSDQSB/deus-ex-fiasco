@@ -14,9 +14,9 @@ A silent wrong answer costs far more than an explicit stop. So whenever somethin
 
 ### Stop instead of guessing
 
-A situation that no rule covers ends in an `UNSUPPORTED` diagnostic and a stopped engine. Do not write fallbacks, "reasonable default" branches, or catch-alls that keep the game moving. An unimplemented rule is an honest gap that shows on the ledger. A guessed one is a defect nobody knows about.
+A situation that no rule covers ends in `Step::Unsupported` and a stopped engine. Do not write fallbacks, "reasonable default" branches, or catch-alls that keep the game moving. An unimplemented rule is an honest gap that shows on the ledger. A guessed one is a defect nobody knows about.
 
-This is why lint forbids `default` on a switch over a union: a new case must break the build, not get absorbed.
+This is why the core crates deny `_ =>` arms when matching an enum, and deny `todo!`, `unimplemented!`, `unwrap` and `panic!`: a new case must break the build, and an unfinished branch must say so to the Storyteller instead of crashing or pretending.
 
 ### The official rules are the authority, and your memory of them is not a source
 
@@ -28,9 +28,9 @@ This applies to counts and lists as much as to behaviour: how many characters a 
 
 ### The Storyteller decides, the engine executes
 
-Where the rules give the Storyteller a choice, the engine exposes the legal options and waits. It never chooses for them, even when one option looks obviously best. Where a rule depends on meaning or behaviour the engine cannot observe (whether a public statement was true, whether a player's behaviour broke a constraint), a human supplies that judgement as an adjudication and the engine applies the mechanical consequences.
+Where the rules give the Storyteller a choice, the engine exposes the legal options and waits. It never chooses for them, even when one option looks obviously best, and even when only one option is legal: a forced choice is still a pending decision that the Storyteller confirms.
 
-An adjudication supplies a missing premise. It is not permission to skip the other mechanical constraints that apply.
+Where a rule depends on meaning or behaviour the engine cannot observe (whether a public statement was true, whether a player's behaviour broke a constraint), a human supplies that judgement as an adjudication and the engine applies the mechanical consequences. An adjudication supplies a missing premise. It is not permission to skip the other mechanical constraints that apply.
 
 ### The engine knows only what it was told
 
@@ -38,11 +38,13 @@ The game happens offline. The absence of a recorded event is not evidence that i
 
 ### Determinism
 
-The same config, the same recorded inputs and the same ruleset version must always produce the same history. `packages/domain`, `packages/engine` and `packages/rulesets` therefore use no clocks, no ambient randomness, no I/O and no environment; lint enforces this. State changes only by committing events, so state is always the fold of the event log and can be rebuilt from the log alone. If a rule ever needs randomness, the outcome is a recorded input or comes from seeded state that is part of the game.
+The same config, the same recorded inputs and the same ruleset version must always produce the same history. The core crates are `no_std`, so clocks, files, the network, the environment and randomly ordered hash maps do not exist there, and clippy forbids the interior-mutability and atomic types that could still hide state. A ruleset is a set of functions with no `self`, and only `apply` receives the state mutably, so state is always the fold of the event log and can be rebuilt from the log alone. If a rule ever needs randomness, the outcome is a recorded input or comes from seeded state that is part of the game.
+
+Do not weaken these guards to get something to compile. If the core seems to need `std`, the code belongs outside the core.
 
 ### Order is explicit
 
-Resolution order comes from the official night order and from local priorities that are written down and cite a rule. Semantics must never depend on handler registration order, file order or object key order. If effects depend on each other in a cycle that the rules do not resolve, suspend and surface it. Do not invent a fixed point, and do not build a general conflict solver to avoid writing an explicit exception.
+Resolution order comes from the official night order and from local priorities that are written down and cite a rule. Semantics must never depend on registration order, module order or map iteration order. If effects depend on each other in a cycle that the rules do not resolve, suspend and surface it. Do not invent a fixed point, and do not build a general conflict solver to avoid writing an explicit exception.
 
 ### Every outcome is traceable
 
@@ -50,7 +52,7 @@ Each committed event cites the rule ids that justify it and the entry that cause
 
 ### Keep different things different
 
-These pairs look interchangeable in simple cases and are not. Most subtle bugs in this domain come from merging one of them.
+These look interchangeable in simple cases and are not. Most subtle bugs in this domain come from merging them. Give each its own type.
 
 - Actual character, perceived character, and how a player registers in a given context.
 - Character identity, owning an ability, the ability working, and the ability being scheduled to act.
@@ -64,7 +66,7 @@ If a shortcut works only because two of these happen to coincide in the case at 
 
 ### Grow from tested cases
 
-Shared primitives are extracted from characters that are already implemented and tested, not designed ahead of them. Do not build a universal ability language; ordinary handlers plus explicit exceptions are fine. The same restraint applies across phases: the core never imports an LLM, a network client or a UI, and later phases (propositions, mapper, advisor) consume read-only interfaces of the core without becoming dependencies of it.
+Shared primitives are extracted from characters that are already implemented and tested, not designed ahead of them. Do not build a universal ability language; ordinary functions plus explicit exceptions are fine. The same restraint applies across phases: the core never depends on an LLM, a network client or a UI, and later phases (propositions, mapper, advisor) consume read-only interfaces of the core without becoming dependencies of it.
 
 ## Evidence
 
@@ -72,43 +74,45 @@ A rule's status in the registry is a claim about evidence, and the build checks 
 
 - Expected outcomes come from the sources, written without looking at the implementation. A case made by running the engine and copying what it printed is a regression case; mark it `independent: false`. It never verifies a rule.
 - When a fixture and the implementation disagree, go back to the source to find out which is wrong. Never edit an expectation to turn a test green, and never weaken, skip or delete a failing fixture.
-- One reader who writes both the rule and its test from the same misreading produces a passing test of the wrong behaviour. Fixtures should come from a different author than the implementation: a human, or the `fixture-author` agent, which cannot run the engine. Promoting a rule to `VERIFIED_AGAINST_CASES` is a human-reviewed change, not something to do to your own implementation.
+- One reader who writes both the rule and its test from the same misreading produces a passing test of the wrong behaviour. So three roles stay separate: whoever implements a rule does not write its independent fixtures and does not promote it. Fixtures come from a human or the `fixture-author` agent. Promotion to `VERIFIED_AGAINST_CASES` is done by a human or the `rule-reviewer` agent, and the entry records which.
 - `UNSUPPORTED` and `UNTESTED` are not passes. A passing test is evidence, not proof.
 
 `specs/testing-standard.md` has the fixture format and the exact policy.
 
 ## Layout
 
-| Path                     | Holds                                                                            | May import     |
-| ------------------------ | -------------------------------------------------------------------------------- | -------------- |
-| `packages/domain`        | Records that cross boundaries: inputs, events, decisions, diagnostics            | nothing        |
-| `packages/engine`        | The kernel: advance, suspend, validate, rebuild, replay                          | domain         |
-| `packages/rulesets`      | Rule implementations, one directory per script                                   | domain, engine |
-| `packages/harness`       | Fixture runner, registry checks, ledger, and a synthetic ruleset that tests them | domain, engine |
-| `apps/cli`               | Thin driver over the runtime API; no game logic                                  | anything       |
-| `specs/ruleset-registry` | Pinned sources and the rule entries                                              |                |
-| `tests/fixtures`         | Machine-readable cases for the real rulesets                                     |                |
+| Path | Holds | May depend on |
+| --- | --- | --- |
+| `crates/domain` | Records that cross boundaries: inputs, events, decisions, diagnostics | nothing |
+| `crates/engine` | The kernel and the `Ruleset` trait: advance, suspend, rebuild, replay | domain |
+| `crates/runtime` | The JSON boundary over any ruleset, for a CLI, UI or harness | domain, engine |
+| `crates/rulesets` | Rule implementations, one module per script | domain, engine, runtime |
+| `crates/synthetic` | A made-up counting game that tests the kernel and harness | domain, engine |
+| `crates/harness` | Fixture runner, registry checks, ledger | domain, runtime |
+| `apps/cli` | Thin driver over the runtime; no game logic | anything |
+| `specs/ruleset-registry` | Pinned sources and the rule entries | |
+| `tests/fixtures` | Machine-readable cases for the real rulesets | |
 
-Lint enforces the import column. `specs/execution-semantics.md` describes the kernel contract.
+The first five are the core and are `no_std`. The harness never depends on `rulesets`; rulesets are handed to it. `specs/execution-semantics.md` describes the kernel contract.
 
-The synthetic ruleset in `packages/harness/synthetic` is a made-up counting game. It is the smallest complete example of a ruleset, its registry and its fixtures, and it lets the kernel and harness be tested without claiming anything about the real rules. Do not use it as a source for how Blood on the Clocktower works.
+`crates/synthetic` is the smallest complete example of a ruleset, its registry and its fixtures. It says nothing about Blood on the Clocktower; do not use it as a source for the real rules.
 
 ## Commands
 
 ```sh
-pnpm install     # once per fresh checkout
-pnpm check       # typecheck, lint and test: run before every commit
-pnpm test        # tests only; `pnpm test <pattern>` for one file
-pnpm ledger      # coverage ledger: each rule with its status and evidence
-pnpm cli play <ruleset> '<setup json>'   # play a game from the terminal
-pnpm format      # apply formatting
+scripts/check              # format check, clippy and tests: run before every commit
+cargo test --workspace     # tests only
+cargo lint                 # clippy with warnings as errors
+cargo fmt --all            # apply formatting
+cargo ledger               # coverage ledger: each rule with its status and evidence
+cargo play <ruleset> '<setup json>'   # play a game from the terminal
 ```
 
 ## Working on rules
 
-Read `packages/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then fixtures from the source, then the implementation, then an honest status.
+Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
 
-`pnpm ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned. Until the sources are pinned (milestone M0 in the specification), no Blood on the Clocktower rule may be registered or implemented, and the build refuses a registry without a pinned version.
+`cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned. Until the sources are pinned (milestone M0 in the specification), no Blood on the Clocktower rule may be registered or implemented, and the build refuses a registry without a pinned version.
 
 ## When you are unsure
 

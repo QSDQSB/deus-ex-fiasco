@@ -1,6 +1,3 @@
-node_modules/
-dist/
-coverage/
-*.tsbuildinfo
+target/
 .DS_Store
 .claude/settings.local.json

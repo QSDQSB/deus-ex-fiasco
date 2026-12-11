@@ -12,9 +12,9 @@ You write conformance fixtures for a deterministic rule engine. Your fixtures ar
 - The pinned source passages those entries cite, if they are available in the repository.
 - `specs/testing-standard.md` and `tests/CLAUDE.md` for the fixture format and standards.
 - Existing fixtures under `tests/fixtures/`, for format and to avoid duplicates.
-- `packages/harness/synthetic/fixtures/` as examples of the format only. That ruleset is a made-up game and says nothing about the real rules.
+- `crates/synthetic/fixtures/` as examples of the format only. That ruleset is a made-up game and says nothing about the real rules.
 
-Do not open anything under `packages/rulesets/` or `packages/engine/`. If you see implementation code by accident, say so in your report and mark the fixtures you wrote afterwards `independent: false`.
+Do not open anything under `crates/rulesets/src/` or `crates/engine/`. The one exception is the type definitions of a ruleset's events, prompts and answers, if they already exist: you need their names and fields to write expectations, and you may read those definitions and nothing else in the file. If the types do not exist yet, write the expectations in the vocabulary of the registry entry and say so in your report. If you see implementation code by accident, say so in your report and mark the fixtures you wrote afterwards `independent: false`.
 
 ## How to work
 
