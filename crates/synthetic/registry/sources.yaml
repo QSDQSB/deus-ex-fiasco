@@ -3,6 +3,7 @@ sources:
   - id: synthetic-rules
     title: Rules of the synthetic counting game
     authority: official
+    language: en
     version: '0'
     retrieved: 2026-12-11
     notes: Invented for harness self-tests. The rule entries themselves are the source text.

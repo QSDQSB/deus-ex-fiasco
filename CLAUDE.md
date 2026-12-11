@@ -92,7 +92,9 @@ A rule's status in the registry is a claim about evidence, and the build checks 
 | `crates/synthetic` | A made-up counting game that tests the kernel and harness | domain, engine |
 | `crates/harness` | Fixture runner, registry checks, ledger | domain, runtime |
 | `apps/cli` | Thin driver over the runtime; no game logic | anything |
-| `specs/ruleset-registry` | Pinned sources and the rule entries | |
+| `apps/pin` | Fetches the sources in the pin plan and writes `sources.yaml` | anything |
+| `specs/ruleset-registry` | The pin plan, the pinned sources and the rule entries | |
+| `specs/sources` | The committed text of every pinned source; never edited | |
 | `tests/fixtures` | Machine-readable cases for the real rulesets | |
 
 The first five are the core and are `no_std`. The harness never depends on `rulesets`; rulesets are handed to it. `specs/execution-semantics.md` describes the kernel contract.
@@ -108,13 +110,14 @@ cargo lint                 # clippy with warnings as errors
 cargo fmt --all            # apply formatting
 cargo ledger               # coverage ledger: each rule with its status and evidence
 cargo play <ruleset> '<setup json>'   # play a game from the terminal
+cargo pin                  # fetch every source in the pin plan again (network; the owner decides)
 ```
 
 ## Working on rules
 
 Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then the vocabulary, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
 
-`cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned. Until the sources are pinned (milestone M0 in the specification), no Blood on the Clocktower rule may be registered or implemented, and the build refuses a registry without a pinned version.
+`cargo ledger` shows what is registered and how well it is evidenced; `specs/ruleset-registry/sources.yaml` shows what is pinned, and `specs/sources/` holds the pinned text. A rule may rest only on that text. If a rule needs a page that is not pinned, stop and ask: adding to the pin plan, or moving a pin, is the user's decision.
 
 ## When you are unsure
 

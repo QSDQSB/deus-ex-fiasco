@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/cli"]
+members = ["crates/*", "apps/cli", "apps/pin"]
 
 [workspace.package]
 version = "0.0.0"
@@ -17,6 +17,7 @@ clocktower-harness = { path = "crates/harness" }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 serde-saphyr = "3"
+sha2 = "0.11"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

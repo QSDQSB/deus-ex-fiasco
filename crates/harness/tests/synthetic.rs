@@ -5,8 +5,8 @@
 use clocktower_domain::{Decision, EventDraft, EventEntry, FixtureResult, GameConfig, RuleStatus};
 use clocktower_engine::{Ruleset, Step};
 use clocktower_harness::{
-    ConformanceReport, Fixture, ReviewerKind, SuiteLocation, assert_conformance, format_ledger,
-    load_suite, run_conformance, run_fixture,
+    Cites, ConformanceReport, Fixture, ReviewerKind, SuiteLocation, assert_conformance,
+    format_ledger, load_suite, run_conformance, run_fixture,
 };
 use clocktower_runtime::{Playable, playable};
 use clocktower_synthetic::{Answer, Event, Outcome, Prompt, Setup, State, Synthetic, View};
@@ -442,6 +442,79 @@ fn catches_a_rule_resting_on_a_cross_check_copy() {
         violations[0],
         "rule SYN-AUTO cites source \"synthetic-rules\", which is a cross-check copy and cannot justify a rule"
     );
+}
+
+fn synthetic_sources() -> String {
+    fs::read_to_string(location().registry_dir.join("sources.yaml")).unwrap()
+}
+
+#[test]
+fn catches_pinned_text_that_no_longer_matches_its_hash() {
+    let changed = synthetic_sources().replace(
+        "    language: en\n",
+        "    language: en\n    file: README.md\n    sha256: '00'\n",
+    );
+    assert_eq!(
+        violations_after("changed-text", |rules| rules, Some(&changed)),
+        [
+            "source synthetic-rules: README.md does not match the recorded sha256; the pinned text was changed"
+        ]
+    );
+    let missing = synthetic_sources().replace(
+        "    language: en\n",
+        "    language: en\n    file: no/such/file.txt\n    sha256: '00'\n",
+    );
+    assert_eq!(
+        violations_after("missing-text", |rules| rules, Some(&missing)),
+        ["source synthetic-rules names a file that does not exist: no/such/file.txt"]
+    );
+    let unhashed = synthetic_sources().replace(
+        "    language: en\n",
+        "    language: en\n    file: README.md\n",
+    );
+    assert_eq!(
+        violations_after("unhashed-text", |rules| rules, Some(&unhashed)),
+        ["source synthetic-rules names a file but records no sha256"]
+    );
+}
+
+#[test]
+fn catches_a_rule_whose_english_source_is_chinese_text() {
+    let sources = synthetic_sources().replace("language: en", "language: zh");
+    let violations = violations_after("chinese-as-english", |rules| rules, Some(&sources));
+    assert_eq!(violations.len(), 5, "{violations:?}");
+    assert_eq!(
+        violations[0],
+        "rule SYN-AUTO cites \"synthetic-rules\" as its source, but that text is Chinese; the Chinese passage goes in sourceZh"
+    );
+}
+
+#[test]
+fn catches_a_chinese_citation_of_english_text() {
+    let violations = violations_after(
+        "english-as-chinese",
+        |rules| {
+            with_entry(rules, "SYN-AUTO", |entry| {
+                entry.replace(
+                    "  ruleset: synthetic\n",
+                    "  ruleset: synthetic\n  sourceZh: { ref: synthetic-rules, locator: nowhere }\n",
+                )
+            })
+        },
+        None,
+    );
+    assert_eq!(
+        violations,
+        ["rule SYN-AUTO cites \"synthetic-rules\" as its Chinese source, but that text is English"]
+    );
+}
+
+#[test]
+fn the_ledger_shows_which_texts_each_rule_cites() {
+    let report = conformance();
+    assert!(report.rows.iter().all(|row| row.cites == Cites::English));
+    let text = format_ledger(&report);
+    assert!(text.contains("Sources:  en only 5"), "{text}");
 }
 
 #[test]

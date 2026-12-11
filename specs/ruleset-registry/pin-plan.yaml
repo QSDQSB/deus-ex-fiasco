@@ -1,0 +1,65 @@
+# What `cargo pin` pins. This list is a decision of the project owner
+# (specs/decisions.md, D20): change it only with them.
+
+rulesetVersion: "2026-12-11"
+
+# The official script tool. Its data names the characters of each edition.
+scriptTool: https://script.bloodontheclocktower.com
+editions: [tb, bmr, snv]
+# Characters of these teams are left out (the specification excludes Travellers).
+excludedTeams: [traveller]
+
+# The official wiki. Every character of the editions above is pinned by its
+# name in the script tool's data, as well as the pages listed here.
+enWiki:
+  api: https://wiki.bloodontheclocktower.com/api.php
+  pages:
+    - { slug: rules-explanation, title: Rules Explanation, authority: official }
+    - { slug: setup, title: Setup, authority: official }
+    - { slug: abilities, title: Abilities, authority: official }
+    - { slug: states, title: States, authority: official }
+    - { slug: alignment, title: Alignment, authority: official }
+    - { slug: character-types, title: Character Types, authority: official }
+    - { slug: glossary, title: Glossary, authority: official }
+    - { slug: script-tb, title: Trouble Brewing, authority: official }
+    - { slug: script-bmr, title: Bad Moon Rising, authority: official }
+    - { slug: script-snv, title: Sects & Violets, authority: official }
+    - { slug: storyteller-advice, title: Storyteller Advice, authority: guidance }
+
+# 钟楼百科, the official Chinese wiki. Every character is pinned under the page
+# title that the helper site links to, checked against the page's own text.
+zhWiki:
+  api: https://clocktower-wiki.gstonegames.com/api.php
+  pages:
+    - { slug: rules-summary, title: 规则概要, authority: official }
+    - { slug: important-details, title: 重要细节, authority: official }
+    - { slug: glossary, title: 术语汇总, authority: official }
+    - { slug: rules-explanation, title: 规则解释, authority: official }
+    - { slug: night-order, title: 夜晚行动顺序一览, authority: official }
+    - { slug: jinxes, title: 相克规则, authority: official }
+    - { slug: script-tb, title: 暗流涌动, authority: official }
+    - { slug: script-bmr, title: 黯月初升, authority: official }
+    - { slug: script-snv, title: 梦殒春宵, authority: official }
+    - { slug: storyteller-advice, title: 给说书人的建议, authority: guidance }
+
+# 鱼皮血染钟楼助手, an unofficial tool. Its character pages are pinned as
+# cross-check copies and give the 钟楼百科 title of each character.
+zhHelper:
+  roles: https://ran.dogyupi.com/roles/
+  # The site's own id for a character, where it differs from the script tool's
+  # (taken from the site's sitemap). An id the site does not know is answered
+  # with its front page, which the name check refuses.
+  ids:
+    fortuneteller: fortune_teller
+    scarletwoman: scarlet_woman
+    tealady: tea_lady
+    devilsadvocate: devils_advocate
+    snakecharmer: snake_charmer
+    towncrier: town_crier
+    eviltwin: evil_twin
+    pithag: pit-hag
+    fanggu: fang_gu
+    nodashii: no_dashii
+
+# 钟楼百科 titles to use where the automatic match is refused, by character id.
+zhTitles: {}
