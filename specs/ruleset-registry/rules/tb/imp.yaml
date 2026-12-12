@@ -133,6 +133,7 @@
     - Choosing a dead Minion, or a player who is not a Minion.
     - A Minion becoming the Imp when the Imp did not die of their own attack.
   interactions:
+    - 'House rule D87 (the owner, 2026-12-12): the pinned Chinese pages allow the Storyteller to treat the Recluse as a Minion here and make a good Imp; the owner excludes it as strongly not recommended, so only actual Minions are offered and no Recluse registration is asked.'
     - A Monk's protection of the chosen Minion does not stop the change, because the Demon is of the Minion's alignment (TB-MONK-NOT-PROTECTED).
     - The new Imp learns it under TB-IMP-NEW-IMP-LEARNS and does not attack that night under TB-IMP-NEW-IMP-WAITS.
     - If the Minion was the Poisoner, the Poisoner leaves play and their poisoning ends (TB-POISONER-ENDS).
