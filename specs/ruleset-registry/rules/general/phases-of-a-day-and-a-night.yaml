@@ -192,7 +192,8 @@
   interactions:
     - A dead player attacked again does not die and is not announced (GEN-DEATH-CANNOT-DIE-AGAIN).
     - When nobody died, GEN-PHASE-DAWN-NOBODY-DIED.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-DAWN-NOBODY-DIED
   ruleset: tb

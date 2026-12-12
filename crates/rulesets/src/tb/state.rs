@@ -85,6 +85,8 @@ pub struct PlayerState {
     pub alignment: Alignment,
     pub life: Life,
     pub poisoned_by: Option<PlayerId>,
+    /// The Monk whose protection this player has tonight (TB-MONK-PROTECTS).
+    pub protected_by: Option<PlayerId>,
     /// Whether a dead player still has their vote token (GEN-DEATH-DIES,
     /// GEN-DEATH-ONE-VOTE). Meaningless while alive.
     pub vote_token: bool,
@@ -107,10 +109,11 @@ impl PlayerState {
     }
 }
 
-/// A Poisoner's choice this night, and whether its effect was committed.
+/// A Poisoner's or Monk's choice this night, and whether its effect was
+/// committed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Choice {
-    pub poisoner: PlayerId,
+    pub chooser: PlayerId,
     pub target: PlayerId,
     pub resolved: bool,
 }
@@ -176,6 +179,20 @@ pub struct State {
     /// beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND).
     pub told_beforehand: BTreeMap<PlayerId, bool>,
     pub today: Today,
+    /// The Imp's attack this night, as (Imp, target) (TB-IMP-CHOICE).
+    pub attack: Option<(PlayerId, PlayerId)>,
+    /// The Minion who became the Imp this night, and whether they were shown
+    /// it (TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS).
+    pub new_imp: Option<(PlayerId, bool)>,
+    /// The players who died this night, in order (GEN-PHASE-DAWN-ANNOUNCE).
+    pub died_tonight: Vec<PlayerId>,
+    /// A Scarlet Woman who became the Demon by day and is still to be told
+    /// (TB-SCARLETWOMAN-TOLD-NEW-DEMON).
+    pub scarlet_woman_to_tell: Option<PlayerId>,
+    /// The team that won, once the game has ended (GEN-END-TEAM-WINS), and
+    /// whether the win was announced.
+    pub won: Option<Alignment>,
+    pub win_announced: bool,
 }
 
 impl State {
@@ -209,6 +226,7 @@ impl State {
                 },
                 life: Life::Alive,
                 poisoned_by: None,
+                protected_by: None,
                 vote_token: false,
             });
         }
@@ -252,6 +270,12 @@ impl State {
                 character_registrations: Vec::new(),
                 told_beforehand: BTreeMap::new(),
                 today: Today::default(),
+                attack: None,
+                new_imp: None,
+                died_tonight: Vec::new(),
+                scarlet_woman_to_tell: None,
+                won: None,
+                win_announced: false,
             })
         } else {
             Err(problems)
@@ -326,10 +350,20 @@ impl State {
         self.players.iter_mut().find(|player| &player.id == id)
     }
 
-    pub fn choice_of(&self, poisoner: &PlayerId) -> Option<&Choice> {
+    pub fn choice_of(&self, chooser: &PlayerId) -> Option<&Choice> {
         self.choices
             .iter()
-            .find(|choice| &choice.poisoner == poisoner)
+            .find(|choice| &choice.chooser == chooser)
+    }
+
+    /// Whether `player`'s actual character is a Demon.
+    pub fn is_demon(player: &PlayerState) -> bool {
+        team(&player.character) == Some(Team::Demon)
+    }
+
+    /// Whether `player`'s actual character is a Minion.
+    pub fn is_minion(player: &PlayerState) -> bool {
+        team(&player.character) == Some(Team::Minion)
     }
 
     pub fn registered_alignment(

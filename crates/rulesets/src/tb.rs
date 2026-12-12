@@ -1,9 +1,10 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
-//! Drunk, the Spy and the Recluse's registrations reach at night, and
+//! Drunk, the Spy, the Recluse's registrations and the Imp reach at night, and
 //! nominations, the vote, the execution and the death it causes reach by day
-//! (M1b, M1c). Everything else stops with [`Step::Unsupported`] at its place in
-//! the night order or the day.
+//! (M1b, M1c), with the Scarlet Woman becoming the Demon and the end of the
+//! game after any death. Everything else stops with [`Step::Unsupported`] at
+//! its place in the night order or the day.
 //!
 //! The script's own `Event`, `Prompt` and `Answer` are assembled here from the
 //! per-character words in [`vocabulary`]; untagged, so each serialises as the
@@ -43,6 +44,10 @@ pub enum Event {
     Recluse(RecluseEvent),
     Washerwoman(WasherwomanEvent),
     Librarian(LibrarianEvent),
+    Imp(ImpEvent),
+    Monk(MonkEvent),
+    ScarletWoman(ScarletWomanEvent),
+    GameEnd(GameEndEvent),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,6 +64,9 @@ pub enum Prompt {
     Recluse(ReclusePrompt),
     Washerwoman(WasherwomanPrompt),
     Librarian(LibrarianPrompt),
+    Imp(ImpPrompt),
+    Monk(MonkPrompt),
+    GameEnd(GameEndPrompt),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -75,11 +83,16 @@ pub enum Answer {
     Recluse(RecluseAnswer),
     Washerwoman(WasherwomanAnswer),
     Librarian(LibrarianAnswer),
+    Imp(ImpAnswer),
+    Monk(MonkAnswer),
+    GameEnd(GameEndAnswer),
 }
 
-/// How a game ends. No rule that ends the game is implemented, so there is none.
+/// How a game ended: `team` won (GEN-END-TEAM-WINS).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Outcome {}
+pub enum Outcome {
+    Won { team: Alignment },
+}
 
 /// What a manual override may change (D54). The Trouble Brewing changes are
 /// not written yet, so every override is refused as not of this form.
@@ -160,6 +173,10 @@ const EVIL_INFO_FROM: usize = 7;
 
 /// GEN-PHASE-DEMON-INFO: three good characters not in play.
 const BLUFFS: usize = 3;
+
+/// TB-SCARLETWOMAN-BECOMES-DEMON: "five or more players just before the Demon
+/// dies".
+const SCARLET_WOMAN_FROM: usize = 5;
 
 fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     let Some(choice) = state.choice_of(&poisoner.id) else {
@@ -669,6 +686,291 @@ fn spy_turn(spy: &PlayerState) -> TbStep {
     )
 }
 
+fn every_player(state: &State) -> Vec<PlayerId> {
+    state.players.iter().map(|p| p.id.clone()).collect()
+}
+
+/// The Monk's choice of any player but themself (TB-MONK-CHOICE), then the
+/// protection it gives (TB-MONK-PROTECTS).
+fn monk_turn(state: &State, monk: &PlayerState) -> Option<TbStep> {
+    let Some(choice) = state.choice_of(&monk.id) else {
+        return Some(ask(
+            DecisionKind::PlayerAction,
+            Owner::Player {
+                player: monk.id.clone(),
+            },
+            "TB-MONK-CHOICE",
+            Prompt::Monk(MonkPrompt::MonkChooses {
+                monk: monk.id.clone(),
+                options: every_player(state)
+                    .into_iter()
+                    .filter(|p| p != &monk.id)
+                    .collect(),
+            }),
+        ));
+    };
+    if choice.resolved {
+        return None;
+    }
+    if monk.is("drunk") || monk.poisoned_by.is_some() {
+        return Some(unsupported(
+            Some("TB-MONK-MALFUNCTION"),
+            "A drunk or poisoned Monk's choice is not implemented. Storyteller, decide. / 醉酒或中毒的僧侣的选择尚未实现。请说书人裁定。",
+        ));
+    }
+    Some(Step::Commit(vec![EventDraft::new(
+        Event::Monk(MonkEvent::ProtectedByMonk {
+            player: choice.target.clone(),
+            monk: monk.id.clone(),
+        }),
+        "TB-MONK-PROTECTS",
+    )]))
+}
+
+/// The Imp's choice of any player, alive or dead, themself included
+/// (TB-IMP-CHOICE), then what the attack does (TB-IMP-KILLS).
+fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
+    // A Minion who became the Imp tonight does not act (TB-IMP-NEW-IMP-WAITS).
+    if state
+        .new_imp
+        .as_ref()
+        .is_some_and(|(new, _)| new == &imp.id)
+    {
+        return None;
+    }
+    let Some((attacker, target)) = &state.attack else {
+        return Some(ask(
+            DecisionKind::PlayerAction,
+            Owner::Player {
+                player: imp.id.clone(),
+            },
+            "TB-IMP-CHOICE",
+            Prompt::Imp(ImpPrompt::ImpChooses {
+                imp: imp.id.clone(),
+                options: every_player(state),
+            }),
+        ));
+    };
+    if attacker != &imp.id {
+        return Some(unsupported(
+            Some("TB-IMP-CHOICE"),
+            "A second alive Imp at night is not implemented. Storyteller, decide. / 夜晚有第二名存活的小恶魔尚未实现。请说书人裁定。",
+        ));
+    }
+    let Some(target) = state.player(target) else {
+        return Some(unsupported(
+            None,
+            "The chosen player is not in the game. / 被选择的玩家不在游戏中。",
+        ));
+    };
+    // Nobody dies, and the Imp attacks nobody else (TB-IMP-KILLS): the target
+    // is dead (GEN-DEATH-CANNOT-DIE-AGAIN) or has died of this attack, the
+    // poisoned Imp's ability is wasted, or the Monk protects the target.
+    if target.life == Life::Dead || imp.poisoned_by.is_some() || target.protected_by.is_some() {
+        return None;
+    }
+    if target.is("soldier") {
+        if target.poisoned_by.is_some() {
+            return Some(unsupported(
+                Some("TB-SOLDIER-MALFUNCTION"),
+                "The Imp attacks a poisoned Soldier: not implemented. Storyteller, decide. / 小恶魔攻击中毒的士兵：尚未实现。请说书人裁定。",
+            ));
+        }
+        // TB-SOLDIER-SAFE: the attack is recorded, and nothing happens.
+        return None;
+    }
+    if target.is("mayor") && target.poisoned_by.is_none() {
+        return Some(unsupported(
+            Some("TB-MAYOR-REDIRECT"),
+            "The Imp attacks the Mayor: whether another player dies instead is not implemented. Storyteller, decide. / 小恶魔攻击市长：是否由另一名玩家代替死亡尚未实现。请说书人裁定。",
+        ));
+    }
+    Some(
+        match died(state, target, "TB-IMP-KILLS", target.id == imp.id) {
+            Ok((events, _)) => Step::Commit(events),
+            Err(stop) => stop,
+        },
+    )
+}
+
+/// The alive Scarlet Woman who becomes the Demon when it dies with
+/// `alive_before` players alive just before (TB-SCARLETWOMAN-BECOMES-DEMON),
+/// if her ability works (GEN-DRUNK-POISON-NO-ABILITY).
+fn scarlet_woman(state: &State, alive_before: usize) -> Option<PlayerId> {
+    if alive_before < SCARLET_WOMAN_FROM {
+        return None;
+    }
+    state
+        .players
+        .iter()
+        .find(|p| p.is("scarletwoman") && p.life == Life::Alive && p.poisoned_by.is_none())
+        .map(|p| p.id.clone())
+}
+
+/// After the Imp died of their own attack tonight: the Storyteller's choice of
+/// the new Imp (TB-IMP-SELF-KILL), then showing it to them
+/// (TB-IMP-NEW-IMP-LEARNS), at the Imp's place in the night order.
+fn new_imp_step(state: &State) -> Option<TbStep> {
+    if let Some((player, shown)) = &state.new_imp {
+        return (!shown).then(|| {
+            ask(
+                DecisionKind::DeliveryConfirmation,
+                Owner::Storyteller,
+                "TB-IMP-NEW-IMP-LEARNS",
+                Prompt::Imp(ImpPrompt::ShowNewImp {
+                    player: player.clone(),
+                }),
+            )
+        });
+    }
+    let (imp, target) = state.attack.as_ref()?;
+    if imp != target || state.player(imp)?.life == Life::Alive {
+        return None;
+    }
+    let options = new_imp_options(state);
+    // With no alive Minion, nobody becomes the Imp (D62,
+    // TB-IMP-SELF-KILL-NO-MINION); the death's win was checked when it died.
+    if options.is_empty() {
+        return None;
+    }
+    Some(storyteller(
+        "TB-IMP-SELF-KILL",
+        Prompt::Imp(ImpPrompt::ChooseNewImp {
+            imp: imp.clone(),
+            options,
+        }),
+    ))
+}
+
+/// The alive Minions who may become the Imp (TB-IMP-SELF-KILL): only the
+/// Scarlet Woman while her rule applies (TB-SCARLETWOMAN-IMP-KILLS-SELF).
+fn new_imp_options(state: &State) -> Vec<PlayerId> {
+    if let Some(scarlet_woman) = scarlet_woman(state, alive_before_self_kill(state)) {
+        return vec![scarlet_woman];
+    }
+    state
+        .players
+        .iter()
+        .filter(|p| p.life == Life::Alive && State::is_minion(p))
+        .map(|p| p.id.clone())
+        .collect()
+}
+
+/// The players alive just before the Imp died of their own attack, the Imp
+/// included: that attack killed nobody else, and nothing has died since.
+fn alive_before_self_kill(state: &State) -> usize {
+    alive(state) + 1
+}
+
+/// The death of the alive `player` (GEN-DEATH-DIES), caused under `cause`, and
+/// what follows from it at once, in this order (D68): the Scarlet Woman
+/// becoming the Demon, which is checked before the win
+/// (TB-SCARLETWOMAN-BECOMES-DEMON); else a win, after which nothing follows
+/// (GEN-END-TEAM-WINS, D72); else a dead Poisoner's poisoning ending
+/// (TB-POISONER-ENDS). With `self_kill` the Imp died of their own attack, and
+/// while a Minion is alive the Imp's own rule picks the new Imp
+/// (TB-IMP-SELF-KILL). Returns the events and whether the game was won.
+fn died(
+    state: &State,
+    player: &PlayerState,
+    cause: &str,
+    self_kill: bool,
+) -> Result<(Vec<EventDraft<Event>>, bool), TbStep> {
+    if state
+        .players
+        .iter()
+        .any(|p| p.protected_by.as_ref() == Some(&player.id))
+    {
+        return Err(unsupported(
+            Some("TB-MONK-ENDS"),
+            "The Monk dies while their protection is in effect: its end is not implemented. Storyteller, decide. / 僧侣在其保护生效期间死亡：保护的终止尚未实现。请说书人裁定。",
+        ));
+    }
+    let mut death = EventDraft::new(
+        Event::Death(DeathEvent::Died {
+            player: player.id.clone(),
+        }),
+        cause,
+    );
+    death.rules.push(RuleId::new("GEN-DEATH-DIES"));
+    let mut events = vec![death];
+    let before = alive(state);
+    let after = before.saturating_sub(1);
+    let demon = State::is_demon(player);
+    let replaced = self_kill
+        && state
+            .players
+            .iter()
+            .any(|p| p.life == Life::Alive && State::is_minion(p));
+    if demon
+        && !self_kill
+        && let Some(scarlet_woman) = scarlet_woman(state, before)
+    {
+        events.push(EventDraft::new(
+            Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon {
+                scarlet_woman,
+                demon: player.character.clone(),
+            }),
+            "TB-SCARLETWOMAN-BECOMES-DEMON",
+        ));
+        return Ok((events, false));
+    }
+    if after < 2 {
+        return Err(unsupported(
+            Some("GEN-END-EVIL-WINS"),
+            "This death would leave fewer than two players alive, which neither text covers. Storyteller, decide. / 此次死亡后存活玩家将少于两名，两种文本均未涉及。请说书人裁定。",
+        ));
+    }
+    if replaced && after == 2 {
+        return Err(unsupported(
+            Some("TB-IMP-SELF-KILL"),
+            "The Imp kills themself leaving two players alive while a Minion is alive: whether evil has won before a Minion becomes the Imp is not settled. Storyteller, decide. / 小恶魔自杀后仅剩两名存活玩家且有存活的爪牙：在爪牙成为小恶魔之前邪恶阵营是否已获胜尚未确定。请说书人裁定。",
+        ));
+    }
+    // Good wins once no alive player's actual character is a Demon
+    // (GEN-END-GOOD-WINS, GEN-END-EVERY-DEMON); evil at two alive
+    // (GEN-END-EVIL-WINS); good if both (GEN-END-BOTH-MET).
+    let good = demon
+        && !replaced
+        && !state
+            .players
+            .iter()
+            .any(|p| p.id != player.id && p.life == Life::Alive && State::is_demon(p));
+    let evil = after == 2;
+    let won = match (good, evil) {
+        (true, true) => Some((Alignment::Good, "GEN-END-BOTH-MET")),
+        (true, false) => Some((Alignment::Good, "GEN-END-GOOD-WINS")),
+        (false, true) => Some((Alignment::Evil, "GEN-END-EVIL-WINS")),
+        (false, false) => None,
+    };
+    if let Some((team, condition)) = won {
+        let mut win = EventDraft::new(
+            Event::GameEnd(GameEndEvent::GameWon { team }),
+            "GEN-END-TEAM-WINS",
+        );
+        win.rules.push(RuleId::new(condition));
+        if self_kill {
+            win.rules.push(RuleId::new("TB-IMP-SELF-KILL-NO-MINION"));
+        }
+        events.push(win);
+        return Ok((events, true));
+    }
+    for poisoned in state
+        .players
+        .iter()
+        .filter(|p| p.poisoned_by.as_ref() == Some(&player.id))
+    {
+        events.push(EventDraft::new(
+            Event::Poisoner(PoisonerEvent::PoisonEnded {
+                player: poisoned.id.clone(),
+                reason: PoisonEndReason::PoisonerDied,
+            }),
+            "TB-POISONER-ENDS",
+        ));
+    }
+    Ok((events, false))
+}
+
 /// Minion info, then Demon info, on night 1 with seven or more players
 /// (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO). They are not abilities, so
 /// each player is shown by their actual character, with no registration (D73).
@@ -714,12 +1016,40 @@ fn night_step(state: &State, night: u32) -> TbStep {
         &OTHER_NIGHTS
     };
     for character in order {
+        if *character == "imp"
+            && let Some(step) = new_imp_step(state)
+        {
+            return step;
+        }
+        if *character == "scarletwoman" && state.scarlet_woman_to_tell.is_some() {
+            return unsupported(
+                Some("TB-SCARLETWOMAN-TOLD-NEW-DEMON"),
+                "Telling the Scarlet Woman she became the Demon is not implemented. Storyteller, decide. / 告知红唇女郎她已成为恶魔尚未实现。请说书人裁定。",
+            );
+        }
         for player in state.players.iter() {
-            if player.life == Life::Dead || player.wakes_as() != *character {
+            if player.wakes_as() != *character {
+                continue;
+            }
+            if player.life == Life::Dead {
+                if *character == "ravenkeeper" && state.died_tonight.contains(&player.id) {
+                    return unsupported(
+                        Some("TB-RAVENKEEPER-WAKES"),
+                        "The Ravenkeeper died tonight; their ability is not implemented. Storyteller, decide. / 守鸦人今晚死亡；其能力尚未实现。请说书人裁定。",
+                    );
+                }
+                // A dead player is not woken (GEN-DEATH-NOT-WOKEN).
                 continue;
             }
             let turn = match *character {
                 "poisoner" => poisoner_turn(state, player),
+                "monk" => monk_turn(state, player),
+                "imp" => imp_turn(state, player),
+                // The Scarlet Woman's entry wakes her only once she became the
+                // Demon (TB-SCARLETWOMAN-TOLD-NEW-DEMON), above; the
+                // Ravenkeeper's only on the night they died
+                // (TB-RAVENKEEPER-WAKES).
+                "scarletwoman" | "ravenkeeper" => None,
                 "empath" if !state.acted.contains(&player.id) => Some(empath_turn(state, player)),
                 "spy" if !state.acted.contains(&player.id) => Some(spy_turn(player)),
                 "chef" if !state.acted.contains(&player.id) => Some(chef_turn(state, player)),
@@ -743,15 +1073,36 @@ fn night_step(state: &State, night: u32) -> TbStep {
             }
         }
     }
-    // shortcut: no event here kills anyone, so nobody can have died tonight;
-    // announce deaths at dawn (GEN-PHASE-DAWN-ANNOUNCE) once a death is applied.
-    Step::Commit(vec![
-        EventDraft::new(Event::Phase(PhaseEvent::Dawn { night }), "GEN-PHASE-DAWN"),
-        EventDraft::new(
+    if state.players.iter().any(|p| p.protected_by.is_some()) {
+        return unsupported(
+            Some("TB-MONK-ENDS"),
+            "The Monk's protection ending at dawn is not implemented. Storyteller, decide. / 僧侣的保护在黎明终止尚未实现。请说书人裁定。",
+        );
+    }
+    let mut events = vec![EventDraft::new(
+        Event::Phase(PhaseEvent::Dawn { night }),
+        "GEN-PHASE-DAWN",
+    )];
+    if state.died_tonight.is_empty() {
+        events.push(EventDraft::new(
             Event::Phase(PhaseEvent::NobodyDiedAnnounced { night }),
             "GEN-PHASE-DAWN-NOBODY-DIED",
-        ),
-    ])
+        ));
+    }
+    // Who died, never how (GEN-PHASE-DAWN-ANNOUNCE, GEN-DEATH-ANNOUNCED-NOT-HOW).
+    for player in &state.died_tonight {
+        let mut announced = EventDraft::new(
+            Event::Death(DeathEvent::DeathAnnounced {
+                player: player.clone(),
+            }),
+            "GEN-PHASE-DAWN-ANNOUNCE",
+        );
+        announced
+            .rules
+            .push(RuleId::new("GEN-DEATH-ANNOUNCED-NOT-HOW"));
+        events.push(announced);
+    }
+    Step::Commit(events)
 }
 
 /// The Storyteller's signal that the players have closed their eyes for
@@ -885,46 +1236,22 @@ fn close_step(state: &State, day: u32) -> TbStep {
     let dies = target.life == Life::Alive;
     let mut events = Vec::new();
     if dies {
-        // The game ends as soon as a win condition is met (D72), and a death
-        // ends the dying player's persistent effects (GEN-DEATH-LOSES-ABILITY):
-        // where either would follow, the engine stops before the execution.
-        if state.demons().contains(&target.id) {
-            return unsupported(
-                Some("GEN-END-GOOD-WINS"),
-                "Executing the Demon: how the game ends, or who becomes the Demon, is not implemented. Storyteller, decide. / 处决恶魔：游戏如何结束或谁成为恶魔尚未实现。请说书人裁定。",
-            );
-        }
-        if alive(state) <= 3 {
-            return unsupported(
-                Some("GEN-END-EVIL-WINS"),
-                "This execution would leave two or fewer players alive; how the game ends is not implemented. Storyteller, decide. / 此次处决后存活玩家将不多于两名；游戏结束尚未实现。请说书人裁定。",
-            );
-        }
         if target.is("saint") {
             return unsupported(
                 None,
                 "Executing the Saint: the Saint's ability is not implemented. Storyteller, decide. / 处决圣徒：圣徒的能力尚未实现。请说书人裁定。",
             );
         }
-        if state
-            .players
-            .iter()
-            .any(|p| p.poisoned_by.as_ref() == Some(&target.id))
-        {
-            return unsupported(
-                Some("TB-POISONER-ENDS"),
-                "Executing a Poisoner whose poison is in effect: its end at the death is not implemented. Storyteller, decide. / 处决一名毒效仍在的投毒者：其死亡时毒效终止尚未实现。请说书人裁定。",
-            );
-        }
         events.push(executed);
-        let mut died = EventDraft::new(
-            Event::Death(DeathEvent::Died {
-                player: target.id.clone(),
-            }),
-            "GEN-EXEC-KILLS",
-        );
-        died.rules.push(RuleId::new("GEN-DEATH-DIES"));
-        events.push(died);
+        let (deaths, won) = match died(state, target, "GEN-EXEC-KILLS", false) {
+            Ok(outcome) => outcome,
+            Err(stop) => return stop,
+        };
+        events.extend(deaths);
+        // Nothing follows the win but its announcement (D72).
+        if won {
+            return Step::Commit(events);
+        }
     } else {
         // A dead player is executed and does not die again.
         executed.rules.push(RuleId::new("GEN-EXEC-DEAD-PLAYER"));
@@ -1162,7 +1489,10 @@ fn answer_nomination(
             | Answer::Investigator(_)
             | Answer::Recluse(_)
             | Answer::Washerwoman(_)
-            | Answer::Librarian(_) => mismatched(),
+            | Answer::Librarian(_)
+            | Answer::Imp(_)
+            | Answer::Monk(_)
+            | Answer::GameEnd(_) => mismatched(),
         },
     }
 }
@@ -1193,6 +1523,9 @@ impl Ruleset for Tb {
                 state.registrations.clear();
                 state.minion_registrations.clear();
                 state.character_registrations.clear();
+                state.attack = None;
+                state.new_imp = None;
+                state.died_tonight.clear();
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
@@ -1241,7 +1574,67 @@ impl Ruleset for Tb {
                     dead.life = Life::Dead;
                     dead.vote_token = true;
                 }
+                if let Phase::Night(_) = state.phase {
+                    state.died_tonight.push(player.clone());
+                }
             }
+            Event::Imp(ImpEvent::ImpAttacked { imp, target }) => {
+                state.attack = Some((imp.clone(), target.clone()));
+            }
+            Event::Imp(ImpEvent::BecameTheImp { player }) => {
+                if let Some(new) = state.player_mut(player) {
+                    new.character = CharacterId(String::from("imp"));
+                }
+                state.new_imp = Some((player.clone(), false));
+            }
+            Event::Imp(ImpEvent::NewImpShown { .. }) => {
+                if let Some((_, shown)) = state.new_imp.as_mut() {
+                    *shown = true;
+                }
+            }
+            Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon {
+                scarlet_woman,
+                demon,
+            }) => {
+                if let Some(new) = state.player_mut(scarlet_woman) {
+                    new.character = demon.clone();
+                }
+                // At night she became the Imp the Imp's rule chose, and is
+                // shown it under that rule (TB-SCARLETWOMAN-IMP-KILLS-SELF);
+                // by day she is told that night (TB-SCARLETWOMAN-TOLD-NEW-DEMON).
+                if let Phase::Night(_) = state.phase {
+                    state.new_imp = Some((scarlet_woman.clone(), false));
+                } else {
+                    state.scarlet_woman_to_tell = Some(scarlet_woman.clone());
+                }
+            }
+            Event::ScarletWoman(ScarletWomanEvent::ScarletWomanShownDemon { .. }) => {
+                state.scarlet_woman_to_tell = None;
+            }
+            Event::Monk(MonkEvent::MonkChose { monk, target }) => {
+                state.choices.push(Choice {
+                    chooser: monk.clone(),
+                    target: target.clone(),
+                    resolved: false,
+                });
+            }
+            Event::Monk(MonkEvent::ProtectedByMonk { player, monk }) => {
+                if let Some(target) = state.player_mut(player) {
+                    target.protected_by = Some(monk.clone());
+                }
+                for choice in state.choices.iter_mut() {
+                    if &choice.chooser == monk {
+                        choice.resolved = true;
+                    }
+                }
+            }
+            Event::Monk(MonkEvent::ProtectionEnded { player, .. }) => {
+                if let Some(target) = state.player_mut(player) {
+                    target.protected_by = None;
+                }
+            }
+            Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
+            Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
             Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
                 if let Some(dead) = state.player_mut(player) {
                     dead.vote_token = false;
@@ -1252,7 +1645,7 @@ impl Ruleset for Tb {
             | Event::Death(DeathEvent::DeathAnnounced { .. }) => {}
             Event::Poisoner(PoisonerEvent::PoisonerChose { poisoner, target }) => {
                 state.choices.push(Choice {
-                    poisoner: poisoner.clone(),
+                    chooser: poisoner.clone(),
                     target: target.clone(),
                     resolved: false,
                 });
@@ -1262,7 +1655,7 @@ impl Ruleset for Tb {
                     target.poisoned_by = Some(poisoner.clone());
                 }
                 for choice in state.choices.iter_mut() {
-                    if &choice.poisoner == poisoner {
+                    if &choice.chooser == poisoner {
                         choice.resolved = true;
                     }
                 }
@@ -1342,6 +1735,20 @@ impl Ruleset for Tb {
     }
 
     fn step(state: &State) -> TbStep {
+        // Once a team has won, nothing follows but the announcement
+        // (GEN-END-TEAM-WINS, GEN-END-PENDING-AT-WIN, D72).
+        if let Some(team) = state.won {
+            return if state.win_announced {
+                Step::Terminal(Outcome::Won { team })
+            } else {
+                ask(
+                    DecisionKind::DeliveryConfirmation,
+                    Owner::Storyteller,
+                    "GEN-END-TEAM-WINS",
+                    Prompt::GameEnd(GameEndPrompt::AnnounceWin { team }),
+                )
+            };
+        }
         match state.phase {
             // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE).
             Phase::Start => close_eyes(1),
@@ -1366,6 +1773,84 @@ impl Ruleset for Tb {
                 };
                 tally(state, nominee, may_vote, voters)
             }
+            Prompt::Imp(ImpPrompt::ImpChooses { imp, options }) => {
+                let Answer::Imp(ImpAnswer::ImpAttacked { target }) = answer else {
+                    return mismatched();
+                };
+                offered(options, target)?;
+                one(Event::Imp(ImpEvent::ImpAttacked {
+                    imp: imp.clone(),
+                    target: target.clone(),
+                }))
+            }
+            Prompt::Imp(ImpPrompt::ChooseNewImp { options, .. }) => {
+                let Answer::Imp(ImpAnswer::NewImpChosen { player }) = answer else {
+                    return mismatched();
+                };
+                offered(options, player)?;
+                let mut events = Vec::new();
+                if scarlet_woman(state, alive_before_self_kill(state)).as_ref() == Some(player) {
+                    let mut draft = EventDraft::new(
+                        Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon {
+                            scarlet_woman: player.clone(),
+                            demon: CharacterId(String::from("imp")),
+                        }),
+                        rule,
+                    );
+                    draft
+                        .rules
+                        .push(RuleId::new("TB-SCARLETWOMAN-IMP-KILLS-SELF"));
+                    events.push(draft);
+                } else {
+                    events.push(EventDraft::new(
+                        Event::Imp(ImpEvent::BecameTheImp {
+                            player: player.clone(),
+                        }),
+                        rule,
+                    ));
+                }
+                // A Poisoner who becomes the Imp leaves play (TB-POISONER-ENDS).
+                for poisoned in state
+                    .players
+                    .iter()
+                    .filter(|p| p.poisoned_by.as_ref() == Some(player))
+                {
+                    events.push(EventDraft::new(
+                        Event::Poisoner(PoisonerEvent::PoisonEnded {
+                            player: poisoned.id.clone(),
+                            reason: PoisonEndReason::PoisonerLeftPlay,
+                        }),
+                        "TB-POISONER-ENDS",
+                    ));
+                }
+                Ok(events)
+            }
+            Prompt::Imp(ImpPrompt::ShowNewImp { player }) => {
+                let Answer::Imp(ImpAnswer::NewImpShown) = answer else {
+                    return mismatched();
+                };
+                one(Event::Imp(ImpEvent::NewImpShown {
+                    player: player.clone(),
+                }))
+            }
+            Prompt::Monk(MonkPrompt::MonkChooses { monk, options }) => {
+                let Answer::Monk(MonkAnswer::MonkChose { target }) = answer else {
+                    return mismatched();
+                };
+                offered(options, target)?;
+                one(Event::Monk(MonkEvent::MonkChose {
+                    monk: monk.clone(),
+                    target: target.clone(),
+                }))
+            }
+            Prompt::GameEnd(GameEndPrompt::AnnounceWin { team }) => {
+                let Answer::GameEnd(GameEndAnswer::WinAnnounced) = answer else {
+                    return mismatched();
+                };
+                one(Event::GameEnd(GameEndEvent::WinAnnounced { team: *team }))
+            }
+            // Never asked: D72 settles it (GEN-END-PENDING-AT-WIN).
+            Prompt::GameEnd(GameEndPrompt::PendingAtWin { .. }) => mismatched(),
             Prompt::Poisoner(PoisonerPrompt::PoisonerChooses { poisoner, options }) => {
                 let Answer::Poisoner(PoisonerAnswer::PoisonerChose { target }) = answer else {
                     return mismatched();
@@ -1577,7 +2062,10 @@ impl Ruleset for Tb {
                     | Answer::Investigator(_)
                     | Answer::Recluse(_)
                     | Answer::Vote(_)
-                    | Answer::Washerwoman(_) => mismatched(),
+                    | Answer::Washerwoman(_)
+                    | Answer::Imp(_)
+                    | Answer::Monk(_)
+                    | Answer::GameEnd(_) => mismatched(),
                 }
             }
             Prompt::Investigator(InvestigatorPrompt::SpyMinionRegistration {
@@ -1653,7 +2141,10 @@ impl Ruleset for Tb {
                     | Answer::Chef(_)
                     | Answer::Recluse(_)
                     | Answer::Washerwoman(_)
-                    | Answer::Librarian(_) => mismatched(),
+                    | Answer::Librarian(_)
+                    | Answer::Imp(_)
+                    | Answer::Monk(_)
+                    | Answer::GameEnd(_) => mismatched(),
                 }
             }
         }

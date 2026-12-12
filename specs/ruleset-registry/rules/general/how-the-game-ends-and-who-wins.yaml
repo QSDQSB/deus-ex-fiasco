@@ -41,7 +41,8 @@
     - A rule that makes another player the Demon when the Demon dies is checked first, and then good does not win (TB-SCARLETWOMAN-BECOMES-DEMON; TB-IMP-SELF-KILL).
     - With several Demons, or a good Demon, see GEN-END-EVERY-DEMON.
     - If evil's condition is met at the same moment, GEN-END-BOTH-MET.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-END-EVERY-DEMON
   ruleset: tb
@@ -64,7 +65,8 @@
   forbidden:
     - Good winning because one of several Demons died while another is alive.
     - Leaving a good Demon out of the count.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-END-EVIL-WINS
   ruleset: tb
@@ -91,7 +93,8 @@
   interactions:
     - If good's condition is met at the same moment, GEN-END-BOTH-MET.
     - Neither text speaks of fewer than two players alive (one event leaving one or none); no rule here covers it, so the engine stops there rather than guess.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-END-BOTH-MET
   ruleset: tb
@@ -111,7 +114,8 @@
     - Good wins, and evil does not.
   forbidden:
     - Evil winning, or both teams winning.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-END-TEAM-WINS
   ruleset: tb
@@ -138,7 +142,8 @@
   interactions:
     - A dead player's share in the win is GEN-DEATH-WINS-WITH-TEAM.
     - An effect that the same event also triggers (an ability triggered by the same death) is not resolved once the game ends (GEN-END-PENDING-AT-WIN, house rule D72).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-END-PENDING-AT-WIN
   ruleset: tb
@@ -156,4 +161,5 @@
   interactions:
     - The rules that do settle such an order for themselves are applied first (TB-SCARLETWOMAN-BECOMES-DEMON, "Checked before the general rule that good wins when the Demon dies"; TB-IMP-SELF-KILL).
     - "en-wiki-glossary and zh-wiki-glossary state the win conditions without a delay and say the game continues as long as three or more players are alive (Alive, \"As long as three or more players are alive, the game continues.\"; 存活, \"有三人以上的玩家存活时，游戏就会持续进行。\"), but neither says whether another effect triggered by the same event is resolved first. This local ruling settles it, and is not an official rule."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
