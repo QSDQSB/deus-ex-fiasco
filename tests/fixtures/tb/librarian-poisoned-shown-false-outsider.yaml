@@ -1,0 +1,88 @@
+id: tb.librarian-poisoned-shown-false-outsider
+title: A poisoned Librarian with no Outsider in play is still woken, may be shown wrong players and an Outsider not in play, but never a non-Outsider
+ruleset: tb
+rules: [TB-LIBRARIAN-MALFUNCTION, TB-LIBRARIAN-MALFUNCTION-ZERO, TB-LIBRARIAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Five players
+    in seats 1 to 5: p1 Librarian, p2 Empath, p3 Soldier, p4 Poisoner, p5 Imp
+    (three Townsfolk, no Outsider, one Minion, one Demon). CloseEyes and Dusk
+    (D70), no Minion or Demon info with five players, then 投毒者, 图书管理员, 共情者
+    (zh-wiki-night-order, 首个夜晚, D26). The Poisoner chooses the Librarian, who
+    becomes poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). The Librarian
+    "is woken and shown information as usual" (TB-LIBRARIAN-MALFUNCTION,
+    required), so LibrarianLearns is still asked of p1. en-inferred-librarian,
+    librarian.2 (zh-wiki-librarian, 规则细节, first bullet): "the Librarian may
+    learn the wrong players ..., or learn the wrong character, or both. But
+    even so, the Storyteller should have the Librarian learn an Outsider
+    character". librarian.3 (second bullet): "0" may also be given, so zero
+    is true (TB-LIBRARIAN-MALFUNCTION-ZERO), although no Outsider is in play
+    and "0" would also be true here. Showing the Chef (a Townsfolk) or the Imp
+    (a Demon) is refused (TB-LIBRARIAN-MALFUNCTION, forbidden: "Showing a
+    character that is not an Outsider"). Showing the Soldier's player and the
+    Empath's player with the Saint, an Outsider not in play, is accepted and
+    recorded as shown. The Empath p2, sober, is then offered only 0 (p3
+    clockwise, D61, and p1, both good; being poisoned does not change p1's
+    alignment).
+assumptions:
+  - The options of the poisoned Librarian's prompt are not asserted. librarian.2 lets any player be shown, but neither text says whether the Librarian themself may be marked, nor whether the Outsider shown must be on the script; with those open the list cannot be written exactly. A Trouble Brewing Outsider not in play (the Saint) is used, which every reading allows.
+  - Whether the shown information was true or false is not asserted; LibrarianShown has no field for it (see the report on TB-LIBRARIAN-MALFUNCTION, required).
+  - As in tb.librarian-learns-the-outsider-in-play for the Librarian's decision kind, the Poisoner's events and the setup counts (five players 3/0/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: soldier, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - note: The Poisoner poisons the Librarian, who is still woken.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, zero: true }
+  - note: Even a poisoned Librarian is shown an Outsider; the Chef is a Townsfolk.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p2, character: chef } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor a Demon.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p5, wrong: p3, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Wrong players and an Outsider not in play.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p2, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p2, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

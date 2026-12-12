@@ -1,0 +1,89 @@
+id: tb.librarian-drunk-shown-as-the-drunk
+title: The Drunk's player is marked OUTSIDER and shown as the Drunk, never as the Townsfolk they think they are
+ruleset: tb
+rules: [TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Six players
+    in seats 1 to 6: p1 Librarian, p2 Empath, p3 Mayor, p4 the Drunk who thinks
+    they are the Monk, p5 Poisoner, p6 Imp (three Townsfolk, one Outsider, one
+    Minion, one Demon; the Monk is nobody's character, D56). CloseEyes and
+    Dusk (D70), no Minion or Demon info with six players, then 投毒者 (who
+    chooses the Imp), 图书管理员, 共情者 (zh-wiki-night-order, 首个夜晚, D26); the
+    Monk has no first-night entry, so the Drunk is not woken. "The Drunk is an
+    Outsider. If the Librarian learns that one of two players is the Drunk,
+    they do not learn the Townsfolk that the Drunk's player thinks they are."
+    (en-wiki-librarian, Summary, third bullet; zh-wiki-librarian, 角色简介, the
+    same), with the third example: "The Drunk is Abdallah's actual character,
+    even though he thinks he is the Monk." So p4 is the only player who may be
+    marked OUTSIDER, shown only as the Drunk, and "0" may not be shown
+    (TB-LIBRARIAN-ZERO, forbidden). Showing p4 as the Monk is refused
+    (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER, forbidden). p4 as the Drunk with p3
+    WRONG is accepted. The Empath p2 is then offered only 0 (p3 clockwise,
+    D61, and p1, both good).
+assumptions:
+  - The Drunk's setup record is written as in tb.drunk.thinks-empath-shown-false-number.
+  - As in tb.librarian-learns-the-outsider-in-play for the Librarian's decision kind, the Poisoner's events and the setup counts (six players 3/1/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: mayor, p4: drunk, p5: poisoner, p6: imp }
+  drunk: [{ player: p4, townsfolk: monk }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p5 } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p5, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p4, characters: [drunk] }
+            zero: false
+  - note: p4 only thinks they are the Monk; the Monk is not shown.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: monk } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk is an Outsider in play, so "0" is refused.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: drunk } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p4, wrong: p3, character: drunk } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }
