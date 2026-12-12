@@ -1,0 +1,35 @@
+id: tb.setup-eight-players-accepted
+title: Eight players with five Townsfolk, one Outsider, one Minion and one Demon is accepted
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 8: 5, 1, 1, 1; D75). Types from script-tool-roles "team"
+    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Empath, Virgin, Soldier, Chef
+    Townsfolk; Recluse Outsider; Poisoner Minion; Imp Demon. No [square
+    brackets]; one character per player. Accepted; the game opens on the dusk
+    signal of night 1 with nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+setup:
+  characters: { p1: washerwoman, p2: empath, p3: recluse, p4: virgin, p5: poisoner, p6: soldier, p7: imp, p8: chef }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

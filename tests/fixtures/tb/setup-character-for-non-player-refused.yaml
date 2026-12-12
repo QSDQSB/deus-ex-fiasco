@@ -1,0 +1,32 @@
+id: tb.setup-character-for-non-player-refused
+title: A five-player setup that also gives a character to someone who is not a player is refused, though the six characters would suit six players
+ruleset: tb
+rules: [GEN-SETUP-ONE-TOKEN-PER-PLAYER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-ONE-TOKEN-PER-PLAYER (en-wiki-setup, Add and Remove
+    Characters, "the number of character tokens will always equal the number of
+    players."; zh-wiki-rules-summary, 一、初始设置, 7,
+    "角色标记的数量应当与玩家数量相同。"): required, "the setup gives no
+    character to anyone who is not a player"; forbidden, "Accepting a setup in
+    which ... a character belongs to no player". Five players p1 to p5; the
+    setup also names p6, who is not among the players, as the Saint. The six
+    characters (Washerwoman, Chef, Empath; Saint; Poisoner; Imp) are the D75
+    column for six, and the five that belong to players are the column for
+    five, so only the extra character makes the setup wrong. Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: poisoner, p5: imp, p6: saint }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

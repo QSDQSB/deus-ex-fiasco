@@ -1,0 +1,31 @@
+id: tb.setup-off-script-character-refused
+title: A Trouble Brewing setup whose Demon is the Pukka, a Bad Moon Rising character, is refused
+ruleset: tb
+rules: [GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS, required, "Every character
+    in the setup is a character of the chosen script" (en-wiki-setup, Secretly
+    Choose Characters, tokens "out of the chosen edition box";
+    zh-wiki-rules-summary, "从你选择的剧本盒中选取"). The Pukka is a Demon of
+    edition "bmr" in script-tool-roles, not "tb", and not among Trouble
+    Brewing's characters (GEN-TYPE-TB-CHARACTERS lists the Imp as its only
+    Demon). Otherwise the setup is the D75 column for five (Washerwoman, Chef,
+    Empath; Poisoner; a Demon). Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+  - The entry lists the script requirement under required, not under forbidden, and does not itself say "refused"; a setup that breaks a required condition of setup is taken to be refused as invalid, as tb.drunk.setup-off-script-townsfolk-refused takes it for the Drunk's Townsfolk.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: poisoner, p5: pukka }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,29 @@
+id: tb.setup-five-players-no-demon-refused
+title: Five players with four Townsfolk and no Demon is refused; every game has one Demon
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 5: 3, 0, 1, 1; the "#demons" row is 1 in every column; D75);
+    forbidden, "Accepting a setup whose counts, before the adjustments for
+    [square brackets], are not the table's for its number of players". Here:
+    Washerwoman, Chef, Empath, Monk Townsfolk (4), no Outsider, Poisoner (1),
+    no Demon, from script-tool-roles "team". 4, 0, 1, 0 must equal 3, 0, 1, 1,
+    and does not. Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: monk, p5: poisoner }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,54 @@
+id: tb.setup-drawn-tokens-recorded-by-seat
+title: Each player's character is the one the Storyteller recorded for them, shown by seat in the Grimoire, with nothing drawn or shuffled by the engine
+ruleset: tb
+rules: [GEN-SETUP-BAG, GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-BAG (en-wiki-setup, Pass Out Character Tokens, "each player
+    takes one character token out of the bag"; zh-wiki-rules-summary, 9,
+    "让每名玩家抽取一枚角色标记"): required, which player drew which token "is an
+    input, not something the engine draws or shuffles", and a player's
+    character is the one on the token they drew; forbidden, "The engine
+    assigning characters to players". Timing: the Storyteller then places the
+    tokens in the Grimoire by seat (en-wiki-setup, Add The Character Tokens To
+    The Grimore, "so they match the seating positions of the players").
+    GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS: "The setup the Storyteller enters
+    stands as their choice of characters." So the Storyteller's view after the
+    accepted setup lists each player with exactly the character recorded for
+    them, in seat order, and the player ids are chosen so that seat order is
+    not their alphabetical order. Each player starts good or evil by type
+    (GEN-TYPE-STARTING-ALIGNMENT), is alive, thinks they are no other
+    character and is not poisoned. Counts: Chef, Monk, Soldier Townsfolk;
+    Saint Outsider; Poisoner Minion; Imp Demon, the D75 column for six
+    (GEN-SETUP-TYPE-COUNTS). The game opens on the dusk signal of night 1 with
+    nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+  - The view lists every player in seat order (View's doc comment), and may be asserted on the opening step; `thinks` and `poisoned_by` serialise as null when absent, as earlier fixtures assert `poisoned_by: null`.
+players:
+  - { id: zoe, seat: 1, name: Zoe }
+  - { id: yann, seat: 2, name: Yann }
+  - { id: xavi, seat: 3, name: Xavi }
+  - { id: wren, seat: 4, name: Wren }
+  - { id: vic, seat: 5, name: Vic }
+  - { id: uma, seat: 6, name: Uma }
+setup:
+  characters: { zoe: saint, yann: chef, xavi: poisoner, wren: monk, vic: imp, uma: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+      view:
+        players:
+          - { player: zoe, character: saint, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: yann, character: chef, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: xavi, character: poisoner, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: wren, character: monk, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: vic, character: imp, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: uma, character: soldier, thinks: null, alignment: Good, life: Alive, poisoned_by: null }

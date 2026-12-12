@@ -1,0 +1,35 @@
+id: tb.setup-five-players-accepted
+title: Five players, the fewest Trouble Brewing allows, with the table's three Townsfolk, no Outsider, one Minion and one Demon, is accepted
+ruleset: tb
+rules: [GEN-SETUP-TB-MIN-PLAYERS, GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TB-MIN-PLAYERS (en-wiki-setup, Choose An Edition, "You’ll
+    need five or more players for Trouble Brewing"; zh-wiki-rules-summary,
+    "《暗流涌动》需要五名或更多的玩家。"): five is enough. GEN-SETUP-TYPE-COUNTS
+    (script-tool-print-template, playerCountTable, column 5: 3, 0, 1, 1; D75).
+    Types from script-tool-roles "team" (GEN-TYPE-TB-CHARACTERS): Washerwoman,
+    Chef, Empath Townsfolk; Poisoner Minion; Imp Demon. No character has
+    [square brackets], so the table's counts stand, one character per player.
+    The setup is accepted and the game opens on the dusk signal of night 1 with
+    nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

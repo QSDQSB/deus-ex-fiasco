@@ -1,0 +1,129 @@
+id: tb.setup-baron-becomes-imp-no-adjustment
+title: The Baron becomes the Imp mid-game; the Baron's setup change is not undone, and no character is added or removed
+ruleset: tb
+rules: [GEN-SETUP-MODIFY-AT-SETUP-ONLY, TB-BARON-NOT-REVERTED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-MODIFY-AT-SETUP-ONLY (en-wiki-setup, Add and Remove
+    Characters, "This happens right now, and does not happen again once the
+    game is underway."; zh-wiki-rules-summary, 7,
+    "这种调整仅在选择角色时生效，不会在游戏进行过程中发生。"): forbidden, "Adding or
+    removing characters for [square brackets] after setup".
+    TB-BARON-NOT-REVERTED: nothing that happens to the Baron, including "a
+    change of character such as becoming the Imp", changes any player's
+    character or the number of Outsiders or Townsfolk. Setup: five players with
+    the Baron, D75's 3, 0, 1, 1 adjusted to 1, 2, 1, 1
+    (TB-BARON-PLUS-TWO-OUTSIDERS): p1 Virgin; p2 Saint and p3 the Drunk, who
+    thinks they are the Soldier (TB-DRUNK-SETUP), Outsiders; p4 Imp; p5 Baron.
+    Night 1: no character here acts and five players get no Minion or Demon
+    info, so dusk, dawn, nobody died. Day 1 passes with no nomination. Night 2:
+    the Imp is the only entry; the Imp attacks themself and dies, and the
+    Storyteller is asked which alive Minion becomes the Imp, the Baron being
+    the only one (TB-IMP-SELF-KILL, forbidden "The engine choosing the Minion
+    ... even when only one is legal"). The Baron becomes the Imp and is shown
+    it (TB-IMP-NEW-IMP-LEARNS), and does not act that night
+    (TB-IMP-NEW-IMP-WAITS). The Baron has left play, but no event adds a
+    Townsfolk or removes an Outsider: the only character change is p5's to the
+    Imp, and at dawn the view still shows the Saint and the Drunk as before.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The way through night 1, day 1 and the Imp's self-kill (event names, the rules they cite, decision kinds, Died and DeathAnnounced matched without rules, DayEnded at the next dusk when nobody was executed) follows tb.imp.self-kill-poisoner-becomes-imp, from which this differs only in the characters.
+  - Neither the Virgin, the Saint, the Soldier the Drunk thinks they are, nor the Baron has a night-order entry that wakes them on nights 1 or 2; with no Recluse or Spy in play, no registration is asked (D76).
+  - The view lists every player in seat order; only character, thinks, alignment and life are asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: virgin, p2: saint, p3: drunk, p4: imp, p5: baron }
+  drunk: [{ player: p3, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself; the Baron is the only alive Minion, and the Storyteller is still asked.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p4, options: [p5] } }
+  - note: The Baron becomes the Imp; no character is added or removed for the Baron's [+2 Outsiders].
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p5 }, rules: [TB-IMP-SELF-KILL] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p5 } }
+  - note: At dawn the Saint and the Drunk are still the Outsiders in play, and the Virgin still the only Townsfolk.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p5 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: virgin, thinks: null, alignment: Good, life: Alive }
+          - { player: p2, character: saint, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: drunk, thinks: soldier, alignment: Good, life: Alive }
+          - { player: p4, character: imp, thinks: null, alignment: Evil, life: Dead }
+          - { player: p5, character: imp, thinks: null, alignment: Evil, life: Alive }
