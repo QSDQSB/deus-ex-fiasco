@@ -29,6 +29,29 @@ pub struct Setup {
     pub drunk: Vec<IsTheDrunk>,
 }
 
+/// What a player learns when told that one of two players is a particular
+/// character (TB-WASHERWOMAN-LEARNS, TB-LIBRARIAN-LEARNS,
+/// TB-INVESTIGATOR-LEARNS). `marked` is the player the Storyteller marked with
+/// the character's reminder (TOWNSFOLK, OUTSIDER or MINION) and `wrong` the one
+/// marked WRONG; the player told is shown both and `character`, not which of
+/// the two is that character.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OneOfTwo {
+    pub marked: PlayerId,
+    pub wrong: PlayerId,
+    pub character: CharacterId,
+}
+
+/// A player the Storyteller may mark in a [`OneOfTwo`], with the characters
+/// they may be shown as. Any other player may be marked WRONG.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OneOfTwoOption {
+    pub marked: PlayerId,
+    pub characters: Vec<CharacterId>,
+}
+
 /// A player's actual alignment. Not what they register as to an ability
 /// ([`RegisteredAlignment`](super::RegisteredAlignment)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -2487,8 +2487,8 @@ sources:
     version: "2956"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/chef.md
-    sha256: 9d47794a786dc4d36ab07867b01b2e01867cb36de43759f608c36db49e99fa5a
-    notes: "2 passages, each rendered in English in this repository from zh-wiki-chef. Not official English text."
+    sha256: caaddec9f63a17e08ce2221c1ea7482845f6d7ed920db8c8c5180f3880af7af7
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-chef. Not official English text."
   - id: en-inferred-clockmaker
     title: "Clockmaker: English inferred from the Chinese text"
     authority: inferred
@@ -2696,8 +2696,8 @@ sources:
     version: "6197"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/investigator.md
-    sha256: 1ea8a300272e780b07f9782f8a26525cea12a3e7d12da8ba8c617c1c11ccdf6d
-    notes: "1 passages, each rendered in English in this repository from zh-wiki-investigator. Not official English text."
+    sha256: 3636ac45fd6fa732e476753a1138ece9e79f5bcf0bfd15d3c3d2151673a667a1
+    notes: "4 passages, each rendered in English in this repository from zh-wiki-investigator. Not official English text."
   - id: en-inferred-juggler
     title: "Juggler: English inferred from the Chinese text"
     authority: inferred
