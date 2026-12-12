@@ -44,7 +44,8 @@
   interactions:
     - The seven-or-more of the same sentence is for the other editions, and the English text calls fewer than seven there "not recommended", not forbidden; it does not apply to Trouble Brewing.
     - Minion and Demon info need seven or more players (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-OVER-FIFTEEN
   ruleset: tb
@@ -65,6 +66,9 @@
     - Which players volunteer to be the Travellers is the players' own choice, not the engine's.
   interactions:
     - Travellers have no vocabulary yet (see executions-and-exile.yaml); until they do, a game of more than fifteen players cannot be entered and stops.
+  # Implemented in crates/rulesets/src/tb/state.rs, but left UNIMPLEMENTED so its fixtures do not gate:
+  # tb.setup-fifteen-players-accepted has a sober Fortune Teller and opens on CloseEyes, against D80
+  # (the Red Herring is asked first); it awaits revision by a fixture author.
   status: UNIMPLEMENTED
 
 - id: GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS
@@ -89,7 +93,8 @@
     - Telling the players which characters are in play.
   interactions:
     - How many of each type is GEN-SETUP-TYPE-COUNTS.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-TYPE-COUNTS
   ruleset: tb
@@ -121,6 +126,10 @@
     - The sheet governs because the setup page says so (en-wiki-setup, Secretly Choose Characters, "choose the appropriate number for the number of players, as listed on the setup sheet."), and the Chinese passage above names the Traveller sheet; the glossaries say the Traveller sheet lists the counts (en-wiki-glossary, Townsfolk; zh-wiki-glossary, 镇民).
     - The 15+ column is for fifteen players with characters from the bag; any further player is a Traveller (GEN-SETUP-OVER-FIFTEEN). Fewer than five players is refused for Trouble Brewing (GEN-SETUP-TB-MIN-PLAYERS).
     - Characters with [square brackets] change these counts afterwards (GEN-SETUP-MODIFY-AT-SETUP-ONLY), and the total is then one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
+  # Implemented in crates/rulesets/src/tb/state.rs for every game, but left UNIMPLEMENTED so its fixtures
+  # do not gate: tb.setup-{seven,ten,twelve,thirteen,fourteen,fifteen}-players-accepted have a sober
+  # Fortune Teller and open on CloseEyes, against D80 (the Red Herring is asked first); they await
+  # revision by a fixture author. Every other fixture's setup fits the table.
   status: UNIMPLEMENTED
 
 - id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
@@ -141,7 +150,8 @@
     - Adding or removing characters for [square brackets] after setup.
   interactions:
     - A player who becomes such a character during the game is the general rule of abilities (en-wiki-abilities, "Square brackets indicate a different game setup, and this is not changed mid-game.").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-ONE-TOKEN-PER-PLAYER
   ruleset: tb
@@ -159,7 +169,8 @@
     - Every player of the game has exactly one character in the setup, and the setup gives no character to anyone who is not a player.
   forbidden:
     - Accepting a setup in which a player has no character or two, or a character belongs to no player.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-BAG
   ruleset: tb
@@ -180,7 +191,8 @@
   forbidden:
     - The engine assigning characters to players, at random or otherwise.
     - Revealing one player's token to another.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-DRUNK-TOKEN
   ruleset: tb
@@ -205,4 +217,5 @@
   interactions:
     - The Drunk's own setup rules are TB-DRUNK-SETUP and TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY; this rule is the general statement they instance.
     - "A player who thinks they are a different character receives a character token that does not match their true character in the Grimoire (en-wiki-glossary, Think)."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs

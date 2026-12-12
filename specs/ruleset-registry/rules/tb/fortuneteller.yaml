@@ -29,7 +29,8 @@
   interactions:
     - '"Good" is the player''s alignment. Whether a player who may register as good (the Spy) may be chosen is the general rule of registration, decided there.'
     - The Red Herring stays the same player (TB-FORTUNETELLER-RED-HERRING-STAYS) unless they turn evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), and ends with the Fortune Teller (TB-FORTUNETELLER-RED-HERRING-ENDS).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-CHOICE
   ruleset: tb
@@ -58,7 +59,8 @@
     - Recording fewer or more than two players.
   interactions:
     - What the Fortune Teller learns from the choice is TB-FORTUNETELLER-LEARNS.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-LEARNS
   ruleset: tb
@@ -83,7 +85,8 @@
   interactions:
     - The Red Herring is set by TB-FORTUNETELLER-RED-HERRING-SETUP and its successors; a Drunk who thinks they are the Fortune Teller has none (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
     - A drunk or poisoned Fortune Teller is woken and answered as usual; that the answer may then be false is the general rule of drunkenness and poisoning.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-RED-HERRING-STAYS
   ruleset: tb
@@ -108,7 +111,8 @@
   forbidden:
     - Moving the Red Herring to another player for any reason other than TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, including the Red Herring's death.
     - More than one Red Herring for one Fortune Teller at a time.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
   ruleset: tb
@@ -157,7 +161,8 @@
     - Asking the Storyteller for a Red Herring for that player, or answering that player "yes" because a chosen player is a Red Herring.
   interactions:
     - What a Drunk who thinks they are the Fortune Teller is woken for and shown is the general rule of drunkenness, decided there.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-RED-HERRING-ENDS
   ruleset: tb
@@ -177,4 +182,5 @@
     - Choosing a new Red Herring when the Fortune Teller dies or leaves play.
   interactions:
     - Dying and leaving play are separate causes and are recorded as such.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
