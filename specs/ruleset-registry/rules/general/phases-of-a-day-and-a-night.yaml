@@ -106,11 +106,12 @@
     all the Minions at the same time and tell them who the Demon is.").
   required:
     - Every Minion learns which players are the Minions and which player is the Demon.
+    - The players shown are those whose actual characters are Minions and the Demon; no player registers otherwise to this information (house rule D73).
     - It is information delivered only once the Storyteller confirms it was shown.
   forbidden:
     - Giving Minion info with fewer than seven players, or on any night but the first.
   interactions:
-    - How a player registers to this information (for example the Spy or the Recluse) is the rule of that character.
+    - The Spy's and the Recluse's registration as another character, alignment or type applies to abilities, and Minion info is not an ability (en-wiki-abilities, "That information is for the evil players at the beginning of the game, and has nothing to do with abilities."). The pinned texts do not say how registration applies to it; house rule D73 settles it, and is not an official rule.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
@@ -128,6 +129,7 @@
   timing: Night 1 only, at the place of Demon info in the first-night order, after Minion info, and only with seven or more players.
   required:
     - The Demon learns which players are the Minions.
+    - The players shown are those whose actual characters are Minions; no player registers otherwise to this information (house rule D73).
     - The Demon is shown three good characters that are not in play; the Storyteller chooses which (zh-wiki-rules-summary, 二、1, "你将会向恶魔展示三个不在游戏中的角色标记来帮助他伪装。你将会向他展示哪些角色呢？").
     - It is information delivered only once the Storyteller confirms it was shown.
   permitted:
@@ -135,6 +137,8 @@
   forbidden:
     - Showing a character that is in play, an evil character, or other than three characters.
     - Giving Demon info with fewer than seven players, or on any night but the first.
+  interactions:
+    - As for Minion info (GEN-PHASE-MINION-INFO), registration applies to abilities and Demon info is not one; the pinned texts do not say how registration applies to it, and house rule D73 settles it, not an official rule.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 

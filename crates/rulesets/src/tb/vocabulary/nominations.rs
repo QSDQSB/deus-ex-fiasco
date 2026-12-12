@@ -29,17 +29,18 @@ pub enum NominationPrompt {
     /// A `PhaseControl` decision: say when nominations open on day `day`
     /// (GEN-NOM-OPEN).
     OpenNominations { day: u32 },
-    /// A `PlayerAction`: record a nomination, while nominations are open and no
-    /// vote is under way (GEN-NOM-ONE-AT-A-TIME). `nominators` are the players
-    /// who may nominate now, `nominees` those who may be nominated now.
-    Nominate {
+    /// A `PhaseControl` decision: say when nominations close on day `day`, or
+    /// record a nomination made before then (GEN-NOM-CLOSE). One question with
+    /// two kinds of answer (D71): `Nominated`, or `CloseNominations`. Asked
+    /// only while nominations are open and no vote is under way, as only one
+    /// nomination is open at a time; asked again, with fresh options, once a
+    /// nomination's vote has ended. `nominators` are the players who may
+    /// nominate now, `nominees` those who may be nominated now.
+    NominationsOpen {
         day: u32,
         nominators: Vec<PlayerId>,
         nominees: Vec<PlayerId>,
     },
-    /// A `PhaseControl` decision, pending beside `Nominate`: say when
-    /// nominations close on day `day` (GEN-NOM-CLOSE).
-    CloseNominations { day: u32 },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

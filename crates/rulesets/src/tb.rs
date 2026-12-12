@@ -286,7 +286,7 @@ fn spy_turn(spy: &PlayerState) -> TbStep {
 
 /// Minion info, then Demon info, on night 1 with seven or more players
 /// (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO). They are not abilities, so
-/// each player is shown by their actual character, with no registration.
+/// each player is shown by their actual character, with no registration (D73).
 fn evil_info(state: &State) -> Option<TbStep> {
     if state.players.len() < EVIL_INFO_FROM || state.demon_info_shown {
         return None;
@@ -376,30 +376,20 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
         ),
         Nominations::Open => {
             let all = || state.players.iter();
-            Step::Suspend(vec![
-                draft(
-                    DecisionKind::PlayerAction,
-                    Owner::Storyteller,
-                    "GEN-NOM-ONE-AT-A-TIME",
-                    Prompt::Nomination(NominationPrompt::Nominate {
-                        day,
-                        // Only the alive may nominate (GEN-DEATH-CANNOT-NOMINATE);
-                        // anyone may be nominated (GEN-NOM-ONCE-EACH). Nobody
-                        // has nominated today: a nomination stops at its vote.
-                        nominators: all()
-                            .filter(|p| p.life == Life::Alive)
-                            .map(|p| p.id.clone())
-                            .collect(),
-                        nominees: all().map(|p| p.id.clone()).collect(),
-                    }),
-                ),
-                draft(
-                    DecisionKind::PhaseControl,
-                    Owner::Storyteller,
-                    "GEN-NOM-CLOSE",
-                    Prompt::Nomination(NominationPrompt::CloseNominations { day }),
-                ),
-            ])
+            phase_control(
+                "GEN-NOM-CLOSE",
+                Prompt::Nomination(NominationPrompt::NominationsOpen {
+                    day,
+                    // Only the alive may nominate (GEN-DEATH-CANNOT-NOMINATE);
+                    // anyone may be nominated (GEN-NOM-ONCE-EACH). Nobody
+                    // has nominated today: a nomination stops at its vote.
+                    nominators: all()
+                        .filter(|p| p.life == Life::Alive)
+                        .map(|p| p.id.clone())
+                        .collect(),
+                    nominees: all().map(|p| p.id.clone()).collect(),
+                }),
+            )
         }
         Nominations::AwaitingVote => unsupported(
             Some("GEN-NOM-NOMINATION"),
@@ -521,31 +511,31 @@ fn answer_nomination(
             };
             one(NominationEvent::NominationsOpened { day: *day })
         }
-        NominationPrompt::Nominate {
+        NominationPrompt::NominationsOpen {
+            day,
             nominators,
             nominees,
-            ..
-        } => {
-            let Answer::Nomination(NominationAnswer::Nominated { nominator, nominee }) = answer
-            else {
-                return mismatched();
-            };
-            offered(nominators, nominator)?;
-            offered(nominees, nominee)?;
-            Ok(vec![EventDraft::new(
-                Event::Nomination(NominationEvent::Nominated {
-                    nominator: nominator.clone(),
-                    nominee: nominee.clone(),
-                }),
-                "GEN-NOM-NOMINATION",
-            )])
-        }
-        NominationPrompt::CloseNominations { day } => {
-            let Answer::Nomination(NominationAnswer::CloseNominations) = answer else {
-                return mismatched();
-            };
-            one(NominationEvent::NominationsClosed { day: *day })
-        }
+        } => match answer {
+            Answer::Nomination(NominationAnswer::Nominated { nominator, nominee }) => {
+                offered(nominators, nominator)?;
+                offered(nominees, nominee)?;
+                Ok(vec![EventDraft::new(
+                    Event::Nomination(NominationEvent::Nominated {
+                        nominator: nominator.clone(),
+                        nominee: nominee.clone(),
+                    }),
+                    "GEN-NOM-NOMINATION",
+                )])
+            }
+            Answer::Nomination(NominationAnswer::CloseNominations) => {
+                one(NominationEvent::NominationsClosed { day: *day })
+            }
+            Answer::Nomination(NominationAnswer::OpenNominations)
+            | Answer::Phase(_)
+            | Answer::Poisoner(_)
+            | Answer::Empath(_)
+            | Answer::Spy(_) => mismatched(),
+        },
     }
 }
 
@@ -729,23 +719,6 @@ impl Ruleset for Tb {
                     character: character.clone(),
                 }))
             }
-        }
-    }
-
-    /// The call for nominations and their close are pending side by side; each
-    /// stops asking once the day's nominations are no longer open and idle:
-    /// closed (GEN-NOM-CLOSE), or a nomination awaiting its vote
-    /// (GEN-NOM-ONE-AT-A-TIME).
-    fn withdrawn(state: &State, decision: &Decision<Prompt>) -> bool {
-        match &decision.prompt {
-            Prompt::Nomination(
-                NominationPrompt::Nominate { day, .. } | NominationPrompt::CloseNominations { day },
-            ) => state.phase != Phase::Day(*day, Nominations::Open),
-            Prompt::Nomination(NominationPrompt::OpenNominations { .. })
-            | Prompt::Phase(_)
-            | Prompt::Poisoner(_)
-            | Prompt::Empath(_)
-            | Prompt::Spy(_) => false,
         }
     }
 
