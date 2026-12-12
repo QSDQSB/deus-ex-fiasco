@@ -1,0 +1,94 @@
+# The Scarlet Woman (Trouble Brewing). Left to the general rules (D52), not
+# restated here: that an ability works only while its player is alive, sober
+# and healthy (the ruling on scarletwoman.1 says the Scarlet Woman's ability
+# needs to be working, as the general rules already give), what having a
+# character means once she has changed character, and that good wins when the
+# Demon dies (en-wiki-scarletwoman, Summary, third bullet, is that general rule
+# with her ability not triggering). Following the ruling on scarletwoman.2 the
+# engine records her change of character, not the tokens of a physical
+# Grimoire, so the IS THE DEMON reminder and its removal (scarletwoman.3) are
+# not registered. Not registered: scarletwoman.4 (the Leech) and the jinxes
+# (scarletwoman.5 to .8, the Plague Doctor), none with a Trouble Brewing
+# character.
+
+- id: TB-SCARLETWOMAN-BECOMES-DEMON
+  ruleset: tb
+  title: If the Demon dies with five or more players alive, not counting Travellers, the Scarlet Woman becomes that Demon
+  source:
+    ref: en-wiki-scarletwoman
+    locator: Summary, first bullet
+    quote: "If there are five or more players just before the Demon dies—that is, four or more players left alive after the Demon dies—then the Scarlet Woman immediately becomes the Demon, and the game continues as if nothing happened."
+  sourceZh:
+    ref: zh-wiki-scarletwoman
+    locator: 角色简介, first bullet
+    quote: "如果在恶魔死前有五名或更多的玩家存活；或者说，如果在恶魔死后有四名或更多的玩家存活，那么红唇女郎会立刻变成恶魔，游戏会如同恶魔尚未死亡一样继续进行。"
+  timing: >-
+    When the Demon dies, by day or by night, however it dies: the trigger is
+    the Demon's actual death, not its execution or the announcement. The count
+    is of the players alive immediately before that death, the dying Demon
+    included (en-wiki-scarletwoman, How to Run, "there were five or more alive
+    players immediately before the Demon died"). Follows the ruling on
+    scarletwoman.1: only if the Scarlet Woman's ability is working then.
+  required:
+    - Travellers are not counted (en-wiki-scarletwoman, Summary, second bullet, "Travellers do not count as players when seeing if the Scarlet Woman's ability triggers."; zh-wiki-scarletwoman, 角色简介, second bullet).
+    - With five or more counted, the Scarlet Woman's character changes at once to the Demon character that died (en-wiki-scarletwoman, How to Run, "they become the same type of Demon that died"); in Trouble Brewing that is the Imp. Following the ruling on scarletwoman.2, the change of character is what is recorded.
+    - Good does not win by that Demon's death; the game goes on (Summary, first bullet, "the game continues as if nothing happened").
+    - From then on she is that Demon in every way, with its ability, and registers as it (en-wiki-scarletwoman, Summary, fifth bullet, "they are that Demon in every way"; Examples, third example, the Fortune Teller).
+  forbidden:
+    - Her becoming the Demon with fewer than five counted, or because Travellers bring the count to five (en-wiki-scarletwoman, Examples, first example).
+    - Any other player becoming the Demon in her place under this rule.
+  interactions:
+    - Checked before the general rule that good wins when the Demon dies.
+    - When the Imp kills themself at night, see TB-SCARLETWOMAN-IMP-KILLS-SELF.
+    - She is told of the change under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
+  status: UNIMPLEMENTED
+
+- id: TB-SCARLETWOMAN-IMP-KILLS-SELF
+  ruleset: tb
+  title: When the Imp kills themself at night with five or more players alive, the Scarlet Woman is the Minion who becomes the Imp
+  source:
+    ref: en-wiki-scarletwoman
+    locator: Summary, fourth bullet
+    quote: "If five or more players are alive when the Imp kills themself at night, the Scarlet Woman must become the new Imp."
+  sourceZh:
+    ref: zh-wiki-scarletwoman
+    locator: 角色简介, fourth bullet
+    quote: "如果在小恶魔选择自杀时，有五名或更多的玩家存活，必须是由红唇女郎来变成新的小恶魔。（前提是，红唇女郎此时能力正常生效）"
+  timing: >-
+    At the Imp's place in the night order, when the Imp's choice kills the
+    Imp, with five or more players alive, Travellers not counted
+    (TB-SCARLETWOMAN-BECOMES-DEMON), and the Scarlet Woman's ability working
+    (ruling on scarletwoman.1).
+  required:
+    - The Scarlet Woman becomes the Imp, as under TB-SCARLETWOMAN-BECOMES-DEMON.
+    - Where the Imp's own rule has the Storyteller choose an alive Minion to become the Imp (en-wiki-imp, How to Run, second paragraph), the Scarlet Woman is the only legal choice; the Storyteller still confirms it.
+  forbidden:
+    - Any other Minion becoming the Imp while this rule applies.
+  interactions:
+    - With fewer than five counted, or her ability not working, the Imp's own rule applies without this constraint.
+    - She is woken and shown she is the Imp under the Imp's rule, at the Imp's place in the night order (en-wiki-imp, How to Run, second paragraph), not under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
+  status: UNIMPLEMENTED
+
+- id: TB-SCARLETWOMAN-TOLD-NEW-DEMON
+  ruleset: tb
+  title: That night the Scarlet Woman who became the Demon is woken and shown the YOU ARE token and the Demon token
+  source:
+    ref: en-wiki-scarletwoman
+    locator: How to Run, second paragraph
+    quote: "That night, wake the new Imp, show them the '''YOU ARE''' info token, then show them the Imp token."
+  sourceZh:
+    ref: zh-wiki-scarletwoman
+    locator: 运作方式, second paragraph
+    quote: "在当晚，唤醒新的小恶魔，向她展示“你是”信息标记，然后向她展示小恶魔角色标记。"
+  timing: >-
+    The night after she became the Demon by day, at the Scarlet Woman's place
+    in the other nights' order (zh-wiki-night-order, 其他夜晚, the Scarlet
+    Woman's line; D26).
+  required:
+    - The engine waits for the Storyteller to confirm that she was shown the YOU ARE token and then the token of the Demon she became.
+    - What she was shown is recorded as information delivered to her, separately from the change of character, which happened when the Demon died.
+  forbidden:
+    - Showing her a Demon other than the one she became.
+  interactions:
+    - A Scarlet Woman who became the Imp by the Imp killing themself at night is told under the Imp's rule (TB-SCARLETWOMAN-IMP-KILLS-SELF).
+  status: UNIMPLEMENTED

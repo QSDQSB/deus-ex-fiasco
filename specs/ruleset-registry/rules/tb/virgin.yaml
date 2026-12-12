@@ -1,0 +1,108 @@
+# The Virgin (Trouble Brewing). Following the ruling on virgin.1, the Virgin's
+# ability causes an execution. That an execution normally causes a death, that
+# there is at most one execution a day, that the dead cannot nominate, and what
+# being drunk or poisoned does to an ability are the general rules (D52), not
+# restated here. Whether a nominator is a Townsfolk follows their registration
+# where an ability lets them register as one (the Spy, virgin.5;
+# TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER). Not registered: virgin.2 and virgin.3
+# (the Fool, the Sailor, the Devil's Advocate and the Witch, none of which is a
+# Trouble Brewing character), the NO ABILITY reminder's removal of virgin.4
+# (where the physical Grimoire records the lost ability; the engine records the
+# loss itself), and the bluffing advice of virgin.6.
+
+- id: TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR
+  ruleset: tb
+  title: When a Townsfolk is the first to nominate the Virgin, the nominator is executed immediately and the day ends
+  source:
+    ref: en-wiki-virgin
+    locator: Summary, first bullet
+    quote: "If a Townsfolk nominates the Virgin, then that Townsfolk is executed immediately. Because there can only be one execution per day, the nomination process immediately ends, even if a player was about to die."
+  sourceZh:
+    ref: zh-wiki-virgin
+    locator: 角色简介, first bullet
+    quote: "如果一名镇民提名了贞洁者，那名镇民会立即被处决。因为每天只能有最多一次处决，提名的流程会立即结束，即使有其他玩家被提名且即将被处决。"
+  timing: >-
+    When the Virgin is nominated for the first time (TB-VIRGIN-INVALID-NOMINATION
+    for what does not count), and the nominator is a Townsfolk, at once, before
+    any vote on that nomination. Follows the ruling on virgin.1: what the
+    ability causes is the execution; the death the English example names is
+    what that execution normally leads to under the general rules.
+  required:
+    - The nominator is executed, and the execution is recorded as caused by the Virgin's ability, separately from any death it leads to and from its announcement.
+    - The Storyteller declares at once that the nominating player is executed (en-wiki-virgin, How to Run, first paragraph, "immediately declare").
+    - The nomination process ends and the day proceeds to the night (en-wiki-virgin, How to Run, first paragraph, "End the nomination process and proceed to the night phase."; zh-wiki-virgin, 运作方式, "终止提名流程并推进至夜晚阶段"), even if another player had enough votes to be executed.
+  forbidden:
+    - Executing a nominator who is not a Townsfolk (TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR), the Drunk who thinks they are a Townsfolk included (en-wiki-virgin, Examples, second example).
+    - Holding the vote on the nomination, any further nomination that day, or the execution of a player who was about to be executed.
+    - Triggering on a nomination after the first (TB-VIRGIN-LOSES-ABILITY).
+  interactions:
+    - A Spy who nominates the Virgin is a Townsfolk here only if the Storyteller has the Spy register as one (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, ruling on virgin.5).
+    - The Virgin loses the ability as well (TB-VIRGIN-LOSES-ABILITY).
+  status: UNIMPLEMENTED
+
+- id: TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR
+  ruleset: tb
+  title: When the first to nominate the Virgin is not a Townsfolk, nothing happens and the vote goes on
+  source:
+    ref: en-wiki-virgin
+    locator: Summary, second bullet
+    quote: "If an Outsider, Minion, or Demon nominates the Virgin, nothing happens, and voting continues."
+  sourceZh:
+    ref: zh-wiki-virgin
+    locator: 角色简介, second bullet
+    quote: "如果外来者，爪牙或恶魔提名了贞洁者，无事发生，并且提名流程会继续。"
+  timing: When the Virgin is nominated for the first time and the nominator is not a Townsfolk.
+  required:
+    - The vote on the nomination goes on as normal (en-wiki-virgin, How to Run, second paragraph, "continue the vote as normal"; zh-wiki-virgin, 运作方式, "照常继续进行投票").
+  forbidden:
+    - Executing the nominator, or ending the nominations, because of the Virgin's ability.
+  interactions:
+    - The Virgin loses the ability all the same (TB-VIRGIN-LOSES-ABILITY).
+    - A Spy registering as an Outsider, Minion or Demon, or as their actual character, is not a Townsfolk here (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER).
+  status: UNIMPLEMENTED
+
+- id: TB-VIRGIN-LOSES-ABILITY
+  ruleset: tb
+  title: After the first nomination the Virgin loses the ability, whoever nominated and even if the Virgin was drunk or poisoned
+  source:
+    ref: en-wiki-virgin
+    locator: Summary, fourth bullet
+    quote: "After being nominated for the first time, the Virgin loses their ability, even if the nominator did not die, and even if the Virgin was poisoned or drunk."
+  sourceZh:
+    ref: zh-wiki-virgin
+    locator: 角色简介, fourth bullet
+    quote: "当第一次被提名后，贞洁者会失去能力，即使发起提名者没有死亡，或者贞洁者处于醉酒或中毒状态。"
+  timing: >-
+    When the Virgin is nominated for the first time, after
+    TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR or TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR
+    has applied, for the rest of the game.
+  required:
+    - The loss of the ability is recorded at the Virgin's first nomination, whoever the nominator was.
+    - The ability is lost even if it did not work at that nomination because the Virgin was drunk or poisoned; the drunk or poisoned Virgin causes no execution, but the first nomination is still spent.
+  forbidden:
+    - The Virgin's ability triggering on any later nomination.
+    - Keeping the ability because the nominator was not a Townsfolk, did not die, or because the Virgin was drunk or poisoned.
+  interactions:
+    - A nomination that does not count does not spend it (TB-VIRGIN-INVALID-NOMINATION).
+    - Losing the ability is not the same as the ability malfunctioning while drunk or poisoned; the loss lasts after the drunkenness or poisoning ends.
+  status: UNIMPLEMENTED
+
+- id: TB-VIRGIN-INVALID-NOMINATION
+  ruleset: tb
+  title: A nomination that does not count is not the Virgin's first nomination
+  source:
+    ref: en-wiki-virgin
+    locator: Examples, third example
+    quote: "The Storyteller declares that the nomination does not count. The Virgin does not lose their ability."
+  sourceZh:
+    ref: zh-wiki-virgin
+    locator: 范例, third example
+    quote: "说书人宣布这次提名无效。[[贞洁者]]不会因此失去他的能力。"
+  timing: When a player who may not nominate, such as a dead player (the example's case), nominates the Virgin.
+  required:
+    - The Virgin's ability does not apply to that nomination, and the Virgin keeps the ability.
+  forbidden:
+    - Executing the nominator, or recording the loss of the Virgin's ability, for a nomination that does not count.
+  interactions:
+    - Which nominations do not count is the general rule of nominations.
+  status: UNIMPLEMENTED

@@ -1,0 +1,265 @@
+//! The ruleset's internal state (D55): each player's actual character, what
+//! they think they are, actual alignment and life, kept as separate fields,
+//! and what the current night has recorded so far. Fixtures see it only
+//! through [`View`].
+
+use super::vocabulary::*;
+use alloc::collections::BTreeSet;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+use clocktower_domain::GameConfig;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Team {
+    Townsfolk,
+    Outsider,
+    Minion,
+    Demon,
+}
+
+/// Trouble Brewing's characters and their character types, as
+/// script-tool-roles lists them under edition `tb`. Its Travellers are left
+/// out: their alignment is not given by their character, and none is
+/// implemented, so a setup with one is refused.
+const SCRIPT: [(&str, Team); 22] = [
+    ("chef", Team::Townsfolk),
+    ("investigator", Team::Townsfolk),
+    ("washerwoman", Team::Townsfolk),
+    ("librarian", Team::Townsfolk),
+    ("empath", Team::Townsfolk),
+    ("fortuneteller", Team::Townsfolk),
+    ("undertaker", Team::Townsfolk),
+    ("monk", Team::Townsfolk),
+    ("slayer", Team::Townsfolk),
+    ("soldier", Team::Townsfolk),
+    ("ravenkeeper", Team::Townsfolk),
+    ("mayor", Team::Townsfolk),
+    ("virgin", Team::Townsfolk),
+    ("butler", Team::Outsider),
+    ("drunk", Team::Outsider),
+    ("recluse", Team::Outsider),
+    ("saint", Team::Outsider),
+    ("poisoner", Team::Minion),
+    ("spy", Team::Minion),
+    ("scarletwoman", Team::Minion),
+    ("baron", Team::Minion),
+    ("imp", Team::Demon),
+];
+
+fn team(character: &CharacterId) -> Option<Team> {
+    SCRIPT
+        .iter()
+        .find(|(id, _)| *id == character.0)
+        .map(|(_, team)| *team)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlayerState {
+    pub id: PlayerId,
+    pub character: CharacterId,
+    pub thinks: Option<PerceivedCharacter>,
+    pub alignment: Alignment,
+    pub life: Life,
+    pub poisoned_by: Option<PlayerId>,
+}
+
+impl PlayerState {
+    /// Whether their actual character is `character`.
+    pub fn is(&self, character: &str) -> bool {
+        self.character.0 == character
+    }
+
+    /// The character whose place in the night order wakes them: what they
+    /// think they are for the Drunk (TB-DRUNK-ACTS-AS-TOWNSFOLK), otherwise
+    /// their character.
+    pub fn wakes_as(&self) -> &str {
+        match &self.thinks {
+            Some(PerceivedCharacter(townsfolk)) => &townsfolk.0,
+            None => &self.character.0,
+        }
+    }
+}
+
+/// A Poisoner's choice this night, and whether its effect was committed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Choice {
+    pub poisoner: PlayerId,
+    pub target: PlayerId,
+    pub resolved: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct State {
+    /// In seat order; each next player sits clockwise of the one before (D61).
+    pub players: Vec<PlayerState>,
+    pub choices: Vec<Choice>,
+    /// Players whose night action is done this night.
+    pub acted: BTreeSet<PlayerId>,
+    /// Each Spy registration this night, with the determination it was for.
+    pub registrations: Vec<(PlayerId, RegistrationContext, RegisteredAlignment)>,
+}
+
+impl State {
+    pub fn new(config: &GameConfig, setup: &Setup) -> Result<Self, Vec<String>> {
+        let mut problems = Vec::new();
+        let mut seated: Vec<_> = config.players.iter().collect();
+        seated.sort_by_key(|player| player.seat);
+        let mut players = Vec::new();
+        for player in seated {
+            let Some(character) = setup.characters.get(&player.id) else {
+                problems.push(format!(
+                    "{} has no character. / {} 没有角色。",
+                    player.id, player.id
+                ));
+                continue;
+            };
+            let Some(team) = team(character) else {
+                problems.push(format!(
+                    "{} is not a Trouble Brewing character this engine runs. / {} 不是本引擎可运行的暗流涌动角色。",
+                    character.0, character.0
+                ));
+                continue;
+            };
+            players.push(PlayerState {
+                id: player.id.clone(),
+                character: character.clone(),
+                thinks: None,
+                alignment: match team {
+                    Team::Townsfolk | Team::Outsider => Alignment::Good,
+                    Team::Minion | Team::Demon => Alignment::Evil,
+                },
+                life: Life::Alive,
+                poisoned_by: None,
+            });
+        }
+        for id in setup.characters.keys() {
+            if !config.players.iter().any(|player| &player.id == id) {
+                problems.push(format!(
+                    "{id} is not a player of the game. / {id} 不是本局玩家。"
+                ));
+            }
+        }
+        for record in &setup.drunk {
+            check_drunk(record, setup, &mut problems);
+            if let Some(player) = players.iter_mut().find(|p| p.id == record.player) {
+                if player.thinks.is_some() {
+                    problems.push(format!(
+                        "{} has two Drunk records. / {} 有两条酒鬼记录。",
+                        record.player, record.player
+                    ));
+                }
+                player.thinks = Some(PerceivedCharacter(record.townsfolk.clone()));
+            }
+        }
+        for player in &players {
+            if player.is("drunk") && player.thinks.is_none() {
+                problems.push(format!(
+                    "The Townsfolk the Drunk {} thinks they are must be recorded (TB-DRUNK-SETUP). / 酒鬼 {} 需要记录其以为自己是的镇民（TB-DRUNK-SETUP）。",
+                    player.id, player.id
+                ));
+            }
+        }
+        if problems.is_empty() {
+            Ok(State {
+                players,
+                choices: Vec::new(),
+                acted: BTreeSet::new(),
+                registrations: Vec::new(),
+            })
+        } else {
+            Err(problems)
+        }
+    }
+
+    pub fn player(&self, id: &PlayerId) -> Option<&PlayerState> {
+        self.players.iter().find(|player| &player.id == id)
+    }
+
+    pub fn player_mut(&mut self, id: &PlayerId) -> Option<&mut PlayerState> {
+        self.players.iter_mut().find(|player| &player.id == id)
+    }
+
+    pub fn choice_of(&self, poisoner: &PlayerId) -> Option<&Choice> {
+        self.choices
+            .iter()
+            .find(|choice| &choice.poisoner == poisoner)
+    }
+
+    pub fn registered_alignment(
+        &self,
+        spy: &PlayerId,
+        context: &RegistrationContext,
+    ) -> Option<RegisteredAlignment> {
+        self.registrations
+            .iter()
+            .find(|(who, about, _)| who == spy && about == context)
+            .map(|(_, _, alignment)| *alignment)
+    }
+
+    /// The closest alive player clockwise and counterclockwise of `of`, not
+    /// counting the dead between (TB-EMPATH-ALIVE-NEIGHBORS), or `None` when
+    /// these are not two different players.
+    pub fn alive_neighbors(&self, of: &PlayerId) -> Option<(&PlayerState, &PlayerState)> {
+        let count = self.players.len();
+        let at = self.players.iter().position(|player| &player.id == of)?;
+        let alive = |player: &&PlayerState| player.life == Life::Alive;
+        let clockwise = self
+            .players
+            .iter()
+            .cycle()
+            .skip(at + 1)
+            .take(count - 1)
+            .find(alive)?;
+        let counterclockwise = self
+            .players
+            .iter()
+            .rev()
+            .cycle()
+            .skip(count - at)
+            .take(count - 1)
+            .find(alive)?;
+        (clockwise.id != counterclockwise.id).then_some((clockwise, counterclockwise))
+    }
+
+    pub fn view(&self) -> View {
+        View {
+            players: self
+                .players
+                .iter()
+                .map(|player| PlayerView {
+                    player: player.id.clone(),
+                    character: player.character.clone(),
+                    thinks: player.thinks.clone(),
+                    alignment: player.alignment,
+                    life: player.life,
+                    poisoned_by: player.poisoned_by.clone(),
+                })
+                .collect(),
+        }
+    }
+}
+
+/// TB-DRUNK-SETUP and TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY (D56).
+fn check_drunk(record: &IsTheDrunk, setup: &Setup, problems: &mut Vec<String>) {
+    let (player, townsfolk) = (&record.player, &record.townsfolk.0);
+    if setup.characters.get(player).is_none_or(|c| c.0 != "drunk") {
+        problems.push(format!(
+            "{player} is not the Drunk, so no Townsfolk they think they are can be recorded (TB-DRUNK-SETUP). / {player} 不是酒鬼，不能记录其以为自己是的镇民（TB-DRUNK-SETUP）。"
+        ));
+    }
+    if team(&record.townsfolk) != Some(Team::Townsfolk) {
+        problems.push(format!(
+            "{townsfolk} is not a Trouble Brewing Townsfolk (TB-DRUNK-SETUP). / {townsfolk} 不是暗流涌动的镇民（TB-DRUNK-SETUP）。"
+        ));
+    }
+    if setup
+        .characters
+        .iter()
+        .any(|(other, character)| other != player && character == &record.townsfolk)
+    {
+        problems.push(format!(
+            "{townsfolk} is another player's character (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY). / {townsfolk} 是另一名玩家的角色（TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY）。"
+        ));
+    }
+}

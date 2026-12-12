@@ -1,0 +1,203 @@
+# Phases of a day and a night: a general rule, for every character. Registered
+# under ruleset `tb` like the rules of death (D55); the ids carry no script.
+#
+# Kept apart (D52): dusk (the start of a night), dawn (its end, and the start of
+# the day), the end of a day (executions-and-exile), and the announcements made
+# at dawn. Each death announced at dawn is GEN-DEATH-ANNOUNCED-NOT-HOW's event;
+# this file says when it is made.
+#
+# Not registered, because they put nothing into play the engine can observe:
+# what players may talk about at night (phases-of-a-day-and-a-night.1, D28),
+# private chats in online games (.5), the Storyteller staying out of players'
+# chats (.6), and players asking the Storyteller for advice (.7, ruled as table
+# conduct). Announcing a player who became alive again (ruling under .3) has no
+# vocabulary yet: no Trouble Brewing character brings a player back to life.
+
+- id: GEN-PHASE-ALTERNATE
+  ruleset: tb
+  title: The game begins with a night, and nights and days alternate
+  source:
+    ref: en-wiki-glossary
+    locator: "Night"
+    quote: "The game begins with the night phase. Each day is followed by a night. Each night is followed by a day."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "夜晚"
+    quote: "游戏会从夜晚阶段开始。每个夜晚阶段结束后，会进入白天阶段。每个白天阶段结束后，会进入夜晚阶段。"
+  timing: The whole game, from the first night until the game ends.
+  required:
+    - The first phase of the game is night 1.
+    - Night N is followed by day N, and day N by night N + 1.
+  forbidden:
+    - Two nights or two days in a row, or a game that begins with a day.
+  interactions:
+    - A night begins at dusk (GEN-PHASE-DUSK) and ends at dawn (GEN-PHASE-DAWN); a day begins just after that dawn and ends after its execution, or at the next dusk if it has none (GEN-EXEC-ENDS-DAY).
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-DUSK
+  ruleset: tb
+  title: A night begins at dusk, when the players have closed their eyes, and effects that last until dusk end then
+  source:
+    ref: en-wiki-glossary
+    locator: "Dusk"
+    quote: 'The start of a night, just after the players close their eyes. Characters that act "at dusk" act before almost all other characters. Abilities that last "until dusk" end as soon as the players go to sleep.'
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "黄昏"
+    quote: "夜晚的开始时点，在所有玩家闭眼之后。进行“在黄昏时”相关行动的角色会在绝大多数其他玩家之前进行行动。具有“持续至黄昏”的能力效果会在所有玩家闭眼后终止。"
+  timing: >-
+    At the start of each night, the first included. The engine cannot see the
+    players close their eyes, so a human signals it.
+  required:
+    - Each night starts only when the Storyteller signals that the players have closed their eyes; that is dusk, its own event, naming the night.
+    - Every effect that lasts "until dusk" ends at that dusk.
+    - Whatever acts "at dusk" acts at the dusk entry, at the top of the night order, before almost all other characters.
+  forbidden:
+    - Starting a night, or ending an "until dusk" effect, before the Storyteller's signal.
+  interactions:
+    - TB-POISONER-ENDS ends the Poisoner's poisoning at dusk.
+    - Dusk follows the end of the day (GEN-EXEC-ENDS-DAY); the two are separate events.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-NIGHT-ORDER
+  ruleset: tb
+  title: At night, the entries of the night sheet are resolved one at a time in its order, first-night side on the first night
+  source:
+    ref: en-wiki-glossary
+    locator: "Night sheet"
+    quote: "The sheet the Storyteller uses to know which characters act in which order at night. The night sheet has one side to use on the first night and one side to use on all other nights."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 二、夜晚阶段, 2.进行夜晚阶段
+    quote: "唤醒每一个能够在今晚使用自己角色能力的玩家，按照夜晚顺序表从上到下的顺序，每次唤醒一名玩家。"
+  timing: >-
+    Each night, from dusk to dawn. The two sides of the sheet rest on the
+    English quote; resolving one entry at a time, top to bottom, on the Chinese.
+  required:
+    - Night 1 follows the first-night order; every later night follows the other-nights order.
+    - The order is 钟楼百科's recommended order (zh-wiki-night-order, D26).
+    - One entry is resolved at a time, top to bottom; an entry's character is woken only if its ability gives it something to do that night.
+    - Minion info wakes all the Minions together (GEN-PHASE-MINION-INFO); it is still one entry.
+  forbidden:
+    - Resolving entries in any order but the night sheet's, for example in the order characters were seated, registered or implemented.
+  interactions:
+    - A dead player is not woken (GEN-DEATH-NOT-WOKEN); a drunk or poisoned one is (GEN-DRUNK-POISON-NOT-TOLD).
+    - Each character's own entry says when in the night order it acts.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-MINION-INFO
+  ruleset: tb
+  title: On the first night with seven or more players, the Minions learn each other and the Demon
+  source:
+    ref: en-wiki-glossary
+    locator: "Minion info"
+    quote: "Shorthand on the night sheet representing the information that the Minions receive on the first night if there are seven or more players. The Minions learn which other players are Minions, and which player is the Demon."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "爪牙信息"
+    quote: "缩略词，出现在七人及以上的游戏中夜晚顺序表上，代表爪牙玩家在首个夜晚时获得的信息。爪牙会得知还有哪些玩家是爪牙，以及得知哪位玩家是恶魔。"
+  timing: >-
+    Night 1 only, at the place of Minion info in the first-night order, before
+    Demon info, and only with seven or more players. All the Minions are woken
+    together (en-inferred-rules-summary, phases-of-a-day-and-a-night.2, "Wake
+    all the Minions at the same time and tell them who the Demon is.").
+  required:
+    - Every Minion learns which players are the Minions and which player is the Demon.
+    - It is information delivered only once the Storyteller confirms it was shown.
+  forbidden:
+    - Giving Minion info with fewer than seven players, or on any night but the first.
+  interactions:
+    - How a player registers to this information (for example the Spy or the Recluse) is the rule of that character.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-DEMON-INFO
+  ruleset: tb
+  title: On the first night with seven or more players, the Demon learns the Minions and three good characters not in play
+  source:
+    ref: en-wiki-glossary
+    locator: "Demon info"
+    quote: "Shorthand on the night sheet representing the information that the Demon receives on the first night, if there are seven or more players. The Demon learns which players are the Minions, and learns three good characters that are not in play to help them bluff."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "恶魔信息"
+    quote: "缩略词，出现在七人及以上的游戏中夜晚顺序表上，代表恶魔玩家在首个夜晚时获得的信息。恶魔会得知哪些玩家是爪牙，且会得知三个不在场的善良角色，以助于恶魔进行伪装。"
+  timing: Night 1 only, at the place of Demon info in the first-night order, after Minion info, and only with seven or more players.
+  required:
+    - The Demon learns which players are the Minions.
+    - The Demon is shown three good characters that are not in play; the Storyteller chooses which (zh-wiki-rules-summary, 二、1, "你将会向恶魔展示三个不在游戏中的角色标记来帮助他伪装。你将会向他展示哪些角色呢？").
+    - It is information delivered only once the Storyteller confirms it was shown.
+  permitted:
+    - The Storyteller chooses any three good characters that are not in play. The candidates are the script's, since the tokens the Storyteller has at hand are the chosen script's (zh-wiki-rules-summary, 一、6, "从你选择的剧本盒中选取"); this is a reading of the procedure, not a quoted rule.
+  forbidden:
+    - Showing a character that is in play, an evil character, or other than three characters.
+    - Giving Demon info with fewer than seven players, or on any night but the first.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-DAWN
+  ruleset: tb
+  title: A night ends at dawn, after almost every other character has acted, and the day begins
+  source:
+    ref: en-wiki-glossary
+    locator: "Dawn"
+    quote: 'The end of a night, just before the next day begins. Characters that act "at dawn" act after almost all other characters.'
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "黎明"
+    quote: "夜晚的结束时点，下一个白天开始之前。进行“在黎明时”相关行动的角色会在绝大多数其他玩家之后进行行动。"
+  timing: Each night, at the place of dawn at the end of the night order (zh-wiki-night-order).
+  required:
+    - Dawn is its own event, naming the night that ends; day N begins just after the dawn of night N.
+    - Whatever acts "at dawn" acts at the dawn entry, at the bottom of the night order, after almost all other characters.
+  forbidden:
+    - Reaching dawn while an entry of the night order before it is unresolved.
+  interactions:
+    - The announcements at dawn are GEN-PHASE-DAWN-ANNOUNCE and GEN-PHASE-DAWN-NOBODY-DIED.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-DAWN-ANNOUNCE
+  ruleset: tb
+  title: At dawn, the players are told at once which players died in the night, and which became alive again, never how
+  source:
+    ref: en-wiki-abilities
+    locator: "Only tell a player what their own character’s ability says they learn"
+    quote: "When the night ends, do players learn which ability killed which player? No, they only learn which players died, not how."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 二、夜晚阶段, 2.进行夜晚阶段
+    quote: "如果一名玩家在夜晚死亡了，在黎明时立刻告诉所有玩家该玩家已死亡。不要说出他的死亡原因。"
+  timing: >-
+    At dawn (GEN-PHASE-DAWN), before anything else of the day. The ruling under
+    phases-of-a-day-and-a-night.3 (2026-12-12, under D52) follows English over
+    zh-wiki-rules-summary's test of a change since dusk: a player who died and
+    became alive again the same night is announced as both. The English quote
+    covers deaths only; announcing at once, and announcing players alive
+    again, rest on the Chinese text and that ruling.
+  required:
+    - Each player who died during the night is announced as dead (GEN-DEATH-ANNOUNCED-NOT-HOW), at dawn.
+    - Each player who became alive again during the night is announced as alive again, at dawn.
+    - A player who died and became alive again the same night is announced as both.
+  forbidden:
+    - Saying how any player died or became alive again.
+    - Leaving out a player who died and became alive again because their state is the same as at dusk.
+  interactions:
+    - A dead player attacked again does not die and is not announced (GEN-DEATH-CANNOT-DIE-AGAIN).
+    - When nobody died, GEN-PHASE-DAWN-NOBODY-DIED.
+  status: UNIMPLEMENTED
+
+- id: GEN-PHASE-DAWN-NOBODY-DIED
+  ruleset: tb
+  title: At dawn, if nobody died in the night, the players are told so, but not why
+  source:
+    ref: en-inferred-rules-summary
+    locator: phases-of-a-day-and-a-night.4
+    quote: "If nobody died in the night, you also need to tell the players, but do not say why nobody died."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 二、夜晚阶段, 2.进行夜晚阶段
+    quote: "如果没有人在夜晚死亡，也需要告诉玩家，但是不要说为什么没有人死亡。"
+  timing: At dawn, when no player died during the night.
+  required:
+    - The players are told that nobody died, as its own event naming the night.
+  forbidden:
+    - Saying why nobody died.
+  status: UNIMPLEMENTED

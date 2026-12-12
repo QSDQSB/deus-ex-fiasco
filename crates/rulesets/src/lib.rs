@@ -24,5 +24,5 @@ pub mod tb;
 
 /// Every ruleset the runtime can play.
 pub fn all() -> Vec<Box<dyn Playable>> {
-    Vec::new()
+    alloc::vec![clocktower_runtime::playable::<tb::Tb>()]
 }

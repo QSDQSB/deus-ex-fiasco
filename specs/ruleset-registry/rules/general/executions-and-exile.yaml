@@ -1,0 +1,267 @@
+# Executions and exile: a general rule, for every character. Registered under
+# ruleset `tb` like the rules of death (D55); the ids carry no script.
+#
+# Kept apart (D52): being nominated (nominations), the vote (voting), being
+# about to die (here; "on the block"), an execution (here), a death
+# (GEN-DEATH-DIES), and the public announcement of the execution (here). An
+# execution normally causes a death; that is GEN-EXEC-KILLS, not part of any
+# character that causes an execution (the Virgin).
+#
+# Exile is the Traveller's counterpart of execution. Travellers are outside
+# Phase 1 and have no vocabulary yet; the exile rules are registered so that the
+# rulings under executions-and-exile.3 and .4 have a home.
+
+- id: GEN-EXEC-ABOUT-TO-DIE
+  ruleset: tb
+  title: A nominee with votes of at least half the alive players, and more than any other nominee today, is about to die
+  source:
+    ref: en-wiki-glossary
+    locator: "Execution"
+    quote: "A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "处决"
+    quote: "在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。"
+  timing: >-
+    When the vote on a nomination has been tallied. "About to die" is the
+    glossary's name for that player (en-wiki-glossary, About to die, "The
+    player who has enough votes to be executed and more votes than any other
+    player today."; zh-wiki-glossary, 即将被处决).
+  required:
+    - A nominee is about to die when twice their vote count is at least the number of alive players, and their count is higher than that of every other player nominated today.
+    - Being about to die is its own event, naming the player and their vote count.
+    - The player about to die before stops being so, as its own event, when another nominee becomes about to die.
+    - Votes of dead players count toward the total; the threshold is half of the alive players only (zh-wiki-rules-summary, "无论这三票是来自活着的还是死去的玩家，只需要六名存活的玩家的一半（也就是三票）投票就能成功。").
+  forbidden:
+    - Treating being about to die as an execution or a death.
+    - Making a nominee about to die whose count does not exceed every other count today, ties included (GEN-EXEC-TIE).
+  interactions:
+    - The vote count itself, and who may vote, are the rules of voting and GEN-DEATH-ONE-VOTE.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-TIE
+  ruleset: tb
+  title: On a tie with the player about to die, neither is about to die, and the next must beat the tied count
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the First Nomination
+    quote: "On a tie, neither player is executed."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "如果一名被提名玩家的所得票数，与当天早些时候被提名成功且即将被处决的玩家的得票数相同，那么这些被提名的玩家都不会被处决。（他们也就不再是“即将被处决的玩家”）。"
+  timing: When a tallied vote equals the count of the player about to die.
+  required:
+    - The player about to die stops being about to die, and the tied nominee does not become so.
+    - A later nominee becomes about to die only with more votes than the tied count, and at least half the alive players (zh-wiki-rules-summary, "接下来被提名玩家的得票数必须超过原本打平的票数，你才能宣布那名玩家即将被处决。").
+  forbidden:
+    - Executing either tied player, or choosing between them.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-AT-CLOSE
+  ruleset: tb
+  title: When nominations close, the player about to die is executed; if there is none, nobody is
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the First Nomination
+    quote: "Each day, you may vote for as few or as many players as you wish, and whoever has the most votes is executed. This player needs a vote tally of at least 50% of the living players or no execution occurs."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 3.处决与死亡
+    quote: "在处决阶段，当前“即将被处决”的玩家会被处决。"
+  timing: >-
+    When nominations close (GEN-NOM-CLOSE). The English text does not say
+    when; its "most votes" is over the whole day's nominations, so it cannot
+    come before they close, and zh-wiki-rules-summary places the execution
+    phase after their close.
+  required:
+    - If a player is about to die when nominations close, they are executed; the execution is its own event, naming the player.
+    - If nobody is about to die, there is no execution that day (zh-wiki-rules-summary, "这个白天都会以无人被处决而结束").
+  forbidden:
+    - Treating the execution as a death; whether it causes one is GEN-EXEC-KILLS.
+  interactions:
+    - A character's ability may cause an execution at another time (the Virgin); that execution still counts as the day's one (GEN-EXEC-ONE-PER-DAY) and still ends the day (GEN-EXEC-ENDS-DAY).
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-ONE-PER-DAY
+  ruleset: tb
+  title: There is at most one execution per day, and there may be none
+  source:
+    ref: en-wiki-glossary
+    locator: "Execution"
+    quote: "There is a maximum of one execution per day, but there may be none."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "处决"
+    quote: "每个白天最多能够进行一次处决，但也可以不进行处决。"
+  timing: Each day.
+  required:
+    - Once a player has been executed today, no other execution happens today.
+  forbidden:
+    - A second execution on the same day.
+  interactions:
+    - Executing a dead player also counts (GEN-EXEC-DEAD-PLAYER).
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-KILLS
+  ruleset: tb
+  title: An execution kills the executed player, unless something prevents it
+  source:
+    ref: en-wiki-glossary
+    locator: "Execution"
+    quote: "The group decision to kill a player other than a Traveller during the day."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "处决"
+    quote: "在白天时玩家集体决定杀死一位非旅行者玩家的行为。"
+  timing: >-
+    At the execution. en-wiki-states (Life and Death): "Generally, players die
+    during the day from execution".
+  required:
+    - An executed player who is alive dies (GEN-DEATH-DIES), unless an effect stops the death (GEN-EXEC-NOT-DEATH).
+    - The death is a separate event from the execution, committed after it.
+  forbidden:
+    - Committing the death without the execution, or the execution as the death.
+  interactions:
+    - An executed player who is already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-NOT-DEATH
+  ruleset: tb
+  title: An execution is not a death; an executed player may stay alive
+  source:
+    ref: en-wiki-states
+    locator: Life and Death
+    quote: "Sometimes, a player may be executed but remain alive rather than die."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 1.存活与死亡
+    quote: "某些情况下，一名玩家可能被处决，但仍然存活而不死亡。"
+  timing: At every execution.
+  required:
+    - The execution stands as an execution whether or not the player dies.
+  forbidden:
+    - Undoing or not counting an execution because the player did not die.
+  interactions:
+    - Which effects stop the death is the rule of each character that does so.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-DEAD-PLAYER
+  ruleset: tb
+  title: A dead player may be executed, and that is the day's one execution
+  source:
+    ref: en-wiki-states
+    locator: Life and Death
+    quote: "Regardless of whether the group executes an alive or dead player, this counts as the one execution allowed for the day."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 1.存活与死亡
+    quote: "不论根据投票结果处决了一名存活或是已经死亡的玩家，每天都只会进行一次处决。"
+  timing: At an execution of a dead player.
+  required:
+    - A dead player may be executed (en-wiki-states, "even dead players may be executed again"); the execution happens and counts as the day's one.
+    - No death is committed (GEN-DEATH-CANNOT-DIE-AGAIN).
+  forbidden:
+    - Allowing another execution that day because the executed player was already dead.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-ANNOUNCED
+  ruleset: tb
+  title: The Storyteller announces that the executed player died, or that they were executed and did not die
+  source:
+    ref: en-inferred-rules-summary
+    locator: executions-and-exile.2
+    quote: "The Storyteller declares that this player dies (or declares that this player was executed but did not die, if any effect causes them not to die)."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 3.处决与死亡
+    quote: "说书人会宣布这名玩家死亡（或宣布这名玩家被处决但没有死亡，如果他因为任何效果导致不死的话）。"
+  timing: After the execution and the death it causes, if any.
+  required:
+    - The announcement is its own event, naming the executed player and saying whether they died.
+    - For an executed player who dies, this announcement is the announcement of the death (GEN-DEATH-ANNOUNCED-NOT-HOW); no second one is made. This is a design choice (D52, the simpler of two equal options), not quoted.
+  forbidden:
+    - Naming any player's character (GEN-DEATH-CHARACTER-NOT-REVEALED).
+  status: UNIMPLEMENTED
+
+- id: GEN-EXEC-ENDS-DAY
+  ruleset: tb
+  title: The day ends at once after the execution
+  source:
+    ref: en-inferred-rules-summary
+    locator: executions-and-exile.1
+    quote: "After the execution ends, the day phase ends immediately."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 3.处决与死亡
+    quote: "在处决结束后，白天阶段随即结束。"
+  timing: >-
+    After the execution and its announcement. A day with no execution has no
+    such moment; not quoted from either text but inferred, it ends when the Storyteller signals the players have closed
+    their eyes, since each day is followed by a night (GEN-PHASE-ALTERNATE)
+    and a night starts at that signal (GEN-PHASE-DUSK).
+  required:
+    - The end of the day is its own event, naming the day, committed before the dusk that follows it.
+    - After it, nothing that may happen only during the day happens, and no nomination is accepted, until the next day.
+  forbidden:
+    - Accepting a nomination, or any other daytime act, after the day has ended.
+  interactions:
+    - The next night begins only at dusk (GEN-PHASE-DUSK); the end of the day is not dusk.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXILE-NOT-EXECUTION
+  ruleset: tb
+  title: An exile is not an execution, and a Traveller may be exiled any number of times a day
+  source:
+    ref: en-wiki-glossary
+    locator: "Exile"
+    quote: "Though an exile is similar to a vote for execution, the process is not a vote, and an exile is not an execution."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "流放"
+    quote: "即使流放与投票处决相似，但流放的流程不是投票，流放也不是处决。"
+  timing: >-
+    At any point during the day; the ruling under executions-and-exile.4
+    (2026-12-12, under D52) aligns en-wiki-character-types ("at any time") with
+    the glossaries ("during the day").
+  required:
+    - Only a Traveller is exiled; any number of exiles may happen each day, including none (en-wiki-glossary, Exile, "There may be any number of exiles per day, including none.").
+  forbidden:
+    - Counting an exile as the day's execution, or letting an exile replace or prevent it.
+    - Treating the exile process as a vote.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXILE-SUPPORT
+  ruleset: tb
+  title: Any player may support an exile, dead or alive, and it neither needs nor spends a vote token
+  source:
+    ref: en-wiki-glossary
+    locator: "Exile"
+    quote: "Any players may support an exile, even dead players without a vote token."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "流放"
+    quote: "任何玩家都可以支持流放，已死亡玩家也可以不消耗投票标记进行支持。"
+  timing: Whenever an exile is called for.
+  required:
+    - Every player may support an exile, including a dead player, with or without a vote token; the ruling under executions-and-exile.3 (2026-12-12, under D52) aligns the two texts.
+    - Supporting an exile does not spend a vote token.
+  forbidden:
+    - Removing a dead player's vote token because they supported an exile.
+  status: UNIMPLEMENTED
+
+- id: GEN-EXILE-NO-ABILITIES
+  ruleset: tb
+  title: No ability can affect an exile decision
+  source:
+    ref: en-wiki-glossary
+    locator: "Exile"
+    quote: "Abilities cannot affect an exile decision in any way."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "流放"
+    quote: "角色能力不能以任何形式影响流放。"
+  timing: Whenever an exile is called for.
+  forbidden:
+    - Any ability changing whether a Traveller is exiled.
+  status: UNIMPLEMENTED

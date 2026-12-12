@@ -5,24 +5,50 @@
 //! the one part of the ruleset a fixture author may read. The script's own
 //! `Event`, `Prompt` and `Answer` are assembled from them with the `Ruleset`.
 
+mod chef;
 mod common;
 mod death;
 mod drunk;
 mod empath;
+mod executions;
+mod fortuneteller;
 mod imp;
+mod investigator;
+mod librarian;
 mod mayor;
 mod monk;
+mod nominations;
+mod phases;
 mod poisoner;
+mod ravenkeeper;
+mod recluse;
+mod scarletwoman;
 mod slayer;
 mod spy;
+mod undertaker;
+mod virgin;
+mod washerwoman;
 
+pub use chef::*;
 pub use common::*;
 pub use death::*;
 pub use drunk::*;
 pub use empath::*;
+pub use executions::*;
+pub use fortuneteller::*;
 pub use imp::*;
+pub use investigator::*;
+pub use librarian::*;
 pub use mayor::*;
 pub use monk::*;
+pub use nominations::*;
+pub use phases::*;
 pub use poisoner::*;
+pub use ravenkeeper::*;
+pub use recluse::*;
+pub use scarletwoman::*;
 pub use slayer::*;
 pub use spy::*;
+pub use undertaker::*;
+pub use virgin::*;
+pub use washerwoman::*;
