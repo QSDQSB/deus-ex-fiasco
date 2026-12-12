@@ -1,0 +1,112 @@
+id: tb.washerwoman-shown-townsfolk-and-wrong
+title: On the first night a sober Washerwoman is offered exactly the Townsfolk in play, and is shown one of them and another player
+ruleset: tb
+rules: [TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entry, the pinned sources and the
+    vocabulary; no implementation code was read. Five players (D75: 3/0/1/1),
+    seats 1 to 5: p1 Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5 Scarlet
+    Woman. The game opens with CloseEyes for night 1 and Dusk (D70,
+    GEN-PHASE-DUSK); five players, so no Minion or Demon info ("如果有七名或更多玩家",
+    zh-wiki-night-order 首个夜晚). In the first-night order (zh-wiki-night-order,
+    D26) 洗衣妇 comes before 共情者, and the Imp, Virgin and Scarlet Woman have no
+    first-night entry, so the Washerwoman is woken first although the Empath
+    sits in seat 1. TB-WASHERWOMAN-LEARNS (en-wiki-washerwoman How to Run, "put
+    the Washerwoman's TOWNSFOLK reminder token by any Townsfolk character token,
+    and put the Washerwoman's WRONG reminder token by any other character
+    token ... point to the players marked TOWNSFOLK and WRONG. Show the
+    character token marked TOWNSFOLK"; zh-wiki-washerwoman 运作方式, same): the
+    players who may be marked TOWNSFOLK are those whose character is a
+    Townsfolk, p1 (empath), p3 (washerwoman, the entry's permitted clause) and
+    p4 (virgin); nobody here can register as a Townsfolk (no Spy; the Imp and
+    Scarlet Woman have no such ability), so each is offered only their own
+    character. The Storyteller chooses, so the engine waits even though it
+    could pick (forbidden: the engine choosing). Refused: the Imp marked
+    TOWNSFOLK, the Scarlet Woman marked TOWNSFOLK, the Virgin shown as the
+    Empath (forbidden: a character the marked player neither has nor
+    registers as), the same player as both (required: two different
+    players), and an answer saying which of the two is the character
+    (required: not which; the answer has no place for it). Accepted: p4 marked
+    TOWNSFOLK as the Virgin, p2 the Imp as WRONG, which is the second example
+    on en-wiki-washerwoman (Julian the Imp, Alex the Virgin; zh 范例, 小佳 and
+    小艾). It is committed as delivered on the Storyteller's confirmation. Next
+    on the sheet is the Empath, whose alive neighbours are p2 (clockwise, D61)
+    and p5, both evil, so the sober Empath's only option is 2
+    (TB-EMPATH-COUNT, as in the existing Empath fixtures).
+assumptions:
+  - The Washerwoman's decision is a StorytellerDecision citing TB-WASHERWOMAN-LEARNS, and WasherwomanShown cites TB-WASHERWOMAN-LEARNS alone, as washerwoman.rs documents them.
+  - The options of WasherwomanLearns are in seat order (the order of the player ids), each listing the one character the player may be shown as.
+  - An answer with a field the vocabulary does not have is refused as INVALID_INPUT.
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup (D75).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: washerwoman, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Washerwoman is first on the first-night sheet here; the Townsfolk in play are offered, each as their own character.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p3
+            options:
+              - { marked: p1, characters: [empath] }
+              - { marked: p3, characters: [washerwoman] }
+              - { marked: p4, characters: [virgin] }
+  - note: The Imp is not a Townsfolk and cannot register as one.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p2, wrong: p4, character: virgin } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Scarlet Woman is not a Townsfolk and cannot register as one.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p5, wrong: p4, character: virgin } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The player marked TOWNSFOLK is the Virgin, not the Empath; the character shown is the marked player's.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p2, character: empath } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The two players pointed to must be different players.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p4, character: virgin } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Washerwoman is not told which of the two is the Virgin; the answer has no place to say it.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p2, character: virgin }, which: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Virgin marked TOWNSFOLK and the Imp marked WRONG (the English page's second example); then the Empath.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p2, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p3, shown: { marked: p4, wrong: p2, character: virgin } }
+          rules: [TB-WASHERWOMAN-LEARNS]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [2] }

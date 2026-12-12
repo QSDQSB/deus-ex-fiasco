@@ -1,0 +1,67 @@
+id: tb.washerwoman-own-player-marked-wrong
+title: The Storyteller may mark the Washerwoman's own player WRONG
+ruleset: tb
+rules: [TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entry, the pinned sources and the
+    vocabulary; no implementation code was read. Same table and opening as
+    tb.washerwoman-shown-townsfolk-and-wrong: five players, seats 1 to 5, p1
+    Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5 Scarlet Woman; CloseEyes and
+    Dusk for night 1 (D70), no Minion or Demon info with five players, and the
+    Washerwoman first on the first-night sheet (zh-wiki-night-order, D26).
+    en-wiki-washerwoman How to Run puts the WRONG token "by any other
+    character token" (zh-wiki-washerwoman 运作方式 "任意其他角色标记旁"; 提示标记,
+    错误, "未放置“镇民”提示标记的其他任意一个角色标记旁边"): the only player excluded is
+    the one marked TOWNSFOLK, so the Washerwoman's own player may be WRONG
+    (TB-WASHERWOMAN-LEARNS, permitted). The Storyteller marks p1 TOWNSFOLK as
+    the Empath and p3, the Washerwoman herself, WRONG; it is accepted and
+    committed as delivered. Then the Empath, whose alive neighbours p2
+    (clockwise, D61) and p5 are both evil, so 2 (TB-EMPATH-COUNT).
+assumptions:
+  - The decision kinds, rule ids and option order are as in tb.washerwoman-shown-townsfolk-and-wrong.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: washerwoman, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p3
+            options:
+              - { marked: p1, characters: [empath] }
+              - { marked: p3, characters: [washerwoman] }
+              - { marked: p4, characters: [virgin] }
+  - note: The Empath marked TOWNSFOLK, the Washerwoman's own player marked WRONG.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p3, character: empath } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p3, shown: { marked: p1, wrong: p3, character: empath } }
+          rules: [TB-WASHERWOMAN-LEARNS]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [2] }

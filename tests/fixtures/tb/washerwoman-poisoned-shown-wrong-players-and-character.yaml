@@ -1,0 +1,117 @@
+id: tb.washerwoman-poisoned-shown-wrong-players-and-character
+title: A poisoned Washerwoman, at seven players, may be shown two wrong players and a wrong Townsfolk, but never a character that is not a Townsfolk
+ruleset: tb
+rules: [TB-WASHERWOMAN-MALFUNCTION, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and the
+    vocabulary; no implementation code was read. Seven players (D75: 5/0/1/1),
+    seats 1 to 7: p1 Washerwoman, p2 Empath, p3 Poisoner, p4 Virgin, p5
+    Soldier, p6 Imp, p7 Monk. Opening: CloseEyes and Dusk for night 1 (D70).
+    With seven players the first-night sheet (zh-wiki-night-order 首个夜晚, D26)
+    gives 爪牙信息 then 恶魔信息, then 投毒者, 洗衣妇, 共情者; Minion and Demon info show
+    the actual Minion p3 and Demon p6 (D73), as in
+    tb.phases-minion-and-demon-info-seven-players, whose prompts are asserted
+    here only as far as needed to reach the Washerwoman. The Poisoner chooses
+    p1, who is poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). The poisoned
+    Washerwoman is still woken with her own prompt (TB-WASHERWOMAN-MALFUNCTION,
+    required, "woken and shown two players and a character as usual";
+    GEN-DRUNK-POISON-NOT-TOLD). TB-WASHERWOMAN-MALFUNCTION
+    (en-inferred-washerwoman washerwoman.2, rendering zh-wiki-washerwoman 规则细节,
+    second bullet): she "may learn the wrong players (players who do not have
+    the Washerwoman's tokens), or learn the wrong character, or both. But even
+    so, the Storyteller should have the Washerwoman learn a Townsfolk
+    character". So the Storyteller may mark p6 the Imp and p3 the Poisoner,
+    neither a Townsfolk, and show the Chef, a Townsfolk not in play: both the
+    players and the character are wrong, and it is accepted and recorded as
+    shown. Refused: the Imp (not a Townsfolk) and the Saint (an Outsider) as
+    the character shown (forbidden: a character that is not a Townsfolk), and
+    the same player as both, since she is still shown two players. Then the
+    Empath, next on the sheet.
+assumptions:
+  - The options of the poisoned Washerwoman's prompt are not asserted. The sources allow wrong players and a wrong Townsfolk but do not say whether the Townsfolk shown must be on the script, so the exact list (and its order) is left open; the Chef, used here, is a Trouble Brewing Townsfolk not in play.
+  - A poisoned Washerwoman is still shown two different players; the entry's "shown two players ... as usual" is read as keeping that requirement.
+  - The rule ids cited by the Washerwoman's decision and event, and the decision kind, are not asserted, since TB-WASHERWOMAN-MALFUNCTION may be cited alongside TB-WASHERWOMAN-LEARNS.
+  - The Minion info, Demon info, Poisoner and Empath prompts are asserted only as far as their own fixtures already settle them; the Demon's bluffs chosen here are good characters not in play.
+  - Whether what was shown was true or false is not asserted, as WasherwomanShown has no field for it (see the report).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: washerwoman, p2: empath, p3: poisoner, p4: virgin, p5: soldier, p6: imp, p7: monk }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Seven players, so Minion info comes first.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ShowMinionInfo, minions: [p3], demon: p6 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: MinionInfoShown, minions: [p3], demon: p6 }
+      pending:
+        - prompt: { type: ShowDemonInfo, demon: p6, minions: [p3] }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [fortuneteller, mayor, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DemonInfoShown, demon: p6, minions: [p3], bluffs: [fortuneteller, mayor, saint] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Washerwoman; she is still woken with her own prompt.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: Even false, the character shown is a Townsfolk; the Imp is not.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p6, wrong: p3, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint is an Outsider, not a Townsfolk.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p6, wrong: p3, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: She is still shown two players.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p6, wrong: p6, character: chef } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Wrong players and a wrong Townsfolk; then the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p6, wrong: p3, character: chef } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p6, wrong: p3, character: chef } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }
