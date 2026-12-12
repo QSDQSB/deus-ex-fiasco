@@ -316,24 +316,28 @@ Notes from the comparison:
 - English: "Each night*, choose a player (not yourself): they are safe from the Demon tonight."
 - Chinese: "每个夜晚*，你要选择除你以外的一名玩家：当晚恶魔的负面能力对他无效。"
 - The English ability text says the player is "safe from the Demon"; the Chinese says "the Demon's harmful ability has no effect on him". The scope is worded differently (the Demon versus the Demon's harmful ability).
+- Ruling: 2026-12-12, the session under D52. Align: the player the Monk chooses is safe tonight from every harmful effect of the Demon's ability, death included; "safe from the Demon" and "the Demon's harmful ability has no effect" say the same, as the English page's own clarification shows. / 对齐合并：僧侣选择的玩家当晚不受恶魔能力的任何有害效果影响，包括死亡；“免受恶魔伤害”与“恶魔的负面能力对他无效”意思相同，英文页面自己的说明也是如此。
 
 **monk.2** · how to run · could change play: possibly
 
 - English: "Put the Monk's '''SAFE''' reminder token by the chosen player's character token."
 - Chinese: "若此时僧侣醉酒中毒，不放置该标记。"
 - The Chinese reminder-token section says the SAFE token is not placed if the Monk is drunk or poisoned at that time. The English How to Run places the token with no such condition.
+- Ruling: 2026-12-12, the session under D52. Align: a Monk who is drunk or poisoned when choosing protects nobody that night, so no SAFE reminder is placed; this follows from the general rules, as with innkeeper.2. / 对齐合并：选择时醉酒或中毒的僧侣当晚不保护任何人，因此不放置“保护”提示标记；这由通则得出，与 innkeeper.2 一致。
 
 **monk.3** · how to run · could change play: possibly
 
 - English: "At dawn, remove the '''SAFE''' reminder token."
 - Chinese: "移除时机：在黎明时，或僧侣死亡或离场时。"
 - The English page removes the SAFE token at dawn. The Chinese page removes it at dawn or when the Monk dies or leaves play.
+- Ruling: 2026-12-12, the session under D52. Align: the protection ends at dawn, and also when the Monk dies or leaves play, as ruled for poisoner.2 and innkeeper.4. / 对齐合并：保护在黎明结束，僧侣死亡或离场时也结束，与 poisoner.2 和 innkeeper.4 的裁定一致。
 
 **monk.4** · clarification · could change play: possibly
 
 - English: "The Monk's protection also prevents all other harmful effects of the Demon's ability, such as poisoning or turning the protected player evil."
 - Chinese: "[[僧侣]]能够保护的有害效果包括：死亡，醉酒，中毒，疯狂，阵营变化，来自与该玩家（保护目标）阵营不同的恶魔对他进行的角色变化，[[涡流]]的错误信息，等等。"
 - The English page names poisoning and turning evil as examples. The Chinese page lists more protected effects: drunkenness, madness, character change by a Demon whose alignment differs from the target's, and the Vortox's false information.
+- Ruling: 2026-12-12, the session under D52. Align: the protection covers every harmful effect of the Demon's ability on the protected player; the effects each text lists (death, drunkenness, poisoning, madness, alignment change, character change by a Demon of the other alignment, the Vortox's false information) are examples. / 对齐合并：保护涵盖恶魔能力对受保护玩家的一切有害效果；两种文本所列举的效果（死亡、醉酒、中毒、疯狂、阵营变化、来自不同阵营恶魔的角色变化、涡流的错误信息）都只是例子。
 
 **monk.5** · only in chinese · could change play: possibly
 
@@ -347,6 +351,7 @@ Notes from the comparison:
 - English: "If the Leviathan nominates and executes the Monk-protected player, good wins."
 - Chinese: "如果利维坦提名并处决了僧侣上个夜晚保护的那名玩家，善良阵营获胜。"
 - In the Leviathan jinx (and identically in the Riot jinx) the Chinese text says "the player the Monk protected last night"; the English says "the Monk-protected player" with no time reference.
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, as the owner ruled innkeeper.1: in the Leviathan and Riot jinxes, good wins if the Leviathan nominates and executes the player the Monk protected the previous night. / 依照中文，与所有者对 innkeeper.1 的裁定一致：在利维坦和暴乱的相克规则中，如果利维坦提名并处决了僧侣上个夜晚保护的那名玩家，善良阵营获胜。
 
 ### slayer (Slayer / 猎手)
 
@@ -380,18 +385,21 @@ Notes from the comparison:
 - English: "You are safe from the Demon."
 - Chinese: "恶魔的负面能力对你无效。"
 - The English ability text says the Soldier is "safe from the Demon"; the Chinese says "the Demon's harmful ability has no effect on you". The scope is worded differently (the Demon versus the Demon's harmful ability).
+- Ruling: 2026-12-12, the session under D52. Align: the Soldier is safe from every harmful effect of the Demon's ability, death included; "safe from the Demon" and "the Demon's harmful ability has no effect on you" say the same, as ruled for monk.1. / 对齐合并：士兵不受恶魔能力的任何有害效果影响，包括死亡；“免受恶魔伤害”与“恶魔的负面能力对你无效”意思相同，与 monk.1 的裁定一致。
 
 **soldier.2** · example · could change play: possibly
 
 - English: "However, because the Soldier cannot be killed by the Demon, nobody dies that night."
 - Chinese: "因此通过镇长的能力造成夜晚无人死亡的操作不建议频繁发生。"
 - Both pages give the Mayor-redirect example with the same outcome. The Chinese page adds a note that it only illustrates the Mayor's logic and that using the Mayor's ability to cause a no-death night is not recommended to happen often; the English page has no such note.
+- Ruling: 2026-12-12, the session under D52. Align: in the example nobody dies, because the Soldier cannot be killed by the Demon; the Chinese note against causing such nights often is advice to the Storyteller and sets no rule. / 对齐合并：例子中当晚无人死亡，因为士兵不会被恶魔杀死；中文关于不宜频繁造成此类夜晚的备注是给说书人的建议，不构成规则。
 
 **soldier.3** · clarification · could change play: possibly
 
 - English: "The Soldier is also protected from all other harmful effects of the Demon's ability, such as poisoning or turning the Soldier evil."
 - Chinese: "与[[僧侣]]的能力相似，[[士兵]]能够免疫的有害效果包括：死亡，醉酒，中毒，疯狂，阵营变化，来自与自身阵营不同的恶魔对他进行的角色变化，等等。"
 - The English page names poisoning and turning evil as examples. The Chinese page lists more: drunkenness, madness, and character change by a Demon whose alignment differs from the Soldier's.
+- Ruling: 2026-12-12, the session under D52. Align: the Soldier is immune to every harmful effect of the Demon's ability; the effects each text lists (death, drunkenness, poisoning, madness, alignment change, character change by a Demon of the other alignment) are examples, as ruled for monk.4. / 对齐合并：士兵免疫恶魔能力的一切有害效果；两种文本所列举的效果（死亡、醉酒、中毒、疯狂、阵营变化、来自不同阵营恶魔的角色变化）都只是例子，与 monk.4 的裁定一致。
 
 **soldier.4** · only in chinese · could change play: possibly
 
@@ -1367,6 +1375,7 @@ No difference found.
 - English: "Once per game, at night*, choose a player: they die, even if for some reason they could not."
 - Chinese: "每局游戏限一次，在夜晚时*，你可以选择一名玩家：他死亡，即使因为任何原因让他不会死亡。"
 - The Chinese ability text says "you may choose" (你可以选择); the English ability text has no "may". Both How to Run sections let the Assassin decline by shaking their head.
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the earlier rulings on optional choices: once per game, at night*, the Assassin may choose a player, who dies even if for some reason they could not; choosing is optional. / 依照中文，与此前关于可选选择的裁定一致：每局游戏限一次，在夜晚时*，刺客可以选择一名玩家，该玩家死亡，即使因为任何原因他本不会死亡；选择不是必须的。
 
 **assassin.3** · only in chinese · could change play: possibly
 
@@ -1380,6 +1389,7 @@ No difference found.
 - English: "The {{Evil|Mastermind}} dies by execution."
 - Chinese: "[[主谋]]被处决。"
 - English says the Mastermind dies by execution; Chinese only says the Mastermind is executed, without saying it died. The rest of the example (Assassin drunk due to the Minstrel) is the same.
+- Ruling: 2026-12-12, the session under D52. Align: in the example the Mastermind is executed; that the Mastermind dies is what an execution normally leads to under the general rules, as ruled for virgin.1. / 对齐合并：例子中主谋被处决；主谋死亡是通则下处决通常带来的结果，与 virgin.1 的裁定一致。
 
 ### mastermind (Mastermind / 主谋)
 
@@ -2301,6 +2311,7 @@ Notes from the comparison:
 - English: "they only learn which players died, not how" (abilities.wiki)
 - Chinese: "并宣布这个夜晚死亡和复活的玩家（相对于黄昏而言生死状态发生了变化的玩家才会宣布）" (rules-summary.wiki)
 - English says players learn which players died. Chinese says the Storyteller announces players who died and players who came back to life, and only those whose alive/dead state differs from what it was at dusk.
+- Ruling: 2026-12-12, the session under D52. Follow English, as the owner directs when the Chinese passage gives no reason for its test: at dawn the Storyteller declares which players died in the night and which became alive again, never how; a player who died and was resurrected in the same night is declared both. The owner may overturn this. / 依照英文（中文段落没有说明其判断标准的理由，按所有者的指示依照英文）：黎明时说书人宣布当晚哪些玩家死亡、哪些玩家复活，但不说明原因；在同一夜晚死亡又复活的玩家，两者都要宣布。所有者可以推翻此裁定。
 
 **phases-of-a-day-and-a-night.4** · only in chinese · could change play: possibly
 
@@ -2328,6 +2339,7 @@ Notes from the comparison:
 - English: "or you just need some strategy advice... whatever it is, please ask" (rules-explanation.wiki)
 - Chinese: "寻求策略建议仅限新人玩家" (rules-summary.wiki)
 - English invites any player to ask the Storyteller for strategy advice. Chinese limits asking for strategy advice to new players.
+- Ruling: 2026-12-12, the session under D52. Follow English: any player may privately ask the Storyteller for strategy advice; this is table conduct that the engine does not model. / 依照英文：任何玩家都可以私下向说书人寻求策略建议；这属于桌面行为，引擎不对此建模。
 
 ### Nominations
 
@@ -2395,12 +2407,14 @@ Notes from the comparison:
 - English: "Any players may support an exile, even dead players without a vote token." (glossary.wiki)
 - Chinese: "任何玩家都可以支持流放，已死亡玩家也可以不消耗投票标记进行支持。" (glossary.wiki)
 - English says dead players who have no vote token may support an exile. Chinese says dead players may support without spending their vote token. Each states a point the other leaves implicit.
+- Ruling: 2026-12-12, the session under D52. Align: any player may support an exile, including a dead player; supporting an exile neither needs nor spends a vote token. / 对齐合并：任何玩家都可以支持流放，包括已死亡玩家；支持流放既不需要也不消耗投票标记。
 
 **executions-and-exile.4** · rule · could change play: unsure
 
 - English: "They may be 'exiled' at any time, instead of executed." (character-types.wiki)
 - Chinese: "在白天时玩家集体决定杀死一位旅行者玩家的行为。" (glossary.wiki)
 - The English character-types page says Travellers may be exiled "at any time". The Chinese text (like the English glossary) describes exile as something done during the day.
+- Ruling: 2026-12-12, the session under D52. Align: a Traveller may be exiled at any point during the day, and there may be any number of exiles each day; an exile is not an execution and does not replace one. / 对齐合并：旅行者可以在白天的任何时候被流放，每个白天可以进行任意次数的流放；流放不是处决，也不取代处决。
 
 ### Death and what a dead player can and cannot do
 
@@ -2418,12 +2432,14 @@ Notes from the comparison:
 - English: "Being drunk and being poisoned do the same thing." (states.wiki)
 - Chinese: "醉酒状态与中毒状态实际上是相似的。" (important-details.wiki)
 - English says drunk and poisoned "do the same thing". Chinese says the two states are "actually similar".
+- Ruling: 2026-12-12, the session under D52. Align: drunk and poisoned are two separate states with the same effect: while in either, the player has no ability. / 对齐合并：醉酒和中毒是两种不同的状态，效果相同：处于其中任一状态时，玩家没有能力。
 
 **drunkenness-and-poisoning.2** · rule · could change play: possibly
 
 - English: "I am allowed to lie to you" (rules-explanation.wiki)
 - Chinese: "说书人会给你假信息" (rules-explanation.wiki)
 - In the text read to players, English says the Storyteller is allowed to give a drunk or poisoned player false information. Chinese says the Storyteller will give false information. (Elsewhere both languages say the Storyteller may.)
+- Ruling: 2026-12-12, the session under D52. Align: the Storyteller may, but need not, give a drunk or poisoned player false information. / 对齐合并：说书人可以但不必须给醉酒或中毒的玩家错误信息。
 
 **drunkenness-and-poisoning.3** · only in chinese · could change play: yes
 
@@ -2437,6 +2453,7 @@ Notes from the comparison:
 - English: "or when a player is drunk or poisoned" (glossary.wiki)
 - Chinese: "或使用能力的角色醉酒或中毒时" (glossary.wiki)
 - In the definition of false info, English says the Storyteller may give it "when a player is drunk or poisoned". Chinese says when the character using the ability is drunk or poisoned.
+- Ruling: 2026-12-12, the session under D52. Align: the Storyteller may give false information when the ability that gives it belongs to a drunk or poisoned character. / 对齐合并：当给出信息的能力属于醉酒或中毒的角色时，说书人可以给出错误信息。
 
 ### Madness
 
