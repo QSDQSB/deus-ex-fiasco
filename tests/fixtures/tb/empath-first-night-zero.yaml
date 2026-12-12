@@ -1,0 +1,70 @@
+id: tb.empath-first-night-zero
+title: On the first night an Empath between two good players is shown 0, and nothing else is accepted
+ruleset: tb
+rules: [TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS, TB-SPY-SEES-GRIMOIRE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats p1 Empath, p2 Soldier, p3 Imp, p4 Spy, p5 Mayor; all
+    alive, so the Empath's alive neighbors are the players next to them, p2 and
+    p5 (TB-EMPATH-ALIVE-NEIGHBORS, en-wiki-empath Summary, second bullet). Both
+    are good Townsfolk, neither may register otherwise, so the count is 0
+    (TB-EMPATH-COUNT, en-wiki-empath How to Run, "Show them fingers (0, 1, or 2)
+    equaling the number of evil players neighboring the Empath"). The Imp, two
+    seats away, is not a neighbor and is not counted. The Empath is sober and
+    healthy, so 0 is the only legal number, and is still a pending decision
+    (D4; entry, forbidden, "Showing a number other than the true count while
+    the Empath is sober and healthy"). The Empath acts "Each night" including
+    the first (entry timing, en-wiki-glossary). First night order
+    (zh-wiki-night-order, 首个夜晚, D26): with five players there is no Minion
+    or Demon information ("如果有七名或更多玩家"); the Soldier, Mayor and Imp
+    have no first-night action (script-tool-roles has no firstNightReminder
+    for them); no Poisoner is in play; so the Empath is the first to be
+    woken. The next in play is the Spy (间谍, after 共情者 in 首个夜晚), who is
+    sober and healthy and is shown the Grimoire, True only
+    (TB-SPY-SEES-GRIMOIRE; TB-SPY-GRIMOIRE-MALFUNCTION allows False only for a
+    drunk or poisoned Spy). The answer carries no field for naming which
+    neighbor is evil (entry, forbidden, en-wiki-empath Summary, first bullet).
+assumptions:
+  - "`players` is the seat order: each next player sits clockwise of the one before, and the last sits next to the first. The players format and the direction convention are not documented outside the harness code, which the author did not read."
+  - The Spy, sitting two seats from the Empath, is not a player the Empath's ability detects, so no registration of the Spy is asked for it.
+  - Nothing is committed on the opening advance before the Empath is woken; the vocabulary has no event for dusk or the start of a night.
+  - The Empath's decision and the EmpathShown event cite TB-EMPATH-COUNT (the vocabulary's doc comment) and no other rule.
+  - An answer with a field the vocabulary does not have is refused as INVALID_INPUT, like an unknown answer type.
+players: [p1, p2, p3, p4, p5]
+setup:
+  characters: { p1: empath, p2: soldier, p3: imp, p4: spy, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [0] }
+  - note: 1 is not the true count, and the Empath is sober and healthy.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 3 is never a number the Empath can be shown.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Another character's answer does not answer the Empath's decision.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 0 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p4, options: ["True"] }
