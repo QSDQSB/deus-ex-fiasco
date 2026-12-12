@@ -1,0 +1,142 @@
+id: tb.spy.poisoned-not-marked-townsfolk-to-washerwoman
+title: A poisoned Spy registers as itself to the Washerwoman; no character registration is asked and the Spy cannot be marked TOWNSFOLK
+ruleset: tb
+rules: [TB-WASHERWOMAN-LEARNS, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, GEN-DRUNK-POISON-NO-ABILITY, GEN-DRUNK-POISON-TARGET-NORMAL, TB-SPY-SEES-GRIMOIRE, TB-SPY-GRIMOIRE-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D61, D65, D68, D70, D73, D75, D76,
+    D78) and the vocabulary; no implementation code was read and the engine
+    was not run. Ten players (7/0/2/1, D75), seats 1 to 10: p01 Washerwoman,
+    p02 Spy, p03 Imp, p04 Poisoner, p05 Soldier, p06 Mayor, p07 Virgin, p08
+    Monk, p09 Ravenkeeper, p10 Undertaker. First night (zh-wiki-night-order,
+    首个夜晚, D26): dusk (D70); Minion info shows the actual Minions p02, p04 and
+    Demon p03 (D73); Demon info offers the good Trouble Brewing characters not
+    in play (seventeen less washerwoman, soldier, mayor, virgin, monk,
+    ravenkeeper, undertaker), ten; then 投毒者, 洗衣妇, 间谍. The Poisoner
+    chooses the Spy p02, who is poisoned. A sober Spy here would first be
+    asked its character registration for the Washerwoman (D76;
+    tb.washerwoman-spy-registers-as-townsfolk). D78: a poisoned Spy
+    "registers as what it is, an evil Minion, the Spy, and no registration
+    question is asked (D65)"; registering as a Townsfolk is part of the Spy's
+    ability (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER), which a poisoned player
+    does not have (GEN-DRUNK-POISON-NO-ABILITY). The sober Washerwoman's
+    ability works normally (GEN-DRUNK-POISON-TARGET-NORMAL): the players who
+    may be marked TOWNSFOLK are the seven Townsfolk, each as their own
+    character (TB-WASHERWOMAN-LEARNS; forbidden, a character the marked
+    player neither has nor registers as), and not the Spy. Marking p02 as
+    the Ravenkeeper is refused, and so is an answer registering the Spy as a
+    Townsfolk; p05 marked as the Soldier with p02 WRONG ("any other
+    character token") is accepted. Then the poisoned Spy is shown the
+    Grimoire, True or False (TB-SPY-GRIMOIRE-MALFUNCTION).
+assumptions:
+  - "`players` is the seat order, seats numbered 1 to 10; ids are zero-padded so seat order and id order coincide."
+  - TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER is cited because this fixture is evidence of when its registration is not asked; D78 has no registry entry of its own yet.
+  - The Washerwoman's own player is among the options, as in tb.washerwoman-spy-registers-as-townsfolk; options are in seat order of the marked player.
+  - Minion info and Demon info list the Minions in seat order; Demon info options are in alphabetical order, as in the other Demon info fixtures.
+  - Kinds and rules of the Poisoner's and Washerwoman's decisions and events are not asserted; ShowSpyGrimoire options are listed True, then False.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: washerwoman
+    p02: spy
+    p03: imp
+    p04: poisoner
+    p05: soldier
+    p06: mayor
+    p07: virgin
+    p08: monk
+    p09: ravenkeeper
+    p10: undertaker
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p02, p04], demon: p03 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p02, p04], demon: p03 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p03
+            minions: [p02, p04]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, recluse, saint, slayer]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, slayer, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p03, minions: [p02, p04], bluffs: [chef, slayer, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p04 }
+  - note: The Poisoner poisons the Spy. No character registration is asked; the Washerwoman's decision follows at once.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p04 } }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p04, target: p02 }
+        - event: { type: PoisonedByPoisoner, player: p02, poisoner: p04 }
+      pending:
+        - prompt:
+            type: WasherwomanLearns
+            washerwoman: p01
+            options:
+              - { marked: p01, characters: [washerwoman] }
+              - { marked: p05, characters: [soldier] }
+              - { marked: p06, characters: [mayor] }
+              - { marked: p07, characters: [virgin] }
+              - { marked: p08, characters: [monk] }
+              - { marked: p09, characters: [ravenkeeper] }
+              - { marked: p10, characters: [undertaker] }
+  - note: The poisoned Spy cannot register as a Townsfolk, so nothing answers to that.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p01 } }
+      answer: { type: SpyRegisteredCharacter, character: ravenkeeper }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The poisoned Spy is not a Townsfolk to the Washerwoman.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p01 } }
+      answer: { type: WasherwomanShown, shown: { marked: p02, wrong: p05, character: ravenkeeper } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p01 } }
+      answer: { type: WasherwomanShown, shown: { marked: p05, wrong: p02, character: soldier } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p01, shown: { marked: p05, wrong: p02, character: soldier } }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p02, options: ["True", "False"] }

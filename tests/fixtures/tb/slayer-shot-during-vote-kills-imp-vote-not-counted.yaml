@@ -1,0 +1,112 @@
+id: tb.slayer.shot-during-vote-kills-imp-vote-not-counted
+title: The Slayer shoots the Imp during a vote; the Imp dies, good wins, and the vote is never counted
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS, GEN-END-PENDING-AT-WIN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D71, D72, D75, D77) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    The game of tb.slayer.shot-during-vote-misses-and-vote-goes-on up to the
+    vote on p3 (p1 Slayer, p2 Soldier, p3 Mayor, p4 Poisoner, p5 Imp; p2
+    nominated p3; RecordVote pending). D77: a shot is accepted during a vote,
+    and "if it kills the Demon and ends the game, nothing else follows" (D72,
+    GEN-END-PENDING-AT-WIN). p1, the sober Slayer with the ability unspent,
+    shoots p5, an alive Demon (en-wiki-slayer, Tips, "You can even use it with
+    the day about to end. On the block? Take your shot."): the choice, then
+    the death as its own event (TB-SLAYER-KILLS-DEMON). No Scarlet Woman is in
+    play, so no alive player is a Demon and good wins (GEN-END-GOOD-WINS); the
+    game ends, so the vote on p3 is not recorded or tallied and nothing is
+    pending but the announcement of the win (GEN-END-TEAM-WINS). A vote
+    answered after that is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "A shot during a vote answers the pending RecordVote decision (rule GEN-VOTE-COUNT); the vocabulary's RecordVote prompt does not name SlayerShot as an answer; this rests on D71 with D77."
+  - "Event order and matching as in tb.slayer.kills-imp-good-wins: SlayerChose, Died, GameWon, with no SlayerAbilitySpent or DeathAnnounced once GameWon is committed; Died and GameWon are matched without their rules."
+  - The unfinished vote leaves no event and no pending decision once the game is won.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p3 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p3, may_vote: [p1, p2, p3, p4, p5] } }
+  - note: During the vote the Slayer shoots the Imp; the Imp dies and good wins before any vote is counted.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, life: Dead }
+  - note: The game is over; the vote is not recorded.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: Voted, voters: [p2, p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

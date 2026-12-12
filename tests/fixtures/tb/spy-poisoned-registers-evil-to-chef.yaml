@@ -1,0 +1,131 @@
+id: tb.spy.poisoned-registers-evil-to-chef
+title: A poisoned Spy next to the Imp registers as itself, evil, to the Chef; no registration is asked and the Chef learns 1
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-SPY-REGISTERS-GOOD, GEN-DRUNK-POISON-NO-ABILITY, GEN-DRUNK-POISON-TARGET-NORMAL, TB-SPY-SEES-GRIMOIRE, TB-SPY-GRIMOIRE-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D61, D65, D68, D70, D73, D75, D76,
+    D78) and the vocabulary; no implementation code was read and the engine
+    was not run. Ten players (7/0/2/1, D75), seats 1 to 10: p01 Chef, p02
+    Imp, p03 Spy, p04 Soldier, p05 Poisoner, p06 Mayor, p07 Virgin, p08 Monk,
+    p09 Ravenkeeper, p10 Undertaker. First night (zh-wiki-night-order,
+    首个夜晚, D26): dusk (D70); Minion info shows the actual Minions p03, p05 and
+    Demon p02 (D73); Demon info offers the good Trouble Brewing characters not
+    in play (seventeen less chef, soldier, mayor, virgin, monk, ravenkeeper,
+    undertaker), ten; then 投毒者, 厨师, 间谍. The Poisoner chooses the Spy p03,
+    who is poisoned. A sober Spy here would be asked its alignment for the
+    Chef (tb.chef-spy-neighbor-registers-good). D78: a poisoned Spy
+    "registers as what it is, an evil Minion, the Spy, and no registration
+    question is asked (D65)"; registering as good is part of the Spy's
+    ability, which a poisoned player does not have
+    (GEN-DRUNK-POISON-NO-ABILITY). The sober Chef's ability works normally on
+    the poisoned Spy (GEN-DRUNK-POISON-TARGET-NORMAL). Pairs of neighbors
+    (clockwise is increasing seat, the last seat next to the first, D61):
+    p02-p03 are both evil; p01-p02, p03-p04, p04-p05, p05-p06 and every other
+    pair include a good player. So the count is 1, the only legal number for
+    the sober Chef (TB-CHEF-PAIRS); 0, which would count the Spy as good, is
+    refused, and so is an answer registering the Spy as good. Nobody sits
+    between two evil players while able to register falsely, so the Chef's
+    ChefToldBeforehand is not asked. Then the poisoned Spy is shown the
+    Grimoire, True or False (TB-SPY-GRIMOIRE-MALFUNCTION).
+assumptions:
+  - "`players` is the seat order, seats numbered 1 to 10; ids are zero-padded so seat order and id order coincide."
+  - TB-SPY-REGISTERS-GOOD is cited because this fixture is evidence of when its registration is not asked; D78 has no registry entry of its own yet.
+  - Minion info and Demon info list the Minions in seat order; Demon info options are in alphabetical order, as in the other Demon info fixtures.
+  - Kinds and rules of the Poisoner's and Chef's decisions and events are not asserted; ShowSpyGrimoire options are listed True, then False.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: chef
+    p02: imp
+    p03: spy
+    p04: soldier
+    p05: poisoner
+    p06: mayor
+    p07: virgin
+    p08: monk
+    p09: ravenkeeper
+    p10: undertaker
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p03, p05], demon: p02 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p03, p05], demon: p02 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p02
+            minions: [p03, p05]
+            options: [butler, drunk, empath, fortuneteller, investigator, librarian, recluse, saint, slayer, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [empath, slayer, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p02, minions: [p03, p05], bluffs: [empath, slayer, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p05 }
+  - note: The Poisoner poisons the Spy. No alignment registration is asked; the Chef's number follows at once.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p05 } }
+      answer: { type: PoisonerChose, target: p03 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p05, target: p03 }
+        - event: { type: PoisonedByPoisoner, player: p03, poisoner: p05 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p01, options: [1] }
+  - note: The poisoned Spy cannot register as good, so nothing answers to that.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p01 } }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 0 would count the poisoned Spy as good.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p01 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p01 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p01, number: 1 }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p03, options: ["True", "False"] }
