@@ -1,0 +1,171 @@
+# The Imp (Trouble Brewing). Kept apart (D52): the Imp's choice, which is the
+# Demon's attack (an attempted kill); the death it may cause (GEN-DEATH-DIES);
+# the Imp's own death by its attack on itself; and a Minion becoming the Imp,
+# which is a character change, not a death and not a new player.
+#
+# Left to the general rules, not restated here: that the Demon learns its
+# Minions and three not-in-play characters on the first night (en-wiki-imp,
+# Summary, second bullet, "because they're a Demon"; the rule of every Demon);
+# that good wins when the Demon dies (how the game ends and who wins); that a
+# dead player is not woken (GEN-DEATH-NOT-WOKEN); that an ability used while
+# drunk or poisoned is wasted (drunkenness and poisoning); that the dawn
+# announcement names who died and never how (GEN-DEATH-ANNOUNCED-NOT-HOW).
+# Not registered: when the DEAD reminder is removed (imp.2, en-inferred-imp),
+# which is Grimoire housekeeping with no effect in play. imp.1 (the Chinese
+# conditions for placing the DEAD reminder) is ruled Align under D52: the
+# conditions follow from the general rules and the Soldier's and Monk's
+# entries, so TB-IMP-KILLS cites the How to Run paragraph both languages share.
+
+- id: TB-IMP-CHOICE
+  ruleset: tb
+  title: Each night except the first, the Imp's player chooses any player to attack
+  source:
+    ref: en-wiki-imp
+    locator: How to Run, first paragraph
+    quote: "Each night except the first, wake the Imp. The Imp points at any player."
+  sourceZh:
+    ref: zh-wiki-imp
+    locator: 运作方式, first paragraph
+    quote: "除首个夜晚以外的每个夜晚，唤醒小恶魔。让小恶魔指向任意一名玩家。"
+  timing: >-
+    Each night except the first ("Each night*", en-wiki-glossary), at the Imp's
+    place in the night order (zh-wiki-night-order, D26), for an Imp who is
+    alive. Whether the Imp acts on the night a Minion became the Imp is
+    TB-IMP-NEW-IMP-WAITS.
+  required:
+    - The engine waits for the Imp's choice to be recorded before anything the choice causes.
+    - Exactly one player is chosen.
+    - The choice is the Demon's attack on that player, an attempted kill. It is recorded as the Imp's whether or not the Imp's ability works at that moment and whether or not anyone dies of it.
+  permitted:
+    - The Imp's player chooses any player, alive or dead, themself included (en-wiki-imp, How to Run, "Whenever a character's ability says “choose a player,” that means that any player—alive or dead—can be chosen.").
+    - Choosing a dead player; the Storyteller lets the Imp do so (en-wiki-imp, How to Run, "If the Imp attacks a dead player at night, let them do so.").
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place.
+    - Recording no player, or more than one.
+    - Treating the attack as a death; the death is a separate event, committed only under TB-IMP-KILLS.
+  interactions:
+    - What the attack does is TB-IMP-KILLS; choosing themself is also TB-IMP-SELF-KILL.
+  status: UNIMPLEMENTED
+
+- id: TB-IMP-KILLS
+  ruleset: tb
+  title: The player the Imp attacks dies, unless something stops the attack
+  source:
+    ref: en-wiki-imp
+    locator: How to Run, first paragraph
+    quote: "The chosen player '''dies'''—put the Imp's '''DEAD''' reminder by the chosen player's character token in the Grimoire and put a shroud on it."
+  sourceZh:
+    ref: zh-wiki-imp
+    locator: 运作方式, first paragraph
+    quote: "被选择的玩家死亡——在那名玩家的角色标记旁放置小恶魔的“死亡”提示标记并放置帷幕标记。"
+  timing: >-
+    At once, when the Imp's choice (TB-IMP-CHOICE) is recorded ("When used,
+    abilities work immediately", en-wiki-abilities), so a player killed before
+    their place in the night order is not woken that night (en-wiki-imp,
+    Summary, first bullet; GEN-DEATH-NOT-WOKEN).
+  required:
+    - If the chosen player is alive, the Imp's ability works, and no rule stops the attack, the chosen player dies (GEN-DEATH-DIES), as a death caused by the Imp's attack.
+    - The death is its own event, separate from the attack, and cites the attack as its cause.
+  forbidden:
+    - A death when the chosen player is already dead; a dead player cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN; en-wiki-slayer, Summary, "a dead player can't die again").
+    - A death when the Imp is drunk or poisoned as they choose; the ability is wasted (en-wiki-states, "If an ability is triggered or used when the player is drunk or poisoned, the ability is wasted.").
+    - A death of the Soldier (TB-SOLDIER-SAFE) or of a player the Monk protects (TB-MONK-PROTECTS) from this attack.
+    - The Imp, or the engine, choosing another player to attack after an attack fails (en-wiki-monk, Summary, "The Demon does not get to attack another player—there is simply no death tonight.").
+  interactions:
+    - An attack on the Mayor that would kill them is redirected or not under TB-MAYOR-REDIRECT before any death is committed.
+    - If the Imp attacked themself and dies of it, TB-IMP-SELF-KILL follows.
+  status: UNIMPLEMENTED
+
+- id: TB-IMP-SELF-KILL
+  ruleset: tb
+  title: If the Imp dies by attacking themself at night, an alive Minion the Storyteller chooses becomes the Imp
+  source:
+    ref: en-wiki-imp
+    locator: How to Run, second paragraph
+    quote: "If the Imp killed themself at night, choose an alive Minion and replace their character token with a spare Imp token, changing their character to the Imp."
+  sourceZh:
+    ref: zh-wiki-imp
+    locator: 运作方式, second paragraph
+    quote: "如果小恶魔选择在夜里自杀，用多出来的小恶魔标记替换一名存活的爪牙玩家的角色标记，让那名玩家的角色改变为小恶魔。"
+  timing: >-
+    When the Imp has died of their own attack under TB-IMP-KILLS, that night.
+    The trigger is the death, not the choice: an Imp who chooses themself and
+    does not die (protected by the Monk, or drunk or poisoned) stays the Imp,
+    and no Minion changes (en-wiki-monk and zh-wiki-monk, Examples, third example:
+    the Imp stays alive and a new Imp is not created). The Chinese How to Run
+    says "选择在夜里自杀"; the same Chinese example, "选择在当晚自杀，但无事发生",
+    shows that choosing it is not enough.
+  required:
+    - The engine asks the Storyteller which alive Minion becomes the Imp, and waits.
+    - The chosen Minion's character changes to the Imp. This is a character change of that player, not a death, and their alignment does not change (en-wiki-states, "Character is independent of alignment.").
+    - The new Imp is the Imp in every way from then on, kills each night and loses if they die (en-wiki-imp, Summary, third bullet).
+    - The game does not end for the old Imp's death when a Minion becomes the Imp (en-wiki-imp, Summary, third bullet, "If the Imp dies, the game ends and good wins. However, if the Imp kills themself at night, they die and an alive Minion becomes an Imp.").
+  permitted:
+    - The Storyteller chooses any alive Minion, within the limits other rules set; with five or more players alive, the Scarlet Woman must become the new Imp (en-wiki-scarletwoman, Summary, fourth bullet), which is the Scarlet Woman's rule.
+  forbidden:
+    - The engine choosing the Minion in the Storyteller's place, even when only one is legal.
+    - Choosing a dead Minion, or a player who is not a Minion.
+    - A Minion becoming the Imp when the Imp did not die of their own attack.
+  interactions:
+    - A Monk's protection of the chosen Minion does not stop the change, because the Demon is of the Minion's alignment (TB-MONK-NOT-PROTECTED).
+    - The new Imp learns it under TB-IMP-NEW-IMP-LEARNS and does not attack that night under TB-IMP-NEW-IMP-WAITS.
+    - If the Minion was the Poisoner, the Poisoner leaves play and their poisoning ends (TB-POISONER-ENDS).
+    - The case with no alive Minion is TB-IMP-SELF-KILL-NO-MINION.
+  status: UNIMPLEMENTED
+
+- id: TB-IMP-NEW-IMP-LEARNS
+  ruleset: tb
+  title: The Minion who became the Imp is woken and shown that they are the Imp
+  source:
+    ref: en-wiki-imp
+    locator: How to Run, second paragraph
+    quote: "Wake the new Imp, show them the '''YOU ARE''' info token, then show them the Imp token. Put the new Imp to sleep."
+  sourceZh:
+    ref: zh-wiki-imp
+    locator: 运作方式, second paragraph
+    quote: "唤醒新的小恶魔，向他展示“你是”信息标记，然后向他展示小恶魔角色标记。让新的小恶魔重新入睡。"
+  timing: >-
+    That night, after the Minion became the Imp under TB-IMP-SELF-KILL;
+    zh-wiki-night-order places it after the old Imp goes back to sleep
+    ("如果他成功自杀，则在他入睡后通知一名爪牙角色变化").
+  required:
+    - The engine waits for the Storyteller to confirm that the new Imp was shown they are the Imp.
+    - The showing is recorded as information delivered to the new Imp, separately from the character change itself.
+    - The new Imp is shown the truth even if drunk or poisoned; learning a new character is not information in the normal sense (en-wiki-states, "It is not affected by drunkenness or poisoning, or by characters such as the Vortox.").
+  forbidden:
+    - Treating the character change as known to the player before the showing is confirmed.
+  status: UNIMPLEMENTED
+
+- id: TB-IMP-NEW-IMP-WAITS
+  ruleset: tb
+  title: A Minion who became the Imp does not attack the same night
+  source:
+    ref: en-wiki-imp
+    locator: Summary, third bullet
+    quote: "This new Imp does not act that same night, but is now the Imp in every other way—they kill each night, and lose if they die."
+  sourceZh:
+    ref: zh-wiki-imp
+    locator: 角色简介, third bullet
+    quote: "新的小恶魔在当晚无法进行行动，但现在那名爪牙现在在各种意义上都会成为恶魔——他会在此后的每个夜晚杀戮，且会在死亡时让邪恶阵营落败。"
+  timing: The night a Minion became the Imp under TB-IMP-SELF-KILL.
+  required:
+    - The new Imp is not woken to choose under TB-IMP-CHOICE that night.
+    - From the next night on, the new Imp chooses under TB-IMP-CHOICE.
+  forbidden:
+    - A second attack by the Imp on the same night.
+  status: UNIMPLEMENTED
+
+- id: TB-IMP-SELF-KILL-NO-MINION
+  ruleset: tb
+  title: An Imp who dies by attacking themself while no Minion is alive simply dies, and nobody becomes the Imp
+  source:
+    houseRule: D62, the owner, 2026-12-12
+  timing: When the Imp has died of their own attack under TB-IMP-KILLS and no Minion is alive.
+  required:
+    - The Imp's death stands, and no player becomes the Imp.
+    - What follows the Demon's death is the general rule of how the game ends and who wins.
+  forbidden:
+    - Choosing a dead Minion, or a player who is not a Minion, to become the Imp.
+  interactions:
+    - Neither en-wiki-imp (Summary, third bullet, "they die and an alive Minion becomes an Imp"; How to Run, "choose an alive Minion") nor zh-wiki-imp (角色简介, third bullet, "会有一名存活的爪牙变成小恶魔") says what happens when no Minion is alive; this is a local ruling, not an official rule.
+  status: UNIMPLEMENTED

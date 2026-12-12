@@ -1,0 +1,126 @@
+# The Mayor (Trouble Brewing). Kept apart (D52): the Mayor's win condition, an
+# ability, and the general rules of how the game ends and who wins; the
+# Mayor's redirected death, which is the Storyteller's choice of who dies in
+# the Mayor's place, and the death itself, which is committed only if the
+# substitute can die of it. Not registered: the Leviathan and Riot jinxes
+# (mayor.8, mayor.9) and the Mathematician (mayor.7), none of which is in
+# Trouble Brewing; the Storyteller's advice to keep the Mayor alive until the
+# final day; that the Mayor never wakes at night (mayor.10, in the section on
+# bluffing), which no rule here needs, since the Mayor has no prompt.
+
+- id: TB-MAYOR-WIN
+  ruleset: tb
+  title: At dusk, if exactly three players are alive and no execution happened that day, the game ends and the Mayor's team wins
+  source:
+    ref: en-wiki-mayor
+    locator: How to Run, third paragraph
+    quote: "At dusk, if exactly three players are alive and no player was executed today, declare that the game ends and good wins."
+  sourceZh:
+    ref: zh-wiki-mayor
+    locator: 运作方式, third paragraph
+    quote: "在黄昏时，如果正好有三名玩家存活，且当天没有玩家被处决，宣布游戏结束且善良阵营获胜。"
+  timing: >-
+    At the dusk that ends a day, when the condition holds and the Mayor's
+    ability worked as TB-MAYOR-WIN-SETTLED-BY-DAY settles it.
+  required:
+    - The game ends and the Mayor's team wins. In Trouble Brewing the Mayor is always good, so good wins (en-wiki-mayor, How to Run, "In TROUBLE BREWING, the Mayor's phrase “your team wins” will always mean “good wins” because the Mayor is always good.").
+    - Exactly three players are alive. Travellers count as players; Fabled do not (en-wiki-mayor, Summary, fourth and fifth bullets).
+    - No player was executed that day. An execution counts whether or not the executed player died (en-wiki-states, "Execution is different from death."); an exile is not an execution, and a tied vote means no execution (en-wiki-mayor, Summary, fourth bullet; Examples, second example).
+  forbidden:
+    - A Mayor win when a player was executed that day, or when more or fewer than three players are alive.
+    - A Mayor win when the Mayor had no ability under TB-MAYOR-WIN-SETTLED-BY-DAY, including a dead Mayor (GEN-DEATH-LOSES-ABILITY).
+  interactions:
+    - Whether another win condition met at the same time comes first is the general rule of how the game ends and who wins, not this one.
+    - With Travellers alive, three alive players would already meet evil's win condition, so the Travellers must be exiled first (en-inferred-mayor, mayor.3, with zh-wiki-mayor, 角色简介, fourth bullet); that is the general rule of how the game ends.
+  status: UNIMPLEMENTED
+
+- id: TB-MAYOR-WIN-SETTLED-BY-DAY
+  ruleset: tb
+  title: Whether the Mayor's win works is settled during the day, though it is declared at dusk
+  source:
+    ref: en-inferred-mayor
+    locator: mayor.4
+    quote: "(Note: even though the win is declared at dusk, whether the Mayor's ability works is settled during the execution phase)"
+  sourceZh:
+    ref: zh-wiki-mayor
+    locator: 运作方式, third paragraph, the note
+    quote: "（注：即使宣布胜利的时机是在黄昏，但镇长的能力有效与否是在处决阶段结算的）"
+  timing: The day that TB-MAYOR-WIN's dusk ends.
+  required:
+    - The Mayor's ability must be working as it stands during that day's execution phase (when that is, is the general rule of phases of a day and a night) for TB-MAYOR-WIN to apply at dusk.
+    - A Mayor drunk or poisoned during that day does not win by their ability, even if the drunkenness or poisoning ends at dusk (zh-wiki-mayor, 规则细节, third bullet, "因此[[投毒者]]或者其他能让[[镇长]]醉酒或中毒的角色仍然会阻止[[镇长]]因为自己的能力而以特殊方式获胜。").
+  forbidden:
+    - Settling whether the ability works after the day has ended.
+  interactions:
+    - A condition of TB-MAYOR-WIN.
+  status: UNIMPLEMENTED
+
+- id: TB-MAYOR-REDIRECT
+  ruleset: tb
+  title: If the Mayor would die at night, the Storyteller chooses whether the Mayor dies or another player dies instead
+  source:
+    ref: en-wiki-mayor
+    locator: How to Run, first paragraph
+    quote: "During the night, if the Mayor would die, you choose if the Mayor actually dies, or if the Mayor remains alive and another character '''dies''' instead"
+  sourceZh:
+    ref: zh-wiki-mayor
+    locator: 运作方式, first paragraph
+    quote: "在夜晚时，如果镇长即将死去，由你来选择镇长会真正死去，或是镇长仍然存活但有其他角色代替他死亡"
+  timing: >-
+    During a night, when the Mayor, having their ability, would die, before
+    the death is committed. Follows the ruling on mayor.2: "would die", as the
+    English summary says.
+  required:
+    - The engine asks the Storyteller whether the Mayor dies or another player dies instead, and waits.
+    - If the Mayor dies, the death is committed as it would have been.
+    - If another player is chosen, the Mayor stays alive and the redirection is recorded; the substitute then dies under TB-MAYOR-SUBSTITUTE, or nobody dies under TB-MAYOR-REDIRECT-CANNOT-DIE.
+  permitted:
+    - The Storyteller lets the Mayor die, or chooses any other player, alive or dead (en-wiki-mayor, Summary, sixth bullet, names a dead player, the Soldier and a Monk-protected player as choices).
+  forbidden:
+    - The engine choosing in the Storyteller's place, even when one answer looks obvious.
+    - Asking when the Mayor would not die, for example because the Monk protects them (en-wiki-monk, Examples, second example), or when the Mayor has no ability because they are drunk or poisoned (en-wiki-states, "A drunk or poisoned player has no ability.").
+    - Telling the Mayor or the players how anyone died (en-wiki-mayor, Summary, first bullet, "Nobody learns how they died at night, just that they died.").
+  status: UNIMPLEMENTED
+
+- id: TB-MAYOR-REDIRECT-CANNOT-DIE
+  ruleset: tb
+  title: If the player chosen to die in the Mayor's place cannot die of it, nobody dies
+  source:
+    ref: en-wiki-mayor
+    locator: Summary, sixth bullet
+    quote: "If the Demon attacks the Mayor, and the Storyteller instead chooses a dead player, the Soldier, or a player protected by the Monk, that player does not die tonight."
+  sourceZh:
+    ref: zh-wiki-mayor
+    locator: 角色简介, sixth bullet
+    quote: "如果恶魔攻击了镇长，且说书人选择了一名已死亡玩家、士兵或被僧侣保护的玩家作为替代，则当晚不会有玩家死亡。"
+  timing: >-
+    When the Storyteller chooses, under TB-MAYOR-REDIRECT, a player who cannot
+    die of what would have killed the Mayor. Follows the ruling on mayor.1:
+    that attack kills nobody.
+  required:
+    - Nobody dies of that attack; the Mayor stays alive and the substitute does not die.
+  forbidden:
+    - The Mayor dying of that attack after all.
+  interactions:
+    - Whether the substitute can die is decided as if they had been the target of the killing ability (TB-MAYOR-SUBSTITUTE), so a sober and healthy Soldier is safe (TB-SOLDIER-SAFE), a Monk-protected player is safe (TB-MONK-PROTECTS), and a dead player cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN).
+  status: UNIMPLEMENTED
+
+- id: TB-MAYOR-SUBSTITUTE
+  ruleset: tb
+  title: The player who dies in the Mayor's place counts as the target of the killing ability, and dies of the same cause
+  source:
+    ref: en-inferred-mayor
+    locator: mayor.6
+    quote: "Likewise, within the ability that causes the death, the character who dies instead of the Mayor is treated as having been chosen as the target of that ability."
+  sourceZh:
+    ref: zh-wiki-mayor
+    locator: 规则细节, second bullet
+    quote: "同样地，在造成死亡的这个能力中，代替[[镇长]]死亡的角色会被当作选中为该能力的目标。"
+  timing: When the Storyteller chooses another player under TB-MAYOR-REDIRECT.
+  required:
+    - The substitute is treated as the target of the ability that would have killed the Mayor, and the ability resolves on them.
+    - If the substitute dies, the death is caused by that same ability, as the Mayor's would have been (en-inferred-mayor, mayor.5, "the cause of death of the character who dies instead of the Mayor is kept the same as the Mayor's", with zh-wiki-mayor, 规则细节, first bullet).
+    - The death is its own event, citing the redirection and the original attack as its cause.
+  forbidden:
+    - Treating the substitute's death as having no cause, or as the Mayor's ability killing them.
+  status: UNIMPLEMENTED

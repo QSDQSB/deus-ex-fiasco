@@ -1,0 +1,73 @@
+# The Soldier (Trouble Brewing). Kept apart (D52): the Demon's attack on the
+# Soldier, which is still an attack (TB-IMP-CHOICE), and the protection that
+# makes it fail. The Soldier's ability is always on and needs no choice, so it
+# adds no event of its own: its effect is the death that is not committed. Not
+# registered: the Leviathan and Riot jinxes, whose characters are in none of the
+# three base scripts; the note in the Chinese example against causing no-death
+# nights often (soldier.2), which is advice.
+
+- id: TB-SOLDIER-SAFE
+  ruleset: tb
+  title: The Soldier is safe from the Demon, so the Demon's attack on them kills nobody
+  source:
+    ref: en-wiki-soldier
+    locator: Summary, first bullet
+    quote: "The Soldier cannot die from the Demon's ability. So, if the Imp attacks the Soldier at night, nothing happens. Nobody dies. The Imp does not get to choose another player to attack instead."
+  sourceZh:
+    ref: zh-wiki-soldier
+    locator: 角色简介, first bullet
+    quote: "士兵无法因为恶魔的能力而死去。因此，如果小恶魔在夜晚攻击士兵，无事发生。没有任何人会死亡。小恶魔也不能再去选择攻击另外一名玩家。"
+  timing: >-
+    Whenever the Demon's ability would affect the Soldier, while the Soldier
+    has their ability. Follows the rulings on soldier.1 and soldier.3: every
+    harmful effect of the Demon's ability, death included; in Trouble Brewing
+    the Imp's only effect is the kill.
+  required:
+    - If the Demon attacks the Soldier, the attack is recorded and the Soldier does not die.
+    - The Demon does not attack another player instead.
+  forbidden:
+    - A death, or any other harmful effect of the Demon's ability, for a Soldier who has their ability.
+  interactions:
+    - An exception to TB-IMP-KILLS.
+    - A Soldier whom the Storyteller chooses to die in the Mayor's place does not die (en-wiki-soldier, Examples, third example; TB-MAYOR-REDIRECT-CANNOT-DIE).
+    - A Soldier without their ability is not safe (TB-SOLDIER-MALFUNCTION).
+  status: UNIMPLEMENTED
+
+- id: TB-SOLDIER-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Soldier is not safe, and dies of the Demon's attack
+  source:
+    ref: en-wiki-soldier
+    locator: Examples, second example
+    quote: "The {{Evil|Poisoner}} poisons the Soldier, then the {{Evil|Imp}} attacks the Soldier. The Soldier dies, because they have no ability while poisoned."
+  sourceZh:
+    ref: zh-wiki-soldier
+    locator: 范例, second example
+    quote: "[[投毒者]]让[[士兵]]中毒，然后[[小恶魔]]攻击了[[士兵]]。[[士兵]]死亡，因为他在处于中毒状态时失去了能力。"
+  timing: When the Demon attacks the Soldier while the Soldier is drunk or poisoned.
+  required:
+    - The attack resolves under TB-IMP-KILLS as for any other player.
+  forbidden:
+    - Applying TB-SOLDIER-SAFE to a Soldier who is drunk or poisoned at the moment of the attack.
+  interactions:
+    - An exception to TB-SOLDIER-SAFE. The Drunk who thinks they are the Soldier has no Soldier ability at all (TB-DRUNK-IS-THE-DRUNK).
+  status: UNIMPLEMENTED
+
+- id: TB-SOLDIER-NOT-PROTECTED
+  ruleset: tb
+  title: The Soldier is not protected from execution, or from a character change by a Demon of their own alignment
+  source:
+    ref: en-wiki-soldier
+    locator: Summary, second bullet
+    quote: "The Soldier can still die by execution, even if the nominator was the Demon. The Soldier is protected from the Demon's ability to kill, not the actions of the Demon player."
+  sourceZh:
+    ref: zh-wiki-soldier
+    locator: 角色简介, second bullet
+    quote: "即使发起提名的玩家是恶魔，士兵仍然会因为处决而死亡。士兵的能力会保护自己不被恶魔的能力杀死，但无法保护自己被恶魔玩家的其他行为杀死。"
+  timing: Whenever the Soldier is nominated, executed, or affected by something other than the Demon's ability.
+  required:
+    - An execution of the Soldier resolves under the general rule of executions, whoever nominated.
+    - A character change made to the Soldier by a Demon of the Soldier's alignment is not stopped (en-inferred-soldier, soldier.4, with zh-wiki-soldier, 规则细节, second bullet).
+  forbidden:
+    - Treating the Soldier's safety as covering anything but the Demon's ability.
+  status: UNIMPLEMENTED

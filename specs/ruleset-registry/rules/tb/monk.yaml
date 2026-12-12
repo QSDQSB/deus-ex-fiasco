@@ -1,0 +1,131 @@
+# The Monk (Trouble Brewing). Kept apart (D52): the Monk's choice; the
+# protection it gives, a state of the protected player; and the Demon's attack
+# that the protection makes fail, which is still an attack (TB-IMP-CHOICE) and
+# causes no death. Not registered: the Leviathan and Riot jinxes (monk.6),
+# whose characters are in none of the three base scripts.
+
+- id: TB-MONK-CHOICE
+  ruleset: tb
+  title: Each night except the first, the Monk's player chooses a player other than themself
+  source:
+    ref: en-wiki-monk
+    locator: How to Run, first paragraph
+    quote: "Each night except the first, wake the Monk. The Monk points at any player except themself. (If the Monk points at themself, shake your head no and prompt them to point at another player.)"
+  sourceZh:
+    ref: zh-wiki-monk
+    locator: 运作方式, first paragraph
+    quote: "除首个夜晚以外的每个夜晚，唤醒僧侣。让僧侣指向除自己外的任意一名玩家。（如果僧侣指向自己，摇头表示否定，并让他指向另一名玩家。）"
+  timing: >-
+    Each night except the first ("Each night*", en-wiki-glossary), at the
+    Monk's place in the night order, before the Demon's (zh-wiki-night-order,
+    D26), for a Monk who is alive.
+  required:
+    - The engine waits for the Monk's choice to be recorded before anything the choice causes.
+    - Exactly one player other than the Monk is chosen.
+    - The choice is recorded as the Monk's, whether or not the Monk's ability works at that moment (see TB-MONK-MALFUNCTION).
+  permitted:
+    - The Monk's player chooses any player except themself, alive or dead (en-wiki-imp, How to Run, "Whenever a character's ability says “choose a player,” that means that any player—alive or dead—can be chosen.").
+  forbidden:
+    - The Monk choosing themself; such a choice is refused and asked again.
+    - The Storyteller or the engine choosing in the player's place.
+  interactions:
+    - The effect of the choice is TB-MONK-PROTECTS, or nothing under TB-MONK-MALFUNCTION.
+  status: UNIMPLEMENTED
+
+- id: TB-MONK-PROTECTS
+  ruleset: tb
+  title: The chosen player is safe from the Demon that night, so the Demon's attack on them kills nobody
+  source:
+    ref: en-wiki-monk
+    locator: Summary, the ability line and the second bullet
+    quote: "If the Demon attacks a player who has been protected by the Monk, then that player does not die. The Demon does not get to attack another player—there is simply no death tonight."
+  sourceZh:
+    ref: zh-wiki-monk
+    locator: 角色简介, second bullet
+    quote: "如果恶魔攻击了被僧侣保护的玩家，那名玩家不会死亡。恶魔也不能再去攻击另一名玩家——当晚会没有任何人死亡。"
+  timing: >-
+    From the Monk's choice (TB-MONK-CHOICE), if the Monk has their ability at
+    that moment, until TB-MONK-ENDS ends it. Follows the rulings on monk.1 and
+    monk.4: the protection covers every harmful effect of the Demon's ability,
+    death included; in Trouble Brewing the Imp's only effect is the kill.
+  required:
+    - The chosen player becomes protected by the Monk at once; the protection belongs to the player.
+    - If the Demon attacks the protected player, the attack is recorded and the player does not die.
+    - The Demon does not attack another player instead.
+  forbidden:
+    - A death, or any other harmful effect of the Demon's ability, for the protected player while the protection lasts.
+    - Treating the failed attack as no attack; the attack is still the Imp's recorded choice.
+  interactions:
+    - An exception to TB-IMP-KILLS.
+    - A protected Imp who attacks themself does not die, and no Minion becomes the Imp (en-wiki-monk, Examples, third example; TB-IMP-SELF-KILL).
+    - A protected Mayor would not die, so TB-MAYOR-REDIRECT does not trigger (en-wiki-monk, Examples, second example, where the Mayor's ability does not trigger, because the Mayor is safe from the Imp).
+    - A protected player whom the Storyteller chooses to die in the Mayor's place does not die (TB-MAYOR-REDIRECT-CANNOT-DIE).
+  status: UNIMPLEMENTED
+
+- id: TB-MONK-ENDS
+  ruleset: tb
+  title: The Monk's protection ends at dawn, or when the Monk dies or leaves play
+  source:
+    ref: en-wiki-monk
+    locator: How to Run, third paragraph
+    quote: "At dawn, remove the '''SAFE''' reminder token."
+  sourceZh:
+    ref: zh-wiki-monk
+    locator: 提示标记, 保护, 移除时机
+    quote: "移除时机：在黎明时，或僧侣死亡或离场时。"
+  timing: >-
+    At the first of: the next dawn (en-wiki-glossary, Dawn, "The end of a night,
+    just before the next day begins."); the Monk dying; the Monk leaving
+    play. Follows the ruling on monk.3, as for poisoner.2.
+  required:
+    - At dawn, the player the Monk protected is no longer protected.
+    - When the Monk dies, the protection ends at once (GEN-DEATH-LOSES-ABILITY).
+    - When the Monk leaves play, the protection ends at once.
+    - The reason the protection ended (dawn, the Monk's death, the Monk leaving play) is recorded.
+  forbidden:
+    - The protection lasting past dawn.
+  status: UNIMPLEMENTED
+
+- id: TB-MONK-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Monk still chooses, but protects nobody
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning, the paragraph after "The timing of drunkenness and poisoning can vary"
+    quote: "If an ability is triggered or used when the player is drunk or poisoned, the ability is wasted. It has no effect now, and no effect later on, even if the player later becomes sober and healthy."
+  sourceZh:
+    ref: zh-wiki-monk
+    locator: 提示标记, 保护, 放置条件
+    quote: "若此时僧侣醉酒中毒，不放置该标记。"
+  timing: >-
+    When the Monk's choice (TB-MONK-CHOICE) is recorded while the Monk is drunk
+    or poisoned. Follows the ruling on monk.2: no SAFE reminder, as follows
+    from the general rule the English source states.
+  required:
+    - The Monk is woken and their choice is recorded as usual.
+    - The chosen player does not become protected, that whole night, even if the Monk becomes sober and healthy later that night.
+  forbidden:
+    - Protecting the chosen player for this choice.
+    - Revealing to the Monk that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
+  interactions:
+    - An exception to TB-MONK-PROTECTS.
+  status: UNIMPLEMENTED
+
+- id: TB-MONK-NOT-PROTECTED
+  ruleset: tb
+  title: The Monk's protection does not stop an execution, or a character change by a Demon of the protected player's alignment
+  source:
+    ref: en-inferred-monk
+    locator: monk.5
+    quote: "Effects the Monk cannot protect against include: resurrection (Shabaloth and 哈迪寂亚), a character change made to that player (the protection target) by a Demon of the same alignment as that player, babysitting 小怪宝, becoming the host of the 痢蛭 (this only makes that player immune to poisoning, but the 痢蛭's ability to avoid death is still bound to that player), and so on."
+  sourceZh:
+    ref: zh-wiki-monk
+    locator: 规则细节, second bullet
+    quote: "[[僧侣]]无法保护的效果包括：复活（[[沙巴洛斯]]和[[哈迪寂亚]]），来自与该玩家（保护目标）阵营相同的恶魔对他进行的角色变化，照看[[小怪宝]]，成为[[痢蛭]]的寄生对象（只会让该玩家免疫中毒，但[[痢蛭]]的免死能力还是会与该玩家绑定），等等。"
+  timing: While the protection of TB-MONK-PROTECTS lasts.
+  required:
+    - A protected Minion can still become the Imp under TB-IMP-SELF-KILL; the Imp is of the Minion's alignment.
+    - A protected player can still be executed, even when the Demon's player nominated them (en-wiki-monk, Summary, third bullet, "The Monk does not protect against the Demon nominating and executing someone.").
+  forbidden:
+    - Treating the protection as covering anything but the Demon's ability.
+  status: UNIMPLEMENTED
