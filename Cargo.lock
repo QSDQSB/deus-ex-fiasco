@@ -61,6 +61,7 @@ dependencies = [
  "clocktower-rulesets",
  "clocktower-runtime",
  "clocktower-synthetic",
+ "serde",
  "serde-saphyr",
  "serde_json",
 ]
