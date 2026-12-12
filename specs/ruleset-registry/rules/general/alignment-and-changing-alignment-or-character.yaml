@@ -1,0 +1,199 @@
+# Alignment, and changing alignment or character: a general rule, for every
+# character. Registered under ruleset `tb` like the rules of death (D55); the
+# ids carry no script.
+#
+# Kept apart (D52; CLAUDE.md, "Keep different things different"):
+# - a player's actual alignment (here), the alignment their character starts
+#   with (GEN-TYPE-STARTING-ALIGNMENT), and the alignment they register as to an
+#   ability (the Spy's and the Recluse's rules);
+# - a change of alignment and a change of character: each leaves the other as
+#   it was;
+# - a change happening (the character's event, such as the Imp's
+#   `BecameTheImp`) and the player learning of it (delivered information,
+#   confirmed by the Storyteller).
+#
+# What changes a player's alignment or character is the rule of the character
+# that does it; these rules say what a change does and does not carry with it.
+#
+# Not registered, because it puts nothing into play the engine can observe:
+# turning a character token upside-down in the Grimoire when a player's
+# alignment differs from the colour of their token (en-wiki-states).
+
+- id: GEN-ALIGN-GOOD-OR-EVIL
+  ruleset: tb
+  title: At any time a player is either good or evil
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, first paragraph
+    quote: "At any given time, a player is either good or evil."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, first paragraph
+    quote: "在任意时间点，一名玩家一定会处于善良或邪恶两种状态之一。"
+  timing: Always, alive or dead.
+  required:
+    - Every player has exactly one actual alignment, good or evil, held by the player (zh-wiki-important-details, 三、状态, "状态与玩家绑定，而不与角色绑定！").
+    - A player's alignment is their team ("The team that a player is currently on.", en-wiki-glossary, Alignment; "玩家当前所属的队伍。", zh-wiki-glossary, 阵营).
+  forbidden:
+    - A player with no alignment, or with both.
+  interactions:
+    - Where it starts is GEN-TYPE-STARTING-ALIGNMENT.
+    - Registering as an alignment does not change it (GEN-ALIGN-REGISTERED-NOT-ACTUAL).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-REGISTERED-NOT-ACTUAL
+  ruleset: tb
+  title: A player who registers as an alignment keeps their actual alignment and wins with it
+  source:
+    ref: en-wiki-glossary
+    locator: "Register"
+    quote: "For example, if a good player \"registers as evil\" they are still good (''and win when good wins''), but they count as evil to characters that detect evil."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "当作"
+    quote: "例如，如果一名善良玩家“被当作邪恶阵营”，该玩家仍然是善良玩家（且会在善良阵营获胜时获胜），但该玩家会在其他探查邪恶阵营的效果作用时被当作邪恶。"
+  timing: Whenever a player registers as an alignment to an ability.
+  required:
+    - A registration is recorded for the determination it was made for; the player's actual alignment is unchanged by it.
+    - Which team wins or loses with the player follows the actual alignment.
+  forbidden:
+    - Recording a registered alignment as the player's actual alignment, or letting it decide which team they win with.
+  interactions:
+    - When and how a player registers falsely is that character's rule (TB-SPY-*, TB-RECLUSE-*), asked only where the outcome depends on it (D65).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-INDEPENDENT-OF-CHARACTER
+  ruleset: tb
+  title: A change of alignment leaves the player's character as it was, and a change of character leaves their alignment as it was
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, third paragraph
+    quote: "If a player changes alignment, their character stays the same, and vice versa."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, third paragraph
+    quote: "如果一名玩家改变了阵营，他的角色会保持不变，反之亦然。"
+  timing: Whenever a player's alignment or character changes.
+  required:
+    - A change of alignment and a change of character are separate events; each changes only its own.
+    - A player who becomes a character of the other alignment's types keeps their alignment (zh-wiki-important-details, 三、状态, "抽取到善良角色的玩家初始为善良阵营，但玩家角色如果在游戏中途变成了邪恶角色，不会让玩家因此转变为邪恶阵营。").
+  forbidden:
+    - Changing a player's alignment because their character changed, or their character because their alignment changed.
+  interactions:
+    - The same holds in the glossary of both languages (en-wiki-glossary, Alignment; zh-wiki-glossary, 阵营).
+    - Drunkenness and poisoning also stay with the player through a change of character (GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-LEARNS-CHANGE
+  ruleset: tb
+  title: A player whose alignment or character changes learns it in secret at the earliest opportunity
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, fourth paragraph
+    quote: "If a player’s alignment or character changes, they learn this at the earliest opportunity, in secret."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, fourth paragraph
+    quote: "在游戏过程中，如果玩家的阵营或角色发生变化，该玩家会在第一时间秘密得知这一变化内容。"
+  timing: >-
+    At the earliest opportunity after the change; the night sheet or the
+    character's entry says when (en-wiki-states, "The night sheet or character
+    almanac will tell you when an alignment or character changes, prompting you
+    to wake the changed player and inform them.").
+  required:
+    - The changed player is shown their new character or alignment, usually with the YOU ARE info token; the showing is delivered information, confirmed by the Storyteller, and separate from the change.
+    - Players know their own alignment (en-wiki-glossary, Alignment, "Players know their own alignment."; zh-wiki-glossary, 阵营, "玩家始终会得知其当前的阵营。").
+  forbidden:
+    - Telling any other player of the change.
+    - Treating the change as delivered before the Storyteller confirms it.
+  interactions:
+    - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION).
+    - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-CHANGE-NOT-INFORMATION
+  ruleset: tb
+  title: Learning one's new character or alignment is not information, so drunkenness and poisoning do not make it false
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, fourth paragraph
+    quote: "Learning a new character or alignment isn’t information in the normal sense. It is not affected by drunkenness or poisoning, or by characters such as the Vortox."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, sixth paragraph
+    quote: "得知自己的角色或阵营发生变化并不算是获得信息。因此也不会受到醉酒、中毒或者类似[[涡流]]这样的角色所影响。"
+  timing: Whenever a player is shown a change of their own character or alignment (GEN-ALIGN-LEARNS-CHANGE).
+  required:
+    - A drunk or poisoned player is shown their true new character or alignment.
+  forbidden:
+    - Offering false information for it under GEN-DRUNK-POISON-FALSE-INFO.
+  interactions:
+    - The exception is a player designed not to know their character, such as the Drunk (en-wiki-states, "...with a few exceptions.", "For example, the Drunk and the Lunatic are designed to not know who they really are."; zh-wiki-important-details, "例如，[[酒鬼]]和[[疯子]]的设计就是为了让玩家不知道自己的真实角色是什么。"); what they are shown is that character's rule (TB-DRUNK-BELIEF-SCOPE).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM
+  ruleset: tb
+  title: A player who becomes a Minion or Demon during the game does not learn the other evil players, nor any not-in-play characters
+  source:
+    ref: en-wiki-abilities
+    locator: the paragraph after "If a player becomes a new character, they gain the new character’s ability immediately."
+    quote: "If a player becomes a Minion or Demon character, they do not learn who the other evil players are."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7, second bullet
+    quote: "如果一名玩家在游戏过程中变成了爪牙或恶魔角色，他不会得知其他邪恶玩家是谁，也不会因为变成了恶魔角色而得知三个不在场的善良角色。"
+  timing: >-
+    Whenever a player becomes a Minion or Demon after setup. Follows the ruling
+    under alignment-and-changing-alignment-or-character.1 (2026-12-12, under
+    D52): a player who becomes a Demon during the game learns no not-in-play
+    characters; in English Demon info is first-night information
+    (en-wiki-glossary, Demon info), and "That information is for the evil
+    players at the beginning of the game, and has nothing to do with
+    abilities." (en-wiki-abilities).
+  required:
+    - Becoming a Minion or Demon shows the player only their new character (GEN-ALIGN-LEARNS-CHANGE).
+  forbidden:
+    - Showing a player who became a Minion or Demon who the other evil players are, or three not-in-play characters.
+  interactions:
+    - Minion and Demon info are GEN-PHASE-MINION-INFO and GEN-PHASE-DEMON-INFO, on the first night only.
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-GOOD-START-UNKNOWING
+  ruleset: tb
+  title: Good players do not start knowing each other
+  source:
+    ref: en-wiki-alignment
+    locator: Good, second paragraph
+    quote: "Good players do not start knowing each other and must use their abilities, information and intuition to form bonds of trust and seek out evil."
+  timing: >-
+    At the start of the game. Only the English text states it (finding
+    alignment-and-changing-alignment-or-character.3, only in English); nothing
+    in the Chinese text contradicts it.
+  required:
+    - At the start of the game no good player is told who any other player is; what they come to know of others comes from abilities, information and intuition.
+  forbidden:
+    - Showing a good player, at setup or on the first night, who any other player is, other than as an ability gives.
+  interactions:
+    - Evil players do start knowing each other, in games of seven or more (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO).
+  status: UNIMPLEMENTED
+
+- id: GEN-ALIGN-YOU-MEANS-TEAM
+  ruleset: tb
+  title: Where an ability says "you win" or "you lose", it means the player's whole team
+  source:
+    ref: en-wiki-alignment
+    locator: first paragraph
+    quote: "This means when a character ability states \"you win\" or \"you lose\", they mean your entire team."
+  timing: >-
+    Whenever an ability ends the game with a win or a loss. Only the English
+    text states this reading (finding
+    alignment-and-changing-alignment-or-character.2, only in English); the
+    Chinese glossary says the same of a team's win and loss (zh-wiki-glossary,
+    获胜, "如果某一阵营获胜，该阵营内的所有玩家均会获胜，不论这些玩家是否存活。").
+  required:
+    - An ability's "you win" or "you lose" is the win or loss of every player of its player's actual alignment, alive or dead.
+  forbidden:
+    - A win or loss for one player alone.
+  interactions:
+    - Who wins at the end of the game is the rule of how the game ends; a dead player wins or loses with their team (GEN-DEATH-WINS-WITH-TEAM).
+  status: UNIMPLEMENTED

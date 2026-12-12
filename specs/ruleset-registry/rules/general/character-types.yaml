@@ -1,0 +1,190 @@
+# Character types: a general rule, for every script. Registered under ruleset
+# `tb` like the rules of death (D55); the ids carry no script, except
+# GEN-TYPE-TB-CHARACTERS, which lists Trouble Brewing's.
+#
+# Kept apart (D52; CLAUDE.md, "Keep different things different"): a character's
+# type is a property of the character (Townsfolk, Outsider, Minion, Demon,
+# Traveller, Fabled); a player's alignment is a property of the player (good or
+# evil, alignment-and-changing-alignment-or-character.yaml). The type sets only
+# the alignment a player starts with; a Townsfolk whose alignment changes is
+# still a Townsfolk (the ruling under character-types.5).
+#
+# Travellers and Fabled are not among the characters of the three base scripts
+# this engine runs (script-tool-roles lists the Travellers by edition, and the
+# rows of progress leave them out); their rules are registered so that the
+# English-only findings character-types.2, .3 and .4 have a home, and have no
+# vocabulary beyond the type itself. That a Traveller is not counted for evil's
+# win is the rule of how the game ends; exile is executions-and-exile.
+
+- id: GEN-TYPE-SIX-TYPES
+  ruleset: tb
+  title: Every character is of exactly one type, Townsfolk, Outsider, Minion, Demon, Traveller or Fabled
+  source:
+    ref: en-wiki-glossary
+    locator: "Type"
+    quote: "A class of character—Townsfolk, Outsider, Minion, Demon, Traveller, or Fabled."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "角色类型"
+    quote: "用于区分不同种类的角色：[[镇民]]、[[外来者]]、[[爪牙]]、[[恶魔]]、[[旅行者]]、[[传奇角色]]或[[奇遇角色]]。"
+  timing: >-
+    Always. Follows the ruling under character-types.1 (2026-12-12, under D52):
+    the six types are the same in both languages; the further Chinese type
+    奇遇角色 is in none of the three base scripts, so no Phase 1 outcome depends
+    on it.
+  required:
+    - The type of every character is one of the six.
+  forbidden:
+    - A character of no type.
+  interactions:
+    - A character of a type the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered and stops the game.
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-TB-CHARACTERS
+  ruleset: tb
+  title: The type of each Trouble Brewing character is the one the script's data gives it
+  source:
+    ref: script-tool-roles
+    locator: entries with "edition" "tb", field "team"
+  sourceZh:
+    ref: zh-wiki-script-tb
+    locator: sections 镇民, 外来者, 爪牙, 恶魔 and 旅行者
+    quote: "== 外来者 =="
+  timing: Always; a character's type does not depend on who has it or on their state.
+  required:
+    - "Townsfolk: Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller, Undertaker, Monk, Ravenkeeper, Virgin, Slayer, Soldier, Mayor (team townsfolk)."
+    - "Outsiders: Butler, Drunk, Recluse, Saint (team outsider)."
+    - "Minions: Poisoner, Spy, Scarlet Woman, Baron (team minion)."
+    - "Demon: Imp (team demon)."
+    - The Travellers the data lists for the edition (Thief, Bureaucrat, Gunslinger, Beggar, Scapegoat; team traveller) are of type Traveller.
+  forbidden:
+    - Giving a character a type from anywhere but these sources.
+  interactions:
+    - The English edition page groups the same characters under the same headings (en-wiki-script-tb, Townsfolk, Outsiders, Minions, Demons).
+    - How a player registers as a type to another ability is that character's registration rule (the Spy's, the Recluse's), not their type.
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-STARTING-ALIGNMENT
+  ruleset: tb
+  title: A player starts good if their character is a Townsfolk or an Outsider, and evil if a Minion or a Demon
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, first paragraph
+    quote: "Characters start as either good or evil, but their alignment may change."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, first paragraph
+    quote: "玩家的角色决定了玩家初始所属的阵营是善良还是邪恶，但玩家的阵营可能会在游戏过程中发生变化。"
+  timing: >-
+    At setup, from each player's actual character. Which types start which way:
+    en-wiki-glossary, Good, "Townsfolk and Outsiders (''blue characters'') start
+    as good." and Evil, "Minions and Demons (''red characters'') start as evil.";
+    zh-wiki-glossary, 善良, "所有的镇民和外来者（蓝色的角色）初始为善良。" and 邪恶,
+    "所有的爪牙和恶魔（红色的角色）初始为邪恶。". Follows the ruling under
+    character-types.5: Townsfolk "a type of good character" names the type that
+    starts good.
+  required:
+    - At setup each player's actual alignment is good if their actual character is a Townsfolk or an Outsider, and evil if it is a Minion or a Demon.
+    - It is set from the actual character, not the character the player thinks they are; the Drunk starts good because the Drunk is an Outsider.
+  forbidden:
+    - Setting the starting alignment from a perceived or registered character.
+  interactions:
+    - The alignment of a Traveller is GEN-TYPE-TRAVELLER-CHOSEN; a Fabled is not a player's character (GEN-TYPE-FABLED).
+    - After setup, alignment and character change independently (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE).
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
+  ruleset: tb
+  title: A character keeps its type when its player's alignment changes
+  source:
+    ref: en-wiki-states
+    locator: Alignment and Character, first paragraph
+    quote: "Sometimes, a Townsfolk will be evil. Sometimes, a Demon will be good."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 2.阵营与角色, first paragraph
+    quote: "某些时候，镇民也有可能会变成邪恶阵营。同样的，恶魔也有可能会变成善良阵营。"
+  timing: >-
+    Whenever a player's alignment changes. Follows the ruling under
+    character-types.5 (2026-12-12, under D52): a Townsfolk whose alignment
+    changes stays a Townsfolk in both languages.
+  required:
+    - A player's character type follows their character only; a change of alignment leaves it unchanged.
+  forbidden:
+    - Deriving a player's type from their alignment, or their alignment from their type after setup.
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-TRAVELLER-CHOSEN
+  ruleset: tb
+  title: A Traveller's player chooses the Traveller, and the Storyteller chooses their alignment
+  source:
+    ref: en-wiki-glossary
+    locator: "Traveller"
+    quote: "The player chooses their character, and the Storyteller chooses their alignment."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "旅行者"
+    quote: "由玩家自己选择旅行者角色，然后由说书人来选择旅行者玩家的阵营。"
+  timing: When a Traveller enters the game (en-wiki-character-types, Traveller, "which is decided by the Storyteller upon their entry to the game").
+  required:
+    - The Traveller is the player's choice and the alignment the Storyteller's; both are recorded inputs.
+  forbidden:
+    - The engine choosing either, or setting the alignment from the Traveller's type.
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-TRAVELLER-PUBLIC
+  ruleset: tb
+  title: A Traveller's character and ability are known to all players
+  source:
+    ref: en-wiki-character-types
+    locator: Traveller, first paragraph
+    quote: "Their identity and ability are known to all players, but their alignment may be either good or evil (which is decided by the Storyteller upon their entry to the game)."
+  timing: >-
+    From the Traveller's entry. Only the English text states it (finding
+    character-types.3, only in English); nothing in the Chinese text
+    contradicts it.
+  required:
+    - A Traveller's character and ability are public; their alignment is the Storyteller's choice (GEN-TYPE-TRAVELLER-CHOSEN).
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-TRAVELLER-EVIL-LEARNS-DEMON
+  ruleset: tb
+  title: An evil Traveller learns who the Demon is, and nothing more
+  source:
+    ref: en-wiki-character-types
+    locator: Traveller, third bullet
+    quote: "If they are evil, they learn who the Demon is; they do not learn any additional evil characters or receive any bluffs."
+  timing: >-
+    When an evil Traveller enters. Only the English text states it (finding
+    character-types.2, only in English); nothing in the Chinese text
+    contradicts it.
+  required:
+    - An evil Traveller is shown who the Demon is; the showing is delivered information, confirmed by the Storyteller.
+  forbidden:
+    - Showing an evil Traveller the Minions or any not-in-play characters.
+  status: UNIMPLEMENTED
+
+- id: GEN-TYPE-FABLED
+  ruleset: tb
+  title: A Fabled is a character for the Storyteller, chosen publicly; no player is ever a Fabled
+  source:
+    ref: en-wiki-glossary
+    locator: "Fabled"
+    quote: "A type of character for the Storyteller. Fabled characters are neutral, chosen by the Storyteller publicly, and usually make the game fairer in strange situations."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "传奇角色"
+    quote: "一种说书人可用的角色类型。传奇角色均为中立，被说书人公开选择，且通常用于在少见的情形下让游戏变得更加公平。"
+  timing: >-
+    Always. That no player is ever one, and that several may be in play and
+    some added or removed mid-game, is in the English text only
+    (en-wiki-character-types, Fabled, "Only the Storyteller may be this
+    character. No player will ever be a Fabled character."; finding
+    character-types.4, only in English), and agrees with the glossary in both.
+  required:
+    - A setup that gives a player a Fabled is refused.
+  forbidden:
+    - Treating a Fabled as any player's character, or as good or evil.
+  interactions:
+    - No Fabled has vocabulary or rules yet; a game that needs one stops.
+  status: UNIMPLEMENTED

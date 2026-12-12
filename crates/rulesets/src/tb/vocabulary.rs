@@ -5,6 +5,7 @@
 //! the one part of the ruleset a fixture author may read. The script's own
 //! `Event`, `Prompt` and `Answer` are assembled from them with the `Ruleset`.
 
+mod character_types;
 mod chef;
 mod common;
 mod death;
@@ -29,6 +30,7 @@ mod undertaker;
 mod virgin;
 mod washerwoman;
 
+pub use character_types::*;
 pub use chef::*;
 pub use common::*;
 pub use death::*;
