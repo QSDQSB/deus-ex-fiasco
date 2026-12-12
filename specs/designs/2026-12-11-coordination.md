@@ -2,6 +2,8 @@
 
 Design, 2026-12-11. Agreed with the owner in conversation; to be approved before it is built.
 
+Later decisions change parts of it: D50 ("leave open" means not yet), D51 (a session settles design questions itself after a subagent review) and the fix of 6.2 in `.claude/commands/next.md` (a session that fixes a row reverts that row's promotion). Where they differ, the decisions and the routine are current.
+
 ## Intent
 
 The project runs only when the owner opens a session. There is no schedule. Each session should know at once what to do, do several independent things at the same time, and hand back one reviewable result. The owner's time goes to decisions only: rulings, design calls and merges. The tracker shows where the project really is and is never kept up by hand.

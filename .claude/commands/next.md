@@ -4,7 +4,7 @@ description: Start a session on the repository's ready work (the /next routine)
 
 Run the session routine. Follow the steps in order. The repository decides what is ready; you choose among it. Read `CLAUDE.md` and `specs/designs/2026-12-11-coordination.md` first if you have not.
 
-Before a design question goes to the owner, a subagent reviews your proposed answer; then you decide and record the call, and ask the owner only if you are still very unsure or there is an actual conflict. Language-difference rulings and the tracker's open questions stay the owner's.
+Design questions are yours to settle (D51): a subagent reviews your proposed answer, then you decide and record the call. Ask the owner only if you are still very unsure after that review or there is an actual conflict. Language-difference rulings and the tracker's open questions stay the owner's.
 
 ## Branch
 
@@ -65,9 +65,9 @@ One helper does one role on one row or item. At most four helpers at once; launc
 2. If `scripts/check` fails after a helper's work, you may fix the implementation, but then you are that row's implementer: this session you write no fixtures for that row and promote nothing on it, and you do not review that row this session, nor in later sessions while your fix is unmerged. If a reviewer helper promoted rules of that row this session, revert that promotion: the code it reviewed has changed. Never edit a fixture's expectations to make it pass.
 3. For every new or changed English/Chinese pair, have a Sonnet subagent (Agent tool, `model: "sonnet"`) check the two agree (D31) before you commit. Fix what it finds.
 4. Update `specs/roadmap.yaml` for finished items (`done: true`). Then check the current stage's exit (the first stage not done; D47). An exit the repository can show is computed: read it from `cargo next` and `cargo ledger`. An exit it cannot show is judged by you. If the exit is met, set the stage `done: true` in `specs/roadmap.yaml` and give your reasons in the pull request description; the owner's merge confirms it. The first session run on this routine does this for the Tracking stage, whose exit is that a session started on the routine picks and lands work with no hand steering.
-5. Run `scripts/check`, then commit.
-6. Run `cargo dashboard`, from that commit so a finding's link and line number match, and republish the page: `get_artifact` for the live version, then `publish_files` with slug `1718b372-21b4-40de-817f-6536dd2741ec`, that `base_version`, `shared_live` as `get_artifact` reports it when it is not `owner`, and files `[{as: "index.html", path: <the path cargo dashboard printed>}]`.
+5. Run `scripts/check`, then commit, then push the branch (step 7), so the commit the page links to exists on GitHub.
+6. Run `cargo dashboard`, from that pushed commit so a finding's link and line number match, and republish the page: `get_artifact` for the live version, then `publish_files` with slug `1718b372-21b4-40de-817f-6536dd2741ec`, that `base_version`, `shared_live` as `get_artifact` reports it when it is not `owner`, and files `[{as: "index.html", path: <the path cargo dashboard printed>}]`.
 
 ## 7. Deliver
 
-Push the branch. If the session's pull request is already open, the push updates it; otherwise open one with `gh pr create` and a short description of what landed, any stage marked done with its reasons, and what is waiting on the owner. Never merge a pull request: merging is the owner's.
+Push the branch (already done in 6.5 if you republished). If the session's pull request is already open, the push updates it; otherwise open one with `gh pr create` and a short description of what landed, any stage marked done with its reasons, and what is waiting on the owner. Never merge a pull request: merging is the owner's.
