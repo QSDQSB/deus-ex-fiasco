@@ -1,0 +1,168 @@
+id: tb.slayer.drunk-thinks-slayer-shot-is-claim-on-two-days
+title: The Drunk who thinks they are the Slayer shoots the Imp; it is a claim, nothing happens and nothing is spent, and on day 2 the Drunk claims again with the same result
+ruleset: tb
+rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY, TB-SLAYER-CHOICE, TB-SLAYER-SPENT, TB-DRUNK-ACTS-AS-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D61, D71, D75, D77) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Six players (3/1/1/1, D75): p1 the Drunk, who thinks they are the Slayer
+    (TB-DRUNK-SETUP; the Slayer is not in play), p2 Soldier, p3 Mayor, p4
+    Virgin, p5 Poisoner, p6 Imp. Night 1 (zh-wiki-night-order, 首个夜晚): no
+    Minion or Demon info with six players; the Slayer has no night entry, so
+    the Drunk is not woken (TB-DRUNK-ACTS-AS-TOWNSFOLK); the Poisoner chooses
+    p3. Day 1: p1 declares a shot at the Imp p6. D77: "The Drunk who thinks
+    they are the Slayer makes a claim like anyone else: nothing happens and
+    nothing is spent." p1's character is the Drunk, not the Slayer, so this
+    is TB-SLAYER-CLAIM-WITHOUT-ABILITY ("a player who is not the Slayer"):
+    recorded as a claim, not as SlayerChose; nothing happens, the Imp does not
+    die (forbidden: a death even at the Demon), and no SlayerAbilitySpent is
+    committed (TB-SLAYER-SPENT applies to the Slayer's own choice). Nobody is
+    nominated; night 2 (其他夜晚): the day ends at the signal, dusk ends p3's
+    poisoning (TB-POISONER-ENDS), the Poisoner chooses p3 again, the Imp
+    attacks the sober Soldier p2 and nobody dies (TB-SOLDIER-SAFE), as in
+    tb.imp.attack-on-soldier-kills-nobody. Day 2: there is no real Slayer, and
+    nothing was spent, so the Drunk's second shot at the Imp is again a claim
+    with the same result.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - Shots answer the NominationsOpen decision (rule GEN-NOM-CLOSE), as D71 says and the existing Slayer fixtures assume.
+  - "The view's `thinks` for the Drunk is the Townsfolk id, written `slayer`, as PerceivedCharacter is transparent."
+  - NothingHappened is matched without its rules, as in tb.slayer.claims-and-miss-then-spent.
+  - The Soldier, Mayor and Virgin, and the Slayer the Drunk thinks they are, have no night-order entry on night 1 or 2; ImpChooses offers every player, in seat order, as in the Imp fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: soldier, p3: mayor, p4: virgin, p5: poisoner, p6: imp }
+  drunk: [{ player: p1, townsfolk: slayer }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p5, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p5, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk, thinking they are the Slayer, shoots the Imp; a claim, nothing happens, nothing is spent.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p6 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, character: imp, life: Alive }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p5, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p5, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - note: Nothing was spent on day 1, so the Drunk may claim again; it is again only a claim.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p6 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, character: imp, life: Alive }

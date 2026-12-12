@@ -1,0 +1,119 @@
+id: tb.slayer.shot-after-nominations-close-kills-imp
+title: After nominations close with no execution the day has not ended; a claim does nothing, and the Slayer's shot kills the Imp and good wins before dusk
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, TB-SLAYER-CLAIM-WITHOUT-ABILITY, GEN-EXEC-ENDS-DAY, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS, GEN-END-PENDING-AT-WIN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D71, D72, D75, D77) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Mayor, p4
+    Poisoner, p5 Imp. Night 1 as in tb.slayer.kills-imp-good-wins. Day 1:
+    nominations open and close with nobody nominated, so nobody is executed
+    (GEN-EXEC-AT-CLOSE) and CloseEyes for night 2 is pending. With no
+    execution, day 1 ends only when the Storyteller signals the players have
+    closed their eyes (GEN-EXEC-ENDS-DAY, timing; DayEnded is committed with
+    that signal, as in tb.executions-day-without-execution-ends-at-eyes-closed),
+    so the day is still running. D77: a shot is accepted "after nominations
+    close", up to the day's end; by D71 it answers the one decision open,
+    CloseEyes. (1) p2, not the Slayer, claims a shot at the Imp: a claim,
+    nothing happens (TB-SLAYER-CLAIM-WITHOUT-ABILITY), and CloseEyes is asked
+    again. (2) p1, the sober Slayer, shoots p5, an alive Demon: the choice,
+    then the death (TB-SLAYER-KILLS-DEMON); no Scarlet Woman is in play, so
+    good wins (GEN-END-GOOD-WINS) and nothing else follows (D72,
+    GEN-END-PENDING-AT-WIN): no DayEnded, no dusk, no night 2.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "A shot after nominations close (no execution) answers the pending CloseEyes decision (rule GEN-PHASE-DUSK). The vocabulary's CloseEyes prompt does not name SlayerShot as an answer; this rests on D71 with D77 (\"after nominations close\")."
+  - After a claim, CloseEyes for night 2 is asked again unchanged.
+  - "Event order and matching as in tb.slayer.kills-imp-good-wins: SlayerChose, Died, GameWon, with no SlayerAbilitySpent or DeathAnnounced once GameWon is committed; NothingHappened, Died and GameWon are matched without their rules."
+  - Once the game is won, the day is not ended with a DayEnded event; GameWon's doc comment says nothing follows but WinAnnounced.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Nominations are closed but day 1 has not ended; the Soldier claims a shot at the Imp, and nothing happens.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: SlayerShot, player: p2, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p2, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The Slayer shoots the Imp before the players close their eyes; the Imp dies and good wins.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, life: Dead }
+  - note: The game is over; night 2 does not begin.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
