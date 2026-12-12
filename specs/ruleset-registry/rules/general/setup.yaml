@@ -212,5 +212,14 @@
   interactions:
     - The Drunk's own setup rules are TB-DRUNK-SETUP and TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY; this rule is the general statement they instance.
     - "A player who thinks they are a different character receives a character token that does not match their true character in the Grimoire (en-wiki-glossary, Think)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-drunk-token-recorded-apart and compared it with en-wiki-rules-explanation
+      and zh-wiki-rules-explanation (Before the Game Starts, 在游戏开始之前) and
+      the ruling under setup.1. Not exercised, as the fixture says: that the
+      player is never told they are the Drunk, which the vocabulary cannot
+      observe. Unbuilt: the build has not run this promotion.

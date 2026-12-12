@@ -64,8 +64,15 @@
     - Applying TB-SOLDIER-SAFE to a Soldier who is drunk or poisoned at the moment of the attack.
   interactions:
     - An exception to TB-SOLDIER-SAFE. The Drunk who thinks they are the Soldier has no Soldier ability at all (TB-DRUNK-IS-THE-DRUNK).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the poisoned-Soldier fixtures and
+      tb.soldier-drunk-thinks-soldier-dies-to-imp with en-wiki-soldier and
+      zh-wiki-soldier. Unbuilt: the build has not run this promotion.
 
 - id: TB-SOLDIER-NOT-PROTECTED
   ruleset: tb

@@ -37,8 +37,15 @@
     - When no player is or registers as an Outsider, TB-LIBRARIAN-ZERO applies instead.
     - The Drunk is shown as the Drunk (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER).
     - A drunk or poisoned Librarian is TB-LIBRARIAN-MALFUNCTION and TB-LIBRARIAN-MALFUNCTION-ZERO.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.librarian fixtures, including the Recluse, Spy and Drunk
+      cases, with en-wiki-librarian and zh-wiki-librarian. Unbuilt: the build has
+      not run this promotion.
 
 - id: TB-LIBRARIAN-ZERO
   ruleset: tb
@@ -60,8 +67,14 @@
     - Showing a sober and healthy Librarian "0" while a player is, or registers as, an Outsider to the Librarian.
   interactions:
     - The other outcome of TB-LIBRARIAN-LEARNS.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.librarian zero-Outsider fixtures with en-wiki-librarian and
+      zh-wiki-librarian. Unbuilt: the build has not run this promotion.
 
 - id: TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER
   ruleset: tb
@@ -82,8 +95,15 @@
     - Showing the Townsfolk the Drunk's player thinks they are in place of the Drunk.
   interactions:
     - The Drunk's actual character and the Townsfolk they think they are are kept apart by TB-DRUNK-IS-THE-DRUNK.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.librarian Drunk fixture (the Drunk shown as the Drunk, not
+      as the Townsfolk they think they are) with en-wiki-librarian and
+      zh-wiki-librarian. Unbuilt: the build has not run this promotion.
 
 - id: TB-LIBRARIAN-MALFUNCTION
   ruleset: tb

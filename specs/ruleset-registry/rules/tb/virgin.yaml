@@ -73,8 +73,15 @@
   interactions:
     - The Virgin loses the ability all the same (TB-VIRGIN-LOSES-ABILITY).
     - A Spy registering as an Outsider, Minion or Demon, or as their actual character, is not a Townsfolk here (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.virgin non-Townsfolk-nominator fixtures (an Outsider, a
+      Minion, the Drunk who thinks they are a Townsfolk) with en-wiki-virgin and
+      zh-wiki-virgin. Unbuilt: the build has not run this promotion.
 
 - id: TB-VIRGIN-LOSES-ABILITY
   ruleset: tb

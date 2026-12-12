@@ -39,8 +39,16 @@
     - Showing the Spy what the Storyteller recorded by means other than reminder tokens (en-inferred-spy, spy.11).
   interactions:
     - A drunk or poisoned Spy may be shown false content (TB-SPY-GRIMOIRE-MALFUNCTION).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.spy Grimoire fixtures (the Grimoire shown and confirmed as
+      a delivery) with en-wiki-spy and zh-wiki-spy. Not
+      covered, because the vocabulary cannot express them: the token-handling
+      clauses (spy.9, spy.11). Unbuilt: the build has not run this promotion.
 
 - id: TB-SPY-GRIMOIRE-MALFUNCTION
   ruleset: tb
@@ -166,8 +174,15 @@
     - Treating the Spy's death as ending the Spy's registering.
   interactions:
     - Both texts attach "even if dead" to registering only; whether a dead Spy is woken to see the Grimoire is the general rule of death (TB-SPY-SEES-GRIMOIRE, timing).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.spy dead-Spy registration fixture with en-wiki-spy and
+      zh-wiki-spy (the ability line, "even if dead"). Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS
   ruleset: tb
@@ -181,5 +196,12 @@
     - Asking how the Spy registers to an ability whose effect is the same on every player, such as the Poisoner's choice (TB-POISONER-POISONS).
   interactions:
     - en-wiki-spy and zh-wiki-spy say the Spy registers to abilities that "detect or affect" players and do not say whether an ability whose effect is the same on every player counts; this local ruling settles it, and is not an official rule. The same ruling holds for the Recluse, whose rules are registered with the Recluse.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.spy-not-asked-when-monk-protects-and-imp-attacks-it and the
+      Poisoner-targets-the-Spy case (no registration asked) with house rule D65.
+      Unbuilt: the build has not run this promotion.

@@ -38,8 +38,17 @@
     - Recording as the Drunk a player whose drawn token is not a Townsfolk.
   interactions:
     - The player's identity from then on is TB-DRUNK-IS-THE-DRUNK.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.drunk setup refusal fixtures (drunk-setup-*) and the accepted
+      Drunk setups (tb.setup-drunk-counts-as-outsider-accepted,
+      tb.setup-drunk-token-recorded-apart, the Baron setups with the Drunk) with
+      en-wiki-drunk and zh-wiki-drunk. Consistent with D56 and D84 (the Townsfolk
+      is a script character). Unbuilt: the build has not run this promotion.
 
 - id: TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY
   ruleset: tb
@@ -53,8 +62,14 @@
     - Accepting a setup in which the Drunk's Townsfolk is also another player's character; the engine refuses it.
   interactions:
     - Neither en-wiki-drunk (How to Run, "add a Townsfolk character token") nor zh-wiki-drunk (运作方式, "添加一枚额外的镇民角色标记") forbids it; this is a local ruling, not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.drunk-setup-townsfolk-held-by-another-player-refused with house
+      rule D56. Unbuilt: the build has not run this promotion.
 
 - id: TB-DRUNK-IS-THE-DRUNK
   ruleset: tb
@@ -82,8 +97,18 @@
   interactions:
     - How the Storyteller runs the Drunk is TB-DRUNK-ACTS-AS-TOWNSFOLK and TB-DRUNK-FALSE-INFO.
     - The Drunk may also become drunk or poisoned, which is a separate state (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.drunk-setup-record-for-non-drunk-refused and
+      tb.drunk-thinks-empath-shown-false-number with en-wiki-drunk and
+      zh-wiki-drunk; also exercised by soldier-drunk-thinks-soldier-dies-to-imp,
+      undertaker-executed-drunk, the librarian Drunk case and the Baron setups
+      counting the Drunk as an Outsider. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-DRUNK-ACTS-AS-TOWNSFOLK
   ruleset: tb
@@ -111,8 +136,16 @@
     - Committing any effect of the Drunk's choice.
   interactions:
     - What the Drunk learns when that Townsfolk would learn something is TB-DRUNK-FALSE-INFO.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the Drunk fixtures of the Empath, Chef, Fortune Teller,
+      Investigator, Washerwoman and Slayer, and tb.drunk-thinks-soldier-not-woken,
+      with en-wiki-drunk and zh-wiki-drunk. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-DRUNK-FALSE-INFO
   ruleset: tb
@@ -155,8 +188,16 @@
     - Being drunk or poisoned is still recorded as a state of the player; what else that state does is the general rule's.
   forbidden:
     - Ending or changing what the Drunk thinks they are because they are drunk or poisoned.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.drunk-poisoned-still-asked-as-empath with en-wiki-drunk and
+      zh-wiki-drunk. Not reachable in Trouble Brewing, so not covered: a drunk
+      (as opposed to poisoned) Drunk. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-DRUNK-BELIEF-SCOPE
   ruleset: tb

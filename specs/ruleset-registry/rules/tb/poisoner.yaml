@@ -76,8 +76,17 @@
   interactions:
     - Ends under TB-POISONER-ENDS.
     - If the Poisoner loses their ability before dusk by becoming drunk or poisoned, the chosen player is no longer poisoned (en-wiki-abilities, "Or if Julian poisons Amy, and then Evin poisons Julian, then Amy is no longer poisoned."). That is the general rule of abilities and is registered there, not here; whether the poisoning resumes if the Poisoner becomes sober and healthy again before dusk is also for that general rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.poisoner fixtures and the poisoned-character fixtures of the
+      other Trouble Brewing characters with en-wiki-poisoner and zh-wiki-poisoner.
+      Not reachable in Trouble Brewing, so not covered: a Poisoner who loses the
+      ability before dusk by becoming drunk or poisoned by another (that is
+      TB-POISONER-MALFUNCTION). Unbuilt: the build has not run this promotion.
 
 - id: TB-POISONER-ENDS
   ruleset: tb
@@ -160,5 +169,13 @@
   interactions:
     - A later, separate act can still end it, as for any poisoning by the Poisoner (TB-POISONER-POISONS, interactions; TB-POISONER-ENDS).
     - "\"Any player\" at night includes the chooser (en-inferred-important-details, how-abilities-work-and-when-they-stop-working.5), and a poisoned Poisoner loses their ability, which would end the poisoning (TB-POISONER-POISONS, interactions); the pinned texts go round in a circle there. This local ruling breaks it, and is not an official rule."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.poisoner-chooses-self-poisoned-until-dusk and
+      tb.drunkenness-self-poisoned-poisoner-stays-poisoned-counted-evil with house
+      rule D66 and the order of D68. Unbuilt: the build has not run this
+      promotion.
