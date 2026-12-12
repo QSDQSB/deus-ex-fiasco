@@ -348,7 +348,10 @@ mod tests {
     }
 
     fn run(rows: &[Row], stages: &[Stage], merged: Option<bool>) -> Vec<WorkItem> {
-        let root = root_with("empty", "questions: []\n");
+        // Tests run in parallel, so each gets its own directory, named after its thread (the test).
+        let thread = std::thread::current();
+        let name = thread.name().unwrap_or("main").replace("::", "-");
+        let root = root_with(&name, "questions: []\n");
         next(&root, rows, stages, &|_| merged).expect("items")
     }
 

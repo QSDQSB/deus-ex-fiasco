@@ -61,6 +61,7 @@ fn decisions(text: &str, problems: &mut Vec<String>) -> Vec<Value> {
 /// A quoted excerpt as plain text: the quotes and a trailing `(file.wiki)` dropped,
 /// and wiki markup reduced to the word it shows (`{{Good|Butler}}` is Butler).
 fn plain(excerpt: &str) -> String {
+    // shortcut: nested markup such as {{X|[[Y]]}} is not handled; upgrade when a queued excerpt has it.
     let inner = excerpt
         .strip_prefix('"')
         .and_then(|rest| rest.rsplit_once('"'))

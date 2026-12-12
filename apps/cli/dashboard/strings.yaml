@@ -34,6 +34,7 @@ ui:
   openLine: {en: Open the full entry in the repository, zh: 在仓库中打开完整条目}
   keys: {en: "Left and right arrow keys move between findings.", zh: 左右方向键可在差异之间切换。}
   ruling: {en: Save ruling, zh: 保存裁定}
+  yourRuling: {en: Your ruling, zh: 你的裁定}
   grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
   gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
   near: {en: In the current and next stages, zh: 当前与下一阶段}
@@ -64,7 +65,7 @@ kind:
 choice:
   follow-en: {en: Follow English, zh: 依从英文}
   follow-zh: {en: Follow Chinese, zh: 依从中文}
-  align: {en: Align, zh: 合并}
+  align: {en: Align, zh: 对齐合并}
   open: {en: Leave open, zh: 暂不裁定}
   adopt: {en: Adopt, zh: 采纳}
   reject: {en: Do not adopt, zh: 不采纳}

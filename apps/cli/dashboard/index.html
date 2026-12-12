@@ -221,7 +221,7 @@ function windowHtml() {
     `</div><p class="facts"><span>${esc(t(D.strings.kind[f.kind]))}</span><b>${esc(t(D.strings.impact[f.impact]))}</b></p>` +
     `<div class="pair">${side('textEn', 'en', 'absentEn')}${side('textZh', 'zh', 'absentZh')}</div>` +
     `<p class="says">${esc(f.says[lang])}</p><a href="${esc(f.url)}">${esc(S('openLine'))}</a>` +
-    `<div class="choices">${opts}</div>${form}${status}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
+    `<div class="choices" role="group" aria-label="${esc(S('yourRuling'))}">${opts}</div>${form}${status}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
 }
 const move = d => { const n = $('note-' + D.findings[win].id); if (n) chosen['n' + D.findings[win].id] = n.value; win += d; questions(); };
 
