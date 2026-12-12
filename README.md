@@ -14,6 +14,8 @@ Needs a recent stable Rust toolchain with clippy and rustfmt. It is built and te
 scripts/check                             # format check, clippy, tests
 cargo ledger --synthetic                  # what a coverage ledger looks like
 cargo play synthetic '{"start": 4}'       # play the synthetic game; answer with {"type": "Decrement", "by": 2}
+cargo play tb "$(cat examples/tb-five-players.json)" < examples/tb-five-players-evil-wins.txt
+                                          # a scripted Trouble Brewing game, setup to evil's win; drop the < to answer by hand
 ```
 
 ## Where to read
