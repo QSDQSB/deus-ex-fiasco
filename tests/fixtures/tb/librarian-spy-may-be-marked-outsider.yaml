@@ -8,8 +8,10 @@ provenance:
     Worked by hand by the fixture-author agent, which read only the registry,
     the pinned sources, specs/decisions.md, language-differences.md, the
     vocabulary and existing fixtures, never implementation code. Revised by the
-    same author for D76, as relayed by the coordinating session (not yet in
-    this worktree's decisions.md). Five players in seats 1 to 5: p1 Librarian,
+    same author for D76 as recorded in specs/decisions.md on main (read only;
+    not yet in this worktree's copy); a first revision followed an earlier
+    relayed wording of D76 and wrongly refused registering the Spy as a
+    Townsfolk. Five players in seats 1 to 5: p1 Librarian,
     p2 Empath, p3 Soldier, p4 Spy, p5 Imp (three Townsfolk, no Outsider, one
     Minion, one Demon). CloseEyes and Dusk (D70), no Minion or Demon info with
     five players, and no Poisoner, so the Librarian is the first character
@@ -24,10 +26,14 @@ provenance:
     Storyteller is first asked the Spy's character registration for p1's
     ability as the Librarian, as its own StorytellerDecision citing
     TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, and it is committed as its own
-    event before the Librarian's decision (D68). D76: its options are the
-    characters the Librarian may show (Outsiders) plus the Spy's actual
-    character. A Townsfolk (the Chef) and a Demon (the Imp) are refused
-    (D76; TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, forbidden, Minion or Demon).
+    event before the Librarian's decision (D68). D76: "The registration's
+    options are what that player may register as under its own rule: for the
+    Spy, a Townsfolk, an Outsider, or itself
+    (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER)". A Demon (the Imp) is refused
+    (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, forbidden, "Registering as a
+    Minion or Demon other than the Spy's actual character"). A Townsfolk is a
+    legal registration (to the Librarian it leaves "0" the only answer, as
+    registering as the Spy does); that path is not written here.
     The Storyteller registers the Spy as the Saint. Then, the Librarian sober
     and healthy, p4 is the only player who registers as an Outsider, as the
     Saint only for this determination, so the options are p4 with [saint] and
@@ -36,9 +42,9 @@ provenance:
     accepted. The Empath p2 is then offered only 0 (p3 clockwise, D61, and
     p1, both good; the Spy is not the Empath's neighbour).
 assumptions:
-  - The options of SpyCharacterRegistration are not asserted. D76 gives the Outsiders the Librarian may show plus the Spy; librarian.4 says "any Outsider character" and the Spy's entry says its pages do not limit the choice to the script, so whether only Trouble Brewing's Outsiders (butler, drunk, recluse, saint) are offered, and in what order, is not settled. The Saint, a Trouble Brewing Outsider not in play, is allowed on every reading.
+  - The options of SpyCharacterRegistration are not asserted. D76 gives a Townsfolk, an Outsider, or the Spy, and leaves whether they are limited to the script to the Spy's own rule, whose entry says the Spy's pages do not limit the choice to the script; so whether only Trouble Brewing's characters are offered, and in what order, is not settled. The Saint, a Trouble Brewing Outsider not in play, is allowed on every reading.
   - The Spy's alignment registration is not asked; the Librarian's ability shows characters, not alignments.
-  - The registration decision is a StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and its event cites that rule alone (D76, "citing the registration rule that applies"); the Librarian's decision is a StorytellerDecision whose rule id, like those of its event, is not asserted.
+  - The registration decision is a StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and its event cites that rule alone (D76, "citing the registration rule that applies", the Spy's own character-registration rule here); the Librarian's decision is a StorytellerDecision whose rule id, like those of its event, is not asserted.
   - A registration answered with a character outside the options is refused as INVALID_INPUT.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -73,11 +79,6 @@ steps:
     input:
       decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
       answer: { type: LibrarianShownZero }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: A Townsfolk is not a character the Librarian may be shown.
-    input:
-      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
-      answer: { type: SpyRegisteredCharacter, character: chef }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
   - note: The Spy never registers as a Demon.
     input:
