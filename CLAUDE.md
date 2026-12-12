@@ -109,12 +109,16 @@ cargo test --workspace     # tests only
 cargo lint                 # clippy with warnings as errors
 cargo fmt --all            # apply formatting
 cargo ledger               # coverage ledger: each rule with its status and evidence
+cargo next                 # the ready work, by role, read from the repository (--json, --lang zh)
+cargo dashboard            # write the project dashboard to target/dashboard/index.html
 cargo play <ruleset> '<setup json>'   # play a game from the terminal
 cargo pin                  # fetch every source in the pin plan again (network; the owner decides)
 cargo pin inferred         # check the inferred English against the pinned Chinese text and record it (offline)
 ```
 
 ## Working on rules
+
+A session starts with `/next` (`.claude/commands/next.md`): it lists the ready work, asks the owner what is open, and runs helpers by role.
 
 Read `crates/rulesets/CLAUDE.md` before adding or changing a rule, and `tests/CLAUDE.md` before writing a fixture. In short: pinned source, then registry entry, then the vocabulary, then fixtures from the source, then the implementation, then an honest status, then review by someone else.
 

@@ -161,4 +161,4 @@ An owner's decision. Exits that can be read from the repository are computed. Th
 
 ## Sequencing
 
-The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). Next is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order, each character's two-sided language findings ruled on as its rules are registered (D27).
+The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order, each character's two-sided language findings ruled on as its rules are registered (D27).

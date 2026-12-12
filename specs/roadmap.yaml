@@ -50,12 +50,15 @@ stages:
       - id: next
         en: cargo next, the list of ready work
         zh: cargo next，即可开展工作的清单
+        done: true
       - id: routine
         en: The session routine, /next
         zh: 会话流程 /next
+        done: true
       - id: dashboard-grid
         en: The dashboard grid of rows and steps
         zh: 看板上的行与步骤网格
+        done: true
 
   - id: M1a
     en: "M1a: kernel"
