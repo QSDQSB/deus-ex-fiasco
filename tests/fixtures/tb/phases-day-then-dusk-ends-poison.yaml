@@ -1,0 +1,118 @@
+id: tb.phases-day-then-dusk-ends-poison
+title: Night 1 is followed by day 1 and day 1 by night 2, whose dusk comes at the Storyteller's signal and ends the Poisoner's poisoning
+ruleset: tb
+rules: [GEN-PHASE-ALTERNATE, GEN-PHASE-DUSK, GEN-PHASE-DAWN, GEN-PHASE-DAWN-NOBODY-DIED, TB-POISONER-ENDS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Five players: p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin,
+    p5 Ravenkeeper. Night 1 (GEN-PHASE-ALTERNATE, en-wiki-glossary Night, "The
+    game begins with the night phase. Each day is followed by a night. Each
+    night is followed by a day.") starts at the signal (GEN-PHASE-DUSK). With
+    five players and these characters only the Poisoner has a first-night entry
+    (zh-wiki-night-order, 首个夜晚, D26); they choose the Soldier, who is poisoned
+    "for that night and the entire next day" (TB-POISONER-POISONS). The Poisoner
+    was the last entry with work to do, so dawn of night 1 follows
+    (GEN-PHASE-DAWN), and as nobody died the players are told so
+    (GEN-PHASE-DAWN-NOBODY-DIED). Day 1 follows night 1. The Storyteller calls
+    for nominations (GEN-NOM-OPEN), nobody is nominated, and the Storyteller
+    closes them (GEN-NOM-CLOSE); nobody is about to die, so there is no
+    execution (GEN-EXEC-AT-CLOSE). The next night then waits for the
+    Storyteller's signal that the players have closed their eyes
+    (zh-wiki-rules-summary 三、3, "宣布白天结束，并要求所有玩家闭上他们的眼睛"; GEN-PHASE-DUSK),
+    and until that signal the poisoning lasts (GEN-PHASE-DUSK forbids ending an
+    "until dusk" effect before it; TB-POISONER-ENDS "Each dusk, the poisoned
+    player becomes healthy"). At the signal day 1 ends, as its own event before
+    the dusk (GEN-EXEC-ENDS-DAY, a day with no execution ends at that signal),
+    then dusk of night 2 (en-wiki-glossary, Dusk: "Abilities that last “until
+    dusk” end as soon as the players go to sleep."), and the Soldier becomes
+    healthy with the reason Dusk. Night 2 then follows the other-nights order,
+    whose first Trouble Brewing entry here is again the Poisoner (投毒者, before
+    小恶魔); the Ravenkeeper did not die and is not woken.
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - Options lists are in seat order, which is also the order of the player ids.
+  - At dawn the Dawn event is committed before the announcement that nobody died.
+  - "The only decision pending at the start of day 1 is the call for nominations, and the next night's CloseEyes is pending only after nominations close (zh-wiki-rules-summary 三、2 and 三、3: the nomination phase, then the execution phase, then the end of the day and closing eyes)."
+  - Once nominations are open, Nominate and CloseNominations are both pending, in that order (nominations.rs, "pending beside Nominate"); Nominate is matched only by its prompt type and day.
+  - "At the night 2 signal the events are, in order: DayEnded for day 1, Dusk for night 2, then the poisoning's end, because the poisoning ends at dusk and so after it (D68: a consequence follows the step that causes it)."
+  - Events of nominations and of the end of the day are matched without their cited rules, which are outside this fixture; phase and character events cite the rule their vocabulary file names.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: ravenkeeper }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The Soldier is poisoned; nothing else acts on night 1, so dawn comes and nobody died.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - note: Day 1 follows night 1.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: NominationsOpened, day: 1 }
+      pending:
+        - prompt: { type: Nominate, day: 1 }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
+  - note: No nomination, so no execution. The poisoning still lasts until the players close their eyes.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: NominationsClosed, day: 1 }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - note: Day 1 ends, night 2 begins at dusk, and the poisoning ends at that dusk. The Poisoner is first again on the other-nights side.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DayEnded, day: 1 }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }

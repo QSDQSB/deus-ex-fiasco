@@ -1,0 +1,127 @@
+id: tb.phases-minion-and-demon-info-seven-players
+title: With seven players, the first night gives Minion info, then Demon info with three good characters not in play, before the Poisoner
+ruleset: tb
+rules: [GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, GEN-PHASE-NIGHT-ORDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seven players: p1 Empath, p2 Soldier, p3 Poisoner, p4
+    Virgin, p5 Ravenkeeper, p6 Imp, p7 Undertaker. In the first-night order
+    (zh-wiki-night-order, 首个夜晚, D26) 爪牙信息 and 恶魔信息 come right after 黄昏 for
+    the characters here ("如果有七名或更多玩家"), before 投毒者 and 共情者; the other
+    characters have no first-night entry. GEN-PHASE-MINION-INFO
+    (en-wiki-glossary, Minion info; zh-wiki-glossary, 爪牙信息): every Minion learns
+    which players are the Minions and which is the Demon, all Minions woken
+    together (en-inferred-rules-summary phases-of-a-day-and-a-night.2 with
+    zh-wiki-rules-summary 二、2 "(1)同时唤醒所有的爪牙，告诉他们谁是恶魔。"), and it is
+    delivered information only once the Storyteller confirms it. So after dusk
+    the only pending decision is the confirmation that the Minions (p3) were
+    shown the Demon p6, and nothing is committed for it until confirmed.
+    GEN-PHASE-DEMON-INFO (en-wiki-glossary, Demon info; zh-wiki-glossary, 恶魔信息;
+    zh-wiki-rules-summary 二、2 "(2)唤醒恶魔，告诉他谁是爪牙。然后给他展示三个不在场的善良角色。")
+    comes next, after Minion info: the Demon p6 learns the Minions (p3) and is
+    shown three good characters not in play, which the Storyteller chooses. The
+    good characters of Trouble Brewing are its Townsfolk and Outsiders in the
+    script tool's data (script-tool-roles, edition tb, team townsfolk or
+    outsider): washerwoman, librarian, investigator, chef, empath,
+    fortuneteller, undertaker, monk, ravenkeeper, virgin, slayer, soldier,
+    mayor, butler, drunk, recluse, saint. Without the five in play (empath,
+    soldier, virgin, ravenkeeper, undertaker) twelve remain, and those are the
+    options. Showing an in-play character, an evil one, a character off the
+    script (the entry's permitted clause, a reading of 一、6 "从你选择的剧本盒中选取"),
+    or other than three is refused. After the Storyteller confirms chef, monk
+    and saint, the next entry, the Poisoner, is asked, with every player as an
+    option.
+assumptions:
+  - Seven players of five Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - The `minions` of ShowMinionInfo and MinionInfoShown name every Minion, the woken Minion included, since all the Minions are woken together and see each other; with one Minion that is [p3]. The glossary's "which other players are Minions" is then the list less the Minion themself.
+  - Player lists are in seat order, which is also the order of the player ids.
+  - The options of ShowDemonInfo are listed in alphabetical order of the character id. The source fixes the set, not the order; a reviewer should treat a failure that is only an order difference as a format question, not a rule failure.
+  - The Drunk counts as a good character not in play and so is an option; the sources name no exception for it.
+  - The bluffs in DemonInfoShown keep the order the Storyteller gave them in.
+  - An answer of another decision's type, or naming characters outside the options, is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: poisoner, p4: virgin, p5: ravenkeeper, p6: imp, p7: undertaker }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Minion info is the first entry after dusk with seven players; nothing is delivered until confirmed.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p3], demon: p6 }
+  - note: Demon info is a separate, later entry; it does not answer Minion info.
+    input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, saint] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p3], demon: p6 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p6
+            minions: [p3]
+            options: [butler, chef, drunk, fortuneteller, investigator, librarian, mayor, monk, recluse, saint, slayer, washerwoman]
+  - note: The Empath is in play.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [empath, chef, monk] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Baron is evil (and not in play).
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, baron] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Grandmother is good and not in play, but not a Trouble Brewing character.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, grandmother] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Two characters are not three.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Four characters are not three.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, saint, butler] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Three good characters not in play; then the Poisoner, next on the sheet.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p6, minions: [p3], bluffs: [chef, monk, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5, p6, p7] }
