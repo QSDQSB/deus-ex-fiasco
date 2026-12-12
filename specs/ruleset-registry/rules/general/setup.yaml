@@ -44,8 +44,18 @@
   interactions:
     - The seven-or-more of the same sentence is for the other editions, and the English text calls fewer than seven there "not recommended", not forbidden; it does not apply to Trouble Brewing.
     - Minion and Demon info need seven or more players (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-four-players-refused and
+      tb.setup-five-players-accepted, and compared them with en-wiki-setup
+      (Choose An Edition, "You’ll need five or more players for Trouble
+      Brewing") and zh-wiki-rules-summary (一、3): four players are refused with
+      INVALID_SETUP, five are accepted. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-SETUP-OVER-FIFTEEN
   ruleset: tb
@@ -66,8 +76,20 @@
     - Which players volunteer to be the Travellers is the players' own choice, not the engine's.
   interactions:
     - Travellers have no vocabulary yet (see executions-and-exile.yaml); until they do, a game of more than fifteen players cannot be entered and stops.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-fifteen-players-accepted and
+      tb.setup-sixteen-players-all-from-bag-refused, and compared them with
+      en-wiki-setup (Secretly Choose Characters, "If there are more than fifteen
+      players in this game, then any excess players must volunteer to be
+      Travellers.") and zh-wiki-rules-summary (一、6): fifteen bag characters are
+      accepted, sixteen are refused. Not covered, because the engine runs no
+      Travellers (character-types.yaml): the permitted clause on which players
+      volunteer to be Travellers. Unbuilt: the build has not run this promotion.
 
 - id: GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS
   ruleset: tb
@@ -92,8 +114,23 @@
   interactions:
     - How many of each type is GEN-SETUP-TYPE-COUNTS.
     - A game is contained within its script, a hard rule (D84); this rule is its setup instance. Each character is held by at most one player (GEN-SETUP-NO-DUPLICATE-CHARACTERS).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-off-script-character-refused,
+      tb.setup-drawn-tokens-recorded-by-seat and
+      tb.setup-duplicate-character-refused, and compared them with en-wiki-setup
+      (Secretly Choose Characters, tokens "out of the chosen edition box", "Do
+      this secretly"), zh-wiki-rules-summary (一、6) and D84: a Pukka (edition
+      bmr in script-tool-roles) is refused, and an accepted setup stands in the
+      view exactly as entered, with nothing chosen or completed by the engine
+      and no event telling the players the characters in play. The duplicate
+      fixture's assumption that "No registered rule states D85 yet" is stale
+      (GEN-SETUP-NO-DUPLICATE-CHARACTERS is now registered and listed) but
+      decides nothing. Unbuilt: the build has not run this promotion.
 
 - id: GEN-SETUP-NO-DUPLICATE-CHARACTERS
   ruleset: tb
@@ -108,8 +145,17 @@
   interactions:
     - The owner's ground is that the tokens are drawn from one box with one token of each character (en-wiki-setup, Secretly Choose Characters, "Take all of the Townsfolk character tokens out of the chosen edition box"); the pinned text does not state the limit itself, so it is recorded as a house rule.
     - The Townsfolk the Drunk thinks they are is a separate limit (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY, D56).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-duplicate-character-refused and compared it
+      with house rule D85: a six-player setup that is legal in every other
+      respect but gives p1 and p2 both the Chef is refused with INVALID_SETUP.
+      A house rule; for a release a human also reviews it (D13). Unbuilt: the
+      build has not run this promotion.
 
 - id: GEN-SETUP-TYPE-COUNTS
   ruleset: tb
@@ -141,8 +187,26 @@
     - The sheet governs because the setup page says so (en-wiki-setup, Secretly Choose Characters, "choose the appropriate number for the number of players, as listed on the setup sheet."), and the Chinese passage above names the Traveller sheet; the glossaries say the Traveller sheet lists the counts (en-wiki-glossary, Townsfolk; zh-wiki-glossary, 镇民).
     - The 15+ column is for fifteen players with characters from the bag; any further player is a Traveller (GEN-SETUP-OVER-FIFTEEN). Fewer than five players is refused for Trouble Brewing (GEN-SETUP-TB-MIN-PLAYERS).
     - Characters with [square brackets] change these counts afterwards (GEN-SETUP-MODIFY-AT-SETUP-ONLY), and the total is then one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the accepted setups for five to fifteen players
+      (tb.setup-five-players-accepted through tb.setup-fifteen-players-accepted,
+      eleven fixtures), tb.setup-drunk-counts-as-outsider-accepted, and the
+      refusals tb.setup-five-players-no-demon-refused,
+      tb.setup-six-players-no-outsider-refused,
+      tb.setup-seven-players-two-minions-refused,
+      tb.setup-eight-players-two-outsiders-refused,
+      tb.setup-ten-players-one-minion-refused,
+      tb.setup-thirteen-players-two-minions-refused and
+      tb.setup-drunk-counted-as-townsfolk-refused. Each count was checked against
+      playerCountTable in script-tool-print-template (data.typ) and each type
+      against script-tool-roles. The Baron-adjusted count was checked in
+      tb.types-starting-alignment-fifteen-players-with-baron (every step read).
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
   ruleset: tb
@@ -162,8 +226,21 @@
     - Adding or removing characters for [square brackets] after setup.
   interactions:
     - A player who becomes such a character during the game is the general rule of abilities (en-wiki-abilities, "Square brackets indicate a different game setup, and this is not changed mid-game.").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-baron-becomes-imp-no-adjustment and compared it
+      with en-wiki-setup (Add and Remove Characters, "This happens right now, and
+      does not happen again once the game is underway.") and
+      zh-wiki-rules-summary (一、7): the Baron who becomes the Imp leaves the Saint
+      and the Drunk as the Outsiders, and no character is added or removed. The
+      setup-time adjustments were checked in
+      tb.setup-drunk-counts-as-outsider-accepted (the Drunk) and
+      tb.types-starting-alignment-fifteen-players-with-baron (the Baron's +2), both
+      read in full. Unbuilt: the build has not run this promotion.
 
 - id: GEN-SETUP-ONE-TOKEN-PER-PLAYER
   ruleset: tb
@@ -181,8 +258,20 @@
     - Every player of the game has exactly one character in the setup, and the setup gives no character to anyone who is not a player.
   forbidden:
     - Accepting a setup in which a player has no character or two, or a character belongs to no player.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-player-without-character-refused and
+      tb.setup-character-for-non-player-refused, and compared them with
+      en-wiki-setup (Add and Remove Characters, "the number of character tokens
+      will always equal the number of players") and zh-wiki-rules-summary
+      (一、7): a player with no character and a character for a non-player are
+      both refused. A player with two characters cannot be written, since the
+      setup maps each player to one character. Unbuilt: the build has not run
+      this promotion.
 
 - id: GEN-SETUP-BAG
   ruleset: tb
@@ -203,8 +292,20 @@
   forbidden:
     - The engine assigning characters to players, at random or otherwise.
     - Revealing one player's token to another.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.setup-drawn-tokens-recorded-by-seat and compared it
+      with en-wiki-setup (Pass Out Character Tokens) and zh-wiki-rules-summary
+      (一、9): the characters recorded for each player stand in the view in seat
+      order, with ids chosen so that seat order differs from alphabetical order,
+      and nothing is drawn or assigned by the engine. The Drunk's token was
+      checked in tb.setup-drunk-counts-as-outsider-accepted (every step read).
+      No event reveals a player's token to another. Unbuilt: the build has not
+      run this promotion.
 
 - id: GEN-SETUP-DRUNK-TOKEN
   ruleset: tb

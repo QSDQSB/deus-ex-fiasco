@@ -205,8 +205,20 @@
     - Undoing or not counting an execution because the player did not die.
   interactions:
     - Which effects stop the death is the rule of each character that does so.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.executions-dead-player-votes-once-and-is-executed and
+      compared it with en-wiki-states (Life and Death, "Sometimes, a player may be
+      executed but remain alive rather than die.") and zh-wiki-important-details
+      (三、1): the dead p1 is executed with no Died, the execution stands
+      (ExecutionAnnounced died false, the day ends, and a further nomination is
+      refused). Not reachable in Trouble Brewing, so not covered: an alive player
+      who is executed and survives, since no Trouble Brewing character stops an
+      execution's death. Unbuilt: the build has not run this promotion.
 
 - id: GEN-EXEC-DEAD-PLAYER
   ruleset: tb

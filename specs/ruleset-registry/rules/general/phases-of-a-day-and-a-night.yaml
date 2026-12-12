@@ -32,8 +32,20 @@
     - Two nights or two days in a row, or a game that begins with a day.
   interactions:
     - A night begins at dusk (GEN-PHASE-DUSK) and ends at dawn (GEN-PHASE-DAWN); a day begins just after that dawn and ends after its execution, or at the next dusk if it has none (GEN-EXEC-ENDS-DAY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-first-night-begins-at-dusk,
+      tb.phases-day-then-dusk-ends-poison and
+      tb.phases-second-night-no-minion-or-demon-info, and compared them with
+      en-wiki-glossary (Night, "The game begins with the night phase. Each day is
+      followed by a night. Each night is followed by a day.") and zh-wiki-glossary
+      (夜晚): the game opens on CloseEyes for night 1, opening nominations first is
+      refused, and night 1, day 1 and night 2 follow in turn. Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-PHASE-DUSK
   ruleset: tb
@@ -58,8 +70,21 @@
   interactions:
     - TB-POISONER-ENDS ends the Poisoner's poisoning at dusk.
     - Dusk follows the end of the day (GEN-EXEC-ENDS-DAY); the two are separate events.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-first-night-begins-at-dusk and
+      tb.phases-day-then-dusk-ends-poison, and compared them with
+      en-wiki-glossary (Dusk) and zh-wiki-glossary (黄昏): nothing happens before
+      the EyesClosed signal (a night action before it is refused), Dusk is its
+      own event naming the night after DayEnded, and the "until dusk" poisoning
+      lasts through the day and ends right after Dusk. Not reachable in Trouble
+      Brewing, so not covered: a character acting "at dusk" (none in Trouble
+      Brewing does, zh-wiki-night-order 黄昏). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-PHASE-NIGHT-ORDER
   ruleset: tb
@@ -85,8 +110,22 @@
   interactions:
     - A dead player is not woken (GEN-DEATH-NOT-WOKEN); a drunk or poisoned one is (GEN-DRUNK-POISON-NOT-TOLD).
     - Each character's own entry says when in the night order it acts.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-first-night-order-then-dawn,
+      tb.phases-minion-and-demon-info-seven-players,
+      tb.phases-minion-info-wakes-all-minions-together and
+      tb.phases-second-night-no-minion-or-demon-info, and compared them with
+      en-wiki-glossary (Night sheet), zh-wiki-rules-summary (二、2) and
+      zh-wiki-night-order (首个夜晚 and 其他夜晚, D26): on night 1, Minion info,
+      Demon info, the Poisoner, the Empath and the Spy are asked one at a time in
+      sheet order, not seat order; Minion info is one decision for two Minions;
+      night 2 uses the other-nights side. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-PHASE-MINION-INFO
   ruleset: tb
@@ -112,8 +151,23 @@
     - Giving Minion info with fewer than seven players, or on any night but the first.
   interactions:
     - The Spy's and the Recluse's registration as another character, alignment or type applies to abilities, and Minion info is not an ability (en-wiki-abilities, "That information is for the evil players at the beginning of the game, and has nothing to do with abilities."). The pinned texts do not say how registration applies to it; house rule D73 settles it, and is not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-minion-and-demon-info-seven-players,
+      tb.phases-minion-info-wakes-all-minions-together,
+      tb.phases-no-minion-or-demon-info-six-players and
+      tb.phases-second-night-no-minion-or-demon-info, and compared them with
+      en-wiki-glossary (Minion info), zh-wiki-glossary (爪牙信息),
+      zh-wiki-rules-summary (二、2) and house rule D73: with seven and ten players
+      one DeliveryConfirmation shows all actual Minions and the Demon, committed
+      only when confirmed; with six players, and on night 2, none is given. The
+      Spy shown as an actual Minion was also checked in
+      tb.phases-first-night-order-then-dawn (every step read). Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-PHASE-DEMON-INFO
   ruleset: tb
@@ -139,8 +193,23 @@
     - Giving Demon info with fewer than seven players, or on any night but the first.
   interactions:
     - As for Minion info (GEN-PHASE-MINION-INFO), registration applies to abilities and Demon info is not one; the pinned texts do not say how registration applies to it, and house rule D73 settles it, not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-minion-and-demon-info-seven-players,
+      tb.phases-minion-info-wakes-all-minions-together,
+      tb.phases-no-minion-or-demon-info-six-players and
+      tb.phases-second-night-no-minion-or-demon-info, and compared them with
+      en-wiki-glossary (Demon info), zh-wiki-glossary (恶魔信息),
+      zh-wiki-night-order (恶魔信息) and house rule D73: the Demon is shown the
+      actual Minions and offered the script's good characters not in play;
+      in-play, evil, off-script, two and four bluffs are refused; none is given
+      with six players or on night 2. Options were checked against
+      script-tool-roles (edition tb). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-PHASE-DAWN
   ruleset: tb
@@ -161,8 +230,19 @@
     - Reaching dawn while an entry of the night order before it is unresolved.
   interactions:
     - The announcements at dawn are GEN-PHASE-DAWN-ANNOUNCE and GEN-PHASE-DAWN-NOBODY-DIED.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-first-night-order-then-dawn and
+      tb.phases-day-then-dusk-ends-poison, and compared them with
+      en-wiki-glossary (Dawn) and zh-wiki-glossary (黎明): Dawn naming the night
+      is committed only after the last entry with work to do (the Spy) is
+      resolved, and day 1's OpenNominations follows. Not reachable in Trouble
+      Brewing, so not covered: a character acting "at dawn". Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-PHASE-DAWN-ANNOUNCE
   ruleset: tb
@@ -192,8 +272,22 @@
   interactions:
     - A dead player attacked again does not die and is not announced (GEN-DEATH-CANNOT-DIE-AGAIN).
     - When nobody died, GEN-PHASE-DAWN-NOBODY-DIED.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.imp.kills-alive-player-on-night-two and compared it
+      with en-wiki-abilities ("they only learn which players died, not how"),
+      zh-wiki-rules-summary (二、2) and the ruling under
+      phases-of-a-day-and-a-night.3: the Virgin killed on night 2 is announced
+      with DeathAnnounced right after Dawn, before anything of day 2, with no
+      cause (the event has only a player field). Not reachable in Trouble
+      Brewing, so not covered: the required and forbidden clauses on a player
+      who becomes alive again (no Trouble Brewing character resurrects, and the
+      vocabulary has no word for it). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-PHASE-DAWN-NOBODY-DIED
   ruleset: tb
@@ -211,5 +305,15 @@
     - The players are told that nobody died, as its own event naming the night.
   forbidden:
     - Saying why nobody died.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.phases-first-night-order-then-dawn and
+      tb.phases-day-then-dusk-ends-poison, and compared them with
+      zh-wiki-rules-summary (二、2, "如果没有人在夜晚死亡，也需要告诉玩家，但是不要说为什么没有人死亡。")
+      and its inferred English: after Dawn with no death, NobodyDiedAnnounced
+      naming the night is its own event; its vocabulary has only the night, so
+      no reason can be given. Unbuilt: the build has not run this promotion.
