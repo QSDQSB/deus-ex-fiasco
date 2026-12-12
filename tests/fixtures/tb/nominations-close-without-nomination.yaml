@@ -1,0 +1,99 @@
+id: tb.nominations-close-without-nomination
+title: The Storyteller may close nominations when nobody nominates, and no nomination is taken after the close
+ruleset: tb
+rules: [GEN-NOM-CLOSE]
+provenance:
+  independent: true
+  basis: >-
+    GEN-NOM-CLOSE (en-inferred-rules-summary nominations.5 with
+    zh-wiki-rules-summary, 三、白天阶段, 2.提名与投票, "一旦你觉得当天的提名和投票已经足够多了，
+    或者已经没有玩家再发起提名了，就给出当天的最后一次提名机会。"; and "如果没有人再发起提名，
+    那么宣布当天白天的提名阶段结束。") lets the Storyteller close nominations when no
+    more players are nominating, which includes a day on which nobody
+    nominates (zh-wiki-rules-summary 三、3, "如果玩家们不打算提名任何人……这个白天都会以无人被处决而结束").
+    The close is its own event naming the day, and no nomination is accepted
+    after it. Day 1 is reached as in tb.nominations-open-on-day-one. Nobody
+    was nominated, so nobody is about to die and there is no execution
+    (GEN-EXEC-AT-CLOSE), and nothing is committed for it. A day without an
+    execution ends only at the Storyteller's signal that the players have
+    closed their eyes (GEN-EXEC-ENDS-DAY timing, GEN-PHASE-DUSK), so that signal
+    for night 2 is what is pending after the close; the Nominate action is
+    no longer pending. The night that follows is not played, because the Imp
+    acts on night 2 and has no registered rule.
+assumptions:
+  - "`players` is the seat order; seat numbers increase clockwise (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
+  - The way to day 1 (CloseEyes citing GEN-PHASE-DUSK; Dusk, Dawn and NobodyDiedAnnounced each citing the rule its vocabulary doc comment names, in that order; OpenNominations alone pending on day 1) is as assumed in tb.nominations-open-on-day-one.
+  - The Nominate prompt lists players in seat order and is listed before CloseNominations. The rule the Nominate decision cites is not asserted.
+  - The vocabulary has no separate word for the last call; CloseNominations stands for the last call and the close together.
+  - When nominations close with nobody about to die, no event is committed for the absence of an execution, DayEnded is not committed until the dusk signal, and the dusk signal for night 2 is the only pending decision.
+  - An answer sent to a decision it does not answer is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PlayerAction
+          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
+  - note: A nomination does not answer the Storyteller's close.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody nominates; the Storyteller closes nominations for day 1.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - note: After the close, a nomination is refused.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: After the close, nominations are not opened again the same day.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: OpenNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

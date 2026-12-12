@@ -1,0 +1,90 @@
+id: tb.nominations-malformed-nomination-refused
+title: A nomination must name a nominator and a nominee who are players in the game
+ruleset: tb
+rules: [GEN-NOM-NOMINATION]
+provenance:
+  independent: true
+  basis: >-
+    GEN-NOM-NOMINATION (en-wiki-glossary, Nomination, "The act of declaring a
+    group vote to execute a player, which is echoed by the Storyteller.";
+    zh-wiki-glossary, 提名) requires that a nomination name the nominator and
+    the nominee: a player nominates a player. An answer that leaves out
+    either, or names someone who is not a player in this game, is not a
+    nomination and is refused, leaving the Nominate action pending. Day 1 and
+    the call for nominations are reached as in tb.nominations-open-on-day-one.
+    No nomination is accepted here: what follows an accepted nomination is the
+    vote on it, which has no vocabulary yet.
+assumptions:
+  - "`players` is the seat order; seat numbers increase clockwise (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
+  - The way to day 1 is as assumed in tb.nominations-open-on-day-one.
+  - The Nominate decision cites GEN-NOM-ONE-AT-A-TIME, the rule its vocabulary doc comment names in parentheses, as the other prompts' doc comments name theirs. If it cites GEN-NOM-NOMINATION instead, the inputs below select no decision and this fixture fails for that reason alone.
+  - An answer missing a field, or naming a player id not in `players`, is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-NOM-ONE-AT-A-TIME
+          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
+  - note: No nominee is named.
+    input:
+      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      answer: { type: Nominated, nominator: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: No nominator is named.
+    input:
+      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      answer: { type: Nominated, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The nominee is not a player in this game.
+    input:
+      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      answer: { type: Nominated, nominator: p1, nominee: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The nominator is not a player in this game.
+    input:
+      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      answer: { type: Nominated, nominator: p9, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A call for nominations does not answer the Nominate action.
+    input:
+      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      answer: { type: OpenNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
