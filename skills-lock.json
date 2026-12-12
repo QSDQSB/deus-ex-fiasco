@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "rust": {
+      "commit": "644553d0afd8c42fb4175b7174021155e789c9cf",
+      "computedHash": "30731046f87da0a930de347cdeb843430f3a8daca69f92b179a62301fc08cabb",
+      "skillPath": "agents/skills/rust/SKILL.md",
+      "source": "nazozokc/dotfiles",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
