@@ -1,0 +1,77 @@
+id: tb.types-starting-alignment-ten-players-fortune-teller
+title: Ten players holding the Trouble Brewing characters the fifteen-player case leaves out; each starts good or evil by type, and the Red Herring is offered among the good players only
+ruleset: tb
+rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Together with
+    tb.types-starting-alignment-fifteen-players-with-baron this puts every
+    Trouble Brewing character of GEN-TYPE-TB-CHARACTERS in a setup (the
+    Washerwoman in both). Types (script-tool-roles, edition tb, team): Fortune
+    Teller, Ravenkeeper, Virgin, Slayer, Soldier, Mayor, Washerwoman are
+    Townsfolk; Poisoner and Scarlet Woman are Minions; Imp is the Demon. D75
+    gives 7, 0, 2, 1 for ten players, which this setup is.
+    GEN-TYPE-STARTING-ALIGNMENT: Townsfolk start good, Minions and Demons evil
+    (en-wiki-glossary, Good and Evil; zh-wiki-glossary, 善良 and 邪恶).
+    GEN-ALIGN-GOOD-OR-EVIL: each player has exactly one alignment. A sober
+    Fortune Teller is in play, so the game opens on the choice of the Red
+    Herring before the call to close eyes (D80;
+    TB-FORTUNETELLER-RED-HERRING-SETUP), whose options are the good players,
+    the Fortune Teller included (its prompt's doc comment). Those are exactly
+    the players whose starting alignment is good, so the options also show
+    the starting alignments.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - ChooseRedHerring is a StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-SETUP, with options in seat order, as in tb.fortuneteller.chooses-self-and-red-herring-yes; nothing is committed before it.
+  - The view may be asserted on the opening step; `thinks` and `poisoned_by` serialise as null when absent.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: fortuneteller
+    p02: poisoner
+    p03: ravenkeeper
+    p04: virgin
+    p05: imp
+    p06: slayer
+    p07: scarletwoman
+    p08: soldier
+    p09: mayor
+    p10: washerwoman
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p01, options: [p01, p03, p04, p06, p08, p09, p10] }
+      view:
+        players:
+          - { player: p01, character: fortuneteller, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p02, character: poisoner, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p03, character: ravenkeeper, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p04, character: virgin, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p05, character: imp, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p06, character: slayer, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p07, character: scarletwoman, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p08, character: soldier, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p09, character: mayor, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p10, character: washerwoman, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+  - note: An evil player cannot be the Red Herring.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p07 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

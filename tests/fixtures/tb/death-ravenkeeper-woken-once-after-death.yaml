@@ -1,0 +1,168 @@
+id: tb.death-ravenkeeper-woken-once-after-death
+title: The Ravenkeeper, whose ability happens when they die at night, is woken after dying; on a later night the dead Ravenkeeper is not woken again
+ruleset: tb
+rules: [GEN-DEATH-KEEPS-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-DEATH-KEEPS-ABILITY
+    (en-wiki-abilities, "If the ability says 'even if dead' or happens when the
+    character dies, it does so."; zh-wiki-important-details, 二、角色能力, 4):
+    the part of the ability that happens when the character dies still works
+    after the death, an exception to GEN-DEATH-NOT-WOKEN; forbidden,
+    "Extending it to any part of the ability its text does not cover". The
+    Ravenkeeper's ability happens when they die at night
+    (TB-RAVENKEEPER-WAKES, "If the Ravenkeeper died tonight, wake them."). The
+    game to the dawn of night 2 is tb.ravenkeeper.killed-at-night-learns-character:
+    p1 Ravenkeeper, p2 Virgin, p3 Scarlet Woman, p4 Imp, p5 Soldier; the Imp
+    kills p1, the Storyteller resolves the ability at its place in the night
+    order (GEN-ABILITY-DEATH-TRIGGER-TIMING), and the dead p1 chooses p4 and
+    is shown the Imp. Day 2 has no nominations. Night 3: the Imp kills the
+    Virgin p2. The Ravenkeeper died on night 2, not "tonight", so their
+    ability does not happen again, and as a dead player they are not woken
+    for it (GEN-DEATH-NOT-WOKEN): no Ravenkeeper decision is asked, and dawn
+    follows. Three players are alive after night 3, so the game goes on.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Decision kinds, cited rules and event order to the dawn of night 2 are as in tb.ravenkeeper.killed-at-night-learns-character.
+  - Days with no nominations go OpenNominations, NominationsOpen (matched by type and day), CloseNominations, and DayEnded is committed at the next dusk.
+  - The Virgin's death triggers nothing, so no death-trigger timing is asked for p2.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: ravenkeeper, p2: virgin, p3: scarletwoman, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Ravenkeeper dies at night; their ability happens on that death.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, character: ravenkeeper, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, character: ravenkeeper, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The dead Ravenkeeper is woken and chooses.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p4 }
+      pending:
+        - { rule: TB-RAVENKEEPER-LEARNS, prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p4, options: [imp] } }
+  - input:
+      decision: { rule: TB-RAVENKEEPER-LEARNS }
+      answer: { type: RavenkeeperShown, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RavenkeeperShown, ravenkeeper: p1, target: p4, character: imp }, rules: [TB-RAVENKEEPER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Virgin dies; the Ravenkeeper, dead since night 2, is not woken again, and dawn follows.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }

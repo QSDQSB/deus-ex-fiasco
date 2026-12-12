@@ -1,0 +1,31 @@
+id: tb.types-spy-in-outsider-place-refused
+title: A six-player setup with the Spy in place of the Outsider is refused; the Spy is a Minion, whatever it may register as
+ruleset: tb
+rules: [GEN-TYPE-TB-CHARACTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources and specs/decisions.md; no implementation code was read and
+    the engine was not run. GEN-TYPE-TB-CHARACTERS: the Spy is of team minion
+    in script-tool-roles (edition tb); registering as an Outsider is the Spy's
+    registration rule, not its type (interaction). So this setup is 3
+    Townsfolk (Washerwoman, Chef, Empath), 0 Outsiders, 2 Minions (Spy,
+    Poisoner), 1 Demon (Imp), against D75's 3, 1, 1, 1 for six players
+    (GEN-SETUP-TYPE-COUNTS); no character here adjusts the counts. It would
+    fit only if the Spy were counted as the Outsider it may register as.
+    Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as earlier setup refusals are (tb.setup-off-script-character-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: spy, p5: poisoner, p6: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

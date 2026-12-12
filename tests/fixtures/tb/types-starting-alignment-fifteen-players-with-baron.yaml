@@ -1,0 +1,93 @@
+id: tb.types-starting-alignment-fifteen-players-with-baron
+title: Fifteen players with the Baron; each player starts good or evil by the type of their actual character, the Drunk, the Recluse and the Spy included
+ruleset: tb
+rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-TYPE-TB-CHARACTERS
+    (script-tool-roles, edition tb, field team): Washerwoman, Librarian,
+    Investigator, Chef, Empath, Undertaker, Monk are Townsfolk; Butler, Drunk,
+    Recluse, Saint are Outsiders; Poisoner, Spy, Baron are Minions; Imp is the
+    Demon. Counts: D75 gives 9, 2, 3, 1 for fifteen (data.typ,
+    playerCountTable, column 15+), and the Baron moves two Townsfolk to
+    Outsiders (TB-BARON-PLUS-TWO-OUTSIDERS), so 7, 4, 3, 1, which this setup
+    is, and it is accepted only if every character has the listed type.
+    GEN-TYPE-STARTING-ALIGNMENT (en-wiki-states, "Characters start as either
+    good or evil"; en-wiki-glossary, Good, "Townsfolk and Outsiders ... start
+    as good." and Evil, "Minions and Demons ... start as evil."; zh-wiki-glossary,
+    善良 and 邪恶): each player's alignment is set from their actual character's
+    type. Required, "the Drunk starts good because the Drunk is an Outsider",
+    and forbidden, "Setting the starting alignment from a perceived or
+    registered character": so the Drunk p06 (thinks they are the Soldier,
+    TB-DRUNK-SETUP) is Good, the Recluse p10, who may register as evil, is
+    Good, and the Spy p08, who may register as good, is Evil.
+    GEN-ALIGN-GOOD-OR-EVIL (en-wiki-states, "At any given time, a player is
+    either good or evil."): every player has exactly one alignment. Nobody has
+    acted, so all are alive, unpoisoned, and only the Drunk thinks they are
+    another character. No Fortune Teller is in play, so the game opens on the
+    dusk signal of night 1 (GEN-PHASE-DUSK, D70, D80).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.setup-drawn-tokens-recorded-by-seat; the view may be asserted on the opening step.
+  - "The Soldier the Drunk thinks they are is not another player's character (D56), and no rule asks for anything about it at setup."
+  - "`thinks` serialises as null when absent and as the bare character id otherwise, as tb.setup-baron-becomes-imp-no-adjustment asserts."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+  - { id: p13, seat: 13, name: p13 }
+  - { id: p14, seat: 14, name: p14 }
+  - { id: p15, seat: 15, name: p15 }
+setup:
+  characters:
+    p01: washerwoman
+    p02: butler
+    p03: librarian
+    p04: poisoner
+    p05: investigator
+    p06: drunk
+    p07: chef
+    p08: spy
+    p09: empath
+    p10: recluse
+    p11: undertaker
+    p12: baron
+    p13: monk
+    p14: saint
+    p15: imp
+  drunk: [{ player: p06, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+      view:
+        players:
+          - { player: p01, character: washerwoman, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p02, character: butler, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p03, character: librarian, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p04, character: poisoner, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p05, character: investigator, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p06, character: drunk, thinks: soldier, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p07, character: chef, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p08, character: spy, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p09, character: empath, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p10, character: recluse, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p11, character: undertaker, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p12, character: baron, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p13, character: monk, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p14, character: saint, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p15, character: imp, thinks: null, alignment: Evil, life: Alive, poisoned_by: null }

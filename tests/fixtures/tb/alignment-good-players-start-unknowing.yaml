@@ -1,0 +1,89 @@
+id: tb.alignment-good-players-start-unknowing
+title: With seven players the evil players are shown each other on the first night, and no good player is shown anyone
+ruleset: tb
+rules: [GEN-ALIGN-GOOD-START-UNKNOWING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-ALIGN-GOOD-START-UNKNOWING
+    (en-wiki-alignment, Good, "Good players do not start knowing each other"),
+    forbidden, "Showing a good player, at setup or on the first night, who any
+    other player is, other than as an ability gives"; its interaction, evil
+    players do start knowing each other in games of seven or more
+    (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO). Seven players, D75's 5, 0,
+    1, 1: p1 Soldier, p2 Virgin, p3 Poisoner, p4 Slayer, p5 Mayor, p6 Imp, p7
+    Ravenkeeper. None of the five Townsfolk has a first-night entry
+    (zh-wiki-night-order, 首个夜晚; the Ravenkeeper wakes only on a night they
+    die), so no ability shows a good player anything. Night 1: dusk, Minion
+    info (the Minion p3 is shown the Demon p6), Demon info (p6 is shown p3 and
+    three good characters not in play), the Poisoner, dawn, nobody died. Every
+    event and every pending decision of the first night is listed, and none
+    shows a good player who any other player is.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Decision kinds, cited rules, the seat order of player lists and the alphabetical order of ShowDemonInfo's options are as in tb.phases-minion-and-demon-info-seven-players. The options are the 17 good characters of Trouble Brewing less the five in play.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: poisoner, p4: slayer, p5: mayor, p6: imp, p7: ravenkeeper }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The first thing shown on night 1 is shown to the evil players.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p3], demon: p6 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p3], demon: p6 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p6
+            minions: [p3]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, monk, recluse, saint, undertaker, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p6, minions: [p3], bluffs: [chef, monk, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5, p6, p7] } }
+  - note: Night 1 ends with nothing shown to any good player.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

@@ -1,0 +1,31 @@
+id: tb.types-recluse-in-minion-place-refused
+title: A five-player setup with the Recluse in place of the Minion is refused; the Recluse is an Outsider, whatever it may register as
+ruleset: tb
+rules: [GEN-TYPE-TB-CHARACTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources and specs/decisions.md; no implementation code was read and
+    the engine was not run. GEN-TYPE-TB-CHARACTERS: the Recluse is of team
+    outsider in script-tool-roles (edition tb), and its interaction says how a
+    player registers as a type to another ability "is that character's
+    registration rule ..., not their type"; forbidden, "Giving a character a
+    type from anywhere but these sources". So this setup is 3 Townsfolk
+    (Washerwoman, Chef, Empath), 1 Outsider (Recluse), 0 Minions, 1 Demon
+    (Imp), against D75's 3, 0, 1, 1 for five players (GEN-SETUP-TYPE-COUNTS),
+    and no character here adjusts the counts. It would fit only if the Recluse
+    were counted as the Minion it may register as. Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as earlier setup refusals are (tb.setup-off-script-character-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: recluse, p5: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

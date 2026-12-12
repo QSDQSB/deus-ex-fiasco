@@ -1,0 +1,165 @@
+id: tb.alignment-spy-registered-good-stays-evil-and-loses
+title: The Spy registers as good to the Empath but stays evil, and loses with evil when the Imp is executed
+ruleset: tb
+rules: [GEN-ALIGN-REGISTERED-NOT-ACTUAL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-ALIGN-REGISTERED-NOT-ACTUAL
+    (en-wiki-glossary, Register, "if a good player 'registers as evil' they
+    are still good (and win when good wins)" (inner quotes simplified); zh-wiki-glossary, 当作): a
+    registration is recorded for the determination it was made for and the
+    actual alignment is unchanged; which team the player wins or loses with
+    follows the actual alignment. Night 1 is that of
+    tb.spy-registers-good-to-empath (same setup: p1 Imp, p2 Spy, p3 Empath, p4
+    Soldier, p5 Mayor): the Storyteller registers the Spy as good for the
+    Empath, the Empath learns 0, the Spy is shown the Grimoire as it stands
+    (TB-SPY-SEES-GRIMOIRE), then dawn and nobody died. At dawn the Spy's
+    actual alignment is still Evil. Day 1: p3 nominates the Imp p1, three of
+    five vote (needed 3), p1 is about to die, is executed at the close and
+    dies; no Scarlet Woman is in play, so good wins (GEN-END-GOOD-WINS) and the
+    win names the team Good. The Spy's actual alignment is still Evil at the
+    end, so the Spy is not among good's winners (GameWon's doc comment, "every
+    player whose actual alignment is team wins").
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1 decisions and events, their kinds and cited rules, are as in tb.spy-registers-good-to-empath and tb.virgin.spy-registers-townsfolk-executed; the Empath's own event is matched without its rules.
+  - Day 1 is as in tb.game-end-good-wins-imp-executed; Died and GameWon are matched without their rules, and GameWon follows the death directly (D72).
+  - "RecordVote's may_vote is not asserted: the nominee p1 is in the first seat, where counting order (clockwise, ending with the nominee) and seat order differ."
+  - No registration of the Spy is asked during the day, since no ability's outcome there depends on it (D65).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: imp, p2: spy, p3: empath, p4: soldier, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            options: [Good, Evil]
+  - note: The Spy registers as good for the Empath; the registration is its own event and leaves the Spy evil.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - { kind: StorytellerDecision, rule: TB-EMPATH-COUNT, prompt: { type: EmpathLearns, empath: p3, options: [0] } }
+      view:
+        players:
+          - { player: p1, alignment: Evil }
+          - { player: p2, character: spy, alignment: Evil }
+          - { player: p3, alignment: Good }
+          - { player: p4, alignment: Good }
+          - { player: p5, alignment: Good }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p3, number: 0 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] } }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p2, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: imp, alignment: Evil, life: Alive }
+          - { player: p2, character: spy, alignment: Evil, life: Alive }
+          - { player: p3, character: empath, alignment: Good, life: Alive }
+          - { player: p4, character: soldier, alignment: Good, life: Alive }
+          - { player: p5, character: mayor, alignment: Good, life: Alive }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p2, p3, p4, p5] } }
+  - note: The Imp is executed and dies; good wins, and the Spy, who registered as good, is not on the winning team.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+      view:
+        players:
+          - { player: p1, character: imp, alignment: Evil, life: Dead }
+          - { player: p2, character: spy, alignment: Evil, life: Alive }
+          - { player: p3, character: empath, alignment: Good, life: Alive }
+          - { player: p4, character: soldier, alignment: Good, life: Alive }
+          - { player: p5, character: mayor, alignment: Good, life: Alive }
