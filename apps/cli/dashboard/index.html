@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clocktower progress</title>
-<meta name="claude:search" content="A bilingual English and Chinese progress dashboard for a rule engine project. It shows the roadmap stages around a clock face, the owner's queue of open decision points and language findings, a grid of every character, topic and jinx list with its five steps, the rule ledger and the list of recorded decisions. Also known as a project tracker or status board.">
+<meta name="claude:search" content="A bilingual English and Chinese progress dashboard for a rule engine project. It shows the roadmap stages around a clock face, the owner's queue of open decision points and language findings, a grid of every character, topic and jinx list with its five steps, and the rule ledger. Also known as a project tracker or status board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Playfair+Display:wght@700&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -57,11 +57,11 @@ textarea{width:100%;font:16px/1.5 var(--ui);border-radius:10px;border:1px solid 
 .save{background:var(--ink);color:var(--ground);border:1px solid var(--ink);margin-top:10px}
 .save:disabled{opacity:.4;cursor:default}
 .status{font-size:14px;color:var(--ink-3);margin:12px 0 0}
-.status.rec{color:var(--ink-2)}
-.status.rec .eyebrow{color:var(--brass);margin-right:6px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .win{outline:0;background:var(--ground-2);border-radius:10px;box-shadow:var(--shadow);padding:clamp(16px,2.5vw,28px);margin-bottom:28px}
 .win-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
 .win-top h3{display:flex;align-items:baseline;gap:12px;margin:0;font-size:22px}
+.win h3:focus{outline:0}.win h3:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
 .win-top h3 span{font:400 14px/1 var(--ui);color:var(--ink-3)}
 .nav{display:flex;align-items:center;gap:4px}
 .nav button{background:none;color:var(--ink-2);border:1px solid var(--line);min-width:44px;padding:10px;font-size:18px;line-height:1}
@@ -114,9 +114,6 @@ details[open]>summary::before{transform:rotate(45deg)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}
-.dec{columns:2 340px;column-gap:40px;margin:0;padding:0;list-style:none}
-.dec li{break-inside:avoid;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
-.dec b{font-family:var(--figure);font-weight:400;color:var(--brass)}
 footer{color:var(--ink-3);font-size:13px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px}}
 @media(max-width:600px){.sum button{grid-template-columns:minmax(0,1fr) auto}.sum button>.quiet{grid-column:1/-1}.pair{grid-template-columns:minmax(0,1fr)}.pair figure,.pair figure+figure{padding:0}.pair figure+figure{border-inline-start:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.keys{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -133,10 +130,9 @@ footer{color:var(--ink-3);font-size:13px}
   </div>
 </div></header>
 <main>
-  <section class="band"><div class="wrap"><h2 id="qh"></h2><div id="qs"></div></div></section>
+  <section class="band"><div class="wrap"><h2 id="qh"></h2><p class="sr" id="live-count" aria-live="polite"></p><p class="sr" id="live-result" role="status"></p><div id="qs"></div></div></section>
   <section class="band"><div class="wrap"><h2 id="gh"></h2><p class="note" id="gn"></p><div id="gs"></div></div></section>
   <section class="band"><div class="wrap"><h2 id="lh"></h2><div id="ls"></div></div></section>
-  <section class="band"><div class="wrap"><h2 id="dh"></h2><ul class="dec" id="ds"></ul></div></section>
 </main>
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 <script id="data" type="application/json">"__DATA__"</script>
@@ -152,10 +148,23 @@ const S = k => t(D.strings.ui[k]);
 let answers = {}, db = null, dbState = 'wait', chosen = {}, win = 0;
 // The window's drafts: {option, note, at} per finding id, kept across reloads until submitted (D48).
 const DRAFTS = 'clocktower-finding-drafts';
-let drafts = {}, view = 'finding', sent = null, advance = 0;
-try { drafts = JSON.parse(localStorage.getItem(DRAFTS) || '{}') || {}; } catch (e) {}
-for (const id of Object.keys(drafts)) if (!D.findings.some(f => f.id === id)) delete drafts[id];
+let view = 'finding', sent = null, advance = 0, submitting = false;
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// Only well-formed drafts of queued findings are kept; option '' is a note typed before a choice.
+const load = () => {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(DRAFTS) || '{}'); } catch (e) {}
+  const out = {};
+  if (!isObject(raw)) return out;
+  for (const f of D.findings) {
+    const d = Object.hasOwn(raw, f.id) ? raw[f.id] : null;
+    if (isObject(d) && (d.option === '' || f.choices.includes(d.option)) && typeof d.note === 'string' && typeof d.at === 'number') out[f.id] = { option: d.option, note: d.note, at: d.at };
+  }
+  return out;
+};
+let drafts = load();
 const keep = () => { try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (e) {} };
+const same = (d, s) => !!d && !!s && d.option === s.option && (d.note || '').trim() === (s.note || '').trim();
 const draft = id => drafts[id] || (drafts[id] = { option: '', note: '', at: 0 });
 const ready = id => !!drafts[id]?.option;
 const undecided = f => !ready(f.id) && !answers[f.id];
@@ -180,8 +189,8 @@ const title = g => g.many ? S('m2') : t(D.stages[g.stages[0]]);
 const rowById = id => D.rows.find(r => r.id === id);
 const script = id => D.strings.scripts.find(x => x.id === id);
 const rowName = r => r.kind === 'jinxes' ? t(script(r.script)) + (lang === 'zh' ? '：' : ': ') + t(r) : t(r);
-const isQuestion = item => D.questions.some(q => q.id === item.subject && q.status === 'open');
-const isFinding = item => !isQuestion(item) && (rowById(item.subject)?.pending_findings.length > 0);
+const isQuestion = item => item.kind === 'question';
+const isFinding = item => item.kind === 'finding';
 
 function clock() {
   const n = groups.length;
@@ -231,10 +240,9 @@ function windowHtml() {
   const k = D.findings.filter(f => ready(f.id)).length;
   const fill = (key, v) => esc(S(key)).replace('{n}', `<span class="fig">${v}</span>`);
   let result = '';
-  if (sent?.n) result += `<p class="status">${esc(S(sent.n === 1 ? 'submittedOne' : 'submitted')).replace('{n}', sent.n)}</p>`;
-  if (sent?.failed.length) result += `<p class="status">${esc(S('submitFailed').replace('{ids}', sent.failed.join(', ')))}</p>`;
-  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${db && k ? '' : 'disabled'}>${fill(k === 1 ? 'submitOne' : 'submit', k)}</button>` +
-    `${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}<div role="status">${result}</div></div>`;
+  for (const line of sentLines()) result += `<p class="status">${esc(line)}</p>`;
+  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${db && k && !submitting ? '' : 'disabled'}>${fill(k === 1 ? 'submitOne' : 'submit', k)}</button>` +
+    `${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}<div id="result">${result}</div></div>`;
   const open = `<section class="win" id="win" tabindex="-1" aria-label="${esc(S('differences'))}">`;
   if (view === 'summary') {
     const rows = D.findings.map((f, i) => {
@@ -242,39 +250,61 @@ function windowHtml() {
       if (!d) return '';
       return `<li><button type="button" id="jump-${esc(f.id)}" data-jump="${i}"><b>${esc(f.id)}</b><span>${esc(choiceName(d.option))}${ready(f.id) ? '' : ` <span class="quiet">${esc(S('submittedMark'))}</span>`}</span><span class="quiet">${esc(d.note || '')}</span></button></li>`;
     }).join('');
-    return `${open}<h3>${esc(S('yourRulings'))}</h3><p class="says">${esc(S('summaryNote'))}</p><ul class="sum">${rows}</ul>${submit}</section>`;
+    return `${open}<h3 id="win-h" tabindex="-1">${esc(S('yourRulings'))}</h3><p class="says">${esc(S('summaryNote'))}</p><ul class="sum">${rows}</ul>${submit}</section>`;
   }
   const f = D.findings[win], a = answers[f.id], d = drafts[f.id], pick = d?.option || a?.option;
   const side = (key, l, absent) => `<figure><figcaption>${esc(S(key))}</figcaption>${f[l === 'en' ? 'english' : 'chinese'] == null ? `<p class="absent">${esc(S(absent))}</p>` : `<blockquote lang="${l}">${esc(f[l === 'en' ? 'english' : 'chinese'])}</blockquote>`}</figure>`;
-  const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${c}" data-f="${esc(f.id)}" data-o="${c}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
+  const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${esc(c)}" data-f="${esc(f.id)}" data-o="${esc(c)}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
   const status = a && !ready(f.id) ? `<p class="status">${esc(S('saved'))}${lang === 'zh' ? '：' : ': '}${esc(choiceName(a.option))}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
   const note = `<textarea id="fnote-${esc(f.id)}" placeholder="${esc(S('rulingNote'))}" aria-label="${esc(S('rulingNote'))}">${esc(d?.note || (d ? '' : a?.note) || '')}</textarea>`;
   const count = esc(S('countOf')).replace('{n}', `<span class="fig">${win + 1}</span>`).replace('{m}', `<span class="fig">${n}</span>`);
-  return `${open}<div class="win-top"><h3>${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
-    (n > 1 ? `<div class="nav"><button type="button" id="nav-prev" data-nav="-1" aria-label="${esc(S('previous'))}">‹</button><output aria-live="polite">${count}</output><button type="button" id="nav-next" data-nav="1" aria-label="${esc(S('nextFinding'))}">›</button></div>` : '') +
+  return `${open}<div class="win-top"><h3 id="win-h" tabindex="-1">${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
+    (n > 1 ? `<div class="nav"><button type="button" id="nav-prev" data-nav="-1" aria-label="${esc(S('previous'))}">‹</button><output>${count}</output><button type="button" id="nav-next" data-nav="1" aria-label="${esc(S('nextFinding'))}">›</button></div>` : '') +
     `</div><p class="facts"><span>${esc(t(D.strings.kind[f.kind]))}</span><b>${esc(t(D.strings.impact[f.impact]))}</b></p>` +
     `<div class="pair">${side('textEn', 'en', 'absentEn')}${side('textZh', 'zh', 'absentZh')}</div>` +
     `<p class="says">${esc(f.says[lang])}</p><a href="${esc(f.url)}">${esc(S('openLine'))}</a>` +
     `${note}<div class="choices" role="group" aria-label="${esc(S('yourRuling'))}">${opts}</div>${status}${submit}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
 }
-const move = d => { clearTimeout(advance); if (view === 'summary') view = 'finding'; else win += d; questions(); };
-// After a choice: the next finding with no ruling yet, or the summary when none is left.
+// The submit result, as shown in the window and told to a screen reader.
+const sentLines = () => [
+  sent?.n ? S(sent.n === 1 ? 'submittedOne' : 'submitted').replace('{n}', sent.n) : '',
+  sent?.failed.length ? S('submitFailed').replace('{ids}', sent.failed.join(', ')) : '',
+].filter(Boolean);
+// Navigation and edits clear the result of the last submit.
+const unsend = () => { sent = null; $('result')?.replaceChildren(); $('live-result').textContent = ''; };
+const move = d => { clearTimeout(advance); unsend(); if (view === 'summary') view = 'finding'; else win += d; questions(); };
+// After a choice: the next finding with no ruling yet, or the summary when none is left; focus goes to its heading.
 const onward = () => {
   const n = D.findings.length;
-  for (let s = 1; s <= n; s++) if (undecided(D.findings[(win + s) % n])) { win = (win + s) % n; view = 'finding'; return questions(); }
-  view = 'summary'; questions();
-};
-async function submit(b) {
-  const ids = D.findings.map(f => f.id).filter(ready);
-  if (!db || !ids.length) return;
-  b.disabled = true;
-  const at = Date.now();
-  const results = await Promise.allSettled(ids.map(id => db.doc('answers/' + id).set({ question: id, option: drafts[id].option, note: (drafts[id].note || '').trim(), at })));
-  const failed = ids.filter((_, i) => results[i].status === 'rejected');
-  for (const id of ids) if (!failed.includes(id)) delete drafts[id];
-  keep();
-  sent = { n: ids.length - failed.length, failed };
+  view = 'summary';
+  for (let s = 1; s <= n; s++) if (undecided(D.findings[(win + s) % n])) { win = (win + s) % n; view = 'finding'; break; }
   questions();
+  $('win-h')?.focus();
+};
+// A write that throws, rejects or does not settle within 15 s has failed.
+const write = (id, value) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('timeout')), 15000);
+  Promise.resolve().then(() => db.doc('answers/' + id).set(value)).then(resolve, reject).finally(() => clearTimeout(timer));
+});
+async function submit() {
+  const ids = D.findings.map(f => f.id).filter(ready);
+  if (submitting || !db || !ids.length) return;
+  submitting = true; unsend(); questions();
+  // What is written; a draft changed while the writes run is kept.
+  const snap = Object.fromEntries(ids.map(id => [id, { option: drafts[id].option, note: drafts[id].note || '' }]));
+  let failed = ids;
+  try {
+    const at = Date.now();
+    const results = await Promise.allSettled(ids.map(id => write(id, { question: id, option: snap[id].option, note: snap[id].note.trim(), at })));
+    failed = ids.filter((_, i) => results[i].status === 'rejected');
+    for (const id of ids) if (!failed.includes(id) && drafts[id]?.option === snap[id].option && (drafts[id].note || '') === snap[id].note) delete drafts[id];
+    keep();
+  } finally {
+    submitting = false;
+    sent = { n: ids.length - failed.length, failed };
+    questions();
+    $('live-result').textContent = sentLines().join(' ');
+  }
 }
 
 const chips = r => r.pending_findings.map(p => `<a href="${esc(p.url)}" title="${esc(t(D.strings.impact[p.impact]))}">${esc(p.id)}</a>`).join('');
@@ -283,13 +313,10 @@ function questions() {
   $('qh').textContent = S('queue');
   const card = q => {
     const a = answers[q.id], pick = chosen[q.id] ?? a?.option;
-    const rec = q.status === 'recorded';
-    const opts = q.options.map(o => `<button type="button" class="opt" id="o-${esc(q.id)}-${esc(o.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${pick === o.id}" ${rec ? 'disabled' : ''}><b>${esc(o.id)}</b><span>${esc(t(o))}</span>${o.recommended ? `<em><span class="eyebrow">${esc(S('recommended'))}</span></em>` : ''}</button>`).join('');
-    let status = '';
-    if (rec) status = `<p class="status rec"><span class="eyebrow">${esc(S('recordedAs'))} ${esc(q.record)}</span>${esc(t(D.decisions.find(d => d.id === q.record)))}</p>`;
-    else if (a) status = `<p class="status">${esc(S('saved'))}: ${esc(a.option)}${a.note ? ' · ' + esc(a.note) : ''}</p>`;
-    const form = rec ? '' : (dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` :
-      `<textarea id="note-${esc(q.id)}" placeholder="${esc(S('note'))}" aria-label="${esc(S('note'))}">${esc(chosen['n' + q.id] ?? a?.note ?? '')}</textarea><button type="button" class="save" data-save="${esc(q.id)}" ${db ? '' : 'disabled'}>${esc(S('answer'))}</button>`);
+    const opts = q.options.map(o => `<button type="button" class="opt" id="o-${esc(q.id)}-${esc(o.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${pick === o.id}"><b>${esc(o.id)}</b><span>${esc(t(o))}</span>${o.recommended ? `<em><span class="eyebrow">${esc(S('recommended'))}</span></em>` : ''}</button>`).join('');
+    const status = a ? `<p class="status">${esc(S('saved'))}: ${esc(a.option)}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
+    const form = dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` :
+      `<textarea id="note-${esc(q.id)}" placeholder="${esc(S('note'))}" aria-label="${esc(S('note'))}">${esc(chosen['n' + q.id] ?? a?.note ?? '')}</textarea><button type="button" class="save" data-save="${esc(q.id)}" ${db ? '' : 'disabled'}>${esc(S('answer'))}</button>`;
     return `<article class="q" id="${esc(q.id)}"><span class="eyebrow">${esc(q.id)}</span><h3>${esc(t(q))}</h3><div class="opts">${opts}</div>${form}${status}</article>`;
   };
   // The owner items of `cargo next`, in its order: findings in the window, then questions as cards, the rest as lines.
@@ -301,12 +328,14 @@ function questions() {
     lines.push(`<li class="row"><span>${esc(t(item.what))}</span><span class="quiet">${esc(t(item.why))}</span></li>`);
   }
   if (lines.length) html += `<ul class="rows">${lines.join('')}</ul>`;
-  const done = D.questions.filter(q => q.status !== 'open');
   // Re-rendering replaces the buttons, so focus returns to the one that had it.
   const focus = document.activeElement?.id, inWin = !!document.activeElement?.closest('#win');
-  $('qs').innerHTML = (html || `<p>${esc(S('waitingNone'))}</p>`) +
-    (done.length ? `<details><summary>${esc(S('recorded'))} <span class="fig">${done.length}</span></summary>${done.map(card).join('')}</details>` : '');
+  $('qs').innerHTML = html || `<p>${esc(S('waitingNone'))}</p>`;
   (focus && $(focus) || (inWin ? $('win') : null))?.focus();
+  // The window's position, told to a screen reader when it changes.
+  const f = D.findings[win], said = !D.findings.length ? '' : view === 'summary' ? S('yourRulings') :
+    `${S('countOf').replace('{n}', win + 1).replace('{m}', D.findings.length)}: ${rowName(rowById(f.row))} ${f.id}`;
+  if ($('live-count').textContent !== said) $('live-count').textContent = said;
 }
 
 function grid() {
@@ -330,27 +359,28 @@ function grid() {
 
 function ledger() {
   $('lh').textContent = S('ledger');
-  $('ls').innerHTML = D.ledger.length ? `<div class="scroll"><table class="stack"><thead><tr><th>id</th><th>status</th><th>cites</th><th>evidence</th></tr></thead><tbody>${D.ledger.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.status)}</td><td>${esc(r.cites)}</td><td>${esc(r.evidence)} (${r.fixtures})</td></tr>`).join('')}</tbody></table></div>` : `<p>${esc(S('ledgerEmpty'))}</p>`;
+  const L = D.strings.ledger, th = k => `<th>${esc(t(L.columns[k]))}</th>`;
+  $('ls').innerHTML = D.ledger.length ? `<div class="scroll"><table class="stack"><thead><tr>${['id', 'status', 'cites', 'evidence'].map(th).join('')}</tr></thead><tbody>${D.ledger.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(t(L.status[r.status]))}</td><td>${esc(t(L.cites[r.cites]))}</td><td>${esc(t(L.evidence[r.evidence]))} (${r.fixtures})</td></tr>`).join('')}</tbody></table></div>` : `<p>${esc(S('ledgerEmpty'))}</p>`;
 }
 
-function decisions() {
-  $('dh').textContent = S('decisions');
-  $('ds').innerHTML = D.decisions.map(d => `<li><b>${esc(d.id)}</b>${esc(t(d))}</li>`).join('');
-  $('foot').textContent = `${S('generated')} ${D.commit}${D.dirty ? ' (' + S('uncommitted') + ')' : ''} · ${D.date}`;
+// dirty is null when git could not say: then the state is unknown, never clean.
+function footer() {
+  const state = D.dirty === null ? S('stateUnknown') : D.dirty ? S('uncommitted') : '';
+  $('foot').textContent = `${S('generated')} ${D.commit || S('unknown')}${state ? ' (' + state + ')' : ''} · ${D.date || S('unknown')}`;
 }
 
-function render() { header(); questions(); grid(); ledger(); decisions(); }
+function render() { header(); questions(); grid(); ledger(); footer(); }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'lang') { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('lang', lang); } catch (x) {} render(); return; }
   if (b.dataset.nav) { move(Number(b.dataset.nav)); return; }
-  if (b.dataset.jump) { clearTimeout(advance); view = 'finding'; win = Number(b.dataset.jump); questions(); return; }
-  if (b.dataset.submit) { await submit(b); return; }
+  if (b.dataset.jump) { clearTimeout(advance); unsend(); view = 'finding'; win = Number(b.dataset.jump); questions(); $('win-h')?.focus(); return; }
+  if (b.dataset.submit) { await submit(); return; }
   if (b.dataset.f) {
     const d = draft(b.dataset.f);
-    d.option = b.dataset.o; d.at = Date.now(); keep(); sent = null;
+    d.option = b.dataset.o; d.at = Date.now(); keep(); unsend();
     questions();
     clearTimeout(advance);
     advance = setTimeout(onward, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400);
@@ -377,8 +407,11 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   const id = e.target.id || '';
   if (id.startsWith('note-')) chosen['n' + id.slice(5)] = e.target.value;
-  if (id.startsWith('fnote-')) { const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep(); }
+  // Typing a note stops a pending move to the next finding.
+  if (id.startsWith('fnote-')) { clearTimeout(advance); unsend(); const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep(); }
 });
+// Drafts changed in another tab are read again.
+addEventListener('storage', e => { if (e.key === DRAFTS || e.key === null) { drafts = load(); questions(); } });
 
 // Open on the first finding still without a ruling, or on the summary when every one has a draft.
 { const first = D.findings.findIndex(undecided); if (first >= 0) win = first; else if (D.findings.some(f => ready(f.id))) view = 'summary'; }
@@ -392,8 +425,8 @@ const timer = setTimeout(() => { if (dbState === 'wait') { dbState = 'none'; que
     db.collection('answers').onSnapshot(snap => {
       clearTimeout(timer); dbState = 'ok'; answers = {};
       for (const d of snap.docs) answers[d.id] = d.data();
-      // A ruling submitted after its draft was last changed, here or elsewhere, replaces the draft.
-      for (const id of Object.keys(drafts)) if (answers[id] && (answers[id].at || 0) >= (drafts[id].at || 0)) delete drafts[id];
+      // A stored answer replaces a draft only when it says the same; a different draft is unsubmitted work.
+      for (const id of Object.keys(drafts)) if (same(drafts[id], answers[id])) delete drafts[id];
       keep();
       questions();
     }, () => { dbState = 'none'; questions(); });
