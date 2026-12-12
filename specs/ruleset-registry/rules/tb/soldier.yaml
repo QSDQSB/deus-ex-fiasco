@@ -31,7 +31,8 @@
     - An exception to TB-IMP-KILLS.
     - A Soldier whom the Storyteller chooses to die in the Mayor's place does not die (en-wiki-soldier, Examples, third example; TB-MAYOR-REDIRECT-CANNOT-DIE).
     - A Soldier without their ability is not safe (TB-SOLDIER-MALFUNCTION).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SOLDIER-MALFUNCTION
   ruleset: tb
