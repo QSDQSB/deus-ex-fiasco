@@ -5,55 +5,93 @@ rules: [GEN-PHASE-NIGHT-ORDER, GEN-PHASE-DAWN, GEN-PHASE-DAWN-NOBODY-DIED]
 provenance:
   independent: true
   basis: >-
-    Worked by hand. GEN-PHASE-NIGHT-ORDER: night 1 uses the first-night side
-    (en-wiki-glossary, Night sheet) and entries are resolved one at a time, top
-    to bottom (zh-wiki-rules-summary, 二、2, "按照夜晚顺序表从上到下的顺序，每次唤醒一名玩家"),
-    in 钟楼百科's order (zh-wiki-night-order, D26). The seats are p1 Empath, p2
-    Soldier, p3 Spy, p4 Imp, p5 Poisoner. The first-night order lists 投毒者, then
-    共情者, then 间谍, then 黎明; with five players there is no Minion or Demon info,
-    and the Soldier and Imp have no first-night entry. So after dusk the Poisoner
-    is asked first, then the Empath, then the Spy: neither seat order (Empath,
-    Spy, Poisoner), its reverse (Poisoner, Spy, Empath) nor the order of the
-    character ids would give that. Each entry waits for its answer before the
-    next is asked, so only one decision is pending at a time. The Poisoner
-    chooses the Soldier, who stays good. The Empath's alive neighbours are p2
-    (clockwise, D61) and p5; the Poisoner is evil and the Soldier good, so 1 is
-    the only legal number (TB-EMPATH-COUNT; D4 keeps it a decision). The Spy is
-    sober and healthy, so only "True" (TB-SPY-GRIMOIRE-MALFUNCTION). After the
-    Spy, the last first-night entry here, comes dawn (GEN-PHASE-DAWN; 黎明 is last
-    on the sheet; en-wiki-glossary, Dawn, "The end of a night, just before the
-    next day begins"), its own event naming night 1, and not before: dawn is
-    absent from every earlier step's events (forbidden: reaching dawn with an
-    entry unresolved). Nobody died during night 1, so at dawn the players are
-    told so (GEN-PHASE-DAWN-NOBODY-DIED, en-inferred-rules-summary
-    phases-of-a-day-and-a-night.4 with zh-wiki-rules-summary 二、2, "如果没有人在夜晚死亡，
-    也需要告诉玩家"), as its own event naming night 1, and no death is announced.
-    Day 1 then begins; the first thing of the day is the Storyteller's call for
-    nominations (GEN-NOM-OPEN; zh-wiki-rules-summary 三、2 "由说书人宣布白天进入提名环节"),
-    and nothing ends the day before nominations have opened and closed
-    (zh-wiki-rules-summary 三、3: the execution phase follows the close, and only
-    then "宣布白天结束，并要求所有玩家闭上他们的眼睛").
+    Worked by hand. Revised by a fixture author under D75: the earlier
+    five-player setup (two Townsfolk, two Minions, one Demon) is refused by the
+    setup table (GEN-SETUP-TYPE-COUNTS, script-tool-print-template
+    playerCountTable: five players are 3/0/1/1). To keep the Spy and the
+    Poisoner, whose places on the sheet against the Empath's are what this case
+    tests, the game moved to ten players, whose row is 7 Townsfolk, 0
+    Outsiders, 2 Minions, 1 Demon. Every expectation was re-derived from the
+    registry entries, the pinned sources (zh-wiki-night-order,
+    zh-wiki-rules-summary, en-wiki-glossary, script-tool-roles) and
+    specs/decisions.md (D61, D65, D68, D70, D73, D75, D76), not copied from the
+    old ones; no implementation code was read. GEN-PHASE-NIGHT-ORDER: night 1
+    uses the first-night side (en-wiki-glossary, Night sheet) and entries are
+    resolved one at a time, top to bottom (zh-wiki-rules-summary, 二、2,
+    "按照夜晚顺序表从上到下的顺序，每次唤醒一名玩家"), in 钟楼百科's order
+    (zh-wiki-night-order, D26). Seats: p01 Empath, p02 Soldier, p03 Spy, p04
+    Imp, p05 Mayor, p06 Virgin, p07 Monk, p08 Ravenkeeper, p09 Undertaker, p10
+    Poisoner. The first-night order for these characters is 黄昏, 爪牙信息, 恶魔信息
+    (both "如果有七名或更多玩家"), 投毒者, 共情者, 间谍, 黎明; the Soldier, Mayor,
+    Virgin, Monk, Ravenkeeper, Undertaker and Imp have no first-night entry.
+    So after dusk (D70) come Minion info, showing the actual Minions p03 and p10
+    and the Demon p04 (GEN-PHASE-MINION-INFO, D73), then Demon info, naming the
+    Minions and offering the good Trouble Brewing characters not in play
+    (script-tool-roles, edition tb: seventeen less the seven Townsfolk in
+    play, ten; GEN-PHASE-DEMON-INFO), then the Poisoner, then the Empath, then
+    the Spy: neither seat order (Empath, Spy, Poisoner), its reverse (Poisoner,
+    Spy, Empath) nor the order of the character ids would give that. Each entry
+    waits for its answer before the next is asked, so only one decision is
+    pending at a time. The Poisoner chooses the Soldier, who stays good; the
+    choice and the poisoning are two events in that order (D68). The Empath's
+    alive neighbours are p02 (clockwise, D61) and p10 (the last seat precedes
+    the first); the Poisoner is evil and the Soldier good, so 1 is the only
+    legal number (TB-EMPATH-COUNT; D4 keeps it a decision). Neither neighbour
+    is a Spy or Recluse, so no registration is asked first (D76, D65). The Spy
+    is sober and healthy, so only "True" (TB-SPY-GRIMOIRE-MALFUNCTION). After
+    the Spy, the last first-night entry here, comes dawn (GEN-PHASE-DAWN; 黎明
+    is last on the sheet; en-wiki-glossary, Dawn, "The end of a night, just
+    before the next day begins"), its own event naming night 1, and not before:
+    dawn is absent from every earlier step's events (forbidden: reaching dawn
+    with an entry unresolved). Nobody died during night 1, so at dawn the
+    players are told so (GEN-PHASE-DAWN-NOBODY-DIED, en-inferred-rules-summary
+    phases-of-a-day-and-a-night.4 with zh-wiki-rules-summary 二、2,
+    "如果没有人在夜晚死亡，也需要告诉玩家"), as its own event naming night 1, and no
+    death is announced. Day 1 then begins; the first thing of the day is the
+    Storyteller's call for nominations (GEN-NOM-OPEN; zh-wiki-rules-summary 三、2
+    "由说书人宣布白天进入提名环节"), and nothing ends the day before nominations
+    have opened and closed (zh-wiki-rules-summary 三、3: the execution phase
+    follows the close, and only then "宣布白天结束，并要求所有玩家闭上他们的眼睛").
+    The Slayer, whose day action would join the day's decisions (D71), is left
+    out of the setup so that the start of day 1 holds only the call for
+    nominations.
 assumptions:
-  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
-  - Options lists are in seat order, which is also the order of the player ids.
+  - "`players` is the seat order; the ids are zero-padded so that seat order and id order coincide. Options lists are in seat order."
+  - The `minions` lists of Minion info and Demon info name every Minion in seat order, as in tb.phases-minion-info-wakes-all-minions-together.
+  - The options of ShowDemonInfo are listed in alphabetical order of the character id, as in the other Demon info fixtures; the source fixes the set, not the order. The Drunk counts as a good character not in play.
   - At dawn the Dawn event is committed before the announcement that nobody died; the night-order entry 黎明 says to open the players' eyes and then announce.
   - "The only decision pending at the start of day 1 is the call for nominations; the Storyteller cannot signal the next night's dusk before nominations have opened and closed (see the basis). The decision kind PhaseControl and rule GEN-NOM-OPEN are as nominations.rs documents them."
-  - Events cite the rule their vocabulary file names (Dawn GEN-PHASE-DAWN, NobodyDiedAnnounced GEN-PHASE-DAWN-NOBODY-DIED, and the characters' events as in the existing Poisoner, Empath and Spy fixtures).
+  - Events cite the rule their vocabulary file names (Dawn GEN-PHASE-DAWN, NobodyDiedAnnounced GEN-PHASE-DAWN-NOBODY-DIED, and the characters' events as in the existing Poisoner, Empath, Spy and phases fixtures).
 players:
-  - { id: p1, seat: 1, name: p1 }
-  - { id: p2, seat: 2, name: p2 }
-  - { id: p3, seat: 3, name: p3 }
-  - { id: p4, seat: 4, name: p4 }
-  - { id: p5, seat: 5, name: p5 }
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
 setup:
-  characters: { p1: empath, p2: soldier, p3: spy, p4: imp, p5: poisoner }
+  characters:
+    p01: empath
+    p02: soldier
+    p03: spy
+    p04: imp
+    p05: mayor
+    p06: virgin
+    p07: monk
+    p08: ravenkeeper
+    p09: undertaker
+    p10: poisoner
 steps:
   - expect:
       status: SUSPENDED
       events: []
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
-  - note: Dusk; the Poisoner, sitting in the last seat, is first on the first-night sheet.
+  - note: Dusk; Minion info is the first entry after it with ten players.
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -62,22 +100,49 @@ steps:
       events:
         - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
       pending:
-        - kind: PlayerAction
-          rule: TB-POISONER-CHOICE
-          prompt: { type: PoisonerChooses, poisoner: p5, options: [p1, p2, p3, p4, p5] }
-  - note: The Empath is next on the sheet, before the Spy, though the Spy sits nearer the Poisoner.
-    input:
-      decision: { rule: TB-POISONER-CHOICE }
-      answer: { type: PoisonerChose, target: p2 }
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p03, p10], demon: p04 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
     expect:
       status: SUSPENDED
       events:
-        - { event: { type: PoisonerChose, poisoner: p5, target: p2 }, rules: [TB-POISONER-CHOICE] }
-        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: MinionInfoShown, minions: [p03, p10], demon: p04 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p04
+            minions: [p03, p10]
+            options: [butler, chef, drunk, fortuneteller, investigator, librarian, recluse, saint, slayer, washerwoman]
+  - note: The Poisoner, sitting in the last seat, is next on the first-night sheet.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, librarian, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p04, minions: [p03, p10], bluffs: [chef, librarian, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p10, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] }
+  - note: The Empath is next on the sheet, before the Spy, though the Spy sits between the Empath and the Poisoner going counterclockwise from p10.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p10, target: p02 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p10 }, rules: [TB-POISONER-POISONS] }
       pending:
         - kind: StorytellerDecision
           rule: TB-EMPATH-COUNT
-          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+          prompt: { type: EmpathLearns, empath: p01, clockwise: p02, counterclockwise: p10, options: [1] }
   - note: Then the Spy; dawn has not come, since the Spy's entry is still unresolved.
     input:
       decision: { rule: TB-EMPATH-COUNT }
@@ -85,11 +150,11 @@ steps:
     expect:
       status: SUSPENDED
       events:
-        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: EmpathShown, empath: p01, number: 1 }, rules: [TB-EMPATH-COUNT] }
       pending:
         - kind: StorytellerDecision
           rule: TB-SPY-SEES-GRIMOIRE
-          prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] }
+          prompt: { type: ShowSpyGrimoire, spy: p03, options: ["True"] }
   - note: The last entry resolved, night 1 ends at dawn; nobody died, and the players are told so. Day 1 waits for the call for nominations.
     input:
       decision: { rule: TB-SPY-SEES-GRIMOIRE }
@@ -97,7 +162,7 @@ steps:
     expect:
       status: SUSPENDED
       events:
-        - { event: { type: SpyShownGrimoire, spy: p3, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: SpyShownGrimoire, spy: p03, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
         - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
         - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
       pending:
