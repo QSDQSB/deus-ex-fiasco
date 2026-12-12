@@ -1,0 +1,140 @@
+id: tb.ravenkeeper.killed-at-night-learns-character
+title: The Imp kills the Ravenkeeper, the Storyteller resolves the ability at its place in the night order, and the dead Ravenkeeper chooses the Imp and is shown the Imp
+ruleset: tb
+rules: [TB-RAVENKEEPER-WAKES, TB-RAVENKEEPER-LEARNS, GEN-ABILITY-DEATH-TRIGGER-TIMING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Ravenkeeper, p2 Virgin, p3 Scarlet Woman, p4 Imp, p5 Soldier. None has a
+    first-night entry, so night 1 is dusk, dawn, nobody died; day 1 has no
+    nominations. Night 2: the Imp attacks p1, who is alive and unprotected,
+    and p1 dies (TB-IMP-KILLS). Four remain alive, so no win (D72 does not
+    apply). TB-RAVENKEEPER-WAKES: "If the Ravenkeeper died tonight, wake them."
+    (en-wiki-ravenkeeper, How to Run; zh-wiki-ravenkeeper, 运作方式). The
+    Ravenkeeper's ability triggers on their death at night, so
+    GEN-ABILITY-DEATH-TRIGGER-TIMING applies: the Storyteller is asked whether
+    it is resolved at once or at the Ravenkeeper's place in the night order
+    (守鸦人, after 小恶魔 in zh-wiki-night-order, 其他夜晚), which has not passed,
+    so both are open; the choice is its own event. The Storyteller picks the
+    place in the night order, which here is next. TB-RAVENKEEPER-LEARNS: "They
+    point at any player. Show the chosen player's character token to the
+    Ravenkeeper." Any player includes the Ravenkeeper and the dead
+    (GEN-ABILITY-ANY-PLAYER), so all five are options; a name that is no
+    player is refused. The Ravenkeeper chooses p4, and the sober, healthy
+    Ravenkeeper is shown p4's actual character, the Imp, the only legal option
+    (D4); the Scarlet Woman is refused. Dawn announces p1's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - ChooseDeathTriggerTiming is a StorytellerDecision citing GEN-ABILITY-DEATH-TRIGGER-TIMING, asked right after the Ravenkeeper's death; DeathTriggerTimingChosen cites the same rule.
+  - RavenkeeperChooses is a PlayerAction (the ability says "choose"); the rule it cites is not asserted, since the vocabulary names both TB-RAVENKEEPER-WAKES and TB-RAVENKEEPER-LEARNS for the choice, nor are the cited rules of RavenkeeperChose. RavenkeeperLearns and RavenkeeperShown cite TB-RAVENKEEPER-LEARNS; the kind of RavenkeeperLearns is not asserted.
+  - No other night-2 entry in play lies between the Imp and the Ravenkeeper, so the place in the night order is reached at once.
+  - Died and DeathAnnounced are matched without their cited rules; the death announcement follows the Dawn event.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: ravenkeeper, p2: virgin, p3: scarletwoman, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Ravenkeeper dies at night; the Storyteller is asked when their ability is resolved.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, character: ravenkeeper, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, character: ravenkeeper, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p4 }
+      pending:
+        - rule: TB-RAVENKEEPER-LEARNS
+          prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p4, options: [imp] }
+  - note: A sober and healthy Ravenkeeper is shown the true character only.
+    input:
+      decision: { rule: TB-RAVENKEEPER-LEARNS }
+      answer: { type: RavenkeeperShown, character: scarletwoman }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-RAVENKEEPER-LEARNS }
+      answer: { type: RavenkeeperShown, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RavenkeeperShown, ravenkeeper: p1, target: p4, character: imp }, rules: [TB-RAVENKEEPER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

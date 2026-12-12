@@ -1,0 +1,210 @@
+id: tb.undertaker.learns-executed-character
+title: The Undertaker is shown the character of the player executed today, not of the player the Imp killed that night; the next night, with no execution, they are shown nothing
+ruleset: tb
+rules: [TB-UNDERTAKER-LEARNS, TB-UNDERTAKER-EXECUTION-ONLY, TB-UNDERTAKER-NOTHING-TO-LEARN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Undertaker, p2 Virgin, p3 Scarlet Woman, p4 Imp, p5 Soldier. The
+    Undertaker wakes "each night except the first" (en-wiki-undertaker,
+    Summary, second bullet), and no other character here has a first-night
+    entry, so night 1 is dusk, dawn, nobody died. Day 1: p3 nominates p5; p1,
+    p3 and p4 vote (3 of five); p5 is about to die, then executed at the close,
+    dies, the execution is announced and the day ends (GEN-EXEC-*). Night 2
+    (zh-wiki-night-order, 其他夜晚: 小恶魔 before 送葬者): the Imp attacks p2, who
+    dies (TB-IMP-KILLS). TB-UNDERTAKER-LEARNS: "Each night except the first, if
+    any player died by execution today, wake the Undertaker. Show the character
+    token marked DIED TODAY to the Undertaker." (en-wiki-undertaker, How to
+    Run; zh-wiki-undertaker, 运作方式). p5 died by execution today and, with no
+    registration in question, is shown as their actual character, the Soldier,
+    the only legal option for a sober and healthy Undertaker, still a pending
+    decision (D4). TB-UNDERTAKER-EXECUTION-ONLY: p2's death tonight was not an
+    execution and does not count; showing p2's character (the Virgin), any
+    other wrong character, or nothing, is refused. Dawn announces p2's death.
+    Day 2: no nominations, so nobody is executed. Night 3: the Imp attacks the
+    dead p2, and nobody dies. No player died by execution "today" (day 2);
+    p5's execution was on day 1. House rule TB-UNDERTAKER-NOTHING-TO-LEARN (the
+    owner's ruling on undertaker.3): the Undertaker is woken and shown no
+    token, and showing a token is forbidden to a sober and healthy Undertaker.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The Virgin, Scarlet Woman and Soldier have no entry that wakes them on nights 1 to 3.
+  - UndertakerLearns cites TB-UNDERTAKER-LEARNS and UndertakerShowNothing cites TB-UNDERTAKER-NOTHING-TO-LEARN; their decision kinds are not asserted. UndertakerShown and UndertakerShownNothing cite the rule their doc comments name.
+  - The options of UndertakerLearns name the character ids of the script tool's data (`soldier`).
+  - Day 1 as in tb.executions-about-to-die-executed-dies-and-day-ends; RecordVote's may_vote is in counting order ending with the nominee p5, which is also seat order. ImpChooses lists every player, the dead included.
+  - Died and DeathAnnounced are matched without their cited rules; the Undertaker is resolved before dawn, and the death announcement follows the Dawn event.
+  - Three players are alive on day 2 and no Mayor is in play, so the game continues.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: virgin, p3: scarletwoman, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Undertaker does not wake on the first night.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: p5 dies by execution today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills p2 tonight; the Undertaker is then asked to be shown the executed p5's character.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p5, options: [soldier] }
+  - note: The player who died tonight did not die by execution; their character is not what the Undertaker learns.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: virgin }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A sober and healthy Undertaker is shown the true character only.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Someone died by execution today, so showing nothing is not an answer.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShownNothing }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: soldier }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p5, character: soldier }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - note: Nobody is nominated on day 2, so nobody dies by execution today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp attacks a dead player; the Undertaker is still woken, to be shown nothing.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - rule: TB-UNDERTAKER-NOTHING-TO-LEARN
+          prompt: { type: UndertakerShowNothing, undertaker: p1 }
+  - note: Yesterday's execution is not today's; the Soldier is not shown again.
+    input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShown, character: soldier }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShownNothing }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShownNothing, undertaker: p1 }, rules: [TB-UNDERTAKER-NOTHING-TO-LEARN] }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 3 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }

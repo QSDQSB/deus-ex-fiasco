@@ -1,0 +1,117 @@
+id: tb.ravenkeeper.drunk-thinks-ravenkeeper-still-woken
+title: The Drunk who thinks they are the Ravenkeeper, killed at night, is still woken and chooses a player; what they are then shown is left open
+ruleset: tb
+rules: [TB-RAVENKEEPER-WHEN-DRUNK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    the Drunk who thinks they are the Ravenkeeper (TB-DRUNK-SETUP; the
+    Ravenkeeper is nobody's character), p2 Virgin, p3 Mayor, p4 Soldier, p5
+    Scarlet Woman, p6 Imp. Six players get no Minion or Demon info and none of
+    these wakes on the first night, so night 1 is dusk, dawn, nobody died; day
+    1 has no nominations. Night 2: the Imp attacks p1, who dies (TB-IMP-KILLS;
+    the Drunk has no ability to save them). TB-RAVENKEEPER-WHEN-DRUNK: "a Drunk
+    ... who thinks they are the Ravenkeeper, is still woken and uses the
+    ability if they die at night." (en-inferred-ravenkeeper, ravenkeeper.2;
+    zh-wiki-ravenkeeper, 规则细节, "以为自己是守鸦人的酒鬼……如果在夜晚死亡，仍然会被唤醒并使用能力。");
+    with TB-DRUNK-ACTS-AS-TOWNSFOLK, "asked exactly as the Townsfolk they
+    think they are would be". So the Storyteller is asked when it is resolved
+    as for the Ravenkeeper (GEN-ABILITY-DEATH-TRIGGER-TIMING), then p1 chooses
+    among every player, with the Ravenkeeper's prompt. They choose p6 and the
+    Storyteller is asked what is shown; its options, false information under
+    TB-DRUNK-FALSE-INFO, are not asserted here.
+assumptions:
+  - The Drunk's setup record is written as in tb.librarian-drunk-shown-as-the-drunk.
+  - The timing question is asked for the Drunk as it would be for the Ravenkeeper; its `character` field (the Drunk's actual character or the Ravenkeeper they think they are) is not asserted, nor is it in the answer's event.
+  - Decision kinds and cited rules as in tb.ravenkeeper.killed-at-night-learns-character, except that the cited rules of the timing decision and of DeathTriggerTimingChosen are asserted as GEN-ABILITY-DEATH-TRIGGER-TIMING.
+  - The Mayor is not attacked and five remain alive, so the Mayor's rules do not apply.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk who thinks they are the Ravenkeeper dies at night.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk's choice is recorded; what may be shown is not asserted.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p6 }
+      pending:
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p6 }

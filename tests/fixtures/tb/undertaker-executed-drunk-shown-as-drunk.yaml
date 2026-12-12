@@ -1,0 +1,137 @@
+id: tb.undertaker.executed-drunk-shown-as-drunk
+title: The executed Drunk, who thinks they are the Soldier, is shown to the Undertaker as the Drunk, not the Soldier
+ruleset: tb
+rules: [TB-UNDERTAKER-ACTUAL-CHARACTER, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Undertaker, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp, p6 the Drunk
+    who thinks they are the Soldier (TB-DRUNK-SETUP; the Soldier is nobody's
+    character). Six players get no Minion or Demon info, and none of these has
+    a first-night entry (the Soldier does not wake, so neither does the Drunk,
+    TB-DRUNK-ACTS-AS-TOWNSFOLK), so night 1 is dusk, dawn, nobody died. Day 1:
+    p4 nominates p6; p1, p4 and p5 vote, 3 of six alive (needed 3), so p6 is
+    about to die, then executed at the close and dies. Night 2: the Imp
+    attacks the dead p6, and nobody dies. TB-UNDERTAKER-ACTUAL-CHARACTER: "If
+    the Drunk is executed, the Undertaker is shown the Drunk character token,
+    not the token for the Townsfolk that the Drunk player thought they were."
+    (en-wiki-undertaker, Summary, fourth bullet; zh-wiki-undertaker, 角色简介,
+    fourth bullet), and Examples, second example, "the Undertaker learns the
+    actual character of the player, not the character that the player thinks
+    they are". So the sober and healthy Undertaker's only option is the Drunk,
+    still a pending decision (D4), and the Soldier is refused. Dawn announces
+    that nobody died.
+assumptions:
+  - The Drunk's setup record is written as in tb.librarian-drunk-shown-as-the-drunk.
+  - The Mayor is not attacked and the Virgin is not nominated, so their rules do not apply; the Mayor's win does not apply with five alive.
+  - RecordVote's may_vote is in counting order, clockwise ending with the nominee p6, which is also seat order; needed is half of six alive, 3.
+  - ImpChooses lists every player, the dead included; attacking a dead player kills nobody, as in tb.imp.attack-on-dead-player-kills-nobody.
+  - UndertakerLearns cites TB-UNDERTAKER-LEARNS, its kind not asserted. The cited rules of UndertakerShown are not asserted here, since it may cite TB-UNDERTAKER-ACTUAL-CHARACTER as well.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: undertaker, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp, p6: drunk }
+  drunk: [{ player: p6, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p5, p6], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Drunk is executed and dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p6 }
+        - { event: { type: ExecutionAnnounced, player: p6, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The executed player's actual character is the Drunk, the only option.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p6 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p6, options: [drunk] }
+  - note: The Soldier is only what the Drunk thought they were.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: soldier }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: drunk }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: UndertakerShown, undertaker: p1, executed: p6, character: drunk }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
