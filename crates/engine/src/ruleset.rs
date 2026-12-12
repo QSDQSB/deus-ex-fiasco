@@ -74,4 +74,14 @@ pub trait Ruleset {
     ) -> Result<Vec<Self::Event>, String>;
 
     fn view(state: &Self::State) -> Self::View;
+
+    /// Whether `decision`, still pending, no longer asks anything in `state`:
+    /// the events of an accepted input may settle what a decision asked beside
+    /// it was waiting for (closing nominations ends the call for them). The
+    /// kernel asks after every committed event and withdraws the decision; it
+    /// cannot be answered afterwards. It must depend on its arguments alone, so
+    /// a rebuild from the log withdraws the same decisions.
+    fn withdrawn(_state: &Self::State, _decision: &Decision<Self::Prompt>) -> bool {
+        false
+    }
 }

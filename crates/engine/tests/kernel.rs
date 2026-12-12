@@ -765,3 +765,75 @@ fn an_override_after_part_of_a_batch_withdraws_the_rest_and_asks_again() {
     assert_eq!(result.game.pending().len(), 2);
     assert!(result.game.pending().iter().all(|d| d.id != rest));
 }
+
+/// `Doubled`, except that a choice no longer asks anything once the counter is
+/// below 3.
+struct Settled;
+impl Ruleset for Settled {
+    const ID: &'static str = Synthetic::ID;
+    const VERSION: &'static str = Synthetic::VERSION;
+    type Setup = Setup;
+    type State = State;
+    type Event = Event;
+    type Prompt = Prompt;
+    type Answer = Answer;
+    type Outcome = Outcome;
+    type Change = Change;
+    type View = View;
+    fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
+        Doubled::init(config, setup)
+    }
+    fn apply(state: &mut State, event: &EventEntry<Event>) {
+        Doubled::apply(state, event)
+    }
+    fn step(state: &State) -> Step<Event, Prompt, Outcome> {
+        Doubled::step(state)
+    }
+    fn answer(
+        state: &State,
+        decision: &Decision<Prompt>,
+        answer: &Answer,
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        Doubled::answer(state, decision, answer)
+    }
+    fn manual_override(
+        state: &State,
+        status: Status,
+        change: &Change,
+    ) -> Result<Vec<Event>, String> {
+        Doubled::manual_override(state, status, change)
+    }
+    fn view(state: &State) -> View {
+        Doubled::view(state)
+    }
+    fn withdrawn(state: &State, decision: &Decision<Prompt>) -> bool {
+        state.counter < 3 && matches!(decision.prompt, Prompt::ChooseDecrement { .. })
+    }
+}
+
+#[test]
+fn an_answer_whose_events_settle_a_decision_beside_it_withdraws_that_decision() {
+    let twice = Game::<Settled>::create(config(), Setup { start: 3 })
+        .expect("setup is legal")
+        .advance(None)
+        .game;
+    assert_eq!(twice.pending().len(), 2);
+    let sibling = twice.pending()[1].id;
+    let after = twice
+        .advance(Some(Input {
+            decision: twice.pending()[0].id,
+            state_version: twice.state_version(),
+            answer: Answer::Decrement { by: 1 },
+        }))
+        .game;
+    assert!(after.pending().iter().all(|d| d.id != sibling));
+    let rebuilt = Game::<Settled>::rebuild(config(), Setup { start: 3 }, after.log().to_vec())
+        .expect("the log is its own");
+    assert_eq!(rebuilt, after);
+    let stale = after.advance(Some(Input {
+        decision: sibling,
+        state_version: after.state_version(),
+        answer: Answer::Decrement { by: 1 },
+    }));
+    assert_eq!(codes(&stale), [DiagnosticCode::UnknownDecision]);
+}

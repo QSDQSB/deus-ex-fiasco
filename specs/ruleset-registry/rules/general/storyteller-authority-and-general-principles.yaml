@@ -1,0 +1,62 @@
+# Storyteller authority and general principles: a general rule, for every
+# script. Registered under ruleset `tb` like the rules of death (D55); the ids
+# carry no script.
+#
+# The engine executes and the Storyteller decides (CLAUDE.md): these rules are
+# where the pinned text gives the Storyteller the final word, so that the
+# engine's prompts and adjudications cite them.
+#
+# Not registered here: who decides where an ability does not say "choose", and
+# what "might" means (en-wiki-abilities and the glossary entries Choose and
+# Might), which are how abilities work; that anything the rules do not forbid is
+# allowed (how-abilities-work-and-when-they-stop-working.4); and that the
+# Storyteller always gives true information about the rules, and that they tell
+# the players how they will handle such details (zh-wiki-important-details,
+# 一、规则特例, 2, "但请告诉所有玩家你对某些细节的处理方式是什么", which has no
+# inferred English), both of which put nothing into play the engine can observe.
+
+- id: GEN-ST-FINAL-DECISION
+  ruleset: tb
+  title: The Storyteller makes the final decision where a situation needs adjudication
+  source:
+    ref: en-wiki-glossary
+    locator: "Storyteller"
+    quote: "The Storyteller keeps the Grimoire, follows the rules of the game, and makes the final decision on what happens when a situation needs adjudication."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "说书人"
+    quote: "说书人会持有魔典，遵从游戏规则，且对需要进行判断的状况做出最终决定。"
+  timing: Whenever a situation needs adjudication.
+  required:
+    - Where a situation needs adjudication, the engine asks the Storyteller and applies their answer.
+    - The Storyteller's answer supplies the judgement only; every other mechanical rule that applies still applies.
+  forbidden:
+    - The engine making the judgement itself, or continuing past it on a default.
+  status: UNIMPLEMENTED
+
+- id: GEN-ST-KEEP-RULING
+  ruleset: tb
+  title: A ruling the Storyteller settles on where the wording or an interaction is unclear holds for the rest of the game
+  source:
+    ref: en-inferred-important-details
+    locator: storyteller-authority-and-general-principles.1
+    quote: "Of course you should take care to listen to the players, but if you are unsure about some puzzling wording or character interaction in Clocktower, settle on your ruling and keep to it for the rest of the game."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 一、规则特例, 2
+    quote: "你当然应该注意倾听玩家的声音，但如果你对《染》的某个费解的措辞或是角色互动不太确定时，定下你的规则，并在接下来的游戏中遵守它。"
+  timing: >-
+    From the moment the Storyteller rules on an unclear point to the end of
+    the game. Only the Chinese text states it (finding
+    storyteller-authority-and-general-principles.1); cited through the English
+    inferred from it (D25).
+  required:
+    - Each ruling the Storyteller gives on an unresolved point is kept in the log with the question it answered.
+    - When the engine asks the same question again in the same game, it shows the earlier ruling with it.
+  adjudication:
+    - Whether a later situation is the same question as an earlier ruling is the Storyteller's judgement.
+  forbidden:
+    - The engine applying an earlier ruling to a new situation on its own.
+  interactions:
+    - Rulings are made under GEN-ST-FINAL-DECISION.
+  status: UNIMPLEMENTED

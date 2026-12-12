@@ -16,12 +16,27 @@ provenance:
     a sober and healthy Empath (D4); 2, the count by actual alignment, is
     refused. The Spy is then shown the Grimoire (TB-SPY-SEES-GRIMOIRE, after the
     Empath on the first night, zh-wiki-night-order, D26).
+    Opening revised under D70 by a fixture author, who read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code; nothing after the opening was changed. The game begins
+    with night 1 (GEN-PHASE-ALTERNATE; en-wiki-glossary, Night, "The game begins
+    with the night phase."; zh-wiki-glossary, 夜晚), which starts only when the
+    Storyteller signals that the players have closed their eyes, dusk being its
+    own event naming the night (GEN-PHASE-DUSK; en-wiki-glossary, Dusk, "The
+    start of a night, just after the players close their eyes."; zh-wiki-glossary,
+    黄昏). So the opening advance commits nothing and leaves only CloseEyes for
+    night 1, and answering it commits Dusk of night 1. No Trouble Brewing
+    character acts at 黄昏 (zh-wiki-night-order, 首个夜晚), and with five players
+    there is no Minion or Demon info (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO,
+    "if there are seven or more players"), so the step after dusk leaves the
+    Spy's registration for the Empath pending, as the opening advance did before
+    the revision.
 assumptions:
   - "`players` is the seat order: each next player sits clockwise of the one before, and the last sits next to the first. The players format and the direction convention are not documented outside the harness code, which the author did not read."
   - The registration options are listed in the order Good, Evil, the order the vocabulary declares them; the source gives no order.
   - The registration is asked before the Empath's decision appears, not alongside it, since the Empath's legal number depends on it.
   - The registration decision and its event cite TB-SPY-REGISTERS-GOOD only; the Empath's decision and EmpathShown cite TB-EMPATH-COUNT only.
-  - Nothing is committed on the opening advance before the first decision; the vocabulary has no event for dusk or the start of a night.
+  - The CloseEyes decision is a PhaseControl decision citing GEN-PHASE-DUSK, and the Dusk event cites GEN-PHASE-DUSK alone, as phases.rs documents them; nothing else is committed before the Spy's registration is asked (D70 revision).
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -31,9 +46,19 @@ players:
 setup:
   characters: { p1: empath, p2: imp, p3: soldier, p4: mayor, p5: spy }
 steps:
-  - expect:
+  - note: The game begins with night 1, which starts only when the Storyteller says the players have closed their eyes (D70).
+    expect:
       status: SUSPENDED
       events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - kind: StorytellerDecision
           rule: TB-SPY-REGISTERS-GOOD

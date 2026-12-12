@@ -1,0 +1,171 @@
+# How the game ends and who wins: a general rule, for every character.
+# Registered under ruleset `tb` like the rules of death (D55); the ids carry no
+# script.
+#
+# Kept apart (D52): a win condition being met (here, or a character's own, such
+# as TB-MAYOR-WIN), the win and the end of the game (one event, naming the
+# team), and telling the players which team won (information delivered, a
+# separate event). A team wins by the actual alignment of its players, not by
+# what any of them registers as.
+#
+# Rulings honoured: how-the-game-ends-and-who-wins.1, .2 and .3 (good wins when
+# all Demons are dead; every living Demon counts), .6 (evil wins at two alive)
+# and .7 (three alive includes three), all the session's under D52; .4 and .5
+# are cited through en-inferred-rules-summary (D25).
+#
+# That a dead player wins or loses with their team is GEN-DEATH-WINS-WITH-TEAM.
+
+- id: GEN-END-GOOD-WINS
+  ruleset: tb
+  title: Good wins when every Demon is dead
+  source:
+    ref: en-wiki-glossary
+    locator: "Win"
+    quote: "Good wins when the Demon dies."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "获胜"
+    quote: "当所有恶魔死亡时，善良阵营获胜。"
+  timing: >-
+    Whenever a player dies, or a character changes, so that no player whose
+    character is a Demon is alive. Follows the rulings on
+    how-the-game-ends-and-who-wins.1 and .2: good wins when all Demons are
+    dead, as en-wiki-pithag also says; with one Demon the two wordings are the
+    same.
+  required:
+    - Good wins once no alive player's actual character is a Demon.
+    - A player counts as a Demon here by their actual character. A player who registered as a Demon to an ability (the Recluse) is not one, and their death does not make good win (en-wiki-recluse, Examples, where the Recluse registers as the Imp to the Slayer and dies, and the Slayer only believes they killed the Imp).
+  forbidden:
+    - Good winning while any alive player's character is a Demon.
+  interactions:
+    - A rule that makes another player the Demon when the Demon dies is checked first, and then good does not win (TB-SCARLETWOMAN-BECOMES-DEMON; TB-IMP-SELF-KILL).
+    - With several Demons, or a good Demon, see GEN-END-EVERY-DEMON.
+    - If evil's condition is met at the same moment, GEN-END-BOTH-MET.
+  status: UNIMPLEMENTED
+
+- id: GEN-END-EVERY-DEMON
+  ruleset: tb
+  title: However many Demons there are, good or evil, good wins only when all of them are dead
+  source:
+    ref: en-inferred-rules-summary
+    locator: how-the-game-ends-and-who-wins.4
+    quote: "No matter how many Demons appear in the game, and whether they are good or evil, the good team can only win the game when all Demons are dead."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 四、游戏结束
+    quote: "无论游戏中恶魔出现的数量，他们是善良的还是邪恶的，善良阵营必须在所有恶魔都死亡时才能赢得游戏胜利。"
+  timing: >-
+    As GEN-END-GOOD-WINS. Follows the ruling on
+    how-the-game-ends-and-who-wins.3: every living Demon counts
+    (en-wiki-glossary, Demon, The, "In a game with multiple Demons, each alive
+    Demon player counts as \"the Demon\".").
+  required:
+    - While any player whose character is a Demon is alive, good has not won by GEN-END-GOOD-WINS, whatever that Demon's alignment.
+  forbidden:
+    - Good winning because one of several Demons died while another is alive.
+    - Leaving a good Demon out of the count.
+  status: UNIMPLEMENTED
+
+- id: GEN-END-EVIL-WINS
+  ruleset: tb
+  title: Evil wins when only two players are alive, not counting Travellers
+  source:
+    ref: en-wiki-glossary
+    locator: "Win"
+    quote: "Evil wins when there are only two alive players, not including Travellers."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "获胜"
+    quote: "当仅有两名玩家存活时（旅行者的数量不计算在内），邪恶阵营获胜。"
+  timing: >-
+    Whenever a death leaves only two players alive, Travellers not counted.
+    Follows the rulings on how-the-game-ends-and-who-wins.6 ("one of which is
+    the Demon" adds nothing) and .7 (three or more alive, three included, and
+    the game goes on; en-wiki-glossary, Alive, "As long as three or more
+    players are alive, the game continues.").
+  required:
+    - Evil wins once only two players who are not Travellers are alive.
+    - With three or more such players alive, evil has not won by this rule.
+  forbidden:
+    - Counting an alive Traveller toward the two (en-wiki-character-types, "when a Traveller and two regular players are alive, evil has won").
+  interactions:
+    - If good's condition is met at the same moment, GEN-END-BOTH-MET.
+    - Neither text speaks of fewer than two players alive (one event leaving one or none); no rule here covers it, so the engine stops there rather than guess.
+  status: UNIMPLEMENTED
+
+- id: GEN-END-BOTH-MET
+  ruleset: tb
+  title: If both teams meet their win condition at the same time, good wins
+  source:
+    ref: en-inferred-rules-summary
+    locator: how-the-game-ends-and-who-wins.5
+    quote: "If both teams meet their win condition at the same time, the good team wins."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 四、游戏结束
+    quote: "如果两个阵营同时达成胜利条件，善良阵营获胜。"
+  timing: >-
+    When one event meets both GEN-END-GOOD-WINS and GEN-END-EVIL-WINS.
+    zh-wiki-rules-summary gives the example: "例如，在恶魔死亡后仅剩两名存活玩家，那么善良阵营获胜。"
+  required:
+    - Good wins, and evil does not.
+  forbidden:
+    - Evil winning, or both teams winning.
+  status: UNIMPLEMENTED
+
+- id: GEN-END-TEAM-WINS
+  ruleset: tb
+  title: When a team wins, the game ends; every player of that alignment wins and every other player loses
+  source:
+    ref: en-wiki-glossary
+    locator: "Win"
+    quote: "At the end of the game, one team will win. If a team wins, all players of that alignment win, whether alive or dead."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "获胜"
+    quote: "在一局游戏结束时，某一阵营会获胜。如果某一阵营获胜，该阵营内的所有玩家均会获胜，不论这些玩家是否存活。"
+  timing: >-
+    As soon as a win condition is met: one of GEN-END-GOOD-WINS,
+    GEN-END-EVIL-WINS, GEN-END-BOTH-MET, or a character's own (TB-MAYOR-WIN).
+  required:
+    - The win is its own event, naming the winning team; the game ends with it, and no nomination, phase or night follows (zh-wiki-rules-summary, 四、游戏结束, "直到有阵营获胜时宣告本局游戏结束").
+    - Every player whose actual alignment is the winning team's wins, alive or dead; every other player loses (en-wiki-glossary, Lose, "If a team loses, all players of that alignment lose, whether alive or dead."; zh-wiki-glossary, 落败, "如果某一阵营落败，该阵营内的所有玩家均会落败，不论这些玩家是否存活。"). Registration does not change it (en-wiki-glossary, Register, "they are still good (''and win when good wins'')").
+    - An ability that says "you win" or "you lose" means its player's team (en-wiki-alignment, "This means when a character ability states \"you win\" or \"you lose\", they mean your entire team.").
+    - Telling the players which team won is a separate event, recorded once the Storyteller confirms it was declared (zh-wiki-rules-summary, 四、游戏结束, "宣布善良阵营获胜"; en-wiki-mayor, How to Run, "declare that the game ends and good wins").
+  forbidden:
+    - Both teams winning, or neither, at the end of the game.
+    - Any new phase, nomination or ability use after the win, other than what GEN-END-PENDING-AT-WIN leaves open.
+  interactions:
+    - A dead player's share in the win is GEN-DEATH-WINS-WITH-TEAM.
+    - Neither text says whether an effect that the same event also triggers (an ability triggered by the same death) is resolved before the game ends; that is GEN-END-PENDING-AT-WIN.
+  status: UNIMPLEMENTED
+
+- id: GEN-END-PENDING-AT-WIN
+  ruleset: tb
+  title: Whether effects triggered by the same event as a win are resolved before the game ends is not settled
+  source:
+    ref: en-wiki-glossary
+    locator: "Alive"
+    quote: "As long as three or more players are alive, the game continues."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "存活"
+    quote: "有三人以上的玩家存活时，游戏就会持续进行。"
+  timing: >-
+    When a win condition is met while another rule's effect triggered by the
+    same event is still to be resolved (an ability triggered by the same
+    death, resolved at once or later under GEN-ABILITY-DEATH-TRIGGER-TIMING).
+  required:
+    - The engine stops and asks the Storyteller whether the pending effect is resolved before the game ends.
+  forbidden:
+    - Resolving the pending effect, or ending the game without it, without the Storyteller's answer.
+  interactions:
+    - The rules that do settle such an order for themselves are applied first and are not open (TB-SCARLETWOMAN-BECOMES-DEMON, "Checked before the general rule that good wins when the Demon dies"; TB-IMP-SELF-KILL).
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    Both texts state the win conditions without a delay ("If the Demon dies,
+    good wins", "如果所有恶魔都死亡，善良阵营获胜") and say the game continues as long
+    as three or more are alive, but neither says whether another effect
+    triggered by the same event (a death that both ends the game and triggers
+    an ability) is resolved first. D68 orders a step before its consequences;
+    it does not order two consequences of one step. The owner has not ruled.
