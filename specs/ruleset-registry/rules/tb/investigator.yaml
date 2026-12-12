@@ -36,7 +36,8 @@
   interactions:
     - When no player is or registers as a Minion, TB-INVESTIGATOR-ZERO applies instead.
     - A drunk or poisoned Investigator is TB-INVESTIGATOR-MALFUNCTION.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-INVESTIGATOR-ZERO
   ruleset: tb
@@ -63,7 +64,8 @@
     - Telling a sober and healthy Investigator that no Minions are in play while a player is, or registers as, a Minion to the Investigator.
   interactions:
     - The other outcome of TB-INVESTIGATOR-LEARNS. When the only Minion is the Spy it may register as a non-Minion (TB-INVESTIGATOR-SPY-AS-NON-MINION).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-INVESTIGATOR-SPY-AS-NON-MINION
   ruleset: tb
@@ -90,7 +92,8 @@
     - Changing the Spy's actual character.
   interactions:
     - The Spy's own pages give it registration as a Townsfolk or Outsider only to abilities that detect or affect those (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER); this rule is the Investigator's, adopted from the Chinese page.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-INVESTIGATOR-MALFUNCTION
   ruleset: tb
@@ -115,7 +118,8 @@
   interactions:
     - An exception to what TB-INVESTIGATOR-LEARNS requires of a sober and healthy Investigator; that a drunk or poisoned player may get false information is the general rule (D52).
     - Telling a drunk or poisoned Investigator that no Minions are in play instead is TB-INVESTIGATOR-MALFUNCTION-ZERO (house rule D63).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-INVESTIGATOR-MALFUNCTION-ZERO
   ruleset: tb
@@ -131,4 +135,5 @@
     - The engine choosing to tell the Investigator so in the Storyteller's place.
   interactions:
     - en-wiki-investigator and zh-wiki-investigator do not say it, and investigator.4 (en-inferred-investigator) speaks only of the case where a Minion character is shown; this local ruling follows the Librarian's "0" (TB-LIBRARIAN-MALFUNCTION-ZERO, librarian.3) and the outcome the ruling on investigator.1 gave (TB-INVESTIGATOR-ZERO). With TB-INVESTIGATOR-MALFUNCTION, the options of a drunk or poisoned Investigator.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

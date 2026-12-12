@@ -54,13 +54,51 @@ fn stopped(report: &Report) -> bool {
 }
 
 #[test]
-fn the_poisoner_choosing_the_recluse_stops() {
+fn the_poisoner_choosing_the_recluse_asks_no_registration() {
     let mut game = start(&["poisoner", "recluse", "imp", "mayor", "virgin"]);
     let night = dusk(&mut game);
     let report = answer(
         &mut game,
         &night,
         json!({ "type": "PoisonerChose", "target": "p1" }),
+    );
+    assert!(report.accepted && !stopped(&report), "{report:?}");
+    assert_eq!(report.events[1]["event"]["type"], "PoisonedByPoisoner");
+}
+
+#[test]
+fn the_chef_stops_when_the_players_were_told_beforehand() {
+    let mut game = start(&["chef", "imp", "recluse", "scarletwoman", "mayor", "virgin"]);
+    let night = dusk(&mut game);
+    assert_eq!(night.pending[0]["prompt"]["type"], "ChefToldBeforehand");
+    let report = answer(
+        &mut game,
+        &night,
+        json!({ "type": "ChefToldBeforehand", "told": true }),
+    );
+    assert!(report.accepted && stopped(&report), "{report:?}");
+}
+
+#[test]
+fn the_investigator_stops_with_the_spy_and_another_minion() {
+    let mut game = start(&["investigator", "spy", "poisoner", "imp", "mayor"]);
+    let night = dusk(&mut game);
+    let report = answer(
+        &mut game,
+        &night,
+        json!({ "type": "PoisonerChose", "target": "p4" }),
+    );
+    assert!(report.accepted && stopped(&report), "{report:?}");
+}
+
+#[test]
+fn the_investigator_stops_with_the_recluse_in_play() {
+    let mut game = start(&["investigator", "recluse", "poisoner", "imp", "mayor"]);
+    let night = dusk(&mut game);
+    let report = answer(
+        &mut game,
+        &night,
+        json!({ "type": "PoisonerChose", "target": "p4" }),
     );
     assert!(report.accepted && stopped(&report), "{report:?}");
 }
