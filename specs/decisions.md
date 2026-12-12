@@ -30,6 +30,7 @@ Character pages of the three base scripts, the core rules and glossary, and each
 
 **D8. Each ruleset has a vocabulary file. / 每个规则集有一个词汇文件。**
 The types a fixture is written in (events, prompts, answers, setup, outcome, view) live in one file per script with no logic. It is the only part of a ruleset a fixture author may read, which lets fixtures use the real names without their author seeing how a rule is implemented.
+(Changed by D46: one vocabulary file per character.)
 
 **D9. The community projects are surveyed, not adopted. / 社区项目只做调研，不采用。**
 Supersedes the executable comparison of M0 (§13). They are in other languages; they are read for modelling ideas, known hard interactions and cases worth checking against the official source. None of them is a source for a rule.
@@ -51,6 +52,7 @@ Of the table in §6: Poisoner, Empath, Drunk; Spy, Recluse; Virgin, Scarlet Woma
 
 **D15. English rules are pinned from the wiki text and from the script tool's data. / 英文规则取自百科正文和剧本工具的数据。**
 Refines D6. The official script tool (`script.bloodontheclocktower.com`) ships data files for every character: its id, ability line and night reminders, the jinxes and the night sheet. They are pinned as a second `official` source, for ids, ability lines, night order and jinxes; the wiki remains the source of the full rule text. The tool is an application without revision ids, so it is pinned by retrieval date and content hash, with the extracted data committed like the wiki text. No icons or artwork are taken. Nothing is pinned from the shop site `bloodontheclocktower.com`.
+(Changed by D49: the character icons are kept for the owner's own pages.)
 
 **D16. Chinese rules are cited from 钟楼百科, and ran.dogyupi.com is pinned as a cross-check. / 中文规则引用钟楼百科，ran.dogyupi.com 作为交叉核对固定。**
 Extends D6 and D7, which named only the English wiki. 钟楼百科 (`clocktower-wiki.gstonegames.com`) describes itself as the official Chinese reference site, run by 集石. It is a MediaWiki and is pinned by revision in the same way, as `official`. 鱼皮血染钟楼助手 (`ran.dogyupi.com`) describes itself as an unofficial tool whose character text is compiled from 钟楼百科, with the original page prevailing. It is where the Chinese version of a character or script is looked up, and its text is pinned as `crosscheck`: compared with 钟楼百科, any difference recorded, and never cited by a rule.
@@ -96,6 +98,7 @@ An owner's ruling on a conflict under D17. On other nights the script tool and t
 
 **D27. Two-sided differences are ruled on per character, when its rules are registered. / 双方都有文本的差异，在登记各角色规则时逐个裁定。**
 The 165 findings of `language-differences.md` that quote both texts, 30 of them about an ability line, are brought to the project owner character by character as that character's rules are written, starting with the first M1 slice (D14). Nothing is ruled on before it is needed.
+(Changed by D44: findings are queued ahead of the work.)
 
 **D28. Talking at night follows 钟楼百科. / 夜间交谈以钟楼百科为准。**
 An owner's ruling on a conflict under D17 (finding `phases-of-a-day-and-a-night.1`). The Chinese rules summary says players may still talk at night but the Storyteller should forbid any talk about that night; the English rules say "You may say whatever you want at any time." The Chinese text applies. Rules about it cite the passage in `zh-wiki-rules-summary` and the English inferred from it, which is marked as following this ruling. The engine cannot observe talk, so any consequence reaches it as an adjudication.
@@ -111,6 +114,7 @@ An owner's decision. Every text the product shows the Storyteller (prompts, deci
 
 **D32. Progress is tracked on a dashboard generated from the repository. / 项目进度由仓库生成的看板跟踪。**
 An owner's decision. A bilingual page shows the milestones, the ledger, the open decision points and the language findings still to be ruled on. `cargo dashboard` generates it from the files that are the record (this file, the registry and ledger, `language-differences.md` and `specs/tracker.yaml`), and it is published as a private Claude artifact after each change; it is never edited by hand. The owner may answer an open decision in chat or on the dashboard. An answer given on the dashboard is stored by the artifact until it is recorded here or on the registry entry, after which the dashboard is regenerated, so the page and the repository say the same. The dashboard quotes no pinned source text (D6, D16); it links to the passage in the repository instead.
+(Changed by D48: language differences are ruled in a window on the dashboard.)
 
 **D33. Every decision has an English and a Chinese title. / 每条决定都有中英文标题。**
 An owner's decision, for D32. The body of an entry stays in English. The titles of D1 to D30 were added on 2026-12-11.
@@ -161,6 +165,7 @@ An owner's decision. Exits that can be read from the repository are computed. Th
 
 **D48. Language differences are ruled in a window on the dashboard, showing both passages. / 语言差异在看板的窗口中裁定，并列显示两种语言的段落。**
 An owner's decision that changes D32. The dashboard, which only the owner can open and which is never shared, shows each queued language finding with the short excerpts its entry in `language-differences.md` already holds (English and Chinese side by side), what differs in plain words in both languages, and whether it could change play. A finding found in both languages offers four choices: follow English, follow Chinese, align (both apply, combined into one rule), or leave open (the engine asks the Storyteller, an `UNRESOLVED_RULING`). A finding found in only one language offers: adopt it, do not adopt it, or leave open. Each choice may carry a note. The next session records the choice as the finding's `- Ruling:` line (D17, D44). No whole page is shown, and the excerpts stay inside the owner's page.
+(Changed by D50: "leave open" is not a ruling.)
 
 **D49. The character icons are kept for the owner's own pages. / 角色图标留作所有者自己的页面使用。**
 An owner's decision that changes D15's "No icons or artwork are taken". The full-size icons of the 72 characters of the three base scripts are taken from ran.dogyupi.com and kept in `assets/icons/`, outside the pinned sources that `cargo pin` rewrites, with the URL and hash of each in `MANIFEST.yaml`. Like the pinned text, they are a reason the repository stays private (D6). They are the game publisher's artwork, served by an unofficial tool, so they are for display on pages only the owner sees (the dashboard, and the Storyteller interface run on the owner's own machine). They are never published, shared or shipped. They are not a source for any rule.
@@ -170,4 +175,4 @@ An owner's decision that changes D48. Of the choices in the language-difference 
 
 ## Sequencing
 
-The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order, each character's two-sided language findings ruled on as its rules are registered (D27).
+The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order. A character's language findings are queued for the owner ahead of its work (D44), so they are ruled before its rules are registered.
