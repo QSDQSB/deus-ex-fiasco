@@ -1,0 +1,263 @@
+# The roadmap (the coordination design of 2026-12-11, D45 and D47). Stages run
+# in the order of the list; the current stage is the first one not done. A
+# stage holds rows (characters, topics, jinx lists, each in exactly one stage,
+# read from the repository) and items (kernel and interface work, marked done
+# in the pull request that lands them). Every text is in English and Chinese
+# (D31); `cargo dashboard` refuses a text that lacks either. The M2 batch list
+# is a proposal that the owner confirms by merging.
+
+stages:
+  - id: M0
+    en: Sources pinned
+    zh: 来源已固定
+    delivers:
+      en: The official sources pinned, and the English and Chinese texts compared.
+      zh: 固定官方来源，并比对中英文本。
+    exit:
+      en: Done.
+      zh: 已完成。
+    done: true
+
+  - id: Survey
+    en: Community survey
+    zh: 社区调研
+    delivers:
+      en: A survey of community projects for ideas and edge cases.
+      zh: 调研社区项目，收集思路和边界情况。
+    exit:
+      en: Done.
+      zh: 已完成。
+    done: true
+
+  - id: Tracking
+    en: Tracking and coordination
+    zh: 进度跟踪与协作
+    delivers:
+      en: The roadmap, the per-row tracker, cargo next and the session routine.
+      zh: 路线图、逐行进度跟踪、cargo next 和会话流程。
+    exit:
+      en: A session started on the routine picks and lands work with no hand steering.
+      zh: 按该流程启动的会话无需人工指引，即可自行选取并完成工作。
+    items:
+      - id: progress
+        en: The per-row tracker read from the repository
+        zh: 从仓库读取的逐行进度
+        done: true
+      - id: roadmap
+        en: The roadmap of stages
+        zh: 阶段路线图
+        done: true
+      - id: next
+        en: cargo next, the list of ready work
+        zh: cargo next，即可开展工作的清单
+      - id: routine
+        en: The session routine, /next
+        zh: 会话流程 /next
+      - id: dashboard-grid
+        en: The dashboard grid of rows and steps
+        zh: 看板上的行与步骤网格
+
+  - id: M1a
+    en: "M1a: kernel"
+    zh: "M1a：内核"
+    delivers:
+      en: Branching (D40), manual override (D35, D37, D38) and player state.
+      zh: 分支（D40）、手动覆盖（D35、D37、D38）和玩家状态。
+    exit:
+      en: Kernel tests for each, and execution-semantics.md updated.
+      zh: 每一项都有内核测试，并更新 execution-semantics.md。
+    items:
+      - id: branching
+        en: Branching of the history after a correction (D40)
+        zh: 更正后的历史分支（D40）
+      - id: manual-override
+        en: Manual override by the Storyteller (D35, D37, D38)
+        zh: 说书人的手动覆盖（D35、D37、D38）
+      - id: player-state
+        en: Player state
+        zh: 玩家状态
+
+  - id: M1b
+    en: "M1b: first slice"
+    zh: "M1b：第一个切片"
+    delivers:
+      en: Poisoner, Empath, Drunk, Spy, Recluse, Virgin and Scarlet Woman, and the general-rules topics they depend on (death, execution, nomination, drunkenness and poisoning, phases of a day and a night).
+      zh: 投毒者、共情者、酒鬼、间谍、陌客、贞洁者和红唇女郎，以及它们所依赖的通则主题（死亡、处决、提名、醉酒与中毒、白天与夜晚的阶段）。
+    exit:
+      en: All their rules reviewed, and change locality checked (architecture.md §6).
+      zh: 它们的全部规则已复核，并检查了改动的局部性（architecture.md §6）。
+    rows: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman, death-and-what-a-dead-player-can-and-cannot-do, executions-and-exile, nominations, drunkenness-and-poisoning, phases-of-a-day-and-a-night]
+
+  - id: M2-1
+    en: "M2-1: poison that kills, protection and the 1st-death exception"
+    zh: "M2-1：致命的中毒、保护与首次死亡的例外"
+    delivers:
+      en: "Stress-test group of architecture.md §6: Pukka, Innkeeper and Fool, where poisoning, protection and a death that does not happen interact."
+      zh: "architecture.md §6 的压力测试组：普卡、旅店老板和弄臣，涉及中毒、保护与未发生的死亡之间的相互作用。"
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [pukka, innkeeper, fool]
+
+  - id: M2-2
+    en: "M2-2: dying twice and ending the game late"
+    zh: "M2-2：二次死亡与延后结束的游戏"
+    delivers:
+      en: "Stress-test group: Zombuul and Mastermind, where a dead Demon still plays and the game goes on after the Demon's execution."
+      zh: "压力测试组：僵怖和主谋，涉及已死亡的恶魔仍在游戏中，以及恶魔被处决后游戏继续。"
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [zombuul, mastermind]
+
+  - id: M2-3
+    en: "M2-3: gaining and changing characters"
+    zh: "M2-3：获得与更换角色"
+    delivers:
+      en: "Stress-test group: Philosopher, Barber and Pit-Hag, where an ability is gained or characters change during the game."
+      zh: "压力测试组：哲学家、理发师和麻脸巫婆，涉及游戏中获得能力或角色更换。"
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [philosopher, barber, pithag]
+
+  - id: M2-4
+    en: "M2-4: information that is false by rule"
+    zh: "M2-4：按规则变为虚假的信息"
+    delivers:
+      en: "Stress-test group: Vortox and Mathematician, where Townsfolk information is false and abnormal abilities are counted."
+      zh: "压力测试组：涡流和数学家，涉及镇民信息为假，以及对异常能力的计数。"
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [vortox, mathematician]
+
+  - id: M2-5
+    en: "M2-5: statements, private answers and madness"
+    zh: "M2-5：陈述、私下回答与疯狂"
+    delivers:
+      en: "Stress-test group: Gossip, Savant and Cerenovus, where the engine depends on what the Storyteller judges about words and behaviour."
+      zh: "压力测试组：造谣者、博学者和洗脑师，引擎依赖说书人对言语和行为的判断。"
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [gossip, savant, cerenovus]
+
+  - id: M2-6
+    en: "M2-6: information given at the start of the game"
+    zh: "M2-6：游戏开始时给出的信息"
+    delivers:
+      en: Characters that learn something once, on the first night, from the grimoire.
+      zh: 在首夜仅一次从魔典得知信息的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [chef, investigator, washerwoman, librarian, clockmaker, grandmother]
+
+  - id: M2-7
+    en: "M2-7: information each night"
+    zh: "M2-7：每夜得知的信息"
+    delivers:
+      en: Characters that learn something every night, or on certain nights, about players or events.
+      zh: 每夜或在特定夜晚得知玩家或事件信息的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [fortuneteller, undertaker, chambermaid, dreamer, flowergirl, towncrier, oracle, seamstress]
+
+  - id: M2-8
+    en: "M2-8: once-per-game and day abilities"
+    zh: "M2-8：每局一次的能力与白天能力"
+    delivers:
+      en: Abilities used once, or used by day, including public guesses and the Storyteller's answers.
+      zh: 只用一次或在白天使用的能力，包括公开猜测和说书人的回答。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [slayer, gambler, juggler, artist, professor, assassin]
+
+  - id: M2-9
+    en: "M2-9: protection from death"
+    zh: "M2-9：免于死亡的保护"
+    delivers:
+      en: Characters that make a player unable to die, or turn an execution or a kill into nothing.
+      zh: 使玩家无法死亡，或使处决或击杀失效的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [monk, soldier, sailor, exorcist, tealady, pacifist, devilsadvocate]
+
+  - id: M2-10
+    en: "M2-10: triggers on dying and on execution"
+    zh: "M2-10：死亡与处决时触发的能力"
+    delivers:
+      en: Characters whose ability acts or whose team's fate is decided when they die or are executed.
+      zh: 在自身死亡或被处决时发动能力，或决定阵营命运的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [ravenkeeper, sage, sweetheart, klutz, moonchild, tinker, mayor, saint]
+
+  - id: M2-11
+    en: "M2-11: Demons that kill"
+    zh: "M2-11：击杀的恶魔"
+    delivers:
+      en: The remaining Demons, and the Godfather, whose kills depend on night choices and on who died.
+      zh: 其余恶魔和教父，其击杀取决于夜间选择和谁已死亡。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [imp, shabaloth, po, nodashii, vigormortis, fanggu, godfather]
+
+  - id: M2-12
+    en: "M2-12: drunkenness, poisoning, madness and alignment"
+    zh: "M2-12：醉酒、中毒、疯狂与阵营"
+    delivers:
+      en: Characters that make others drunk or poisoned, or change what a player believes or which side they are on.
+      zh: 使他人醉酒或中毒，或改变玩家的认知或所属阵营的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [courtier, minstrel, snakecharmer, witch, lunatic, goon, mutant]
+
+  - id: M2-13
+    en: "M2-13: setup, voting and win conditions"
+    zh: "M2-13：设置、投票与胜利条件"
+    delivers:
+      en: Characters that change the setup, limit voting, or change how a team wins.
+      zh: 改变游戏设置、限制投票或改变阵营获胜方式的角色。
+    exit:
+      en: Every row of the batch reaches reviewed.
+      zh: 本批每一行都达到已复核。
+    rows: [baron, butler, eviltwin]
+
+  - id: M3
+    en: "M3: Phase 1 acceptance"
+    zh: "M3：第一阶段验收"
+    delivers:
+      en: Full games for each script, replay, delivery modelled, the checklist of architecture.md §12 (72 characters per D21, bilingual per D31), and the remaining general-rules topics and the jinx lists.
+      zh: 每个剧本的完整对局、重放、已建模的告知确认、architecture.md §12 的清单（按 D21 为 72 个角色，按 D31 为双语），以及其余通则主题和相克规则列表。
+    exit:
+      en: The §12 checklist ticked, and human review per D13.
+      zh: §12 清单全部勾选，并按 D13 完成人工复核。
+    rows: [setup, voting, madness, alignment-and-changing-alignment-or-character, character-types, how-abilities-work-and-when-they-stop-working, how-the-game-ends-and-who-wins, storyteller-authority-and-general-principles, other-glossary-definitions-that-differ, glossary-terms, tb-jinxes, bmr-jinxes, snv-jinxes]
+
+  - id: UI
+    en: Storyteller interface
+    zh: 说书人界面
+    delivers:
+      en: A bilingual Storyteller interface for running a live game.
+      zh: 用于主持实战对局的双语说书人界面。
+    exit:
+      en: Set when the interface is designed.
+      zh: 待界面设计时确定。
+
+  - id: Later
+    en: Later phases
+    zh: 后续阶段
+    delivers:
+      en: Phase 2, Phase 3 advice and Phase 4, listed and not planned.
+      zh: 第二阶段、第三阶段的建议和第四阶段，仅列出，尚未规划。
+    exit:
+      en: Not planned.
+      zh: 尚未规划。

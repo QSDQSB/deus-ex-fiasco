@@ -4,41 +4,11 @@
 # (D31); `cargo dashboard` refuses an entry that lacks either. The page is the
 # private artifact https://claude.ai/artifact/3rRJjKiZnTJMDmGpa7kPNT.
 #
-# milestones: status is done, active, next or later.
+# The roadmap of stages is specs/roadmap.yaml.
 # questions: open decision points for the owner. status is open or recorded;
 #   a recorded question names where its answer was recorded (a decision or a
 #   registry entry). An answer given on the dashboard stays there until it is
 #   recorded here.
-
-milestones:
-  - id: M0
-    status: done
-    en: Pin the sources and compare the two languages
-    zh: 固定来源并比对中英文本
-  - id: survey
-    status: done
-    en: Survey community projects for ideas and edge cases
-    zh: 调研社区项目，收集思路和边界情况
-  - id: dashboard
-    status: done
-    en: Bilingual dashboard generated from the repository
-    zh: 由仓库生成的双语看板
-  - id: M1-overrides
-    status: active
-    en: Design corrections and overrides
-    zh: 设计更正与覆盖
-  - id: M1-slice
-    status: later
-    en: "First slice: Poisoner, Empath, Drunk, Spy, Recluse, Virgin, Scarlet Woman"
-    zh: 第一个切片：投毒者、共情者、酒鬼、间谍、陌客、贞洁者、红唇女郎
-  - id: M2
-    status: later
-    en: All 72 characters of the three base scripts
-    zh: 三个基础剧本的全部 72 个角色
-  - id: M3
-    status: later
-    en: Phase 1 acceptance
-    zh: 第一阶段验收
 
 questions:
   - id: OV-1

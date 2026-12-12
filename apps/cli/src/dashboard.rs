@@ -1,7 +1,8 @@
 //! `cargo dashboard`: the bilingual progress page of `decisions.md` D32,
 //! generated from the record and never edited by hand.
 
-use clocktower_harness::{Cites, ConformanceReport, LedgerRow};
+use crate::progress;
+use clocktower_harness::{Cites, ConformanceReport, LedgerRow, SuiteLocation, load_suite};
 use serde_json::{Map, Value, json};
 use std::path::Path;
 use std::process::Command;
@@ -12,7 +13,7 @@ const REPO: &str = "https://github.com/QSDQSB/deus-ex-fiasco/blob/main/";
 const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
 
 /// Every text in a catalogue has both languages (D31). Returns where one is missing.
-fn missing_language(value: &Value, path: &str, out: &mut Vec<String>) {
+pub(crate) fn missing_language(value: &Value, path: &str, out: &mut Vec<String>) {
     match value {
         Value::Object(map) => {
             let has = |key: &str| {
@@ -177,6 +178,28 @@ pub fn build(root: &Path, report: &ConformanceReport) -> Result<String, Vec<Stri
     missing_language(&tracker, "tracker", &mut problems);
     missing_language(&strings, "strings", &mut problems);
     let decisions = decisions(&read("specs/decisions.md")?, &mut problems);
+    let location = SuiteLocation {
+        registry_dir: root.join("specs/ruleset-registry"),
+        fixtures_dir: root.join("tests/fixtures"),
+        root: root.to_path_buf(),
+    };
+    let rows = progress::rows(root, &load_suite(&location), report)?;
+    let stages = progress::roadmap(root, &rows)?;
+    let at = stages.iter().position(|s| !s.done);
+    // The page still draws milestones: done, the current stage, the next, then later.
+    let milestones: Vec<Value> = stages
+        .iter()
+        .enumerate()
+        .map(|(i, stage)| {
+            let status = match at {
+                _ if stage.done => "done",
+                Some(a) if i == a => "active",
+                Some(a) if i == a + 1 => "next",
+                _ => "later",
+            };
+            json!({"id": stage.id, "en": stage.en, "zh": stage.zh, "status": status})
+        })
+        .collect();
     for question in tracker["questions"].as_array().into_iter().flatten() {
         let id = question["id"].as_str().unwrap_or("?");
         match question["status"].as_str() {
@@ -187,24 +210,13 @@ pub fn build(root: &Path, report: &ConformanceReport) -> Result<String, Vec<Stri
             )),
         }
     }
-    for milestone in tracker["milestones"].as_array().into_iter().flatten() {
-        if !matches!(
-            milestone["status"].as_str(),
-            Some("done" | "active" | "next" | "later")
-        ) {
-            problems.push(format!(
-                "tracker milestone {}: status must be done, active, next or later",
-                milestone["id"]
-            ));
-        }
-    }
     if !problems.is_empty() {
         return Err(problems);
     }
 
     let mut data = Map::new();
     data.insert("strings".into(), strings);
-    data.insert("milestones".into(), tracker["milestones"].clone());
+    data.insert("milestones".into(), Value::Array(milestones));
     data.insert("questions".into(), tracker["questions"].clone());
     data.insert("decisions".into(), Value::Array(decisions));
     data.insert(

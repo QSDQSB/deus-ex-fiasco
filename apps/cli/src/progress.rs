@@ -1,14 +1,15 @@
 //! Where each character, topic and jinx list stands, read from the repository
 //! (the plan of 2026-12-11, D21): one row per rule file.
 
-use crate::dashboard::{STRINGS, findings};
+use crate::dashboard::{STRINGS, findings, missing_language};
 use clocktower_domain::{FixtureResult, RuleStatus};
 use clocktower_harness::{ConformanceReport, LedgerRow, Suite};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
 
 const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
+const ROADMAP: &str = "specs/roadmap.yaml";
 const ROLES: &str = "specs/sources/script-tool/roles.json";
 const RULES: &str = "specs/ruleset-registry/rules";
 /// Script id, the heading of its section in language-differences.md.
@@ -222,6 +223,86 @@ pub fn rows(
     }
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Text {
+    pub en: String,
+    pub zh: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Item {
+    pub id: String,
+    pub en: String,
+    pub zh: String,
+    #[serde(default)]
+    pub done: bool,
+    #[serde(default)]
+    pub needs: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stage {
+    pub id: String,
+    pub en: String,
+    pub zh: String,
+    pub delivers: Text,
+    pub exit: Text,
+    #[serde(default)]
+    pub done: bool,
+    #[serde(default)]
+    pub rows: Vec<String>,
+    #[serde(default)]
+    pub items: Vec<Item>,
+}
+
+#[derive(Deserialize)]
+struct Roadmap {
+    stages: Vec<Stage>,
+}
+
+/// The stages of `specs/roadmap.yaml`, in order, with every text in both
+/// languages and every row named in at most one stage (D47).
+pub fn roadmap(root: &Path, rows: &[Row]) -> Result<Vec<Stage>, Vec<String>> {
+    let text =
+        std::fs::read_to_string(root.join(ROADMAP)).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let value: Value =
+        serde_saphyr::from_str(&text).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let mut problems = Vec::new();
+    missing_language(&value, "roadmap", &mut problems);
+    let Roadmap { stages } =
+        serde_json::from_value(value).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let mut placed: Vec<(&str, &str)> = Vec::new();
+    for stage in &stages {
+        for id in &stage.rows {
+            if !rows.iter().any(|row| &row.id == id) {
+                problems.push(format!(
+                    "{ROADMAP}: stage {} names unknown row {id}",
+                    stage.id
+                ));
+            }
+            match placed.iter().find(|(row, _)| row == id) {
+                Some((_, first)) => problems.push(format!(
+                    "{ROADMAP}: row {id} is in stages {first} and {}",
+                    stage.id
+                )),
+                None => placed.push((id, &stage.id)),
+            }
+        }
+    }
+    if problems.is_empty() {
+        Ok(stages)
+    } else {
+        Err(problems)
+    }
+}
+
+/// The current stage is the first one not done (D47).
+pub fn current(stages: &[Stage]) -> Option<&Stage> {
+    stages.iter().find(|stage| !stage.done)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -356,5 +437,78 @@ mod tests {
         std::fs::copy(root().join(ROLES), dir.join(ROLES)).expect("copy");
         let problems = rows(&dir, &suite, &report).expect_err("a problem");
         assert!(problems.iter().any(|p| p.contains("Unlisted topic")));
+    }
+
+    fn roadmap_of(yaml: &str, name: &str) -> Result<Vec<Stage>, Vec<String>> {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report).expect("rows");
+        let dir = std::env::temp_dir().join(format!("clocktower-roadmap-{name}"));
+        std::fs::create_dir_all(dir.join("specs")).expect("dir");
+        std::fs::write(dir.join(ROADMAP), yaml).expect("write");
+        roadmap(&dir, &found)
+    }
+
+    fn stage(id: &str, done: bool) -> Stage {
+        let text = || Text {
+            en: "x".into(),
+            zh: "x".into(),
+        };
+        Stage {
+            id: id.into(),
+            en: "x".into(),
+            zh: "x".into(),
+            delivers: text(),
+            exit: text(),
+            done,
+            rows: Vec::new(),
+            items: Vec::new(),
+        }
+    }
+
+    const STAGE: &str =
+        "  - id: A\n    en: a\n    zh: a\n    delivers: {en: a, zh: a}\n    exit: {en: a, zh: a}\n";
+
+    #[test]
+    fn an_unknown_row_in_the_roadmap_is_refused() {
+        let yaml = format!("stages:\n{STAGE}    rows: [nosuch]\n");
+        let problems = roadmap_of(&yaml, "unknown").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("nosuch")));
+    }
+
+    #[test]
+    fn a_row_in_two_stages_is_refused() {
+        let yaml = format!(
+            "stages:\n{STAGE}    rows: [chef]\n{}    rows: [chef]\n",
+            STAGE.replace("id: A", "id: B")
+        );
+        let problems = roadmap_of(&yaml, "twice").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("chef")));
+    }
+
+    #[test]
+    fn a_stage_text_missing_a_language_is_refused() {
+        let yaml = format!(
+            "stages:\n{}",
+            STAGE.replace("zh: a\n    delivers", "zh: ''\n    delivers")
+        );
+        assert!(roadmap_of(&yaml, "language").is_err());
+    }
+
+    #[test]
+    fn every_row_is_in_some_stage() {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report).expect("rows");
+        let stages = roadmap(&root(), &found).expect("the real roadmap");
+        for row in &found {
+            let places = stages.iter().filter(|s| s.rows.contains(&row.id)).count();
+            assert_eq!(places, 1, "{} is in {places} stages", row.id);
+        }
+    }
+
+    #[test]
+    fn current_is_the_first_stage_not_done() {
+        let stages = [stage("a", true), stage("b", false), stage("c", false)];
+        assert_eq!(current(&stages).map(|s| s.id.as_str()), Some("b"));
+        assert!(current(&[stage("a", true)]).is_none());
     }
 }
