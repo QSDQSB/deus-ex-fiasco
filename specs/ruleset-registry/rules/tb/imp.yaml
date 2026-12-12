@@ -12,9 +12,9 @@
 # announcement names who died and never how (GEN-DEATH-ANNOUNCED-NOT-HOW).
 # Not registered: when the DEAD reminder is removed (imp.2, en-inferred-imp),
 # which is Grimoire housekeeping with no effect in play. imp.1 (the Chinese
-# conditions for placing the DEAD reminder) has no ruling yet; these entries
-# cite only the How to Run paragraph both languages share, and reach the same
-# conditions through the general rules and the Soldier's and Monk's entries.
+# conditions for placing the DEAD reminder) is ruled Align under D52: the
+# conditions follow from the general rules and the Soldier's and Monk's
+# entries, so TB-IMP-KILLS cites the How to Run paragraph both languages share.
 
 - id: TB-IMP-CHOICE
   ruleset: tb
@@ -157,23 +157,15 @@
 
 - id: TB-IMP-SELF-KILL-NO-MINION
   ruleset: tb
-  title: The Imp dies by attacking themself at night while no Minion is alive
+  title: An Imp who dies by attacking themself while no Minion is alive simply dies, and nobody becomes the Imp
   source:
-    ref: en-wiki-imp
-    locator: Summary, third bullet
-    quote: "However, if the Imp kills themself at night, they die and an alive Minion becomes an Imp."
-  sourceZh:
-    ref: zh-wiki-imp
-    locator: 角色简介, third bullet
-    quote: "然而，如果小恶魔选择在夜晚杀死自己，他会死亡并且会有一名存活的爪牙变成小恶魔。"
+    houseRule: D62, the owner, 2026-12-12
   timing: When the Imp has died of their own attack under TB-IMP-KILLS and no Minion is alive.
-  adjudication:
-    - The Storyteller rules what follows; the engine stops and asks.
+  required:
+    - The Imp's death stands, and no player becomes the Imp.
+    - What follows the Demon's death is the general rule of how the game ends and who wins.
   forbidden:
-    - The engine deciding the outcome itself, whether that is ending the game or choosing another player.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    Both texts say the Imp dies and "an alive Minion becomes an Imp", and How to
-    Run says "choose an alive Minion"; neither says what happens when there is
-    none. Reading it as the Imp simply dying, so that good wins under the
-    general rule, is plausible but no pinned passage states it.
+    - Choosing a dead Minion, or a player who is not a Minion, to become the Imp.
+  interactions:
+    - Neither en-wiki-imp (Summary, third bullet, "they die and an alive Minion becomes an Imp"; How to Run, "choose an alive Minion") nor zh-wiki-imp (角色简介, third bullet, "会有一名存活的爪牙变成小恶魔") says what happens when no Minion is alive; this is a local ruling, not an official rule.
+  status: UNIMPLEMENTED
