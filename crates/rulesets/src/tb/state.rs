@@ -16,13 +16,13 @@ enum Team {
     Outsider,
     Minion,
     Demon,
+    Traveller,
 }
 
 /// Trouble Brewing's characters and their character types, as
-/// script-tool-roles lists them under edition `tb`. Its Travellers are left
-/// out: their alignment is not given by their character, and none is
-/// implemented, so a setup with one is refused.
-const SCRIPT: [(&str, Team); 22] = [
+/// script-tool-roles lists them under edition `tb` (GEN-TYPE-TB-CHARACTERS).
+/// No Traveller is implemented, so a setup with one is refused.
+const SCRIPT: [(&str, Team); 27] = [
     ("chef", Team::Townsfolk),
     ("investigator", Team::Townsfolk),
     ("washerwoman", Team::Townsfolk),
@@ -45,6 +45,11 @@ const SCRIPT: [(&str, Team); 22] = [
     ("scarletwoman", Team::Minion),
     ("baron", Team::Minion),
     ("imp", Team::Demon),
+    ("thief", Team::Traveller),
+    ("bureaucrat", Team::Traveller),
+    ("gunslinger", Team::Traveller),
+    ("beggar", Team::Traveller),
+    ("scapegoat", Team::Traveller),
 ];
 
 fn team(character: &CharacterId) -> Option<Team> {
@@ -253,14 +258,23 @@ impl State {
                 ));
                 continue;
             };
+            let alignment = match team {
+                Team::Townsfolk | Team::Outsider => Alignment::Good,
+                Team::Minion | Team::Demon => Alignment::Evil,
+                // Chosen by the Storyteller, not by the type (GEN-TYPE-TRAVELLER-CHOSEN).
+                Team::Traveller => {
+                    problems.push(format!(
+                        "{} is a Traveller; Travellers are not implemented (GEN-TYPE-TRAVELLER-CHOSEN). / {} 是旅行者；旅行者尚未实现（GEN-TYPE-TRAVELLER-CHOSEN）。",
+                        character.0, character.0
+                    ));
+                    continue;
+                }
+            };
             players.push(PlayerState {
                 id: player.id.clone(),
                 character: character.clone(),
                 thinks: None,
-                alignment: match team {
-                    Team::Townsfolk | Team::Outsider => Alignment::Good,
-                    Team::Minion | Team::Demon => Alignment::Evil,
-                },
+                alignment,
                 life: Life::Alive,
                 poisoned_by: None,
                 protected_by: None,

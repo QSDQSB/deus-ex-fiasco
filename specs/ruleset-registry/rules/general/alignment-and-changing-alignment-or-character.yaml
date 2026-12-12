@@ -39,7 +39,8 @@
   interactions:
     - Where it starts is GEN-TYPE-STARTING-ALIGNMENT.
     - Registering as an alignment does not change it (GEN-ALIGN-REGISTERED-NOT-ACTUAL).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-ALIGN-REGISTERED-NOT-ACTUAL
   ruleset: tb
@@ -60,7 +61,8 @@
     - Recording a registered alignment as the player's actual alignment, or letting it decide which team they win with.
   interactions:
     - When and how a player registers falsely is that character's rule (TB-SPY-*, TB-RECLUSE-*), asked only where the outcome depends on it (D65).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-INDEPENDENT-OF-CHARACTER
   ruleset: tb
@@ -82,7 +84,8 @@
   interactions:
     - The same holds in the glossary of both languages (en-wiki-glossary, Alignment; zh-wiki-glossary, 阵营).
     - Drunkenness and poisoning also stay with the player through a change of character (GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-LEARNS-CHANGE
   ruleset: tb
@@ -109,7 +112,8 @@
   interactions:
     - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION).
     - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-CHANGE-NOT-INFORMATION
   ruleset: tb
@@ -175,7 +179,8 @@
     - Showing a good player, at setup or on the first night, who any other player is, other than as an ability gives.
   interactions:
     - Evil players do start knowing each other, in games of seven or more (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-YOU-MEANS-TEAM
   ruleset: tb

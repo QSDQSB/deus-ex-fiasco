@@ -783,24 +783,50 @@ fn death_trigger(state: &State, player: &PlayerId) -> Option<DeathTriggerTiming>
 }
 
 /// The Storyteller's choice of when the Ravenkeeper's ability, triggered by
-/// their death tonight, is resolved (GEN-ABILITY-DEATH-TRIGGER-TIMING).
+/// their death tonight, is resolved (GEN-ABILITY-DEATH-TRIGGER-TIMING): at
+/// once or at their place in the night order, or, once that place has passed,
+/// at once only, still confirmed by the Storyteller.
 fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
-    // The Imp acts before the Ravenkeeper (OTHER_NIGHTS), so after a death by
-    // the Imp's attack the Ravenkeeper's place has not passed.
-    if !attacked(state).is_some_and(|(_, target)| target == &player.id) {
-        return unsupported(
-            Some("GEN-ABILITY-DEATH-TRIGGER-TIMING"),
-            "The Ravenkeeper died tonight other than by the Imp's attack; whether their place in the night order has passed is not implemented. Storyteller, decide. / 守鸦人今晚并非因小恶魔的攻击而死亡；其夜晚顺序位置是否已过尚未实现。请说书人裁定。",
-        );
-    }
     storyteller(
         "GEN-ABILITY-DEATH-TRIGGER-TIMING",
         Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
             player: player.id.clone(),
             character: CharacterId(String::from(player.wakes_as())),
-            night_order_place_open: true,
+            night_order_place_open: !ravenkeeper_place_passed(state),
         }),
     )
+}
+
+/// Whether tonight has gone past the Ravenkeeper's place in [`OTHER_NIGHTS`]:
+/// a player woken by a later entry has begun their turn (chosen, been asked a
+/// registration for, or been shown something).
+fn ravenkeeper_place_passed(state: &State) -> bool {
+    let later = || {
+        OTHER_NIGHTS
+            .iter()
+            .skip_while(|character| **character != "ravenkeeper")
+            .skip(1)
+    };
+    let begun = |id: &PlayerId| {
+        state.acted.contains(id)
+            || state.fortune_teller_choices.contains_key(id)
+            || state
+                .registrations
+                .iter()
+                .any(|(_, c, _)| &c.ability_of == id)
+            || state
+                .minion_registrations
+                .iter()
+                .any(|(_, c, _)| &c.ability_of == id)
+            || state
+                .character_registrations
+                .iter()
+                .any(|(_, c, _)| &c.ability_of == id)
+    };
+    state
+        .players
+        .iter()
+        .any(|p| later().any(|character| *character == p.wakes_as()) && begun(&p.id))
 }
 
 /// The characters a character token shown to `of` (as `character`) for
@@ -3279,5 +3305,45 @@ impl Ruleset for Tb {
 
     fn view(state: &State) -> View {
         state.view()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clocktower_domain::Player;
+
+    #[test]
+    fn the_ravenkeeper_place_passes_once_a_later_entry_has_begun() {
+        let ids = ["poisoner", "imp", "ravenkeeper", "empath", "monk"];
+        let id = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let config = GameConfig {
+            ruleset: String::from("tb"),
+            ruleset_version: String::from("2026-12-11"),
+            players: (0..ids.len())
+                .map(|i| Player {
+                    id: id(i),
+                    seat: u32::try_from(i).unwrap_or(0),
+                    name: alloc::format!("p{i}"),
+                })
+                .collect(),
+        };
+        let setup = Setup {
+            characters: ids
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (id(i), CharacterId(String::from(*c))))
+                .collect(),
+            drunk: Vec::new(),
+        };
+        let state = State::new(&config, &setup);
+        assert!(state.is_ok(), "setup refused: {state:?}");
+        let Ok(mut state) = state else { return };
+        assert!(!ravenkeeper_place_passed(&state));
+        // The Monk acts before the Ravenkeeper, the Empath after.
+        state.acted.insert(id(4));
+        assert!(!ravenkeeper_place_passed(&state));
+        state.acted.insert(id(3));
+        assert!(ravenkeeper_place_passed(&state));
     }
 }
