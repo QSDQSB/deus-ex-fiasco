@@ -92,6 +92,17 @@ stages:
       zh: 它们的全部规则已复核，并检查了改动的局部性（architecture.md §6）。
     rows: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman, death-and-what-a-dead-player-can-and-cannot-do, executions-and-exile, nominations, drunkenness-and-poisoning, phases-of-a-day-and-a-night]
 
+  - id: M1c
+    en: "M1c: Trouble Brewing prototype"
+    zh: "M1c：暗流涌动原型"
+    delivers:
+      en: "Every other Trouble Brewing character and the general-rules topics a full game needs (setup, voting, character types, how abilities work, alignment changes, how the game ends, the Storyteller's authority), so that a whole Trouble Brewing game can be run from setup to a win (D60)."
+      zh: "其余所有暗流涌动角色，以及一局完整对局所需的通则主题（开局设置、投票、角色类型、能力如何运作、阵营变化、游戏如何结束、说书人的权限），使一局暗流涌动可以从开局设置一直进行到分出胜负（D60）。"
+    exit:
+      en: "A Trouble Brewing game runs from setup to a win with `cargo play tb`; every rule of these rows and of M1b is implemented with passing independent fixtures, or is registered and makes the engine stop and ask the Storyteller. Review may follow."
+      zh: "使用 `cargo play tb` 可以把一局暗流涌动从开局设置进行到分出胜负；这些行和 M1b 的每条规则，要么已实现且独立用例通过，要么已登记并使引擎停下来询问说书人。复核可以随后进行。"
+    rows: [washerwoman, librarian, investigator, chef, fortuneteller, undertaker, monk, ravenkeeper, slayer, soldier, mayor, butler, saint, baron, imp, setup, voting, character-types, how-abilities-work-and-when-they-stop-working, how-the-game-ends-and-who-wins, alignment-and-changing-alignment-or-character, storyteller-authority-and-general-principles]
+
   - id: M2-1
     en: "M2-1: poison that kills, protection and the 1st-death exception"
     zh: "M2-1：致命的中毒、保护与首次死亡的例外"
@@ -156,7 +167,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [chef, investigator, washerwoman, librarian, clockmaker, grandmother]
+    rows: [clockmaker, grandmother]
 
   - id: M2-7
     en: "M2-7: information each night"
@@ -167,7 +178,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [fortuneteller, undertaker, chambermaid, dreamer, flowergirl, towncrier, oracle, seamstress]
+    rows: [chambermaid, dreamer, flowergirl, towncrier, oracle, seamstress]
 
   - id: M2-8
     en: "M2-8: once-per-game and day abilities"
@@ -178,7 +189,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [slayer, gambler, juggler, artist, professor, assassin]
+    rows: [gambler, juggler, artist, professor, assassin]
 
   - id: M2-9
     en: "M2-9: protection from death"
@@ -189,7 +200,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [monk, soldier, sailor, exorcist, tealady, pacifist, devilsadvocate]
+    rows: [sailor, exorcist, tealady, pacifist, devilsadvocate]
 
   - id: M2-10
     en: "M2-10: triggers on dying and on execution"
@@ -200,7 +211,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [ravenkeeper, sage, sweetheart, klutz, moonchild, tinker, mayor, saint]
+    rows: [sage, sweetheart, klutz, moonchild, tinker]
 
   - id: M2-11
     en: "M2-11: Demons that kill"
@@ -211,7 +222,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [imp, shabaloth, po, nodashii, vigormortis, fanggu]
+    rows: [shabaloth, po, nodashii, vigormortis, fanggu]
 
   - id: M2-12
     en: "M2-12: drunkenness, poisoning, madness and alignment"
@@ -233,7 +244,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [baron, butler, eviltwin, godfather]
+    rows: [eviltwin, godfather]
 
   - id: M3
     en: "M3: Phase 1 acceptance"
@@ -244,7 +255,7 @@ stages:
     exit:
       en: The §12 checklist ticked, and human review per D13.
       zh: §12 清单全部勾选，并按 D13 完成人工复核。
-    rows: [setup, voting, madness, alignment-and-changing-alignment-or-character, character-types, how-abilities-work-and-when-they-stop-working, how-the-game-ends-and-who-wins, storyteller-authority-and-general-principles, other-glossary-definitions-that-differ, glossary-terms, tb-jinxes, bmr-jinxes, snv-jinxes]
+    rows: [madness, other-glossary-definitions-that-differ, glossary-terms, tb-jinxes, bmr-jinxes, snv-jinxes]
 
   - id: UI
     en: Storyteller interface
