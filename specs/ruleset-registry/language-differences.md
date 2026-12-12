@@ -559,6 +559,7 @@ Notes from the comparison:
 - English: "They point at any player."
 - Chinese: "让管家指向除自己外的任意一名玩家。"
 - English How to Run lets the Butler point at "any player"; Chinese How to Run says any player other than themself. (Both ability texts exclude the Butler.)
+- Ruling: 2026-12-12, the session under D52. Align: the Butler chooses a player other than themself, as both ability lines say; "any player" in How to Run sets no further rule, as ruled for chambermaid.1. / 对齐合并：管家选择除自己以外的一名玩家，两种语言的能力描述都如此；运行说明中的“任意玩家”不另立规则，与 chambermaid.1 的裁定一致。
 
 **butler.2** · only in chinese · could change play: possibly
 
@@ -579,6 +580,7 @@ Notes from the comparison:
 - English: "or if the Master lowers their hand before their vote is tallied, the Butler must lower their hand too."
 - Chinese: "即使[[管家]]的投票被说书人统计后主人在自己的票被统计之前又把手放下，[[管家]]的票依然会被计算且不算作弊。"
 - English says that if the Master lowers their hand before the Master's vote is tallied, the Butler must lower theirs too. Chinese adds that if the Butler's vote was already counted while the Master's hand was up and the Master then lowers their hand before being counted, the Butler's vote still counts and is not cheating.
+- Ruling: 2026-12-12, the session under D52. Align: a Butler's vote counted while the Master's hand was up stands, because a vote is a hand that is up when the Storyteller reaches it, and the Butler may be counted before the Master; the English instruction to lower the hand concerns votes not yet counted. / 对齐合并：主人举手时已被统计的管家票依然有效，因为说书人数到时举着的手即为一票，管家也可能在主人之前被统计；英文“须放下手”针对的是尚未统计的票。
 
 **butler.5** · only in chinese · could change play: unsure
 
@@ -699,6 +701,7 @@ Notes from the comparison:
 - English: "so the {{Traveler|Scapegoat}} dies instead."
 - Chinese: "因此[[替罪羊]]代替[[圣徒]]被处决。"
 - In the Scapegoat example English says the Saint is executed and the Scapegoat "dies instead"; Chinese says the Scapegoat "is executed instead of" the Saint. The two texts differ on who counts as executed.
+- Ruling: 2026-12-12, the session under D52. Align: the Scapegoat is executed in the Saint's place and the Saint does not die; the English Undertaker page says the same of the Scapegoat's execution. / 对齐合并：替罪羊代替圣徒被处决，圣徒没有死亡；英文送葬者页面对替罪羊的处决也是如此说明。
 
 **saint.2** · only in chinese · could change play: possibly
 
@@ -933,6 +936,7 @@ Notes from the comparison:
 - English: "The game is being set up for fifteen players, with nine Townsfolk, two Outsiders, three Minions, and one Demon."
 - Chinese: "有九名镇民，两名外来者（[[圣徒]]和[[管家]]），三名爪牙，和一名恶魔。"
 - The Chinese example names the two Outsiders already in the setup (Saint and Butler) before saying the Storyteller "must" add the Drunk and the Recluse; the English example does not say which Outsiders are already present.
+- Ruling: 2026-12-12, the session under D52. Align: in the example the Baron adds two Outsiders to a setup that already has two; the Chinese only names those two (Saint, Butler), and no count or outcome changes. / 对齐合并：例子中男爵在已有两名外来者的配置上再加入两名外来者；中文只是写出了已有的两名（圣徒、管家），人数与结果都不变。
 
 ### imp (Imp / 小恶魔)
 
@@ -941,6 +945,7 @@ Notes from the comparison:
 - English: "The chosen player '''dies'''—put the Imp's '''DEAD''' reminder by the chosen player's character token in the Grimoire and put a shroud on it."
 - Chinese: "放置条件：小恶魔选择的玩家当前存活，且能被小恶魔杀死，且小恶魔未醉酒中毒，那么在该玩家的角色标记旁放置"
 - English How to Run says the chosen player dies and gets the DEAD reminder, with no conditions; the Chinese reminder-token section places it only if the chosen player is alive, can be killed by the Imp, and the Imp is not drunk or poisoned. (The Chinese How to Run paragraph itself matches the English.)
+- Ruling: 2026-12-12, the session under D52. Align: the Imp's chosen player dies; the Chinese conditions (the player is alive, can be killed by the Imp, and the Imp is not drunk or poisoned) are what already follows from the general rules on death, drunkenness and poisoning, and from the Soldier and Monk. / 对齐合并：小恶魔选择的玩家死亡；中文的条件（该玩家存活、能被小恶魔杀死、小恶魔未醉酒或中毒）本来就由关于死亡、醉酒与中毒的通则以及士兵和僧侣的规则得出。
 
 **imp.2** · only in chinese · could change play: unsure
 
@@ -2317,12 +2322,14 @@ Notes from the comparison:
 - English: "if you are the Drunk, you drew a different character token out of the bag" (rules-explanation.wiki)
 - Chinese: "如果你是酒鬼，你会从袋子里抽出一个镇民角色标记" (rules-explanation.wiki)
 - English says the Drunk drew "a different character token"; Chinese says the Drunk draws a Townsfolk character token.
+- Ruling: 2026-12-12, the session under D52. Align: the Drunk's player draws a Townsfolk token, as the English Drunk page says; "a different character token" is the same token in other words. / 对齐合并：酒鬼玩家抽到的是一个镇民角色标记，英文酒鬼页面也是这样说的；“另一个角色标记”指的是同一个标记。
 
 **setup.2** · glossary term · could change play: unsure
 
 - English: "It lists how many Townsfolk, Outsiders and Minions are in the current game" (glossary.wiki)
 - Chinese: "列举出了当前游戏中会有多少名镇民、外来者、爪牙和恶魔" (glossary.wiki)
 - The Chinese definition of the Traveller sheet says it also lists the number of Demons; the English one names only Townsfolk, Outsiders and Minions.
+- Ruling: 2026-12-12, the session under D52. Align: the Traveller sheet is a printed reference to the setup counts; whether its definition also names the Demon count changes neither the counts nor any rule. / 对齐合并：旅行者列表只是配置人数的印刷参考；其定义是否也列出恶魔人数，既不改变人数，也不改变任何规则。
 
 ### Phases of a day and a night
 
@@ -2419,6 +2426,7 @@ Notes from the comparison:
 - English: "The votes are tallied clockwise, ending with the nominated player." (glossary.wiki)
 - Chinese: "被提名的玩家可以投票给自己，如果他愿意的话——他的票会在最后被统计。" (rules-summary.wiki)
 - Chinese states explicitly that the nominated player may vote on their own nomination. English only says the tally ends with the nominated player and never states that the nominee may vote.
+- Ruling: 2026-12-12, the session under D52. Align: the nominee may vote on their own nomination; the English count ends with the nominee, so the nominee's raised hand is counted. / 对齐合并：被提名者可以对自己的提名投票；英文的计票以被提名者结束，其举起的手同样计入。
 
 ### Executions and exile
 
@@ -2516,6 +2524,7 @@ Notes from the comparison:
 - English: "If a player becomes a Minion or Demon character, they do not learn who the other evil players are." (abilities.wiki)
 - Chinese: "也不会因为变成了恶魔角色而得知三个不在场的善良角色" (important-details.wiki)
 - Both say a player who becomes a Minion or Demon mid-game does not learn the other evil players. Chinese adds that a player who becomes a Demon also does not learn three not-in-play good characters. English does not mention this.
+- Ruling: 2026-12-12, the session under D52. Align: a player who becomes a Demon during the game learns no not-in-play characters; in English Demon info is first-night information, and a new Imp is shown only YOU ARE and the Imp token. / 对齐合并：游戏中途成为恶魔的玩家不会得知不在场的角色；英文中恶魔信息属于首个夜晚，新的小恶魔只会看到“你是”和小恶魔标记。
 
 **alignment-and-changing-alignment-or-character.2** · only in english · could change play: possibly
 
@@ -2536,6 +2545,7 @@ Notes from the comparison:
 - English: "A class of character—Townsfolk, Outsider, Minion, Demon, Traveller, or Fabled." (glossary.wiki)
 - Chinese: "[[传奇角色]]或[[奇遇角色]]" (glossary.wiki)
 - The Chinese definition of character type lists seven types: the six in English plus one more, 奇遇角色. That type is not defined or mentioned anywhere in the English files.
+- Ruling: 2026-12-12, the session under D52. Align: the six types are the same in both; the extra Chinese type 奇遇角色 is in none of the three base scripts, so no Phase 1 outcome depends on it. / 对齐合并：两边的六种类型相同；中文多出的“奇遇角色”不在三个基础剧本中，第一阶段没有结果取决于它。
 
 **character-types.2** · only in english · could change play: yes
 
@@ -2560,6 +2570,7 @@ Notes from the comparison:
 - English: "A type of good character." (glossary.wiki)
 - Chinese: "一种初始为善良阵营的角色类型。" (glossary.wiki)
 - English defines Townsfolk as "a type of good character". Chinese defines it as a character type that starts in the good alignment.
+- Ruling: 2026-12-12, the session under D52. Align: "good character" names the type, the Townsfolk, who start good; a Townsfolk whose alignment changes stays a Townsfolk in both. / 对齐合并：“善良角色”指的是类型，即初始为善良的镇民；阵营改变的镇民在两边都仍是镇民。
 
 ### How abilities work and when they stop working
 
@@ -2568,6 +2579,7 @@ Notes from the comparison:
 - English: "The Storyteller should wake the Sage immediately, but forgets." (abilities.wiki)
 - Chinese: "说书人可以按照最及时的顺序来结算角色死亡效果，但也能依照夜晚顺序表的顺序来执行效果" (important-details.wiki)
 - For abilities that trigger on death, Chinese says the Storyteller may resolve them either at once or at the character's place on the night sheet, which it calls the latest moment. English describes resolving at once as what the Storyteller "should" do and the night sheet as a reminder so nothing is forgotten.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: an ability that triggers on its character's death at night may be resolved at once or at that character's place in the night order, the latest moment; the choice is the Storyteller's, so the engine asks it each time. / 依照中文：在夜晚因角色死亡而触发的能力，可以立即结算，也可以在该角色的夜晚行动顺序位置（最晚时点）结算；由说书人选择，因此引擎每次都会询问。
 
 **how-abilities-work-and-when-they-stop-working.2** · only in chinese · could change play: possibly
 
@@ -2602,6 +2614,7 @@ Notes from the comparison:
 - English: "follow the rules written in their character almanac" (abilities.wiki)
 - Chinese: "这时就请查看角色详解中对应条目下的规则，或是在钟楼百科里进行搜索" (important-details.wiki)
 - For conflicts between abilities, English points to the character almanac. Chinese points to the almanac or to a search of the Chinese wiki.
+- Ruling: 2026-12-12, the session under D52. Align: both send the Storyteller to the character's own entry for conflicts between abilities; the added pointer to a wiki search sets no rule. / 对齐合并：两边都让说书人查看角色条目来处理能力之间的冲突；另外提到的百科搜索不构成规则。
 
 ### How the game ends and who wins
 
@@ -2610,18 +2623,21 @@ Notes from the comparison:
 - English: "If the Demon dies, good wins." (rules-explanation.wiki)
 - Chinese: "如果所有恶魔都死亡，善良阵营获胜。" (rules-explanation.wiki)
 - English says good wins when the Demon dies. Chinese says good wins when all Demons are dead. The same difference repeats in rules-summary.wiki and in the goal sentence ("find and execute the Demon" against "所有恶魔").
+- Ruling: 2026-12-12, the session under D52. Align: good wins when all Demons are dead, as the English Pit-Hag page also says ("all Demons must die for good to win"); with one Demon the two wordings are the same. / 对齐合并：所有恶魔都死亡时善良阵营获胜，英文麻脸巫婆页面也如此说明；只有一个恶魔时两种说法相同。
 
 **how-the-game-ends-and-who-wins.2** · glossary term · could change play: yes
 
 - English: "If the Demon dies, the good team wins." (glossary.wiki)
 - Chinese: "如果所有的恶魔均已死亡，善良阵营获胜。" (glossary.wiki)
 - The glossary entries for Demon, Good, Win and Lose all say "the Demon dies" in English and "all Demons are dead" in Chinese.
+- Ruling: 2026-12-12, the session under D52. Align: good wins when all Demons are dead, as the English Pit-Hag page also says ("all Demons must die for good to win"); with one Demon the two wordings are the same. / 对齐合并：所有恶魔都死亡时善良阵营获胜，英文麻脸巫婆页面也如此说明；只有一个恶魔时两种说法相同。
 
 **how-the-game-ends-and-who-wins.3** · glossary term · could change play: yes
 
 - English: "In a game with multiple Demons, each alive Demon player counts as "the Demon"." (glossary.wiki)
 - Chinese: "在一场有多个恶魔存在的游戏中，每名恶魔玩家存活与否都会被计入善良阵营获胜条件之中。" (glossary.wiki)
 - The entry "Demon, The" (Chinese: 恶魔玩家) says different things. English: with several Demons, each living Demon player counts as "the Demon". Chinese: with several Demons, whether each Demon player is alive counts toward the good team's win condition.
+- Ruling: 2026-12-12, the session under D52. Align: with several Demons every living Demon counts, and good wins only once none is alive, as ruled for .1. / 对齐合并：有多个恶魔时，每个存活的恶魔都计入，只有在没有恶魔存活时善良阵营才获胜，与 .1 的裁定一致。
 
 **how-the-game-ends-and-who-wins.4** · only in chinese · could change play: yes
 
@@ -2642,12 +2658,14 @@ Notes from the comparison:
 - English: "Their goal is to reach a point where only two players are left alive (one of which is the demon)." (alignment.wiki)
 - Chinese: "邪恶阵营在场上只剩下两名玩家存活时获胜。" (rules-summary.wiki)
 - The English alignment page describes the evil goal as two players left alive, one of which is the Demon. Chinese (like the English glossary) states the evil win as two players left alive with no such condition, and settles the Demon-dead case with the simultaneous-win rule above.
+- Ruling: 2026-12-12, the session under D52. Align: evil wins when two players are left alive; "one of which is the Demon" adds nothing, since if the Demon is dead good has already won (.1). / 对齐合并：仅剩两名玩家存活时邪恶阵营获胜；“其中一名是恶魔”不增加内容，因为恶魔若已死亡，善良阵营已经获胜（.1）。
 
 **how-the-game-ends-and-who-wins.7** · glossary term · could change play: unsure
 
 - English: "As long as three or more players are alive, the game continues." (glossary.wiki)
 - Chinese: "有三人以上的玩家存活时，游戏就会持续进行。" (glossary.wiki)
 - English says "three or more". Chinese says "三人以上", which can be read as including three or as more than three; elsewhere the same glossary writes "七人及以上" when it means seven or more.
+- Ruling: 2026-12-12, the session under D52. Align: "three or more" (三人以上) includes three; evil wins only at exactly two alive, so with three alive the game goes on in both. / 对齐合并：“三人以上”包括三人；邪恶阵营只在仅剩两人存活时获胜，因此三人存活时两边的游戏都继续。
 
 ### Storyteller authority and general principles
 
