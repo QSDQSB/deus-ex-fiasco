@@ -37,8 +37,22 @@
     - Making a nominee about to die whose count does not exceed every other count today, ties included (GEN-EXEC-TIE).
   interactions:
     - The vote count itself, and who may vote, are the rules of voting and GEN-DEATH-ONE-VOTE.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.executions-more-votes-replaces-about-to-die, fewer-votes-leave-about-to-die-unchanged,
+      tie-nobody-executed, tie-broken-by-higher-count,
+      voting-alive-player-votes-on-every-nomination and
+      butler-executed-master-ends-dead-butler-votes-freely with en-wiki-glossary
+      and zh-wiki-glossary (Execution / 处决; About to die / 即将被处决) and
+      zh-wiki-rules-summary. Needed is half the alive players rounded up (3 of
+      five or six, 2 of three or four), and a dead voter's vote is in the tally.
+      AboutToDie and NoLongerAboutToDie are their own events. Fewer, equal or
+      below-threshold counts change nothing. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-EXEC-TIE
   ruleset: tb
@@ -57,8 +71,18 @@
     - A later nominee becomes about to die only with more votes than the tied count, and at least half the alive players (zh-wiki-rules-summary, "接下来被提名玩家的得票数必须超过原本打平的票数，你才能宣布那名玩家即将被处决。").
   forbidden:
     - Executing either tied player, or choosing between them.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.executions-tie-nobody-executed and tie-broken-by-higher-count
+      with en-wiki-rules-explanation ("On a tie, neither player is executed.") and
+      zh-wiki-rules-summary, 三、2. A tie ends p1's being about to die and does not
+      make p2 so; a later equal count does nothing, a higher one does; nobody is
+      executed at the close after an unbroken tie. Unbuilt: the build has not run
+      this promotion.
 
 - id: GEN-EXEC-AT-CLOSE
   ruleset: tb
@@ -83,8 +107,19 @@
     - Treating the execution as a death; whether it causes one is GEN-EXEC-KILLS.
   interactions:
     - A character's ability may cause an execution at another time (the Virgin); that execution still counts as the day's one (GEN-EXEC-ONE-PER-DAY) and still ends the day (GEN-EXEC-ENDS-DAY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.executions-about-to-die-executed-dies-and-day-ends,
+      executions-none-when-nobody-nominated, executions-tie-nobody-executed and
+      tb.virgin.execution-replaces-player-about-to-die with en-wiki-rules-explanation
+      and zh-wiki-rules-summary, 三、3. Executed follows NominationsClosed for the
+      player about to die, as its own event before any death. Nobody is executed
+      when nobody is about to die. The Virgin's execution ends the day. Unbuilt:
+      the build has not run this promotion.
 
 - id: GEN-EXEC-ONE-PER-DAY
   ruleset: tb
@@ -104,8 +139,18 @@
     - A second execution on the same day.
   interactions:
     - Executing a dead player also counts (GEN-EXEC-DEAD-PLAYER).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.executions-about-to-die-executed-dies-and-day-ends,
+      tb.virgin.execution-replaces-player-about-to-die, tb.virgin.townsfolk-nominator-executed
+      and tb.mayor.no-win-after-executing-dead-player with en-wiki-glossary and
+      zh-wiki-glossary, Execution / 处决. After an execution, by vote or by the
+      Virgin, no further nomination or close is accepted, and the player about to
+      die is not also executed. Unbuilt: the build has not run this promotion.
 
 - id: GEN-EXEC-KILLS
   ruleset: tb
@@ -128,8 +173,19 @@
     - Committing the death without the execution, or the execution as the death.
   interactions:
     - An executed player who is already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the executions, game-end, Saint, Butler, Baron and Virgin fixtures
+      with en-wiki-glossary (Execution) and en-wiki-states (Life and Death). Died
+      follows Executed as a separate event for an alive player, and does not
+      follow for a dead one. Not covered, because GEN-EXEC-NOT-DEATH is
+      UNIMPLEMENTED and no Trouble Brewing character stops an execution's death:
+      an effect stopping that death. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-EXEC-NOT-DEATH
   ruleset: tb
@@ -168,8 +224,20 @@
     - No death is committed (GEN-DEATH-CANNOT-DIE-AGAIN).
   forbidden:
     - Allowing another execution that day because the executed player was already dead.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.mayor.no-win-after-executing-dead-player,
+      tb.saint-dead-when-executed-no-loss and
+      tb.executions-dead-player-votes-once-and-is-executed with en-wiki-states and
+      zh-wiki-important-details (三、1). The dead player is executed with no Died,
+      announced as not dead, and the day ends; that day counts as having an
+      execution for the Mayor. The last fixture also cites the UNIMPLEMENTED
+      GEN-EXEC-NOT-DEATH, so it is not gating; the first two are. Unbuilt: the
+      build has not run this promotion.
 
 - id: GEN-EXEC-ANNOUNCED
   ruleset: tb
@@ -188,8 +256,19 @@
     - For an executed player who dies, this announcement is the announcement of the death (GEN-DEATH-ANNOUNCED-NOT-HOW); no second one is made. This is a design choice (D52, the simpler of two equal options), not quoted.
   forbidden:
     - Naming any player's character (GEN-DEATH-CHARACTER-NOT-REVEALED).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the executions, Saint, Butler, Baron and Virgin fixtures with
+      en-inferred-rules-summary, executions-and-exile.2, and zh-wiki-rules-summary,
+      三、3. ExecutionAnnounced names the player with died true or false, comes
+      after the death, and has no second DeathAnnounced; the event has no
+      character field. When the execution meets a win condition it is not
+      committed (D72); that is consistent across the game-end fixtures, though
+      the sources do not say it. Unbuilt: the build has not run this promotion.
 
 - id: GEN-EXEC-ENDS-DAY
   ruleset: tb
@@ -214,8 +293,21 @@
     - Accepting a nomination, or any other daytime act, after the day has ended.
   interactions:
     - The next night begins only at dusk (GEN-PHASE-DUSK); the end of the day is not dusk.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.executions-about-to-die-executed-dies-and-day-ends,
+      executions-day-without-execution-ends-at-eyes-closed,
+      executions-none-when-nobody-nominated and the Virgin fixtures with
+      en-inferred-rules-summary, executions-and-exile.1, and zh-wiki-rules-summary,
+      三、3. With an execution, DayEnded follows its announcement at once; without
+      one, it follows the eyes-closed signal and comes before Dusk. Nominations are
+      refused after it. The no-execution timing is the entry's own inference,
+      which the entry labels as such. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-EXILE-NOT-EXECUTION
   ruleset: tb
