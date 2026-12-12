@@ -363,11 +363,11 @@
   timing: Whenever an act's legality is in question.
   required:
     - The engine refuses an act only where a registered rule forbids it. The page's examples are each their own rule here (GEN-NOM-SELF, GEN-VOTE-NOMINEE-MAY-VOTE, GEN-ABILITY-ANY-PLAYER).
-    - That an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
   forbidden:
     - Refusing an act no rule forbids.
     - Treating a gap in what the engine implements as a rule that forbids.
   interactions:
+    - Project policy (CLAUDE.md), not this source, adds that an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
     - The engine's earlier script-only and Red Herring limits, which no registered rule stated, are now rules (D84 on the registration and false-information rules and GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS; D83 on TB-FORTUNETELLER-RED-HERRING-SETUP); no `shortcut:` in the ruleset refuses an act.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
