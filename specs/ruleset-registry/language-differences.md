@@ -643,7 +643,7 @@ Notes from the comparison:
 - English: "If the Recluse registers as evil to the Ogre, the Ogre learns that they are evil."
 - Chinese: "如果陌客被食人魔当作邪恶阵营，食人魔会得知自己转变为邪恶。"
 - English says the Ogre "learns that they are evil" (who "they" is is not explicit); Chinese says the Ogre learns that the Ogre itself has turned evil.
-- 中文说明: 英文说食人魔“得知他们是邪恶的”（“他们”指谁并不明确）；中文说食人魔得知自己已转变为邪恶。
+- 中文说明: 英文说食人魔得知“they are evil”（英文代词“they”指谁并不明确）；中文说食人魔得知自己已转变为邪恶。
 
 **recluse.7** · only in english · could change play: unsure
 
