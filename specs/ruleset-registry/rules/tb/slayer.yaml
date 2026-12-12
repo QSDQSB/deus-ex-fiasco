@@ -23,7 +23,13 @@
     At any time during a day (en-wiki-slayer, Summary, first bullet, "The
     Slayer can choose to use their ability at any time during the day"), by an
     alive Slayer who has not spent the ability. Follows the ruling on
-    slayer.1: using the ability is optional.
+    slayer.1: using the ability is optional. Follows D77: a shot is accepted
+    at any point between dawn and the day's end, before nominations open,
+    while they are open, during a vote and after they close. Follows D81: the
+    shot answers whichever day decision is pending (OpenNominations,
+    NominationsOpen, RecordVote, or CloseEyes after nominations close without
+    an execution), which is asked again unchanged if nothing changed; once an
+    execution has ended the day (GEN-EXEC-ENDS-DAY), a shot is refused.
   required:
     - The use is public; the Storyteller records the declaration and the chosen player.
     - Exactly one player is chosen.
@@ -34,8 +40,10 @@
   forbidden:
     - The Storyteller or the engine choosing in the player's place, or prompting the Slayer to use the ability.
     - A use at night.
+    - A use after an execution has ended the day (D81).
   interactions:
     - The effect is TB-SLAYER-KILLS-DEMON; either way the ability is spent under TB-SLAYER-SPENT.
+    - A shot that kills the Demon and ends the game ends the day's business with it, a vote in progress included (D77, D72).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
@@ -107,6 +115,11 @@
     "a player who's pretending to be the Slayer may pretend to use the Slayer
     ability"). A Slayer who has spent it has no ability to use
     (en-wiki-glossary, Once per game, "they cannot use this ability again").
+    Follows D77: any player may claim a shot at any time of the day, and the
+    Drunk who thinks they are the Slayer makes a claim like anyone else,
+    nothing spent. Follows D81: the claim answers whichever day decision is
+    pending, which is then asked again unchanged; once an execution has ended
+    the day, a claim is refused like a shot.
   required:
     - The claim and the chosen player are recorded as a public claim, not as a use of the Slayer's ability.
     - Nothing happens, and the Storyteller says so publicly, as for a Slayer whose choice is not an alive Demon.

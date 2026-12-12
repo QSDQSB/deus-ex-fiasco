@@ -1,0 +1,117 @@
+id: tb.slayer.shot-refused-after-execution-ends-day
+title: After an execution the day has ended, so neither the Slayer's shot nor a claim is accepted while the players are asked to close their eyes
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-CLAIM-WITHOUT-ABILITY, GEN-EXEC-ENDS-DAY, GEN-EXEC-AT-CLOSE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D71, D75, D77) and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Mayor, p4 Poisoner, p5 Imp.
+    Night 1 as in tb.slayer.kills-imp-good-wins. Day 1: p2 nominates p3; p2,
+    p4 and p5 vote, 3 of the 3 needed (half of five alive, rounded up), so p3
+    is about to die (GEN-EXEC-ABOUT-TO-DIE). At the close p3 is executed
+    (GEN-EXEC-AT-CLOSE), dies, the execution is announced, and the day ends at
+    once (GEN-EXEC-ENDS-DAY; en-inferred-rules-summary executions-and-exile.1,
+    "After the execution ends, the day phase ends immediately."; zh, "在处决结束后，白天阶段随即结束。"),
+    all as in tb.executions-about-to-die-executed-dies-and-day-ends. D77
+    accepts a shot "between dawn and the day's end"; TB-SLAYER-CHOICE's
+    timing is "during a day", TB-SLAYER-CLAIM-WITHOUT-ABILITY's "During a
+    day", and GEN-EXEC-ENDS-DAY forbids "any other daytime act, after the day
+    has ended". So while CloseEyes for night 2 is pending after DayEnded, the
+    real Slayer's shot at the Imp is refused (it is not a use, and does not
+    spend the ability), and so is a claim by another player. The contrast is
+    tb.slayer.shot-after-nominations-close-kills-imp, where no execution
+    happened and the day had not yet ended.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Inputs select the pending CloseEyes decision (rule GEN-PHASE-DUSK), the only decision pending, as a shot after nominations close does in tb.slayer.shot-after-nominations-close-kills-imp; refusal is the expectation whatever decision a shot is sent against.
+  - "Events of the vote, the close and the execution as in tb.executions-about-to-die-executed-dies-and-day-ends; Died is matched without its rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p3 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p3, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p3, voters: [p2, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p3, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p4, p5] } }
+  - note: The close executes p3, and the day ends at once.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p3 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: ExecutionAnnounced, player: p3, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The day has ended; the Slayer's shot at the Imp is not accepted.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor is a claim by another player.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: SlayerShot, player: p2, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

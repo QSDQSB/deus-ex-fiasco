@@ -80,41 +80,6 @@ fn the_chef_stops_when_the_players_were_told_beforehand() {
 }
 
 #[test]
-fn the_investigator_stops_with_the_spy_and_another_minion() {
-    // Two Minions need ten players (GEN-SETUP-TYPE-COUNTS), so Minion and
-    // Demon info come first.
-    let mut game = start(&[
-        "investigator",
-        "spy",
-        "poisoner",
-        "imp",
-        "mayor",
-        "soldier",
-        "virgin",
-        "monk",
-        "slayer",
-        "ravenkeeper",
-    ]);
-    let minion_info = dusk(&mut game);
-    let demon_info = answer(
-        &mut game,
-        &minion_info,
-        json!({ "type": "MinionInfoShown" }),
-    );
-    let night = answer(
-        &mut game,
-        &demon_info,
-        json!({ "type": "DemonInfoShown", "bluffs": ["chef", "empath", "washerwoman"] }),
-    );
-    let report = answer(
-        &mut game,
-        &night,
-        json!({ "type": "PoisonerChose", "target": "p4" }),
-    );
-    assert!(report.accepted && stopped(&report), "{report:?}");
-}
-
-#[test]
 fn the_investigator_asks_the_recluse_registration_first() {
     let mut game = start(&[
         "investigator",
@@ -160,23 +125,4 @@ fn a_drunk_undertaker_with_nobody_executed_stops() {
         json!({ "type": "ImpAttacked", "target": "p4" }),
     );
     assert!(report.accepted && stopped(&report), "{report:?}");
-}
-
-#[test]
-fn a_slayer_shot_during_a_vote_is_refused() {
-    let mut game = start(&["slayer", "imp", "mayor", "virgin", "saint", "scarletwoman"]);
-    let day = dusk(&mut game);
-    let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
-    let vote = answer(
-        &mut game,
-        &open,
-        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p2" }),
-    );
-    assert_eq!(vote.pending[0]["prompt"]["type"], "RecordVote", "{vote:?}");
-    let report = answer(
-        &mut game,
-        &vote,
-        json!({ "type": "SlayerShot", "player": "p0", "target": "p1" }),
-    );
-    assert!(!report.accepted, "{report:?}");
 }

@@ -473,7 +473,6 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         };
         return storyteller(rule, prompt(options, true));
     }
-    let minions = state.minions().len();
     let context = registration_context(investigator, "investigator");
     let mut options = Vec::new();
     for minion in state.players.iter() {
@@ -494,13 +493,9 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         if !State::is_minion(minion) {
             continue;
         }
+        // Asked whether or not another Minion is in play (D79): either way
+        // the answer changes which players may be marked (D65, D76).
         if minion.is("spy") && may_register_otherwise(minion) {
-            if minions != 1 {
-                return unsupported(
-                    Some("TB-INVESTIGATOR-SPY-AS-NON-MINION"),
-                    "Whether the Spy may register as a non-Minion to the Investigator while another Minion is in play is not settled. Storyteller, decide. / 另有爪牙在场时，间谍能否对调查员被当作非爪牙尚未确定。请说书人裁定。",
-                );
-            }
             match state.registered_minion(&minion.id, &context) {
                 None => {
                     return storyteller(
@@ -1705,15 +1700,17 @@ fn close_eyes(night: u32) -> TbStep {
 
 fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
     let today = &state.today;
+    // A shot is resolved before the day decision it answered is asked again
+    // (D81).
+    if let Some((slayer, target)) = &today.shot {
+        return slayer_step(state, slayer, target);
+    }
     match nominations {
         Nominations::NotOpened => phase_control(
             "GEN-NOM-OPEN",
             Prompt::Nomination(NominationPrompt::OpenNominations { day }),
         ),
         Nominations::Open => {
-            if let Some((slayer, target)) = &today.shot {
-                return slayer_step(state, slayer, target);
-            }
             let all = || state.players.iter();
             phase_control(
                 "GEN-NOM-CLOSE",
@@ -2166,7 +2163,8 @@ fn answer_phase(
     }
 }
 
-/// A public shot while nominations are open (D71): a use of the Slayer's
+/// A public shot, answering whichever day decision is pending (D71, D77,
+/// D81): a use of the Slayer's
 /// ability by the alive Slayer who has not spent it (TB-SLAYER-CHOICE), whose
 /// effect the next step resolves, or else a claim that does nothing
 /// (TB-SLAYER-CLAIM-WITHOUT-ABILITY).
@@ -2180,13 +2178,8 @@ fn slayer_shot(
             "That player is not in the game. / 该玩家不在游戏中。",
         ));
     };
-    // shortcut: the Drunk who thinks they are the Slayer is refused; whether their shot is a use while drunk (TB-SLAYER-SPENT) or a claim is not settled by a fixture.
-    if shooter.wakes_as() == "slayer" && !shooter.is("slayer") {
-        return Err(String::from(
-            "The Drunk who thinks they are the Slayer shot; this is not implemented. Storyteller, decide. / 以为自己是猎手的酒鬼开枪；尚未实现。请说书人裁定。",
-        ));
-    }
-    // A dead Slayer has no ability (GEN-DEATH-LOSES-ABILITY), and a spent
+    // The Drunk who thinks they are the Slayer makes a claim like anyone
+    // else, and spends nothing (D77). A dead Slayer has no ability (GEN-DEATH-LOSES-ABILITY), and a spent
     // one cannot use it again (TB-SLAYER-SPENT).
     if shooter.is("slayer") && shooter.life == Life::Alive && !state.spent_slayers.contains(player)
     {
@@ -2271,7 +2264,6 @@ fn slayer_step(state: &State, slayer: &PlayerId, target: &PlayerId) -> TbStep {
 }
 
 fn answer_nomination(
-    state: &State,
     prompt: &NominationPrompt,
     answer: &Answer,
     rule: &str,
@@ -2307,10 +2299,8 @@ fn answer_nomination(
             Answer::Nomination(NominationAnswer::CloseNominations) => {
                 one(NominationEvent::NominationsClosed { day: *day })
             }
-            Answer::Slayer(SlayerAnswer::SlayerShot { player, target }) => {
-                slayer_shot(state, player, target)
-            }
-            Answer::Nomination(NominationAnswer::OpenNominations)
+            Answer::Slayer(_)
+            | Answer::Nomination(NominationAnswer::OpenNominations)
             | Answer::Phase(_)
             | Answer::Vote(_)
             | Answer::Poisoner(_)
@@ -2702,29 +2692,39 @@ impl Ruleset for Tb {
     ) -> Result<Vec<EventDraft<Event>>, String> {
         let rule = decision.rule.as_str();
         let one = |event: Event| Ok(vec![EventDraft::new(event, rule)]);
-        // A shot answers only the open nominations (D71); at any other time of
-        // a day it is not implemented, and at night it is no use at all
+        // A shot answers whichever day decision is pending while the day
+        // lasts (D77, D81); once an execution has ended the day
+        // (GEN-EXEC-ENDS-DAY), or at night, it is no use at all
         // (TB-SLAYER-CHOICE, forbidden).
-        if let Answer::Slayer(_) = answer
-            && !matches!(
+        if let Answer::Slayer(SlayerAnswer::SlayerShot { player, target }) = answer {
+            let day_decision = matches!(
                 decision.prompt,
-                Prompt::Nomination(NominationPrompt::NominationsOpen { .. })
-            )
-        {
-            return Err(String::from(match (state.won, state.phase) {
-                (Some(_), _) => "The game is over. / 游戏已经结束。",
-                (None, Phase::Day(..)) => {
-                    "A Slayer shot is taken here only while nominations are open; a shot at another time of the day is not implemented. Storyteller, decide. / 此处仅在提名开放期间接受猎手开枪；白天其他时间开枪尚未实现。请说书人裁定。"
+                Prompt::Nomination(
+                    NominationPrompt::OpenNominations { .. }
+                        | NominationPrompt::NominationsOpen { .. }
+                ) | Prompt::Vote(VotePrompt::RecordVote { .. })
+                    | Prompt::Phase(PhasePrompt::CloseEyes { .. })
+            );
+            return match (state.won, state.phase) {
+                (Some(_), _) => Err(String::from("The game is over. / 游戏已经结束。")),
+                (None, Phase::Day(..)) if state.today.ended || state.today.executed.is_some() => {
+                    Err(String::from(
+                        "The day has ended with the execution; a Slayer shot is no longer possible. / 处决后白天已经结束；猎手不能再开枪。",
+                    ))
                 }
-                (None, Phase::Night(_) | Phase::Start) => {
-                    "The Slayer's ability is used only during the day. / 猎手的能力只能在白天使用。"
-                }
-            }));
+                (None, Phase::Day(..)) if day_decision => slayer_shot(state, player, target),
+                (None, Phase::Day(..)) => Err(String::from(
+                    "A Slayer shot answers the day's nominations, vote or close; another decision is pending first. / 猎手开枪只能回答白天的提名、投票或结束；当前有其他待处理的决定。",
+                )),
+                (None, Phase::Night(_) | Phase::Start) => Err(String::from(
+                    "The Slayer's ability is used only during the day. / 猎手的能力只能在白天使用。",
+                )),
+            };
         }
         match &decision.prompt {
             Prompt::Phase(prompt) => answer_phase(state, prompt, answer, rule),
             Prompt::FortuneTeller(prompt) => answer_fortune_teller(state, prompt, answer, rule),
-            Prompt::Nomination(prompt) => answer_nomination(state, prompt, answer, rule),
+            Prompt::Nomination(prompt) => answer_nomination(prompt, answer, rule),
             Prompt::Vote(VotePrompt::RecordVote { nominee, may_vote }) => {
                 let Answer::Vote(VoteAnswer::Voted { voters }) = answer else {
                     return mismatched();

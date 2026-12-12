@@ -1,0 +1,136 @@
+id: tb.spy.poisoned-registers-as-itself-to-investigator
+title: A poisoned Spy registers as itself to the Investigator; no Minion registration is asked and the Spy may be marked only as the Spy
+ruleset: tb
+rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-LEARNS, GEN-DRUNK-POISON-NO-ABILITY, GEN-DRUNK-POISON-TARGET-NORMAL, TB-SPY-SEES-GRIMOIRE, TB-SPY-GRIMOIRE-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D61, D65, D68, D70, D73, D75, D76,
+    D78, D79) and the vocabulary; no implementation code was read and the
+    engine was not run. The game of
+    tb.investigator.spy-and-poisoner-spy-registers-as-non-minion (p01
+    Investigator, p02 Spy, p03 Imp, p04 Poisoner, p05 Soldier, p06 Mayor, p07
+    Virgin, p08 Monk, p09 Ravenkeeper, p10 Undertaker), except that the
+    Poisoner chooses the Spy p02, who is poisoned (TB-POISONER-POISONS; no
+    registration is asked for the Poisoner's choice, D65). D78: "A drunk or
+    poisoned Spy registers as itself ... an evil Minion, the Spy, and no
+    registration question is asked (D65)"; "A drunk or poisoned player has
+    no ability" (GEN-DRUNK-POISON-NO-ABILITY; en-wiki-states;
+    zh-wiki-important-details, 三、3). So, unlike the sober Spy of D79, no
+    SpyMinionRegistration is pending before the Investigator's decision, and
+    an answer to one is refused. The sober Investigator's ability works
+    normally on the poisoned Spy (GEN-DRUNK-POISON-TARGET-NORMAL): p02 is a
+    Minion, the Spy, and p04 is a Minion, the Poisoner, so both may be marked,
+    each only as their own character (TB-INVESTIGATOR-LEARNS), and "no
+    Minions" is not an option (TB-INVESTIGATOR-ZERO, forbidden). p02 marked
+    as the Spy with p05 WRONG is accepted. Then the poisoned Spy is shown the
+    Grimoire, and may be shown it true or false (TB-SPY-GRIMOIRE-MALFUNCTION),
+    so both True and False are offered, as in
+    tb.drunkenness.poisoned-spy-no-registration.
+assumptions:
+  - "`players` is the seat order, seats numbered 1 to 10; ids are zero-padded so seat order and id order coincide."
+  - TB-INVESTIGATOR-SPY-AS-NON-MINION is cited because this fixture is evidence of when its registration is not asked; D78 has no registry entry of its own yet.
+  - Registering as itself to the Investigator means registering as a Minion, the Spy, so the Spy is an option as the Spy.
+  - Minion info and Demon info list the Minions in seat order; Demon info options are in alphabetical order; InvestigatorLearns options are in seat order of the marked player.
+  - Kinds and rules of the Poisoner's and Investigator's decisions and events are not asserted; ShowSpyGrimoire options are listed True, then False, the order the vocabulary declares them.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: investigator
+    p02: spy
+    p03: imp
+    p04: poisoner
+    p05: soldier
+    p06: mayor
+    p07: virgin
+    p08: monk
+    p09: ravenkeeper
+    p10: undertaker
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p02, p04], demon: p03 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p02, p04], demon: p03 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p03
+            minions: [p02, p04]
+            options: [butler, chef, drunk, empath, fortuneteller, librarian, recluse, saint, slayer, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, slayer, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p03, minions: [p02, p04], bluffs: [chef, slayer, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p04 }
+  - note: The Poisoner poisons the Spy. No registration is asked; the Investigator's decision follows at once.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p04 } }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p04, target: p02 }
+        - event: { type: PoisonedByPoisoner, player: p02, poisoner: p04 }
+      pending:
+        - prompt:
+            type: InvestigatorLearns
+            investigator: p01
+            options:
+              - { marked: p02, characters: [spy] }
+              - { marked: p04, characters: [poisoner] }
+            no_minions: false
+  - note: The poisoned Spy has no ability to register as a non-Minion, so that answer answers nothing.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p01 } }
+      answer: { type: SpyRegisteredMinion, registered: NotAMinion }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Two Minions are in play, both registering as themselves.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p01 } }
+      answer: { type: InvestigatorShownNoMinions }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p01 } }
+      answer: { type: InvestigatorShown, shown: { marked: p02, wrong: p05, character: spy } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p01, shown: { marked: p02, wrong: p05, character: spy } }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p02, options: ["True", "False"] }

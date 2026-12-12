@@ -69,7 +69,7 @@
 
 - id: TB-INVESTIGATOR-SPY-AS-NON-MINION
   ruleset: tb
-  title: When the only Minion is the Spy, the Spy may register to the Investigator as a non-Minion
+  title: The Spy may register to the Investigator as a non-Minion, whether or not another Minion is in play
   source:
     ref: en-inferred-investigator
     locator: investigator.2
@@ -79,11 +79,17 @@
     locator: 规则细节, first bullet
     quote: "在仅有一名爪牙且为[[间谍]]的情况下，[[调查员]]可能会将[[间谍]]当作非爪牙角色，从而得知没有爪牙在场。"
   timing: >-
-    When TB-INVESTIGATOR-LEARNS is resolved and the only player whose
-    character is a Minion is the Spy. Follows the ruling on investigator.2.
+    When TB-INVESTIGATOR-LEARNS is resolved with a sober and healthy Spy in
+    play. Follows the ruling on investigator.2, which covers the Spy as the
+    only Minion, widened by D79 (the owner, 2026-12-12): the Spy may register
+    as a non-Minion even when another Minion is in play. Asked first, as its
+    own decision, since either answer changes the Investigator's options
+    (D76, D65). A drunk or poisoned Spy is not asked and registers as a
+    Minion (D78).
   required:
     - The engine asks the Storyteller whether the Spy registers as a Minion or as a non-Minion for this determination, and waits.
     - When the Spy registers as a non-Minion and no other player registers as a Minion, TB-INVESTIGATOR-ZERO applies.
+    - When the Spy registers as a non-Minion and another Minion is in play, the Investigator's options follow from the other Minions alone (D79).
     - The registration holds for this determination only, and is recorded with the ability it was for.
   permitted:
     - The Storyteller chooses either.
