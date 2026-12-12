@@ -1,0 +1,30 @@
+id: tb.drunk.setup-drunk-token-refused
+title: The Drunk cannot be recorded as thinking they are the Drunk
+ruleset: tb
+rules: [TB-DRUNK-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-drunk, Summary, first bullet: "During setup, the Drunk's token does not go
+    in the bag. Instead, a Townsfolk character token goes in the bag"; How to Run, first
+    paragraph, "Put the swapped Townsfolk character token in the bag, not the Drunk
+    character token." zh-wiki-drunk, 角色简介 and 运作方式, say the same. TB-DRUNK-SETUP,
+    required: "The Drunk's own token does not go in the bag, so no player draws it", and
+    forbidden: recording as the Drunk a player whose drawn token is not a Townsfolk. The
+    Drunk is an Outsider (script-tool-roles, drunk, team "outsider"), so a record that
+    the Drunk drew the Drunk token is refused.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: drunk }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

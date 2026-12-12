@@ -1,0 +1,67 @@
+id: tb.empath-first-night-one
+title: On the first night an Empath next to the Imp is shown 1, without learning which neighbor is evil
+ruleset: tb
+rules: [TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS, TB-SPY-SEES-GRIMOIRE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats p1 Empath, p2 Mayor, p3 Spy, p4 Soldier, p5 Imp; all
+    alive, so the Empath's alive neighbors are p2 and p5
+    (TB-EMPATH-ALIVE-NEIGHBORS, en-wiki-empath Summary, second bullet). The Imp
+    is evil and the Mayor good, neither may register otherwise, so the count is
+    1 (TB-EMPATH-COUNT, en-wiki-empath How to Run; zh-wiki-empath 运作方式).
+    The Spy at p3 is not a neighbor and is not counted, and is not asked about.
+    The Empath is sober and healthy, so 1 is the only legal number and is still
+    a pending decision (D4). The Empath learns how many, not which
+    (en-wiki-empath Summary, first bullet), so an answer naming a neighbor is
+    refused. First night order as in tb.empath-first-night-zero
+    (zh-wiki-night-order, 首个夜晚, D26): the Empath is the first woken, the Spy
+    next (TB-SPY-SEES-GRIMOIRE, True only for a sober and healthy Spy).
+assumptions:
+  - "`players` is the seat order: each next player sits clockwise of the one before, and the last sits next to the first. The players format and the direction convention are not documented outside the harness code, which the author did not read."
+  - The Spy, sitting two seats from the Empath, is not a player the Empath's ability detects, so no registration of the Spy is asked for it.
+  - Nothing is committed on the opening advance before the Empath is woken; the vocabulary has no event for dusk or the start of a night.
+  - The Empath's decision and the EmpathShown event cite TB-EMPATH-COUNT (the vocabulary's doc comment) and no other rule.
+  - An answer with a field the vocabulary does not have is refused as INVALID_INPUT, like an unknown answer type.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: mayor, p3: spy, p4: soldier, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - note: 0 is not the true count.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 2 is not the true count; the Mayor is good.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Empath is not told which neighbor is evil; the answer has no place to say it.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1, evil: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] }

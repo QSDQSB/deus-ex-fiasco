@@ -1,0 +1,83 @@
+id: tb.spy-registers-good-to-empath
+title: The Storyteller has the Spy register as good to the Empath, who then learns 0
+ruleset: tb
+rules: [TB-SPY-REGISTERS-GOOD, TB-SPY-SEES-GRIMOIRE, TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-spy, Examples, second example: "The Spy neighbors the Imp and the
+    Empath. ... the Empath learns a "0" because the Spy is now registering as
+    good." (zh-wiki-spy, 范例, the same.) TB-SPY-REGISTERS-GOOD (en-wiki-spy,
+    Summary, first bullet; ruling on spy.4) requires the engine to ask the
+    Storyteller the Spy's alignment for that determination and wait, offering
+    good or the Spy's actual alignment (evil), to record it with the ability it
+    was for, and to resolve the ability with it. TB-EMPATH-COUNT counts the
+    neighbors that register as evil. Here the Empath (p3) sits between the Spy
+    (p2) and the Soldier (p4). With five players there is no Minion or Demon
+    info (zh-wiki-night-order, 首个夜晚, "如果有七名或更多玩家"), and the first-night
+    order is 共情者 then 间谍 (D26), with nothing for the Imp, Soldier or Mayor.
+    So the opening advance stops on the Spy's registration for the Empath. With
+    the Spy registered good and the Soldier good, the count is 0, the only
+    legal number for a sober and healthy Empath (TB-EMPATH-COUNT, forbidden).
+    Then the Spy, alive and sober, must be shown the Grimoire (TB-SPY-SEES-GRIMOIRE),
+    with True the only option.
+assumptions:
+  - "`players` lists the player ids in seating order, the last next to the first; its exact shape was not checked against the harness schema."
+  - The order of the registration options follows the entry's wording ("good, or the Spy's actual alignment").
+  - The Empath's ability detects alignment only, so no character registration is asked (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER applies to abilities that detect or affect Townsfolk or Outsiders).
+  - The rules cited by the Empath's own events are left unasserted; only the Spy's are asserted.
+  - The Spy's viewing is not answered, because what dawn commits is not registered.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: imp, p2: spy, p3: empath, p4: soldier, p5: mayor }
+steps:
+  - note: The Empath acts first, and one of their neighbors is the Spy, so the Storyteller is asked how the Spy registers to the Empath.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            options: [Good, Evil]
+  - note: A character answers a different question than the alignment asked here.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredCharacter, character: soldier }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller chooses good. The Empath's neighbors now count as good and good, so the only legal number is 0.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, options: [0] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p3, number: 0 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: [True] }

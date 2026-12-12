@@ -1,0 +1,72 @@
+id: tb.drunk.thinks-empath-shown-false-number
+title: The Drunk who thinks they are the Empath is woken as the Empath, offered any number, and may be shown a false one
+ruleset: tb
+rules: [TB-DRUNK-SETUP, TB-DRUNK-IS-THE-DRUNK, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Six players in seat order alice, bob, carol, dave, erin, frank. alice is the Drunk
+    and thinks she is the Empath (TB-DRUNK-SETUP; no other player is the Empath, D56).
+    First night, by zh-wiki-night-order (D26), 首个夜晚: with fewer than seven players
+    there is no Minion or Demon info ("如果有七名或更多玩家"); no Poisoner is in play; the
+    Imp, Soldier, Mayor and Virgin do not act on the first night (absent from the list,
+    and no firstNightReminder in script-tool-roles); the Empath (共情者) comes next and
+    the Spy (间谍) later, then dawn. So the opening advance commits no event and stops at
+    the Empath's place: en-wiki-drunk, How to Run, third paragraph, "If that character
+    would wake to act at night, the Drunk wakes to act" (zh-wiki-drunk, 运作方式,
+    "唤醒酒鬼让他进行行动"), so alice is asked with the Empath's prompt
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK). She has no Empath ability (TB-DRUNK-IS-THE-DRUNK), and
+    "If that Townsfolk would gain information, the Storyteller may give them false
+    information instead" (en-wiki-drunk, Summary, second bullet; zh-wiki-drunk, 角色简介,
+    second bullet), so the options are every number the Empath's ability can give, 0, 1
+    and 2, although the true count is 1 (bob, her neighbour, is the Imp; frank, her other
+    neighbour, is the Virgin). A sober Empath would be offered only the true count, so
+    the three options are also evidence she is not treated as the Empath. 3 is not of
+    the Empath's form and is refused (TB-DRUNK-FALSE-INFO, forbidden). The Storyteller
+    shows 0, the false number the source encourages; it is recorded as shown to alice.
+    Nothing else follows from it. Then the Spy, who is not alice's neighbour, is woken
+    to see the Grimoire; a sober and healthy Spy may be shown only the true Grimoire
+    (vocabulary, ShowSpyGrimoire).
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle, so alice's neighbours are bob (seat 1) and frank (seat 5). Which of them is "clockwise" is not asserted, because the seat direction convention is not stated in the vocabulary.
+  - The Drunk is asked with the Empath's own prompt EmpathLearns and the number shown is recorded with the Empath's event EmpathShown, naming alice as empath, as vocabulary/drunk.rs says (the Drunk has no prompt or answer of its own).
+  - The options are listed in ascending order.
+  - The decision kind of each pending decision and the rule ids cited by each event and decision are not asserted; the entries do not say which of TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO or TB-EMPATH-COUNT is cited, or whether confirming the number is a StorytellerDecision or a DeliveryConfirmation.
+  - The fixture stops with the Spy's decision pending, because the vocabulary has no words for dawn or the day.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - prompt: { type: EmpathLearns, empath: alice, options: [0, 1, 2] }
+  - note: 3 is not a number the Empath's ability can give.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: alice } }
+      answer: { type: EmpathShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Spy's answer does not answer the Empath's prompt.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: alice } }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true count is 1; the Storyteller shows the false number 0.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: alice } }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: alice, number: 0 }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: dave, options: ["True"] }

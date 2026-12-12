@@ -1,0 +1,66 @@
+id: tb.poisoner.choice-rejects-illegal-input
+title: The Poisoner's choice must name exactly one player of the game
+ruleset: tb
+rules: [TB-POISONER-CHOICE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    TB-POISONER-CHOICE requires exactly one player and forbids recording no
+    player or more than one (en-wiki-poisoner, How to Run, "They point at any
+    player"; zh-wiki-poisoner, 运作方式, "让投毒者指向任意一名玩家"). A name that is
+    not a player of the game is not "any player". An answer of another kind does
+    not answer the choice. Each refused input changes nothing, and afterwards
+    the same decision accepts a legal choice, worked as in
+    tb.poisoner.first-night-choice-poisons: choosing the Soldier commits the
+    choice and the poisoning as two events, and the night goes on to the Empath
+    (zh-wiki-night-order, 首个夜晚). Format only was read from
+    crates/harness/src/schema.rs and crates/domain/src/lib.rs.
+assumptions:
+  - A malformed answer (a missing target, or a list where one player is expected) is refused as INVALID_INPUT, as the synthetic fixtures show for an answer that is not one of the game's answers.
+  - Seats numbered 1 to 5 and a setup of three Townsfolk, one Minion and one Demon are accepted, as in tb.poisoner.first-night-choice-poisons.
+players:
+  - { id: alice, seat: 1, name: Alice }
+  - { id: bob, seat: 2, name: Bob }
+  - { id: carol, seat: 3, name: Carol }
+  - { id: dave, seat: 4, name: Dave }
+  - { id: erin, seat: 5, name: Erin }
+setup:
+  characters: { alice: poisoner, bob: imp, carol: empath, dave: soldier, erin: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: alice } }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: zed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: No player recorded.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: More than one player recorded.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: [bob, dave] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: An Empath's answer does not answer the Poisoner's choice.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The decision is still answerable after the refusals.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: dave }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: alice, target: dave }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: dave, poisoner: alice }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: carol }

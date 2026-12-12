@@ -1,0 +1,74 @@
+id: tb.spy-registers-evil-to-empath
+title: The Storyteller has the Spy register as evil to the Empath, who then learns 1 and not 0
+ruleset: tb
+rules: [TB-SPY-REGISTERS-GOOD, TB-SPY-SEES-GRIMOIRE, TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS]
+provenance:
+  independent: true
+  basis: >-
+    The same table as tb.spy-registers-good-to-empath, with the other legal
+    answer. TB-SPY-REGISTERS-GOOD permits "good, or the Spy's actual
+    alignment"; the Spy "might" register as good (en-wiki-spy, Summary), and
+    en-wiki-spy, Examples, second example has the Chef learn "1" "because the
+    Spy is registering as evil". The ability resolves with the registered
+    alignment (required), so with the Spy registered evil and the Soldier good
+    the Empath's count is 1, the only legal number for a sober and healthy
+    Empath (TB-EMPATH-COUNT, forbidden), and showing 0 is refused. Then the
+    Spy must be shown the Grimoire, True the only option (TB-SPY-SEES-GRIMOIRE).
+assumptions:
+  - "`players` lists the player ids in seating order, the last next to the first; its exact shape was not checked against the harness schema."
+  - The order of the registration options follows the entry's wording ("good, or the Spy's actual alignment").
+  - The rules cited by the Empath's own events are left unasserted; only the Spy's are asserted.
+  - The Spy's viewing is not answered, because what dawn commits is not registered.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: imp, p2: spy, p3: empath, p4: soldier, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            options: [Good, Evil]
+  - note: The Storyteller chooses evil, the Spy's actual alignment.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p2
+            context: { ability_of: p3, character: empath }
+            alignment: Evil
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, options: [1] }
+  - note: The Spy registered as evil for this determination, so 0 would ignore the registration and is refused.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p3, number: 1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: [True] }

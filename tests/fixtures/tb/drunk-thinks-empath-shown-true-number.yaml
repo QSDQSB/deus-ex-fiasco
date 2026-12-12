@@ -1,0 +1,47 @@
+id: tb.drunk.thinks-empath-shown-true-number
+title: The Storyteller may show the Drunk who thinks they are the Empath the true number
+ruleset: tb
+rules: [TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    The game of tb.drunk.thinks-empath-shown-false-number. en-wiki-drunk, Summary, second
+    bullet: the Storyteller "may give them false information"; How to Run, third
+    paragraph, "you can give false information to them if you wish" (zh-wiki-drunk,
+    角色简介 "可以", 运作方式 "若你愿意"). TB-DRUNK-FALSE-INFO, permitted: "true information
+    too, since the Storyteller "may" give false information and is not required to". So
+    showing alice the true count, 1 (her neighbours are bob, the Imp, and frank, the
+    Virgin), is accepted and recorded, and the night continues to the Spy exactly as
+    after a false number.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle, so alice's neighbours are bob (seat 1) and frank (seat 5).
+  - The Drunk is asked with EmpathLearns and the number shown is recorded as EmpathShown naming alice, as vocabulary/drunk.rs says.
+  - The options are listed in ascending order.
+  - Decision kinds and cited rule ids are not asserted (see tb.drunk.thinks-empath-shown-false-number).
+  - The fixture stops with the Spy's decision pending, because the vocabulary has no words for dawn or the day.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - prompt: { type: EmpathLearns, empath: alice, options: [0, 1, 2] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: alice } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: alice, number: 1 }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: dave, options: ["True"] }

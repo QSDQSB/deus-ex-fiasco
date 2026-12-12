@@ -1,0 +1,76 @@
+id: tb.empath-spy-neighbor-registers-good
+title: A Spy next to the Empath registering as good is not counted, so the count is 1
+ruleset: tb
+rules: [TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS, TB-SPY-REGISTERS-GOOD, TB-SPY-SEES-GRIMOIRE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand, the same game as tb.empath-spy-neighbor-registers-evil with
+    the other registration. Seats p1 Empath, p2 Imp, p3 Soldier, p4 Mayor, p5
+    Spy; the alive neighbors are p2 and p5 (TB-EMPATH-ALIVE-NEIGHBORS). "Evil"
+    is the alignment a neighbor registers as to the Empath, not the actual one
+    (TB-EMPATH-COUNT, required, second item; en-wiki-glossary, "they count as
+    evil to characters that detect evil"; en-wiki-empath Tips, "Beware the Spy!
+    They may register as good for you"). With the Spy registered as good the
+    Imp is the only evil neighbor, so the count is 1, the only legal number for
+    a sober and healthy Empath (D4); 2, the count by actual alignment, is
+    refused. The Spy is then shown the Grimoire (TB-SPY-SEES-GRIMOIRE, after the
+    Empath on the first night, zh-wiki-night-order, D26).
+assumptions:
+  - "`players` is the seat order: each next player sits clockwise of the one before, and the last sits next to the first. The players format and the direction convention are not documented outside the harness code, which the author did not read."
+  - The registration options are listed in the order Good, Evil, the order the vocabulary declares them; the source gives no order.
+  - The registration is asked before the Empath's decision appears, not alongside it, since the Empath's legal number depends on it.
+  - The registration decision and its event cite TB-SPY-REGISTERS-GOOD only; the Empath's decision and EmpathShown cite TB-EMPATH-COUNT only.
+  - Nothing is committed on the opening advance before the first decision; the vocabulary has no event for dusk or the start of a night.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: soldier, p4: mayor, p5: spy }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p5
+            context: { ability_of: p1, character: empath }
+            options: [Good, Evil]
+  - input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p5
+            context: { ability_of: p1, character: empath }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - note: 2 counts the Spy by actual alignment, not by what it registered as.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p5, options: ["True"] }

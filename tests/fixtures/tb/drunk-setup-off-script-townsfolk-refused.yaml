@@ -1,0 +1,28 @@
+id: tb.drunk.setup-off-script-townsfolk-refused
+title: The Townsfolk that replaces the Drunk's token must be a Townsfolk of Trouble Brewing
+ruleset: tb
+rules: [TB-DRUNK-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    TB-DRUNK-SETUP, permitted: the Storyteller picks the replacement "from the Townsfolk
+    characters of the script (en-wiki-glossary, "Character", as listed on the character
+    sheet for the chosen edition)". The Clockmaker is a Townsfolk of Sects & Violets,
+    not of Trouble Brewing (script-tool-roles, clockmaker, edition "snv"), so a Drunk
+    recorded as thinking they are the Clockmaker is refused in a Trouble Brewing game.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+  - The tb ruleset is the Trouble Brewing script with no characters added from other editions.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: clockmaker }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

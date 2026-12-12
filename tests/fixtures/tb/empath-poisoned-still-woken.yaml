@@ -1,0 +1,54 @@
+id: tb.empath-poisoned-still-woken
+title: An Empath poisoned on the first night is still woken and asked about the same two neighbors
+ruleset: tb
+rules: [TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS, TB-POISONER-CHOICE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats p1 Empath, p2 Soldier, p3 Poisoner, p4 Imp, p5 Mayor.
+    First night order (zh-wiki-night-order, 首个夜晚, D26): five players, so no
+    Minion or Demon information; the Poisoner (投毒者) is woken before the
+    Empath (共情者). The Poisoner's player chooses the Empath
+    (TB-POISONER-CHOICE), who becomes poisoned at once (TB-POISONER-POISONS), a
+    separate event from the choice. Then the Empath is woken: "A drunk or
+    poisoned Empath is woken and shown a number as usual" (TB-EMPATH-COUNT,
+    interactions; en-wiki-glossary "False info"), so the Empath's decision is
+    asked, about the alive neighbors p2 and p5 (TB-EMPATH-ALIVE-NEIGHBORS).
+    Which numbers are legal for a poisoned Empath is the general rule of
+    drunkenness and poisoning, which is not registered, so `options` is not
+    asserted, and the fixture stops at that decision. Which players the
+    Poisoner may choose is the general rule of choosing (TB-POISONER-CHOICE,
+    permitted), so its `options` is not asserted either.
+assumptions:
+  - "`players` is the seat order: each next player sits clockwise of the one before, and the last sits next to the first. The players format and the direction convention are not documented outside the harness code, which the author did not read."
+  - The kind of the Poisoner's decision is not asserted, since the choice is the Poisoner's player's and the format's kinds for a player's choice are not documented to the author.
+  - The poisoned Empath's decision is still cited to TB-EMPATH-COUNT, and no other decision is pending beside it.
+  - The Poisoner's choice cites TB-POISONER-CHOICE and the poisoning TB-POISONER-POISONS, each alone.
+  - Nothing is committed on the opening advance before the first decision; the vocabulary has no event for dusk or the start of a night.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: poisoner, p4: imp, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p3 }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5 }

@@ -1,0 +1,65 @@
+id: tb.poisoner.first-night-choice-poisons
+title: On the first night the Poisoner's player chooses any player, who becomes poisoned and still wakes
+ruleset: tb
+rules: [TB-POISONER-CHOICE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from en-wiki-poisoner and zh-wiki-poisoner. How to Run / 运作方式:
+    "Each night, wake the Poisoner. They point at any player. The chosen player
+    becomes poisoned" and "This poisoned player wakes and acts normally".
+    "Each night" includes the first night (en-wiki-glossary, "Each night: Every
+    night phase"). In a five-player game the first night has no Minion or Demon
+    info (zh-wiki-night-order, 爪牙信息 and 恶魔信息, "如果有七名或更多玩家"), and of
+    the characters here only the Poisoner and then the Empath act on the first
+    night (zh-wiki-night-order, 首个夜晚: 投毒者 before 共情者; the Imp, Soldier and
+    Mayor are not listed). So the opening advance commits nothing and waits for
+    the Poisoner's choice alone (TB-POISONER-CHOICE, required: wait before
+    anything the choice causes). The ability says "choose", so it is the player's
+    action recorded by a human, not a Storyteller decision (en-wiki-abilities,
+    cited by the entry's forbidden clause). "Any player" at night includes the
+    chooser and the dead (en-inferred-important-details,
+    how-abilities-work-and-when-they-stop-working.5, with its Chinese passage),
+    so all five players are options. Choosing the Empath commits the choice and
+    the poisoning as two events (TB-POISONER-POISONS, forbidden: one fact), and
+    the poisoned Empath is still woken next.
+    Format only, not rule behaviour, was read from crates/harness/src/schema.rs
+    and the Player and DecisionKind types of crates/domain/src/lib.rs.
+assumptions:
+  - Seats numbered 1 to 5 are accepted by the ruleset as a seating; nothing here depends on which direction is clockwise.
+  - A five-player setup of three Townsfolk, one Minion and one Demon is a legal setup (en-wiki-setup gives the counts only by reference to the setup sheet, which is not pinned as text).
+  - The options of PoisonerChooses are listed in seat order, which is also the order of the player ids.
+  - The opening advance commits no event before the Poisoner wakes, since the vocabulary has no event for the start of the night.
+  - The Empath's prompt is asserted only by its type and the Empath; its options for a poisoned Empath are the general rule of poisoning, which is not registered, and its neighbors depend on the seating direction.
+players:
+  - { id: alice, seat: 1, name: Alice }
+  - { id: bob, seat: 2, name: Bob }
+  - { id: carol, seat: 3, name: Carol }
+  - { id: dave, seat: 4, name: Dave }
+  - { id: erin, seat: 5, name: Erin }
+setup:
+  characters: { alice: poisoner, bob: imp, carol: empath, dave: soldier, erin: mayor }
+steps:
+  - note: First night. Nothing acts before the Poisoner, and nothing may act on the choice before it is recorded.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt:
+            type: PoisonerChooses
+            poisoner: alice
+            options: [alice, bob, carol, dave, erin]
+  - note: The Poisoner points at the Empath. The choice and the poisoning are two events; the poisoned Empath still wakes.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: carol }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: alice, target: carol }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: carol, poisoner: alice }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: carol }

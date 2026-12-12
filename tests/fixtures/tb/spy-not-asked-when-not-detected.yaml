@@ -1,0 +1,36 @@
+id: tb.spy-not-asked-when-not-detected
+title: The Spy's registration is not asked for an Empath who does not have the Spy as a neighbor
+ruleset: tb
+rules: [TB-SPY-REGISTERS-GOOD, TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS]
+provenance:
+  independent: true
+  basis: >-
+    TB-SPY-REGISTERS-GOOD applies when an ability that detects or affects good
+    players resolves "and the Spy is a player it detects or affects"; en-wiki-spy,
+    How to Run: "Each time the Spy is targeted by an ability that detects or
+    affects good characters". The Empath detects only their two alive
+    neighbors (TB-EMPATH-ALIVE-NEIGHBORS). Here the Empath (p3) sits between
+    the Imp (p2) and the Soldier (p4); the Spy (p1) sits between p5 and p2,
+    so the Empath does not detect the Spy and nothing is asked about the Spy.
+    With five players there is no Minion or Demon info (zh-wiki-night-order,
+    首个夜晚), so the opening advance stops on the Empath's number: one evil
+    neighbor, 1 the only legal number for a sober and healthy Empath.
+assumptions:
+  - "`players` lists the player ids in seating order, the last next to the first; its exact shape was not checked against the harness schema."
+  - The Empath's number is not answered here; the Spy's turn after it is covered by the other fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: spy, p2: imp, p3: empath, p4: soldier, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, options: [1] }
