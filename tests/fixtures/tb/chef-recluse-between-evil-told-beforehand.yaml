@@ -1,5 +1,5 @@
 id: tb.chef-recluse-between-evil-told-beforehand
-title: The Storyteller's statement that the players were told beforehand is recorded as such before anything else of the Chef's reading
+title: With a Recluse between two evil players, the Storyteller is first asked whether the players were told beforehand, and nothing else answers that question
 ruleset: tb
 rules: [TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND]
 provenance:
@@ -12,16 +12,20 @@ provenance:
     between the Imp (p2) and the Scarlet Woman (p4). Whether the players were
     told beforehand is the Storyteller's statement, which the engine cannot
     observe and must not assume (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND,
-    adjudication and forbidden), so it is asked first, and "told" is recorded
-    as stated, naming the Chef. What follows is deliberately not asserted:
-    with the players told, the Recluse may register differently in each pair
-    (permitted; en-wiki-chef, Examples, fourth example, "The Chef learns a
-    "1""), but neither the entry nor the source says how that is asked (one
-    question per pair, or the Chef offered 0, 1 and 2), and
-    RegistrationContext names no pair.
+    adjudication and forbidden), so it is asked first, and an answer that is
+    not that statement (a number, or a registration) is refused. The answer
+    "told" is deliberately not given: with the players told, the Recluse may
+    register differently in each pair (permitted; en-wiki-chef, Examples,
+    fourth example, "The Chef learns a "1""), but neither the entry nor the
+    source says how that is then asked (one registration question per pair,
+    or the Chef offered 0, 1 and 2), and RegistrationContext names no pair, so
+    the events and pending decisions of that step cannot be written from the
+    source. The "not told" answer is covered by
+    tb.chef-recluse-between-evil-not-told-registers-evil and -good.
 assumptions:
   - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
-  - The pending decisions after the statement are not asserted (see the basis); this fixture stops there. The reported gap is that the source and the vocabulary do not fix how per-pair registration is asked.
+  - "Open point, not asserted: what follows ChefToldBeforehand { told: true } (the events committed and the decisions pending). The source and the vocabulary do not fix how per-pair registration is asked; the fixture stops before that answer and should be extended once that is settled."
+  - The statement is asked before the Recluse's registration, since the number of registration questions depends on it; neither source orders the two questions.
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -46,11 +50,13 @@ steps:
         - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - prompt: { type: ChefToldBeforehand, chef: p1 }
-  - note: The Storyteller states the players were told. Only the record of that is asserted.
+  - note: A number does not answer whether the players were told; the engine may not skip the statement.
     input:
       decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
-      answer: { type: ChefToldBeforehand, told: true }
-    expect:
-      status: SUSPENDED
-      events:
-        - event: { type: ChefToldBeforehand, chef: p1, told: true }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor does a registration of the Recluse; the statement comes first.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
