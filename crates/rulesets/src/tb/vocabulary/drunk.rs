@@ -5,15 +5,8 @@
 //! they are. The Drunk wakes and is asked with the prompts of that Townsfolk
 //! (TB-DRUNK-ACTS-AS-TOWNSFOLK), so the Drunk has no prompt or answer of its own.
 
-use super::common::PlayerId;
-use alloc::string::String;
+use super::common::{CharacterId, PlayerId};
 use serde::{Deserialize, Serialize};
-
-/// A character, by its id in the script tool's data (`script-tool-roles`),
-/// such as `investigator`.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct CharacterId(pub String);
 
 /// The setup's record of the Drunk (TB-DRUNK-SETUP): `player` drew the
 /// Townsfolk token `townsfolk` that went in the bag in place of the Drunk's.

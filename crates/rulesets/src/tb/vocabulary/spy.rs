@@ -1,18 +1,12 @@
 //! The Spy: rules TB-SPY-* in `specs/ruleset-registry/rules/tb/spy.yaml`.
 //!
-//! The registration types ([`CharacterId`], [`RegisteredAlignment`],
+//! The registration types ([`RegisteredAlignment`],
 //! [`RegisteredCharacter`], [`RegistrationContext`]) are not the Spy's alone;
 //! they move to `common.rs` when a second character uses them.
 
-use super::common::PlayerId;
-use alloc::{string::String, vec::Vec};
+use super::common::{CharacterId, PlayerId};
+use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
-
-/// A character, by its id in the script tool's data (`script-tool-roles`),
-/// such as `ravenkeeper`.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct CharacterId(pub String);
 
 /// The alignment a player registers as for one determination of one ability.
 /// Not their actual alignment, which registering never changes.

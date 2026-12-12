@@ -6,7 +6,6 @@
 //! `Event`, `Prompt` and `Answer` are assembled from them with the `Ruleset`.
 
 mod common;
-mod common;
 mod drunk;
 mod empath;
 mod poisoner;
