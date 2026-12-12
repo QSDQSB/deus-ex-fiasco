@@ -9,6 +9,9 @@ mod common;
 mod death;
 mod drunk;
 mod empath;
+mod executions;
+mod nominations;
+mod phases;
 mod poisoner;
 mod spy;
 
@@ -16,5 +19,8 @@ pub use common::*;
 pub use death::*;
 pub use drunk::*;
 pub use empath::*;
+pub use executions::*;
+pub use nominations::*;
+pub use phases::*;
 pub use poisoner::*;
 pub use spy::*;

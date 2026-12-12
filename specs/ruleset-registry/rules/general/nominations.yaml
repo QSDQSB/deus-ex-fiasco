@@ -1,0 +1,156 @@
+# Nominations: a general rule, for every character. Registered under ruleset
+# `tb` like the rules of death (D55); the ids carry no script.
+#
+# Kept apart (D52): a nomination (here), the vote on it (the rules of voting),
+# being about to die, an execution (executions-and-exile), and a death. A
+# nomination is a player's act that the Storyteller echoes; it decides nothing
+# by itself.
+#
+# Not registered, because it puts nothing into play the engine can observe: the
+# nominated player's chance to defend themself before the vote (nominations.4).
+# That a dead player may not nominate is GEN-DEATH-CANNOT-NOMINATE.
+
+- id: GEN-NOM-OPEN
+  ruleset: tb
+  title: Nominations are made only during the day, once the Storyteller has called for them
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the First Nomination
+    quote: "I am about to call for nominations."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "由说书人宣布白天进入提名环节。在你觉得合适的时候让玩家们开始提名。"
+  timing: >-
+    Each day, at a moment the Storyteller chooses. The English quote says only
+    that the Storyteller calls for nominations; that this is in the day rests on
+    en-wiki-glossary (Day, "vote for an execution") and the Chinese text.
+  required:
+    - Nominations open only when the Storyteller calls for them; the opening is its own event, naming the day.
+  permitted:
+    - The Storyteller chooses when to call for nominations.
+  forbidden:
+    - Accepting a nomination at night, or during the day before nominations are opened, or after they close (GEN-NOM-CLOSE) or the day ends (GEN-EXEC-ENDS-DAY).
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-NOMINATION
+  ruleset: tb
+  title: A nomination is a player naming a player to be voted on for execution, echoed by the Storyteller
+  source:
+    ref: en-wiki-glossary
+    locator: "Nomination"
+    quote: "The act of declaring a group vote to execute a player, which is echoed by the Storyteller."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "提名"
+    quote: "被说书人宣告的，玩家发起集体投票以处决一名玩家的行为。"
+  timing: While nominations are open (GEN-NOM-OPEN).
+  required:
+    - A nomination names the nominator and the nominee, and is its own event once the Storyteller echoes it.
+    - A vote on the nominee follows; it is the rule of voting.
+  forbidden:
+    - Treating a nomination as an execution or as making the nominee about to die; that takes the vote (GEN-EXEC-ABOUT-TO-DIE).
+  interactions:
+    - Some characters react to being nominated (the Virgin); that is their own rule, triggered by this event.
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-ONCE-EACH
+  ruleset: tb
+  title: Each player may nominate once per day, and be nominated once per day
+  source:
+    ref: en-wiki-glossary
+    locator: "Nomination"
+    quote: "Each player may nominate once per day, and each player can be nominated once per day."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "提名"
+    quote: "每名玩家每个白天能发起一次提名，每名玩家每个白天仅能被提名一次。"
+  timing: Each day; the counts start again the next day.
+  required:
+    - A player who has nominated today may not nominate again today.
+    - A player who has been nominated today may not be nominated again today.
+    - Any player may be nominated, alive or dead ("each player can be nominated"); en-wiki-states ("even dead players may be executed again") agrees.
+  forbidden:
+    - Accepting a second nomination by the same nominator, or of the same nominee, on the same day.
+  interactions:
+    - Only alive players may nominate (GEN-DEATH-CANNOT-NOMINATE).
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-SELF
+  ruleset: tb
+  title: A player may nominate themself
+  source:
+    ref: en-inferred-important-details
+    locator: nominations.2
+    quote: "Yes, a player may nominate themself."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 一、规则特例, 1
+    quote: "没错，玩家可以对自己发起提名。"
+  timing: While nominations are open.
+  required:
+    - A nomination whose nominator and nominee are the same player is accepted, under the same limits as any other.
+  forbidden:
+    - Refusing a nomination because the nominator named themself.
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-ONE-AT-A-TIME
+  ruleset: tb
+  title: Only one nomination is open at a time; the next waits until the vote on it has ended
+  source:
+    ref: en-inferred-rules-summary
+    locator: nominations.1
+    quote: "Only one player can be nominated at a time. If a nomination has been made but the vote for execution has not yet ended, another nomination cannot be made."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "同一时间只能有一名玩家被提名。如果一项提名已经被发起但处决投票尚未结束，则不能再提出另一项提名。"
+  timing: From a nomination until the vote on it has ended.
+  required:
+    - No nomination is accepted while the vote on an earlier nomination has not ended.
+  forbidden:
+    - Two nominations open at once.
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE
+  ruleset: tb
+  title: The player about to die may still nominate, if they have not nominated today
+  source:
+    ref: en-inferred-rules-summary
+    locator: nominations.3
+    quote: "The player who is about to die may still nominate if they have not yet nominated today."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "即将被处决的玩家如果当天还没有发起过提名，也仍可以发起提名。"
+  timing: While nominations are open and a player is about to die (GEN-EXEC-ABOUT-TO-DIE).
+  required:
+    - Being about to die does not by itself stop a player from nominating; GEN-NOM-ONCE-EACH and GEN-DEATH-CANNOT-NOMINATE still apply.
+  forbidden:
+    - Refusing a nomination because the nominator is about to die.
+  status: UNIMPLEMENTED
+
+- id: GEN-NOM-CLOSE
+  ruleset: tb
+  title: The Storyteller decides when nominations close, after a last call
+  source:
+    ref: en-inferred-rules-summary
+    locator: nominations.5
+    quote: "Once you feel that there have been enough nominations and votes for the day, or no more players are nominating, give the last chance to nominate for the day."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "一旦你觉得当天的提名和投票已经足够多了，或者已经没有玩家再发起提名了，就给出当天的最后一次提名机会。"
+  timing: >-
+    During the day, after nominations open, while no vote is under way
+    (GEN-NOM-ONE-AT-A-TIME). zh-wiki-rules-summary goes on: "如果没有人再发起提名，那么宣布当天白天的提名阶段结束。"
+  required:
+    - Nominations close only when the Storyteller says so; the close is its own event, naming the day.
+    - No nomination is accepted after the close.
+  permitted:
+    - The Storyteller chooses when to give the last call and close.
+  forbidden:
+    - Closing nominations without the Storyteller's decision.
+  interactions:
+    - What follows the close (the execution, or the end of the day without one) is GEN-EXEC-AT-CLOSE.
+  status: UNIMPLEMENTED
