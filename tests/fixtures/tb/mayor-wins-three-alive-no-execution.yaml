@@ -1,0 +1,167 @@
+id: tb.mayor.wins-three-alive-no-execution
+title: With exactly three alive and no execution on day 2, the sober Mayor's team wins at dusk and good wins
+ruleset: tb
+rules: [TB-MAYOR-WIN, TB-MAYOR-WIN-SETTLED-BY-DAY, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman; nobody acts on
+    night 1. Day 1: p1 nominates p5, three of five vote, p5 is executed at the
+    close and dies; the day ends at once (GEN-EXEC-*). Night 2: the Imp
+    attacks p3, who dies; dawn announces it. Day 2: p1, p2 and p4 are alive;
+    nominations open and close with no nomination, so nobody is executed
+    (GEN-EXEC-AT-CLOSE). At the signal for night 3 the day ends and dusk
+    begins; "At dusk, if exactly three players are alive and no player was
+    executed today, declare that the game ends and good wins"
+    (TB-MAYOR-WIN; en-wiki-mayor, How to Run; zh-wiki-mayor, 运作方式,
+    "在黄昏时，如果正好有三名玩家存活，且当天没有玩家被处决，宣布游戏结束且善良阵营获胜。").
+    The Mayor was alive, sober and healthy throughout day 2, so the ability
+    worked during the execution phase (TB-MAYOR-WIN-SETTLED-BY-DAY;
+    en-inferred-mayor, mayor.4). In Trouble Brewing the Mayor is good, so good
+    wins (TB-MAYOR-WIN, required first bullet). The Mayor's win condition is
+    its own event; the win that ends the game is GameWon (game_end.rs), and by
+    D72 nothing follows but the confirmation of the announcement. This is
+    en-wiki-mayor's first example in its second half ("The next day, there
+    are three players alive. There are no nominations for execution today.
+    Good wins.").
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Order at the signal for night 3: DayEnded (day 2), Dusk (night 3), MayorWon, GameWon. The win is declared \"at dusk\" (both texts), so it follows the Dusk event; the Imp is not asked after it (D72). Neither text states an event order."
+  - MayorWon cites TB-MAYOR-WIN, as its doc comment names; GameWon, Died and DeathAnnounced are matched without their rules.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; its may_vote is asserted only where the nominee sits last, so counting order and seat order agree.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS; once confirmed the game is TERMINAL with nothing pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4], nominees: [p1, p2, p3, p4, p5] } }
+  - note: No nomination today, so nobody is executed.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: At dusk three are alive and nobody was executed today; the Mayor's team, good, wins.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MayorWon, mayor: p1 }, rules: [TB-MAYOR-WIN] }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+  - note: The game is over; the Imp does not attack.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: ImpAttacked, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

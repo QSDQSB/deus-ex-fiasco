@@ -1503,6 +1503,7 @@ No difference found.
 - English: "If they wake on the first night only, they wake now to use their ability."
 - Chinese: "所以在大部分情况下，你可以让反刍的角色在沙巴洛斯的行动结束后立即行动。"
 - English wakes a regurgitated first-night-only character "now", at the regurgitation step, which is just before the Shabaloth wakes. The Chinese rules-detail section says that in most cases the regurgitated character can act immediately after the Shabaloth's action ends, and that mixed scripts need separate consideration. (The Chinese How to Run section itself has the same "now" wording as English.)
+- 中文说明: 英文说，只在首个夜晚行动的角色被反刍后“现在”醒来，即在反刍步骤、沙巴洛斯醒来之前；中文的规则细节说，大部分情况下可以让反刍的角色在沙巴洛斯的行动结束后立即行动，混合剧本需另行考虑（中文运作方式本身与英文一样写“现在”）。
 
 **shabaloth.2** · only in chinese · could change play: possibly
 
@@ -1516,12 +1517,14 @@ No difference found.
 - English: "This can be an alive player that was killed, or a dead player that was attacked."
 - Chinese: "（因为沙巴洛斯的能力是回溯型能力，需要判断上一个夜晚选择的玩家，而不判断该玩家是否由于受到了沙巴洛斯的攻击而导致死亡）"
 - Chinese says a chosen player is marked even when the kill failed (reminder placed upside down), and that eligibility for regurgitation depends only on having been chosen last night and being dead now, not on whether the Shabaloth's attack caused the death. English names only two cases and its How to Run marks DEAD only on players who die from the attack.
+- 中文说明: 中文说，即使击杀失败，被选择的玩家也要标记（标记倒放），能否被反刍只看上一个夜晚是否被选择以及现在是否死亡，不看死亡是否由沙巴洛斯的攻击造成；英文只列出两种情况，且其运作方式只给因攻击而死亡的玩家放“死亡”标记。
 
 **shabaloth.4** · clarification · could change play: unsure
 
 - English: "If they had a "first night only" or "start knowing" ability, they may use it again."
 - Chinese: "如果有“在你的首个夜晚”的能力，玩家可以再次使用该能力。"
 - English names two kinds of ability ("first night only" and "start knowing"); Chinese names one ("在你的首个夜晚", which the Chinese glossary gives as the rendering of "start knowing").
+- 中文说明: 英文列出两类能力（“仅首个夜晚”和“开局得知”）；中文只列一类（“在你的首个夜晚”，中文术语表把它作为“开局得知”的译法）。
 
 ### po (Po / 珀)
 
@@ -2194,6 +2197,7 @@ No difference found.
 - English: "as neighboring Outsiders, Minions, or Travellers are skipped"
 - Chinese: "诺-达鲺的效果会跳过与他相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
+- 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
 
 **nodashii.2** · only in chinese · could change play: possibly
 
@@ -2214,6 +2218,7 @@ No difference found.
 - English: "move the No Dashii's '''POISONED''' reminders immediately if needed"
 - Chinese: "如有需要，立即移除诺-达鲺的“中毒”提示标记"
 - The English says to move the POISONED reminders. The Chinese how-to-run sentence says to remove them (the Chinese reminder-token section, by contrast, says to move them).
+- 中文说明: 英文说要移动诺-达鲺的“中毒”提示标记；中文的运作方式说要移除这些标记（而中文的提示标记一节说的是移动）。
 
 ### vigormortis (Vigormortis / 亡骨魔)
 
@@ -2229,18 +2234,21 @@ No difference found.
 - English: "A Mastermind that has their ability keeps it if the Vigormortis dies."
 - Chinese: "如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。"
 - Jinx with the Mastermind. The English covers "a Mastermind that has their ability". The Chinese covers a Mastermind that was killed by the Vigormortis.
+- 中文说明: 与主谋的相克规则：英文涵盖“拥有能力的主谋”；中文涵盖被亡骨魔杀死的主谋。
 
 **vigormortis.3** · clarification · could change play: unsure
 
 - English: "as neighboring Outsiders, Minions, or Travellers are skipped"
 - Chinese: "在说书人选择中毒玩家时会跳过与爪牙相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
+- 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
 
 **vigormortis.4** · example · could change play: unsure
 
 - English: "The Vigormortis kills the {{Evil|Witch}}, who curses and kills a player."
 - Chinese: "[[女巫]]诅咒并杀死一名玩家之后，[[女巫]]被[[亡骨魔]]杀死。"
 - The order of events differs. In English the new Witch is killed by the Vigormortis and then curses and kills a player. In Chinese the Witch curses and kills a player first and is killed by the Vigormortis afterwards.
+- 中文说明: 事件顺序不同：英文中新的女巫被亡骨魔杀死后诅咒并杀死一名玩家；中文中女巫先诅咒并杀死一名玩家，之后才被亡骨魔杀死。
 
 **vigormortis.5** · only in chinese · could change play: possibly
 

@@ -1,0 +1,117 @@
+id: tb.saint-poisoned-executed-game-continues
+title: A Saint poisoned by the Poisoner is executed and dies; the Saint has no ability, so nobody loses and the day ends as usual
+ruleset: tb
+rules: [TB-SAINT-EXECUTED-TEAM-LOSES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entry, the pinned sources, specs/decisions.md
+    and the vocabulary; no implementation code was read and the engine was not
+    run. TB-SAINT-EXECUTED-TEAM-LOSES applies only "while the Saint has their
+    ability" (timing) and forbids "Ending the game when the Saint was drunk or
+    poisoned as they died (GEN-DRUNK-POISON-NO-ABILITY)". Six players (D75: 3
+    Townsfolk, 1 Outsider, 1 Minion, 1 Demon): p1 Poisoner, p2 Soldier, p3
+    Ravenkeeper, p4 Undertaker, p5 Imp, p6 Saint. Night 1 (zh-wiki-night-order,
+    首个夜晚): six players get no Minion or Demon info; the Poisoner is the only
+    entry, chooses p6, and p6 is poisoned for the rest of the night and all of
+    day 1 (TB-POISONER-POISONS). Day 1: p2 nominates p6; p2, p3 and p4 vote, 3 of
+    six alive, so p6 is about to die, is executed at the close and dies
+    (GEN-EXEC-KILLS). The Saint is poisoned as they die, so has no ability: no
+    SaintTeamLost and no win. Five are alive and the Imp lives, so no general
+    win condition is met (GEN-END-EVIL-WINS needs two alive; GEN-END-GOOD-WINS
+    needs the Demon dead). The execution is announced as a death and the day
+    ends (GEN-EXEC-ANNOUNCED, GEN-EXEC-ENDS-DAY), and night 2's dusk is awaited.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - PoisonerChooses is a PlayerAction citing TB-POISONER-CHOICE with every player as an option in seat order, as in the earlier Poisoner fixtures.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; the nominee is in the last seat, so counting order is seat order.
+  - Died is written without `rules`, as in earlier fixtures. The execution announcement and DayEnded follow the death directly, as in tb.game-end-evil-wins-execution-leaves-two's day 1.
+  - The fixture stops before night 2, so it asserts nothing about how the poisoning of a dead player ends at dusk.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: poisoner, p2: soldier, p3: ravenkeeper, p4: undertaker, p5: imp, p6: saint }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The Poisoner poisons the Saint.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] }
+  - note: The poisoned Saint is executed and dies; no team loses, and the day ends as any other.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: ExecutionAnnounced, player: p6, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }

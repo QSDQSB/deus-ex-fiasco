@@ -1,0 +1,106 @@
+id: tb.mayor.substitute-is-the-imp-self-kill
+title: The Storyteller chooses the Imp to die in the Mayor's place; the Imp counts as having chosen themself, dies, and the Scarlet Woman is the only legal new Imp
+ruleset: tb
+rules: [TB-MAYOR-REDIRECT, TB-MAYOR-SUBSTITUTE, TB-IMP-SELF-KILL, TB-SCARLETWOMAN-IMP-KILLS-SELF]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Same game as
+    tb.mayor.redirect-substitute-dies up to the Storyteller's decision (five
+    players: p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman; the
+    Imp attacks the Mayor on night 2). The Storyteller may choose "any other
+    player" (TB-MAYOR-REDIRECT, permitted), the Imp included, and chooses p4.
+    TB-MAYOR-SUBSTITUTE (en-inferred-mayor, mayor.6, "the character who dies
+    instead of the Mayor is treated as having been chosen as the target of that
+    ability. The ability that originally chose the Mayor and took effect
+    instead chooses “the target who dies instead of the Mayor”", with
+    zh-wiki-mayor, 规则细节, "改为选择“代替[[镇长]]死亡的目标”并生效"): the
+    Imp's attack is treated as the Imp choosing p4, themself; p4 is alive,
+    sober and healthy, so p4 dies of their own attack (mayor.5, same cause).
+    That is the Imp killing themself (TB-IMP-SELF-KILL, "When the Imp has died
+    of their own attack"), with five alive and the Scarlet Woman alive, sober
+    and healthy, so the Scarlet Woman is the only legal new Imp and the
+    Storyteller still confirms it (TB-SCARLETWOMAN-IMP-KILLS-SELF). The fixture
+    stops at that decision, as tb.imp.self-kill-scarlet-woman-only-choice does,
+    because which events follow the confirmation is not settled by the
+    vocabulary.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Reading mayor.6 so that a substitute who is the attacking Imp makes the attack a self-kill is this author's derivation from the inferred English and the Chinese passage; no example in either text names this case. See the report."
+  - MayorWouldDie cites TB-MAYOR-REDIRECT; its kind is not asserted. ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL, as tb.imp.self-kill-scarlet-woman-only-choice assumes. Died is matched without its rules.
+  - "Order: MayorDeathRedirected, then the Imp's Died, then the pending choice of the new Imp; no PoisonEnded or other event intervenes."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Imp dies in the Mayor's place, as if the Imp had chosen themself.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p4 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Died, player: p4 } }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p4, options: [p5] } }

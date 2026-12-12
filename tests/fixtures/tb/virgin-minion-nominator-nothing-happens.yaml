@@ -1,0 +1,84 @@
+id: tb.virgin.minion-nominator-nothing-happens
+title: A Minion first nominates the Virgin; nothing happens, the Virgin loses the ability, and the vote on the Virgin is held
+ruleset: tb
+rules: [TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Scarlet Woman, p4 Imp, p5 Virgin; nobody acts on
+    night 1. Day 1: the Scarlet Woman p3, a Minion, is the first to nominate
+    the Virgin. "If an Outsider, Minion, or Demon nominates the Virgin,
+    nothing happens, and voting continues." (TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR;
+    en-wiki-virgin, Summary, second bullet; zh-wiki-virgin, 角色简介). No
+    execution and no end of nominations (forbidden). The Virgin loses the
+    ability all the same (TB-VIRGIN-LOSES-ABILITY; en-wiki-virgin, Summary,
+    fourth bullet, "even if the nominator did not die"). The vote is held;
+    nobody votes, so nobody is about to die, and NominationsOpen is asked again
+    without p3 as a nominator or p5 as a nominee (GEN-NOM-ONCE-EACH).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - VirginLostAbility follows the Nominated event in the same step; RecordVote's may_vote is asserted because the Virgin sits last.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: A Minion nominates the Virgin; nothing happens but the loss of the ability, and the vote follows.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [], votes: 0, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4] } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

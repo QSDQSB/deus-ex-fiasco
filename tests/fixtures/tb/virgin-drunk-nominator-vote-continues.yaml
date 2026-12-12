@@ -1,0 +1,107 @@
+id: tb.virgin.drunk-nominator-vote-continues
+title: The Drunk who thinks they are the Soldier first nominates the Virgin; the Drunk is an Outsider, so nothing happens, the Virgin loses the ability, and the vote goes on
+ruleset: tb
+rules: [TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    the Drunk, who thinks they are the Soldier (the Soldier is not in play),
+    p2 Slayer, p3 Mayor, p4 Scarlet Woman, p5 Imp, p6 Virgin. Six players get
+    no Minion or Demon info; the Drunk-as-Soldier is not woken (as in
+    tb.drunk.thinks-soldier-not-woken-first-night) and nobody else acts on
+    night 1. Day 1: p1 is the first to nominate the Virgin. The Drunk's
+    character is the Drunk, an Outsider (en-wiki-virgin, Examples, second
+    example, "The Drunk remains alive, and the Virgin loses their ability,
+    because the Drunk is an Outsider, not a Townsfolk. Players may now vote on
+    whether or not to execute the Virgin."; TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR,
+    forbidden, "the Drunk who thinks they are a Townsfolk included"). So
+    nothing happens (TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR; en-wiki-virgin, How to
+    Run, "continue the vote as normal"), the Virgin loses the ability
+    (TB-VIRGIN-LOSES-ABILITY), and the vote on the Virgin follows. p1, p2 and
+    p3 vote, three of six (needed 3), so p6 is about to die, and at the close
+    p6 is executed and dies as any nominee would be.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - VirginLostAbility follows the Nominated event in the same step, and RecordVote is then pending; may_vote is asserted because the Virgin sits last.
+  - Each event cites the rule its doc comment names; Died is matched without its rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: slayer, p3: mayor, p4: scarletwoman, p5: imp, p6: virgin }
+  drunk: [{ player: p1, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk is not a Townsfolk; nothing happens, the Virgin loses the ability, and the vote follows.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: VirginLostAbility, virgin: p6 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] } }
+      view:
+        players:
+          - { player: p1, character: drunk, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: ExecutionAnnounced, player: p6, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }

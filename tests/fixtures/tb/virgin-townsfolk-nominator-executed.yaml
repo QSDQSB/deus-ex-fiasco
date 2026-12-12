@@ -1,0 +1,102 @@
+id: tb.virgin.townsfolk-nominator-executed
+title: A Townsfolk is the first to nominate the Virgin; the nominator is executed at once, dies, the Virgin loses the ability, and the day ends with no vote
+ruleset: tb
+rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, language-differences.md and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Scarlet Woman, p4
+    Imp, p5 Virgin; nobody acts on night 1. Day 1: the Soldier p2, a
+    Townsfolk, is the first to nominate the sober and healthy Virgin p5. "If
+    the first player to ever nominate the Virgin is a Townsfolk, immediately
+    declare that the nominating player is executed. That player dies ... The
+    Virgin loses their ability ... End the nomination process and proceed to
+    the night phase." (en-wiki-virgin, How to Run; zh-wiki-virgin, 运作方式,
+    "终止提名流程并推进至夜晚阶段"). Following the ruling on virgin.1, what the
+    ability causes is the execution (NominatorExecutedByVirgin), and the death
+    is what the execution normally causes (GEN-EXEC-KILLS), its own event; the
+    announcement is GEN-EXEC-ANNOUNCED. No vote is held on the nomination
+    (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, forbidden). The loss of the
+    ability is recorded at this first nomination (TB-VIRGIN-LOSES-ABILITY). The
+    day ends at once after the execution and its announcement
+    (GEN-EXEC-ENDS-DAY), so no vote, no further nomination and no close is
+    accepted. Four players are alive and the Imp lives, so nobody wins.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Order: Nominated, NominatorExecutedByVirgin, Died, ExecutionAnnounced, VirginLostAbility, DayEnded. The execution, death and declaration precede the loss of the ability as in en-wiki-virgin's How to Run, and DayEnded comes last (GEN-EXEC-ENDS-DAY, after the execution and its announcement). Neither text states an event order."
+  - 'No NominationsClosed is committed: nominations were not closed by the Storyteller''s decision (GEN-NOM-CLOSE) but ended with the day.'
+  - Each event cites the rule its doc comment names; Died is matched without its rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Soldier nominates the Virgin; executed at once, and the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p2 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: soldier, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: virgin, life: Alive }
+  - note: No vote is held on the nomination.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: No further nomination today.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p1, nominee: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nominations cannot be closed; the day has ended.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: CloseNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

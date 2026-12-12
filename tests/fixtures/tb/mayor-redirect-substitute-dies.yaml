@@ -1,0 +1,130 @@
+id: tb.mayor.redirect-substitute-dies
+title: The Imp attacks the Mayor; the Storyteller is asked, chooses the Slayer to die instead, and the Slayer dies of the Imp's attack while the Mayor lives
+ruleset: tb
+rules: [TB-MAYOR-REDIRECT, TB-MAYOR-SUBSTITUTE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman; nobody acts on
+    night 1; day 1 nominations open and close with none. Night 2: the Imp
+    attacks the sober, healthy, unprotected Mayor, who would die. "During the
+    night, if the Mayor would die, you choose if the Mayor actually dies, or if
+    the Mayor remains alive and another character dies instead"
+    (TB-MAYOR-REDIRECT; en-wiki-mayor, How to Run; zh-wiki-mayor, 运作方式;
+    ruling on mayor.2, "would die"): the engine records the attack, commits no
+    death, and asks the Storyteller. The options are every other player, alive
+    or dead, the Imp included (permitted, "any other player"); the Mayor is not
+    an option, as "the Mayor dies" is the other answer. Naming the Mayor or a
+    non-player, or answering with another character's answer, is refused. The
+    Storyteller chooses p3: the redirection is recorded and the Mayor stays
+    alive; p3 is treated as the target of the Imp's attack (TB-MAYOR-SUBSTITUTE;
+    en-inferred-mayor, mayor.6, with zh-wiki-mayor, 规则细节, second bullet), is
+    alive and unprotected, and dies of that attack (mayor.5), as its own event.
+    At dawn p3's death is announced, not how (en-wiki-mayor, How to Run, "Do
+    not say how they died."), and the Mayor is not told anything.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - MayorWouldDie cites TB-MAYOR-REDIRECT; its kind is not asserted; its options are in seat order.
+  - "The step that answers the Imp commits only ImpAttacked before the Mayor's decision; no Died is committed until the Storyteller answers."
+  - "After SubstituteDies: MayorDeathRedirected (citing TB-MAYOR-REDIRECT, as its doc comment names), then Died for the substitute, then Dawn and DeathAnnounced. Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Mayor would die; the Storyteller is asked before any death.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Mayor is not a substitute for themself.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp's answer does not answer the Mayor's decision.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: ImpAttacked, target: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Slayer dies instead, of the Imp's attack; dawn names only who died.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p3 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: slayer, life: Dead }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Alive }

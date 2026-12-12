@@ -1,0 +1,40 @@
+id: tb.baron-seven-players-two-outsiders-accepted
+title: A seven-player setup with the Baron, three Townsfolk and two Outsiders is accepted, as in the Baron page's first example
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (D75): seven players have 5 Townsfolk, 0
+    Outsiders, 1 Minion, 1 Demon. TB-BARON-PLUS-TWO-OUTSIDERS (en-wiki-baron,
+    How to Run, "remove any two Townsfolk character tokens and add any two
+    Outsider character tokens"; zh-wiki-baron, 运作方式,
+    "移除任意两个镇民角色标记，并添加任意两个外来者角色标记。"), required, with its
+    worked case: "seven players: 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon"
+    (en-wiki-baron, Examples, first example, where the Outsiders added are a
+    Saint and a Butler). The setup here is exactly that: p1 Soldier, p3
+    Ravenkeeper, p5 Undertaker (Townsfolk), p2 Saint, p4 Butler (Outsiders), p6
+    Baron, p7 Imp; one character per player. It is accepted, and the game opens
+    on the Storyteller's signal for the first night's dusk, with nothing
+    committed and nothing else pending (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance of a setup shows as the opening step being SUSPENDED on CloseEyes night 1, as in the earlier fixtures; the Baron commits no event of its own (baron.yaml header, "The Baron needs no prompt or event of its own").
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: soldier, p2: saint, p3: ravenkeeper, p4: butler, p5: undertaker, p6: baron, p7: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

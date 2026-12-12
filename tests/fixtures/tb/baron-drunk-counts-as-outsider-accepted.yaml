@@ -1,0 +1,41 @@
+id: tb.baron-drunk-counts-as-outsider-accepted
+title: A five-player Baron setup whose two Outsiders are the Drunk and the Saint is accepted; the Drunk counts as an Outsider though they drew a Townsfolk token
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. Five players: the D75 table gives 3 Townsfolk, 0 Outsiders, 1 Minion, 1
+    Demon (GEN-SETUP-TYPE-COUNTS); with the Baron, 1, 2, 1, 1
+    (TB-BARON-PLUS-TWO-OUTSIDERS). Required: "A player whose character is the
+    Drunk counts as an Outsider, though they drew a Townsfolk token"
+    (en-wiki-baron, Examples, second example, "one player isn't a
+    Townsfolk—they are an Outsider: the Drunk"), and the interaction "If one of
+    the added Outsiders is the Drunk, the Drunk's own setup applies as well"
+    (TB-DRUNK-SETUP). Here p1's character is the Drunk, who thinks they are the
+    Soldier, a Townsfolk that is no other player's character
+    (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY); p2 is the Saint, p3 the Ravenkeeper, p4
+    the Baron, p5 the Imp. Actual characters: 1 Townsfolk, 2 Outsiders, 1
+    Minion, 1 Demon, so the setup is accepted and the game opens on the first
+    night's dusk signal.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The counts are of actual characters (the setup's `characters`), not of the tokens drawn, as the second example of en-wiki-baron counts them.
+  - Acceptance shows as the opening step being SUSPENDED on CloseEyes night 1 with nothing committed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: drunk, p2: saint, p3: ravenkeeper, p4: baron, p5: imp }
+  drunk: [{ player: p1, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

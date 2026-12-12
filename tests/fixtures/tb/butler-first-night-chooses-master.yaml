@@ -1,0 +1,84 @@
+id: tb.butler-first-night-chooses-master
+title: The Butler wakes on the first night, may not choose themself, and the player chosen becomes the Master
+ruleset: tb
+rules: [TB-BUTLER-CHOICE, TB-BUTLER-MASTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. TB-BUTLER-CHOICE: "Each night, the first night
+    included" (en-wiki-butler, Summary, "Each night, the Butler chooses a player
+    to be their Master."; zh-wiki-butler, 角色简介, "每个夜晚，管家需要选择一名玩家来成为自己的主人。"),
+    and zh-wiki-night-order lists 管家 under 首个夜晚 ("唤醒管家，让他选择一名除自己以外的玩家，那名玩家成为他的主人。").
+    Six players (D75: 3 Townsfolk, 1 Outsider, 1 Minion, 1 Demon): p1 Soldier,
+    p2 Butler, p3 Ravenkeeper, p4 Undertaker, p5 Scarlet Woman, p6 Imp. Six
+    players get no Minion or Demon info and no other character here has a
+    first-night entry, so after dusk the Butler's choice is the only thing
+    asked. The options are every player but the Butler (required, "Exactly one
+    player other than the Butler is chosen"; en-wiki-butler ability line,
+    "choose a player (not yourself)"; zh-wiki-butler, 角色能力, "你要选择除你以外的一名玩家").
+    Choosing themself is refused and asked again (forbidden; zh-wiki-butler,
+    提示标记, 主人, "管家无法选择自己。"), as is a player who is not in the game.
+    The Butler chooses the Imp p6; the choice is recorded, then, the Butler
+    being sober and healthy, p6 becomes the Master as a separate event
+    (TB-BUTLER-MASTER, required, "The Master is recorded as a separate event
+    from the choice"; en-wiki-butler, How to Run, "Mark this player with the
+    MASTER reminder token."; zh-wiki-butler, 运作方式, "用“主人”提示标记来标记这名玩家。").
+    Nothing else is in the night order, so dawn follows and nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - ButlerChooses is a PlayerAction citing TB-BUTLER-CHOICE, like PoisonerChooses, whose doc comment is worded the same way; its options are in seat order.
+  - ButlerChose cites TB-BUTLER-CHOICE and MasterChosen cites TB-BUTLER-MASTER, the rules their doc comments name, and MasterChosen follows ButlerChose directly.
+  - An answer naming a player id that is not in the game is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: undertaker, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Butler wakes on the first night.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] }
+  - note: The Butler cannot choose themself.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor a player who is not in the game.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Butler chooses p6, who becomes the Master; dawn follows.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p6 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p6, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

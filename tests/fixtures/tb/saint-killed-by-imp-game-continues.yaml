@@ -1,0 +1,104 @@
+id: tb.saint-killed-by-imp-game-continues
+title: The Imp kills the Saint at night; the Saint dies, nobody loses, and day 2 begins
+ruleset: tb
+rules: [TB-SAINT-OTHER-DEATH-CONTINUES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entry, the pinned sources, specs/decisions.md
+    and the vocabulary; no implementation code was read and the engine was not
+    run. TB-SAINT-OTHER-DEATH-CONTINUES (en-wiki-saint, Summary, second bullet,
+    "If the Saint dies in any way other than execution—such as the Demon killing
+    them—then the game continues."; zh-wiki-saint, 角色简介, second bullet,
+    "如果圣徒因处决以外的任何方式死亡——例如被恶魔杀死——游戏仍会继续。"). Six
+    players (D75: 3 Townsfolk, 1 Outsider, 1 Minion, 1 Demon): p1 Soldier, p2
+    Ravenkeeper, p3 Virgin, p4 Scarlet Woman, p5 Imp, p6 Saint. Night 1: nobody
+    has a first-night entry and six players get no Minion or Demon info, so
+    dusk, dawn, nobody died. Day 1: nominations open and close with nobody
+    nominated, so nobody is executed; the Storyteller's eyes-closed signal ends
+    the day, then night 2 begins (as in
+    tb.executions-day-without-execution-ends-at-eyes-closed). Night 2
+    (zh-wiki-night-order, 其他夜晚): the Scarlet Woman wakes only if her ability
+    triggered, so the Imp is first and attacks p6, who is alive, not the Soldier
+    and not protected, so p6 dies (TB-IMP-CHOICE, TB-IMP-KILLS). The Ravenkeeper
+    did not die. Required: "The death resolves as any other death; the Saint's
+    ability ends nothing", and forbidden: "Ending the game, or making a team
+    lose, because of the Saint's death other than by execution". So no
+    SaintTeamLost and no GameWon; five are alive and the Imp lives, so no
+    general win either. Dawn comes, the death is announced, and day 2 waits for
+    nominations.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table). The Virgin is never nominated, so her ability does not come into play.
+  - ImpChooses cites TB-IMP-CHOICE with every player as an option in seat order; its kind is not asserted, as its doc comment does not state it. ImpAttacked cites TB-IMP-CHOICE; Died and DeathAnnounced are written without `rules`, as in earlier fixtures.
+  - The death is announced after the Dawn event, as in the earlier Imp and game-end fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: virgin, p4: scarletwoman, p5: imp, p6: saint }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The Imp kills the Saint. The Saint dies, but not by execution, so the game goes on.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p6 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p6 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

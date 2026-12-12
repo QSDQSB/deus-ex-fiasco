@@ -1,0 +1,123 @@
+id: tb.virgin.dead-nominator-does-not-count
+title: A dead player's nomination of the Virgin is refused and does not spend the ability; the next nomination, by a Townsfolk, is the first and executes them
+ruleset: tb
+rules: [TB-VIRGIN-INVALID-NOMINATION, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Scarlet Woman, p4 Imp, p5 Virgin. Day 1:
+    nominations open and close with none. Night 2: the Imp attacks p1, who
+    dies. Day 2: the dead p1 nominates the Virgin. "The dead, however, cannot
+    nominate. The Storyteller declares that the nomination does not count. The
+    Virgin does not lose their ability." (TB-VIRGIN-INVALID-NOMINATION;
+    en-wiki-virgin, Examples, third example; zh-wiki-virgin, 范例,
+    "说书人宣布这次提名无效。[[贞洁者]]不会因此失去他的能力。";
+    GEN-DEATH-CANNOT-NOMINATE, "A nomination by a dead player is refused").
+    So the input is refused, nothing is committed, and no execution or loss
+    of the ability is recorded (forbidden). The Soldier p2, a Townsfolk, then
+    nominates the Virgin: this is the Virgin's first nomination
+    (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, timing, "TB-VIRGIN-INVALID-NOMINATION
+    for what does not count"), so p2 is executed, dies, is announced, the
+    Virgin loses the ability and day 2 ends. Three players remain alive, so
+    evil has not won (GEN-END-EVIL-WINS).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "A nomination that does not count is refused as INVALID_INPUT (as tb.executions-dead-player-votes-once-and-is-executed refuses a dead player's nomination), rather than recorded as a nomination that does not count; the vocabulary has no event for the Storyteller's declaration that it does not count."
+  - "Order of the Virgin's step as in tb.virgin.townsfolk-nominator-executed."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p1 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The dead p1 cannot nominate; the nomination does not count, and the Virgin keeps the ability.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Soldier's nomination is the Virgin's first; the Soldier is executed.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p2 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }

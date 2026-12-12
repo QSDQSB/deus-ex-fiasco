@@ -125,6 +125,7 @@ clock:
   Tracking: {en: Tracking, zh: 跟踪}
   M1a: {en: M1a, zh: M1a}
   M1b: {en: M1b, zh: M1b}
+  M1c: {en: M1c, zh: M1c}
   M2: {en: M2, zh: M2}
   M3: {en: M3, zh: M3}
   UI: {en: Interface, zh: 界面}
