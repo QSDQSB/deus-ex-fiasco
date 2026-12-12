@@ -35,14 +35,14 @@ A ruleset is a marker type implementing `Ruleset` (`crates/engine/src/ruleset.rs
 
 `step` returns one of four things: `Commit` some events, `Suspend` on one or more decisions, `Terminal` with an outcome, or `Unsupported` with a message.
 
-Because only `apply` can change state, the state is always the fold of the events on the active branch, and the pending decisions are the decisions on the active branch that no input on it answers. `Game::rebuild` reconstructs a game from its log alone, with the same fold that a branch uses. `replay` re-executes the recorded acts (`Act`: every input, branch and override, in log order) from the initial state; `Game::acts` reads them from the log. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
+Because only `apply` can change state, the state is always the fold of the events on the active branch, and the pending decisions are the decisions on the active branch that no input on it answers and that `withdrawn` has not withdrawn after an event. `Game::rebuild` reconstructs a game from its log alone, with the same fold that a branch uses. `replay` re-executes the recorded acts (`Act`: every input, branch and override, in log order) from the initial state; `Game::acts` reads them from the log. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
 
 ## One transition
 
 `game.advance(input)`:
 
 1. If there is an input, check it. It must quote the current state version (`STALE_INPUT`), name a pending decision (`UNKNOWN_DECISION`), and be accepted by the ruleset's `answer` (`INVALID_INPUT`). A rejected input returns an equal game with `accepted: false`.
-2. Log the input, remove the decision it answers, and commit the events from `answer`, each caused by the input.
+2. Log the input, remove the decision it answers, and commit the events from `answer`, each caused by the input. After each event, every other pending decision that `withdrawn` says no longer asks anything is withdrawn: an answer may settle what a decision asked beside it was waiting for, as closing nominations settles the call for them. Withdrawal is not logged; it is a function of the state and the decision, so a rebuild withdraws the same decisions. A withdrawn decision cannot be answered (`UNKNOWN_DECISION`).
 3. While nothing is pending, call `step` and act on it. Stop when a decision is issued (`SUSPENDED`), the game ends (`TERMINAL`), or the engine cannot continue (`BLOCKED`).
 
 `BLOCKED` has two causes. `UNSUPPORTED` means the ruleset reported a situation no rule covers. `STEP_LIMIT` means automatic resolution did not settle within the limit, which is how a dependency cycle shows up. In both cases the events already committed stay committed, and nothing is invented to get past the stop.
