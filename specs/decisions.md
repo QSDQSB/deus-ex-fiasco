@@ -224,10 +224,13 @@ An owner's ruling, given in chat on 2026-12-12 as a multiple-choice answer, on a
 An owner's ruling, given in chat on 2026-12-12 as a multiple-choice answer, on a gap the pinned sources leave: the Spy and Recluse register falsely to abilities that "detect or affect" players, and the texts do not say whether an ability whose effect is the same on every player (the Poisoner's) counts. It does not: the Storyteller is asked how the Spy or Recluse registers only when the outcome of the ability depends on alignment or character. Recorded as a house rule on the Spy's and Recluse's registration rules.
 
 **D66. A Poisoner who chooses themself is poisoned until dusk. / 选择自己的投毒者中毒直到黄昏。**
-An owner's ruling, given in chat on 2026-12-12 as a multiple-choice answer, on a gap the pinned sources leave: "any player" includes the Poisoner, and a poisoned Poisoner loses the ability whose poison would then end, so the texts go round in a circle. The Poisoner is poisoned until dusk like any other target; losing the ability does not undo that poisoning. Recorded as a house rule on the Poisoner's rules.
+An owner's ruling, given in chat on 2026-12-12 as a multiple-choice answer, on a gap the pinned sources leave: "any player" includes the Poisoner, and a poisoned Poisoner loses the ability whose poison would then end, so the texts go round in a circle. The Poisoner is poisoned until dusk like any other target; losing the ability does not undo that poisoning, by the order of D68. Recorded as a house rule on the Poisoner's rules.
 
 **D67. An Empath whose only alive neighbour is one player counts that player once. / 共情者两侧最近的存活玩家为同一人时，只计算一次。**
 An owner's ruling, given in chat on 2026-12-12 as a multiple-choice answer, on a gap the pinned sources leave: with only one other player alive, the closest alive player in both directions is the same person. That player is counted once, so the Empath learns 0 or 1. Recorded as a house rule on TB-EMPATH-ALIVE-NEIGHBORS.
+
+**D68. Resolution follows a strict order, and a consequence never undoes the step that caused it. / 结算严格按顺序进行，后果不会撤销引起它的那一步。**
+An owner's principle, given in chat on 2026-12-12: "we should strictly follow an order of hierarchy and then many problems can be resolved". Using an ability and its effect are separate steps in order: the Poisoner first uses the ability, choosing a player; then that player is poisoned. Once a step is done, what follows from it cannot reach back and undo it, so a Poisoner who chooses themself is poisoned (D66). A later, separate act can still end an ongoing effect, as the sources say when a Poisoner who poisoned someone is poisoned in turn by another. The engine keeps the steps as separate events in order (a choice, then its effect), and where an apparent circle appears it resolves it by this order instead of stopping. D57 is an instance of the same order.
 
 ## Sequencing
 
