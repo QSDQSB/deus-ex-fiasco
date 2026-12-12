@@ -81,7 +81,9 @@
     - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).
     - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
-  status: UNIMPLEMENTED
+  # Implemented for the Librarian only; a Recluse in play still stops the Investigator as unsupported.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RECLUSE-REGISTERS-WHEN-DEAD
   ruleset: tb
@@ -117,7 +119,8 @@
     - Accepting an answer that names an Outsider other than the Recluse; the engine refuses it.
   interactions:
     - The ability line in both languages names only "a Minion or Demon" (en-wiki-recluse, Summary; zh-wiki-recluse, 角色能力), while the third Summary bullet in both says "an Outsider, Minion, or Demon" without naming the Outsider; this local ruling reads that Outsider as the Recluse itself. It is not an official rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS
   ruleset: tb

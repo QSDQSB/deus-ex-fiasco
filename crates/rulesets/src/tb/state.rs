@@ -54,6 +54,29 @@ fn team(character: &CharacterId) -> Option<Team> {
         .map(|(_, team)| *team)
 }
 
+/// Whether `character` is one of the script's Townsfolk.
+pub fn is_townsfolk(character: &CharacterId) -> bool {
+    team(character) == Some(Team::Townsfolk)
+}
+
+/// Whether `character` is one of the script's Outsiders.
+pub fn is_outsider(character: &CharacterId) -> bool {
+    team(character) == Some(Team::Outsider)
+}
+
+/// The script's characters of the `wanted` types, and `plus`, by id, sorted.
+fn script_characters(wanted: &[Team], plus: Option<&str>) -> Vec<CharacterId> {
+    let mut characters: Vec<CharacterId> = SCRIPT
+        .iter()
+        .filter(|(_, team)| wanted.contains(team))
+        .map(|(id, _)| *id)
+        .chain(plus)
+        .map(|id| CharacterId(String::from(id)))
+        .collect();
+    characters.sort();
+    characters
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlayerState {
     pub id: PlayerId,
@@ -128,6 +151,9 @@ pub struct State {
     /// Each Spy registration as a Minion or not this night
     /// (TB-INVESTIGATOR-SPY-AS-NON-MINION).
     pub minion_registrations: Vec<(PlayerId, RegistrationContext, MinionRegistration)>,
+    /// Each Spy or Recluse character registration this night, with the
+    /// determination it was for.
+    pub character_registrations: Vec<(PlayerId, RegistrationContext, RegisteredCharacter)>,
     /// For each Chef, whether the Storyteller stated the players were told
     /// beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND).
     pub told_beforehand: BTreeMap<PlayerId, bool>,
@@ -203,6 +229,7 @@ impl State {
                 acted: BTreeSet::new(),
                 registrations: Vec::new(),
                 minion_registrations: Vec::new(),
+                character_registrations: Vec::new(),
                 told_beforehand: BTreeMap::new(),
             })
         } else {
@@ -229,13 +256,32 @@ impl State {
 
     /// The script's Minion characters, by id.
     pub fn minion_characters() -> Vec<CharacterId> {
-        let mut minions: Vec<CharacterId> = SCRIPT
-            .iter()
-            .filter(|(_, team)| *team == Team::Minion)
-            .map(|(id, _)| CharacterId(String::from(*id)))
-            .collect();
-        minions.sort();
-        minions
+        script_characters(&[Team::Minion], None)
+    }
+
+    /// The script's Townsfolk characters, by id.
+    pub fn townsfolk_characters() -> Vec<CharacterId> {
+        script_characters(&[Team::Townsfolk], None)
+    }
+
+    /// The script's Outsider characters, by id.
+    pub fn outsider_characters() -> Vec<CharacterId> {
+        script_characters(&[Team::Outsider], None)
+    }
+
+    /// What the Spy may register as to an ability (D76,
+    /// TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER): a Townsfolk, an Outsider, or
+    /// the Spy.
+    // shortcut: only the script's Townsfolk and Outsiders; the Spy's pages do not limit it to the script, so widen once that is ruled.
+    pub fn spy_character_options() -> Vec<CharacterId> {
+        script_characters(&[Team::Townsfolk, Team::Outsider], Some("spy"))
+    }
+
+    /// What the Recluse may register as to an ability (D64, D76,
+    /// TB-RECLUSE-REGISTERS-MINION-OR-DEMON): the Recluse, a Minion or a Demon.
+    // shortcut: only the script's Minions and Demon; widen once a limit to the script is ruled either way.
+    pub fn recluse_character_options() -> Vec<CharacterId> {
+        script_characters(&[Team::Minion, Team::Demon], Some("recluse"))
     }
 
     /// The script's good characters that are not in play, by id
@@ -274,6 +320,17 @@ impl State {
             .iter()
             .find(|(who, about, _)| who == player && about == context)
             .map(|(_, _, alignment)| *alignment)
+    }
+
+    pub fn registered_character(
+        &self,
+        player: &PlayerId,
+        context: &RegistrationContext,
+    ) -> Option<&RegisteredCharacter> {
+        self.character_registrations
+            .iter()
+            .find(|(who, about, _)| who == player && about == context)
+            .map(|(_, _, character)| character)
     }
 
     pub fn registered_minion(

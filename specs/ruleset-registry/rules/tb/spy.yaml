@@ -141,6 +141,9 @@
   interactions:
     - The alignment is chosen separately under TB-SPY-REGISTERS-GOOD.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
+  # Implemented in crates/rulesets/src/tb.rs (Washerwoman, Librarian), but left UNIMPLEMENTED so its one
+  # fixture does not gate: tb.librarian-spy-may-be-marked-outsider refuses the Chef as the Spy's
+  # registration, while D76 offers the Spy "a Townsfolk, an Outsider, or itself".
   status: UNIMPLEMENTED
 
 - id: TB-SPY-REGISTERS-WHEN-DEAD

@@ -37,7 +37,8 @@
     - When no player is or registers as an Outsider, TB-LIBRARIAN-ZERO applies instead.
     - The Drunk is shown as the Drunk (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER).
     - A drunk or poisoned Librarian is TB-LIBRARIAN-MALFUNCTION and TB-LIBRARIAN-MALFUNCTION-ZERO.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-LIBRARIAN-ZERO
   ruleset: tb
@@ -59,7 +60,8 @@
     - Showing a sober and healthy Librarian "0" while a player is, or registers as, an Outsider to the Librarian.
   interactions:
     - The other outcome of TB-LIBRARIAN-LEARNS.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER
   ruleset: tb
@@ -80,7 +82,8 @@
     - Showing the Townsfolk the Drunk's player thinks they are in place of the Drunk.
   interactions:
     - The Drunk's actual character and the Townsfolk they think they are are kept apart by TB-DRUNK-IS-THE-DRUNK.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-LIBRARIAN-MALFUNCTION
   ruleset: tb
@@ -104,7 +107,8 @@
     - The engine choosing between true and false information.
   interactions:
     - Showing "0" instead is TB-LIBRARIAN-MALFUNCTION-ZERO. That a drunk or poisoned player may get false information is the general rule (D52).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-LIBRARIAN-MALFUNCTION-ZERO
   ruleset: tb
@@ -126,4 +130,5 @@
     - The engine choosing to show "0" in the Storyteller's place.
   interactions:
     - An exception to TB-LIBRARIAN-ZERO's "forbidden"; with TB-LIBRARIAN-MALFUNCTION, the options of a drunk or poisoned Librarian.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
