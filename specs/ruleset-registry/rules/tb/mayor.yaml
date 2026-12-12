@@ -163,7 +163,7 @@
   required:
     - The substitute is treated as the target of the ability that would have killed the Mayor, and the ability resolves on them.
     - If the substitute dies, the death is caused by that same ability, as the Mayor's would have been (en-inferred-mayor, mayor.5, "the cause of death of the character who dies instead of the Mayor is kept the same as the Mayor's", with zh-wiki-mayor, 规则细节, first bullet).
-    - The death is its own event, citing the redirection and the original attack as its cause.
+    - 'The death is its own event, citing the original attack and the substitution as its cause (D89: [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE]); MayorDeathRedirected cites TB-MAYOR-REDIRECT.'
   forbidden:
     - Treating the substitute's death as having no cause, or as the Mayor's ability killing them.
   status: IMPLEMENTED_UNVERIFIED

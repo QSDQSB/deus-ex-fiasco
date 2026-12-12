@@ -1,0 +1,105 @@
+id: tb.slayer.nothing-happened-cites-miss-or-claim
+title: "\"Nothing happens\" cites the claim rule after a non-Slayer's shot and after a spent Slayer's second shot, and the Slayer's kill rule after a working Slayer's miss"
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, TB-SLAYER-SPENT, TB-SLAYER-CLAIM-WITHOUT-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D89) and the vocabulary; no
+    implementation code was read and the engine was not run. Same game and
+    shots as tb.slayer.claims-and-miss-then-spent, less the Imp's claim: five
+    players (3/0/1/1, D75), p1 Slayer, p2 Soldier, p3 Virgin, p4 Scarlet
+    Woman, p5 Imp; nobody acts on night 1; day 1, nominations open and shots
+    answer NominationsOpen (D71, D81). (1) p2, not the Slayer, shoots the Imp
+    p5: a claim, and nothing happens (TB-SLAYER-CLAIM-WITHOUT-ABILITY;
+    en-wiki-slayer, How to Run, example box, "then say “Nothing happens.”";
+    zh-wiki-slayer, 运作方式). D89: "a shot by a player without the ability
+    commits it citing TB-SLAYER-CLAIM-WITHOUT-ABILITY". (2) p1, the working
+    Slayer, shoots p3, not an alive Demon: "say “Nothing happens.”"
+    (TB-SLAYER-KILLS-DEMON; en-wiki-slayer, How to Run; zh-wiki-slayer, 运作方式,
+    "宣布“无事发生”") and the ability is spent (TB-SLAYER-SPENT). D89: "A working
+    Slayer's miss commits NothingHappened citing TB-SLAYER-KILLS-DEMON". (3)
+    p1 shoots p5 with the ability spent: a claim without the ability
+    (TB-SLAYER-CLAIM-WITHOUT-ABILITY, timing, "a Slayer who has spent the
+    ability"), so NothingHappened cites TB-SLAYER-CLAIM-WITHOUT-ABILITY by
+    D89, and p5 lives.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Event order for each shot is as in tb.slayer.claims-and-miss-then-spent: a claim commits SlayerClaimWithoutAbility then NothingHappened; the miss commits SlayerChose, NothingHappened, SlayerAbilitySpent."
+  - "Each NothingHappened cites exactly one rule, as D89 names one for each case; the list is compared exactly."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: A non-Slayer's claim at the Imp; NothingHappened cites the claim rule.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p2, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p2, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The working Slayer misses; NothingHappened cites the Slayer's kill rule.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p3 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: NothingHappened }, rules: [TB-SLAYER-KILLS-DEMON] }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The spent Slayer shoots the Imp; only a claim, citing the claim rule.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, life: Alive }
+          - { player: p5, character: imp, life: Alive }

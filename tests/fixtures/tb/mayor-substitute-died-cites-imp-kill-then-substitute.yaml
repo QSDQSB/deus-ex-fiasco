@@ -1,0 +1,113 @@
+id: tb.mayor.substitute-died-cites-imp-kill-then-substitute
+title: The Imp attacks the Mayor and the Storyteller chooses the Slayer to die instead; the Slayer's death cites the Imp's kill, the death rule and the substitute rule, in that order
+ruleset: tb
+rules: [TB-MAYOR-REDIRECT, TB-MAYOR-SUBSTITUTE, TB-IMP-KILLS, GEN-DEATH-DIES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D89) and the vocabulary; no
+    implementation code was read and the engine was not run. Same game as
+    tb.mayor.redirect-substitute-dies: five players (3/0/1/1, D75), p1 Mayor,
+    p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman; nobody acts on night 1;
+    day 1 nominations open and close with none. Night 2: the Imp attacks the
+    sober, unprotected Mayor (TB-IMP-CHOICE), who would die, so the
+    Storyteller is asked (TB-MAYOR-REDIRECT; en-wiki-mayor, How to Run, "you
+    choose if the Mayor actually dies, or if the Mayor remains alive and
+    another character dies instead"; zh-wiki-mayor, 运作方式). The Storyteller
+    chooses p3: the redirection is recorded and p3 "is treated as having been
+    chosen as the target of that ability" (TB-MAYOR-SUBSTITUTE; en-inferred-mayor,
+    mayor.6, with zh-wiki-mayor, 规则细节, second bullet), its cause of death
+    "kept the same as the Mayor's" (mayor.5), so p3 dies of the Imp's attack
+    (TB-IMP-KILLS; GEN-DEATH-DIES) as its own event. D89: a Died event cites
+    (1) the rule of the ability that caused it, TB-IMP-KILLS; (2)
+    GEN-DEATH-DIES; (3) the rules that redirected or qualified it in the order
+    they applied, here TB-MAYOR-SUBSTITUTE; D89 states this exact list for the
+    Mayor's substitute. Dawn announces only that p3 died (en-wiki-mayor,
+    Summary, first bullet).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Every event and decision other than the substitute's Died is as in tb.mayor.redirect-substitute-dies (MayorDeathRedirected citing TB-MAYOR-REDIRECT, then Died, then Dawn, then DeathAnnounced); DeathAnnounced is matched without its rules, which D89 does not fix."
+  - "The `rules` list of an event is compared as a list, so its order is asserted, as D89 fixes it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Slayer dies in the Mayor's place, of the Imp's attack; the death cites [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE] (D89).
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p3 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Died, player: p3 }, rules: [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: slayer, life: Dead }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Alive }
