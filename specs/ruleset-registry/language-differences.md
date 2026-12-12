@@ -115,6 +115,7 @@ Notes from the comparison:
 - The Chinese page says that when the only Minion is the Spy, the Investigator may register the Spy as a non-Minion and learn that no Minions are in play. The English page has no such outcome.
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: ""You start knowing that 1 of 2 players is a particular Minion."". The outcome rests on the Chinese ability text, which adds "or you learn that no Minion is in play"; the English ability states only that the Investigator learns that 1 of 2 players is a particular Minion and has no zero outcome (unlike the English Librarian ability), so learning that no Minion is in play is not compatible with the English text.
 - Ruling: 2026-12-12, the owner, in chat. Adopt: when the only Minion is the Spy, the Investigator may register the Spy as a non-Minion and so learn that no Minions are in play. / 采纳：在仅有一名爪牙且为间谍的情况下，调查员可能会将间谍当作非爪牙角色，从而得知没有爪牙在场。
+- Ruling: 2026-12-12, the owner, in chat (D79). Widened: the Spy may register as a non-Minion to the Investigator whenever it matters, also when another Minion is in play; the Investigator is then shown the other Minion. / 扩展（D79）：只要会影响结果，间谍就可以对调查员登记为非爪牙，即使有其他爪牙在场；此时调查员得知的是另一名爪牙。
 
 **investigator.3** · only in chinese · could change play: possibly
 
