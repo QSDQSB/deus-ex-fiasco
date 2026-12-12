@@ -1,7 +1,7 @@
 id: tb.investigator.spy-only-minion-registers-as-non-minion
 title: The Spy, the only Minion, registering as a non-Minion, the Investigator learns that no Minions are in play
 ruleset: tb
-rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-ZERO]
+rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-ZERO, TB-SPY-SEES-GRIMOIRE]
 provenance:
   independent: true
   basis: >-

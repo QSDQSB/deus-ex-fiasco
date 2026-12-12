@@ -1,7 +1,7 @@
 id: tb.investigator.spy-only-minion-registers-as-minion
 title: With the Spy the only Minion the Storyteller is asked how it registers; registered as a Minion, it is shown as the Spy
 ruleset: tb
-rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-LEARNS, TB-INVESTIGATOR-ZERO]
+rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-LEARNS, TB-INVESTIGATOR-ZERO, TB-SPY-SEES-GRIMOIRE]
 provenance:
   independent: true
   basis: >-
