@@ -1,0 +1,449 @@
+//! `cargo next`: the ready work, by role, read from the repository (the design
+//! of 2026-12-11, D42-D44). It lists; the session chooses.
+
+use crate::dashboard::STRINGS;
+use crate::progress::{Kind, Row, Stage, Step, Text, current};
+use serde::Serialize;
+use serde_json::Value;
+use std::path::Path;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Role {
+    Owner,
+    Implementer,
+    FixtureAuthor,
+    Reviewer,
+    Kernel,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct WorkItem {
+    pub role: Role,
+    pub subject: String,
+    pub what: Text,
+    pub why: Text,
+    pub stage: String,
+}
+
+/// How many characters after the current stage have their findings queued (D44).
+const AHEAD: usize = 3;
+
+struct Phrases(Value);
+
+impl Phrases {
+    /// A phrase of the `next:` catalogue with its `{x}` placeholders filled in.
+    /// A missing key shows as itself; a test holds the catalogue complete.
+    fn text(&self, key: &str, fill: &[(&str, &str)]) -> Text {
+        let get = |lang: &str| {
+            let mut out = self.0["next"][key][lang]
+                .as_str()
+                .unwrap_or(key)
+                .to_string();
+            for (name, value) in fill {
+                out = out.replace(&format!("{{{name}}}"), value);
+            }
+            out
+        };
+        Text {
+            en: get("en"),
+            zh: get("zh"),
+        }
+    }
+}
+
+impl Role {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Owner => "role_owner",
+            Self::Implementer => "role_implementer",
+            Self::FixtureAuthor => "role_fixture_author",
+            Self::Reviewer => "role_reviewer",
+            Self::Kernel => "role_kernel",
+        }
+    }
+}
+
+/// The ready work: owner items first, then roadmap order. Ready means the
+/// current stage and the one after it; findings are queued a little further.
+pub fn next(
+    root: &Path,
+    rows: &[Row],
+    stages: &[Stage],
+    merged: &dyn Fn(&str) -> Option<bool>,
+) -> Vec<WorkItem> {
+    let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
+    let Some(at) = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id)) else {
+        return Vec::new();
+    };
+    let row = |id: &String| rows.iter().find(|r| &r.id == id);
+    let mut owner = Vec::new();
+    let mut work = Vec::new();
+    let push = |into: &mut Vec<WorkItem>, role, subject: &str, what, why, stage: &Stage| {
+        into.push(WorkItem {
+            role,
+            subject: subject.to_string(),
+            what,
+            why,
+            stage: stage.id.clone(),
+        });
+    };
+
+    // Open questions of the tracker (a tracker that cannot be read has none here;
+    // `cargo dashboard` refuses it).
+    let tracker: Value = std::fs::read_to_string(root.join("specs/tracker.yaml"))
+        .ok()
+        .and_then(|text| serde_saphyr::from_str(&text).ok())
+        .unwrap_or(Value::Null);
+    for q in tracker["questions"].as_array().into_iter().flatten() {
+        if q["status"] == "open" {
+            let id = q["id"].as_str().unwrap_or("?");
+            let (en, zh) = (
+                q["en"].as_str().unwrap_or(""),
+                q["zh"].as_str().unwrap_or(""),
+            );
+            let mut what = phrases.text("question_what", &[("text", en)]);
+            what.zh = phrases.text("question_what", &[("text", zh)]).zh;
+            push(
+                &mut owner,
+                Role::Owner,
+                id,
+                what,
+                phrases.text("question_why", &[]),
+                &stages[at],
+            );
+        }
+    }
+
+    // Findings: every row of the current stage, then the first characters after it.
+    let finding = |into: &mut Vec<WorkItem>, row: &Row, stage: &Stage, key: &str| {
+        for f in &row.pending_findings {
+            let fill = [
+                ("finding", f["id"].as_str().unwrap_or("?")),
+                ("url", f["url"].as_str().unwrap_or("")),
+            ];
+            let what = phrases.text("finding_what", &fill);
+            let why = phrases.text(key, &[("row", &row.id), ("stage", &stage.id)]);
+            push(into, Role::Owner, &row.id, what, why, stage);
+        }
+    };
+    for r in stages[at].rows.iter().filter_map(row) {
+        finding(&mut owner, r, &stages[at], "finding_why_now");
+    }
+    let ahead = stages[at + 1..]
+        .iter()
+        .flat_map(|s| s.rows.iter().filter_map(row).map(move |r| (s, r)))
+        .filter(|(_, r)| r.kind == Kind::Character)
+        .take(AHEAD);
+    for (stage, r) in ahead {
+        finding(&mut owner, r, stage, "finding_why_ahead");
+    }
+
+    for stage in stages.iter().skip(at).take(2) {
+        for r in stage.rows.iter().filter_map(row) {
+            let subject = r.id.as_str();
+            let fill = [("row", subject)];
+            let mut add = |role, what: &str, why: &str| {
+                push(
+                    &mut work,
+                    role,
+                    subject,
+                    phrases.text(what, &fill),
+                    phrases.text(why, &[]),
+                    stage,
+                );
+            };
+            if r.waiting_on_owner {
+                if r.pending_findings.is_empty() {
+                    push(
+                        &mut owner,
+                        Role::Owner,
+                        subject,
+                        phrases.text("unresolved_what", &fill),
+                        phrases.text("unresolved_why", &[]),
+                        stage,
+                    );
+                }
+                continue;
+            }
+            match r.step {
+                Step::NotStarted | Step::Reviewed => {}
+                Step::FindingsRuled => add(Role::Implementer, "register_what", "register_why"),
+                Step::Registered => add(Role::FixtureAuthor, "fixtures_what", "fixtures_why"),
+                Step::Fixtures => add(Role::Implementer, "implement_what", "implement_why"),
+                Step::Implemented => {
+                    let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
+                    if on_main.contains(&None) {
+                        push(
+                            &mut owner,
+                            Role::Owner,
+                            subject,
+                            phrases.text("main_what", &fill),
+                            phrases.text("main_why", &[]),
+                            stage,
+                        );
+                    } else if on_main.iter().all(|m| *m == Some(true)) {
+                        add(Role::Reviewer, "review_what", "review_why");
+                    }
+                }
+            }
+        }
+        for it in &stage.items {
+            let ready = !it.done
+                && it.needs.iter().all(|need| {
+                    stages
+                        .iter()
+                        .flat_map(|s| &s.items)
+                        .any(|o| &o.id == need && o.done)
+                });
+            if ready {
+                let what = Text {
+                    en: it.en.clone(),
+                    zh: it.zh.clone(),
+                };
+                push(
+                    &mut work,
+                    Role::Kernel,
+                    &it.id,
+                    what,
+                    phrases.text("kernel_why", &[("stage", &stage.id)]),
+                    stage,
+                );
+            }
+        }
+    }
+    owner.extend(work);
+    owner
+}
+
+/// The table in one language, and a closing line when only the owner can act.
+pub fn render(items: &[WorkItem], zh: bool) -> String {
+    let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
+    let pick = |t: Text| if zh { t.zh } else { t.en };
+    let head = |key| pick(phrases.text(key, &[]));
+    let mut table = vec![[
+        head("column_role"),
+        head("column_subject"),
+        head("column_what"),
+        head("column_why"),
+    ]];
+    for item in items {
+        table.push([
+            pick(phrases.text(item.role.key(), &[])),
+            item.subject.clone(),
+            pick(item.what.clone()),
+            pick(item.why.clone()),
+        ]);
+    }
+    let width = |col: usize| {
+        table
+            .iter()
+            .map(|r| r[col].chars().count())
+            .max()
+            .unwrap_or(0)
+    };
+    let widths = [width(0), width(1), width(2)];
+    let mut out = String::new();
+    for row in &table {
+        let pad = |col: usize| {
+            let fill = widths[col].saturating_sub(row[col].chars().count());
+            format!("{}{}  ", row[col], " ".repeat(fill))
+        };
+        out.push_str(&format!("{}{}{}{}\n", pad(0), pad(1), pad(2), row[3]));
+    }
+    if items.iter().all(|i| i.role == Role::Owner) {
+        out.push_str(&pick(phrases.text("waits", &[])));
+        out.push('\n');
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn text() -> Text {
+        Text {
+            en: "x".into(),
+            zh: "x".into(),
+        }
+    }
+
+    fn row(id: &str, kind: Kind, step: Step, findings: &[&str]) -> Row {
+        Row {
+            id: id.into(),
+            kind,
+            script: "tb".into(),
+            en: id.into(),
+            zh: id.into(),
+            step,
+            waiting_on_owner: !findings.is_empty(),
+            pending_findings: findings
+                .iter()
+                .map(|f| json!({"id": f, "url": format!("https://x/{f}")}))
+                .collect(),
+            rules: vec![format!("{id}-1")],
+        }
+    }
+
+    fn stage(id: &str, done: bool, rows: &[&str], items: Vec<crate::progress::Item>) -> Stage {
+        Stage {
+            id: id.into(),
+            en: id.into(),
+            zh: id.into(),
+            delivers: text(),
+            exit: text(),
+            done,
+            rows: rows.iter().map(ToString::to_string).collect(),
+            items,
+        }
+    }
+
+    fn item(id: &str, done: bool, needs: &[&str]) -> crate::progress::Item {
+        crate::progress::Item {
+            id: id.into(),
+            en: id.into(),
+            zh: id.into(),
+            done,
+            needs: needs.iter().map(ToString::to_string).collect(),
+        }
+    }
+
+    fn run(rows: &[Row], stages: &[Stage], merged: Option<bool>) -> Vec<WorkItem> {
+        next(Path::new("/nonexistent"), rows, stages, &|_| merged)
+    }
+
+    fn roles(items: &[WorkItem]) -> Vec<(Role, &str)> {
+        items.iter().map(|i| (i.role, i.subject.as_str())).collect()
+    }
+
+    #[test]
+    fn owner_items_come_first() {
+        let rows = [
+            row("a", Kind::Character, Step::FindingsRuled, &[]),
+            row("b", Kind::Character, Step::NotStarted, &["b.1"]),
+        ];
+        let stages = [stage("S", false, &["a", "b"], vec![item("k", false, &[])])];
+        let items = run(&rows, &stages, Some(true));
+        assert_eq!(
+            roles(&items),
+            [
+                (Role::Owner, "b"),
+                (Role::Implementer, "a"),
+                (Role::Kernel, "k")
+            ]
+        );
+    }
+
+    #[test]
+    fn only_the_current_stage_and_the_next_are_ready() {
+        let rows = [
+            row("a", Kind::Character, Step::FindingsRuled, &[]),
+            row("b", Kind::Character, Step::FindingsRuled, &[]),
+            row("c", Kind::Character, Step::FindingsRuled, &[]),
+        ];
+        let stages = [
+            stage("S1", false, &["a"], vec![]),
+            stage("S2", false, &["b"], vec![]),
+            stage("S3", false, &["c"], vec![]),
+        ];
+        let items = run(&rows, &stages, Some(true));
+        assert_eq!(
+            roles(&items),
+            [(Role::Implementer, "a"), (Role::Implementer, "b")]
+        );
+    }
+
+    #[test]
+    fn the_three_characters_after_the_current_stage_queue_their_findings() {
+        let names = ["c1", "c2", "c3", "c4"];
+        let rows: Vec<Row> = names
+            .iter()
+            .map(|n| row(n, Kind::Character, Step::NotStarted, &[&format!("{n}.1")]))
+            .collect();
+        let stages = [
+            stage("S1", false, &[], vec![]),
+            stage("S2", false, &["c1", "c2"], vec![]),
+            stage("S3", false, &["c3", "c4"], vec![]),
+        ];
+        let items = run(&rows, &stages, Some(true));
+        assert_eq!(
+            roles(&items),
+            [
+                (Role::Owner, "c1"),
+                (Role::Owner, "c2"),
+                (Role::Owner, "c3")
+            ]
+        );
+    }
+
+    #[test]
+    fn review_needs_the_implementation_on_main() {
+        let rows = [row("a", Kind::Character, Step::Implemented, &[])];
+        let stages = [stage("S", false, &["a"], vec![])];
+        assert!(run(&rows, &stages, Some(false)).is_empty());
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [(Role::Reviewer, "a")]
+        );
+        assert_eq!(roles(&run(&rows, &stages, None)), [(Role::Owner, "a")]);
+    }
+
+    #[test]
+    fn main_unreadable_is_one_owner_item_not_one_per_rule() {
+        let mut a = row("a", Kind::Character, Step::Implemented, &[]);
+        a.rules = vec!["r1".into(), "r2".into()];
+        let stages = [stage("S", false, &["a"], vec![])];
+        assert_eq!(run(&[a], &stages, None).len(), 1);
+    }
+
+    #[test]
+    fn fixtures_come_before_implementation() {
+        let rows = [
+            row("a", Kind::Character, Step::Registered, &[]),
+            row("b", Kind::Character, Step::Fixtures, &[]),
+        ];
+        let stages = [stage("S", false, &["a", "b"], vec![])];
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [(Role::FixtureAuthor, "a"), (Role::Implementer, "b")]
+        );
+    }
+
+    #[test]
+    fn a_kernel_item_waits_for_its_needs() {
+        let stages = [stage(
+            "S",
+            false,
+            &[],
+            vec![
+                item("a", false, &[]),
+                item("b", false, &["a"]),
+                item("c", true, &[]),
+            ],
+        )];
+        assert_eq!(roles(&run(&[], &stages, Some(true))), [(Role::Kernel, "a")]);
+    }
+
+    #[test]
+    fn nothing_ready_says_it_waits_on_the_owner() {
+        let rows = [row("a", Kind::Character, Step::NotStarted, &["a.1"])];
+        let stages = [stage("S", false, &["a"], vec![])];
+        let items = run(&rows, &stages, Some(true));
+        assert!(render(&items, false).contains("waits on the owner"));
+        assert!(render(&items, true).contains("所有者"));
+        let ready = [row("a", Kind::Character, Step::FindingsRuled, &[])];
+        let items = run(&ready, &stages, Some(true));
+        assert!(!render(&items, false).contains("waits on the owner"));
+    }
+
+    #[test]
+    fn every_phrase_exists_in_both_languages() {
+        let mut problems = Vec::new();
+        let strings: Value = serde_saphyr::from_str(STRINGS).expect("strings");
+        crate::dashboard::missing_language(&strings["next"], "next", &mut problems);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(strings["next"]["waits"]["zh"].is_string());
+    }
+}

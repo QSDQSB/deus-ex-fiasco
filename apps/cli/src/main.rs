@@ -1,25 +1,23 @@
 //! A thin driver over the runtime boundary. It holds no game logic: everything
 //! it prints comes from a report, and everything it sends is an input.
 
-use clocktower_domain::{DecisionId, GameConfig, Input, Status};
-use clocktower_harness::{SuiteLocation, format_ledger, run_conformance};
+use clocktower_domain::{DecisionId, GameConfig, Input, RuleStatus, Status};
+use clocktower_harness::{SuiteLocation, format_ledger, load_suite, run_conformance};
 use clocktower_runtime::{Playable, Report, playable};
 use clocktower_synthetic::Synthetic;
 use serde_json::Value;
 use std::io::BufRead;
-use std::path::PathBuf;
-use std::process::ExitCode;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
 
 mod dashboard;
-#[allow(
-    dead_code,
-    reason = "consumed by cargo next and the dashboard grid in later tasks"
-)]
+mod next;
 mod progress;
 
 const USAGE: &str = "Usage:
   cargo ledger [--synthetic]          Coverage ledger: every rule with its status and evidence.
   cargo dashboard [<out dir>]         Write the bilingual progress page (default target/dashboard).
+  cargo next [--json] [--lang zh]     The ready work, by role, read from the repository.
   cargo play <ruleset> <setup>        Play a game. <setup> is JSON; answers are read from stdin,
                                       one per line: [decision number] <answer JSON>";
 
@@ -33,13 +31,88 @@ fn playables() -> Vec<Box<dyn Playable>> {
     all
 }
 
-fn real_report(root: PathBuf) -> clocktower_harness::ConformanceReport {
-    let location = SuiteLocation {
+fn real_location(root: PathBuf) -> SuiteLocation {
+    SuiteLocation {
         registry_dir: root.join("specs/ruleset-registry"),
         fixtures_dir: root.join("tests/fixtures"),
         root,
+    }
+}
+
+fn real_report(root: PathBuf) -> clocktower_harness::ConformanceReport {
+    run_conformance(&real_location(root), &clocktower_rulesets::all())
+}
+
+/// Whether a rule is implemented on `main`: its file there says IMPLEMENTED_UNVERIFIED
+/// or VERIFIED_AGAINST_CASES. `None` when git or the branch cannot be read.
+fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .current_dir(root)
+            .args(args)
+            .output()
+            .ok()
     };
-    run_conformance(&location, &clocktower_rulesets::all())
+    if !git(&["rev-parse", "--verify", "--quiet", "main"])?
+        .status
+        .success()
+    {
+        return None;
+    }
+    let shown = git(&["show", &format!("main:{file}")])?;
+    if !shown.status.success() {
+        return Some(false); // the file is not on main
+    }
+    let rules: Vec<clocktower_harness::Rule> =
+        serde_saphyr::from_str(&String::from_utf8_lossy(&shown.stdout)).ok()?;
+    Some(rules.iter().any(|r| {
+        r.id == rule
+            && matches!(
+                r.status,
+                RuleStatus::ImplementedUnverified | RuleStatus::VerifiedAgainstCases
+            )
+    }))
+}
+
+fn next(args: &[String]) -> ExitCode {
+    let root = root();
+    let zh = args.windows(2).any(|w| w[0] == "--lang" && w[1] == "zh");
+    let report = real_report(root.clone());
+    if !report.violations.is_empty() {
+        eprintln!("! the ledger has violations; run cargo ledger");
+        return ExitCode::FAILURE;
+    }
+    let suite = load_suite(&real_location(root.clone()));
+    let built = progress::rows(&root, &suite, &report)
+        .and_then(|rows| progress::roadmap(&root, &rows).map(|stages| (rows, stages)));
+    let (rows, stages) = match built {
+        Ok(built) => built,
+        Err(problems) => {
+            for problem in problems {
+                eprintln!("! {problem}");
+            }
+            return ExitCode::FAILURE;
+        }
+    };
+    let file_of = |rule: &str| {
+        suite
+            .rules
+            .iter()
+            .find(|(_, r)| r.id == rule)
+            .map(|(f, _)| f)
+    };
+    let items = next::next(&root, &rows, &stages, &|rule| {
+        merged(&root, file_of(rule)?, rule)
+    });
+    if args.iter().any(|arg| arg == "--json") {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&items).unwrap_or_default()
+        );
+    } else {
+        print!("{}", next::render(&items, zh));
+    }
+    ExitCode::SUCCESS
 }
 
 fn dashboard(args: &[String]) -> ExitCode {
@@ -202,6 +275,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.split_first() {
         Some((command, rest)) if command == "ledger" => ledger(rest),
+        Some((command, rest)) if command == "next" => next(rest),
         Some((command, rest)) if command == "play" => play(rest),
         Some((command, rest)) if command == "dashboard" => dashboard(rest),
         _ => {

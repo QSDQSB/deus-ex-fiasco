@@ -64,3 +64,33 @@ topics:
   Other glossary definitions that differ: {en: Other glossary definitions that differ, zh: 其他有差异的术语定义}
   Glossary terms: {en: Glossary terms, zh: 术语}
 slice: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman]
+# `cargo next`: role names and item phrases. {x} marks a value filled in by the code.
+next:
+  role_owner: {en: owner, zh: 所有者}
+  role_implementer: {en: implementer, zh: 实现者}
+  role_fixture_author: {en: fixture-author, zh: 用例作者}
+  role_reviewer: {en: reviewer, zh: 复核者}
+  role_kernel: {en: kernel, zh: 内核}
+  column_role: {en: role, zh: 角色}
+  column_subject: {en: subject, zh: 对象}
+  column_what: {en: what, zh: 事项}
+  column_why: {en: why, zh: 原因}
+  question_what: {en: "Answer the open question: {text}", zh: "回答待决问题：{text}"}
+  question_why: {en: It is open in specs/tracker.yaml., zh: 它在 specs/tracker.yaml 中仍为待决。}
+  finding_what: {en: "Rule on finding {finding} ({url})", zh: "裁定差异 {finding}（{url}）"}
+  finding_why_now: {en: "{row} is in the current stage {stage}.", zh: "{row} 属于当前阶段 {stage}。"}
+  finding_why_ahead: {en: "{row} is among the next characters queued ahead (stage {stage}).", zh: "{row} 是提前排队的后续角色之一（阶段 {stage}）。"}
+  unresolved_what: {en: "Rule on the unresolved ruling of {row}", zh: "裁定 {row} 的未决规则"}
+  unresolved_why: {en: A rule of the row is UNRESOLVED_RULING., zh: 该行有规则为 UNRESOLVED_RULING。}
+  main_what: {en: "Make main readable, so {row} can be reviewed", zh: "让 main 可读，以便复核 {row}"}
+  main_why: {en: "git could not read main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 main，因此不知道实现是否已合并。"}
+  register_what: {en: "Register the rules of {row}", zh: "登记 {row} 的规则"}
+  register_why: {en: Its findings are ruled., zh: 它的差异已裁定。}
+  fixtures_what: {en: "Write fixtures for the rules of {row} that have none", zh: "为 {row} 中尚无用例的规则编写用例"}
+  fixtures_why: {en: Its rules are registered and some have no independent fixture., zh: 规则已登记，部分尚无独立用例。}
+  implement_what: {en: "Implement the rules of {row}", zh: "实现 {row} 的规则"}
+  implement_why: {en: Its rules have fixtures., zh: 规则已有用例。}
+  review_what: {en: "Review the rules of {row}", zh: "复核 {row} 的规则"}
+  review_why: {en: Implemented with passing fixtures, and merged into main., zh: 已实现、用例通过，且已合并入 main。}
+  kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
+  waits: {en: "Nothing else is ready: the rest waits on the owner.", zh: "没有其他可做的事：其余都在等所有者。"}
