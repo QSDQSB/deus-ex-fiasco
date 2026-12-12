@@ -31,8 +31,19 @@
     - The Storyteller chooses when to call for nominations.
   forbidden:
     - Accepting a nomination at night, or during the day before nominations are opened, or after they close (GEN-NOM-CLOSE) or the day ends (GEN-EXEC-ENDS-DAY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-open-on-day-one, nominations-refused-at-night,
+      nominations-close-without-nomination and executions-about-to-die-executed-dies-and-day-ends
+      with en-wiki-rules-explanation ("I am about to call for nominations.") and
+      zh-wiki-rules-summary, 三、2. NominationsOpened names the day and waits for
+      the Storyteller. Nominations are refused at night, at dawn before the call,
+      after the close and after the day ends. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-NOM-NOMINATION
   ruleset: tb
@@ -53,8 +64,19 @@
     - Treating a nomination as an execution or as making the nominee about to die; that takes the vote (GEN-EXEC-ABOUT-TO-DIE).
   interactions:
     - Some characters react to being nominated (the Virgin); that is their own rule, triggered by this event.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-malformed-nomination-refused, the voting and
+      executions fixtures, and the tb.virgin.* fixtures with en-wiki-glossary and
+      zh-wiki-glossary, Nomination / 提名. Nominated names nominator and nominee
+      and is followed by RecordVote, never directly by AboutToDie. A nomination
+      missing either player, or naming a non-player, is refused. The Virgin
+      reacts to the Nominated event. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-NOM-ONCE-EACH
   ruleset: tb
@@ -76,8 +98,19 @@
     - Accepting a second nomination by the same nominator, or of the same nominee, on the same day.
   interactions:
     - Only alive players may nominate (GEN-DEATH-CANNOT-NOMINATE).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-self-and-once-each, nominations-about-to-die-player-nominates,
+      butler-executed-master-ends-dead-butler-votes-freely,
+      saint-dead-when-executed-no-loss and mayor.no-win-after-executing-dead-player
+      with en-wiki-glossary and zh-wiki-glossary, Nomination / 提名. A second
+      nomination by, or of, the same player that day is refused. Dead players are
+      offered as nominees, and the counts start again the next day. Unbuilt: the
+      build has not run this promotion.
 
 - id: GEN-NOM-SELF
   ruleset: tb
@@ -95,8 +128,17 @@
     - A nomination whose nominator and nominee are the same player is accepted, under the same limits as any other.
   forbidden:
     - Refusing a nomination because the nominator named themself.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-self-and-once-each and nominations-refused-at-night
+      with en-inferred-important-details, nominations.2, and
+      zh-wiki-important-details, 一、规则特例, 1. A self-nomination is accepted by
+      day, under the once-a-day limits, and refused at night like any other.
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-NOM-ONE-AT-A-TIME
   ruleset: tb
@@ -114,8 +156,16 @@
     - No nomination is accepted while the vote on an earlier nomination has not ended.
   forbidden:
     - Two nominations open at once.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.voting-nominee-vote-counts-toward-about-to-die with
+      en-inferred-rules-summary, nominations.1, and zh-wiki-rules-summary, 三、2:
+      while a vote is pending, a second nomination and the close are both refused.
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE
   ruleset: tb
@@ -133,8 +183,17 @@
     - Being about to die does not by itself stop a player from nominating; GEN-NOM-ONCE-EACH and GEN-DEATH-CANNOT-NOMINATE still apply.
   forbidden:
     - Refusing a nomination because the nominator is about to die.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-about-to-die-player-nominates, executions-tie-nobody-executed
+      and executions-more-votes-replaces-about-to-die with en-inferred-rules-summary,
+      nominations.3, and zh-wiki-rules-summary, 三、2. The player about to die is
+      offered as a nominator and nominates once; a second nomination is refused.
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-NOM-CLOSE
   ruleset: tb
@@ -159,5 +218,17 @@
     - Closing nominations without the Storyteller's decision.
   interactions:
     - What follows the close (the execution, or the end of the day without one) is GEN-EXEC-AT-CLOSE.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.nominations-close-without-nomination, nominations-open-on-day-one,
+      voting-nominee-vote-counts-toward-about-to-die and the executions fixtures
+      with en-inferred-rules-summary, nominations.5, and zh-wiki-rules-summary,
+      三、2. NominationsClosed names the day and happens only on the
+      Storyteller's answer, never during a vote. After the close, nominations and
+      a second call for them are refused. D71's single decision is what is
+      exercised; D77 may add answers to it without changing this rule. Unbuilt:
+      the build has not run this promotion.

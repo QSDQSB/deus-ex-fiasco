@@ -41,8 +41,20 @@
     - A rule that makes another player the Demon when the Demon dies is checked first, and then good does not win (TB-SCARLETWOMAN-BECOMES-DEMON; TB-IMP-SELF-KILL).
     - With several Demons, or a good Demon, see GEN-END-EVERY-DEMON.
     - If evil's condition is met at the same moment, GEN-END-BOTH-MET.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.game-end-good-wins-imp-executed, game-end-good-wins-imp-self-kill-no-minion,
+      game-end-no-win-scarlet-woman-becomes-imp, game-end-both-met-imp-executed-leaves-two,
+      tb.slayer.kills-imp-good-wins and tb.slayer.shoots-recluse-registering-as-imp
+      with en-wiki-glossary and zh-wiki-glossary, Win / 获胜, and the rulings on
+      how-the-game-ends-and-who-wins.1 and .2. Good wins when the only Demon dies,
+      by execution, by its own attack or by the Slayer; it does not win when the
+      Scarlet Woman becomes the Imp, or when a Recluse registering as the Imp
+      dies. Unbuilt: the build has not run this promotion.
 
 - id: GEN-END-EVERY-DEMON
   ruleset: tb
@@ -93,8 +105,20 @@
   interactions:
     - If good's condition is met at the same moment, GEN-END-BOTH-MET.
     - Neither text speaks of fewer than two players alive (one event leaving one or none); no rule here covers it, so the engine stops there rather than guess.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.game-end-evil-wins-execution-leaves-two,
+      game-end-evil-wins-imp-kills-ravenkeeper-not-woken and
+      game-end-both-met-imp-executed-leaves-two with en-wiki-glossary and
+      zh-wiki-glossary, Win / 获胜, and the rulings on .6 and .7. Evil wins at two
+      alive, after an execution or a night kill; the game goes on at four and at
+      three. Not covered, because nothing in the Phase 1 vocabulary can produce
+      them: Travellers, and one event leaving fewer than two alive. Unbuilt: the
+      build has not run this promotion.
 
 - id: GEN-END-BOTH-MET
   ruleset: tb
@@ -114,8 +138,17 @@
     - Good wins, and evil does not.
   forbidden:
     - Evil winning, or both teams winning.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.game-end-both-met-imp-executed-leaves-two with
+      en-inferred-rules-summary, how-the-game-ends-and-who-wins.5, and
+      zh-wiki-rules-summary, 四、游戏结束, whose own example it is: the Imp's
+      execution leaves two alive, and one GameWon for Good is committed. Unbuilt:
+      the build has not run this promotion.
 
 - id: GEN-END-TEAM-WINS
   ruleset: tb
@@ -142,8 +175,21 @@
   interactions:
     - A dead player's share in the win is GEN-DEATH-WINS-WITH-TEAM.
     - An effect that the same event also triggers (an ability triggered by the same death) is not resolved once the game ends (GEN-END-PENDING-AT-WIN, house rule D72).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.game-end-* fixtures, tb.saint-executed-dies-evil-wins,
+      tb.mayor.wins-three-alive-no-execution, tb.slayer.kills-imp-good-wins and
+      tb.imp.self-kill-no-alive-minion-good-wins with en-wiki-glossary (Win; Lose),
+      zh-wiki-rules-summary, 四、游戏结束, and en-wiki-mayor ("declare that the game
+      ends"). One GameWon names the team, AnnounceWin waits for the Storyteller,
+      and after the win nominations, phases, shots and character answers are
+      refused. Who wins is asserted only through the team named, not per player
+      (no fixture asserts `outcome`). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-END-PENDING-AT-WIN
   ruleset: tb
@@ -161,5 +207,13 @@
   interactions:
     - The rules that do settle such an order for themselves are applied first (TB-SCARLETWOMAN-BECOMES-DEMON, "Checked before the general rule that good wins when the Demon dies"; TB-IMP-SELF-KILL).
     - "en-wiki-glossary and zh-wiki-glossary state the win conditions without a delay and say the game continues as long as three or more players are alive (Alive, \"As long as three or more players are alive, the game continues.\"; 存活, \"有三人以上的玩家存活时，游戏就会持续进行。\"), but neither says whether another effect triggered by the same event is resolved first. This local ruling settles it, and is not an official rule."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.game-end-evil-wins-imp-kills-ravenkeeper-not-woken with house
+      rule D72: the death that leaves two alive ends the game. The Ravenkeeper
+      that death would wake is not woken, and the Storyteller is not asked whether
+      to resolve it first. Unbuilt: the build has not run this promotion.

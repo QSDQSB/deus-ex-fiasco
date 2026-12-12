@@ -45,8 +45,21 @@
     - Treating the attack as a death; the death is a separate event, committed only under TB-IMP-KILLS.
   interactions:
     - What the attack does is TB-IMP-KILLS; choosing themself is also TB-IMP-SELF-KILL.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.imp.kills-alive-player-on-night-two, attack-on-dead-player-kills-nobody,
+      attack-on-soldier-kills-nobody, poisoned-attack-kills-nobody,
+      poisoned-self-attack-no-new-imp, self-kill-poisoner-becomes-imp and
+      tb.game-end-* with en-wiki-imp and zh-wiki-imp, How to Run, first paragraph
+      and the example box. Not on night 1, every player (dead and self) offered,
+      the choice recorded whatever its effect, a separate death event, a dead old
+      Imp not asked. "Exactly one player" is held by the single-target answer
+      type; no fixture sends a malformed choice. Unbuilt: the build has not run
+      this promotion.
 
 - id: TB-IMP-KILLS
   ruleset: tb
@@ -75,8 +88,19 @@
   interactions:
     - An attack on the Mayor that would kill them is redirected or not under TB-MAYOR-REDIRECT before any death is committed.
     - If the Imp attacked themself and dies of it, TB-IMP-SELF-KILL follows.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.imp.* fixtures, tb.monk.protects-attacked-player-nobody-dies
+      and tb.mayor.redirect-* with en-wiki-imp, How to Run ("The chosen player
+      dies"), en-wiki-states (wasted when poisoned) and en-wiki-monk. Alive target
+      dies as its own event; dead, Soldier, Monk-protected and poisoned-Imp cases
+      kill nobody; no second attack. Not checked: which rule or cause the Died
+      event cites, since every fixture matches Died without its rules. Unbuilt:
+      the build has not run this promotion.
 
 - id: TB-IMP-SELF-KILL
   ruleset: tb
@@ -157,8 +181,17 @@
     - From the next night on, the new Imp chooses under TB-IMP-CHOICE.
   forbidden:
     - A second attack by the Imp on the same night.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.imp.self-kill-poisoner-becomes-imp, tb.monk.protected-minion-still-becomes-imp
+      and tb.setup-baron-becomes-imp-no-adjustment with en-wiki-imp, Summary,
+      third bullet, and zh-wiki-imp, 角色简介: the new Imp's attack is refused that
+      night, no Imp choice follows the showing, and the new Imp is asked on the
+      next night. Unbuilt: the build has not run this promotion.
 
 - id: TB-IMP-SELF-KILL-NO-MINION
   ruleset: tb
@@ -173,5 +206,14 @@
     - Choosing a dead Minion, or a player who is not a Minion, to become the Imp.
   interactions:
     - Neither en-wiki-imp (Summary, third bullet, "they die and an alive Minion becomes an Imp"; How to Run, "choose an alive Minion") nor zh-wiki-imp (角色简介, third bullet, "会有一名存活的爪牙变成小恶魔") says what happens when no Minion is alive; this is a local ruling, not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.imp.self-kill-no-alive-minion-good-wins and
+      tb.game-end-good-wins-imp-self-kill-no-minion with house rule D62: the Imp
+      dies, no ChooseNewImp is asked, and good wins under the general rule. The
+      refusal of the dead Poisoner is sent after the game has ended, so it shows
+      only that nothing is pending. Unbuilt: the build has not run this promotion.

@@ -54,8 +54,19 @@
     - Settling whether the ability works after the day has ended.
   interactions:
     - A condition of TB-MAYOR-WIN.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.mayor.wins-three-alive-no-execution and
+      tb.mayor.poisoned-during-day-no-win with en-inferred-mayor, mayor.4, and
+      zh-wiki-mayor (运作方式, the note; 规则细节, third bullet, "仍然会阻止镇长因为自己的能力而以特殊方式获胜").
+      A sober Mayor wins at dusk; a Mayor poisoned all day does not, though the
+      poisoning ends at that dusk. The 规则细节 bullet is cited from the Chinese
+      only, with no inferred English of its own. Unbuilt: the build has not run
+      this promotion.
 
 - id: TB-MAYOR-REDIRECT
   ruleset: tb
@@ -82,8 +93,21 @@
     - The engine choosing in the Storyteller's place, even when one answer looks obvious.
     - Asking when the Mayor would not die, for example because the Monk protects them (en-wiki-monk, Examples, second example), or when the Mayor has no ability because they are drunk or poisoned (en-wiki-states, "A drunk or poisoned player has no ability.").
     - Telling the Mayor or the players how anyone died (en-wiki-mayor, Summary, first bullet, "Nobody learns how they died at night, just that they died.").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.mayor.redirect-mayor-dies, redirect-substitute-dies,
+      redirect-to-dead-player-nobody-dies, redirect-to-soldier-nobody-dies,
+      substitute-is-the-imp-self-kill, poisoned-not-asked-dies and
+      tb.monk.protected-mayor-survives-then-executed with en-wiki-mayor (How to
+      Run, first paragraph; Summary, sixth bullet) and the ruling on mayor.2. The
+      Storyteller is asked before any death, with every other player, dead or
+      alive, as options; not asked for a poisoned or Monk-protected Mayor.
+      DeathAnnounced has no field for how anyone died. Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-MAYOR-REDIRECT-CANNOT-DIE
   ruleset: tb

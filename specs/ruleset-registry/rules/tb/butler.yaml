@@ -60,8 +60,19 @@
     - A Master for a choice made while the Butler was drunk or poisoned (TB-BUTLER-MALFUNCTION).
   interactions:
     - What being the Master means for the Butler's votes is TB-BUTLER-VOTES-WITH-MASTER.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.butler-first-night-chooses-master, butler-master-ends-at-dusk-dead-master-chosen,
+      butler-executed-master-ends-dead-butler-votes-freely and
+      butler-poisoned-chooses-no-master with en-wiki-butler (How to Run, "Mark
+      this player with the MASTER reminder token") and zh-wiki-butler, 运作方式:
+      MasterChosen follows ButlerChose as its own event, on night 1 and night 2,
+      and does not follow for a poisoned Butler. Unbuilt: the build has not run
+      this promotion.
 
 - id: TB-BUTLER-MASTER-ENDS
   ruleset: tb
@@ -84,8 +95,21 @@
     - The reason the Master ended (dusk, the Butler's death, the Butler leaving play) is recorded.
   forbidden:
     - A Master lasting past dusk.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.butler-master-ends-at-dusk-dead-master-chosen,
+      butler-executed-master-ends-dead-butler-votes-freely and
+      butler-poisoned-chooses-no-master with en-inferred-butler, butler.3, and
+      zh-wiki-butler (提示标记, 主人, 移除时机; 范例, third example). The Master ends at
+      dusk with reason Dusk and at the Butler's death with reason ButlerDied, and
+      nothing ends when there was no Master. The dead Butler votes freely with
+      their token. Not covered, because nothing in Trouble Brewing makes a Butler
+      leave play: the end on leaving play. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-BUTLER-MALFUNCTION
   ruleset: tb
@@ -111,8 +135,17 @@
     - Revealing to the Butler that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
   interactions:
     - An exception to TB-BUTLER-MASTER.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.butler-poisoned-chooses-no-master with en-inferred-butler,
+      butler.2, zh-wiki-butler (提示标记, 主人, 放置条件) and en-wiki-states ("no effect
+      later on"). The poisoned Butler is woken, ButlerChose is recorded, no
+      MasterChosen follows, and no MasterEnded follows at the next dusk. Nothing
+      is sent to the Butler. Unbuilt: the build has not run this promotion.
 
 - id: TB-BUTLER-VOTES-WITH-MASTER
   ruleset: tb
@@ -164,5 +197,15 @@
   forbidden:
     - Leaving the vote out of the tally.
     - Any in-game penalty for it (en-inferred-butler, butler.5, "it does not mean that a player who cheats needs to be punished in the game"; zh-wiki-butler, 规则细节, second bullet, "并不意味着作弊的玩家需要在游戏中受到处罚").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.butler-votes-without-master-vote-counted with en-wiki-butler
+      (How to Run, the boxed note, "tally the Butler's vote anyway"),
+      zh-wiki-butler (运作方式; 规则细节) and en-inferred-butler, butler.5. The
+      Butler's vote, cast while the Master did not vote, is counted and decides
+      the nomination. No extra event or decision follows it. Unbuilt: the build
+      has not run this promotion.

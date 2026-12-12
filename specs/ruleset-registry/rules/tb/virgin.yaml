@@ -38,8 +38,21 @@
   interactions:
     - A Spy who nominates the Virgin is a Townsfolk here only if the Storyteller has the Spy register as one (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, ruling on virgin.5).
     - The Virgin loses the ability as well (TB-VIRGIN-LOSES-ABILITY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.virgin.townsfolk-nominator-executed, execution-replaces-player-about-to-die,
+      spy-registers-townsfolk-executed, drunk-nominator-vote-continues,
+      poisoned-first-nomination-spends-ability and dead-nominator-does-not-count
+      with en-wiki-virgin (Summary, first bullet; How to Run, first paragraph;
+      Examples) and zh-wiki-virgin, and the rulings on virgin.1 and virgin.5. The
+      execution is its own event, the death and announcement follow, nominations
+      end and the day ends, the player about to die is not executed, and the Drunk
+      and a nomination after the first trigger nothing. Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR
   ruleset: tb
@@ -87,8 +100,17 @@
   interactions:
     - A nomination that does not count does not spend it (TB-VIRGIN-INVALID-NOMINATION).
     - Losing the ability is not the same as the ability malfunctioning while drunk or poisoned; the loss lasts after the drunkenness or poisoning ends.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the seven tb.virgin.* fixtures with en-wiki-virgin, Summary, fourth
+      bullet, and zh-wiki-virgin, 角色简介: the loss is recorded on the first
+      nomination by a Townsfolk, the Drunk, a Minion, and while the Virgin is
+      poisoned, lasts after the poisoning ends, and is not recorded for a dead
+      player's nomination. Unbuilt: the build has not run this promotion.
 
 - id: TB-VIRGIN-INVALID-NOMINATION
   ruleset: tb
@@ -108,5 +130,15 @@
     - Executing the nominator, or recording the loss of the Virgin's ability, for a nomination that does not count.
   interactions:
     - Which nominations do not count is the general rule of nominations.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.virgin.dead-nominator-does-not-count with en-wiki-virgin and
+      zh-wiki-virgin, Examples, third example: the dead player's nomination is
+      refused, nothing is recorded, and the next nomination, by a Townsfolk,
+      still triggers the ability. The fixture models "does not count" as a
+      refused input; the vocabulary has no event for the Storyteller's
+      declaration. Unbuilt: the build has not run this promotion.

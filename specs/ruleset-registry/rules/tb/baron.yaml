@@ -40,8 +40,20 @@
     - Adjusts GEN-SETUP-TYPE-COUNTS (D75); the total stays one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
     - If one of the added Outsiders is the Drunk, the Drunk's own setup applies as well (en-wiki-baron, How to Run, "If you add the Drunk, remember to follow its setup instructions as well."; TB-DRUNK-SETUP).
     - The setup pages give the Baron as their example of an adjustment (en-wiki-setup, Add and Remove Characters, "The Baron adds two Outsider tokens to the game, but removes two Townsfolk tokens."; zh-wiki-rules-summary, 一、初始设置, 7, "男爵会让游戏中增加两个外来者角色标记，并移除两个镇民角色标记。").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the six tb.baron-* setup fixtures and tb.baron-executed-setup-not-reverted
+      with en-wiki-baron (How to Run; Summary, second bullet; Examples, first and
+      second examples), zh-wiki-baron and the pinned playerCountTable of
+      script-tool/data.typ (D75). 7 players accepted at 3/2/1/1 and 5 players at
+      1/2/1/1, the Drunk counted as an Outsider. Refused: the unadjusted counts,
+      one extra Outsider only, Outsiders replacing a Minion, and a count that
+      treats the Drunk as a Townsfolk. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-BARON-NOT-REVERTED
   ruleset: tb
