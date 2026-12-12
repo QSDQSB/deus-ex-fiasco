@@ -1,0 +1,66 @@
+id: tb.recluse-registration-off-script-character-refused
+title: The Recluse may not register as a Minion or Demon that is not on the Trouble Brewing script
+ruleset: tb
+rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The game of
+    tb.investigator.recluse-registers-as-minion-shown-as-it (six players,
+    3/1/1/1, D75): p1 Investigator, p2 Soldier, p3 Mayor, p4 Recluse, p5
+    Scarlet Woman, p6 Imp. After dusk (D70), no Minion or Demon info with six
+    players, the Recluse's character registration for p1's ability as the
+    Investigator is asked first (D76, D65), citing
+    TB-RECLUSE-REGISTERS-MINION-OR-DEMON. D84 (the owner, 2026-12-12, a hard
+    rule): every character the engine accepts in a game is a character of the
+    script being played, including "a character a player registers as (the
+    Spy, the Recluse)"; the Recluse's entry ("do not limit the choice to
+    characters in play") is read within this rule. The Godfather is a Minion
+    and the Pukka a Demon, both of edition "bmr" in script-tool-roles, not
+    "tb", so each is refused although its type is one the Recluse may register
+    as.
+assumptions:
+  - "The options of RecluseCharacterRegistration are not asserted. Under D84, D64 and D76 they are the Recluse and the Trouble Brewing Minions and Demon, but their order is not fixed by any source."
+  - "The registration decision is a StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON, as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+  - "Registering as a Demon is an answer the Recluse may give to the Investigator's determination (the entry permits 'one specific Minion or Demon character'), so the Pukka is refused only for being off the script."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: mayor, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+  - note: The Godfather is a Minion of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: godfather }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Pukka is a Demon of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: pukka }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

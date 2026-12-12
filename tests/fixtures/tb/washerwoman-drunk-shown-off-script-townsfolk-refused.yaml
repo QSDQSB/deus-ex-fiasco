@@ -1,0 +1,56 @@
+id: tb.washerwoman-drunk-shown-off-script-townsfolk-refused
+title: The Drunk who thinks they are the Washerwoman may be shown a false Townsfolk, but not one that is off the Trouble Brewing script
+ruleset: tb
+rules: [TB-DRUNK-FALSE-INFO, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The game of
+    tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players (six players,
+    3/1/1/1, D75): p1 the Drunk, thinking they are the Washerwoman
+    (TB-DRUNK-SETUP; no other player is the Washerwoman, D56), p2 Empath, p3
+    Imp, p4 Virgin, p5 Scarlet Woman, p6 Soldier. After dusk (D70), six
+    players so no Minion or Demon info, the Drunk is woken at the
+    Washerwoman's place with her prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK) and may be
+    given false information (TB-DRUNK-FALSE-INFO) of the Washerwoman's form,
+    two players and a Townsfolk. D84 (the owner, 2026-12-12, a hard rule):
+    "a false character shown to a drunk or poisoned player or to the Drunk" is
+    a character of the script being played. The Grandmother is a Townsfolk of
+    edition "bmr" in script-tool-roles, not "tb", so showing p3 and p5 with
+    the Grandmother is refused, although the same players with the Virgin are
+    accepted (that fixture's last step).
+assumptions:
+  - "The options of the Drunk's WasherwomanLearns prompt are not asserted; D84 limits the character to the script, but whether a Townsfolk in play may be shown and the list's order are not fixed here."
+  - "The decision is selected by its prompt, as in tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players; its kind and cited rules are not asserted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: empath, p3: imp, p4: virgin, p5: scarletwoman, p6: soldier }
+  drunk: [{ player: p1, townsfolk: washerwoman }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: The Grandmother is a Townsfolk, but of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: grandmother } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

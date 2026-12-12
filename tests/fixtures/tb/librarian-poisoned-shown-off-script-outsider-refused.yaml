@@ -1,0 +1,66 @@
+id: tb.librarian-poisoned-shown-off-script-outsider-refused
+title: A poisoned Librarian may be shown an Outsider not in play, but not one that is off the Trouble Brewing script
+ruleset: tb
+rules: [TB-LIBRARIAN-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The game of
+    tb.librarian-poisoned-shown-false-outsider (five players, 3/0/1/1, D75):
+    p1 Librarian, p2 Empath, p3 Soldier, p4 Poisoner, p5 Imp. After dusk
+    (D70), five players so no Minion or Demon info, the Poisoner (投毒者, before
+    图书管理员, zh-wiki-night-order 首个夜晚, D26) chooses p1, who is poisoned
+    (TB-POISONER-CHOICE, TB-POISONER-POISONS). The poisoned Librarian is asked
+    as usual and may be shown wrong players or a wrong Outsider character
+    (TB-LIBRARIAN-MALFUNCTION, en-inferred-librarian librarian.2 with
+    zh-wiki-librarian 规则细节, first bullet). D84 (the owner, 2026-12-12, a hard
+    rule): "a false character shown to a drunk or poisoned player" is a
+    character of the script being played. The Goon is an Outsider of edition
+    "bmr" in script-tool-roles, not "tb", so showing p3 and p2 with the Goon
+    is refused, although the same players with the Saint are accepted (that
+    fixture's last step).
+assumptions:
+  - "The options of the poisoned Librarian's prompt are not asserted beyond zero, as in tb.librarian-poisoned-shown-false-outsider."
+  - "Decision kinds and cited rules are as in tb.librarian-poisoned-shown-false-outsider."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: soldier, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - note: The Poisoner poisons the Librarian, who is still woken.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, zero: true }
+  - note: The Goon is an Outsider, but of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p2, character: goon } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

@@ -1,0 +1,65 @@
+id: tb.investigator.poisoned-shown-off-script-minion-refused
+title: A poisoned Investigator may be shown a wrong Minion, but not one that is off the Trouble Brewing script
+ruleset: tb
+rules: [TB-INVESTIGATOR-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The game of
+    tb.investigator.poisoned-shown-wrong-players-and-minion (five players,
+    3/0/1/1, D75): p1 Investigator, p2 Soldier, p3 Poisoner, p4 Imp, p5
+    Empath. After dusk (D70), five players so no Minion or Demon info, the
+    Poisoner (投毒者, before 调查员, zh-wiki-night-order 首个夜晚, D26) chooses p1,
+    who is poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). The poisoned
+    Investigator is asked as usual and may be shown wrong players or a wrong
+    Minion character (TB-INVESTIGATOR-MALFUNCTION, en-inferred-investigator
+    investigator.4 with zh-wiki-investigator 规则细节, third bullet). D84 (the
+    owner, 2026-12-12, a hard rule): "a false character shown to a drunk or
+    poisoned player" is a character of the script being played. The Godfather
+    is a Minion of edition "bmr" in script-tool-roles, not "tb", so showing p2
+    and p5 with the Godfather is refused, although the same players with the
+    Baron are accepted (that fixture's last step).
+assumptions:
+  - "The options of the poisoned Investigator's prompt are not asserted beyond no_minions, as in tb.investigator.poisoned-shown-wrong-players-and-minion."
+  - "Kinds and cited rules after the opening are not asserted; the Poisoner's options are not asserted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: poisoner, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Investigator.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - note: The Godfather is a Minion, but of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p5, character: godfather } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
