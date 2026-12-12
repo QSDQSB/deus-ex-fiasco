@@ -39,6 +39,7 @@
     - Reusing the answer of another determination without asking.
     - Changing the Recluse's actual alignment.
   interactions:
+    - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).
     - What counts as one determination is the detecting ability's own rule; a Chef reading is one, in which the Recluse registers as one alignment for every pair (ruling on chef.2), with chef.1's ruling on the number shown.
     - Alongside TB-RECLUSE-REGISTERS-MINION-OR-DEMON when the ability also detects or affects characters.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD).
@@ -73,20 +74,13 @@
     - The engine choosing in the Storyteller's place, even when one answer looks obvious.
     - Reusing the answer of another determination without asking.
     - Registering as a Townsfolk; neither the ability line nor the Summary names one.
+    - Registering as an Outsider other than the Recluse (TB-RECLUSE-NO-OTHER-OUTSIDER, house rule D64).
     - Changing the Recluse's actual character.
   interactions:
+    - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).
     - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    Whether the Recluse may register as an Outsider other than the Recluse.
-    The ability line, in both languages, names only a Minion or Demon
-    ("You might register as evil & as a Minion or Demon"; "爪牙角色或恶魔角色"),
-    while the third Summary bullet, in both languages, says the Recluse may
-    register "as an Outsider, Minion, or Demon" (zh: "外来者、爪牙或恶魔角色")
-    without saying whether that Outsider is only the Recluse itself. Until the
-    owner rules, the engine stops when a Storyteller answer names an Outsider
-    other than the Recluse.
+  status: UNIMPLEMENTED
 
 - id: TB-RECLUSE-REGISTERS-WHEN-DEAD
   ruleset: tb
@@ -108,4 +102,32 @@
     - The Storyteller is asked about a dead Recluse's registration exactly as about a living Recluse's.
   forbidden:
     - Treating the Recluse's death as ending the Recluse's registering.
+  status: UNIMPLEMENTED
+
+- id: TB-RECLUSE-NO-OTHER-OUTSIDER
+  ruleset: tb
+  title: The Recluse registers only as the Recluse, a Minion or a Demon, never as another Outsider
+  source:
+    houseRule: D64, the owner, 2026-12-12
+  timing: Whenever the Storyteller chooses the character the Recluse registers as (TB-RECLUSE-REGISTERS-MINION-OR-DEMON).
+  required:
+    - The character the Recluse registers as is the Recluse, a Minion or a Demon.
+  forbidden:
+    - Accepting an answer that names an Outsider other than the Recluse; the engine refuses it.
+  interactions:
+    - The ability line in both languages names only "a Minion or Demon" (en-wiki-recluse, Summary; zh-wiki-recluse, 角色能力), while the third Summary bullet in both says "an Outsider, Minion, or Demon" without naming the Outsider; this local ruling reads that Outsider as the Recluse itself. It is not an official rule.
+  status: UNIMPLEMENTED
+
+- id: TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS
+  ruleset: tb
+  title: The Storyteller is asked how the Recluse registers only when the ability's outcome depends on it
+  source:
+    houseRule: D65, the owner, 2026-12-12
+  timing: Whenever an ability detects or affects the Recluse (TB-RECLUSE-REGISTERS-EVIL, TB-RECLUSE-REGISTERS-MINION-OR-DEMON).
+  required:
+    - The engine asks how the Recluse registers only when the outcome of the ability depends on the Recluse's alignment or character.
+  forbidden:
+    - Asking how the Recluse registers for an ability whose effect is the same on every player, such as the Poisoner choosing the Recluse.
+  interactions:
+    - en-wiki-recluse and zh-wiki-recluse (How to Run, 运作方式) do not say whether such an ability "detects or affects" the Recluse; this local ruling settles it. It is not an official rule.
   status: UNIMPLEMENTED
