@@ -33,7 +33,8 @@
   interactions:
     - When the executed player may register as another character (en-wiki-undertaker, Examples, the Spy registering as the Butler), that is the general rule of registration or the registering character's own rule (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER), decided there.
     - With no death by execution today, TB-UNDERTAKER-NOTHING-TO-LEARN applies instead.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-UNDERTAKER-ACTUAL-CHARACTER
   ruleset: tb
@@ -53,7 +54,8 @@
     - Showing the Townsfolk the Drunk thought they were, while the Undertaker is sober and healthy.
   interactions:
     - An application of TB-UNDERTAKER-LEARNS; the Drunk's identity is TB-DRUNK-IS-THE-DRUNK.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-UNDERTAKER-EXECUTION-ONLY
   ruleset: tb
@@ -74,7 +76,8 @@
     - Counting an execution as a death, or a death as an execution; the two are separate facts and both must hold.
   interactions:
     - A death by execution at night is TB-UNDERTAKER-DAY-EXECUTION. What an execution is, and when it causes death, is the general rule of executions.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-UNDERTAKER-DAY-EXECUTION
   ruleset: tb
@@ -112,7 +115,8 @@
     - Leaving out a death by execution because the Undertaker was drunk or poisoned when it happened.
   interactions:
     - Whether what the Undertaker is shown that night may be false depends on their state when shown, under the general rule of drunkenness and poisoning.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-UNDERTAKER-NOTHING-TO-LEARN
   ruleset: tb
@@ -130,4 +134,5 @@
     - Whether a drunk or poisoned Undertaker may be shown a token on such a night is the general rule of drunkenness and poisoning, decided there.
     - en-wiki-undertaker (Summary, third bullet, "The Storyteller either does not wake the Undertaker at night, or wakes them but does not show a token.") and zh-wiki-undertaker (角色简介, third bullet) allow both; this local ruling fixes the second. That the Undertaker learns nothing is official in both texts; which of the two ways is used is not.
     - What this means for the Chambermaid's count is left to the Chambermaid's findings.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
