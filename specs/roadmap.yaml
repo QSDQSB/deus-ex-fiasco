@@ -32,6 +32,7 @@ stages:
   - id: Tracking
     en: Tracking and coordination
     zh: 进度跟踪与协作
+    done: true
     delivers:
       en: The roadmap, the per-row tracker, cargo next and the session routine.
       zh: 路线图、逐行进度跟踪、cargo next 和会话流程。
