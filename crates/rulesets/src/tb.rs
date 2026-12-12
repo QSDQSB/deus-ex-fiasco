@@ -1,6 +1,7 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
-//! Chef, the Investigator, the Empath, the Drunk, the Spy and the Recluse's
-//! registered alignment reach at night and nominations reach by day
+//! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
+//! Drunk, the Spy and the Recluse's registrations reach at night and
+//! nominations reach by day
 //! (M1b, M1c). Everything else stops with [`Step::Unsupported`] at its place in
 //! the night order or the day.
 //!
@@ -21,7 +22,7 @@ use clocktower_domain::{
 };
 use clocktower_engine::{Ruleset, Step};
 use serde::{Deserialize, Serialize};
-use state::{Choice, Nominations, Phase, PlayerState, State};
+use state::{Choice, Nominations, Phase, PlayerState, State, is_outsider, is_townsfolk};
 use vocabulary::*;
 
 pub struct Tb;
@@ -38,6 +39,8 @@ pub enum Event {
     Chef(ChefEvent),
     Investigator(InvestigatorEvent),
     Recluse(RecluseEvent),
+    Washerwoman(WasherwomanEvent),
+    Librarian(LibrarianEvent),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,6 +54,8 @@ pub enum Prompt {
     Chef(ChefPrompt),
     Investigator(InvestigatorPrompt),
     Recluse(ReclusePrompt),
+    Washerwoman(WasherwomanPrompt),
+    Librarian(LibrarianPrompt),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,6 +69,8 @@ pub enum Answer {
     Chef(ChefAnswer),
     Investigator(InvestigatorAnswer),
     Recluse(RecluseAnswer),
+    Washerwoman(WasherwomanAnswer),
+    Librarian(LibrarianAnswer),
 }
 
 /// How a game ends. No rule that ends the game is implemented, so there is none.
@@ -404,14 +411,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
-        let options = state
-            .players
-            .iter()
-            .map(|p| OneOfTwoOption {
-                marked: p.id.clone(),
-                characters: State::minion_characters(),
-            })
-            .collect();
+        let options = any_one_of_two(state, State::minion_characters());
         let rule = if investigator.is("drunk") {
             "TB-DRUNK-FALSE-INFO"
         } else {
@@ -469,6 +469,186 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
     }
     let no_minions = options.is_empty();
     storyteller("TB-INVESTIGATOR-LEARNS", prompt(options, no_minions))
+}
+
+/// The character `player` registers as for `context`, or the question to ask
+/// the Storyteller first (D76). Call it only for a player who
+/// [`may_register_otherwise`], where the outcome depends on it (D65).
+fn registered_character(
+    state: &State,
+    context: &RegistrationContext,
+    player: &PlayerState,
+) -> Result<CharacterId, Box<DecisionDraft<Prompt>>> {
+    if let Some(RegisteredCharacter(character)) = state.registered_character(&player.id, context) {
+        return Ok(character.clone());
+    }
+    let (rule, prompt) = if player.is("spy") {
+        (
+            "TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER",
+            Prompt::Spy(SpyPrompt::SpyCharacterRegistration {
+                spy: player.id.clone(),
+                context: context.clone(),
+                options: State::spy_character_options()
+                    .into_iter()
+                    .map(RegisteredCharacter)
+                    .collect(),
+            }),
+        )
+    } else {
+        (
+            "TB-RECLUSE-REGISTERS-MINION-OR-DEMON",
+            Prompt::Recluse(ReclusePrompt::RecluseCharacterRegistration {
+                recluse: player.id.clone(),
+                context: context.clone(),
+                options: State::recluse_character_options()
+                    .into_iter()
+                    .map(RegisteredCharacter)
+                    .collect(),
+            }),
+        )
+    };
+    Err(Box::new(draft(
+        DecisionKind::StorytellerDecision,
+        Owner::Storyteller,
+        rule,
+        prompt,
+    )))
+}
+
+/// The players a sober and healthy Washerwoman or Librarian (`of`, as
+/// `character`) may mark: each player whose character, or the character they
+/// register as, is `wanted`, shown as that character. A Spy or Recluse for whom
+/// `may_change` holds is asked first (D76), all such questions together.
+fn one_of_two_options(
+    state: &State,
+    of: &PlayerState,
+    character: &str,
+    wanted: fn(&CharacterId) -> bool,
+    may_change: fn(&PlayerState) -> bool,
+) -> Result<Vec<OneOfTwoOption>, TbStep> {
+    let context = registration_context(of, character);
+    let mut options = Vec::new();
+    let mut asks = Vec::new();
+    for player in state.players.iter() {
+        let shown = if may_register_otherwise(player) && may_change(player) {
+            match registered_character(state, &context, player) {
+                Ok(character) => character,
+                Err(ask) => {
+                    asks.push(*ask);
+                    continue;
+                }
+            }
+        } else {
+            player.character.clone()
+        };
+        if wanted(&shown) {
+            options.push(OneOfTwoOption {
+                marked: player.id.clone(),
+                characters: vec![shown],
+            });
+        }
+    }
+    if asks.is_empty() {
+        Ok(options)
+    } else {
+        Err(Step::Suspend(asks))
+    }
+}
+
+/// Any player may be marked, as any of `characters`: a drunk or poisoned
+/// player's information.
+fn any_one_of_two(state: &State, characters: Vec<CharacterId>) -> Vec<OneOfTwoOption> {
+    state
+        .players
+        .iter()
+        .map(|p| OneOfTwoOption {
+            marked: p.id.clone(),
+            characters: characters.clone(),
+        })
+        .collect()
+}
+
+/// `shown` marks a player `options` allows, as a character allowed for them,
+/// and another player of the game as WRONG.
+fn check_one_of_two(
+    state: &State,
+    options: &[OneOfTwoOption],
+    shown: &OneOfTwo,
+) -> Result<(), String> {
+    let allowed = options.iter().any(|option| {
+        option.marked == shown.marked && option.characters.contains(&shown.character)
+    });
+    if !allowed || shown.marked == shown.wrong || state.player(&shown.wrong).is_none() {
+        return Err(String::from(
+            "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
+        ));
+    }
+    Ok(())
+}
+
+fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
+    let prompt = |options| {
+        Prompt::Washerwoman(WasherwomanPrompt::WasherwomanLearns {
+            washerwoman: washerwoman.id.clone(),
+            options,
+        })
+    };
+    if washerwoman.is("drunk") || washerwoman.poisoned_by.is_some() {
+        // Any two players and any Townsfolk, never a character of another type
+        // (TB-WASHERWOMAN-MALFUNCTION); no registration changes that (D76).
+        let rule = if washerwoman.is("drunk") {
+            "TB-DRUNK-FALSE-INFO"
+        } else {
+            "TB-WASHERWOMAN-LEARNS"
+        };
+        return storyteller(
+            rule,
+            prompt(any_one_of_two(state, State::townsfolk_characters())),
+        );
+    }
+    // Only the Spy can register as a Townsfolk; the Recluse never does (D64),
+    // so it is not asked (D65).
+    match one_of_two_options(state, washerwoman, "washerwoman", is_townsfolk, |p| {
+        p.is("spy")
+    }) {
+        // Never empty while she is a sober Townsfolk herself
+        // (TB-WASHERWOMAN-NEVER-NONE).
+        Ok(options) => storyteller("TB-WASHERWOMAN-LEARNS", prompt(options)),
+        Err(asks) => asks,
+    }
+}
+
+fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
+    let prompt = |options, zero| {
+        Prompt::Librarian(LibrarianPrompt::LibrarianLearns {
+            librarian: librarian.id.clone(),
+            options,
+            zero,
+        })
+    };
+    if librarian.is("drunk") || librarian.poisoned_by.is_some() {
+        // Any two players and any Outsider (TB-LIBRARIAN-MALFUNCTION), or "0"
+        // (TB-LIBRARIAN-MALFUNCTION-ZERO); no registration changes that (D76).
+        let rule = if librarian.is("drunk") {
+            "TB-DRUNK-FALSE-INFO"
+        } else {
+            "TB-LIBRARIAN-LEARNS"
+        };
+        return storyteller(
+            rule,
+            prompt(any_one_of_two(state, State::outsider_characters()), true),
+        );
+    }
+    // The Drunk is shown as the Drunk, an Outsider
+    // (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER); the Spy may register as an
+    // Outsider and the Recluse as something else, so both are asked (D76).
+    match one_of_two_options(state, librarian, "librarian", is_outsider, |_| true) {
+        Ok(options) => {
+            let zero = options.is_empty();
+            storyteller("TB-LIBRARIAN-LEARNS", prompt(options, zero))
+        }
+        Err(asks) => asks,
+    }
 }
 
 fn spy_turn(spy: &PlayerState) -> TbStep {
@@ -542,7 +722,13 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 "investigator" if !state.acted.contains(&player.id) => {
                     Some(investigator_turn(state, player))
                 }
-                "empath" | "spy" | "chef" | "investigator" => None,
+                "washerwoman" if !state.acted.contains(&player.id) => {
+                    Some(washerwoman_turn(state, player))
+                }
+                "librarian" if !state.acted.contains(&player.id) => {
+                    Some(librarian_turn(state, player))
+                }
+                "empath" | "spy" | "chef" | "investigator" | "washerwoman" | "librarian" => None,
                 _ => Some(unsupported(
                     None,
                     "A character acting at this point of the night is not implemented. / 夜晚此时行动的角色尚未实现。",
@@ -615,6 +801,12 @@ fn offered<T: PartialEq>(options: &[T], chosen: &T) -> Result<(), String> {
             "That answer is not one of the legal options. / 该答案不在合法选项之中。",
         ))
     }
+}
+
+fn poisoned(state: &State, player: &PlayerId) -> bool {
+    state
+        .player(player)
+        .is_some_and(|p| p.poisoned_by.is_some())
 }
 
 fn mismatched() -> Result<Vec<EventDraft<Event>>, String> {
@@ -742,7 +934,9 @@ fn answer_nomination(
             | Answer::Spy(_)
             | Answer::Chef(_)
             | Answer::Investigator(_)
-            | Answer::Recluse(_) => mismatched(),
+            | Answer::Recluse(_)
+            | Answer::Washerwoman(_)
+            | Answer::Librarian(_) => mismatched(),
         },
     }
 }
@@ -772,6 +966,7 @@ impl Ruleset for Tb {
                 state.acted.clear();
                 state.registrations.clear();
                 state.minion_registrations.clear();
+                state.character_registrations.clear();
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
@@ -833,6 +1028,16 @@ impl Ruleset for Tb {
                 | InvestigatorEvent::InvestigatorShownNoMinions {
                     investigator: player,
                 },
+            )
+            | Event::Washerwoman(WasherwomanEvent::WasherwomanShown {
+                washerwoman: player,
+                ..
+            })
+            | Event::Librarian(
+                LibrarianEvent::LibrarianShown {
+                    librarian: player, ..
+                }
+                | LibrarianEvent::LibrarianShownZero { librarian: player },
             ) => {
                 state.acted.insert(player.clone());
             }
@@ -862,10 +1067,22 @@ impl Ruleset for Tb {
             Event::Chef(ChefEvent::ChefToldBeforehand { chef, told }) => {
                 state.told_beforehand.insert(chef.clone(), *told);
             }
-            // Never asked: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and
-            // TB-RECLUSE-REGISTERS-MINION-OR-DEMON are not implemented.
-            Event::Spy(SpyEvent::SpyRegisteredCharacter { .. })
-            | Event::Recluse(RecluseEvent::RecluseRegisteredCharacter { .. }) => {}
+            Event::Spy(SpyEvent::SpyRegisteredCharacter {
+                spy: player,
+                context,
+                character,
+            })
+            | Event::Recluse(RecluseEvent::RecluseRegisteredCharacter {
+                recluse: player,
+                context,
+                character,
+            }) => {
+                state.character_registrations.push((
+                    player.clone(),
+                    context.clone(),
+                    character.clone(),
+                ));
+            }
         }
     }
 
@@ -1023,6 +1240,84 @@ impl Ruleset for Tb {
                 }
                 Ok(vec![draft])
             }
+            Prompt::Washerwoman(WasherwomanPrompt::WasherwomanLearns {
+                washerwoman,
+                options,
+            }) => {
+                let Answer::Washerwoman(WasherwomanAnswer::WasherwomanShown { shown }) = answer
+                else {
+                    return mismatched();
+                };
+                check_one_of_two(state, options, shown)?;
+                let mut draft = EventDraft::new(
+                    Event::Washerwoman(WasherwomanEvent::WasherwomanShown {
+                        washerwoman: washerwoman.clone(),
+                        shown: shown.clone(),
+                    }),
+                    rule,
+                );
+                if rule == "TB-WASHERWOMAN-LEARNS" && poisoned(state, washerwoman) {
+                    draft.rules.push(RuleId::new("TB-WASHERWOMAN-MALFUNCTION"));
+                } else if let [only] = options.as_slice()
+                    && &only.marked == washerwoman
+                {
+                    draft.rules.push(RuleId::new("TB-WASHERWOMAN-NEVER-NONE"));
+                }
+                Ok(vec![draft])
+            }
+            Prompt::Librarian(LibrarianPrompt::LibrarianLearns {
+                librarian,
+                options,
+                zero,
+            }) => {
+                let malfunction = rule == "TB-LIBRARIAN-LEARNS" && poisoned(state, librarian);
+                match answer {
+                    Answer::Librarian(LibrarianAnswer::LibrarianShown { shown }) => {
+                        check_one_of_two(state, options, shown)?;
+                        let mut draft = EventDraft::new(
+                            Event::Librarian(LibrarianEvent::LibrarianShown {
+                                librarian: librarian.clone(),
+                                shown: shown.clone(),
+                            }),
+                            rule,
+                        );
+                        if malfunction {
+                            draft.rules.push(RuleId::new("TB-LIBRARIAN-MALFUNCTION"));
+                        }
+                        Ok(vec![draft])
+                    }
+                    Answer::Librarian(LibrarianAnswer::LibrarianShownZero) => {
+                        if !zero {
+                            return Err(String::from(
+                                "A player is or registers as an Outsider. / 有玩家是或被当作外来者。",
+                            ));
+                        }
+                        let event = Event::Librarian(LibrarianEvent::LibrarianShownZero {
+                            librarian: librarian.clone(),
+                        });
+                        let mut draft = if options.is_empty() {
+                            EventDraft::new(event, "TB-LIBRARIAN-ZERO")
+                        } else {
+                            EventDraft::new(event, rule)
+                        };
+                        if malfunction {
+                            draft
+                                .rules
+                                .push(RuleId::new("TB-LIBRARIAN-MALFUNCTION-ZERO"));
+                        }
+                        Ok(vec![draft])
+                    }
+                    Answer::Phase(_)
+                    | Answer::Nomination(_)
+                    | Answer::Poisoner(_)
+                    | Answer::Empath(_)
+                    | Answer::Spy(_)
+                    | Answer::Chef(_)
+                    | Answer::Investigator(_)
+                    | Answer::Recluse(_)
+                    | Answer::Washerwoman(_) => mismatched(),
+                }
+            }
             Prompt::Investigator(InvestigatorPrompt::SpyMinionRegistration {
                 spy,
                 context,
@@ -1053,18 +1348,7 @@ impl Ruleset for Tb {
                     rule == "TB-INVESTIGATOR-LEARNS" && *no_minions && !options.is_empty();
                 match answer {
                     Answer::Investigator(InvestigatorAnswer::InvestigatorShown { shown }) => {
-                        let allowed = options.iter().any(|option| {
-                            option.marked == shown.marked
-                                && option.characters.contains(&shown.character)
-                        });
-                        if !allowed
-                            || shown.marked == shown.wrong
-                            || state.player(&shown.wrong).is_none()
-                        {
-                            return Err(String::from(
-                                "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
-                            ));
-                        }
+                        check_one_of_two(state, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Investigator(InvestigatorEvent::InvestigatorShown {
                                 investigator: investigator.clone(),
@@ -1104,7 +1388,9 @@ impl Ruleset for Tb {
                     | Answer::Empath(_)
                     | Answer::Spy(_)
                     | Answer::Chef(_)
-                    | Answer::Recluse(_) => mismatched(),
+                    | Answer::Recluse(_)
+                    | Answer::Washerwoman(_)
+                    | Answer::Librarian(_) => mismatched(),
                 }
             }
         }
