@@ -166,9 +166,14 @@ let drafts = load();
 const keep = () => { try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (e) {} };
 const same = (d, s) => !!d && !!s && d.option === s.option && (d.note || '').trim() === (s.note || '').trim();
 const draft = id => drafts[id] || (drafts[id] = { option: '', note: '', at: 0 });
-const ready = id => !!drafts[id]?.option;
-const undecided = f => !ready(f.id) && !answers[f.id];
-const choiceName = o => t(D.strings.choice[o]) || o || '';
+// An answer or draft with option `open` or none is not a ruling (D50).
+const notYet = x => !!x && (!x.option || x.option === 'open');
+// A draft is submitted when it holds a choice or a note.
+const ready = id => !!(drafts[id]?.option || drafts[id]?.note.trim());
+// Undecided: no choice drafted here, and no stored answer that is a ruling.
+const undecided = f => !drafts[f.id]?.option && (!answers[f.id] || notYet(answers[f.id]));
+const choiceName = o => t(D.strings.choice[o || 'open']) || o;
+const day = at => typeof at === 'number' ? new Date(at).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { dateStyle: 'medium' }) : S('unknown');
 
 const STEPS = ['findings_ruled', 'registered', 'fixtures', 'implemented', 'reviewed'];
 const at = D.stages.findIndex(s => s.id === D.current);
@@ -232,31 +237,36 @@ function header() {
   clock();
 }
 
+// The submit button's label and whether it is off, from the drafts that would be sent.
+const submitState = () => {
+  const k = D.findings.filter(f => ready(f.id)).length;
+  return [esc(S(k === 1 ? 'submitOne' : 'submit')).replace('{n}', `<span class="fig">${k}</span>`), !db || !k || submitting];
+};
 // The language-difference window: one queued finding at a time, then a summary, submitted together (D48).
 function windowHtml() {
   const n = D.findings.length;
   if (!n) return '';
   win = (win + n) % n;
-  const k = D.findings.filter(f => ready(f.id)).length;
   const fill = (key, v) => esc(S(key)).replace('{n}', `<span class="fig">${v}</span>`);
   let result = '';
   for (const line of sentLines()) result += `<p class="status">${esc(line)}</p>`;
-  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${db && k && !submitting ? '' : 'disabled'}>${fill(k === 1 ? 'submitOne' : 'submit', k)}</button>` +
+  const [label, off] = submitState();
+  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${off ? 'disabled' : ''}>${label}</button>` +
     `${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}<div id="result">${result}</div></div>`;
   const open = `<section class="win" id="win" tabindex="-1" aria-label="${esc(S('differences'))}">`;
   if (view === 'summary') {
     const rows = D.findings.map((f, i) => {
-      const d = ready(f.id) ? drafts[f.id] : answers[f.id];
+      const d = ready(f.id) ? drafts[f.id] : notYet(answers[f.id]) ? null : answers[f.id];
       if (!d) return '';
       return `<li><button type="button" id="jump-${esc(f.id)}" data-jump="${i}"><b>${esc(f.id)}</b><span>${esc(choiceName(d.option))}${ready(f.id) ? '' : ` <span class="quiet">${esc(S('submittedMark'))}</span>`}</span><span class="quiet">${esc(d.note || '')}</span></button></li>`;
     }).join('');
     return `${open}<h3 id="win-h" tabindex="-1">${esc(S('yourRulings'))}</h3><p class="says">${esc(S('summaryNote'))}</p><ul class="sum">${rows}</ul>${submit}</section>`;
   }
-  const f = D.findings[win], a = answers[f.id], d = drafts[f.id], pick = d?.option || a?.option;
+  const f = D.findings[win], a = answers[f.id], d = drafts[f.id], pick = d?.option || (notYet(a) ? '' : a?.option);
   const side = (key, l, absent) => `<figure><figcaption>${esc(S(key))}</figcaption>${f[l === 'en' ? 'english' : 'chinese'] == null ? `<p class="absent">${esc(S(absent))}</p>` : `<blockquote lang="${l}">${esc(f[l === 'en' ? 'english' : 'chinese'])}</blockquote>`}</figure>`;
   const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${esc(c)}" data-f="${esc(f.id)}" data-o="${esc(c)}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
-  const status = a && !ready(f.id) ? `<p class="status">${esc(S('saved'))}${lang === 'zh' ? '：' : ': '}${esc(choiceName(a.option))}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
-  const note = `<textarea id="fnote-${esc(f.id)}" placeholder="${esc(S('rulingNote'))}" aria-label="${esc(S('rulingNote'))}">${esc(d?.note || (d ? '' : a?.note) || '')}</textarea>`;
+  const status = !a || ready(f.id) ? '' : notYet(a) ? `<p class="status">${esc(S('notYetOn').replace('{date}', day(a.at)))}${a.note ? ' · ' + esc(a.note) : ''}</p>` : `<p class="status">${esc(S('saved'))}${lang === 'zh' ? '：' : ': '}${esc(choiceName(a.option))}${a.note ? ' · ' + esc(a.note) : ''}</p>`;
+  const note = `<textarea id="fnote-${esc(f.id)}" placeholder="${esc(S('rulingNote'))}" aria-label="${esc(S('rulingNote'))}">${esc(d?.note || (d || notYet(a) ? '' : a?.note) || '')}</textarea>`;
   const count = esc(S('countOf')).replace('{n}', `<span class="fig">${win + 1}</span>`).replace('{m}', `<span class="fig">${n}</span>`);
   return `${open}<div class="win-top"><h3 id="win-h" tabindex="-1">${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
     (n > 1 ? `<div class="nav"><button type="button" id="nav-prev" data-nav="-1" aria-label="${esc(S('previous'))}">‹</button><output>${count}</output><button type="button" id="nav-next" data-nav="1" aria-label="${esc(S('nextFinding'))}">›</button></div>` : '') +
@@ -408,7 +418,11 @@ document.addEventListener('input', e => {
   const id = e.target.id || '';
   if (id.startsWith('note-')) chosen['n' + id.slice(5)] = e.target.value;
   // Typing a note stops a pending move to the next finding.
-  if (id.startsWith('fnote-')) { clearTimeout(advance); unsend(); const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep(); }
+  if (id.startsWith('fnote-')) {
+    clearTimeout(advance); unsend(); const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep();
+    // A note alone makes a draft to submit; the button follows without a re-render that would move the caret.
+    const b = $('submit'); if (b) { const [label, off] = submitState(); b.innerHTML = label; b.disabled = off; }
+  }
 });
 // Drafts changed in another tab are read again.
 addEventListener('storage', e => { if (e.key === DRAFTS || e.key === null) { drafts = load(); questions(); } });

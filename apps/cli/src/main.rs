@@ -139,7 +139,8 @@ fn next(args: &[String]) -> ExitCode {
             }
         }
     } else {
-        print!("{}", next::render(&items, zh));
+        let current = progress::current(&stages).map(|s| s.id.as_str());
+        print!("{}", next::render(&items, current, zh));
     }
     ExitCode::SUCCESS
 }

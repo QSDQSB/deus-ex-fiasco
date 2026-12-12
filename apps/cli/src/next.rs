@@ -288,8 +288,9 @@ pub fn next(
     Ok(owner)
 }
 
-/// The table in one language, and a closing line when only the owner can act.
-pub fn render(items: &[WorkItem], zh: bool) -> String {
+/// The table in one language, and a closing line when only the owner can act
+/// or nothing is listed. `current` is the current stage, `None` when every stage is done.
+pub fn render(items: &[WorkItem], current: Option<&str>, zh: bool) -> String {
     let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
     let pick = |t: Text| if zh { t.zh } else { t.en };
     let head = |key| pick(phrases.text(key, &[]));
@@ -323,15 +324,16 @@ pub fn render(items: &[WorkItem], zh: bool) -> String {
         };
         out.push_str(&format!("{}{}{}{}\n", pad(0), pad(1), pad(2), row[3]));
     }
-    let line = if items.is_empty() {
-        Some("all_done")
-    } else if items.iter().all(|i| i.role == Role::Owner) {
-        Some("waits")
-    } else {
-        None
+    let line = match current {
+        _ if !items.is_empty() && items.iter().all(|i| i.role == Role::Owner) => {
+            Some(phrases.text("waits", &[]))
+        }
+        _ if !items.is_empty() => None,
+        None => Some(phrases.text("all_done", &[])),
+        Some(stage) => Some(phrases.text("nothing_ready", &[("stage", stage)])),
     };
-    if let Some(key) = line {
-        out.push_str(&pick(phrases.text(key, &[])));
+    if let Some(line) = line {
+        out.push_str(&pick(line));
         out.push('\n');
     }
     out
@@ -527,11 +529,11 @@ mod tests {
         let rows = [row("a", Kind::Character, Step::NotStarted, &["a.1"])];
         let stages = [stage("S", false, &["a"], vec![])];
         let items = run(&rows, &stages, Some(true));
-        assert!(render(&items, false).contains("waits on the owner"));
-        assert!(render(&items, true).contains("所有者"));
+        assert!(render(&items, Some("S"), false).contains("waits on the owner"));
+        assert!(render(&items, Some("S"), true).contains("所有者"));
         let ready = [row("a", Kind::Character, Step::FindingsRuled, &[])];
         let items = run(&ready, &stages, Some(true));
-        assert!(!render(&items, false).contains("waits on the owner"));
+        assert!(!render(&items, Some("S"), false).contains("waits on the owner"));
     }
 
     #[test]
@@ -641,8 +643,23 @@ mod tests {
 
     #[test]
     fn an_empty_list_says_all_done_not_that_it_waits() {
-        let line = render(&[], false);
+        let line = render(&[], None, false);
         assert!(line.contains("Nothing is left") && !line.contains("waits on the owner"));
-        assert!(render(&[], true).contains("没有待办"));
+        assert!(render(&[], None, true).contains("没有待办"));
+    }
+
+    #[test]
+    fn an_empty_list_with_a_stage_still_open_says_nothing_is_ready_and_names_it() {
+        let line = render(&[], Some("M1a"), false);
+        assert!(
+            line.contains("Nothing is ready yet") && line.contains("M1a"),
+            "{line}"
+        );
+        assert!(!line.contains("every stage is done"));
+        let zh = render(&[], Some("M1a"), true);
+        assert!(
+            zh.contains("目前没有可开始的工作") && zh.contains("M1a"),
+            "{zh}"
+        );
     }
 }

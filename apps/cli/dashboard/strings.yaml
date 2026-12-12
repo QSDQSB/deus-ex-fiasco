@@ -40,6 +40,7 @@ ui:
   submittedOne: {en: "Submitted {n} ruling. The next session records it in the repository.", zh: "已提交 {n} 项裁定。下一个会话会把它记录到仓库。"}
   submitFailed: {en: "Could not submit {ids}; their drafts are kept. Try again, or answer in chat.", zh: "未能提交 {ids}；草稿已保留。请重试，或在对话中作答。"}
   submittedMark: {en: Submitted, zh: 已提交}
+  notYetOn: {en: "You said not yet on {date}", zh: "你在 {date} 选择了暂不裁定"}
   summaryNote: {en: "Every difference has a ruling. Check them, then submit. Choose a row to change it.", zh: 每项差异都已有裁定。请核对后提交；点击一行可修改。}
   grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
   gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
@@ -177,3 +178,4 @@ next:
   kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
   waits: {en: "Nothing else is ready: the rest waits on the owner.", zh: "没有其他可做的事：其余都在等所有者。"}
   all_done: {en: "Nothing is left to do: every stage is done.", zh: "没有待办：所有阶段均已完成。"}
+  nothing_ready: {en: "Nothing is ready yet. The current stage is {stage}.", zh: "目前没有可开始的工作。当前阶段是 {stage}。"}
