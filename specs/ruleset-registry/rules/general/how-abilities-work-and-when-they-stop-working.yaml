@@ -87,8 +87,17 @@
     - Where it does not, the Storyteller decides, and the engine waits for the Storyteller's decision, even if only one option is legal.
   forbidden:
     - The engine making either decision.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen
+      and compared it (the Empath's single legal number still a Storyteller decision; the
+      Butler's choice a player action) with en-wiki-abilities and
+      zh-wiki-important-details (二、5). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-ABILITY-INCORRECT-USE
   ruleset: tb
@@ -106,8 +115,17 @@
     - The choice is refused and the player chooses again (en-wiki-abilities, "motion for them to choose a different player"); the refused choice is not a use of the ability and has no effect.
   forbidden:
     - Recording a choice the ability does not allow, or treating it as the player's one choice.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen
+      and compared it (the Butler choosing themself and a non-player refused, the same decision
+      still pending, then a legal choice accepted) with en-wiki-abilities and
+      zh-wiki-important-details (二、6). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-ABILITY-NEW-CHARACTER
   ruleset: tb

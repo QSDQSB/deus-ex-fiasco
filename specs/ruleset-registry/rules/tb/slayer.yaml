@@ -44,8 +44,15 @@
   interactions:
     - The effect is TB-SLAYER-KILLS-DEMON; either way the ability is spent under TB-SLAYER-SPENT.
     - A shot that kills the Demon and ends the game ends the day's business with it, a vote in progress included (D77, D72).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.slayer fixtures, covering every timing D77 and D81 allow,
+      and tb.drunkenness.poisoned-slayer-shot-wasted-at-regain with en-wiki-slayer
+      and zh-wiki-slayer. Unbuilt: the build has not run this promotion.
 
 - id: TB-SLAYER-KILLS-DEMON
   ruleset: tb
@@ -139,5 +146,12 @@
   forbidden:
     - A death, or any other effect, from the claim, even if the chosen player is the Demon (en-wiki-slayer, Examples, third example).
     - Revealing that the claimant has no Slayer ability.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.slayer claim fixtures (a non-Slayer, a spent Slayer) and
+      tb.drunkenness.poisoned-slayer-shot-wasted-at-regain with en-wiki-slayer,
+      zh-wiki-slayer and D77. Unbuilt: the build has not run this promotion.

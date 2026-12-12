@@ -36,8 +36,16 @@
   interactions:
     - When no player is or registers as a Minion, TB-INVESTIGATOR-ZERO applies instead.
     - A drunk or poisoned Investigator is TB-INVESTIGATOR-MALFUNCTION.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.investigator fixtures, the Recluse and Spy registration
+      cases and tb.spy-poisoned-registers-as-itself-to-investigator with
+      en-wiki-investigator and zh-wiki-investigator. Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-INVESTIGATOR-ZERO
   ruleset: tb
@@ -64,8 +72,15 @@
     - Telling a sober and healthy Investigator that no Minions are in play while a player is, or registers as, a Minion to the Investigator.
   interactions:
     - The other outcome of TB-INVESTIGATOR-LEARNS. When the only Minion is the Spy it may register as a non-Minion (TB-INVESTIGATOR-SPY-AS-NON-MINION).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.investigator zero-Minion fixtures with en-wiki-investigator,
+      zh-wiki-investigator and the ruling on investigator.1. Unbuilt: the build
+      has not run this promotion.
 
 - id: TB-INVESTIGATOR-SPY-AS-NON-MINION
   ruleset: tb
@@ -98,8 +113,16 @@
     - Changing the Spy's actual character.
   interactions:
     - The Spy's own pages give it registration as a Townsfolk or Outsider only to abilities that detect or affect those (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER); this rule is the Investigator's, adopted from the Chinese page.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.investigator Spy fixtures with zh-wiki-investigator, its
+      inferred English and D79 (the Spy may register as a non-Minion with another
+      Minion in play), and D78 for the poisoned Spy. Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-INVESTIGATOR-MALFUNCTION
   ruleset: tb

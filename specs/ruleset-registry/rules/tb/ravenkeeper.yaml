@@ -35,8 +35,20 @@
     - An exception to the general rule that a dead player is not woken to act; the ability itself says the dead Ravenkeeper is woken.
     - A drunk or poisoned Ravenkeeper, or the Drunk who thinks they are the Ravenkeeper, is woken too (TB-RAVENKEEPER-WHEN-DRUNK).
     - If the Ravenkeeper dies that night after their place in the night order has passed, the ability is resolved at once, the Storyteller still confirming it (GEN-ABILITY-DEATH-TRIGGER-TIMING, third required line, under the owner's ruling on how-abilities-work-and-when-they-stop-working.1).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.ravenkeeper killed-at-night-learns-character, chooses-dead-player,
+      dies-as-mayor-substitute-is-woken, protected-attack-not-woken,
+      poisoned-still-woken, drunk-thinks-ravenkeeper-still-woken,
+      chooses-recluse-registration-asked-first and
+      tb.death-ravenkeeper-woken-once-after-death with en-wiki-ravenkeeper and
+      zh-wiki-ravenkeeper. Not reachable in Trouble Brewing, so not covered: a
+      Ravenkeeper dying after their place in the night order has passed.
+      Unbuilt: the build has not run this promotion.
 
 - id: TB-RAVENKEEPER-LEARNS
   ruleset: tb
@@ -61,8 +73,16 @@
     - Showing a character other than the true one while the Ravenkeeper is sober and healthy and the chosen player may not register otherwise.
   interactions:
     - When the chosen player may register as another character (en-wiki-ravenkeeper, Examples, second example, the dead Recluse registering as the Scarlet Woman), that is the general rule of registration or the registering character's own rule, decided there.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.ravenkeeper fixtures (the player's choice, a dead player
+      chosen, the character proposed and confirmed, the Recluse's registration
+      asked first) with en-wiki-ravenkeeper and zh-wiki-ravenkeeper. Unbuilt: the
+      build has not run this promotion.
 
 - id: TB-RAVENKEEPER-WHEN-DRUNK
   ruleset: tb

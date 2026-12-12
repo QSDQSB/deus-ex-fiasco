@@ -93,5 +93,12 @@
     - Showing her a Demon other than the one she became.
   interactions:
     - A Scarlet Woman who became the Imp by the Imp killing themself at night is told under the Imp's rule (TB-SCARLETWOMAN-IMP-KILLS-SELF).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.scarletwoman fixtures in which she becomes the Imp by day
+      and is told at night with en-wiki-scarlet-woman and zh-wiki-scarlet-woman.
+      Unbuilt: the build has not run this promotion.

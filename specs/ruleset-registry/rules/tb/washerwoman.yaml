@@ -36,8 +36,15 @@
   interactions:
     - The Washerwoman is never shown that no Townsfolk is in play (TB-WASHERWOMAN-NEVER-NONE).
     - A drunk or poisoned Washerwoman is TB-WASHERWOMAN-MALFUNCTION.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.washerwoman fixtures, including the Spy cases, with
+      en-wiki-washerwoman and zh-wiki-washerwoman. Unbuilt: the build has not run
+      this promotion.
 
 - id: TB-WASHERWOMAN-NEVER-NONE
   ruleset: tb
@@ -57,8 +64,17 @@
     - Telling the Washerwoman that no Townsfolk is in play; unlike the Librarian and the Investigator, her ability has no such outcome (zh-wiki-washerwoman, 规则细节, first bullet, "[[洗衣妇]]永远不可能得知没有镇民在场").
   interactions:
     - A case of TB-WASHERWOMAN-LEARNS.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.washerwoman-only-townsfolk-shown-herself and the other
+      tb.washerwoman fixtures with en-wiki-washerwoman and zh-wiki-washerwoman.
+      That fixture's assumption "Neither rule is implemented yet" is stale and
+      does not affect its expectations. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-WASHERWOMAN-MALFUNCTION
   ruleset: tb

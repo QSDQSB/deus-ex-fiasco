@@ -31,8 +31,16 @@
     - Which players are the neighbors is TB-EMPATH-ALIVE-NEIGHBORS; what state of the game is counted is TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
     - A Traveller neighbor counts like any other player (en-wiki-empath, Examples, the evil Gunslinger neighbor makes the Empath learn "1").
     - A drunk or poisoned Empath is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.empath fixtures, the drunkenness Empath fixtures and
+      tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen
+      with en-wiki-empath and zh-wiki-empath. Not reachable in Trouble Brewing, so
+      not covered: Travellers. Unbuilt: the build has not run this promotion.
 
 - id: TB-EMPATH-ALIVE-NEIGHBORS
   ruleset: tb
@@ -55,8 +63,17 @@
     - Part of TB-EMPATH-COUNT. Which players are alive is read at the time TB-EMPATH-AT-DAWN sets.
     - Clockwise is the order of increasing seat number, the last seat followed by the first (D61, a convention of how the table is entered, not a rule).
     - When the closest alive player is the same in both directions, TB-EMPATH-ONE-ALIVE-NEIGHBOR (house rule, D67).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.empath dead-neighbour fixtures,
+      tb.empath-at-dawn-neighbor-killed-tonight-skipped and
+      tb.drunkenness.poisoner-killed-empath-regains-true-count with en-wiki-empath
+      and zh-wiki-empath. Not reachable in Trouble Brewing, so not covered:
+      Travellers and resurrection. Unbuilt: the build has not run this promotion.
 
 - id: TB-EMPATH-AT-DAWN
   ruleset: tb
@@ -82,8 +99,17 @@
   interactions:
     - A player resurrected earlier that night is TB-EMPATH-RESURRECTED-NEIGHBOR.
     - A change after the Empath has been shown the number and before dawn is TB-EMPATH-CHANGE-AFTER-WAKING.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.empath-at-dawn-neighbor-killed-tonight-skipped and
+      tb.drunkenness.poisoner-killed-empath-regains-true-count with en-wiki-empath
+      and zh-wiki-empath. Not reachable in Trouble Brewing, so not covered: a
+      change after the Empath has woken. Unbuilt: the build has not run this
+      promotion.
 
 - id: TB-EMPATH-RESURRECTED-NEIGHBOR
   ruleset: tb

@@ -30,8 +30,15 @@
     - The Storyteller or the engine choosing in the player's place.
   interactions:
     - The effect of the choice is TB-MONK-PROTECTS, or nothing under TB-MONK-MALFUNCTION.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.monk fixtures, including monk-offered-and-chooses-dead-player
+      and the self-choice refusal, with en-wiki-monk and zh-wiki-monk. Unbuilt:
+      the build has not run this promotion.
 
 - id: TB-MONK-PROTECTS
   ruleset: tb
@@ -61,8 +68,15 @@
     - A protected Imp who attacks themself does not die, and no Minion becomes the Imp (en-wiki-monk, Examples, third example; TB-IMP-SELF-KILL).
     - A protected Mayor would not die, so TB-MAYOR-REDIRECT does not trigger (en-wiki-monk, Examples, second example, where the Mayor's ability does not trigger, because the Mayor is safe from the Imp).
     - A protected player whom the Storyteller chooses to die in the Mayor's place does not die (TB-MAYOR-REDIRECT-CANNOT-DIE).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.monk protection fixtures, the Mayor interactions and
+      tb.spy-not-asked-when-monk-protects-and-imp-attacks-it with en-wiki-monk and
+      zh-wiki-monk. Unbuilt: the build has not run this promotion.
 
 - id: TB-MONK-ENDS
   ruleset: tb
