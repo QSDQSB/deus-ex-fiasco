@@ -1,0 +1,145 @@
+id: tb.drunkenness.past-condition-undertaker-learns-executed-poisoner
+title: The Undertaker is poisoned when the Poisoner is executed, healthy from that death on, and that night is offered only the Poisoner's true character
+ruleset: tb
+rules: [GEN-DRUNK-POISON-PAST-CONDITION, GEN-DRUNK-POISON-REGAIN, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Undertaker, p2 Poisoner, p3 Imp, p4 Soldier, p5 Virgin. Night 1: the
+    Poisoner chooses p1 (the Undertaker has no first-night entry). Day 1: p4
+    nominates p2; p1, p4 and p5 vote (3 of the 3 needed); at the close p2 is
+    executed and dies. At that moment the Undertaker is poisoned; the
+    Poisoner's death makes p1 healthy at once (TB-POISONER-ENDS). Night 2: the
+    dead Poisoner is not woken; the Imp attacks the Soldier, who is safe. The
+    Undertaker then uses the ability while sober and healthy, and "If an
+    ability is triggered or used when the player is sober and healthy, the
+    ability works normally, even if the ability relies on some condition being
+    true in the past and the player was drunk or poisoned at that time in the
+    past." (GEN-DRUNK-POISON-PAST-CONDITION; en-wiki-states;
+    zh-wiki-important-details, 三、3,
+    "在能力生效之前的醉酒或中毒状态也不会对这些前提条件产生影响"). The condition, a player
+    died by execution today, was met while p1 was poisoned, so p1 learns p2's
+    true character, the Poisoner, as the only legal option (TB-UNDERTAKER-LEARNS,
+    forbidden, a character other than the true one while sober and healthy);
+    the Imp is refused.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "At the execution of the Poisoner, PoisonEnded with reason PoisonerDied is committed right after the Died event and before ExecutionAnnounced (TB-POISONER-ENDS, at once; D68). Neither text orders the end of the poisoning against the announcement."
+  - "The execution step otherwise commits NominationsClosed, Executed, Died, ExecutionAnnounced and DayEnded, as in tb.undertaker.poisoned-at-execution-still-learns, whose decision kinds and cited rules are followed here; Died is matched without its cited rules."
+  - "The Soldier and Virgin have no entry that wakes them on nights 1 or 2; nobody nominates the Virgin. NominationsOpen and RecordVote are matched without their option lists."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: poisoner, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Poisoner dies by execution while the Undertaker is poisoned; the Undertaker is healthy from that death on.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: PoisonEnded, player: p1, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p4 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p2, options: [poisoner] }
+  - note: A false character is not allowed for the sober and healthy Undertaker.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p2, character: poisoner }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

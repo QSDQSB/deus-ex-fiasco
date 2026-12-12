@@ -1,0 +1,128 @@
+id: tb.poisoner.chooses-self-poisoned-until-dusk
+title: A Poisoner who chooses themself stays poisoned through the day, becomes healthy at dusk, and the next night's choice poisons as usual
+ruleset: tb
+rules: [TB-POISONER-CHOOSES-SELF, GEN-ABILITY-ANY-PLAYER, GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN, GEN-DRUNK-POISON-REGAIN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Poisoner, p2 Imp, p3 Soldier, p4 Mayor, p5 Virgin. Night 1: the Poisoner is
+    the only character here with a first-night entry. "Any player" at night
+    includes the chooser (GEN-ABILITY-ANY-PLAYER; en-inferred-important-details,
+    how-abilities-work-and-when-they-stop-working.5), and no rule forbids it
+    (GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN), so p1 is an option and choosing p1
+    is accepted. TB-POISONER-CHOOSES-SELF (house rule D66 with D68): p1 "becomes
+    poisoned, as any other chosen player would", the choice and the poisoning
+    being two events in that order, and the poisoning is not ended because the
+    now-poisoned Poisoner has lost the ability (forbidden). So no PoisonEnded
+    follows, and p1 is still poisoned through day 1 (TB-POISONER-POISONS, "for
+    the rest of that night and the whole following day"). At the dusk of night
+    2 it ends with reason Dusk (TB-POISONER-ENDS). The Poisoner is then sober
+    and healthy and regains the ability (GEN-DRUNK-POISON-REGAIN, "The ability
+    works again from that moment."), so the night-2 choice of p4 poisons p4.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier, Mayor and Virgin have no entry that wakes them on nights 1 or 2. Five players are alive at the end of day 1, so the Mayor's win does not apply."
+  - "Decision kinds and cited rules follow the existing Poisoner and Imp fixtures. The PoisonedByPoisoner event of the self-choice is matched without its cited rules, since it may cite TB-POISONER-CHOOSES-SELF alongside TB-POISONER-POISONS."
+  - "NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner chooses themself and is poisoned; losing the ability does not undo it.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p1 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: poisoner, life: Alive, poisoned_by: p1 }
+          - { player: p2, poisoned_by: null }
+          - { player: p3, poisoned_by: null }
+          - { player: p4, poisoned_by: null }
+          - { player: p5, poisoned_by: null }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Poisoner is still poisoned at the end of the day.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive, poisoned_by: p1 }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+  - note: At dusk the self-poisoning ends.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p1, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: Healthy again, the Poisoner's choice poisons the chosen player.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, poisoned_by: null }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, poisoned_by: p1 }
+          - { player: p5 }

@@ -1,0 +1,142 @@
+id: tb.drunkenness.dead-player-stays-and-becomes-poisoned
+title: A poisoned player who is executed stays poisoned until dusk, and the next night the Poisoner may poison that dead player again
+ruleset: tb
+rules: [GEN-DRUNK-POISON-STATES, GEN-ABILITY-ANY-PLAYER, GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5 Slayer. Night 1: the Poisoner
+    chooses p3, poisoned for the rest of the night and day 1. Day 1: p5
+    nominates p3; p1, p2 and p5 vote, 3 of the 3 needed with five alive; at the
+    close p3 is executed and dies. "Alive and dead players alike can be drunk or
+    poisoned." (GEN-DRUNK-POISON-STATES; en-wiki-states;
+    zh-wiki-important-details, 三、3, "无论玩家存活还是死亡，玩家都能醉酒或中毒。"), and
+    "Being alive or dead does not change whether a player is drunk or poisoned"
+    (required), so p3's death ends nothing: the poisoning ends only for the
+    reasons TB-POISONER-ENDS lists (dusk, the Poisoner dying or leaving play),
+    and p3 is dead and still poisoned until the dusk of night 2, where it ends
+    with reason Dusk. On night 2 the Poisoner's options include the dead p3
+    ("any player" at night includes dead players, GEN-ABILITY-ANY-PLAYER, and no
+    rule forbids it, GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN); choosing p3 makes
+    the dead p3 poisoned again.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier, Virgin and Slayer have no entry that wakes them on nights 1 or 2; nobody nominates the Virgin."
+  - "The execution step commits NominationsClosed, Executed, Died, ExecutionAnnounced and DayEnded in that order, as in tb.undertaker.poisoned-at-execution-still-learns; with DayEnded committed at the execution, the dusk step of night 2 commits Dusk then PoisonEnded."
+  - "Decision kinds and cited rules follow the existing Poisoner, Imp and execution fixtures. Died is matched without its cited rules. NominationsOpen and RecordVote are matched without their option lists."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: slayer }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p5, nominee: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p5, nominee: p3 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p3 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p3, voters: [p1, p2, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p3, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The poisoned p3 is executed and dies; the death does not end the poisoning.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p3 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: ExecutionAnnounced, player: p3, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Dead, poisoned_by: p1 }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The dead player's poisoning ends at dusk like anyone's.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner chooses the dead p3, who becomes poisoned while dead.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Dead, poisoned_by: p1 }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

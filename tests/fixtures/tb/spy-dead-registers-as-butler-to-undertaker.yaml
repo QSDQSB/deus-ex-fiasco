@@ -1,0 +1,171 @@
+id: tb.spy.dead-registers-as-butler-to-undertaker
+title: The executed Spy is dead, is not woken, and is still asked about as a registration to the Undertaker, who is then shown the Butler
+ruleset: tb
+rules: [TB-SPY-REGISTERS-WHEN-DEAD, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Undertaker, p2 Spy, p3 Imp, p4 Soldier, p5 Virgin. Night 1 (首个夜晚): only
+    the Spy acts here, shown the Grimoire (only "True" for a sober Spy). Day 1:
+    p4 nominates p2; p1, p4 and p5 vote (3 of the 3 needed); at the close the
+    Spy is executed and dies. Night 2 (其他夜晚): 小恶魔, then 送葬者; the dead Spy
+    is not woken at 间谍 (TB-SPY-REGISTERS-WHEN-DEAD, interactions; the general
+    rule of death). The Imp attacks the Soldier, who is safe. The Undertaker
+    learns the executed player's character, so the Spy's character
+    registration can change the answer: "You might register as good & as a
+    Townsfolk or Outsider, even if dead." (TB-SPY-REGISTERS-WHEN-DEAD;
+    en-wiki-spy, ability line; zh-wiki-spy, 角色能力, "即使你已死亡"), and "The
+    Storyteller is asked about a dead Spy's registration exactly as about a
+    living Spy's" (required). D76 has the registration asked first, as its own
+    Storyteller decision with the context of this ability use. The Undertaker
+    does not learn alignment, so no alignment registration is asked (D65). The
+    Storyteller has the Spy register as the Butler, the en-wiki-undertaker
+    example (TB-UNDERTAKER-LEARNS interactions, "the Spy registering as the
+    Butler"); the sober Undertaker is then offered only the Butler, the
+    character the executed player registers as (TB-UNDERTAKER-LEARNS,
+    required), and the Spy's own token is refused.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier and Virgin have no entry that wakes them on nights 1 or 2; nobody nominates the Virgin."
+  - "ShowSpyGrimoire and SpyCharacterRegistration are selected by their prompts, and their kinds, cited rules and the registration options are not asserted. Whether the options list every Townsfolk and Outsider of the script, or more, is the Spy's rule and not settled here; the Butler, an Outsider of the script not in play, is legal under any reading."
+  - "The registration event is matched without its cited rules, which may name TB-SPY-REGISTERS-WHEN-DEAD alongside TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER."
+  - "The execution step commits NominationsClosed, Executed, Died, ExecutionAnnounced and DayEnded, as in tb.undertaker.poisoned-at-execution-still-learns; Died is matched without its cited rules. NominationsOpen and RecordVote are matched without their option lists."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: spy, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] }
+  - input:
+      decision: { prompt: { type: ShowSpyGrimoire, spy: p2 } }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: SpyShownGrimoire, spy: p2, shown: "True" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Spy is executed and dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: Before the Undertaker is shown anything, the dead Spy's registration is asked.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p4 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - prompt:
+            type: SpyCharacterRegistration
+            spy: p2
+            context: { ability_of: p1, character: undertaker }
+  - input:
+      decision: { prompt: { type: SpyCharacterRegistration, spy: p2 } }
+      answer: { type: SpyRegisteredCharacter, character: butler }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p2
+            context: { ability_of: p1, character: undertaker }
+            character: butler
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p2, options: [butler] }
+  - note: Having registered as the Butler, the Spy is not shown as the Spy to the sober Undertaker.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: spy }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The dead Spy is not woken to see the Grimoire, so dawn follows the Undertaker.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: butler }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p2, character: butler }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: spy, alignment: Evil, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

@@ -1,0 +1,155 @@
+id: tb.drunkenness.poisoner-killed-empath-regains-true-count
+title: The Imp kills the Poisoner, the Empath the Poisoner poisoned is healthy again at once, and is offered only the true count later that night
+ruleset: tb
+rules: [GEN-DRUNK-POISON-REGAIN, GEN-ABILITY-WORKS-AT-ONCE, TB-POISONER-ENDS, TB-EMPATH-AT-DAWN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Empath, p2 Poisoner, p3 Imp, p4 Soldier, p5 Virgin; clockwise is increasing
+    seat (D61). Night 1 (首个夜晚): 投毒者 then 共情者. The Poisoner chooses p4; the
+    sober Empath's alive neighbours are p2 (evil) and p5 (good), so 1 is the
+    only legal number. Day 1 passes with no nominations. Night 2 (其他夜晚):
+    dusk ends p4's poisoning (TB-POISONER-ENDS); 投毒者, 小恶魔, 共情者 in that
+    order. The Poisoner chooses the Empath p1, who is poisoned. The Imp attacks
+    the Poisoner p2, who dies at once (GEN-ABILITY-WORKS-AT-ONCE). "When the
+    Poisoner dies, the player they poisoned becomes healthy at once, even before
+    dusk" (TB-POISONER-ENDS, required; zh-wiki-poisoner, 移除时机, "或投毒者死亡或离场时"),
+    so p1 is sober and healthy again and "regain[s] their ability"; "The
+    ability works again from that moment." (GEN-DRUNK-POISON-REGAIN;
+    en-wiki-states; zh-wiki-important-details, 三、3,
+    "如果一名醉酒的玩家恢复清醒，或一名中毒的玩家恢复健康，那么他就能恢复自己的能力。"). At
+    the Empath's place p2 is dead, so the clockwise alive neighbour is the Imp
+    p3 (TB-EMPATH-AT-DAWN), counterclockwise p5 is good, and the true count is
+    1. The Empath being healthy, only 1 is offered (no false information,
+    GEN-DRUNK-POISON-FALSE-INFO applying only while drunk or poisoned); 0,
+    which a poisoned Empath could have been shown, is refused.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier and Virgin have no entry that wakes them on nights 1 or 2."
+  - "PoisonEnded with reason PoisonerDied is committed right after the Poisoner's Died event, before the Empath is asked (TB-POISONER-ENDS, at once; D68, a consequence follows its cause)."
+  - "Decision kinds and cited rules follow the existing Poisoner, Imp and Empath fixtures. On night 2 the Empath's decision is selected by its prompt, and neither its rule nor the rule of the night-2 EmpathShown is asserted."
+  - "Died and DeathAnnounced are matched without their cited rules; Dawn precedes the death announcement. NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: poisoner, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Empath.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Poisoner; the Empath is healthy at once, and only the true count is offered.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: PoisonEnded, player: p1, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [1] }
+      view:
+        players:
+          - { player: p1, character: empath, life: Alive, poisoned_by: null }
+          - { player: p2, character: poisoner, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive, poisoned_by: null }
+          - { player: p5, life: Alive }
+  - note: A false number is no longer allowed once the Empath is healthy.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
