@@ -26,7 +26,8 @@
   interactions:
     - Which players are neighbors is TB-CHEF-DEAD-NEIGHBORS-COUNT.
     - A drunk or poisoned Chef is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-CHEF-DEAD-NEIGHBORS-COUNT
   ruleset: tb
@@ -72,7 +73,8 @@
     - Asking per pair, or using different alignments for one player in one reading, unless TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND applies.
   interactions:
     - The exception is TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND
   ruleset: tb
@@ -100,4 +102,5 @@
     - Assuming the players were told, or were not, without the Storyteller's statement.
   interactions:
     - An exception to TB-CHEF-ONE-ALIGNMENT-PER-READING.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

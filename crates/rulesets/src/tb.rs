@@ -1,5 +1,6 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
-//! Empath, the Drunk and the Spy reach at night and nominations reach by day
+//! Chef, the Investigator, the Empath, the Drunk, the Spy and the Recluse's
+//! registered alignment reach at night and nominations reach by day
 //! (M1b, M1c). Everything else stops with [`Step::Unsupported`] at its place in
 //! the night order or the day.
 //!
@@ -10,6 +11,7 @@
 mod state;
 pub mod vocabulary;
 
+use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -33,6 +35,9 @@ pub enum Event {
     Poisoner(PoisonerEvent),
     Empath(EmpathEvent),
     Spy(SpyEvent),
+    Chef(ChefEvent),
+    Investigator(InvestigatorEvent),
+    Recluse(RecluseEvent),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,6 +48,9 @@ pub enum Prompt {
     Poisoner(PoisonerPrompt),
     Empath(EmpathPrompt),
     Spy(SpyPrompt),
+    Chef(ChefPrompt),
+    Investigator(InvestigatorPrompt),
+    Recluse(ReclusePrompt),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,6 +61,9 @@ pub enum Answer {
     Poisoner(PoisonerAnswer),
     Empath(EmpathAnswer),
     Spy(SpyAnswer),
+    Chef(ChefAnswer),
+    Investigator(InvestigatorAnswer),
+    Recluse(RecluseAnswer),
 }
 
 /// How a game ends. No rule that ends the game is implemented, so there is none.
@@ -168,14 +179,9 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
             "The chosen player is not in the game. / 被选择的玩家不在游戏中。",
         ));
     };
-    if target.is("recluse") {
-        return Some(unsupported(
-            Some("TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS"),
-            "The Poisoner chose the Recluse, whose rules are not implemented. Storyteller, decide. / 投毒者选择了陌客，其规则尚未实现。请说书人裁定。",
-        ));
-    }
-    // The Spy is poisoned like anyone: the Poisoner's effect does not depend
-    // on registration, so none is asked (D65).
+    // The Spy and the Recluse are poisoned like anyone: the Poisoner's effect
+    // does not depend on registration, so none is asked (D65,
+    // TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS).
     let mut draft = EventDraft::new(
         Event::Poisoner(PoisonerEvent::PoisonedByPoisoner {
             player: target.id.clone(),
@@ -216,58 +222,253 @@ fn empath_turn(state: &State, empath: &PlayerState) -> TbStep {
         // sober and healthy one is held to the true count.
         return storyteller("TB-EMPATH-COUNT", prompt(vec![0, 1, 2]));
     }
+    let context = registration_context(empath, "empath");
     let mut evil = 0;
+    let mut asks = Vec::new();
     for neighbor in [clockwise, counterclockwise] {
-        match registered_to_empath(state, empath, neighbor) {
+        match registered(state, &context, neighbor) {
             Ok(Alignment::Evil) => evil += 1,
             Ok(Alignment::Good) => {}
-            Err(step) => return step,
+            Err(ask) => asks.push(*ask),
         }
+    }
+    if !asks.is_empty() {
+        return Step::Suspend(asks);
     }
     storyteller("TB-EMPATH-COUNT", prompt(vec![evil]))
 }
 
-/// The alignment `neighbor` registers as to the Empath's ability, or the step
-/// that must come first. A drunk or poisoned neighbor is looked at normally
+fn registration_context(of: &PlayerState, character: &str) -> RegistrationContext {
+    RegistrationContext {
+        ability_of: of.id.clone(),
+        character: CharacterId(String::from(character)),
+    }
+}
+
+/// Whether `player` may register as an alignment other than their own: a Spy
+/// (TB-SPY-REGISTERS-GOOD) or Recluse (TB-RECLUSE-REGISTERS-EVIL) who has the
+/// ability, which a poisoned one has not (GEN-DRUNK-POISON-NO-ABILITY).
+fn may_register_otherwise(player: &PlayerState) -> bool {
+    (player.is("spy") || player.is("recluse")) && player.poisoned_by.is_none()
+}
+
+/// The alignment `player` registers as for `context`, or the question to ask
+/// the Storyteller first. Call it only where the outcome depends on it (D65).
+/// A drunk or poisoned player is looked at normally
 /// (GEN-DRUNK-POISON-TARGET-NORMAL).
-fn registered_to_empath(
+fn registered(
     state: &State,
-    empath: &PlayerState,
-    neighbor: &PlayerState,
-) -> Result<Alignment, TbStep> {
-    if neighbor.is("recluse") {
-        return Err(unsupported(
-            None,
-            "The Recluse's registration is not implemented. / 陌客的登记方式尚未实现。",
-        ));
+    context: &RegistrationContext,
+    player: &PlayerState,
+) -> Result<Alignment, Box<DecisionDraft<Prompt>>> {
+    if !may_register_otherwise(player) {
+        return Ok(player.alignment);
     }
-    // A poisoned Spy has no ability to register otherwise
-    // (GEN-DRUNK-POISON-NO-ABILITY), so nothing is asked.
-    if !neighbor.is("spy") || neighbor.poisoned_by.is_some() {
-        return Ok(neighbor.alignment);
-    }
-    let context = RegistrationContext {
-        ability_of: empath.id.clone(),
-        character: CharacterId(String::from("empath")),
-    };
-    match state.registered_alignment(&neighbor.id, &context) {
-        Some(RegisteredAlignment::Good) => Ok(Alignment::Good),
-        Some(RegisteredAlignment::Evil) => Ok(Alignment::Evil),
-        None => {
+    let (rule, prompt) = match state.registered_alignment(&player.id, context) {
+        Some(RegisteredAlignment::Good) => return Ok(Alignment::Good),
+        Some(RegisteredAlignment::Evil) => return Ok(Alignment::Evil),
+        // The Spy: good, or its actual alignment.
+        None if player.is("spy") => {
             let mut options = vec![RegisteredAlignment::Good];
-            if neighbor.alignment == Alignment::Evil {
+            if player.alignment == Alignment::Evil {
                 options.push(RegisteredAlignment::Evil);
             }
-            Err(storyteller(
+            (
                 "TB-SPY-REGISTERS-GOOD",
                 Prompt::Spy(SpyPrompt::SpyAlignmentRegistration {
-                    spy: neighbor.id.clone(),
-                    context,
+                    spy: player.id.clone(),
+                    context: context.clone(),
                     options,
                 }),
-            ))
+            )
+        }
+        // The Recluse: evil, or its actual alignment.
+        None => {
+            let mut options = vec![RegisteredAlignment::Evil];
+            if player.alignment == Alignment::Good {
+                options.push(RegisteredAlignment::Good);
+            }
+            (
+                "TB-RECLUSE-REGISTERS-EVIL",
+                Prompt::Recluse(ReclusePrompt::RecluseAlignmentRegistration {
+                    recluse: player.id.clone(),
+                    context: context.clone(),
+                    options,
+                }),
+            )
+        }
+    };
+    Err(Box::new(draft(
+        DecisionKind::StorytellerDecision,
+        Owner::Storyteller,
+        rule,
+        prompt,
+    )))
+}
+
+fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
+    let prompt = |options: Vec<u8>| {
+        Prompt::Chef(ChefPrompt::ChefLearns {
+            chef: chef.id.clone(),
+            options,
+        })
+    };
+    let count = state.players.len();
+    if count < 3 {
+        return unsupported(
+            Some("TB-CHEF-PAIRS"),
+            "Fewer than three players: which pairs are neighbours is not settled. / 玩家少于三名：相邻关系无法确定。",
+        );
+    }
+    // Every number of pairs a table of this size could hold, for false
+    // information; the sources bound it no further ("0, 1, 2, etc.").
+    let every = || (0..=u8::try_from(count).unwrap_or(u8::MAX)).collect();
+    if chef.is("drunk") {
+        return storyteller("TB-DRUNK-FALSE-INFO", prompt(every()));
+    }
+    if chef.poisoned_by.is_some() {
+        // Asked as usual and offered every number (GEN-DRUNK-POISON-NOT-TOLD,
+        // GEN-DRUNK-POISON-FALSE-INFO); no registration changes that (D65).
+        return storyteller("TB-CHEF-PAIRS", prompt(every()));
+    }
+    // Neighbours in seat order, the last next to the first (D61); nobody is
+    // skipped, alive or dead (TB-CHEF-DEAD-NEIGHBORS-COUNT).
+    let maybe_evil = |i: usize| {
+        state
+            .players
+            .get(i % count)
+            .is_some_and(|p| p.alignment == Alignment::Evil || may_register_otherwise(p))
+    };
+    let context = registration_context(chef, "chef");
+    let mut evil = Vec::new();
+    let mut asks = Vec::new();
+    let mut between_evil = false;
+    for (i, player) in state.players.iter().enumerate() {
+        let (left, right) = (maybe_evil(i + count - 1), maybe_evil(i + 1));
+        // Asked only next to a player who may be evil, where the count
+        // depends on it (D65, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS).
+        if !may_register_otherwise(player) || !(left || right) {
+            evil.push(player.alignment == Alignment::Evil);
+            continue;
+        }
+        between_evil |= left && right;
+        // One alignment for every pair of the reading
+        // (TB-CHEF-ONE-ALIGNMENT-PER-READING).
+        match registered(state, &context, player) {
+            Ok(alignment) => evil.push(alignment == Alignment::Evil),
+            Err(ask) => asks.push(*ask),
         }
     }
+    if between_evil {
+        match state.told_beforehand.get(&chef.id) {
+            None => {
+                return ask(
+                    DecisionKind::HumanAdjudication,
+                    Owner::Storyteller,
+                    "TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND",
+                    Prompt::Chef(ChefPrompt::ChefToldBeforehand {
+                        chef: chef.id.clone(),
+                    }),
+                );
+            }
+            Some(true) => {
+                return unsupported(
+                    Some("TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND"),
+                    "The players were told beforehand, so a player may register differently in each pair; how that is asked is not settled. Storyteller, decide. / 已提前告知玩家，因此该玩家在每一对中可被当作不同阵营；如何询问尚未确定。请说书人裁定。",
+                );
+            }
+            Some(false) => {}
+        }
+    }
+    if !asks.is_empty() {
+        return Step::Suspend(asks);
+    }
+    let pairs = (0..count)
+        .filter(|&i| evil.get(i) == Some(&true) && evil.get((i + 1) % count) == Some(&true))
+        .count();
+    storyteller(
+        "TB-CHEF-PAIRS",
+        prompt(vec![u8::try_from(pairs).unwrap_or(u8::MAX)]),
+    )
+}
+
+fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
+    let prompt = |options: Vec<OneOfTwoOption>, no_minions: bool| {
+        Prompt::Investigator(InvestigatorPrompt::InvestigatorLearns {
+            investigator: investigator.id.clone(),
+            options,
+            no_minions,
+        })
+    };
+    if investigator.is("drunk") || investigator.poisoned_by.is_some() {
+        // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
+        // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
+        // changes that (D65).
+        let options = state
+            .players
+            .iter()
+            .map(|p| OneOfTwoOption {
+                marked: p.id.clone(),
+                characters: State::minion_characters(),
+            })
+            .collect();
+        let rule = if investigator.is("drunk") {
+            "TB-DRUNK-FALSE-INFO"
+        } else {
+            "TB-INVESTIGATOR-LEARNS"
+        };
+        return storyteller(rule, prompt(options, true));
+    }
+    if state
+        .players
+        .iter()
+        .any(|p| p.is("recluse") && may_register_otherwise(p))
+    {
+        return unsupported(
+            Some("TB-RECLUSE-REGISTERS-MINION-OR-DEMON"),
+            "The Recluse registering as a Minion to the Investigator is not implemented. Storyteller, decide. / 陌客对调查员被当作爪牙尚未实现。请说书人裁定。",
+        );
+    }
+    let minions: Vec<&PlayerState> = state
+        .minions()
+        .iter()
+        .filter_map(|id| state.player(id))
+        .collect();
+    let context = registration_context(investigator, "investigator");
+    let mut options = Vec::new();
+    for minion in minions.iter() {
+        if minion.is("spy") && may_register_otherwise(minion) {
+            if minions.len() != 1 {
+                return unsupported(
+                    Some("TB-INVESTIGATOR-SPY-AS-NON-MINION"),
+                    "Whether the Spy may register as a non-Minion to the Investigator while another Minion is in play is not settled. Storyteller, decide. / 另有爪牙在场时，间谍能否对调查员被当作非爪牙尚未确定。请说书人裁定。",
+                );
+            }
+            match state.registered_minion(&minion.id, &context) {
+                None => {
+                    return storyteller(
+                        "TB-INVESTIGATOR-SPY-AS-NON-MINION",
+                        Prompt::Investigator(InvestigatorPrompt::SpyMinionRegistration {
+                            spy: minion.id.clone(),
+                            context,
+                            options: vec![
+                                MinionRegistration::Minion,
+                                MinionRegistration::NotAMinion,
+                            ],
+                        }),
+                    );
+                }
+                Some(MinionRegistration::NotAMinion) => continue,
+                Some(MinionRegistration::Minion) => {}
+            }
+        }
+        options.push(OneOfTwoOption {
+            marked: minion.id.clone(),
+            characters: vec![minion.character.clone()],
+        });
+    }
+    let no_minions = options.is_empty();
+    storyteller("TB-INVESTIGATOR-LEARNS", prompt(options, no_minions))
 }
 
 fn spy_turn(spy: &PlayerState) -> TbStep {
@@ -337,7 +538,11 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 "poisoner" => poisoner_turn(state, player),
                 "empath" if !state.acted.contains(&player.id) => Some(empath_turn(state, player)),
                 "spy" if !state.acted.contains(&player.id) => Some(spy_turn(player)),
-                "empath" | "spy" => None,
+                "chef" if !state.acted.contains(&player.id) => Some(chef_turn(state, player)),
+                "investigator" if !state.acted.contains(&player.id) => {
+                    Some(investigator_turn(state, player))
+                }
+                "empath" | "spy" | "chef" | "investigator" => None,
                 _ => Some(unsupported(
                     None,
                     "A character acting at this point of the night is not implemented. / 夜晚此时行动的角色尚未实现。",
@@ -534,7 +739,10 @@ fn answer_nomination(
             | Answer::Phase(_)
             | Answer::Poisoner(_)
             | Answer::Empath(_)
-            | Answer::Spy(_) => mismatched(),
+            | Answer::Spy(_)
+            | Answer::Chef(_)
+            | Answer::Investigator(_)
+            | Answer::Recluse(_) => mismatched(),
         },
     }
 }
@@ -563,6 +771,7 @@ impl Ruleset for Tb {
                 state.choices.clear();
                 state.acted.clear();
                 state.registrations.clear();
+                state.minion_registrations.clear();
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
@@ -614,20 +823,49 @@ impl Ruleset for Tb {
                 }
             }
             Event::Empath(EmpathEvent::EmpathShown { empath: player, .. })
-            | Event::Spy(SpyEvent::SpyShownGrimoire { spy: player, .. }) => {
+            | Event::Spy(SpyEvent::SpyShownGrimoire { spy: player, .. })
+            | Event::Chef(ChefEvent::ChefShown { chef: player, .. })
+            | Event::Investigator(
+                InvestigatorEvent::InvestigatorShown {
+                    investigator: player,
+                    ..
+                }
+                | InvestigatorEvent::InvestigatorShownNoMinions {
+                    investigator: player,
+                },
+            ) => {
                 state.acted.insert(player.clone());
             }
             Event::Spy(SpyEvent::SpyRegisteredAlignment {
-                spy,
+                spy: player,
+                context,
+                alignment,
+            })
+            | Event::Recluse(RecluseEvent::RecluseRegisteredAlignment {
+                recluse: player,
                 context,
                 alignment,
             }) => {
                 state
                     .registrations
-                    .push((spy.clone(), context.clone(), *alignment));
+                    .push((player.clone(), context.clone(), *alignment));
             }
-            // Never asked: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER is not implemented.
-            Event::Spy(SpyEvent::SpyRegisteredCharacter { .. }) => {}
+            Event::Investigator(InvestigatorEvent::SpyRegisteredMinion {
+                spy,
+                context,
+                registered,
+            }) => {
+                state
+                    .minion_registrations
+                    .push((spy.clone(), context.clone(), *registered));
+            }
+            Event::Chef(ChefEvent::ChefToldBeforehand { chef, told }) => {
+                state.told_beforehand.insert(chef.clone(), *told);
+            }
+            // Never asked: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and
+            // TB-RECLUSE-REGISTERS-MINION-OR-DEMON are not implemented.
+            Event::Spy(SpyEvent::SpyRegisteredCharacter { .. })
+            | Event::Recluse(RecluseEvent::RecluseRegisteredCharacter { .. }) => {}
         }
     }
 
@@ -718,6 +956,156 @@ impl Ruleset for Tb {
                     context: context.clone(),
                     character: character.clone(),
                 }))
+            }
+            Prompt::Recluse(ReclusePrompt::RecluseAlignmentRegistration {
+                recluse,
+                context,
+                options,
+            }) => {
+                let Answer::Recluse(RecluseAnswer::RecluseRegisteredAlignment { alignment }) =
+                    answer
+                else {
+                    return mismatched();
+                };
+                offered(options, alignment)?;
+                one(Event::Recluse(RecluseEvent::RecluseRegisteredAlignment {
+                    recluse: recluse.clone(),
+                    context: context.clone(),
+                    alignment: *alignment,
+                }))
+            }
+            Prompt::Recluse(ReclusePrompt::RecluseCharacterRegistration {
+                recluse,
+                context,
+                options,
+            }) => {
+                let Answer::Recluse(RecluseAnswer::RecluseRegisteredCharacter { character }) =
+                    answer
+                else {
+                    return mismatched();
+                };
+                offered(options, character)?;
+                one(Event::Recluse(RecluseEvent::RecluseRegisteredCharacter {
+                    recluse: recluse.clone(),
+                    context: context.clone(),
+                    character: character.clone(),
+                }))
+            }
+            Prompt::Chef(ChefPrompt::ChefToldBeforehand { chef }) => {
+                let Answer::Chef(ChefAnswer::ChefToldBeforehand { told }) = answer else {
+                    return mismatched();
+                };
+                one(Event::Chef(ChefEvent::ChefToldBeforehand {
+                    chef: chef.clone(),
+                    told: *told,
+                }))
+            }
+            Prompt::Chef(ChefPrompt::ChefLearns { chef, options }) => {
+                let Answer::Chef(ChefAnswer::ChefShown { number }) = answer else {
+                    return mismatched();
+                };
+                offered(options, number)?;
+                let mut draft = EventDraft::new(
+                    Event::Chef(ChefEvent::ChefShown {
+                        chef: chef.clone(),
+                        number: *number,
+                    }),
+                    rule,
+                );
+                if state
+                    .registrations
+                    .iter()
+                    .any(|(_, context, _)| &context.ability_of == chef)
+                {
+                    draft
+                        .rules
+                        .push(RuleId::new("TB-CHEF-ONE-ALIGNMENT-PER-READING"));
+                }
+                Ok(vec![draft])
+            }
+            Prompt::Investigator(InvestigatorPrompt::SpyMinionRegistration {
+                spy,
+                context,
+                options,
+            }) => {
+                let Answer::Investigator(InvestigatorAnswer::SpyRegisteredMinion { registered }) =
+                    answer
+                else {
+                    return mismatched();
+                };
+                offered(options, registered)?;
+                one(Event::Investigator(
+                    InvestigatorEvent::SpyRegisteredMinion {
+                        spy: spy.clone(),
+                        context: context.clone(),
+                        registered: *registered,
+                    },
+                ))
+            }
+            Prompt::Investigator(InvestigatorPrompt::InvestigatorLearns {
+                investigator,
+                options,
+                no_minions,
+            }) => {
+                // Options with "no Minions" also allowed are a drunk or
+                // poisoned Investigator's false information.
+                let malfunction =
+                    rule == "TB-INVESTIGATOR-LEARNS" && *no_minions && !options.is_empty();
+                match answer {
+                    Answer::Investigator(InvestigatorAnswer::InvestigatorShown { shown }) => {
+                        let allowed = options.iter().any(|option| {
+                            option.marked == shown.marked
+                                && option.characters.contains(&shown.character)
+                        });
+                        if !allowed
+                            || shown.marked == shown.wrong
+                            || state.player(&shown.wrong).is_none()
+                        {
+                            return Err(String::from(
+                                "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
+                            ));
+                        }
+                        let mut draft = EventDraft::new(
+                            Event::Investigator(InvestigatorEvent::InvestigatorShown {
+                                investigator: investigator.clone(),
+                                shown: shown.clone(),
+                            }),
+                            rule,
+                        );
+                        if malfunction {
+                            draft.rules.push(RuleId::new("TB-INVESTIGATOR-MALFUNCTION"));
+                        }
+                        Ok(vec![draft])
+                    }
+                    Answer::Investigator(InvestigatorAnswer::InvestigatorShownNoMinions) => {
+                        if !no_minions {
+                            return Err(String::from("A Minion is in play. / 有爪牙在场。"));
+                        }
+                        let event =
+                            Event::Investigator(InvestigatorEvent::InvestigatorShownNoMinions {
+                                investigator: investigator.clone(),
+                            });
+                        let mut draft = if options.is_empty() {
+                            EventDraft::new(event, "TB-INVESTIGATOR-ZERO")
+                        } else {
+                            EventDraft::new(event, rule)
+                        };
+                        if malfunction {
+                            draft
+                                .rules
+                                .push(RuleId::new("TB-INVESTIGATOR-MALFUNCTION-ZERO"));
+                        }
+                        Ok(vec![draft])
+                    }
+                    Answer::Investigator(InvestigatorAnswer::SpyRegisteredMinion { .. })
+                    | Answer::Phase(_)
+                    | Answer::Nomination(_)
+                    | Answer::Poisoner(_)
+                    | Answer::Empath(_)
+                    | Answer::Spy(_)
+                    | Answer::Chef(_)
+                    | Answer::Recluse(_) => mismatched(),
+                }
             }
         }
     }
