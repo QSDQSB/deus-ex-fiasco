@@ -31,7 +31,10 @@
     - Recording no player, or more than one.
   interactions:
     - The effect of the choice is TB-POISONER-POISONS, or nothing under TB-POISONER-MALFUNCTION.
-  status: UNIMPLEMENTED
+    - A Poisoner who chooses themself is TB-POISONER-CHOOSES-SELF (house rule, D66, following D68).
+    - Choosing the Spy or the Recluse asks nothing about how they register, since the effect is the same on every player (TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS, house rule, D65).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-POISONS
   ruleset: tb
@@ -58,7 +61,8 @@
   interactions:
     - Ends under TB-POISONER-ENDS.
     - If the Poisoner loses their ability before dusk by becoming drunk or poisoned, the chosen player is no longer poisoned (en-wiki-abilities, "Or if Julian poisons Amy, and then Evin poisons Julian, then Amy is no longer poisoned."). That is the general rule of abilities and is registered there, not here; whether the poisoning resumes if the Poisoner becomes sober and healthy again before dusk is also for that general rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-ENDS
   ruleset: tb
@@ -112,4 +116,19 @@
     - Revealing to the Poisoner that the choice had no effect.
   interactions:
     - An exception to TB-POISONER-POISONS.
+  status: UNIMPLEMENTED
+
+- id: TB-POISONER-CHOOSES-SELF
+  ruleset: tb
+  title: A Poisoner who chooses themself is poisoned until dusk
+  source:
+    houseRule: D66 with D68, the owner, 2026-12-12
+  timing: When the Poisoner's choice (TB-POISONER-CHOICE) names the Poisoner themself.
+  required:
+    - The Poisoner becomes poisoned, as any other chosen player would under TB-POISONER-POISONS, until it ends under TB-POISONER-ENDS.
+  forbidden:
+    - Ending that poisoning because the Poisoner, now poisoned, has lost the ability that poisoned them. The choice and the poisoning are separate steps in that order, and a consequence never undoes the step that caused it (D68).
+  interactions:
+    - A later, separate act can still end it, as for any poisoning by the Poisoner (TB-POISONER-POISONS, interactions; TB-POISONER-ENDS).
+    - "\"Any player\" at night includes the chooser (en-inferred-important-details, how-abilities-work-and-when-they-stop-working.5), and a poisoned Poisoner loses their ability, which would end the poisoning (TB-POISONER-POISONS, interactions); the pinned texts go round in a circle there. This local ruling breaks it, and is not an official rule."
   status: UNIMPLEMENTED
