@@ -133,7 +133,8 @@
     - Offering false information for it under GEN-DRUNK-POISON-FALSE-INFO.
   interactions:
     - The exception is a player designed not to know their character, such as the Drunk (en-wiki-states, "...with a few exceptions.", "For example, the Drunk and the Lunatic are designed to not know who they really are."; zh-wiki-important-details, "例如，[[酒鬼]]和[[疯子]]的设计就是为了让玩家不知道自己的真实角色是什么。"); what they are shown is that character's rule (TB-DRUNK-BELIEF-SCOPE).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM
   ruleset: tb
@@ -160,7 +161,8 @@
     - Showing a player who became a Minion or Demon who the other evil players are, or three not-in-play characters.
   interactions:
     - Minion and Demon info are GEN-PHASE-MINION-INFO and GEN-PHASE-DEMON-INFO, on the first night only.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ALIGN-GOOD-START-UNKNOWING
   ruleset: tb
