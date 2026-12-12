@@ -1,0 +1,180 @@
+# The Fortune Teller (Trouble Brewing). Left to the general rules (D52), not
+# restated here: what a drunk or poisoned Fortune Teller may be shown (false
+# information), how a player other than the Red Herring may register as a
+# Demon (the Recluse, the general rule of registration), and that a dead player
+# is not woken. Not registered: the interactions with characters outside
+# Trouble Brewing (fortuneteller.4 Mathematician, fortuneteller.5 Vortox,
+# fortuneteller.6 咖啡师), and the advice of fortuneteller.8.
+
+- id: TB-FORTUNETELLER-RED-HERRING-SETUP
+  ruleset: tb
+  title: While preparing the first night, the Storyteller marks one good player as the Fortune Teller's Red Herring
+  source:
+    ref: en-wiki-fortuneteller
+    locator: How to Run, first paragraph
+    quote: "While preparing the first night, put the Fortune Teller's '''RED HERRING''' reminder token by any good character token, marking that player as the Red Herring."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 运作方式, first paragraph
+    quote: "在为首个夜晚进行准备时，将占卜师的“干扰项”提示标记放置在任意善良角色标记旁，标记那名玩家为“干扰项”。"
+  timing: While preparing the first night, for a Fortune Teller in play who has the Fortune Teller's ability (not a Drunk who thinks they are the Fortune Teller, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
+  required:
+    - The engine asks the Storyteller which player is the Red Herring, and waits.
+    - Exactly one player is the Red Herring, and that player is good.
+  permitted:
+    - The Storyteller chooses any good player, the Fortune Teller themself included (en-wiki-fortuneteller, Summary, second bullet, "This player may be any good player, even the Fortune Teller themself").
+  forbidden:
+    - The engine choosing the Red Herring, even when only one player is legal.
+    - Telling the Fortune Teller which player is the Red Herring (en-wiki-fortuneteller, Summary, second bullet, "the Fortune Teller does not know which player it is").
+  interactions:
+    - '"Good" is the player''s alignment. Whether a player who may register as good (the Spy) may be chosen is the general rule of registration, decided there.'
+    - The Red Herring stays the same player (TB-FORTUNETELLER-RED-HERRING-STAYS) unless they turn evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), and ends with the Fortune Teller (TB-FORTUNETELLER-RED-HERRING-ENDS).
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-CHOICE
+  ruleset: tb
+  title: Each night the Fortune Teller's player chooses two players, alive or dead, themself included
+  source:
+    ref: en-wiki-fortuneteller
+    locator: Summary, third bullet
+    quote: "The Fortune Teller may choose any two players—alive or dead, or even themself."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 角色简介, third bullet
+    quote: "占卜师可以选择任意两名玩家——无论他们存活与否，甚至可以选择自己。"
+  timing: >-
+    Each night, the first night included ("Each night: Every night phase",
+    en-wiki-glossary), at the Fortune Teller's place in the night order
+    (zh-wiki-night-order, D26), for a Fortune Teller who is alive. A dead
+    player is not woken to act; that is the general rule of death, not this
+    entry's.
+  required:
+    - The engine waits for the Fortune Teller's choice to be recorded before resolving what they learn.
+    - Two players are chosen (en-wiki-fortuneteller, How to Run, "The Fortune Teller points at any two players").
+  permitted:
+    - The Fortune Teller's player chooses any two players, alive or dead, and may choose themself as one of them.
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place; the ability says "choose" (en-wiki-fortuneteller, Summary, the ability line).
+    - Recording fewer or more than two players.
+  interactions:
+    - What the Fortune Teller learns from the choice is TB-FORTUNETELLER-LEARNS.
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-LEARNS
+  ruleset: tb
+  title: The Fortune Teller learns "yes" if either chosen player is a Demon or the Red Herring, and "no" otherwise
+  source:
+    ref: en-wiki-fortuneteller
+    locator: How to Run, second paragraph
+    quote: "If either chosen player is a Demon or the Red Herring, nod your head yes. Otherwise, shake your head no."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 运作方式, second paragraph
+    quote: "如果这两名玩家中任意一名是恶魔或“干扰项”，对占卜师点头表示“是”。否则，摇头表示“否”。"
+  timing: When the Fortune Teller's choice (TB-FORTUNETELLER-CHOICE) has been recorded, that night.
+  required:
+    - The answer is "yes" if at least one chosen player is a Demon or is the Red Herring, and "no" otherwise.
+    - A dead Demon counts as a Demon (en-wiki-fortuneteller, Summary, third bullet, "If they choose a dead Demon, then the Fortune Teller still receives a nod.").
+    - '"A Demon" is a player who registers as a Demon to the Fortune Teller; the Red Herring always does (en-wiki-fortuneteller, Summary, the ability line, "There is a good player that registers as a Demon to you."). When another player may register otherwise, that is the general rule of registration, decided there.'
+    - The engine proposes the answer and waits for the Storyteller to confirm what was shown; the answer counts as delivered only once confirmed. A single legal answer is still a pending decision (D4).
+  forbidden:
+    - Telling the Fortune Teller which of the two chosen players is a Demon (en-wiki-fortuneteller, Summary, first bullet, "They do not learn which of them is a Demon, just that one of them is.").
+    - Showing an answer other than the true one while the Fortune Teller is sober and healthy and no chosen player may register otherwise.
+  interactions:
+    - The Red Herring is set by TB-FORTUNETELLER-RED-HERRING-SETUP and its successors; a Drunk who thinks they are the Fortune Teller has none (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
+    - A drunk or poisoned Fortune Teller is woken and answered as usual; that the answer may then be false is the general rule of drunkenness and poisoning.
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-RED-HERRING-STAYS
+  ruleset: tb
+  title: The Red Herring stays the same player while that player's alignment does not change
+  source:
+    ref: en-wiki-fortuneteller
+    locator: Summary, second bullet
+    quote: "The Red Herring is the same player throughout the entire game."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 角色简介, second bullet
+    quote: "“干扰项”在一整场游戏中只会是同一名玩家。"
+  timing: >-
+    From TB-FORTUNETELLER-RED-HERRING-SETUP until TB-FORTUNETELLER-RED-HERRING-ENDS.
+    Follows the ruling on fortuneteller.1: the Red Herring stays the same
+    while that player's alignment does not change; if they turn evil,
+    TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL applies. Follows the ruling on
+    fortuneteller.2: the "always" (始终) of the Chinese ability line says the
+    same.
+  required:
+    - The Red Herring is the player chosen at setup, every night the Fortune Teller acts.
+  forbidden:
+    - Moving the Red Herring to another player for any reason other than TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, including the Red Herring's death.
+    - More than one Red Herring for one Fortune Teller at a time.
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
+  ruleset: tb
+  title: If the Red Herring turns evil, the Storyteller chooses another good player as the Red Herring
+  source:
+    ref: en-wiki-fortuneteller
+    locator: Summary, the ability line
+    quote: "There is a good player that registers as a Demon to you."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 规则细节, first bullet
+    quote: "一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记。"
+  timing: >-
+    As soon as the Red Herring's alignment becomes evil, while the Fortune
+    Teller's Red Herring has not ended (TB-FORTUNETELLER-RED-HERRING-ENDS).
+    Follows the ruling on fortuneteller.1 (Follow Chinese): the Chinese rule
+    details give the reason, the Fortune Teller's ability checks for a good
+    player throughout, and the English ability line also says "a good player".
+  required:
+    - The player who turned evil is no longer the Red Herring.
+    - The engine asks the Storyteller which good player is the new Red Herring, and waits.
+  permitted:
+    - The Storyteller chooses any other good player ("另一名善良玩家").
+  forbidden:
+    - The engine choosing the new Red Herring, even when only one player is legal.
+    - Keeping an evil player as the Red Herring.
+  interactions:
+    - The only exception to TB-FORTUNETELLER-RED-HERRING-STAYS. What changes a player's alignment is the general rule of alignment.
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+  ruleset: tb
+  title: A Drunk who thinks they are the Fortune Teller has no Red Herring
+  source:
+    ref: en-inferred-fortuneteller
+    locator: fortuneteller.3
+    quote: "a Drunk who thinks they are the Fortune Teller does not have the Fortune Teller's ability, and so does not have the RED HERRING token."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 规则细节, second bullet
+    quote: "以为自己是[[占卜师]]的[[酒鬼]]因为不具有[[占卜师]]的能力，也就因此不会有“干扰项”这个标记。"
+  timing: While preparing the first night, and for as long as the player is the Drunk (TB-DRUNK-IS-THE-DRUNK).
+  required:
+    - No Red Herring is chosen for a player who is the Drunk and thinks they are the Fortune Teller.
+  forbidden:
+    - Asking the Storyteller for a Red Herring for that player, or answering that player "yes" because a chosen player is a Red Herring.
+  interactions:
+    - What a Drunk who thinks they are the Fortune Teller is woken for and shown is the general rule of drunkenness, decided there.
+  status: UNIMPLEMENTED
+
+- id: TB-FORTUNETELLER-RED-HERRING-ENDS
+  ruleset: tb
+  title: The Red Herring ends when the Fortune Teller dies or leaves play
+  source:
+    ref: en-inferred-fortuneteller
+    locator: fortuneteller.7
+    quote: "When to remove: when the Fortune Teller dies or leaves play."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 提示标记, 干扰项
+    quote: "移除时机：占卜师死亡或离场时。"
+  timing: When the Fortune Teller dies, or leaves play.
+  required:
+    - From then on that Fortune Teller has no Red Herring, and the player who was the Red Herring is no longer one.
+  forbidden:
+    - Choosing a new Red Herring when the Fortune Teller dies or leaves play.
+  interactions:
+    - Dying and leaving play are separate causes and are recorded as such.
+  status: UNIMPLEMENTED

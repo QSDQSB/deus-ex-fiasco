@@ -9,12 +9,18 @@ mod common;
 mod death;
 mod drunk;
 mod empath;
+mod fortuneteller;
 mod poisoner;
+mod ravenkeeper;
 mod spy;
+mod undertaker;
 
 pub use common::*;
 pub use death::*;
 pub use drunk::*;
 pub use empath::*;
+pub use fortuneteller::*;
 pub use poisoner::*;
+pub use ravenkeeper::*;
 pub use spy::*;
+pub use undertaker::*;
