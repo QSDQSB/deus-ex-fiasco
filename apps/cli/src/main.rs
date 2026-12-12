@@ -18,7 +18,8 @@ const USAGE: &str = "Usage:
   cargo ledger [--synthetic]          Coverage ledger: every rule with its status and evidence.
   cargo dashboard [<out dir>]         Write the bilingual progress page (default target/dashboard).
   cargo next [--json] [--lang zh]     The ready work, by role, read from the repository.
-  cargo play <ruleset> <setup>        Play a game. <setup> is JSON; answers are read from stdin,
+  cargo play <ruleset> <setup>        Play a game. <setup> is JSON, with the seating as an optional key
+                                      players: [{ id, seat, name }]; answers are read from stdin,
                                       one per line: [decision number] <answer JSON>";
 
 fn root() -> PathBuf {
@@ -239,17 +240,31 @@ fn play(args: &[String]) -> ExitCode {
         eprintln!("{USAGE}\nRulesets: {}", ids.join(", "));
         return ExitCode::from(2);
     };
-    let setup: Value = match serde_json::from_str(setup) {
+    let mut setup: Value = match serde_json::from_str(setup) {
         Ok(setup) => setup,
         Err(error) => {
             eprintln!("! the setup must be JSON: {error}");
             return ExitCode::from(2);
         }
     };
+    // The seating travels in the setup's own "players" key, as a fixture's does.
+    let players = match setup
+        .as_object_mut()
+        .and_then(|setup| setup.remove("players"))
+    {
+        None => Vec::new(),
+        Some(players) => match serde_json::from_value(players) {
+            Ok(players) => players,
+            Err(error) => {
+                eprintln!("! \"players\" must be a list of {{ id, seat, name }}: {error}");
+                return ExitCode::from(2);
+            }
+        },
+    };
     let config = GameConfig {
         ruleset: ruleset.id().to_string(),
         ruleset_version: ruleset.version().to_string(),
-        players: Vec::new(),
+        players,
     };
     let mut session = match ruleset.create(config, setup) {
         Ok(session) => session,
