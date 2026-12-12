@@ -147,8 +147,24 @@
   interactions:
     - An exception to what TB-INVESTIGATOR-LEARNS requires of a sober and healthy Investigator; that a drunk or poisoned player may get false information is the general rule (D52).
     - Telling a drunk or poisoned Investigator that no Minions are in play instead is TB-INVESTIGATOR-MALFUNCTION-ZERO (house rule D63).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.investigator.poisoned-shown-wrong-players-and-minion,
+      tb.investigator.poisoned-shown-true,
+      tb.investigator.poisoned-shown-off-script-minion-refused and
+      tb.investigator.poisoned-told-no-minions against en-inferred-investigator
+      investigator.4 with zh-wiki-investigator 规则细节 third bullet, D84 and D63:
+      the poisoned Investigator is still asked; wrong players with a wrong
+      Minion (the Baron, not in play) and the true answer are both accepted; the
+      Imp, the Chef, the Godfather (edition bmr in script-tool roles.json) and
+      the same player as both are refused; "no Minions" is offered and accepted.
+      Wrong players alone and a wrong character alone are not separate cases;
+      the fixture showing both covers the line. Promotion unbuilt: no shell, so
+      the fixtures were not run.
 
 - id: TB-INVESTIGATOR-MALFUNCTION-ZERO
   ruleset: tb
@@ -164,5 +180,16 @@
     - The engine choosing to tell the Investigator so in the Storyteller's place.
   interactions:
     - en-wiki-investigator and zh-wiki-investigator do not say it, and investigator.4 (en-inferred-investigator) speaks only of the case where a Minion character is shown; this local ruling follows the Librarian's "0" (TB-LIBRARIAN-MALFUNCTION-ZERO, librarian.3) and the outcome the ruling on investigator.1 gave (TB-INVESTIGATOR-ZERO). With TB-INVESTIGATOR-MALFUNCTION, the options of a drunk or poisoned Investigator.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.investigator.poisoned-told-no-minions against house
+      rule D63: with the Poisoner in play and the Investigator poisoned,
+      no_minions is offered on a pending Storyteller decision and
+      InvestigatorShownNoMinions is accepted and recorded. The same offer is
+      asserted in tb.investigator.poisoned-shown-wrong-players-and-minion,
+      -shown-true and -shown-off-script-minion-refused, also read in full.
+      Promotion unbuilt: no shell, so the fixtures were not run.

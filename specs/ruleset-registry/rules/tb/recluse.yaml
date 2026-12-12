@@ -106,8 +106,24 @@
     - The Storyteller is asked about a dead Recluse's registration exactly as about a living Recluse's.
   forbidden:
     - Treating the Recluse's death as ending the Recluse's registering.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.recluse.dead-registers-as-imp-to-undertaker against
+      en-wiki-recluse (the ability line, "even if dead"; Examples, fourth
+      example, the executed Recluse shown to the Undertaker as the Imp) and
+      zh-wiki-recluse 角色能力 ("即使你已死亡"), under the ruling on recluse.1 and
+      D64, D65, D76: the executed, dead Recluse's character registration is
+      asked first with the Undertaker's context, exactly as for a living
+      Recluse; a Townsfolk and another Outsider are refused; registered as the
+      Imp, the Undertaker is offered only the Imp. The night-2 order (小恶魔
+      before 送葬者) was checked in zh-wiki-night-order. Only the character
+      registration is exercised while dead; a dead Recluse's alignment
+      registration has no fixture, though the one required clause is covered.
+      Promotion unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-RECLUSE-NO-OTHER-OUTSIDER
   ruleset: tb
@@ -121,8 +137,24 @@
     - Accepting an answer that names an Outsider other than the Recluse; the engine refuses it.
   interactions:
     - The ability line in both languages names only "a Minion or Demon" (en-wiki-recluse, Summary; zh-wiki-recluse, 角色能力), while the third Summary bullet in both says "an Outsider, Minion, or Demon" without naming the Outsider; this local ruling reads that Outsider as the Recluse itself. It is not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.recluse-registers-as-imp-shown-yes,
+      tb.investigator.recluse-registers-as-minion-shown-as-it,
+      tb.librarian-recluse-only-outsider-zero-allowed,
+      tb.ravenkeeper.chooses-recluse-registration-asked-first,
+      tb.recluse.dead-registers-as-imp-to-undertaker and
+      tb.slayer.shoots-recluse-registering-as-imp against house rule D64 and the
+      passages it reads (en-wiki-recluse and zh-wiki-recluse, the ability line
+      and the third Summary bullet): another Outsider (the Saint, or the Butler
+      to the Slayer) is refused in all six; the Recluse itself is accepted
+      (tb.librarian-recluse-only-outsider-zero-allowed), as are a Minion (the
+      Poisoner, the Scarlet Woman) and the Imp. Promotion unbuilt: no shell, so
+      the fixtures were not run.
 
 - id: TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS
   ruleset: tb

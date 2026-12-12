@@ -169,8 +169,30 @@
     - Showing a character that is not on the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12).
   interactions:
     - A drunk or poisoned Drunk is treated the same way (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunk.thinks-empath-shown-false-number,
+      tb.drunk.thinks-empath-shown-true-number,
+      tb.drunk.poisoned-still-asked-as-empath,
+      tb.chef-drunk-thinks-chef-shown-false-number,
+      tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring,
+      tb.investigator.drunk-thinks-investigator-shown-true,
+      tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players and
+      tb.washerwoman-drunk-shown-off-script-townsfolk-refused against
+      en-wiki-drunk Summary second bullet and How to Run, zh-wiki-drunk 角色简介
+      and 运作方式, and D84: every answer of the Empath's form (0, 1, 2) is
+      offered, poisoned or not; false answers (Empath 0, Chef 1, Fortune Teller
+      "yes", Washerwoman wrong players) and true ones (Empath 1, Investigator)
+      are accepted on pending decisions; answers outside the form (3, a Saint or
+      Scarlet Woman to the Washerwoman, the Imp to the Investigator) and the
+      off-script Grandmother are refused. The "outside the Drunk's belief" half
+      of the second forbidden clause is TB-DRUNK-BELIEF-SCOPE's, unimplemented,
+      and no information answer in Trouble Brewing can express it. Promotion
+      unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED
   ruleset: tb
