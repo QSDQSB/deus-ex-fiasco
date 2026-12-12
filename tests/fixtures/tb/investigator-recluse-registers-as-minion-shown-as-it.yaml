@@ -1,0 +1,129 @@
+id: tb.investigator.recluse-registers-as-minion-shown-as-it
+title: The Recluse's registration to the Investigator is asked first; registered as the Poisoner, the Recluse may be marked MINION and shown as the Poisoner
+ruleset: tb
+rules: [TB-INVESTIGATOR-LEARNS, TB-RECLUSE-REGISTERS-MINION-OR-DEMON, TB-RECLUSE-NO-OTHER-OUTSIDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. en-wiki-investigator, Examples, third
+    example: "Evin is the Recluse, and Marianna is the Imp. The Investigator
+    learns that either Evin or Marianna is the Poisoner. Here, the Recluse is
+    registering as a Minion—in this case, the Poisoner."; TB-INVESTIGATOR-LEARNS,
+    required, "the character shown is that Minion, the registered one where the
+    player registers". Six players (D75, 3/1/1/1), seats 1 to 6: p1
+    Investigator, p2 Soldier, p3 Mayor, p4 Recluse, p5 Scarlet Woman, p6 Imp; no
+    Poisoner in play, as the example leaves open. CloseEyes and Dusk (D70), no
+    Minion or Demon info with six players; 调查员 is the only first-night entry
+    in play (zh-wiki-night-order, 首个夜晚, D26; the Scarlet Woman, Recluse and
+    Imp have none). Whether the Recluse registers as a Minion changes the
+    Investigator's options, so by D76 and D65 the Storyteller is first asked
+    the Recluse's character registration for p1's ability as the Investigator,
+    a StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON, committed
+    as its own event (D68). The Saint is refused (D64,
+    TB-RECLUSE-NO-OTHER-OUTSIDER), the Mayor too (forbidden, "Registering as a
+    Townsfolk"). Registered as the Poisoner, a Minion on the script (the
+    Recluse's pages "do not limit the choice to characters in play"), p4 may be
+    marked as the Poisoner and p5 as the Scarlet Woman; a Minion registers, so
+    no_minions is false (TB-INVESTIGATOR-ZERO, forbidden). Refused: p4 as the
+    Scarlet Woman, the Imp marked, "no Minions". Accepted, as in the example:
+    p4 marked as the Poisoner, the Imp WRONG. Dawn follows, nobody dead.
+assumptions:
+  - The options of RecluseCharacterRegistration are not asserted; the Poisoner, a Trouble Brewing Minion, is allowed on every reading except one limited to characters in play, which the Recluse's entry excludes.
+  - The Recluse's alignment registration is not asked; the Investigator's ability shows characters, not alignments.
+  - InvestigatorLearns lists players in seat order, as in tb.investigator.learns-choice-between-two-minions, and cites TB-INVESTIGATOR-LEARNS.
+  - The registration decision and event cite TB-RECLUSE-REGISTERS-MINION-OR-DEMON alone; refusing the Saint rests on TB-RECLUSE-NO-OTHER-OUTSIDER without asserting a cited rule.
+  - The dawn and day-1 events and decision are as in tb.executions-day-without-execution-ends-at-eyes-closed.
+  - The registry notes the Recluse is implemented for the Librarian only; until it is implemented for the Investigator this fixture is expected to report UNSUPPORTED.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: mayor, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Investigator's options depend on whether the Recluse registers as a Minion, so that is asked first (D76).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+  - note: The Recluse never registers as another Outsider (D64).
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: saint }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor as a Townsfolk.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: mayor }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller registers the Recluse as the Poisoner, who is not in play.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+            character: poisoner
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: For this determination the Recluse is the Poisoner, not the Scarlet Woman.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp is a Demon, not a Minion.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p6, wrong: p4, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Minions are in play for this determination.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShownNoMinions }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: As in the source example, the Recluse and the Imp with the Poisoner; then dawn.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p4, wrong: p6, character: poisoner } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

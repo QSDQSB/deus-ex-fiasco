@@ -81,7 +81,7 @@
     - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).
     - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
-  # Implemented for the Librarian only; a Recluse in play still stops the Investigator as unsupported.
+  # Implemented for the Librarian, the Investigator, the Undertaker and the Ravenkeeper; only the first two have fixtures.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
