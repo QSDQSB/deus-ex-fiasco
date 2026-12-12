@@ -1,0 +1,93 @@
+id: tb.investigator.spy-only-minion-registers-as-non-minion
+title: The Spy, the only Minion, registering as a non-Minion, the Investigator learns that no Minions are in play
+ruleset: tb
+rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION, TB-INVESTIGATOR-ZERO, TB-SPY-SEES-GRIMOIRE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. The game of
+    tb.investigator.spy-only-minion-registers-as-minion: p1 Investigator, p2
+    Soldier, p3 Spy, p4 Imp, p5 Mayor. The Storyteller is asked how the Spy,
+    the only Minion, registers for p1's ability as the Investigator, and
+    answers NotAMinion (TB-INVESTIGATOR-SPY-AS-NON-MINION, permitted, "The
+    Storyteller chooses either"; en-inferred-investigator investigator.2 with
+    zh-wiki-investigator, 规则细节, "调查员可能会将间谍当作非爪牙角色，从而得知没有爪牙在场").
+    No other player is or registers as a Minion, so TB-INVESTIGATOR-ZERO
+    applies (ruling on investigator.1; zh-wiki-investigator, 角色能力,
+    "或者你会得知没有爪牙在场"): no player may be marked, "no Minions" may be told,
+    and the engine waits for the Storyteller to confirm it. Showing p3 as the
+    Spy is refused, since for this determination p3 does not register as a
+    Minion and the Investigator is sober and healthy (TB-INVESTIGATOR-LEARNS,
+    forbidden). The registration does not change the Spy's actual character
+    (TB-INVESTIGATOR-SPY-AS-NON-MINION, forbidden), so the view still has p3
+    as the Spy. The night goes on to the Spy (间谍 in zh-wiki-night-order, 首个夜晚).
+assumptions:
+  - Setup, seat order, and the shape and order of SpyMinionRegistration as in tb.investigator.spy-only-minion-registers-as-minion.
+  - With no player who may be marked, the Investigator is still asked with InvestigatorLearns, with no options and no_minions true, rather than with another prompt; the vocabulary has no other prompt for it.
+  - The ruleset's view is the vocabulary's View (common.rs), its players in seat order; only player, character and alignment are asserted.
+  - Kinds and cited rules of the Investigator's decision and event are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: spy, p4: imp, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-INVESTIGATOR-SPY-AS-NON-MINION
+          prompt:
+            type: SpyMinionRegistration
+            spy: p3
+            context: { ability_of: p1, character: investigator }
+            options: [Minion, NotAMinion]
+  - input:
+      decision: { rule: TB-INVESTIGATOR-SPY-AS-NON-MINION }
+      answer: { type: SpyRegisteredMinion, registered: NotAMinion }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredMinion
+            spy: p3
+            context: { ability_of: p1, character: investigator }
+            registered: NotAMinion
+          rules: [TB-INVESTIGATOR-SPY-AS-NON-MINION]
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, options: [], no_minions: true }
+      view:
+        players:
+          - { player: p1, character: investigator, alignment: Good }
+          - { player: p2, character: soldier, alignment: Good }
+          - { player: p3, character: spy, alignment: Evil }
+          - { player: p4, character: imp, alignment: Evil }
+          - { player: p5, character: mayor, alignment: Good }
+  - note: For this determination the Spy is not a Minion.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: spy } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShownNoMinions }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShownNoMinions, investigator: p1 }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] }

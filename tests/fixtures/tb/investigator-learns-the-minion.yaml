@@ -1,0 +1,99 @@
+id: tb.investigator.learns-the-minion
+title: A sober and healthy Investigator is shown the Minion's player, any other player, and that Minion
+ruleset: tb
+rules: [TB-INVESTIGATOR-LEARNS, TB-INVESTIGATOR-ZERO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. Seats 1 to 5: p1 Investigator,
+    p2 Soldier, p3 Scarlet Woman, p4 Imp, p5 Empath. The game opens with
+    CloseEyes for night 1 and Dusk (GEN-PHASE-DUSK, D70); five players, so no
+    Minion or Demon info. In the first-night order (zh-wiki-night-order, 首个夜晚,
+    D26) only 调查员 and then 共情者 act here (the Scarlet Woman, Imp and Soldier
+    have no first-night entry). TB-INVESTIGATOR-LEARNS (en-wiki-investigator, How
+    to Run, "put the Investigator's MINION reminder token by any Minion
+    character token, and put the Investigator's WRONG reminder token by any other
+    character token ... Show the character token marked MINION";
+    zh-wiki-investigator, 运作方式): the only player whose character is a Minion
+    is p3, so the only player who may be marked is p3, shown as her own
+    character, scarletwoman; the WRONG player may be any other player, the Demon
+    included ("any other character token"; zh 提示标记, 错误, "其他任意一个角色标记").
+    A single legal choice is still a pending decision (D4). A Minion is in play,
+    so "no Minions are in play" may not be told (TB-INVESTIGATOR-ZERO,
+    forbidden; ruling on investigator.1), and no_minions is false. Refused: the
+    Imp marked as a Minion (not a Minion), p3 shown as the Poisoner (not her
+    character; forbidden for a sober Investigator), the same player as both
+    (required: "different players"), p2 marked with p3 as WRONG (p2 is not a
+    Minion), and no Minions. Accepted: p3 marked, p4 WRONG, scarletwoman. The
+    Empath then wakes: alive neighbours p1 (clockwise, D61) and p4, so 1.
+assumptions:
+  - A five-player game of three Townsfolk, one Minion and one Demon is accepted as a setup; the distribution table is not pinned text.
+  - "`players` is the seat order, seats 1 to 5; clockwise is increasing seat (D61)."
+  - The Investigator's decision cites TB-INVESTIGATOR-LEARNS and the InvestigatorShown event cites it alone. Its kind is not asserted.
+  - The Empath's prompt is written as in tb.empath-spy-neighbor-registers-evil; its kind and rule are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: scarletwoman, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options: [{ marked: p3, characters: [scarletwoman] }]
+            no_minions: false
+  - note: The Imp is a Demon, not a Minion.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p2, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p3 is the Scarlet Woman; a sober Investigator may not be shown another Minion.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: poisoner } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The two players must be different players.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p3, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The MINION mark goes by the Minion, not by the Soldier.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p3, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A Minion is in play.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShownNoMinions }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The WRONG player may be any other player, here the Demon.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p4, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p4, character: scarletwoman } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }

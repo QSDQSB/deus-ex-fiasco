@@ -8,6 +8,10 @@
 //! rewrites only their entries at the end of `sources.yaml`. A full pin
 //! writes those entries too.
 //!
+//! `cargo pin files` fetches only the plan's `scriptToolFiles` and records
+//! them in `sources.yaml` where a full pin puts them, leaving every other pin
+//! as it is.
+//!
 //! It only fetches and records. What is pinned is decided in the plan, and a
 //! changed pin shows up as a diff for a person to read. Requests go through
 //! `curl`, so the machine's own proxy and certificate settings apply.
@@ -38,6 +42,8 @@ struct Plan {
     script_tool: String,
     editions: Vec<String>,
     excluded_teams: Vec<String>,
+    #[serde(default)]
+    script_tool_files: Vec<ToolFile>,
     en_wiki: Wiki,
     zh_wiki: Wiki,
     zh_helper: Helper,
@@ -58,6 +64,18 @@ struct Page {
     slug: String,
     title: String,
     authority: String,
+}
+
+/// A file of the script tool, pinned as it is.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ToolFile {
+    slug: String,
+    /// Path on the script tool's site.
+    path: String,
+    title: String,
+    /// A text the file must contain, so that another page served in its place is refused.
+    contains: String,
 }
 
 #[derive(Deserialize)]
@@ -217,6 +235,8 @@ fn script_tool(plan: &Plan) -> Result<(Vec<Pinned>, Vec<Character>), String> {
         )),
     });
 
+    pinned.extend(tool_files(plan, &today())?);
+
     let field = |role: &Value, key: &str| -> Result<String, String> {
         role.get(key)
             .and_then(Value::as_str)
@@ -240,6 +260,35 @@ fn script_tool(plan: &Plan) -> Result<(Vec<Pinned>, Vec<Character>), String> {
         }
     }
     Ok((pinned, characters))
+}
+
+/// The plan's `scriptToolFiles`, fetched by their path.
+fn tool_files(plan: &Plan, retrieved: &str) -> Result<Vec<Pinned>, String> {
+    let base = plan.script_tool.trim_end_matches('/');
+    plan.script_tool_files
+        .iter()
+        .map(|file| {
+            let url = format!("{base}/{}", file.path);
+            let bytes = curl(&url, &[])?;
+            if !String::from_utf8_lossy(&bytes).contains(&file.contains) {
+                return Err(format!("{url} does not contain \"{}\"", file.contains));
+            }
+            let name = file.path.rsplit('/').next().unwrap_or(&file.path);
+            Ok(Pinned {
+                id: format!("script-tool-{}", file.slug),
+                title: file.title.clone(),
+                authority: String::from("official"),
+                language: "en",
+                url,
+                version: retrieved.to_string(),
+                file: format!("specs/sources/script-tool/{name}"),
+                bytes,
+                notes: Some(String::from(
+                    "The file as served. It has no version of its own; the sha256 pins it.",
+                )),
+            })
+        })
+        .collect()
 }
 
 /// The current revision of each of `pages`, as the wiki's own wikitext.
@@ -463,22 +512,67 @@ fn sources_yaml(plan: &Plan, pinned: &[Pinned], retrieved: &str) -> String {
         quoted(&plan.ruleset_version)
     );
     for source in pinned {
-        out.push_str(&format!(
-            "  - id: {}\n    title: {}\n    authority: {}\n    language: {}\n    url: {}\n    version: {}\n    retrieved: {retrieved}\n    file: {}\n    sha256: {}\n",
-            source.id,
-            quoted(&source.title),
-            source.authority,
-            source.language,
-            quoted(&source.url),
-            quoted(&source.version),
-            source.file,
-            hex(&Sha256::digest(&source.bytes)),
-        ));
-        if let Some(notes) = &source.notes {
-            out.push_str(&format!("    notes: {}\n", quoted(notes)));
-        }
+        out.push_str(&entry(source, retrieved));
     }
     out
+}
+
+fn entry(source: &Pinned, retrieved: &str) -> String {
+    let mut out = format!(
+        "  - id: {}\n    title: {}\n    authority: {}\n    language: {}\n    url: {}\n    version: {}\n    retrieved: {retrieved}\n    file: {}\n    sha256: {}\n",
+        source.id,
+        quoted(&source.title),
+        source.authority,
+        source.language,
+        quoted(&source.url),
+        quoted(&source.version),
+        source.file,
+        hex(&Sha256::digest(&source.bytes)),
+    );
+    if let Some(notes) = &source.notes {
+        out.push_str(&format!("    notes: {}\n", quoted(notes)));
+    }
+    out
+}
+
+/// Pins only the plan's `scriptToolFiles`: replaces their entries in
+/// `sources.yaml`, or adds them after the last script tool entry, as a full
+/// pin orders them. Every other line stays as it is.
+fn pin_files(root: &Path) -> Result<usize, String> {
+    let plan_text = fs::read_to_string(root.join("specs/ruleset-registry/pin-plan.yaml"))
+        .map_err(|error| format!("pin-plan.yaml: {error}"))?;
+    let plan: Plan =
+        serde_saphyr::from_str(&plan_text).map_err(|error| format!("pin-plan.yaml: {error}"))?;
+    let retrieved = today();
+    let files = tool_files(&plan, &retrieved)?;
+    let path = root.join("specs/ruleset-registry/sources.yaml");
+    let current = fs::read_to_string(&path).map_err(|error| format!("sources.yaml: {error}"))?;
+    // Each chunk is the header, one entry, or the inferred section's comment.
+    let mut chunks: Vec<String> = Vec::new();
+    for line in current.split_inclusive('\n') {
+        match chunks.last_mut() {
+            Some(chunk) if !line.starts_with("  - id: ") && line != INFERRED_SECTION => {
+                chunk.push_str(line);
+            }
+            _ => chunks.push(String::from(line)),
+        }
+    }
+    let ids: Vec<String> = files
+        .iter()
+        .map(|file| format!("  - id: {}\n", file.id))
+        .collect();
+    chunks.retain(|chunk| !ids.iter().any(|id| chunk.starts_with(id.as_str())));
+    let after = chunks
+        .iter()
+        .rposition(|chunk| chunk.starts_with("  - id: script-tool-"))
+        .ok_or("sources.yaml lists no script tool entry")?;
+    for (offset, file) in files.iter().enumerate() {
+        fs::write(root.join(&file.file), &file.bytes)
+            .map_err(|error| format!("{}: {error}", file.file))?;
+        chunks.insert(after + 1 + offset, entry(file, &retrieved));
+    }
+    fs::write(&path, chunks.concat()).map_err(|error| format!("sources.yaml: {error}"))?;
+    Ok(files.len())
 }
 
 fn pin(root: &Path) -> Result<(), String> {
@@ -731,11 +825,17 @@ fn main() -> ExitCode {
             })
         }),
         Some("inferred") => write_inferred(&root),
+        Some("files") => pin_files(&root),
         Some(other) => Err(format!(
-            "unknown mode \"{other}\"; run `cargo pin` or `cargo pin inferred`"
+            "unknown mode \"{other}\"; run `cargo pin`, `cargo pin inferred` or `cargo pin files`"
         )),
     };
-    match outcome.map(|count| eprintln!("{count} inferred English texts recorded")) {
+    let what = if mode.as_deref() == Some("files") {
+        "script tool files pinned; read the diff before committing"
+    } else {
+        "inferred English texts recorded"
+    };
+    match outcome.map(|count| eprintln!("{count} {what}")) {
         Ok(()) => ExitCode::SUCCESS,
         Err(problem) => {
             eprintln!("Pinning failed.\n{problem}");

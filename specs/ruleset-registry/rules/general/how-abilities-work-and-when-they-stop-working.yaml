@@ -147,33 +147,18 @@
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
-  title: When a first-night information ability of a character created mid-game is resolved is not settled beyond "most after the night's death-causing effects"
+  title: A character created during the game acts at its own place in the night order
   source:
-    ref: en-inferred-important-details
-    locator: how-abilities-work-and-when-they-stop-working.2
-    quote: "But note that the great majority of abilities that gain information should be resolved after all effects that cause death."
-  sourceZh:
-    ref: zh-wiki-important-details
-    locator: 二、角色能力, 8
-    quote: "但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。"
-  timing: >-
-    The night a character with a first-night ability is created mid-game
-    (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT). The owner ruled that the Chinese
-    text applies (D29). The sentence before it, only in the Chinese text, has
-    such an ability resolved as soon as possible ("这些角色会尽可能快地进行进场能力的效果结算").
+    houseRule: D74, the owner, 2026-12-12
+  timing: The night a character with a first-night ability is created mid-game (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT).
   required:
-    - The engine stops and asks the Storyteller when the ability is resolved, offering only moments after every effect of that night that can cause death, for an ability that gains information.
-  adjudication:
-    - Whether the ability is one of "the great majority" of information abilities; the texts do not say which are not.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    The text says "the great majority" of information abilities, not all, and
-    names no exception; and "as soon as possible" is in the Chinese text only,
-    outside the inferred passage, with no place in the night order given. In
-    Trouble Brewing the only character created mid-game is the Imp
-    (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts
-    "Each night*", not on the first night, so the gap does not reach the
-    Trouble Brewing prototype.
+    - The ability is resolved at that character's place in the night order (GEN-PHASE-NIGHT-ORDER), as any other ability is.
+  forbidden:
+    - Moving it elsewhere in the night because it gains information, or asking the Storyteller when to resolve it.
+  interactions:
+    - "zh-wiki-important-details (二、角色能力, 8, \"但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。\"; inferred in en-inferred-important-details, how-abilities-work-and-when-they-stop-working.2, \"But note that the great majority of abilities that gain information should be resolved after all effects that cause death.\") names no exception to \"the great majority\", and the sentence before it, only in the Chinese text that the owner ruled applies (D29), has such an ability resolved \"as soon as possible\" (\"这些角色会尽可能快地进行进场能力的效果结算\") with no place in the night order given. This local ruling settles it by the night order, as D57 and D68 do, and is not an official rule."
+    - In Trouble Brewing the only character created mid-game is the Imp (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts "Each night*", not on the first night.
+  status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-DEATH-TRIGGER-TIMING
   ruleset: tb

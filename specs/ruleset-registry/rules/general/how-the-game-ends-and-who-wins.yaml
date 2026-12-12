@@ -134,38 +134,26 @@
     - Telling the players which team won is a separate event, recorded once the Storyteller confirms it was declared (zh-wiki-rules-summary, 四、游戏结束, "宣布善良阵营获胜"; en-wiki-mayor, How to Run, "declare that the game ends and good wins").
   forbidden:
     - Both teams winning, or neither, at the end of the game.
-    - Any new phase, nomination or ability use after the win, other than what GEN-END-PENDING-AT-WIN leaves open.
+    - Any new phase, nomination or ability use after the win, or resolving an effect still waiting from the event that met the win condition (GEN-END-PENDING-AT-WIN, house rule D72).
   interactions:
     - A dead player's share in the win is GEN-DEATH-WINS-WITH-TEAM.
-    - Neither text says whether an effect that the same event also triggers (an ability triggered by the same death) is resolved before the game ends; that is GEN-END-PENDING-AT-WIN.
+    - An effect that the same event also triggers (an ability triggered by the same death) is not resolved once the game ends (GEN-END-PENDING-AT-WIN, house rule D72).
   status: UNIMPLEMENTED
 
 - id: GEN-END-PENDING-AT-WIN
   ruleset: tb
-  title: Whether effects triggered by the same event as a win are resolved before the game ends is not settled
+  title: A game ends as soon as a win condition is met, and an effect still waiting from the same event is not resolved
   source:
-    ref: en-wiki-glossary
-    locator: "Alive"
-    quote: "As long as three or more players are alive, the game continues."
-  sourceZh:
-    ref: zh-wiki-glossary
-    locator: "存活"
-    quote: "有三人以上的玩家存活时，游戏就会持续进行。"
+    houseRule: D72, the owner, 2026-12-12
   timing: >-
     When a win condition is met while another rule's effect triggered by the
     same event is still to be resolved (an ability triggered by the same
     death, resolved at once or later under GEN-ABILITY-DEATH-TRIGGER-TIMING).
   required:
-    - The engine stops and asks the Storyteller whether the pending effect is resolved before the game ends.
+    - The game ends at once with the win (GEN-END-TEAM-WINS); the waiting effect is not resolved.
   forbidden:
-    - Resolving the pending effect, or ending the game without it, without the Storyteller's answer.
+    - Resolving the waiting effect before or after the game ends, or asking the Storyteller whether to.
   interactions:
-    - The rules that do settle such an order for themselves are applied first and are not open (TB-SCARLETWOMAN-BECOMES-DEMON, "Checked before the general rule that good wins when the Demon dies"; TB-IMP-SELF-KILL).
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    Both texts state the win conditions without a delay ("If the Demon dies,
-    good wins", "如果所有恶魔都死亡，善良阵营获胜") and say the game continues as long
-    as three or more are alive, but neither says whether another effect
-    triggered by the same event (a death that both ends the game and triggers
-    an ability) is resolved first. D68 orders a step before its consequences;
-    it does not order two consequences of one step. The owner has not ruled.
+    - The rules that do settle such an order for themselves are applied first (TB-SCARLETWOMAN-BECOMES-DEMON, "Checked before the general rule that good wins when the Demon dies"; TB-IMP-SELF-KILL).
+    - "en-wiki-glossary and zh-wiki-glossary state the win conditions without a delay and say the game continues as long as three or more players are alive (Alive, \"As long as three or more players are alive, the game continues.\"; 存活, \"有三人以上的玩家存活时，游戏就会持续进行。\"), but neither says whether another effect triggered by the same event is resolved first. This local ruling settles it, and is not an official rule."
+  status: UNIMPLEMENTED

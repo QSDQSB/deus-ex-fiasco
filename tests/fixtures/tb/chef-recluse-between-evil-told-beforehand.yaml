@@ -1,0 +1,62 @@
+id: tb.chef-recluse-between-evil-told-beforehand
+title: With a Recluse between two evil players, the Storyteller is first asked whether the players were told beforehand, and nothing else answers that question
+ruleset: tb
+rules: [TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. The same table as
+    tb.chef-recluse-between-evil-not-told-registers-evil: the Recluse (p3) sits
+    between the Imp (p2) and the Scarlet Woman (p4). Whether the players were
+    told beforehand is the Storyteller's statement, which the engine cannot
+    observe and must not assume (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND,
+    adjudication and forbidden), so it is asked first, and an answer that is
+    not that statement (a number, or a registration) is refused. The answer
+    "told" is deliberately not given: with the players told, the Recluse may
+    register differently in each pair (permitted; en-wiki-chef, Examples,
+    fourth example, "The Chef learns a "1""), but neither the entry nor the
+    source says how that is then asked (one registration question per pair,
+    or the Chef offered 0, 1 and 2), and RegistrationContext names no pair, so
+    the events and pending decisions of that step cannot be written from the
+    source. The "not told" answer is covered by
+    tb.chef-recluse-between-evil-not-told-registers-evil and -good.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - "Open point, not asserted: what follows ChefToldBeforehand { told: true } (the events committed and the decisions pending). The source and the vocabulary do not fix how per-pair registration is asked; the fixture stops before that answer and should be extended once that is settled."
+  - The statement is asked before the Recluse's registration, since the number of registration questions depends on it; neither source orders the two questions.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: A number does not answer whether the players were told; the engine may not skip the statement.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor does a registration of the Recluse; the statement comes first.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

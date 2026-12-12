@@ -1,0 +1,59 @@
+id: tb.chef-drunk-thinks-chef-shown-false-number
+title: The Drunk who thinks they are the Chef is woken with the Chef's prompt and may be shown a false number
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 6: p1 the Drunk who thinks they are the
+    Chef, p2 Imp, p3 Soldier, p4 Scarlet Woman, p5 Empath, p6 Mayor. Opening
+    as D70; six players, so no Minion or Demon info; first-night order (D26)
+    Chef (厨师), then Empath. en-wiki-drunk, How to Run, "If that character
+    would wake to act at night, the Drunk wakes to act" (TB-DRUNK-ACTS-AS-TOWNSFOLK),
+    so p1 is asked with the Chef's prompt ChefLearns (vocabulary/drunk.rs: the
+    Drunk has no prompt of its own). en-wiki-drunk, Summary, "the Storyteller
+    may give them false information instead" (TB-DRUNK-FALSE-INFO); the
+    TB-CHEF-PAIRS interaction says the same of a drunk Chef. The true count is
+    0 (p2 and p4 are not neighbors); the Storyteller shows 1, which is accepted
+    and recorded as shown to p1.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The number shown to the Drunk is recorded with the Chef's event ChefShown, naming the Drunk as `chef`, as vocabulary/drunk.rs says the Drunk is asked with the Townsfolk's prompts.
+  - The options of the prompt are not asserted; the Chef pages do not bound the numbers of the Chef's form ("0, 1, 2, etc."). Only that 1 is accepted is asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: imp, p3: soldier, p4: scarletwoman, p5: empath, p6: mayor }
+  drunk: [{ player: p1, townsfolk: chef }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1 }
+  - note: The true count is 0; the Storyteller shows 1.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

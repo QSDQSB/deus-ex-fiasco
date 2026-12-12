@@ -1,0 +1,60 @@
+id: tb.chef-recluse-not-asked-without-evil-neighbor
+title: A Recluse whose neighbors are both good cannot change the Chef's count, so the Storyteller is not asked
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 6: p1 Chef, p2 Recluse, p3 Soldier, p4
+    Imp, p5 Empath, p6 Scarlet Woman. The Recluse's neighbors are the Chef and
+    the Soldier, who are good and cannot register otherwise, so whatever the
+    Recluse registers as, neither p1-p2 nor p2-p3 is a pair of evil players.
+    The Imp and the Scarlet Woman are not neighbors (p5 is between them). So
+    the count is 0 whatever the Recluse registers as, and by D65
+    (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS) the Storyteller is not asked. A
+    sober and healthy Chef is then offered only 0 (TB-CHEF-PAIRS; D4); 1 is
+    refused. Opening as D70; six players, so no Minion or Demon info; Chef then
+    Empath (D26).
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The Chef's count "depends on" the Recluse only if some registration would change the number; here none can.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: recluse, p3: soldier, p4: imp, p5: empath, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: No registration question; the Chef is asked directly.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

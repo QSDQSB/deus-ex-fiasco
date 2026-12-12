@@ -8,6 +8,10 @@ scriptTool: https://script.bloodontheclocktower.com
 editions: [tb, bmr, snv]
 # Characters of these teams are left out (the specification excludes Travellers).
 excludedTeams: [traveller]
+# Files of the script tool pinned as they are, by their path on the site, each
+# with a text it must contain. `cargo pin files` pins only these (D75).
+scriptToolFiles:
+  - { slug: print-template, path: typst/data.typ, title: Script tool print template, contains: playerCountTable }
 
 # The official wiki. Every character of the editions above is pinned by its
 # name in the script tool's data, as well as the pages listed here.

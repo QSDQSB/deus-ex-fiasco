@@ -1,0 +1,69 @@
+id: tb.chef-poisoned-neighbor-still-counted
+title: A poisoned evil player still counts in a pair, and a sober Chef is offered only the true count
+ruleset: tb
+rules: [TB-CHEF-PAIRS, GEN-DRUNK-POISON-TARGET-NORMAL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 5: p1 Chef, p2 Poisoner, p3 Imp, p4
+    Soldier, p5 Empath. Opening as D70; five players, so no Minion or Demon
+    info; first-night order (D26) Poisoner, Chef, Empath. The Poisoner chooses
+    the Imp, who is poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). Poison
+    takes away an ability, not an alignment, and abilities used on a poisoned
+    player work normally (GEN-DRUNK-POISON-TARGET-NORMAL; GEN-DRUNK-POISON-FALSE-INFO,
+    forbidden, "Allowing false information because the player the ability
+    looks at is drunk or poisoned"). So p2 and p3 are still a pair of evil
+    neighbors, the Chef is sober and healthy, and 1 is the only legal number
+    (TB-CHEF-PAIRS); 0 is refused.
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
+  - The Poisoner's options and the rule ids cited by the Poisoner's and Chef's events are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: poisoner, p3: imp, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p2 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p2 } }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p2, target: p3 }
+        - event: { type: PoisonedByPoisoner, player: p3, poisoner: p2 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [1] }
+  - note: The poisoned Imp is still evil; the sober Chef may not be shown 0.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }
