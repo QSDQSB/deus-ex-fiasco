@@ -1,0 +1,68 @@
+id: tb.nominations-refused-at-night
+title: During the first night, a nomination is refused and nominations cannot be opened
+ruleset: tb
+rules: [GEN-NOM-OPEN]
+provenance:
+  independent: true
+  basis: >-
+    GEN-NOM-OPEN forbids accepting a nomination at night; nominations are
+    made in the day once the Storyteller calls for them (zh-wiki-rules-summary,
+    三、白天阶段, 2.提名与投票, "由说书人宣布白天进入提名环节"; en-wiki-rules-explanation,
+    Before the First Nomination). Night 1 begins at the Storyteller's dusk
+    signal (GEN-PHASE-DUSK, the first night included). Five players, so no
+    Minion or Demon info; of the characters in play only the Empath has a
+    first-night entry (zh-wiki-night-order, 首个夜晚, D26), so after dusk the
+    engine waits on the Empath's number. The Empath at p1 has alive neighbors
+    p2 (clockwise, D61) and p5 (TB-EMPATH-ALIVE-NEIGHBORS); the Soldier is good
+    and the Imp evil, neither registers otherwise, and the Empath is sober and
+    healthy, so 1 is the only legal number (TB-EMPATH-COUNT), still pending
+    (D4). While the night waits there, neither a nomination nor a call for
+    nominations is accepted.
+assumptions:
+  - "`players` is the seat order; seat numbers increase clockwise (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
+  - The opening advance commits nothing and asks only for the dusk signal of night 1 (CloseEyes, PhaseControl, citing GEN-PHASE-DUSK as its vocabulary doc comment does), and Dusk cites GEN-PHASE-DUSK.
+  - The Empath's decision cites TB-EMPATH-COUNT, as in the existing Empath fixtures.
+  - An answer sent to a decision it does not answer is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - note: It is night; a nomination is refused.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: It is night; nominations cannot be called for.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: OpenNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Self-nomination is no exception at night.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: Nominated, nominator: p1, nominee: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

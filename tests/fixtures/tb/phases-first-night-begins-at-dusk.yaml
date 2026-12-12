@@ -1,0 +1,70 @@
+id: tb.phases-first-night-begins-at-dusk
+title: The game begins with night 1, which starts only at dusk when the Storyteller says the players have closed their eyes
+ruleset: tb
+rules: [GEN-PHASE-ALTERNATE, GEN-PHASE-DUSK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from GEN-PHASE-ALTERNATE (en-wiki-glossary, Night: "The game
+    begins with the night phase."; zh-wiki-glossary, 夜晚) and GEN-PHASE-DUSK
+    (en-wiki-glossary, Dusk: "The start of a night, just after the players close
+    their eyes."; zh-wiki-glossary, 黄昏). zh-wiki-rules-summary, 二、2 gives the
+    same procedure: "让所有玩家闭眼，然后进入黄昏" and "夜晚来临时，告诉所有玩家闭上眼睛 ...
+    然后依照夜晚顺序表从上到下进行行动". So the opening advance commits nothing and
+    leaves one decision: the Storyteller's signal that the players have closed
+    their eyes for night 1 (CloseEyes, a PhaseControl decision citing
+    GEN-PHASE-DUSK, as phases.rs documents it). Opening nominations then is
+    refused (a game does not begin with a day), and so is a night action before
+    the signal. Once the signal is given, dusk of night 1 is its own event, and
+    the first-night order (zh-wiki-night-order, 首个夜晚, D26) is followed: with
+    five players there is no Minion or Demon info ("如果有七名或更多玩家"), no
+    Trouble Brewing character acts at 黄昏, and of the characters here only the
+    Poisoner has a first-night entry (投毒者; the Soldier, Virgin, Ravenkeeper and
+    Imp have none). So the Poisoner's choice is the only pending decision, with
+    every player as an option (TB-POISONER-CHOICE, "any player", as in
+    tb.poisoner.first-night-choice-poisons).
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - Setup itself commits no event, since nothing here needs a setup decision.
+  - Options of PoisonerChooses are listed in seat order, which is also the order of the player ids.
+  - The Dusk event cites GEN-PHASE-DUSK alone, as phases.rs documents it.
+  - An answer of another decision's type, sent to the CloseEyes decision, is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: poisoner, p3: virgin, p4: imp, p5: ravenkeeper }
+steps:
+  - note: The game begins with a night, and that night begins only at the Storyteller's signal.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - note: The game does not begin with a day, so nominations cannot be opened now.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: OpenNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: No night action is taken before the players have closed their eyes.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: PoisonerChose, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The signal is dusk of night 1; then the first entry of the first-night order with work to do is the Poisoner.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] }
