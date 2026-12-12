@@ -39,8 +39,21 @@
     - Treating the death and its public announcement as one fact (GEN-DEATH-ANNOUNCED-NOT-HOW).
   interactions:
     - A player already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-attempt-is-not-death-and-death-announced-by-name
+      and compared it with en-wiki-glossary (Dead) and zh-wiki-glossary (死亡): the
+      attack on the Soldier commits no Died, the Virgin's death is its own Died
+      event after the attack, the view shows her Dead, and she keeps one vote
+      token (offered a vote, VoteTokenRemoved after it). The forbidden "execution
+      as a death" was checked in tb.executions-dead-player-votes-once-and-is-executed
+      (every step read): the dead p1 is executed with no Died. Died is matched
+      without its cited rules (assumption; does not decide the outcome). Unbuilt:
+      the build has not run this promotion.
 
 - id: GEN-DEATH-LOSES-ABILITY
   ruleset: tb
@@ -62,8 +75,22 @@
   interactions:
     - TB-POISONER-ENDS applies this rule to the Poisoner.
     - Losing an ability to drunkenness or poisoning is the general rule of drunkenness and poisoning, not this one; a drunk or poisoned player is still woken (en-wiki-states, "a drunk Monk still wakes each night"), a dead one is not (GEN-DEATH-NOT-WOKEN).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-poisoner-executed-poison-ends-at-once and
+      compared it with en-wiki-abilities ("If a character dies, they lose their
+      ability immediately and any of its persistent effects end", and the
+      Poisoner "until dusk" example) and zh-wiki-important-details (二、3): the
+      Poisoner's execution and death end the Mayor's poisoning at once
+      (PoisonEnded PoisonerDied right after Died, view poisoned_by null) during
+      the day, and the dead Poisoner is not woken on night 2. The order of
+      PoisonEnded against ExecutionAnnounced is an assumption the sources leave
+      open and does not change the outcome. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-DEATH-NOT-WOKEN
   ruleset: tb
@@ -87,8 +114,20 @@
   interactions:
     - Except where GEN-DEATH-KEEPS-ABILITY keeps the ability.
     - Being dead, not having no ability, is what stops the waking; drunk and poisoned players are woken (GEN-DEATH-LOSES-ABILITY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.red-herring-ends-when-fortune-teller-dies
+      and compared it with en-wiki-abilities ("they do not get to wake up later
+      that night to use their ability") and zh-wiki-important-details (二、1): the
+      Fortune Teller killed by the Imp is not woken at their later place that
+      night and dawn follows. Later nights were checked in
+      tb.death-poisoner-executed-poison-ends-at-once and
+      tb.death-ravenkeeper-woken-once-after-death (every step read). Unbuilt: the
+      build has not run this promotion.
 
 - id: GEN-DEATH-KEEPS-ABILITY
   ruleset: tb
@@ -110,8 +149,18 @@
     - An exception to GEN-DEATH-LOSES-ABILITY and GEN-DEATH-NOT-WOKEN.
     - Each such ability is registered with its character; this rule only says that death does not stop it.
     - The ability is still lost while the player is drunk or poisoned (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."); that is the general rule of drunkenness and poisoning.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-ravenkeeper-woken-once-after-death and compared
+      it with en-wiki-abilities ("If the ability says “even if dead” or happens
+      when the character dies, it does so.") and zh-wiki-important-details (二、4):
+      the Ravenkeeper killed on night 2 is woken after death and shown the Imp;
+      on night 3 the dead Ravenkeeper is not woken again (the forbidden
+      extension). Unbuilt: the build has not run this promotion.
 
 - id: GEN-DEATH-CANNOT-NOMINATE
   ruleset: tb
@@ -129,8 +178,19 @@
     - A nomination by a dead player is refused.
   interactions:
     - Who may be nominated, and how often, is the rule of nominations. en-wiki-glossary (Nomination) says the same in "Only alive players may nominate."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.executions-dead-player-votes-once-and-is-executed and
+      tb.death-attempt-is-not-death-and-death-announced-by-name and compared them
+      with en-wiki-rules-explanation (Before the First Nomination, "you may no
+      longer nominate") and zh-wiki-rules-explanation: the dead player is left out
+      of the nominators offered and their nomination is refused (INVALID_INPUT),
+      while they may still be nominated. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-DEATH-ONE-VOTE
   ruleset: tb
@@ -155,8 +215,20 @@
   interactions:
     - The token is gained at the death (GEN-DEATH-DIES).
     - How votes are counted, and who may support an exile (en-wiki-glossary, Exile, "even dead players without a vote token"), are the rules of voting and of exile.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.executions-dead-player-votes-once-and-is-executed and
+      tb.death-attempt-is-not-death-and-death-announced-by-name and compared them
+      with en-wiki-glossary (Vote token) and zh-wiki-glossary (投票标记): a dead
+      player with a token is offered the vote, the vote is counted, and
+      VoteTokenRemoved follows; once spent, the player is no longer offered a
+      vote and an answer counting them is refused. VoteTokenRemoved after
+      VoteTallied follows zh-wiki-rules-summary and does not change the outcome.
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-DEATH-CANNOT-DIE-AGAIN
   ruleset: tb
@@ -177,8 +249,20 @@
     - A second death event for the same player while they stay dead.
   interactions:
     - A dead player may still be executed (en-wiki-states, "even dead players may be executed again"); that is the rule of executions, and the execution causes no death under this rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.imp.attack-on-dead-player-kills-nobody and compared it
+      with en-wiki-states (Life and Death, "they do not die again, and the group
+      does not learn that they died last night") and zh-wiki-important-details
+      (三、1): the Imp's attack on the dead Virgin is recorded, no Died or
+      DeathAnnounced follows, and dawn announces that nobody died. The execution
+      of a dead player without a death was checked in
+      tb.executions-dead-player-votes-once-and-is-executed (every step read).
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-DEATH-WINS-WITH-TEAM
   ruleset: tb
@@ -198,8 +282,19 @@
     - Leaving a player out of the winners or losers because they are dead.
   interactions:
     - When a team wins is the rule of how the game ends.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-dead-player-wins-with-team and compared it with
+      en-wiki-rules-explanation (Before the Game Starts, "you still win or lose
+      when your team wins or loses") and zh-wiki-rules-explanation: GameWon names
+      the good team, and the final view keeps the dead Virgin Good and the dead
+      Imp Evil. The vocabulary records the win by team, with no list of winners,
+      so no dead player can be left out. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-DEATH-CHARACTER-NOT-REVEALED
   ruleset: tb
@@ -219,8 +314,18 @@
     - Revealing the dead player's character to the players because they died.
   interactions:
     - What the public learns of the death is GEN-DEATH-ANNOUNCED-NOT-HOW.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-character-not-revealed-on-execution-or-kill and
+      compared it with zh-wiki-rules-summary (三、3, "死亡玩家的角色不会公开。") and
+      its inferred English: every event of the execution and of the night kill is
+      listed, and the only public events are ExecutionAnnounced and
+      DeathAnnounced, whose vocabulary has no character field. Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-DEATH-ANNOUNCED-NOT-HOW
   ruleset: tb
@@ -245,5 +350,16 @@
   interactions:
     - It never names the character either (GEN-DEATH-CHARACTER-NOT-REVEALED).
     - A player who did not die, for example under GEN-DEATH-CANNOT-DIE-AGAIN, is not announced as dead.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.death-attempt-is-not-death-and-death-announced-by-name
+      and compared it with en-wiki-abilities ("they only learn which players died,
+      not how") and zh-wiki-important-details (二、2): DeathAnnounced is its own
+      event after Died and Dawn, naming p3 only, and the Soldier who survived the
+      attack is not announced. DeathAnnounced has only a player field in the
+      vocabulary, so it cannot carry a cause. Unbuilt: the build has not run this
+      promotion.

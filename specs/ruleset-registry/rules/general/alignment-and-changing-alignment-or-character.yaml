@@ -39,8 +39,20 @@
   interactions:
     - Where it starts is GEN-TYPE-STARTING-ALIGNMENT.
     - Registering as an alignment does not change it (GEN-ALIGN-REGISTERED-NOT-ACTUAL).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-starting-alignment-fifteen-players-with-baron and
+      tb.types-starting-alignment-ten-players-fortune-teller, and compared them
+      with en-wiki-states ("At any given time, a player is either good or evil."),
+      zh-wiki-important-details (三、2) and the glossaries (Alignment / 阵营): every
+      player in the view has exactly one alignment, Good or Evil, held by the
+      player. Alignment as team was checked in tb.death-dead-player-wins-with-team
+      (every step read): GameWon names a team, and the players of that alignment
+      are its members. Unbuilt: the build has not run this promotion.
 
 - id: GEN-ALIGN-REGISTERED-NOT-ACTUAL
   ruleset: tb

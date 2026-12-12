@@ -41,8 +41,22 @@
     - Deferring an ability's effect to dawn or any later point that its text does not name.
   interactions:
     - An ability triggered by its character's death may be resolved at once or later; that is GEN-ABILITY-DEATH-TRIGGER-TIMING.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.killed-empath-not-woken-later,
+      tb.drunkenness.poisoner-killed-empath-regains-true-count,
+      tb.empath.at-dawn-neighbor-killed-tonight-skipped and
+      tb.spy.not-asked-when-monk-protects-and-imp-attacks-it, and compared them
+      with en-wiki-abilities ("When used, abilities work immediately.") and
+      zh-wiki-important-details (二、1): the Imp's kill is committed at once, so
+      the killed Empath is not woken later and a living Empath counts past a
+      neighbour killed earlier that night; the Poisoner's death makes their
+      target healthy before the Empath acts; the Monk's protection stops the
+      Imp's later attack. Unbuilt: the build has not run this promotion.
 
 - id: GEN-ABILITY-OWN-INFORMATION
   ruleset: tb
@@ -67,8 +81,23 @@
     - Telling a protected player they were protected, or the players which ability killed whom (en-wiki-abilities, "they only learn which players died, not how").
   interactions:
     - The announcement of deaths is GEN-DEATH-ANNOUNCED-NOT-HOW.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.killed-empath-not-woken-later,
+      tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned and
+      tb.spy.not-asked-when-monk-protects-and-imp-attacks-it, and compared them
+      with en-wiki-abilities ("Only tell a player what their own character’s
+      ability says they learn.", the Scarlet Woman and death examples) and
+      zh-wiki-important-details (二、2): every event is listed, and the only
+      things delivered are each player's own information, Minion and Demon info,
+      the new Imp's ShowNewImp, and the dawn announcement of who died. Nothing
+      tells the protected Spy or the Monk of the protection or the attack, and
+      nothing tells the others of the Baron becoming the Imp. Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-ABILITY-STORYTELLER-CHOOSES
   ruleset: tb
@@ -147,8 +176,24 @@
     - Keeping any effect of the old ability, or treating a used "once per game" ability of the new character as spent.
   interactions:
     - The change itself is each character's rule (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned
+      and compared it with en-wiki-abilities ("they gain the new character’s
+      ability immediately"; "They lose their old ability immediately and any of
+      its persistent effects end.") and zh-wiki-important-details (二、7): the
+      Baron who becomes the Imp keeps their poisoning and alignment and makes the
+      Imp's choice on night 3. Loss of the old ability's persistent effect was
+      checked in tb.imp.self-kill-poisoner-becomes-imp (every step read): the
+      Poisoner who becomes the Imp ends the Mayor's poisoning (PoisonerLeftPlay)
+      and is no longer asked as the Poisoner. Not reachable in Trouble Brewing,
+      so not covered: re-using a "once per game" ability of the new character
+      (the only character gained mid-game is the Imp). Unbuilt: the build has not
+      run this promotion.
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT
   ruleset: tb
@@ -213,8 +258,24 @@
     - The ability text comes before the order of the night sheet (en-wiki-abilities, "The ability text on the character token is more important than the order of resolution on the night sheet.").
     - TB-RAVENKEEPER-WAKES places the Ravenkeeper at their place in the night order; this rule adds the choice of at once.
     - Each such ability, and whether it works while drunk or poisoned, is its character's rule and GEN-DEATH-KEEPS-ABILITY.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.ravenkeeper.killed-at-night-learns-character,
+      tb.ravenkeeper.chooses-dead-player and
+      tb.ravenkeeper.dies-as-mayor-substitute-is-woken, and compared them with
+      en-wiki-abilities, zh-wiki-important-details (二、8) and the owner's ruling
+      on how-abilities-work-and-when-they-stop-working.1: after each Ravenkeeper
+      death at night the Storyteller is asked ChooseDeathTriggerTiming with both
+      moments open, the answer (AtNightOrderPlace twice, AtOnce once) is its own
+      event, and the Ravenkeeper then acts before dawn. Not reachable in Trouble
+      Brewing, so not covered: a death after the character's place has passed
+      (nothing kills after the Ravenkeeper's place at night), so the single-moment
+      case and its confirmation are untested. Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-ABILITY-BECOME-EVIL-NO-INFO
   ruleset: tb
@@ -234,8 +295,21 @@
     - Showing them the other evil players, or three characters not in play, because of the change.
   interactions:
     - What they are shown of their own new character is that character's rule (TB-IMP-NEW-IMP-LEARNS, TB-SCARLETWOMAN-TOLD-NEW-DEMON).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned
+      and compared it with en-wiki-abilities ("If a player becomes a Minion or
+      Demon character, they do not learn who the other evil players are."),
+      zh-wiki-important-details (二、7) and the ruling under
+      alignment-and-changing-alignment-or-character.1: the Baron who becomes the
+      Imp is shown only ShowNewImp, with no Minion or Demon info and no
+      not-in-play characters, and dawn follows. Not reachable in Trouble Brewing,
+      so not covered: becoming a Minion mid-game. Unbuilt: the build has not run
+      this promotion.
 
 - id: GEN-ABILITY-SQUARE-BRACKETS
   ruleset: tb
@@ -289,11 +363,11 @@
   timing: Whenever an act's legality is in question.
   required:
     - The engine refuses an act only where a registered rule forbids it. The page's examples are each their own rule here (GEN-NOM-SELF, GEN-VOTE-NOMINEE-MAY-VOTE, GEN-ABILITY-ANY-PLAYER).
-    - That an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
   forbidden:
     - Refusing an act no rule forbids.
     - Treating a gap in what the engine implements as a rule that forbids.
   interactions:
+    - Project policy (CLAUDE.md), not this source, adds that an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
     - The engine's earlier script-only and Red Herring limits, which no registered rule stated, are now rules (D84 on the registration and false-information rules and GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS; D83 on TB-FORTUNETELLER-RED-HERRING-SETUP); no `shortcut:` in the ruleset refuses an act.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
@@ -316,5 +390,18 @@
     - Leaving the chooser or a dead player out of the options of an "any player" choice that does not exclude them.
   interactions:
     - An ability that excludes a player (the Monk, "not yourself") is its own rule, and takes precedence (GEN-ABILITY-OVER-CORE-RULES).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.imp.attack-on-dead-player-kills-nobody,
+      tb.drunkenness.dead-player-stays-and-becomes-poisoned and
+      tb.poisoner.chooses-self-poisoned-until-dusk, and compared them with
+      zh-wiki-important-details (一、1, "在夜晚选择“任意玩家”，意思就是可以选择自己或是选择已死亡的玩家")
+      and its inferred English: the Poisoner's and Imp's options list every
+      player, the chooser and the dead included, and choosing oneself or a dead
+      player is accepted. zh-wiki-poisoner's How to Run says the Poisoner points
+      at "任意一名玩家", so the Trouble Brewing "choose a player" is this rule's
+      "any player". Unbuilt: the build has not run this promotion.

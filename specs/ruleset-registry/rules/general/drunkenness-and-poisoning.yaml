@@ -38,8 +38,21 @@
     - Merging the two states into one, or recording one as the other.
   interactions:
     - The effect of either state is GEN-DRUNK-POISON-NO-ABILITY.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.dead-player-stays-and-becomes-poisoned and
+      compared it with en-wiki-states ("Alive and dead players alike can be drunk
+      or poisoned.") and zh-wiki-important-details (三、3): the poisoned Soldier
+      is executed and stays poisoned (view poisoned_by p1 while Dead) until dusk,
+      and the dead player is then poisoned again. Being both drunk and poisoned
+      was checked in tb.drunk.poisoned-still-asked-as-empath (every step read):
+      the Drunk is poisoned as a separate state. The two are separate words in
+      the vocabulary (the Drunk character and poisoned_by), so one cannot be
+      recorded as the other. Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER
   ruleset: tb
@@ -57,8 +70,22 @@
     - Drunkenness and poisoning are held by the player and are kept when their character changes.
   forbidden:
     - Ending a player's drunkenness or poisoning because their character changed, or passing it to whoever takes their old character.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned
+      and compared it with en-wiki-states ("If a poisoned player swaps characters
+      with another player, the player remains poisoned.") and
+      zh-wiki-important-details (三、3): the poisoned Baron becomes the Imp, no
+      PoisonEnded follows the change, the view shows the new Imp still poisoned by
+      p01, and the poisoning ends only at the next dusk. Not reachable in Trouble
+      Brewing, so not covered: a drunk player changing character (only the Drunk
+      is drunk, and it cannot become another character), and a swap of
+      characters between two players (no Trouble Brewing character swaps).
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-NO-ABILITY
   ruleset: tb
@@ -80,8 +107,24 @@
     - The player is still woken and asked as if they had their ability (GEN-DRUNK-POISON-NOT-TOLD).
     - Information their ability gives may be false (GEN-DRUNK-POISON-FALSE-INFO).
     - An ability that keeps working after death is still lost to drunkenness or poisoning (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."; GEN-DEATH-KEEPS-ABILITY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-empath-shown-false-number,
+      tb.drunkenness.poisoned-spy-no-registration,
+      tb.drunkenness.self-poisoned-poisoner-stays-poisoned-counted-evil,
+      tb.spy.poisoned-registers-evil-to-chef,
+      tb.spy.poisoned-registers-as-itself-to-investigator and
+      tb.spy.poisoned-not-marked-townsfolk-to-washerwoman, and compared them with
+      en-wiki-states ("A drunk or poisoned player has no ability.") and
+      zh-wiki-important-details (三、3): the poisoned Spy's registration has no
+      effect (no registration asked, answers to one refused, the Spy counted as
+      evil and a Minion, D78), and the poisoned Empath's number is unconstrained.
+      The life-and-death interference exception is UNIMPLEMENTED and has no
+      Trouble Brewing character. Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-NOT-TOLD
   ruleset: tb
@@ -100,8 +143,23 @@
     - Nothing delivered to the player says they are drunk or poisoned (en-wiki-glossary, Drunk, "Drunk players do not know they are drunk.").
   forbidden:
     - Skipping a drunk or poisoned player's wake or decision because their ability has no effect.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-poisoned-chef-shown-false-number,
+      tb.fortuneteller.poisoned-shown-false-no,
+      tb.drunkenness.poisoned-empath-shown-false-number,
+      tb.drunkenness.poisoned-empath-shown-true-number and
+      tb.drunkenness.poisoned-spy-no-registration, and compared them with
+      en-wiki-states ("Do not tell them they are drunk or poisoned! Instead, act
+      just like they’re sober and healthy.") and zh-wiki-important-details
+      (三、3): each poisoned Chef, Fortune Teller, Empath and Spy is woken at
+      their own place with their own prompt, and no event tells them of the
+      poisoning (the vocabulary has none). Unbuilt: the build has not run this
+      promotion.
 
 - id: GEN-DRUNK-POISON-FALSE-INFO
   ruleset: tb
@@ -128,8 +186,27 @@
   forbidden:
     - Requiring false information, or choosing it for the Storyteller.
     - Allowing false information because the player the ability looks at is drunk or poisoned; abilities used on a drunk or poisoned player work normally (GEN-DRUNK-POISON-TARGET-NORMAL).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-poisoned-chef-shown-false-number,
+      tb.fortuneteller.poisoned-shown-false-no,
+      tb.fortuneteller.poisoned-recluse-not-asked,
+      tb.investigator.poisoned-shown-wrong-players-and-minion,
+      tb.drunkenness.poisoned-empath-shown-false-number,
+      tb.drunkenness.poisoned-empath-shown-true-number,
+      tb.drunkenness.poisoned-spy-no-registration and
+      tb.drunkenness.sober-empath-poisoned-neighbor-true-count, and compared them
+      with en-wiki-states ("you can give them incorrect information"),
+      zh-wiki-important-details (三、3) and the rulings under
+      drunkenness-and-poisoning.2 and .4: the poisoned Empath is offered every
+      number (0, 1, 2) and the poisoned Spy True and False; false answers (Chef 0,
+      Fortune Teller "No", a wrong Minion) and the true one (Empath 1) are both
+      accepted; a sober Empath beside a poisoned Imp is offered only the true
+      count. Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-TARGET-NORMAL
   ruleset: tb
@@ -147,8 +224,24 @@
     - Such an ability works as it would on a sober and healthy player; for example an Empath correctly learns the alignment of a drunk neighbor.
   forbidden:
     - Weakening or falsifying an ability because the player it is used on is drunk or poisoned.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-poisoned-neighbor-still-counted,
+      tb.drunkenness.poisoned-spy-no-registration,
+      tb.drunkenness.self-poisoned-poisoner-stays-poisoned-counted-evil,
+      tb.drunkenness.sober-empath-poisoned-neighbor-true-count,
+      tb.spy.poisoned-registers-evil-to-chef,
+      tb.spy.poisoned-registers-as-itself-to-investigator and
+      tb.spy.poisoned-not-marked-townsfolk-to-washerwoman, and compared them with
+      en-wiki-states ("Abilities used on a drunk or poisoned player work
+      normally.") and zh-wiki-important-details (三、3): sober Chefs, Empaths,
+      Investigators and Washerwomen looking at a poisoned player are offered only
+      the true answer, and the other answers are refused. Unbuilt: the build has
+      not run this promotion.
 
 - id: GEN-DRUNK-POISON-NO-CANCEL
   ruleset: tb
@@ -188,8 +281,24 @@
     - Restoring a use of a "once per game" ability that was spent (GEN-DRUNK-POISON-ONCE-PER-GAME).
   interactions:
     - A player who is still the other of drunk or poisoned stays without ability (GEN-DRUNK-POISON-NO-CANCEL).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.poisoner.chooses-self-poisoned-until-dusk,
+      tb.drunkenness.poisoner-killed-empath-regains-true-count,
+      tb.drunkenness.past-condition-undertaker-learns-executed-poisoner and
+      tb.drunkenness.poisoned-slayer-shot-wasted-at-regain, and compared them with
+      en-wiki-states ("they regain their ability") and zh-wiki-important-details
+      (三、3): the Poisoner, healthy at dusk, poisons again; the Empath and
+      Undertaker, healthy once the Poisoner dies, are offered only true answers;
+      the Slayer's spent use is not restored. Not reachable in Trouble Brewing,
+      so not covered: a persistent effect stopped by drunkenness or poisoning and
+      then resuming (no Trouble Brewing ability is poisoned after its persistent
+      effect begins, and the self-poisoned Poisoner's poisoning lasts by D66).
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-WASTED
   ruleset: tb
@@ -207,8 +316,18 @@
     - That use or trigger has no effect, and does not take effect when the player becomes sober and healthy.
   forbidden:
     - Applying the use or trigger later, at the regain (GEN-DRUNK-POISON-REGAIN).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-slayer-shot-wasted-at-regain and
+      compared it with en-wiki-states ("the ability is wasted. It has no effect
+      now, and no effect later on") and zh-wiki-important-details (三、3): the
+      poisoned Slayer's shot at the Imp is NothingHappened, and when the Poisoner
+      is executed and the Slayer becomes healthy, no death of the Imp follows.
+      Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-ONCE-PER-GAME
   ruleset: tb
@@ -226,8 +345,17 @@
     - The use has no effect (GEN-DRUNK-POISON-WASTED) and counts as the one use.
   forbidden:
     - Letting the player use the ability again, even after becoming sober and healthy.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.poisoned-slayer-shot-wasted-at-regain and
+      compared it with en-wiki-states ("they do not get to use it again") and
+      zh-wiki-important-details (三、3): the poisoned shot commits
+      SlayerAbilitySpent, and the healthy Slayer's shot on day 2 is only a claim
+      with no effect. Unbuilt: the build has not run this promotion.
 
 - id: GEN-DRUNK-POISON-PAST-CONDITION
   ruleset: tb
@@ -245,8 +373,19 @@
     - Only the player's state at the use or trigger decides whether the ability works.
   forbidden:
     - Making the ability fail because the player was drunk or poisoned when a condition it relies on was met.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.past-condition-undertaker-learns-executed-poisoner
+      and compared it with en-wiki-states ("even if the ability relies on some
+      condition being true in the past and the player was drunk or poisoned at
+      that time in the past") and zh-wiki-important-details (三、3): the Undertaker
+      was poisoned at the execution, healthy at their wake, and is offered only
+      the true character (the Imp is refused). Unbuilt: the build has not run
+      this promotion.
 
 - id: GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE
   ruleset: tb

@@ -62,8 +62,22 @@
   interactions:
     - The English edition page groups the same characters under the same headings (en-wiki-script-tb, Townsfolk, Outsiders, Minions, Demons).
     - How a player registers as a type to another ability is that character's registration rule (the Spy's, the Recluse's), not their type.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-starting-alignment-fifteen-players-with-baron,
+      tb.types-starting-alignment-ten-players-fortune-teller,
+      tb.types-recluse-in-minion-place-refused and
+      tb.types-spy-in-outsider-place-refused, and compared them with
+      script-tool-roles (every entry of edition tb and its team): together the
+      two accepted setups hold all twenty-two Trouble Brewing characters, each
+      counted and aligned by its listed type, and a Recluse or Spy placed in the
+      type it may register as is refused. Not covered, because the engine runs no
+      Travellers (this file's header): the Traveller line. Unbuilt: the build has
+      not run this promotion.
 
 - id: GEN-TYPE-STARTING-ALIGNMENT
   ruleset: tb
@@ -92,8 +106,20 @@
   interactions:
     - The alignment of a Traveller is GEN-TYPE-TRAVELLER-CHOSEN; a Fabled is not a player's character (GEN-TYPE-FABLED).
     - After setup, alignment and character change independently (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-starting-alignment-fifteen-players-with-baron and
+      tb.types-starting-alignment-ten-players-fortune-teller, and compared them
+      with en-wiki-states ("Characters start as either good or evil"),
+      en-wiki-glossary (Good, Evil), zh-wiki-glossary (善良, 邪恶) and the ruling
+      under character-types.5: Townsfolk and Outsiders start Good and Minions and
+      the Demon Evil, by actual character. The Drunk (who thinks they are the
+      Soldier) and the Recluse are Good, and the Spy is Evil. Unbuilt: the build
+      has not run this promotion.
 
 - id: GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
   ruleset: tb
