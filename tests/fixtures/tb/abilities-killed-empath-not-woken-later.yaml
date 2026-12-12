@@ -1,0 +1,117 @@
+id: tb.abilities.killed-empath-not-woken-later
+title: The Imp's kill works at once, so the Empath killed that night is not woken at their later place in the night order
+ruleset: tb
+rules: [GEN-ABILITY-WORKS-AT-ONCE, GEN-ABILITY-OWN-INFORMATION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Empath, p2 Virgin, p3 Imp, p4 Soldier, p5 Scarlet Woman. Night 1 and day 1
+    as in tb.empath.at-dawn-neighbor-killed-tonight-skipped (the Empath, with
+    alive neighbours p2 good and p5 evil, is shown 1). Night 2: 小恶魔 comes
+    before 共情者 (zh-wiki-night-order, 其他夜晚). The Imp attacks the Empath p1,
+    who dies at once: "When used, abilities work immediately." and a player
+    killed by an ability "do[es] not get to wake up later that night to use
+    their ability" (GEN-ABILITY-WORKS-AT-ONCE, required, both bullets;
+    en-wiki-abilities; zh-wiki-important-details, 二、角色能力, 1,
+    "当角色使用能力时，它会立即生效。"). The death is not deferred to dawn
+    (forbidden). So no Empath decision follows; nothing else acts on night 2,
+    and dawn announces p1's death, naming who died and not how
+    (GEN-ABILITY-OWN-INFORMATION, forbidden, "they only learn which players
+    died, not how"); no event tells any player which ability killed p1.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Virgin, Soldier and Scarlet Woman have no entry that wakes them on nights 1 or 2."
+  - "Decision kinds and cited rules follow the existing Empath and Imp fixtures; Died and DeathAnnounced are matched without their cited rules, and Dawn precedes the death announcement."
+  - "NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Empath dies at once and is not woken at the Empath's place; dawn follows.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: empath, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The dead Empath has no number to be shown tonight.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
