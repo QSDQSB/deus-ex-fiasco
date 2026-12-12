@@ -1,0 +1,162 @@
+# The Butler (Trouble Brewing). Kept apart (D52): the Butler's choice; the
+# Master it makes, a mark on the chosen player that lasts until dusk; and the
+# restriction on the Butler's vote, which the Butler's player keeps and nobody
+# monitors. The vote itself is the general rule of voting (GEN-VOTE-COUNT); a
+# dead Butler has no ability (GEN-DEATH-LOSES-ABILITY) and votes like any dead
+# player (GEN-DEATH-ONE-VOTE), as en-wiki-butler's third example says. Not
+# registered: exile votes, which no ability affects (Travellers are outside
+# Phase 1); the Cannibal and Organ Grinder jinxes, whose characters are not in
+# Trouble Brewing; and the advice of butler.6.
+
+- id: TB-BUTLER-CHOICE
+  ruleset: tb
+  title: Each night the Butler's player chooses a player other than themself to be their Master
+  source:
+    ref: en-wiki-butler
+    locator: Summary, first bullet
+    quote: "Each night, the Butler chooses a player to be their Master. This may be the same player as last night or a different one."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 角色简介, first bullet
+    quote: "每个夜晚，管家需要选择一名玩家来成为自己的主人。这名玩家可以是与前一夜相同的，也可以是与前一夜不同的。"
+  timing: >-
+    Each night, the first night included ("Each night", en-wiki-glossary), at
+    the Butler's place in the night order (zh-wiki-night-order, D26), for a
+    Butler who is alive. Follows the ruling on butler.1: the Butler chooses a
+    player other than themself, as both ability lines say; "any player" in the
+    English How to Run sets no further rule.
+  required:
+    - The engine waits for the Butler's choice to be recorded before anything the choice causes.
+    - Exactly one player other than the Butler is chosen (en-wiki-butler, the ability line, "choose a player (not yourself)"; zh-wiki-butler, 角色能力, "你要选择除你以外的一名玩家").
+    - The choice is recorded as the Butler's, whether or not the Butler's ability works at that moment (see TB-BUTLER-MALFUNCTION).
+  permitted:
+    - The Butler's player chooses any player except themself, alive or dead, the same player as the night before or another (en-wiki-butler, Summary, sixth bullet, "If the Butler chooses a dead player as their Master, this still applies.").
+  forbidden:
+    - The Butler choosing themself; such a choice is refused and asked again (zh-wiki-butler, 提示标记, 主人, "管家无法选择自己。").
+    - The Storyteller or the engine choosing in the player's place.
+  interactions:
+    - The effect of the choice is TB-BUTLER-MASTER, or nothing under TB-BUTLER-MALFUNCTION.
+  status: UNIMPLEMENTED
+
+- id: TB-BUTLER-MASTER
+  ruleset: tb
+  title: The chosen player becomes the Butler's Master
+  source:
+    ref: en-wiki-butler
+    locator: How to Run, first paragraph
+    quote: "Mark this player with the '''MASTER''' reminder token."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 运作方式, first paragraph
+    quote: "用“主人”提示标记来标记这名玩家。"
+  timing: >-
+    As soon as the Butler's choice (TB-BUTLER-CHOICE) is recorded, if the
+    Butler has their ability at that moment, until TB-BUTLER-MASTER-ENDS ends it.
+  required:
+    - The chosen player becomes the Butler's Master at once, for the following day ("tomorrow", en-wiki-butler, the ability line; "明天白天", zh-wiki-butler, 角色能力).
+    - The Master is recorded as a separate event from the choice.
+  forbidden:
+    - A Master for a choice made while the Butler was drunk or poisoned (TB-BUTLER-MALFUNCTION).
+  interactions:
+    - What being the Master means for the Butler's votes is TB-BUTLER-VOTES-WITH-MASTER.
+  status: UNIMPLEMENTED
+
+- id: TB-BUTLER-MASTER-ENDS
+  ruleset: tb
+  title: The Butler's Master stops being the Master at dusk, or when the Butler dies or leaves play
+  source:
+    ref: en-inferred-butler
+    locator: butler.3
+    quote: "When removed: at dusk, or when the Butler dies or leaves play."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 提示标记, 主人, 移除时机
+    quote: "移除时机：在黄昏时，或管家死亡或离场时。"
+  timing: >-
+    At the first of: the next dusk (GEN-PHASE-DUSK); the Butler dying; the
+    Butler leaving play.
+  required:
+    - At dusk, the Butler's Master is no longer the Master; the Butler chooses again that night (TB-BUTLER-CHOICE).
+    - When the Butler dies, the Master ends at once (GEN-DEATH-LOSES-ABILITY), and the dead Butler votes like any dead player ("Because dead players have no ability, the Butler may vote with their vote token at any time.", en-wiki-butler, Examples, third example; zh-wiki-butler, 范例, third example).
+    - When the Butler leaves play, the Master ends at once.
+    - The reason the Master ended (dusk, the Butler's death, the Butler leaving play) is recorded.
+  forbidden:
+    - A Master lasting past dusk.
+  status: UNIMPLEMENTED
+
+- id: TB-BUTLER-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Butler still chooses, but the chosen player does not become the Master
+  source:
+    ref: en-inferred-butler
+    locator: butler.2
+    quote: "If the Butler is drunk or poisoned at this time, do not place this reminder token."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 提示标记, 主人, 放置条件
+    quote: "若此时管家醉酒中毒，不放置该标记。"
+  timing: >-
+    When the Butler's choice (TB-BUTLER-CHOICE) is recorded while the Butler is
+    drunk or poisoned. "At this time" is the reminder's placement time,
+    "在管家夜晚行动并选择了玩家后" (zh-wiki-butler, 放置时机), when the Butler
+    has acted and chosen.
+  required:
+    - The Butler is woken and their choice is recorded as usual.
+    - The chosen player does not become the Master for that choice, even if the Butler becomes sober and healthy later (en-wiki-states, "It has no effect now, and no effect later on, even if the player later becomes sober and healthy.").
+  forbidden:
+    - Making the chosen player the Master for this choice.
+    - Revealing to the Butler that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
+  interactions:
+    - An exception to TB-BUTLER-MASTER.
+  status: UNIMPLEMENTED
+
+- id: TB-BUTLER-VOTES-WITH-MASTER
+  ruleset: tb
+  title: The Butler may vote only when their Master votes, and keeps to it themself; nobody monitors it
+  source:
+    ref: en-wiki-butler
+    locator: Summary, fourth bullet
+    quote: "It is not the Storyteller's responsibility to monitor the Butler. They're responsible for their own voting."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 角色简介, fourth bullet
+    quote: "说书人没有监视管家的责任。管家需要为自己的投票负责。"
+  timing: >-
+    During every vote on a nomination on the day after the Butler's choice,
+    while the Butler has a Master (TB-BUTLER-MASTER) and their ability. Follows
+    the ruling on butler.4: a Butler's vote counted while the Master's hand was
+    up stands, even if the Master lowers their hand before their own vote is
+    counted; the instruction to lower the hand concerns votes not yet counted.
+  required:
+    - The restriction is the Butler's player's own. The Butler may raise their hand only while the Master's hand is raised to vote or once the Master's vote has been counted, and must lower it if the Master's hand is down or is lowered before the Master's vote is counted (en-wiki-butler, Summary, second and third bullets; zh-wiki-butler, 角色简介, second and third bullets).
+    - The Butler is offered as a voter like any other player (GEN-VOTE-COUNT); the engine does not narrow the voters by the Master's vote, and does not check a recorded Butler vote against it.
+  permitted:
+    - The Butler's vote is counted before or after the Master's; seating does not matter (en-wiki-butler, Summary, last bullet, "The Butler's vote may be tallied by the Storyteller before or after their Master's.").
+    - The Butler does not vote even when the Master does ("The Butler is never forced to vote.").
+  forbidden:
+    - The engine refusing, dropping or flagging a Butler's recorded vote because of the Master's.
+  adjudication:
+    - Whether the Butler's hand was legal is not judged by the Storyteller or the engine; the Butler's player answers for it.
+  interactions:
+    - A Butler's illegal vote that is recorded is TB-BUTLER-ILLEGAL-VOTE-COUNTED.
+    - A dead Master may vote only with their vote token (en-wiki-butler, Summary, sixth bullet; GEN-DEATH-ONE-VOTE), and the Butler follows what that Master does.
+  status: UNIMPLEMENTED
+
+- id: TB-BUTLER-ILLEGAL-VOTE-COUNTED
+  ruleset: tb
+  title: A vote the Butler should not have cast is counted anyway, and nothing in the game punishes it
+  source:
+    ref: en-wiki-butler
+    locator: How to Run, the boxed note
+    quote: "If the Butler accidentally votes illegally, tally the Butler's vote anyway."
+  sourceZh:
+    ref: zh-wiki-butler
+    locator: 运作方式, third paragraph
+    quote: "如果管家不小心进行了违规投票，仍统计管家的票。"
+  timing: Whenever a Butler's vote is recorded that the Butler's restriction (TB-BUTLER-VOTES-WITH-MASTER) did not allow.
+  required:
+    - The vote is counted in the tally like any other (zh-wiki-butler, 规则细节, first bullet, "即使[[管家]]作弊投票，他的票也仍然会被统计并且有效。").
+  forbidden:
+    - Leaving the vote out of the tally.
+    - Any in-game penalty for it (en-inferred-butler, butler.5, "it does not mean that a player who cheats needs to be punished in the game"; zh-wiki-butler, 规则细节, second bullet, "并不意味着作弊的玩家需要在游戏中受到处罚").
+  status: UNIMPLEMENTED

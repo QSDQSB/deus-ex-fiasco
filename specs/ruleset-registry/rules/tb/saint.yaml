@@ -1,0 +1,56 @@
+# The Saint (Trouble Brewing). Kept apart (D52): an execution, the death it
+# may cause, and the loss the Saint's ability makes of that death. A drunk or
+# poisoned Saint has no ability (GEN-DRUNK-POISON-NO-ABILITY), nor has a dead
+# one (GEN-DEATH-LOSES-ABILITY); that is the general rule, not restated here.
+# Not registered: the Lil' Monsta interaction (saint.2), whose character is not
+# in Trouble Brewing; the bluffing advice of saint.3.
+
+- id: TB-SAINT-EXECUTED-TEAM-LOSES
+  ruleset: tb
+  title: If the Saint dies by execution, the game ends at once and the Saint's team loses
+  source:
+    ref: en-wiki-saint
+    locator: How to Run, first paragraph
+    quote: "If the Saint dies by execution, declare that the game ends and evil wins."
+  sourceZh:
+    ref: zh-wiki-saint
+    locator: 运作方式, first paragraph
+    quote: "如果圣徒因处决而死亡，宣布游戏结束且邪恶阵营获胜。"
+  timing: >-
+    When an execution of the Saint causes the Saint's death (GEN-EXEC-KILLS),
+    while the Saint has their ability. Follows the ruling on saint.1: what
+    counts is the Saint's death by execution, so a Saint who is executed and
+    does not die does not lose. Follows D72: the game ends as soon as the
+    condition is met.
+  required:
+    - The game ends at once, and the team of the Saint's actual alignment loses, so the other team wins. In Trouble Brewing the Saint is always good, so evil wins (en-wiki-saint, How to Run, "In TROUBLE BREWING, this will always mean \"evil wins\" because the Saint is always good."; zh-wiki-saint, 运作方式, "在《暗流涌动》里，这始终意味着“邪恶阵营获胜”，因为圣徒始终会是善良角色。").
+    - The Saint's loss is recorded as its own event, separate from the execution, the death and the win.
+  forbidden:
+    - Continuing the game, or resolving an effect still waiting from the same execution, once the Saint has died by execution (GEN-END-PENDING-AT-WIN, house rule D72).
+    - Ending the game when the Saint was executed and did not die (en-wiki-saint, Examples, third example, "The game continues, because the Saint did not die."; ruling on saint.1).
+    - Ending the game when the Saint was already dead when executed (GEN-EXEC-DEAD-PLAYER); a dead player does not die again (GEN-DEATH-CANNOT-DIE-AGAIN) and has no ability (GEN-DEATH-LOSES-ABILITY).
+    - Ending the game when the Saint was drunk or poisoned as they died (GEN-DRUNK-POISON-NO-ABILITY).
+  interactions:
+    - Any execution counts, whether after a vote (GEN-EXEC-AT-CLOSE) or caused by an ability.
+    - The win it causes is GEN-END-TEAM-WINS; the death and its announcement are the general rules' (GEN-EXEC-ANNOUNCED).
+  status: UNIMPLEMENTED
+
+- id: TB-SAINT-OTHER-DEATH-CONTINUES
+  ruleset: tb
+  title: If the Saint dies in any way other than execution, the game continues
+  source:
+    ref: en-wiki-saint
+    locator: Summary, second bullet
+    quote: "If the Saint dies in any way other than execution—such as the Demon killing them—then the game continues."
+  sourceZh:
+    ref: zh-wiki-saint
+    locator: 角色简介, second bullet
+    quote: "如果圣徒因处决以外的任何方式死亡——例如被恶魔杀死——游戏仍会继续。"
+  timing: Whenever the Saint dies other than by execution, such as of the Demon's attack at night.
+  required:
+    - The death resolves as any other death; the Saint's ability ends nothing.
+  forbidden:
+    - Ending the game, or making a team lose, because of the Saint's death other than by execution.
+  interactions:
+    - The game may still end by the general rules (GEN-END-GOOD-WINS, GEN-END-EVIL-WINS); this rule only says the Saint's ability does not end it.
+  status: UNIMPLEMENTED
