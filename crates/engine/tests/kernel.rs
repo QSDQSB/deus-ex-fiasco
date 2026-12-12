@@ -2,10 +2,10 @@
 
 use clocktower_domain::{
     Branch, Decision, DecisionId, DiagnosticCode, EventDraft, EventEntry, GameConfig, Input,
-    LogEntry, RuleId, Seq, Status,
+    LogEntry, ManualOverride, RuleId, Seq, Status,
 };
 use clocktower_engine::{Act, Game, Ruleset, STEP_LIMIT, Step, Transition, replay};
-use clocktower_synthetic::{Answer, Event, Outcome, Prompt, Setup, State, Synthetic, View};
+use clocktower_synthetic::{Answer, Change, Event, Outcome, Prompt, Setup, State, Synthetic, View};
 
 fn config() -> GameConfig {
     GameConfig {
@@ -158,6 +158,7 @@ macro_rules! broken_ruleset {
             type Prompt = Prompt;
             type Answer = Answer;
             type Outcome = Outcome;
+            type Change = Change;
             type View = View;
             fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
                 Synthetic::init(config, setup)
@@ -174,6 +175,13 @@ macro_rules! broken_ruleset {
                 answer: &Answer,
             ) -> Result<Vec<EventDraft<Event>>, String> {
                 Synthetic::answer(state, decision, answer)
+            }
+            fn manual_override(
+                state: &State,
+                status: Status,
+                change: &Change,
+            ) -> Result<Vec<Event>, String> {
+                Synthetic::manual_override(state, status, change)
             }
             fn view(state: &State) -> View {
                 Synthetic::view(state)
@@ -480,6 +488,7 @@ impl Ruleset for Backward {
     type Prompt = Prompt;
     type Answer = Answer;
     type Outcome = Outcome;
+    type Change = Change;
     type View = View;
     fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
         Synthetic::init(config, setup)
@@ -505,6 +514,13 @@ impl Ruleset for Backward {
                 .collect()
         })
     }
+    fn manual_override(
+        state: &State,
+        status: Status,
+        change: &Change,
+    ) -> Result<Vec<Event>, String> {
+        Synthetic::manual_override(state, status, change)
+    }
     fn view(state: &State) -> View {
         Synthetic::view(state)
     }
@@ -526,4 +542,226 @@ fn an_event_may_not_name_a_cause_on_a_branch_that_was_left() {
     assert!(!answered.accepted);
     assert_eq!(codes(&answered), [DiagnosticCode::RulesetFault]);
     assert_eq!(answered.game, game);
+}
+
+// Manual override (D35, D37, D38).
+
+fn manual(game: &Game<Synthetic>, to: u32) -> ManualOverride<Change> {
+    ManualOverride {
+        state_version: game.state_version(),
+        reason: "the table agreed".into(),
+        replaces: Vec::new(),
+        change: Change::SetCounter { to },
+    }
+}
+
+#[test]
+fn an_override_changes_the_state_withdraws_what_was_pending_and_asks_again() {
+    let suspended = start(3).game;
+    let withdrawn = suspended.pending()[0].id;
+    let result = suspended.manual_override(manual(&suspended, 10));
+    assert!(result.accepted);
+    assert_eq!(result.status, Status::Suspended);
+    let seq = suspended.state_version();
+    assert!(matches!(
+        result.game.log()[seq as usize],
+        LogEntry::Override { .. }
+    ));
+    assert_eq!(result.events.len(), 1);
+    assert_eq!(
+        result.events[0].event,
+        Event::Overridden { from: 3, to: 10 }
+    );
+    assert!(result.events[0].rules.is_empty());
+    assert_eq!(result.events[0].caused_by, Some(seq));
+    assert_eq!(result.game.view(), View { counter: 10 });
+    assert_eq!(result.game.pending().len(), 1);
+    assert_eq!(result.game.pending()[0].prompt, Prompt::JudgeSignal);
+
+    let late = Input {
+        decision: withdrawn,
+        state_version: result.game.state_version(),
+        answer: Answer::Decrement { by: 1 },
+    };
+    let answered = result.game.advance(Some(late));
+    assert_eq!(codes(&answered), [DiagnosticCode::UnknownDecision]);
+}
+
+#[test]
+fn refuses_a_bad_override_and_leaves_the_game_as_it_was() {
+    let game = start(3).game;
+    let stale = ManualOverride {
+        state_version: 0,
+        ..manual(&game, 10)
+    };
+    let blank = ManualOverride {
+        reason: "  ".into(),
+        ..manual(&game, 10)
+    };
+    let cases = [
+        (stale, DiagnosticCode::StaleInput),
+        (blank, DiagnosticCode::InvalidInput),
+        (manual(&game, 101), DiagnosticCode::InvalidInput),
+        // Setting the counter to what it is changes nothing.
+        (manual(&game, 3), DiagnosticCode::InvalidInput),
+    ];
+    for (bad, code) in cases {
+        let result = game.manual_override(bad);
+        assert!(!result.accepted);
+        assert_eq!(codes(&result), [code]);
+        assert_eq!(result.status, Status::Suspended);
+        assert_eq!(result.game, game);
+    }
+}
+
+#[test]
+fn an_override_continues_a_blocked_game_and_reopens_an_ended_one() {
+    let blocked = start(13).game;
+    assert_eq!(blocked.status(), Status::Blocked);
+    let continued = blocked.manual_override(manual(&blocked, 4));
+    assert!(continued.accepted);
+    assert_eq!(continued.status, Status::Suspended);
+    assert_eq!(continued.game.view(), View { counter: 3 });
+
+    let ended = start(1).game;
+    assert_eq!(ended.status(), Status::Terminal);
+    let reopened = ended.manual_override(manual(&ended, 6));
+    assert!(reopened.accepted);
+    assert_eq!(reopened.status, Status::Suspended);
+}
+
+#[test]
+fn an_override_is_rebuilt_replayed_and_explained_from_the_log() {
+    let game = start(3).game;
+    let overridden = game.manual_override(manual(&game, 10));
+    let after = overridden.game;
+
+    let rebuilt = Game::<Synthetic>::rebuild(config(), Setup { start: 3 }, after.log().to_vec())
+        .expect("rebuilds");
+    assert_eq!(rebuilt, after);
+
+    let replayed =
+        replay::<Synthetic>(config(), Setup { start: 3 }, after.acts()).expect("replays");
+    assert_eq!(replayed.game, after);
+
+    let chain = after.explain(overridden.events[0].seq);
+    assert!(matches!(
+        chain.as_slice(),
+        [LogEntry::Event(_), LogEntry::Override { .. }]
+    ));
+}
+
+#[test]
+fn a_branch_can_undo_an_override_and_return_to_it() {
+    let game = start(3).game;
+    let before = game.state_version() - 1;
+    let overridden = game.manual_override(manual(&game, 10)).game;
+    let last = overridden.state_version() - 1;
+
+    let undone = back(&overridden, before);
+    assert!(undone.accepted);
+    assert_eq!(undone.game.view(), View { counter: 3 });
+    assert_eq!(undone.game.pending(), game.pending());
+
+    let again = back(&undone.game, last);
+    assert!(again.accepted);
+    assert_eq!(again.game.view(), View { counter: 10 });
+    assert_eq!(again.game.pending(), overridden.pending());
+}
+
+/// The synthetic game, but it asks every decision twice at once, and refuses
+/// an override once the game has ended.
+struct Doubled;
+impl Ruleset for Doubled {
+    const ID: &'static str = Synthetic::ID;
+    const VERSION: &'static str = Synthetic::VERSION;
+    type Setup = Setup;
+    type State = State;
+    type Event = Event;
+    type Prompt = Prompt;
+    type Answer = Answer;
+    type Outcome = Outcome;
+    type Change = Change;
+    type View = View;
+    fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
+        Synthetic::init(config, setup)
+    }
+    fn apply(state: &mut State, event: &EventEntry<Event>) {
+        Synthetic::apply(state, event)
+    }
+    fn step(state: &State) -> Step<Event, Prompt, Outcome> {
+        match Synthetic::step(state) {
+            Step::Suspend(drafts) => Step::Suspend([drafts.clone(), drafts].concat()),
+            other => other,
+        }
+    }
+    fn answer(
+        state: &State,
+        decision: &Decision<Prompt>,
+        answer: &Answer,
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        Synthetic::answer(state, decision, answer)
+    }
+    fn manual_override(
+        state: &State,
+        status: Status,
+        change: &Change,
+    ) -> Result<Vec<Event>, String> {
+        if status == Status::Terminal {
+            return Err("the game has ended".into());
+        }
+        Synthetic::manual_override(state, status, change)
+    }
+    fn view(state: &State) -> View {
+        Synthetic::view(state)
+    }
+}
+
+fn doubled(start: u32) -> Game<Doubled> {
+    Game::<Doubled>::create(config(), Setup { start })
+        .expect("setup is legal")
+        .advance(None)
+        .game
+}
+
+fn set(game: &Game<Doubled>, to: u32) -> ManualOverride<Change> {
+    ManualOverride {
+        state_version: game.state_version(),
+        reason: "a gap".into(),
+        replaces: Vec::new(),
+        change: Change::SetCounter { to },
+    }
+}
+
+#[test]
+fn the_ruleset_is_told_where_the_game_stands() {
+    let ended = doubled(1);
+    assert_eq!(ended.status(), Status::Terminal);
+    let refused = ended.manual_override(set(&ended, 4));
+    assert!(!refused.accepted);
+    assert_eq!(codes(&refused), [DiagnosticCode::InvalidInput]);
+
+    let blocked = doubled(13);
+    assert!(blocked.manual_override(set(&blocked, 4)).accepted);
+}
+
+#[test]
+fn an_override_after_part_of_a_batch_withdraws_the_rest_and_asks_again() {
+    let twice = doubled(3);
+    assert_eq!(twice.pending().len(), 2);
+    let half = twice
+        .advance(Some(Input {
+            decision: twice.pending()[0].id,
+            state_version: twice.state_version(),
+            answer: Answer::Decrement { by: 1 },
+        }))
+        .game;
+    let rest = half.pending()[0].id;
+    assert_eq!(half.pending().len(), 1);
+
+    let result = half.manual_override(set(&half, 6));
+    assert!(result.accepted);
+    assert_eq!(result.game.view(), View { counter: 6 });
+    assert_eq!(result.game.pending().len(), 2);
+    assert!(result.game.pending().iter().all(|d| d.id != rest));
 }

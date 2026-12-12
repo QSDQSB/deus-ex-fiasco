@@ -17,7 +17,15 @@ pub struct Setup {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Event {
-    Decremented { by: u32, to: u32 },
+    Decremented {
+        by: u32,
+        to: u32,
+    },
+    /// The Storyteller set the counter by a manual override.
+    Overridden {
+        from: u32,
+        to: u32,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +42,13 @@ pub enum Prompt {
 pub enum Answer {
     Decrement { by: u32 },
     Signal { given: bool },
+}
+
+/// What the Storyteller may change by a manual override.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", deny_unknown_fields)]
+pub enum Change {
+    SetCounter { to: u32 },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
