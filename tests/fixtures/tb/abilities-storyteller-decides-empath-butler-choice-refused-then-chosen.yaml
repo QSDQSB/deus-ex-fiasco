@@ -1,0 +1,91 @@
+id: tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen
+title: The Empath's number, with one legal answer, waits for the Storyteller; the Butler chooses, and a choice the Butler's ability does not allow is refused and asked again
+ruleset: tb
+rules: [GEN-ABILITY-STORYTELLER-CHOOSES, GEN-ABILITY-INCORRECT-USE, TB-BUTLER-CHOICE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Butler, p2 Empath, p3 Imp, p4 Soldier, p5 Mayor, p6 Scarlet Woman;
+    clockwise is increasing seat (D61). Night 1 (首个夜晚): 共情者 then 管家; six
+    players get no Minion or Demon info. "If an ability does not say “choose”
+    the Storyteller makes the decision." (GEN-ABILITY-STORYTELLER-CHOOSES;
+    en-wiki-abilities; zh-wiki-important-details, 二、角色能力, 5). The Empath's
+    ability does not say choose, so the Empath's number is a Storyteller
+    decision, and the engine waits for it even though only 1 is legal (p3 evil,
+    p1 good) (required, "even if only one option is legal"; forbidden, the
+    engine making it). The Butler's ability says choose ("choose a player (not
+    yourself)"), so the Butler's player chooses, as a player action. The
+    Butler pointing at themself is a use the ability does not allow: "If a
+    player tries to use their ability incorrectly, let them know."
+    (GEN-ABILITY-INCORRECT-USE; zh-wiki-important-details, 二、角色能力, 6); the
+    choice is refused, is not recorded, has no effect, and the same decision
+    stays pending for the player to choose again (required). The Butler then
+    chooses p4, who becomes the Master.
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier, Mayor and Scarlet Woman have no first-night entry."
+  - "EmpathLearns is a StorytellerDecision citing TB-EMPATH-COUNT and ButlerChooses a PlayerAction citing TB-BUTLER-CHOICE, as in the existing Empath and Butler fixtures; the kinds are the observable form of who makes the decision."
+  - "ButlerChose cites TB-BUTLER-CHOICE and MasterChosen cites TB-BUTLER-MASTER, as their doc comments name, and MasterChosen follows ButlerChose."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: butler, p2: empath, p3: imp, p4: soldier, p5: mayor, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Empath's number is the Storyteller's to confirm, and the engine waits though one number is legal.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p2, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - note: The Butler points at themself; the choice is refused and asked again.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p1, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p1 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

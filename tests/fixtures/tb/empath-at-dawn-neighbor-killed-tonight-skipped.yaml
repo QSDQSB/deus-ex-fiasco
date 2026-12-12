@@ -1,0 +1,130 @@
+id: tb.empath.at-dawn-neighbor-killed-tonight-skipped
+title: A neighbour the Imp killed earlier that night is skipped, and the Empath counts the next alive player beyond them
+ruleset: tb
+rules: [TB-EMPATH-AT-DAWN, TB-EMPATH-ALIVE-NEIGHBORS, TB-EMPATH-COUNT, GEN-ABILITY-WORKS-AT-ONCE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Empath, p2 Virgin, p3 Imp, p4 Soldier, p5 Scarlet Woman. Clockwise is
+    increasing seat (D61). Night 1 (zh-wiki-night-order, 首个夜晚): five players
+    get no Minion or Demon info, and of these characters only the Empath has a
+    first-night entry. The Empath's alive neighbours are p2 (good) and p5 (evil),
+    so the only legal number is 1 (TB-EMPATH-COUNT, D4). Day 1 passes with no
+    nominations (D71). Night 2 (其他夜晚): the Scarlet Woman is not triggered;
+    小恶魔 comes before 共情者. The Imp attacks p2, who dies at once
+    (GEN-ABILITY-WORKS-AT-ONCE, "When used, abilities work immediately."). At the
+    Empath's place p2 is dead, so the closest alive player clockwise is p3, the
+    Imp (TB-EMPATH-ALIVE-NEIGHBORS), and the count is 2: "The Empath acts after
+    the Demon, so if the Demon kills one of the Empath's alive neighbors, the
+    Empath does not learn about the now-dead player. The Empath's information is
+    accurate at dawn, not at dusk." (TB-EMPATH-AT-DAWN; en-wiki-empath, Summary,
+    third bullet; zh-wiki-empath, 角色简介, "共情者的信息以当晚黎明时的状态为基准，而非黄昏。").
+    The count at dusk, 1 (p2 and p5), is refused for the sober and healthy
+    Empath (TB-EMPATH-AT-DAWN, forbidden). Dawn announces p2's death.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Virgin, Soldier and Scarlet Woman have no entry that wakes them on nights 1 or 2; the Scarlet Woman's other-nights entry is only for a triggered ability."
+  - "Decision kinds and cited rules of CloseEyes, OpenNominations, NominationsOpen, ImpChooses and the first-night EmpathLearns follow the existing Empath and Imp fixtures. On night 2 the Empath's decision is selected by its prompt and its cited rule is not asserted, nor is the rule of the night-2 EmpathShown, since this entry may be cited alongside TB-EMPATH-COUNT."
+  - "Died and DeathAnnounced are matched without their cited rules; at dawn the Dawn event precedes the death announcement, as in the Imp fixtures."
+  - "NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Empath's clockwise neighbour; the Empath then counts the Imp, the next alive player that way.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [2] }
+  - note: The count as it stood at dusk is not the count at dawn.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: empath, life: Alive }
+          - { player: p2, character: virgin, life: Dead }
+          - { player: p3, character: imp, life: Alive }
+          - { player: p4, character: soldier, life: Alive }
+          - { player: p5, character: scarletwoman, life: Alive }

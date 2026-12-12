@@ -1,0 +1,173 @@
+id: tb.drunkenness.poisoned-slayer-shot-wasted-at-regain
+title: A poisoned Slayer's shot at the Imp is wasted; when the Poisoner is executed the same day the Slayer is healthy again, but the shot still does nothing and stays spent
+ruleset: tb
+rules: [GEN-DRUNK-POISON-WASTED, GEN-DRUNK-POISON-ONCE-PER-GAME, GEN-DRUNK-POISON-REGAIN, TB-SLAYER-SPENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Poisoner, p5 Imp. Night 1: the Poisoner
+    chooses the Slayer p1. Day 1: the poisoned Slayer shoots the Imp p5 (a shot
+    answers the pending day decision, D81). "If an ability is triggered or used
+    when the player is drunk or poisoned, the ability is wasted. It has no
+    effect now, and no effect later on, even if the player later becomes sober
+    and healthy." (GEN-DRUNK-POISON-WASTED; en-wiki-states;
+    zh-wiki-important-details, 三、3), so nothing happens, and the once-per-game
+    ability is spent (GEN-DRUNK-POISON-ONCE-PER-GAME, "they do not get to use
+    it again"; TB-SLAYER-SPENT). Then p2 nominates the Poisoner p4; p1, p2 and
+    p3 vote (3 of the 3 needed); at the close p4 is executed and dies. The
+    Poisoner's death makes p1 healthy at once (TB-POISONER-ENDS), so p1 regains
+    the ability (GEN-DRUNK-POISON-REGAIN), but the wasted shot is not applied at
+    the regain (GEN-DRUNK-POISON-WASTED, forbidden) and the spent use is not
+    restored (GEN-DRUNK-POISON-REGAIN, forbidden): no death of p5 follows.
+    Night 2: the dead Poisoner is not woken; the Imp attacks the Soldier, who is
+    safe, and nobody died. Day 2: the healthy Slayer's second shot at p5 is
+    only a claim, and nothing happens (GEN-DRUNK-POISON-ONCE-PER-GAME,
+    forbidden, "Letting the player use the ability again, even after becoming
+    sober and healthy"; TB-SLAYER-CLAIM-WITHOUT-ABILITY); per D81 the shot
+    answers the pending OpenNominations decision, which is asked again.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Slayer's poisoned shot commits SlayerChose, NothingHappened, SlayerAbilitySpent in that order, and a spent Slayer's shot commits SlayerClaimWithoutAbility then NothingHappened, as in tb.slayer.poisoned-shot-spent-and-not-restored. NothingHappened is matched without its cited rules."
+  - "At the execution of the Poisoner, PoisonEnded with reason PoisonerDied is committed right after the Died event and before ExecutionAnnounced (TB-POISONER-ENDS, at once; D68). Neither text orders the end of the poisoning against the announcement."
+  - "The execution step otherwise commits NominationsClosed, Executed, Died, ExecutionAnnounced and DayEnded, as in tb.undertaker.poisoned-at-execution-still-learns."
+  - "Decision kinds and cited rules follow the existing Poisoner, Imp, Slayer and execution fixtures; Died is matched without its cited rules. NominationsOpen and RecordVote are matched without their option lists."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The poisoned Slayer shoots the Imp; the shot is wasted and spends the ability.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - event: { type: NothingHappened }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p4 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p4 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p4, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p4, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Poisoner is executed; the Slayer is healthy at once, and the wasted shot still kills nobody.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p4 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: PoisonEnded, player: p1, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+        - { event: { type: ExecutionAnnounced, player: p4, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive, poisoned_by: null }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: poisoner, life: Dead }
+          - { player: p5, character: imp, life: Alive }
+  - note: The dead Poisoner is not woken; the Imp is the first to act.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Soldier is safe from the Demon; nobody dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: Healthy, the Slayer has no use left; a second shot is only a claim.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - event: { type: NothingHappened }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive, poisoned_by: null }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Dead }
+          - { player: p5, character: imp, life: Alive }
