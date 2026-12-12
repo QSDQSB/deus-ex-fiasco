@@ -1,0 +1,149 @@
+id: tb.undertaker.slayer-day-death-not-learned
+title: The Slayer kills the Recluse registering as the Imp by day; nobody is executed, so that night the Undertaker is woken and shown nothing
+ruleset: tb
+rules: [TB-UNDERTAKER-EXECUTION-ONLY, TB-UNDERTAKER-NOTHING-TO-LEARN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Slayer, p2 Recluse, p3 Undertaker, p4 Soldier, p5 Scarlet Woman, p6 Imp.
+    Night 1: nobody here acts on the first night (the Undertaker "wakes each
+    night except the first"), six players get no Minion or Demon info. Day 1:
+    the Slayer shoots the Recluse, who registers as the Imp and dies, as in
+    tb.slayer.shoots-recluse-registering-as-imp; nobody wins (no actual Demon
+    died). Nominations then close with nobody nominated, so nobody is executed.
+    Night 2 (zh-wiki-night-order, 其他夜晚, 小恶魔 before 送葬者): the Imp attacks
+    the sober Soldier, which kills nobody (TB-SOLDIER-SAFE). TB-UNDERTAKER-EXECUTION-ONLY
+    (en-wiki-undertaker, Summary, first bullet, "The player must have died from
+    execution for the Undertaker to learn who they are. Deaths during the day
+    for other reasons, such as the Gunslinger choosing a player to kill ... do
+    not count."; zh-wiki-undertaker, 角色简介): p2 died today, but by the Slayer's
+    ability, not by execution, so it does not count. Nobody died by execution
+    today, so TB-UNDERTAKER-NOTHING-TO-LEARN (house rule on undertaker.3): the
+    Undertaker is woken and shown no token; showing p2's character (or the Imp
+    it registered as) is refused. The Recluse is not asked to register for the
+    Undertaker, since nothing is shown (D65).
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Day 1 events and decisions as in tb.slayer.shoots-recluse-registering-as-imp; the options of RecluseCharacterRegistration are not asserted."
+  - "Decision kinds and citations of the Undertaker's decision as in tb.undertaker.shown-nothing-when-nobody-executed."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: slayer, p2: recluse, p3: undertaker, p4: soldier, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p2 }, rules: [TB-SLAYER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p2
+            context: { ability_of: p1, character: slayer }
+  - note: Registered as the Imp, the Recluse dies of the shot by day.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p2
+            context: { ability_of: p1, character: slayer }
+            character: imp
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: DeathAnnounced, player: p2 } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - note: Nobody is nominated, so nobody is executed today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Imp attacks the Soldier and nobody dies; the Undertaker is woken to be shown nothing.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p4 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-UNDERTAKER-NOTHING-TO-LEARN, prompt: { type: UndertakerShowNothing, undertaker: p3 } }
+  - note: The Recluse died by day, but not by execution, so its character is not shown.
+    input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShown, character: recluse }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor the Imp it registered as to the Slayer.
+    input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShownNothing }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShownNothing, undertaker: p3 }, rules: [TB-UNDERTAKER-NOTHING-TO-LEARN] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

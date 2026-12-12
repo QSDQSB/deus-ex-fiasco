@@ -1,0 +1,143 @@
+id: tb.ravenkeeper.dies-as-mayor-substitute-is-woken
+title: The Imp attacks the Mayor and the Storyteller chooses the Ravenkeeper to die instead; the Ravenkeeper dies of it and is woken to choose and learn
+ruleset: tb
+rules: [TB-RAVENKEEPER-WAKES, TB-RAVENKEEPER-LEARNS, TB-MAYOR-SUBSTITUTE, TB-MAYOR-REDIRECT, GEN-ABILITY-DEATH-TRIGGER-TIMING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Mayor, p2 Ravenkeeper, p3 Virgin, p4 Scarlet Woman, p5 Imp. Night 1 and day
+    1 pass with nothing. Night 2: the Imp attacks the sober Mayor, who would
+    die; the Storyteller is asked (TB-MAYOR-REDIRECT) and chooses p2. p2 is
+    treated as the target of the Imp's attack and, alive and unprotected, dies
+    of it (TB-MAYOR-SUBSTITUTE). TB-RAVENKEEPER-WAKES required, "The Ravenkeeper
+    is woken whatever caused their death that night, a death in another
+    player's place included" (en-wiki-ravenkeeper, Examples, second example,
+    the Ravenkeeper dying instead of the Mayor; How to Run, "If the Ravenkeeper
+    died tonight, wake them."; zh-wiki-ravenkeeper, 运作方式). The ability
+    triggers on a death at night, so the Storyteller is first asked when it is
+    resolved (GEN-ABILITY-DEATH-TRIGGER-TIMING); the Ravenkeeper's place
+    (守鸦人, after 小恶魔, zh-wiki-night-order 其他夜晚) has not passed, so both
+    timings are open, and the Storyteller picks the place in the night order,
+    which comes next. The dead Ravenkeeper chooses any player (TB-RAVENKEEPER-LEARNS
+    permitted) and chooses the Imp; sober and healthy, they are offered only the
+    Imp (forbidden, a character other than the true one). Dawn announces p2's
+    death, and the Mayor is alive.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Decisions and events of the Mayor's redirection as in tb.mayor.redirect-substitute-dies; of the Ravenkeeper's wake, timing question and learning as in tb.ravenkeeper.killed-at-night-learns-character."
+  - "The timing question follows the substitute's Died event in the same step, as it follows the Ravenkeeper's own death there."
+  - "Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: ravenkeeper, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Ravenkeeper dies in the Mayor's place, and the timing of their ability is asked.
+    input:
+      decision: { rule: TB-MAYOR-REDIRECT }
+      answer: { type: SubstituteDies, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p2 }, rules: [TB-MAYOR-REDIRECT] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p2, character: ravenkeeper, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p2, character: ravenkeeper, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p2, target: p5 }
+      pending:
+        - { rule: TB-RAVENKEEPER-LEARNS, prompt: { type: RavenkeeperLearns, ravenkeeper: p2, target: p5, options: [imp] } }
+  - input:
+      decision: { rule: TB-RAVENKEEPER-LEARNS }
+      answer: { type: RavenkeeperShown, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RavenkeeperShown, ravenkeeper: p2, target: p5, character: imp }, rules: [TB-RAVENKEEPER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, character: ravenkeeper, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
