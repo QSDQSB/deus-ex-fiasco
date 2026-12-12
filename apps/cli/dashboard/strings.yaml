@@ -33,8 +33,16 @@ ui:
   absentZh: {en: Not in the Chinese text, zh: 中文文本中没有}
   openLine: {en: Open the full entry in the repository, zh: 在仓库中打开完整条目}
   keys: {en: "Left and right arrow keys move between findings.", zh: 左右方向键可在差异之间切换。}
-  ruling: {en: Save ruling, zh: 保存裁定}
   yourRuling: {en: Your ruling, zh: 你的裁定}
+  yourRulings: {en: Your rulings, zh: 你的裁定}
+  rulingNote: {en: "Note (optional), before or after choosing", zh: 备注（可选），选择前后都可填写}
+  submit: {en: "Submit {n} rulings", zh: "提交 {n} 项裁定"}
+  submitOne: {en: "Submit {n} ruling", zh: "提交 {n} 项裁定"}
+  submitted: {en: "Submitted {n} rulings. The next session records them in the repository.", zh: "已提交 {n} 项裁定。下一个会话会把它们记录到仓库。"}
+  submittedOne: {en: "Submitted {n} ruling. The next session records it in the repository.", zh: "已提交 {n} 项裁定。下一个会话会把它记录到仓库。"}
+  submitFailed: {en: "Could not submit {ids}; their drafts are kept. Try again, or answer in chat.", zh: "未能提交 {ids}；草稿已保留。请重试，或在对话中作答。"}
+  submittedMark: {en: Submitted, zh: 已提交}
+  summaryNote: {en: "Every difference has a ruling. Check them, then submit. Choose a row to change it.", zh: 每项差异都已有裁定。请核对后提交；点击一行可修改。}
   grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
   gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
   near: {en: In the current and next stages, zh: 当前与下一阶段}

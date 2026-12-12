@@ -82,6 +82,14 @@ textarea{width:100%;font:16px/1.5 var(--ui);border-radius:10px;border:1px solid 
 .opt.c{grid-template-columns:minmax(0,1fr);gap:2px}
 .opt.c small{font-size:13px;color:var(--ink-3);line-height:1.4}
 .keys{font-size:13px;color:var(--ink-3);margin:10px 0 0}
+.submit{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.submit .save{margin-top:0}
+.win>h3{margin:0 0 6px;font-size:22px}
+.sum{list-style:none;margin:14px 0 0;padding:0}
+.sum button{width:100%;display:grid;grid-template-columns:8rem minmax(0,12rem) minmax(0,1fr);gap:2px 16px;align-items:baseline;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink-2);font-weight:400;padding:10px 0}
+.sum button:hover{color:var(--ink)}
+.sum b{font-weight:500;color:var(--ink)}
+.sum li:last-child button{border-bottom:0}
 .rows{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
 .row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .row .chips,.row .quiet{grid-column:1/-1}
@@ -111,7 +119,7 @@ th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}
 .dec b{font-family:var(--figure);font-weight:400;color:var(--brass)}
 footer{color:var(--ink-3);font-size:13px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px}}
-@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.pair figure,.pair figure+figure{padding:0}.pair figure+figure{border-inline-start:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.keys{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:600px){.sum button{grid-template-columns:minmax(0,1fr) auto}.sum button>.quiet{grid-column:1/-1}.pair{grid-template-columns:minmax(0,1fr)}.pair figure,.pair figure+figure{padding:0}.pair figure+figure{border-inline-start:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.keys{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -142,6 +150,16 @@ try { lang = localStorage.getItem('lang') || (navigator.language.startsWith('zh'
 const t = o => (o && o[lang]) || '';
 const S = k => t(D.strings.ui[k]);
 let answers = {}, db = null, dbState = 'wait', chosen = {}, win = 0;
+// The window's drafts: {option, note, at} per finding id, kept across reloads until submitted (D48).
+const DRAFTS = 'clocktower-finding-drafts';
+let drafts = {}, view = 'finding', sent = null, advance = 0;
+try { drafts = JSON.parse(localStorage.getItem(DRAFTS) || '{}') || {}; } catch (e) {}
+for (const id of Object.keys(drafts)) if (!D.findings.some(f => f.id === id)) delete drafts[id];
+const keep = () => { try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (e) {} };
+const draft = id => drafts[id] || (drafts[id] = { option: '', note: '', at: 0 });
+const ready = id => !!drafts[id]?.option;
+const undecided = f => !ready(f.id) && !answers[f.id];
+const choiceName = o => t(D.strings.choice[o]) || o || '';
 
 const STEPS = ['findings_ruled', 'registered', 'fixtures', 'implemented', 'reviewed'];
 const at = D.stages.findIndex(s => s.id === D.current);
@@ -205,25 +223,59 @@ function header() {
   clock();
 }
 
-// The language-difference window: one queued finding at a time (D48).
+// The language-difference window: one queued finding at a time, then a summary, submitted together (D48).
 function windowHtml() {
   const n = D.findings.length;
   if (!n) return '';
   win = (win + n) % n;
-  const f = D.findings[win], a = answers[f.id], pick = chosen[f.id] ?? a?.option;
+  const k = D.findings.filter(f => ready(f.id)).length;
+  const fill = (key, v) => esc(S(key)).replace('{n}', `<span class="fig">${v}</span>`);
+  let result = '';
+  if (sent?.n) result += `<p class="status">${esc(S(sent.n === 1 ? 'submittedOne' : 'submitted')).replace('{n}', sent.n)}</p>`;
+  if (sent?.failed.length) result += `<p class="status">${esc(S('submitFailed').replace('{ids}', sent.failed.join(', ')))}</p>`;
+  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${db && k ? '' : 'disabled'}>${fill(k === 1 ? 'submitOne' : 'submit', k)}</button>` +
+    `${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}<div role="status">${result}</div></div>`;
+  const open = `<section class="win" id="win" tabindex="-1" aria-label="${esc(S('differences'))}">`;
+  if (view === 'summary') {
+    const rows = D.findings.map((f, i) => {
+      const d = ready(f.id) ? drafts[f.id] : answers[f.id];
+      if (!d) return '';
+      return `<li><button type="button" id="jump-${esc(f.id)}" data-jump="${i}"><b>${esc(f.id)}</b><span>${esc(choiceName(d.option))}${ready(f.id) ? '' : ` <span class="quiet">${esc(S('submittedMark'))}</span>`}</span><span class="quiet">${esc(d.note || '')}</span></button></li>`;
+    }).join('');
+    return `${open}<h3>${esc(S('yourRulings'))}</h3><p class="says">${esc(S('summaryNote'))}</p><ul class="sum">${rows}</ul>${submit}</section>`;
+  }
+  const f = D.findings[win], a = answers[f.id], d = drafts[f.id], pick = d?.option || a?.option;
   const side = (key, l, absent) => `<figure><figcaption>${esc(S(key))}</figcaption>${f[l === 'en' ? 'english' : 'chinese'] == null ? `<p class="absent">${esc(S(absent))}</p>` : `<blockquote lang="${l}">${esc(f[l === 'en' ? 'english' : 'chinese'])}</blockquote>`}</figure>`;
-  const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${c}" data-q="${esc(f.id)}" data-o="${c}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
-  const status = a ? `<p class="status">${esc(S('saved'))}: ${esc(t(D.strings.choice[a.option]) || a.option)}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
-  const form = `<textarea id="note-${esc(f.id)}" placeholder="${esc(S('note'))}" aria-label="${esc(S('note'))}">${esc(chosen['n' + f.id] ?? a?.note ?? '')}</textarea><button type="button" class="save" id="save-${esc(f.id)}" data-save="${esc(f.id)}" ${db ? '' : 'disabled'}>${esc(S('ruling'))}</button>${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}`;
+  const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${c}" data-f="${esc(f.id)}" data-o="${c}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
+  const status = a && !ready(f.id) ? `<p class="status">${esc(S('saved'))}${lang === 'zh' ? '：' : ': '}${esc(choiceName(a.option))}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
+  const note = `<textarea id="fnote-${esc(f.id)}" placeholder="${esc(S('rulingNote'))}" aria-label="${esc(S('rulingNote'))}">${esc(d?.note || (d ? '' : a?.note) || '')}</textarea>`;
   const count = esc(S('countOf')).replace('{n}', `<span class="fig">${win + 1}</span>`).replace('{m}', `<span class="fig">${n}</span>`);
-  return `<section class="win" id="win" tabindex="-1" aria-label="${esc(S('differences'))}"><div class="win-top"><h3>${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
+  return `${open}<div class="win-top"><h3>${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
     (n > 1 ? `<div class="nav"><button type="button" id="nav-prev" data-nav="-1" aria-label="${esc(S('previous'))}">‹</button><output aria-live="polite">${count}</output><button type="button" id="nav-next" data-nav="1" aria-label="${esc(S('nextFinding'))}">›</button></div>` : '') +
     `</div><p class="facts"><span>${esc(t(D.strings.kind[f.kind]))}</span><b>${esc(t(D.strings.impact[f.impact]))}</b></p>` +
     `<div class="pair">${side('textEn', 'en', 'absentEn')}${side('textZh', 'zh', 'absentZh')}</div>` +
     `<p class="says">${esc(f.says[lang])}</p><a href="${esc(f.url)}">${esc(S('openLine'))}</a>` +
-    `<div class="choices" role="group" aria-label="${esc(S('yourRuling'))}">${opts}</div>${form}${status}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
+    `${note}<div class="choices" role="group" aria-label="${esc(S('yourRuling'))}">${opts}</div>${status}${submit}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
 }
-const move = d => { const n = $('note-' + D.findings[win].id); if (n) chosen['n' + D.findings[win].id] = n.value; win += d; questions(); };
+const move = d => { clearTimeout(advance); if (view === 'summary') view = 'finding'; else win += d; questions(); };
+// After a choice: the next finding with no ruling yet, or the summary when none is left.
+const onward = () => {
+  const n = D.findings.length;
+  for (let s = 1; s <= n; s++) if (undecided(D.findings[(win + s) % n])) { win = (win + s) % n; view = 'finding'; return questions(); }
+  view = 'summary'; questions();
+};
+async function submit(b) {
+  const ids = D.findings.map(f => f.id).filter(ready);
+  if (!db || !ids.length) return;
+  b.disabled = true;
+  const at = Date.now();
+  const results = await Promise.allSettled(ids.map(id => db.doc('answers/' + id).set({ question: id, option: drafts[id].option, note: (drafts[id].note || '').trim(), at })));
+  const failed = ids.filter((_, i) => results[i].status === 'rejected');
+  for (const id of ids) if (!failed.includes(id)) delete drafts[id];
+  keep();
+  sent = { n: ids.length - failed.length, failed };
+  questions();
+}
 
 const chips = r => r.pending_findings.map(p => `<a href="${esc(p.url)}" title="${esc(t(D.strings.impact[p.impact]))}">${esc(p.id)}</a>`).join('');
 
@@ -294,6 +346,16 @@ document.addEventListener('click', async e => {
   if (!b) return;
   if (b.id === 'lang') { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('lang', lang); } catch (x) {} render(); return; }
   if (b.dataset.nav) { move(Number(b.dataset.nav)); return; }
+  if (b.dataset.jump) { clearTimeout(advance); view = 'finding'; win = Number(b.dataset.jump); questions(); return; }
+  if (b.dataset.submit) { await submit(b); return; }
+  if (b.dataset.f) {
+    const d = draft(b.dataset.f);
+    d.option = b.dataset.o; d.at = Date.now(); keep(); sent = null;
+    questions();
+    clearTimeout(advance);
+    advance = setTimeout(onward, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400);
+    return;
+  }
   if (b.dataset.o) { chosen[b.dataset.q] = b.dataset.o; const n = $('note-' + b.dataset.q); if (n) chosen['n' + b.dataset.q] = n.value; questions(); return; }
   if (b.dataset.save && db) {
     const id = b.dataset.save, option = chosen[id] ?? answers[id]?.option ?? '', note = ($('note-' + id)?.value || '').trim();
@@ -312,7 +374,14 @@ document.addEventListener('keydown', e => {
   move(e.key === 'ArrowLeft' ? -1 : 1);
 });
 // A note being typed survives a re-render (a language switch, a saved answer).
-document.addEventListener('input', e => { if (e.target.id?.startsWith('note-')) chosen['n' + e.target.id.slice(5)] = e.target.value; });
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  if (id.startsWith('note-')) chosen['n' + id.slice(5)] = e.target.value;
+  if (id.startsWith('fnote-')) { const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep(); }
+});
+
+// Open on the first finding still without a ruling, or on the summary when every one has a draft.
+{ const first = D.findings.findIndex(undecided); if (first >= 0) win = first; else if (D.findings.some(f => ready(f.id))) view = 'summary'; }
 
 render();
 const timer = setTimeout(() => { if (dbState === 'wait') { dbState = 'none'; questions(); } }, 10000);
@@ -323,6 +392,9 @@ const timer = setTimeout(() => { if (dbState === 'wait') { dbState = 'none'; que
     db.collection('answers').onSnapshot(snap => {
       clearTimeout(timer); dbState = 'ok'; answers = {};
       for (const d of snap.docs) answers[d.id] = d.data();
+      // A ruling submitted after its draft was last changed, here or elsewhere, replaces the draft.
+      for (const id of Object.keys(drafts)) if (answers[id] && (answers[id].at || 0) >= (drafts[id].at || 0)) delete drafts[id];
+      keep();
       questions();
     }, () => { dbState = 'none'; questions(); });
     questions();
