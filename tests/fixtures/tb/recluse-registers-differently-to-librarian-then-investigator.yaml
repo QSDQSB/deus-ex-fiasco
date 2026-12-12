@@ -1,0 +1,148 @@
+id: tb.recluse.registers-differently-to-librarian-then-investigator
+title: On the first night the Recluse registers as itself to the Librarian and is asked again for the Investigator, registering as the Poisoner; the Librarian's answer is not reused
+ruleset: tb
+rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON, TB-LIBRARIAN-LEARNS, TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-RECLUSE-REGISTERS-MINION-OR-DEMON:
+    required, "The registration holds for that determination only, and is
+    recorded with the ability it was for"; permitted, "one specific Minion or
+    Demon character of the script ..., or the Recluse's actual character" and
+    "A different character for each determination, even within one night
+    (en-wiki-recluse, Summary, third bullet)"; forbidden, "Reusing the answer
+    of another determination without asking". Six players (3/1/1/1, D75),
+    seats 1 to 6: p1 Librarian, p2 Investigator, p3 Soldier, p4 Recluse, p5
+    Scarlet Woman, p6 Imp. Six players, no Minion or Demon info; first-night
+    order 图书管理员 then 调查员 (zh-wiki-night-order, D26); nobody else acts.
+    Librarian: the Recluse is the only Outsider, so its registration changes
+    the options (en-wiki-librarian, Examples, second example) and is asked
+    first (D65, D76) with the Librarian's context; registered as the Recluse,
+    p4 is the only player who may be marked OUTSIDER, as the Recluse, and "0"
+    is not legal (as in tb.librarian-recluse-only-outsider-zero-allowed).
+    Investigator: whether the Recluse registers as a Minion changes the
+    options (en-wiki-recluse, Examples, third example; en-wiki-investigator,
+    Examples, third example), so the registration is asked again with the
+    Investigator's context, not the Librarian's answer reused; registered as
+    the Poisoner, p4 may be marked as the Poisoner and p5 as the Scarlet Woman
+    (as in tb.investigator.recluse-registers-as-minion-shown-as-it). Had the
+    Librarian's answer (the Recluse) been reused, p4 could not be marked
+    MINION; marking p4 as the Poisoner is accepted. Dawn follows.
+assumptions:
+  - "RecluseCharacterRegistration options are not asserted; the Recluse and the Poisoner are allowed on every reading of the Recluse's rule."
+  - "The Recluse's alignment is not asked; the Librarian and Investigator show characters."
+  - "The registration decisions and events cite TB-RECLUSE-REGISTERS-MINION-OR-DEMON alone; LibrarianLearns's kind and rule are not asserted; InvestigatorLearns is a StorytellerDecision citing TB-INVESTIGATOR-LEARNS listing players in seat order, as in the two fixtures named in the basis."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: investigator, p3: soldier, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+  - note: To the Librarian, the Recluse registers as itself.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: recluse }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+            character: recluse
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p4, characters: [recluse] }
+            zero: false
+  - note: The Investigator's options are a new determination, so the Recluse's character is asked again.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: recluse } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p4, wrong: p3, character: recluse } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p2, character: investigator }
+  - note: To the Investigator, the Recluse registers as the Poisoner, a Minion not in play.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p2, character: investigator }
+            character: poisoner
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p2
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: For this determination the Recluse is the Poisoner, not the Recluse it was to the Librarian.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: recluse } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p2, shown: { marked: p4, wrong: p6, character: poisoner } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: recluse, alignment: Good, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }

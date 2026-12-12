@@ -1,0 +1,120 @@
+id: tb.spy.poisoned-shown-false-grimoire
+title: A poisoned Spy is offered a true or a false Grimoire; the Storyteller shows a false one and it is recorded
+ruleset: tb
+rules: [TB-SPY-GRIMOIRE-MALFUNCTION, TB-SPY-SEES-GRIMOIRE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-SPY-GRIMOIRE-MALFUNCTION
+    (en-inferred-spy spy.6, "If the Spy is drunk or poisoned, the Grimoire
+    contents the Storyteller shows them may be false"; zh-wiki-spy, 规则细节):
+    required, the Spy is shown the Grimoire as usual; permitted, "shows the
+    Grimoire as it stands, or shows false content"; forbidden, "The engine
+    choosing between true and false content". ShowSpyGrimoire's options are
+    "False only for a drunk or poisoned Spy" (vocabulary). A Poisoner and a Spy
+    need two Minions, so ten players (7/0/2/1, D75), seats 1 to 10: p01
+    Soldier, p02 Imp, p03 Spy, p04 Mayor, p05 Poisoner, p06 Virgin, p07 Monk,
+    p08 Ravenkeeper, p09 Undertaker, p10 Slayer; no Townsfolk here acts on the
+    first night (zh-wiki-night-order, 首个夜晚, D26). Night 1: dusk (D70);
+    Minion info shows the actual Minions p03, p05 and Demon p02 (D73); Demon
+    info; 投毒者 chooses the Spy, who is poisoned; 间谍: the poisoned Spy is
+    offered True and False, the Storyteller answers False, and
+    SpyShownGrimoire records False. Dawn follows, nobody dead.
+assumptions:
+  - "`players` is the seat order; ids are zero-padded so seat order and id order coincide."
+  - "Minion info and Demon info are asserted as in tb.spy.poisoned-registers-evil-to-chef, without the Demon info options; the bluffs chosen are good characters not in play."
+  - "ShowSpyGrimoire options are listed True, then False, as in tb.spy.poisoned-registers-evil-to-chef."
+  - "Kinds and cited rules of the Poisoner's decision and events are not asserted; SpyShownGrimoire's cited rules are not asserted, since TB-SPY-GRIMOIRE-MALFUNCTION may be cited alongside TB-SPY-SEES-GRIMOIRE."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: soldier
+    p02: imp
+    p03: spy
+    p04: mayor
+    p05: poisoner
+    p06: virgin
+    p07: monk
+    p08: ravenkeeper
+    p09: undertaker
+    p10: slayer
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p03, p05], demon: p02 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p03, p05], demon: p02 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - { kind: StorytellerDecision, rule: GEN-PHASE-DEMON-INFO, prompt: { type: ShowDemonInfo, demon: p02, minions: [p03, p05] } }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p02, minions: [p03, p05], bluffs: [chef, empath, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p05 }
+  - note: The Poisoner poisons the Spy.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p05 } }
+      answer: { type: PoisonerChose, target: p03 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p05, target: p03 }
+        - event: { type: PoisonedByPoisoner, player: p03, poisoner: p05 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p03, options: ["True", "False"] } }
+  - note: The Storyteller shows the poisoned Spy false content; it is accepted and recorded as False.
+    input:
+      decision: { prompt: { type: ShowSpyGrimoire, spy: p03 } }
+      answer: { type: SpyShownGrimoire, shown: "False" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: SpyShownGrimoire, spy: p03, shown: "False" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p01 }
+          - { player: p02 }
+          - { player: p03, character: spy, alignment: Evil, life: Alive, poisoned_by: p05 }
+          - { player: p04 }
+          - { player: p05 }
+          - { player: p06 }
+          - { player: p07 }
+          - { player: p08 }
+          - { player: p09 }
+          - { player: p10 }

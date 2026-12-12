@@ -1,0 +1,190 @@
+id: tb.spy.registers-differently-to-virgin-then-undertaker
+title: The Spy registers as the Chef to the Virgin by day and is asked again that night, registering as the Drunk to the Undertaker; the day's answer is not reused
+ruleset: tb
+rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, TB-SPY-REGISTERS-WHEN-DEAD, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. en-wiki-spy, Examples, third
+    example: "The Spy nominates the Virgin and is executed by the Virgin's
+    ability, because the Storyteller chooses that the Spy registers as a
+    Townsfolk. That night, the Undertaker learns that the Drunk died today,
+    because the Spy is now registering as the Drunk." TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER:
+    required, "The registration holds for that determination only, and is
+    recorded with the ability it was for"; permitted, "A different character
+    for each determination ... such as a Townsfolk to the Virgin by day and
+    the Drunk to the Undertaker that night"; forbidden, "Reusing the answer of
+    another determination without asking". Five players (3/0/1/1, D75): p1
+    Undertaker, p2 Soldier, p3 Spy, p4 Imp, p5 Virgin. Night 1: five players,
+    no Minion or Demon info; the sober Spy is shown the Grimoire, "True" only
+    (TB-SPY-SEES-GRIMOIRE); dawn, nobody died. Day 1: the Spy nominates the
+    Virgin first; the Spy's character registration is asked with the Virgin's
+    context (D65, D76), answered the Chef, so the Spy is executed by the
+    Virgin's ability, dies, and the day ends (as in
+    tb.virgin.spy-registers-townsfolk-executed). Night 2 (其他夜晚: 小恶魔, then
+    送葬者, zh-wiki-night-order, D26): the Imp attacks the Soldier, who is safe.
+    A player died by execution today (the Virgin's ability "executed
+    immediately"), so the Undertaker learns that player's character as
+    registered (TB-UNDERTAKER-LEARNS, required). The Spy is dead, and "The
+    Storyteller is asked about a dead Spy's registration exactly as about a
+    living Spy's" (TB-SPY-REGISTERS-WHEN-DEAD). So a new registration is asked
+    with the Undertaker's context, not the Chef reused; the Storyteller
+    answers the Drunk, and the sober Undertaker is offered only the Drunk. The
+    Chef (the day's answer) and the Spy (its actual character) are refused.
+    The dead Spy is not woken for the Grimoire, so dawn follows.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The Spy's alignment is not asked to the Virgin or the Undertaker; neither outcome depends on alignment (D65)."
+  - "SpyCharacterRegistration options are not asserted; the Chef and the Drunk are characters of the script and allowed on any reading of the Spy's rule."
+  - "The registration decisions are StorytellerDecisions citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER; the second registration event is matched without its cited rules, which may also name TB-SPY-REGISTERS-WHEN-DEAD."
+  - "The events after the Virgin registration are as in tb.virgin.spy-registers-townsfolk-executed: NominatorExecutedByVirgin, Died, ExecutionAnnounced, VirginLostAbility, DayEnded."
+  - "A nominator executed by the Virgin's ability counts as a death by execution today for the Undertaker; the en-wiki-spy example says the Undertaker learns that player that night."
+  - "ImpChooses options are not asserted; the Imp's attack on the sober Soldier commits ImpAttacked alone, as in tb.spy.dead-registers-as-butler-to-undertaker."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: soldier, p3: spy, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] } }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p3, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Spy nominates the Virgin; its character for the Virgin's ability is asked.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+          prompt:
+            type: SpyCharacterRegistration
+            spy: p3
+            context: { ability_of: p5, character: virgin }
+  - note: Registered as the Chef, a Townsfolk, the Spy is executed by the Virgin's ability.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p3
+            context: { ability_of: p5, character: virgin }
+            character: chef
+          rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p3 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: ExecutionAnnounced, player: p3, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4 } }
+  - note: For the Undertaker, a new determination; the day's answer (the Chef) is not reused, so the Storyteller is asked again.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+          prompt:
+            type: SpyCharacterRegistration
+            spy: p3
+            context: { ability_of: p1, character: undertaker }
+  - note: This time the Storyteller has the Spy register as the Drunk.
+    input:
+      decision: { prompt: { type: SpyCharacterRegistration, spy: p3 } }
+      answer: { type: SpyRegisteredCharacter, character: drunk }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p3
+            context: { ability_of: p1, character: undertaker }
+            character: drunk
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p3, options: [drunk] }
+  - note: The Chef was the Virgin's determination, not this one.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: chef }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Registered as the Drunk here, the Spy is not shown as the Spy to the sober Undertaker.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: spy }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The dead Spy is not woken, so dawn follows.
+    input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: drunk }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p3, character: drunk }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: spy, alignment: Evil, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

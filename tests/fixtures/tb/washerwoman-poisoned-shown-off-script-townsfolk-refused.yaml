@@ -1,0 +1,80 @@
+id: tb.washerwoman-poisoned-shown-off-script-townsfolk-refused
+title: A poisoned Washerwoman may be shown a false Townsfolk of the script, but not a Townsfolk of another script
+ruleset: tb
+rules: [TB-WASHERWOMAN-MALFUNCTION, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-WASHERWOMAN-MALFUNCTION:
+    required, "The character shown is a Townsfolk character of the script; a
+    game is contained within its script, a hard rule (D84)"; forbidden,
+    "Showing a character that is not a Townsfolk, or one that is not on the
+    script (D84)"; permitted, wrong players and a wrong character. Five players
+    (3/0/1/1, D75), seats 1 to 5: p1 Washerwoman, p2 Poisoner, p3 Imp, p4
+    Soldier, p5 Empath. Five players, no Minion or Demon info; first-night
+    order 投毒者, 洗衣妇, 共情者 (zh-wiki-night-order, D26). The Poisoner chooses
+    the Washerwoman; she is still woken with her own prompt. In
+    script-tool/roles.json the Grandmother is a Townsfolk of edition "bmr" and
+    the Clockmaker a Townsfolk of edition "snv", neither "tb": both are
+    refused. The Chef (a Trouble Brewing Townsfolk not in play) with the Imp
+    marked and the Poisoner WRONG, wrong players and a wrong character, is
+    accepted. Then the sober Empath p5: alive neighbours p1 (clockwise, the
+    last seat next to the first, D61) and p4, both good, so 0 only.
+assumptions:
+  - "WasherwomanLearns options are not asserted; their exact list and order for a poisoned Washerwoman are not fixed by the entry."
+  - "Kinds and cited rules of the Poisoner's, Washerwoman's and Empath's decisions and events are not asserted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: poisoner, p3: imp, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p2 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p2 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p2, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: The Grandmother is a Townsfolk of Bad Moon Rising, not of this script (D84).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p2, character: grandmother } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Clockmaker is a Townsfolk of Sects and Violets, not of this script (D84).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p2, character: clockmaker } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A false Townsfolk of the script, with wrong players, is accepted.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p2, character: chef } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p3, wrong: p2, character: chef } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [0] }

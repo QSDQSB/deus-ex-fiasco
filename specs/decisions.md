@@ -286,6 +286,12 @@ The owner's ruling, 2026-12-12. The tokens are drawn from one box with one token
 **D86. When the players were told beforehand, the Storyteller chooses the Chef's number among those the registrations could produce. / 若事先已告知玩家，说书人从各种登记可能得出的数字中直接选择厨师的数字。**
 The owner's ruling, 2026-12-12, on TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND. Instead of asking a registration for each pair, the engine offers every count of evil pairs that some choice of per-pair registrations of the Spy and Recluse could produce, and the Storyteller picks the number directly; no registration events are committed for that reading.
 
+**D87. Only an actual Minion can become the new Imp; the Recluse is never offered. / 只有真正的爪牙可以成为新的小恶魔；陌客不会被提供为选项。**
+The owner's ruling, 2026-12-12, adopted as a house rule. zh-wiki-important-details (一、1) and zh-wiki-storyteller-advice say the Storyteller "可以" treat the Recluse as a Minion when the Imp kills themself and make them a good Imp; no English page speaks and no English is inferred from that passage. The owner chose: ChooseNewImp offers only alive players who are actually Minions (TB-IMP-SELF-KILL), and no Recluse registration is asked for it. GEN-END-EVERY-DEMON's "a good Demon" clause is therefore unreachable in Trouble Brewing.
+
+**D88. D82 applies only when the Scarlet Woman's own rule made her the Imp. / D82 仅适用于红唇女郎因其自身规则成为小恶魔的情况。**
+A session's design call under D51, on a point a fixture author raised. When the Imp kills themself with fewer than five alive (or her ability is not working), TB-SCARLETWOMAN-IMP-KILLS-SELF does not apply and the Imp's own rule chooses the new Imp; if the Storyteller chooses her, her change is committed as BecameTheImp (TB-IMP-SELF-KILL), like any other Minion's. ScarletWomanBecameDemon is committed only when her rule applied.
+
 ## Sequencing
 
 The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order. A character's language findings are queued for the owner ahead of its work (D44), so they are ruled before its rules are registered.
