@@ -59,6 +59,11 @@ pub fn is_townsfolk(character: &CharacterId) -> bool {
     team(character) == Some(Team::Townsfolk)
 }
 
+/// Whether `character` is one of the script's Minions.
+pub fn is_minion(character: &CharacterId) -> bool {
+    team(character) == Some(Team::Minion)
+}
+
 /// Whether `character` is one of the script's Outsiders.
 pub fn is_outsider(character: &CharacterId) -> bool {
     team(character) == Some(Team::Outsider)
@@ -151,7 +156,10 @@ pub struct Today {
     pub highest: Option<u32>,
     /// The player about to die, with their vote count.
     pub about_to_die: Option<(PlayerId, u32)>,
-    pub executed: bool,
+    pub executed: Option<PlayerId>,
+    /// The executed player, once that execution killed them
+    /// (TB-UNDERTAKER-EXECUTION-ONLY). Kept through the night that follows.
+    pub died_by_execution: Option<PlayerId>,
     pub ended: bool,
 }
 
@@ -186,6 +194,9 @@ pub struct State {
     pub new_imp: Option<(PlayerId, bool)>,
     /// The players who died this night, in order (GEN-PHASE-DAWN-ANNOUNCE).
     pub died_tonight: Vec<PlayerId>,
+    /// When each ability triggered by a death tonight is resolved, as the
+    /// Storyteller chose (GEN-ABILITY-DEATH-TRIGGER-TIMING).
+    pub death_triggers: Vec<(PlayerId, DeathTriggerTiming)>,
     /// A Scarlet Woman who became the Demon by day and is still to be told
     /// (TB-SCARLETWOMAN-TOLD-NEW-DEMON).
     pub scarlet_woman_to_tell: Option<PlayerId>,
@@ -273,6 +284,7 @@ impl State {
                 attack: None,
                 new_imp: None,
                 died_tonight: Vec::new(),
+                death_triggers: Vec::new(),
                 scarlet_woman_to_tell: None,
                 won: None,
                 win_announced: false,
@@ -307,6 +319,14 @@ impl State {
     /// The script's Townsfolk characters, by id.
     pub fn townsfolk_characters() -> Vec<CharacterId> {
         script_characters(&[Team::Townsfolk], None)
+    }
+
+    /// Every character of the script, by id.
+    pub fn script_character_ids() -> Vec<CharacterId> {
+        script_characters(
+            &[Team::Townsfolk, Team::Outsider, Team::Minion, Team::Demon],
+            None,
+        )
     }
 
     /// The script's Outsider characters, by id.

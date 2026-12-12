@@ -30,7 +30,8 @@
     - The Storyteller or the engine choosing in the player's place.
   interactions:
     - The effect of the choice is TB-MONK-PROTECTS, or nothing under TB-MONK-MALFUNCTION.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MONK-PROTECTS
   ruleset: tb
@@ -60,7 +61,8 @@
     - A protected Imp who attacks themself does not die, and no Minion becomes the Imp (en-wiki-monk, Examples, third example; TB-IMP-SELF-KILL).
     - A protected Mayor would not die, so TB-MAYOR-REDIRECT does not trigger (en-wiki-monk, Examples, second example, where the Mayor's ability does not trigger, because the Mayor is safe from the Imp).
     - A protected player whom the Storyteller chooses to die in the Mayor's place does not die (TB-MAYOR-REDIRECT-CANNOT-DIE).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MONK-ENDS
   ruleset: tb
@@ -84,7 +86,8 @@
     - The reason the protection ended (dawn, the Monk's death, the Monk leaving play) is recorded.
   forbidden:
     - The protection lasting past dawn.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MONK-MALFUNCTION
   ruleset: tb
@@ -109,7 +112,8 @@
     - Revealing to the Monk that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
   interactions:
     - An exception to TB-MONK-PROTECTS.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MONK-NOT-PROTECTED
   ruleset: tb
@@ -128,4 +132,5 @@
     - A protected player can still be executed, even when the Demon's player nominated them (en-wiki-monk, Summary, third bullet, "The Monk does not protect against the Demon nominating and executing someone.").
   forbidden:
     - Treating the protection as covering anything but the Demon's ability.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

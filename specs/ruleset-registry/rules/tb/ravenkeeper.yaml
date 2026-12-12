@@ -35,7 +35,8 @@
     - An exception to the general rule that a dead player is not woken to act; the ability itself says the dead Ravenkeeper is woken.
     - A drunk or poisoned Ravenkeeper, or the Drunk who thinks they are the Ravenkeeper, is woken too (TB-RAVENKEEPER-WHEN-DRUNK).
     - Neither text says what happens if the Ravenkeeper dies that night after their place in the night order; the engine stops and asks rather than guess.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RAVENKEEPER-LEARNS
   ruleset: tb
@@ -60,7 +61,8 @@
     - Showing a character other than the true one while the Ravenkeeper is sober and healthy and the chosen player may not register otherwise.
   interactions:
     - When the chosen player may register as another character (en-wiki-ravenkeeper, Examples, second example, the dead Recluse registering as the Scarlet Woman), that is the general rule of registration or the registering character's own rule, decided there.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RAVENKEEPER-WHEN-DRUNK
   ruleset: tb
@@ -80,4 +82,5 @@
     - Skipping the wake because the Ravenkeeper is drunk or poisoned, or is the Drunk.
   interactions:
     - What they may then be shown (false information) is the general rule of drunkenness and poisoning. The 提线木偶 is not in Trouble Brewing.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
