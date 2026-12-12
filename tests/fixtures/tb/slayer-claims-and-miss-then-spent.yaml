@@ -1,0 +1,124 @@
+id: tb.slayer.claims-and-miss-then-spent
+title: Public shots by players without the Slayer's ability do nothing, even at the Imp; the real Slayer's miss says "Nothing happens" and spends the ability, so a second shot is only a claim
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, TB-SLAYER-SPENT, TB-SLAYER-CLAIM-WITHOUT-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp; nobody acts on
+    night 1 (zh-wiki-night-order, 首个夜晚). Day 1, nominations open; shots answer
+    the NominationsOpen decision (D71). (1) p2, not the Slayer, declares a shot
+    at the Imp p5: TB-SLAYER-CLAIM-WITHOUT-ABILITY (en-wiki-slayer, How to Run,
+    example box, "act as if they were indeed the Slayer ... then say “Nothing
+    happens.”"; zh-wiki-slayer, 运作方式) records a claim, not a use, and nothing
+    happens, with no death even though p5 is the Demon (forbidden). (2) The Imp
+    p5 claims a shot at the Scarlet Woman p4 (en-wiki-slayer, Examples, third
+    example, "Nothing happens."). Neither claim spends anything, so (3) p1, the
+    real Slayer, still has the ability; p1 chooses p3, not an alive Demon, so
+    "Nothing happens" (TB-SLAYER-KILLS-DEMON, required second bullet) and
+    "Either way, the Slayer loses their ability" (TB-SLAYER-SPENT). (4) p1
+    declares again, at p5: the ability is spent (forbidden, a second use;
+    en-wiki-glossary, Once per game), so it is a claim without the ability
+    (TB-SLAYER-CLAIM-WITHOUT-ABILITY, timing, "a Slayer who has spent the
+    ability"), and nothing happens; p5 stays alive. After each shot
+    NominationsOpen is asked again with unchanged lists (D71).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Shots answer the NominationsOpen decision (rule GEN-NOM-CLOSE), as D71 says.
+  - SlayerChose, SlayerAbilitySpent and SlayerClaimWithoutAbility cite the rule their doc comments name; NothingHappened, whose doc comment names two rules, is matched without its rules.
+  - "Order for the real Slayer's miss: SlayerChose, then NothingHappened, then SlayerAbilitySpent, following the order of en-wiki-slayer's How to Run (\"say “Nothing happens.” Either way, the Slayer loses their ability\"). Neither text states an event order."
+  - A claim is answered with the same SlayerShot answer; the engine, not the input, tells a use from a claim (slayer.rs, SlayerShot, "`player` need not be the Slayer").
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Soldier claims a shot at the Imp; a claim, and nothing happens.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p2, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p2, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Imp bluffs as the Slayer and shoots the Scarlet Woman; nothing happens.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p5, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p5, target: p4 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The real Slayer shoots a player who is not the Demon; nothing happens and the ability is spent.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p3 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: NothingHappened } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: A second shot by the spent Slayer, at the Imp, is only a claim; the Imp lives and the Slayer is still the Slayer.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p5 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, life: Alive }
+          - { player: p5, character: imp, life: Alive }

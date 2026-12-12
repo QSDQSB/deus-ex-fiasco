@@ -1,0 +1,121 @@
+id: tb.virgin.spy-registers-townsfolk-executed
+title: The Spy first nominates the Virgin; the Storyteller is asked the Spy's registration, and registered as a Townsfolk the Spy is executed and the day ends
+ruleset: tb
+rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, language-differences.md and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Spy, p4 Imp, p5
+    Virgin. Night 1: no Minion or Demon info with five players; the sober Spy
+    is shown the Grimoire as it stands (TB-SPY-SEES-GRIMOIRE, as in
+    tb.spy-shown-grimoire-sober); dawn, nobody died. Day 1: the Spy p3 is the
+    first to nominate the Virgin. Following the ruling on virgin.5 ("the Spy
+    might register as a Townsfolk to the Virgin, and the Storyteller decides
+    whether it does"; TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, interaction) and
+    TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER (required, "The engine asks the
+    Storyteller what character the Spy registers as for that determination";
+    en-wiki-spy, Examples, the Virgin executing the Spy registering as a
+    Townsfolk), the Storyteller is asked first, with the context of p5's
+    Virgin ability (D65, D76). Registering as another Minion is refused
+    (forbidden). The Storyteller registers the Spy as the Chef, a Townsfolk:
+    the Virgin's ability then executes p3, who dies of the execution, is
+    announced, the Virgin loses the ability, and the day ends.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The Spy's registration is a StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER with context {ability_of p5, character virgin}; its options are not asserted. The Spy's alignment is not asked, since the Virgin's ability depends only on the character type (D65).
+  - The Nominated event is committed before the registration is asked; the registration event is committed before the Virgin's events (D68, D76).
+  - "Order after the registration as in tb.virgin.townsfolk-nominator-executed: NominatorExecutedByVirgin, Died, ExecutionAnnounced, VirginLostAbility, DayEnded."
+  - SpyShownGrimoire cites TB-SPY-SEES-GRIMOIRE; Died is matched without its rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: spy, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] } }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p3, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Spy nominates the Virgin; whether the Spy registers as a Townsfolk is asked first.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+          prompt:
+            type: SpyCharacterRegistration
+            spy: p3
+            context: { ability_of: p5, character: virgin }
+  - note: The Spy never registers as a Minion other than itself.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: poisoner }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Registered as the Chef, the Spy is a Townsfolk to the Virgin and is executed.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p3
+            context: { ability_of: p5, character: virgin }
+            character: chef
+          rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p3 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: ExecutionAnnounced, player: p3, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: spy, alignment: Evil, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

@@ -1,0 +1,101 @@
+id: tb.slayer.not-prompted-and-no-shot-at-night
+title: Nothing prompts the Slayer; a Slayer who never shoots lets the day end as usual; a shot at night is refused
+ruleset: tb
+rules: [TB-SLAYER-CHOICE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entry, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Poisoner, p5 Imp. TB-SLAYER-CHOICE:
+    "During the day, the Slayer can declare that they wish to use their
+    ability" (en-wiki-slayer, How to Run; zh-wiki-slayer, 运作方式, "在白天时");
+    the ruling on slayer.1 makes the use optional (permitted, "never uses the
+    ability"); forbidden are prompting the Slayer and a use at night. So on
+    night 1, while the Poisoner's choice is pending, a shot is refused; no
+    decision for the Slayer is pending at dawn or once nominations open (the
+    vocabulary's Slayer module says nothing prompts it); and closing
+    nominations with no shot and no nomination ends day 1 as any such day does
+    (no execution, so the day ends at the signal for night 2). On night 2,
+    while the Poisoner's choice is pending, a shot is again refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A shot at night is written as a SlayerShot answer to the night's pending decision, since the vocabulary has no other way to offer it; it is refused as INVALID_INPUT.
+  - With no execution, DayEnded is committed at the CloseEyes signal for night 2, before Dusk, as in tb.imp.kills-alive-player-on-night-two.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Slayer acts only by day.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: No decision is opened for the Slayer.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Slayer never shoots; the day goes on to its close as usual.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p2, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: Still unspent, but it is night.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
