@@ -480,6 +480,7 @@ Notes from the comparison:
 - Chinese: "[[洗衣妇]]被处决，并且投票终止。"
 - In the same example English says the Washerwoman "dies"; Chinese says the Washerwoman "is executed".
 - 中文说明: 在同一个例子中，英文说洗衣妇“死亡”；中文说洗衣妇“被处决”。
+- Ruling: 2026-12-12, the owner, in chat. Align: the Washerwoman is executed, and dies as a result; the execution and the death stay separate events. / 对齐合并：洗衣妇被处决，并因此死亡；处决与死亡仍是两个不同的事件。
 
 **virgin.2** · only in chinese · could change play: yes
 
@@ -508,6 +509,7 @@ Notes from the comparison:
 - Chinese: "因为他可能会被当作镇民"
 - About the Spy triggering the Virgin, English says the Spy "registers" as a Townsfolk; Chinese says the Spy "might be" registered as a Townsfolk.
 - 中文说明: 关于间谍触发贞洁者，英文说间谍“被当作”镇民；中文说间谍“可能会”被当作镇民。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Spy might register as a Townsfolk to the Virgin, and the Storyteller decides whether it does. / 依照中文：间谍可能会被贞洁者当作镇民，是否如此由说书人决定。
 
 **virgin.6** · only in english · could change play: unsure
 
@@ -609,6 +611,7 @@ Notes from the comparison:
 - Chinese: "你可能会被当作邪恶阵营、爪牙角色或恶魔角色，即使你已死亡。"
 - English joins the two parts with "&" (evil and as a Minion or Demon); Chinese lists three alternatives separated by commas and "or" (evil alignment, Minion character, or Demon character).
 - 中文说明: 英文用“&”连接两部分（邪恶阵营，以及爪牙或恶魔角色）；中文列出三个并列的选项，用逗号和“或”分隔（邪恶阵营、爪牙角色或恶魔角色）。
+- Ruling: 2026-12-12, the owner, in chat. Follow English, as offered: registering as evil and as a Minion or Demon go together, as ruled for spy.2. / 依照英文（按所给选项）：被当作邪恶阵营与被当作爪牙或恶魔角色是一起的，与 spy.2 的裁定一致。
 
 **recluse.2** · how to run · could change play: possibly
 
@@ -616,6 +619,7 @@ Notes from the comparison:
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且陌客因此被选中为目标时，由你决定陌客被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "evil characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Recluse is the target.
 - 中文说明: 英文把说书人的选择限定在探查或影响“邪恶角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且陌客是目标时都适用。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: the Storyteller chooses the character and alignment the Recluse registers as each time the Recluse is targeted by an ability that detects or affects evil characters, as ruled for spy.4. / 依照英文：每当陌客成为探查或影响邪恶角色的能力的目标时，由说书人决定陌客被当作哪种角色和哪种阵营，与 spy.4 的裁定一致。
 
 **recluse.3** · only in chinese · could change play: possibly
 
@@ -637,6 +641,7 @@ Notes from the comparison:
 - Chinese: "陌客可能会被贤者当作杀死他的恶魔。"
 - The Chinese Sage jinx specifies the Recluse may register as "the Demon that killed" the Sage; English says only "the Demon".
 - 中文说明: 中文的贤者相克规则指明陌客可能被当作“杀死他的恶魔”；英文只说“恶魔”。
+- Ruling: 2026-12-12, the owner, in chat. Align: both texts mean the same thing: the Recluse might register to the Sage as the Demon that killed the Sage. / 对齐合并：两种文本意思相同：陌客可能会被贤者当作杀死贤者的恶魔。
 
 **recluse.6** · clarification · could change play: unsure
 
@@ -644,6 +649,7 @@ Notes from the comparison:
 - Chinese: "如果陌客被食人魔当作邪恶阵营，食人魔会得知自己转变为邪恶。"
 - English says the Ogre "learns that they are evil" (who "they" is is not explicit); Chinese says the Ogre learns that the Ogre itself has turned evil.
 - 中文说明: 英文说食人魔得知“they are evil”（英文代词“they”指谁并不明确）；中文说食人魔得知自己已转变为邪恶。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Ogre learns that the Ogre itself has turned evil. / 依照中文：食人魔得知自己已转变为邪恶。
 
 **recluse.7** · only in english · could change play: unsure
 
@@ -726,6 +732,7 @@ Notes from the comparison:
 - Chinese: "每个夜晚，你能查看魔典。"
 - English says "you see the Grimoire"; Chinese says "you can look at the Grimoire".
 - 中文说明: 英文说“你看到魔典”；中文说“你能查看魔典”。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: each night the Spy is always shown the Grimoire. / 依照英文：每个夜晚，间谍总是会看到魔典。
 
 **spy.2** · ability · could change play: unsure
 
@@ -733,6 +740,7 @@ Notes from the comparison:
 - Chinese: "你可能会被当作善良阵营、镇民角色或外来者角色，即使你已死亡。"
 - English joins the two parts with "&" (good and as a Townsfolk or Outsider); Chinese lists three alternatives (good alignment, Townsfolk character, or Outsider character).
 - 中文说明: 英文用“&”连接两部分（善良阵营，以及镇民或外来者角色）；中文列出三个并列的选项（善良阵营、镇民角色或外来者角色）。
+- Ruling: 2026-12-12, the owner, in chat. Follow English, as offered: registering as good and as a Townsfolk or Outsider go together. / 依照英文（按所给选项）：被当作善良阵营与被当作镇民或外来者角色是一起的。
 
 **spy.3** · clarification · could change play: possibly
 
@@ -740,6 +748,7 @@ Notes from the comparison:
 - Chinese: "如果任何角色的能力会探查或影响镇民角色或外来者角色，间谍可能会被那名角色当作是一个特定的镇民或外来者角色。"
 - English covers abilities that "detect" Townsfolk or Outsiders; Chinese covers abilities that "detect or affect" them.
 - 中文说明: 英文涵盖“探查”镇民或外来者的能力；中文涵盖“探查或影响”它们的能力。
+- Ruling: 2026-12-12, the owner, in chat. Align: the Spy might register as a specific Townsfolk or Outsider to abilities that detect or affect Townsfolk or Outsiders; the English How to Run (spy.4) already says "detects or affects". / 对齐合并：对于探查或影响镇民或外来者角色的能力，间谍可能会被当作一个特定的镇民或外来者角色；英文的运行说明（spy.4）本就写作“探查或影响”。
 
 **spy.4** · how to run · could change play: possibly
 
@@ -747,6 +756,7 @@ Notes from the comparison:
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且间谍因此被选中为目标时，由你决定间谍被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "good characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Spy is the target.
 - 中文说明: 英文把说书人的选择限定在探查或影响“善良角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且间谍是目标时都适用。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: the Storyteller chooses the character and alignment the Spy registers as each time the Spy is targeted by an ability that detects or affects good characters. / 依照英文：每当间谍成为探查或影响善良角色的能力的目标时，由说书人决定间谍被当作哪种角色和哪种阵营。
 
 **spy.5** · only in chinese · could change play: yes
 
