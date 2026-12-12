@@ -1,0 +1,113 @@
+id: tb.librarian-learns-the-outsider-in-play
+title: A sober Librarian is shown the one Outsider in play and any other player, the only legal answer still waiting for the Storyteller
+ruleset: tb
+rules: [TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Six players
+    in seats 1 to 6: p1 Librarian, p2 Empath, p3 Saint, p4 Poisoner, p5 Mayor,
+    p6 Imp (three Townsfolk, one Outsider, one Minion, one Demon). The night
+    opens with CloseEyes for night 1 and Dusk (GEN-PHASE-DUSK, D70); with six
+    players there is no Minion or Demon info (zh-wiki-night-order, 首个夜晚,
+    "如果有七名或更多玩家"). The first-night order (zh-wiki-night-order, D26) is
+    投毒者, then 图书管理员, then 共情者; the Saint, Mayor and Imp do not act. The
+    Poisoner chooses the Imp, which changes nothing for the Librarian. At the
+    Librarian's place (TB-LIBRARIAN-LEARNS; en-wiki-librarian, How to Run,
+    "put the Librarian's OUTSIDER reminder token by any Outsider character
+    token, and put the Librarian's WRONG reminder token by any other character
+    token"; zh-wiki-librarian, 运作方式, the same) the only player who is an
+    Outsider is p3, and nobody here may register as one (no Spy; ruling
+    librarian.5), so the only player who may be marked OUTSIDER is p3, shown as
+    the Saint, and "0" may not be shown (TB-LIBRARIAN-ZERO, forbidden). That
+    single legal choice is still a pending decision (D4, entry's required).
+    Refused: "0"; marking the Mayor; showing the Saint's player as another
+    Outsider (TB-LIBRARIAN-LEARNS, forbidden); the same player as both
+    (required, "different players"); a WRONG player who is not in the game.
+    Accepted: p3 as the Saint with p6 WRONG, an evil player being "any other
+    character token". Then the Empath p2, sober, between p3 (clockwise, D61)
+    and p1, both good, is offered only 0.
+assumptions:
+  - The Librarian's decision is a StorytellerDecision (the entry says the engine waits for the Storyteller to choose and confirm); its rule id and the rule ids of the Librarian's event are not asserted.
+  - LibrarianLearns lists players in seat order; here there is one.
+  - The Poisoner's decision is a PlayerAction citing TB-POISONER-CHOICE and its two events cite TB-POISONER-CHOICE and TB-POISONER-POISONS, as in tb.poisoner.first-night-choice-poisons; its options are not asserted.
+  - Six players are three Townsfolk, one Outsider, one Minion and one Demon (D75 as given in the task; not found in specs/decisions.md of this worktree).
+  - An answer naming a player who is not in the game is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - note: The Poisoner chooses the Imp; nothing about the Librarian depends on it.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p3, characters: [saint] }
+            zero: false
+  - note: An Outsider is in play, so a sober Librarian may not be shown "0".
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Mayor is not an Outsider and does not register as one.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p5, wrong: p3, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p3 is the Saint, not the Butler.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p6, character: butler } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The two players must be different players.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p3, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p9 is not in the game.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p9, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint's player and an evil player are shown with the Saint.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p6, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p6, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

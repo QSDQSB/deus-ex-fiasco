@@ -1,0 +1,86 @@
+id: tb.washerwoman-only-townsfolk-shown-herself
+title: When the Washerwoman is the only Townsfolk, she is still shown a Townsfolk, herself, and never that none is in play
+ruleset: tb
+rules: [TB-WASHERWOMAN-NEVER-NONE, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and the
+    vocabulary; no implementation code was read. The extreme case the sources
+    name: five players with the Baron (en-inferred-washerwoman washerwoman.1,
+    rendering zh-wiki-washerwoman 规则细节, first bullet, "在极端情况下（如5人局且有男爵在场时），洗衣妇会得知自己与任意一名玩家之中有洗衣妇").
+    Seats 1 to 5: p1 Washerwoman, p2 the Drunk who thinks they are the Empath,
+    p3 Baron, p4 Saint, p5 Imp; so p1 is the only Townsfolk. The Drunk's
+    character is the Drunk, an Outsider (TB-DRUNK-IS-THE-DRUNK), so p2 is not a
+    Townsfolk, and nobody here can register as one (no Spy). Opening: CloseEyes
+    and Dusk for night 1 (D70); five players, no Minion or Demon info; the
+    Washerwoman (洗衣妇) is the first first-night entry here, the Empath (共情者,
+    for the Drunk, TB-DRUNK-ACTS-AS-TOWNSFOLK) next (zh-wiki-night-order, D26).
+    TB-WASHERWOMAN-NEVER-NONE: she is marked TOWNSFOLK and shown the
+    Washerwoman, with any other player WRONG, so the only option is p1 as the
+    Washerwoman; it is still a pending decision (D4). Never "no Townsfolk"
+    (zh 规则细节, "洗衣妇永远不可能得知没有镇民在场"): the Washerwoman's answers have no such
+    form, and the Investigator's "no Minions" answer does not answer her
+    decision. Refused also: p2 marked TOWNSFOLK as the Empath (the Drunk only
+    thinks they are the Empath; TB-WASHERWOMAN-LEARNS forbidden), and p1 as
+    both TOWNSFOLK and WRONG (two different players). Accepted: p1 as the
+    Washerwoman, p3 the Baron WRONG. Then the Drunk is woken as the Empath.
+assumptions:
+  - The Baron's setup (one Townsfolk, two Outsiders at five players) is accepted as entered; the Baron's rules are not registered and the setup counts are not pinned (GEN-SETUP-TYPE-COUNTS is UNRESOLVED_RULING). If the ruleset refuses or does not support the Baron, this fixture reports that and is not evidence either way.
+  - The rule ids cited by the Washerwoman's decision and event, and the decision kind, are not asserted, since TB-WASHERWOMAN-NEVER-NONE may be cited alongside TB-WASHERWOMAN-LEARNS.
+  - The Drunk's Empath prompt is asserted only by type and player; its options are TB-DRUNK-FALSE-INFO's and are covered by the Drunk's fixtures.
+  - An answer of another character's type is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: drunk, p3: baron, p4: saint, p5: imp }
+  drunk: [{ player: p2, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Washerwoman is the only Townsfolk, so she is the only player who may be marked TOWNSFOLK; still a decision (D4).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options:
+              - { marked: p1, characters: [washerwoman] }
+  - note: The Washerwoman is never told that no Townsfolk is in play; the Investigator's answer of that form does not answer her.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: InvestigatorShownNoMinions }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk only thinks they are the Empath; they are not a Townsfolk.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p2, wrong: p1, character: empath } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The WRONG player is another player than the one marked TOWNSFOLK.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p1, character: washerwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Herself as the Washerwoman, the Baron as WRONG; then the Drunk, woken as the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p3, character: washerwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p1, wrong: p3, character: washerwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }

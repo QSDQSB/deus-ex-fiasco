@@ -1,0 +1,131 @@
+id: tb.librarian-spy-may-be-marked-outsider
+title: With no Outsider in play, the Spy's registration to the Librarian is asked first; registered as the Saint, the Spy is marked OUTSIDER as the Saint
+ruleset: tb
+rules: [TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Revised by the
+    same author for D76, as relayed by the coordinating session (not yet in
+    this worktree's decisions.md). Five players in seats 1 to 5: p1 Librarian,
+    p2 Empath, p3 Soldier, p4 Spy, p5 Imp (three Townsfolk, no Outsider, one
+    Minion, one Demon). CloseEyes and Dusk (D70), no Minion or Demon info with
+    five players, and no Poisoner, so the Librarian is the first character
+    woken (zh-wiki-night-order, 首个夜晚, 图书管理员 before 共情者 and 间谍, D26).
+    en-inferred-librarian, librarian.4, with zh-wiki-librarian, 规则细节,
+    特定角色互动, 间谍: "the Spy can register as an Outsider to the Librarian, and
+    the Librarian learns that one of the Spy and any other player is any
+    Outsider character"; ruling librarian.5: the OUTSIDER reminder goes by a
+    player who is an Outsider or registers as one. Whether the Spy registers
+    as an Outsider changes the Librarian's options (with it, p4 may be marked;
+    without it, nobody may and only "0" is legal), so by D76 and D65 the
+    Storyteller is first asked the Spy's character registration for p1's
+    ability as the Librarian, as its own StorytellerDecision citing
+    TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, and it is committed as its own
+    event before the Librarian's decision (D68). D76: its options are the
+    characters the Librarian may show (Outsiders) plus the Spy's actual
+    character. A Townsfolk (the Chef) and a Demon (the Imp) are refused
+    (D76; TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, forbidden, Minion or Demon).
+    The Storyteller registers the Spy as the Saint. Then, the Librarian sober
+    and healthy, p4 is the only player who registers as an Outsider, as the
+    Saint only for this determination, so the options are p4 with [saint] and
+    "0" is not legal (TB-LIBRARIAN-ZERO, forbidden). Showing p4 as the Butler,
+    "0", or the Soldier marked are refused. p4 as the Saint with p3 WRONG is
+    accepted. The Empath p2 is then offered only 0 (p3 clockwise, D61, and
+    p1, both good; the Spy is not the Empath's neighbour).
+assumptions:
+  - The options of SpyCharacterRegistration are not asserted. D76 gives the Outsiders the Librarian may show plus the Spy; librarian.4 says "any Outsider character" and the Spy's entry says its pages do not limit the choice to the script, so whether only Trouble Brewing's Outsiders (butler, drunk, recluse, saint) are offered, and in what order, is not settled. The Saint, a Trouble Brewing Outsider not in play, is allowed on every reading.
+  - The Spy's alignment registration is not asked; the Librarian's ability shows characters, not alignments.
+  - The registration decision is a StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and its event cites that rule alone (D76, "citing the registration rule that applies"); the Librarian's decision is a StorytellerDecision whose rule id, like those of its event, is not asserted.
+  - A registration answered with a character outside the options is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: soldier, p4: spy, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Librarian's options depend on whether the Spy registers as an Outsider, so that is asked first (D76).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+          prompt:
+            type: SpyCharacterRegistration
+            spy: p4
+            context: { ability_of: p1, character: librarian }
+  - note: The Librarian's answer does not answer the registration.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A Townsfolk is not a character the Librarian may be shown.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: chef }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Spy never registers as a Demon.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller registers the Spy as the Saint for the Librarian.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: saint }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p4
+            context: { ability_of: p1, character: librarian }
+            character: saint
+          rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p4, characters: [saint] }
+            zero: false
+  - note: For this determination the Spy is the Saint, not the Butler.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: butler } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A player registers as an Outsider, so a sober Librarian may not be shown "0".
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Soldier is not an Outsider and cannot register as one.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p4, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p4, wrong: p3, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

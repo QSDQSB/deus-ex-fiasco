@@ -1,0 +1,73 @@
+id: tb.librarian-learns-wrong-may-be-the-librarian
+title: The player marked WRONG may be any other player, the Librarian included
+ruleset: tb
+rules: [TB-LIBRARIAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Setup and
+    opening as in tb.librarian-learns-the-outsider-in-play: p1 Librarian,
+    p2 Empath, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp; CloseEyes, Dusk, the
+    Poisoner (who chooses the Imp), then the Librarian. TB-LIBRARIAN-LEARNS,
+    permitted: "any other player as WRONG ('any other character token')";
+    en-wiki-librarian, How to Run, "put the Librarian's WRONG reminder token by
+    any other character token"; zh-wiki-librarian, 提示标记, 错误, 放置条件,
+    "放置在未放置“外来者”提示标记的其他任意一个角色标记旁边". Neither text excepts the
+    Librarian's own token, so p3 as the Saint with p1, the Librarian, marked
+    WRONG is accepted and recorded as shown. The Empath p2 is then offered
+    only 0 (p3 clockwise, D61, and p1, both good).
+assumptions:
+  - '"Any other character token" includes the Librarian''s own; neither text says otherwise. A reviewer should check this reading.'
+  - As in tb.librarian-learns-the-outsider-in-play for the decision kinds, the Poisoner's events and the setup counts.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p3, characters: [saint] }
+            zero: false
+  - note: The Librarian is shown themself and the Saint's player.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p1, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

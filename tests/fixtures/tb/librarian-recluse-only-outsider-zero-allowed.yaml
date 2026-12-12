@@ -1,0 +1,137 @@
+id: tb.librarian-recluse-only-outsider-zero-allowed
+title: With the Recluse the only Outsider, the Recluse's registration to the Librarian is asked first; registered as itself, the Recluse is the only option and "0" is refused
+ruleset: tb
+rules: [TB-LIBRARIAN-ZERO, TB-LIBRARIAN-LEARNS, TB-RECLUSE-REGISTERS-MINION-OR-DEMON, TB-RECLUSE-NO-OTHER-OUTSIDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Revised by the
+    same author for D76, as relayed by the coordinating session (not yet in
+    this worktree's decisions.md). Six players in seats 1 to 6: p1 Librarian,
+    p2 Empath, p3 Mayor, p4 Recluse, p5 Poisoner, p6 Imp (three Townsfolk, one
+    Outsider, one Minion, one Demon). CloseEyes and Dusk (D70), no Minion or
+    Demon info with six players, then 投毒者 (who chooses the Imp), then
+    图书管理员 (zh-wiki-night-order, 首个夜晚, D26). en-wiki-librarian, Examples,
+    second example: "The Storyteller decides that the Recluse registers as a
+    Minion, not an Outsider. There are no other Outsiders in play. The
+    Librarian learns a "0"." (zh-wiki-librarian, 范例, and 规则细节, 特定角色互动,
+    陌客, "在仅有一名外来者且为陌客的情况下，图书管理员可能会将陌客当作非外来者角色，从而得知没有外来者在场").
+    So the Recluse's registration changes the Librarian's options, and by D76
+    and D65 the Storyteller is first asked the Recluse's character
+    registration for p1's ability as the Librarian, as its own
+    StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON (the
+    Recluse's one character-registration rule), committed as its own event
+    before the Librarian's decision (D68). By D64 (TB-RECLUSE-NO-OTHER-OUTSIDER)
+    the Recluse never registers as another Outsider, so the Saint is refused;
+    a Townsfolk is refused (TB-RECLUSE-REGISTERS-MINION-OR-DEMON, forbidden).
+    The Storyteller registers the Recluse as the Recluse, its actual
+    character. The Librarian is sober and healthy and p4 then registers as an
+    Outsider, so p4 is the only player who may be marked OUTSIDER, shown only
+    as the Recluse, and "0" is not legal (TB-LIBRARIAN-ZERO, forbidden). "0",
+    p4 as the Saint, and the Mayor marked are refused; p4 as the Recluse with
+    p3 WRONG is accepted. The Empath p2 is then offered only 0 (p3 clockwise,
+    D61, and p1, both good; the Recluse is not the Empath's neighbour, so
+    nothing about the Recluse is asked for the Empath).
+assumptions:
+  - The options of RecluseCharacterRegistration are not asserted. D76 as relayed gives "the characters of the type the ability may show, plus the Recluse's actual character"; with D64 that is the Recluse alone, which leaves no way to register as a Minion and so contradicts en-wiki-librarian's second example and TB-LIBRARIAN-ZERO (required, second bullet). Whether Minions (and Demons) are offered, and which, is reported as open. The Recluse itself is allowed on every reading.
+  - The Recluse's alignment registration is not asked; the Librarian's ability shows characters, not alignments.
+  - The registration decision is a StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON and its event cites that rule alone; the Librarian's decision is a StorytellerDecision whose rule id, like those of its event, is not asserted.
+  - Registering the Recluse as its actual character is still committed as a RecluseRegisteredCharacter event (D76, "the registration is committed as its own event before the information").
+  - As in tb.librarian-learns-the-outsider-in-play for the Poisoner's events and the setup counts (six players 3/1/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: mayor, p4: recluse, p5: poisoner, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p5 } }
+  - note: The Librarian's options depend on how the Recluse registers, so that is asked first (D76).
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p5, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+  - note: The Recluse never registers as another Outsider (D64).
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: saint }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor as a Townsfolk.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: mayor }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller registers the Recluse as itself for the Librarian.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: recluse }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+            character: recluse
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p4, characters: [recluse] }
+            zero: false
+  - note: The Recluse registers as an Outsider here, so a sober Librarian may not be shown "0".
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p4 is shown only as the Recluse.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Mayor is not an Outsider and cannot register as one.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p4, character: recluse } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: recluse } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p4, wrong: p3, character: recluse } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }
