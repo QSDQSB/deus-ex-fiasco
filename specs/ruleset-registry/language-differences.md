@@ -945,6 +945,7 @@ Notes from the comparison:
 - English: "The chosen player '''dies'''—put the Imp's '''DEAD''' reminder by the chosen player's character token in the Grimoire and put a shroud on it."
 - Chinese: "放置条件：小恶魔选择的玩家当前存活，且能被小恶魔杀死，且小恶魔未醉酒中毒，那么在该玩家的角色标记旁放置"
 - English How to Run says the chosen player dies and gets the DEAD reminder, with no conditions; the Chinese reminder-token section places it only if the chosen player is alive, can be killed by the Imp, and the Imp is not drunk or poisoned. (The Chinese How to Run paragraph itself matches the English.)
+- Ruling: 2026-12-12, the session under D52. Align: the Imp's chosen player dies; the Chinese conditions (the player is alive, can be killed by the Imp, and the Imp is not drunk or poisoned) are what already follows from the general rules on death, drunkenness and poisoning, and from the Soldier and Monk. / 对齐合并：小恶魔选择的玩家死亡；中文的条件（该玩家存活、能被小恶魔杀死、小恶魔未醉酒或中毒）本来就由关于死亡、醉酒与中毒的通则以及士兵和僧侣的规则得出。
 
 **imp.2** · only in chinese · could change play: unsure
 
