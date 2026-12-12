@@ -32,7 +32,8 @@
   interactions:
     - Whether another win condition met at the same time comes first is the general rule of how the game ends and who wins, not this one.
     - With Travellers alive, three alive players would already meet evil's win condition, so the Travellers must be exiled first (en-inferred-mayor, mayor.3, with zh-wiki-mayor, 角色简介, fourth bullet); that is the general rule of how the game ends.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MAYOR-WIN-SETTLED-BY-DAY
   ruleset: tb
@@ -53,7 +54,8 @@
     - Settling whether the ability works after the day has ended.
   interactions:
     - A condition of TB-MAYOR-WIN.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MAYOR-REDIRECT
   ruleset: tb
@@ -80,7 +82,8 @@
     - The engine choosing in the Storyteller's place, even when one answer looks obvious.
     - Asking when the Mayor would not die, for example because the Monk protects them (en-wiki-monk, Examples, second example), or when the Mayor has no ability because they are drunk or poisoned (en-wiki-states, "A drunk or poisoned player has no ability.").
     - Telling the Mayor or the players how anyone died (en-wiki-mayor, Summary, first bullet, "Nobody learns how they died at night, just that they died.").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MAYOR-REDIRECT-CANNOT-DIE
   ruleset: tb
@@ -103,7 +106,8 @@
     - The Mayor dying of that attack after all.
   interactions:
     - Whether the substitute can die is decided as if they had been the target of the killing ability (TB-MAYOR-SUBSTITUTE), so a sober and healthy Soldier is safe (TB-SOLDIER-SAFE), a Monk-protected player is safe (TB-MONK-PROTECTS), and a dead player cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-MAYOR-SUBSTITUTE
   ruleset: tb
@@ -123,4 +127,5 @@
     - The death is its own event, citing the redirection and the original attack as its cause.
   forbidden:
     - Treating the substitute's death as having no cause, or as the Mayor's ability killing them.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

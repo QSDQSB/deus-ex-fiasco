@@ -1,10 +1,11 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
 //! Drunk, the Spy, the Recluse's registrations, the Monk, the Soldier, the
-//! Undertaker, the Ravenkeeper, the Imp and the Butler reach at night, and
-//! nominations, the vote, the execution and the death it causes reach by day
-//! (M1b, M1c), with the Virgin and the Saint, the Scarlet Woman becoming the
-//! Demon and the end of the game after any death; the Baron's setup is
+//! Undertaker, the Ravenkeeper, the Imp, the Mayor's redirect and the Butler
+//! reach at night, and nominations, the vote, the execution and the death it
+//! causes reach by day (M1b, M1c), with the Virgin, the Saint and the Slayer,
+//! the Scarlet Woman becoming the Demon and being told, the Mayor's win at
+//! dusk and the end of the game after any death; the Baron's setup is
 //! checked when the game is created. Everything else stops with
 //! [`Step::Unsupported`] at
 //! its place in the night order or the day.
@@ -27,7 +28,8 @@ use clocktower_domain::{
 use clocktower_engine::{Ruleset, Step};
 use serde::{Deserialize, Serialize};
 use state::{
-    Choice, Nominations, Phase, PlayerState, State, Today, is_minion, is_outsider, is_townsfolk,
+    Choice, Nominations, Phase, PlayerState, State, Today, is_demon, is_minion, is_outsider,
+    is_townsfolk,
 };
 use vocabulary::*;
 
@@ -58,6 +60,8 @@ pub enum Event {
     Butler(ButlerEvent),
     Saint(SaintEvent),
     Virgin(VirginEvent),
+    Slayer(SlayerEvent),
+    Mayor(MayorEvent),
     GameEnd(GameEndEvent),
 }
 
@@ -81,6 +85,8 @@ pub enum Prompt {
     Undertaker(UndertakerPrompt),
     Ravenkeeper(RavenkeeperPrompt),
     Ability(AbilityPrompt),
+    ScarletWoman(ScarletWomanPrompt),
+    Mayor(MayorPrompt),
     GameEnd(GameEndPrompt),
 }
 
@@ -104,6 +110,9 @@ pub enum Answer {
     Undertaker(UndertakerAnswer),
     Ravenkeeper(RavenkeeperAnswer),
     Ability(AbilityAnswer),
+    ScarletWoman(ScarletWomanAnswer),
+    Mayor(MayorAnswer),
+    Slayer(SlayerAnswer),
     GameEnd(GameEndAnswer),
 }
 
@@ -778,11 +787,7 @@ fn death_trigger(state: &State, player: &PlayerId) -> Option<DeathTriggerTiming>
 fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
     // The Imp acts before the Ravenkeeper (OTHER_NIGHTS), so after a death by
     // the Imp's attack the Ravenkeeper's place has not passed.
-    if !state
-        .attack
-        .as_ref()
-        .is_some_and(|(_, target)| target == &player.id)
-    {
+    if !attacked(state).is_some_and(|(_, target)| target == &player.id) {
         return unsupported(
             Some("GEN-ABILITY-DEATH-TRIGGER-TIMING"),
             "The Ravenkeeper died tonight other than by the Imp's attack; whether their place in the night order has passed is not implemented. Storyteller, decide. / 守鸦人今晚并非因小恶魔的攻击而死亡；其夜晚顺序位置是否已过尚未实现。请说书人裁定。",
@@ -974,10 +979,23 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
     if soldier_malfunction && target.poisoned_by.is_none() {
         return None;
     }
+    // A sober and healthy Mayor who would die: the Storyteller chooses
+    // whether the Mayor dies or another player instead (TB-MAYOR-REDIRECT);
+    // the answer commits what follows. A poisoned Mayor has no ability
+    // (GEN-DRUNK-POISON-NO-ABILITY) and dies below.
     if target.is("mayor") && target.poisoned_by.is_none() {
-        return Some(unsupported(
-            Some("TB-MAYOR-REDIRECT"),
-            "The Imp attacks the Mayor: whether another player dies instead is not implemented. Storyteller, decide. / 小恶魔攻击市长：是否由另一名玩家代替死亡尚未实现。请说书人裁定。",
+        if state.mayor_substitute.is_some() {
+            return None;
+        }
+        return Some(storyteller(
+            "TB-MAYOR-REDIRECT",
+            Prompt::Mayor(MayorPrompt::MayorWouldDie {
+                mayor: target.id.clone(),
+                options: every_player(state)
+                    .into_iter()
+                    .filter(|p| p != &target.id)
+                    .collect(),
+            }),
         ));
     }
     Some(
@@ -991,6 +1009,105 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
             Err(stop) => stop,
         },
     )
+}
+
+/// The Imp's attack this night as (Imp, target), the target being the
+/// player who dies in the Mayor's place once the Storyteller chose one: that
+/// player counts as the target of the Imp's ability (TB-MAYOR-SUBSTITUTE).
+fn attacked(state: &State) -> Option<(&PlayerId, &PlayerId)> {
+    let (imp, target) = state.attack.as_ref()?;
+    Some((imp, state.mayor_substitute.as_ref().unwrap_or(target)))
+}
+
+/// What the Storyteller's answer to the Mayor's redirect commits
+/// (TB-MAYOR-REDIRECT): the Mayor's death, or the redirection, then the
+/// substitute's death of the Imp's attack (TB-MAYOR-SUBSTITUTE), unless the
+/// substitute cannot die of it (TB-MAYOR-REDIRECT-CANNOT-DIE).
+fn answer_mayor(
+    state: &State,
+    mayor: &PlayerId,
+    options: &[PlayerId],
+    answer: &Answer,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let Some((imp, _)) = state.attack.as_ref() else {
+        return Err(String::from(
+            "No attack on the Mayor is recorded tonight. / 今晚没有记录对镇长的攻击。",
+        ));
+    };
+    let stop = |step: TbStep| match step {
+        Step::Unsupported { message, .. } => message,
+        Step::Commit(_) | Step::Suspend(_) | Step::Terminal(_) => String::from(
+            "This death cannot be resolved here. Storyteller, decide. / 此次死亡无法在此结算。请说书人裁定。",
+        ),
+    };
+    match answer {
+        Answer::Mayor(MayorAnswer::MayorDies) => {
+            let Some(mayor) = state.player(mayor) else {
+                return mismatched();
+            };
+            let (mut events, _) = died(state, mayor, "TB-IMP-KILLS", false).map_err(stop)?;
+            if let Some(death) = events.first_mut() {
+                death.rules.push(RuleId::new("TB-MAYOR-REDIRECT"));
+            }
+            Ok(events)
+        }
+        Answer::Mayor(MayorAnswer::SubstituteDies { player }) => {
+            offered(options, player)?;
+            let Some(substitute) = state.player(player) else {
+                return mismatched();
+            };
+            let mut events = vec![EventDraft::new(
+                Event::Mayor(MayorEvent::MayorDeathRedirected {
+                    mayor: mayor.clone(),
+                    substitute: player.clone(),
+                }),
+                "TB-MAYOR-REDIRECT",
+            )];
+            // Judged as if the Imp had chosen the substitute: a dead player,
+            // a sober and healthy Soldier or a Monk-protected player does not
+            // die, and nobody dies (TB-MAYOR-REDIRECT-CANNOT-DIE).
+            let soldier = substitute.is("soldier");
+            if substitute.life == Life::Dead
+                || (soldier && substitute.poisoned_by.is_none())
+                || substitute.protected_by.is_some()
+            {
+                return Ok(events);
+            }
+            // The Imp as the substitute has chosen themself
+            // (TB-MAYOR-SUBSTITUTE), so dies as by their own attack
+            // (TB-IMP-SELF-KILL).
+            let (deaths, _) =
+                died(state, substitute, "TB-IMP-KILLS", player == imp).map_err(stop)?;
+            events.extend(deaths);
+            if let Some(death) = events.get_mut(1) {
+                death.rules.push(RuleId::new("TB-MAYOR-SUBSTITUTE"));
+                if soldier {
+                    death.rules.push(RuleId::new("TB-SOLDIER-MALFUNCTION"));
+                }
+            }
+            Ok(events)
+        }
+        Answer::Phase(_)
+        | Answer::Nomination(_)
+        | Answer::Vote(_)
+        | Answer::Poisoner(_)
+        | Answer::Empath(_)
+        | Answer::Spy(_)
+        | Answer::Chef(_)
+        | Answer::Investigator(_)
+        | Answer::Recluse(_)
+        | Answer::Washerwoman(_)
+        | Answer::Librarian(_)
+        | Answer::Imp(_)
+        | Answer::Monk(_)
+        | Answer::Butler(_)
+        | Answer::Undertaker(_)
+        | Answer::Ravenkeeper(_)
+        | Answer::Ability(_)
+        | Answer::ScarletWoman(_)
+        | Answer::Slayer(_)
+        | Answer::GameEnd(_) => mismatched(),
+    }
 }
 
 /// The alive Scarlet Woman who becomes the Demon when it dies with
@@ -1023,7 +1140,7 @@ fn new_imp_step(state: &State) -> Option<TbStep> {
             )
         });
     }
-    let (imp, target) = state.attack.as_ref()?;
+    let (imp, target) = attacked(state)?;
     if imp != target || state.player(imp)?.life == Life::Alive {
         return None;
     }
@@ -1263,10 +1380,25 @@ fn night_step(state: &State, night: u32) -> TbStep {
         {
             return step;
         }
-        if *character == "scarletwoman" && state.scarlet_woman_to_tell.is_some() {
-            return unsupported(
-                Some("TB-SCARLETWOMAN-TOLD-NEW-DEMON"),
-                "Telling the Scarlet Woman she became the Demon is not implemented. Storyteller, decide. / 告知红唇女郎她已成为恶魔尚未实现。请说书人裁定。",
+        // She acts as the Demon she became at her own place in the night
+        // order (D74, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER), once told.
+        if *character == "scarletwoman"
+            && let Some(player) = &state.scarlet_woman_to_tell
+        {
+            let Some(told) = state.player(player).filter(|p| p.life == Life::Alive) else {
+                return unsupported(
+                    Some("TB-SCARLETWOMAN-TOLD-NEW-DEMON"),
+                    "The Scarlet Woman who became the Demon is dead or not in the game; whether she is still told is not settled. Storyteller, decide. / 已成为恶魔的红唇女郎已死亡或不在游戏中；是否仍需告知尚未确定。请说书人裁定。",
+                );
+            };
+            return ask(
+                DecisionKind::DeliveryConfirmation,
+                Owner::Storyteller,
+                "TB-SCARLETWOMAN-TOLD-NEW-DEMON",
+                Prompt::ScarletWoman(ScarletWomanPrompt::ShowScarletWomanDemon {
+                    player: told.id.clone(),
+                    demon: told.character.clone(),
+                }),
             );
         }
         for player in state.players.iter() {
@@ -1380,6 +1512,9 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
             Prompt::Nomination(NominationPrompt::OpenNominations { day }),
         ),
         Nominations::Open => {
+            if let Some((slayer, target)) = &today.shot {
+                return slayer_step(state, slayer, target);
+            }
             let all = || state.players.iter();
             phase_control(
                 "GEN-NOM-CLOSE",
@@ -1548,18 +1683,7 @@ fn close_step(state: &State, day: u32) -> TbStep {
     }
     let Some((player, _)) = &today.about_to_die else {
         // Nobody is executed; the day ends at the next dusk signal
-        // (GEN-EXEC-ENDS-DAY), which is where the Mayor's win is checked.
-        if alive(state) == 3
-            && state
-                .players
-                .iter()
-                .any(|p| p.is("mayor") && p.life == Life::Alive)
-        {
-            return unsupported(
-                Some("TB-MAYOR-WIN"),
-                "Three players are alive with the Mayor and nobody was executed; the Mayor's win is not implemented. Storyteller, decide. / 市长存活、三名玩家存活且今天无人被处决；市长的获胜尚未实现。请说书人裁定。",
-            );
-        }
+        // (GEN-EXEC-ENDS-DAY), where the Mayor's win is checked (TB-MAYOR-WIN).
         return close_eyes(day + 1);
     };
     let Some(target) = state.player(player) else {
@@ -1745,6 +1869,34 @@ fn dusk(state: &State, night: u32) -> Vec<EventDraft<Event>> {
         Event::Phase(PhaseEvent::Dusk { night }),
         "GEN-PHASE-DUSK",
     ));
+    // Declared at dusk (TB-MAYOR-WIN), with the Mayor's ability as it stood
+    // during the day, before any poisoning ends at this dusk
+    // (TB-MAYOR-WIN-SETTLED-BY-DAY); nothing follows the win (D72).
+    if night > 1
+        && state.today.executed.is_none()
+        && alive(state) == 3
+        && let Some(mayor) = state
+            .players
+            .iter()
+            .find(|p| p.is("mayor") && p.life == Life::Alive && p.poisoned_by.is_none())
+    {
+        events.push(EventDraft::new(
+            Event::Mayor(MayorEvent::MayorWon {
+                mayor: mayor.id.clone(),
+            }),
+            "TB-MAYOR-WIN",
+        ));
+        let mut win = EventDraft::new(
+            Event::GameEnd(GameEndEvent::GameWon {
+                team: mayor.alignment,
+            }),
+            "GEN-END-TEAM-WINS",
+        );
+        win.rules.push(RuleId::new("TB-MAYOR-WIN"));
+        win.rules.push(RuleId::new("TB-MAYOR-WIN-SETTLED-BY-DAY"));
+        events.push(win);
+        return events;
+    }
     for player in state.players.iter().filter(|p| p.poisoned_by.is_some()) {
         events.push(EventDraft::new(
             Event::Poisoner(PoisonerEvent::PoisonEnded {
@@ -1815,7 +1967,112 @@ fn answer_phase(
     }
 }
 
+/// A public shot while nominations are open (D71): a use of the Slayer's
+/// ability by the alive Slayer who has not spent it (TB-SLAYER-CHOICE), whose
+/// effect the next step resolves, or else a claim that does nothing
+/// (TB-SLAYER-CLAIM-WITHOUT-ABILITY).
+fn slayer_shot(
+    state: &State,
+    player: &PlayerId,
+    target: &PlayerId,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let (Some(shooter), Some(_)) = (state.player(player), state.player(target)) else {
+        return Err(String::from(
+            "That player is not in the game. / 该玩家不在游戏中。",
+        ));
+    };
+    // shortcut: the Drunk who thinks they are the Slayer is refused; whether their shot is a use while drunk (TB-SLAYER-SPENT) or a claim is not settled by a fixture.
+    if shooter.wakes_as() == "slayer" && !shooter.is("slayer") {
+        return Err(String::from(
+            "The Drunk who thinks they are the Slayer shot; this is not implemented. Storyteller, decide. / 以为自己是猎手的酒鬼开枪；尚未实现。请说书人裁定。",
+        ));
+    }
+    // A dead Slayer has no ability (GEN-DEATH-LOSES-ABILITY), and a spent
+    // one cannot use it again (TB-SLAYER-SPENT).
+    if shooter.is("slayer") && shooter.life == Life::Alive && !state.spent_slayers.contains(player)
+    {
+        return Ok(vec![EventDraft::new(
+            Event::Slayer(SlayerEvent::SlayerChose {
+                slayer: player.clone(),
+                target: target.clone(),
+            }),
+            "TB-SLAYER-CHOICE",
+        )]);
+    }
+    let rule = "TB-SLAYER-CLAIM-WITHOUT-ABILITY";
+    Ok(vec![
+        EventDraft::new(
+            Event::Slayer(SlayerEvent::SlayerClaimWithoutAbility {
+                player: player.clone(),
+                target: target.clone(),
+            }),
+            rule,
+        ),
+        EventDraft::new(Event::Slayer(SlayerEvent::NothingHappened), rule),
+    ])
+}
+
+/// What the Slayer's shot today does, after the choice (TB-SLAYER-KILLS-DEMON):
+/// the chosen player's death if they are, or register as, an alive Demon,
+/// announced at once; otherwise "Nothing happens". Then the ability is spent
+/// (TB-SLAYER-SPENT), unless the death won the game (D72).
+fn slayer_step(state: &State, slayer: &PlayerId, target: &PlayerId) -> TbStep {
+    let (Some(slayer), Some(target)) = (state.player(slayer), state.player(target)) else {
+        return unsupported(
+            Some("TB-SLAYER-KILLS-DEMON"),
+            "The Slayer or the chosen player is not in the game. / 猎手或被选择的玩家不在游戏中。",
+        );
+    };
+    let spent = EventDraft::new(
+        Event::Slayer(SlayerEvent::SlayerAbilitySpent {
+            slayer: slayer.id.clone(),
+        }),
+        "TB-SLAYER-SPENT",
+    );
+    let nothing = || {
+        EventDraft::new(
+            Event::Slayer(SlayerEvent::NothingHappened),
+            "TB-SLAYER-KILLS-DEMON",
+        )
+    };
+    // A poisoned Slayer's shot does nothing, and a dead player cannot die
+    // again (TB-SLAYER-KILLS-DEMON).
+    if slayer.poisoned_by.is_some() || target.life == Life::Dead {
+        return Step::Commit(vec![nothing(), spent]);
+    }
+    // A Recluse may register as a Demon, asked first (D76,
+    // TB-RECLUSE-REGISTERS-MINION-OR-DEMON); the Spy never registers as one.
+    let demon = if target.is("recluse") && may_register_otherwise(target) {
+        match registered_character(state, &registration_context(slayer, "slayer"), target) {
+            Ok(character) => is_demon(&character),
+            Err(ask) => return Step::Suspend(vec![*ask]),
+        }
+    } else {
+        State::is_demon(target)
+    };
+    if !demon {
+        return Step::Commit(vec![nothing(), spent]);
+    }
+    let (mut events, won) = match died(state, target, "TB-SLAYER-KILLS-DEMON", false) {
+        Ok(outcome) => outcome,
+        Err(stop) => return stop,
+    };
+    if won {
+        return Step::Commit(events);
+    }
+    // "declare that the chosen player dies" (TB-SLAYER-KILLS-DEMON).
+    events.push(EventDraft::new(
+        Event::Death(DeathEvent::DeathAnnounced {
+            player: target.id.clone(),
+        }),
+        "TB-SLAYER-KILLS-DEMON",
+    ));
+    events.push(spent);
+    Step::Commit(events)
+}
+
 fn answer_nomination(
+    state: &State,
     prompt: &NominationPrompt,
     answer: &Answer,
     rule: &str,
@@ -1851,6 +2108,9 @@ fn answer_nomination(
             Answer::Nomination(NominationAnswer::CloseNominations) => {
                 one(NominationEvent::NominationsClosed { day: *day })
             }
+            Answer::Slayer(SlayerAnswer::SlayerShot { player, target }) => {
+                slayer_shot(state, player, target)
+            }
             Answer::Nomination(NominationAnswer::OpenNominations)
             | Answer::Phase(_)
             | Answer::Vote(_)
@@ -1868,6 +2128,8 @@ fn answer_nomination(
             | Answer::Undertaker(_)
             | Answer::Ravenkeeper(_)
             | Answer::Ability(_)
+            | Answer::ScarletWoman(_)
+            | Answer::Mayor(_)
             | Answer::GameEnd(_) => mismatched(),
         },
     }
@@ -1901,6 +2163,7 @@ impl Ruleset for Tb {
                 state.character_registrations.clear();
                 state.attack = None;
                 state.new_imp = None;
+                state.mayor_substitute = None;
                 state.died_tonight.clear();
                 state.death_triggers.clear();
             }
@@ -2054,6 +2317,22 @@ impl Ruleset for Tb {
             Event::Virgin(VirginEvent::VirginLostAbility { virgin }) => {
                 state.spent_virgins.insert(virgin.clone());
             }
+            Event::Slayer(SlayerEvent::SlayerChose { slayer, target }) => {
+                state.today.shot = Some((slayer.clone(), target.clone()));
+            }
+            Event::Slayer(SlayerEvent::SlayerAbilitySpent { slayer }) => {
+                state.today.shot = None;
+                state.spent_slayers.insert(slayer.clone());
+            }
+            // A claim and "Nothing happens" change nothing the engine tracks.
+            Event::Slayer(
+                SlayerEvent::SlayerClaimWithoutAbility { .. } | SlayerEvent::NothingHappened,
+            ) => {}
+            Event::Mayor(MayorEvent::MayorDeathRedirected { substitute, .. }) => {
+                state.mayor_substitute = Some(substitute.clone());
+            }
+            // The win that follows is its own event.
+            Event::Mayor(MayorEvent::MayorWon { .. }) => {}
             Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
             Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
             Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
@@ -2195,9 +2474,28 @@ impl Ruleset for Tb {
     ) -> Result<Vec<EventDraft<Event>>, String> {
         let rule = decision.rule.as_str();
         let one = |event: Event| Ok(vec![EventDraft::new(event, rule)]);
+        // A shot answers only the open nominations (D71); at any other time of
+        // a day it is not implemented, and at night it is no use at all
+        // (TB-SLAYER-CHOICE, forbidden).
+        if let Answer::Slayer(_) = answer
+            && !matches!(
+                decision.prompt,
+                Prompt::Nomination(NominationPrompt::NominationsOpen { .. })
+            )
+        {
+            return Err(String::from(match (state.won, state.phase) {
+                (Some(_), _) => "The game is over. / 游戏已经结束。",
+                (None, Phase::Day(..)) => {
+                    "A Slayer shot is taken here only while nominations are open; a shot at another time of the day is not implemented. Storyteller, decide. / 此处仅在提名开放期间接受猎手开枪；白天其他时间开枪尚未实现。请说书人裁定。"
+                }
+                (None, Phase::Night(_) | Phase::Start) => {
+                    "The Slayer's ability is used only during the day. / 猎手的能力只能在白天使用。"
+                }
+            }));
+        }
         match &decision.prompt {
             Prompt::Phase(prompt) => answer_phase(state, prompt, answer, rule),
-            Prompt::Nomination(prompt) => answer_nomination(prompt, answer, rule),
+            Prompt::Nomination(prompt) => answer_nomination(state, prompt, answer, rule),
             Prompt::Vote(VotePrompt::RecordVote { nominee, may_vote }) => {
                 let Answer::Vote(VoteAnswer::Voted { voters }) = answer else {
                     return mismatched();
@@ -2403,6 +2701,21 @@ impl Ruleset for Tb {
                 one(Event::Undertaker(UndertakerEvent::UndertakerShownNothing {
                     undertaker: undertaker.clone(),
                 }))
+            }
+            Prompt::Mayor(MayorPrompt::MayorWouldDie { mayor, options }) => {
+                answer_mayor(state, mayor, options, answer)
+            }
+            Prompt::ScarletWoman(ScarletWomanPrompt::ShowScarletWomanDemon { player, demon }) => {
+                let Answer::ScarletWoman(ScarletWomanAnswer::ScarletWomanShownDemon) = answer
+                else {
+                    return mismatched();
+                };
+                one(Event::ScarletWoman(
+                    ScarletWomanEvent::ScarletWomanShownDemon {
+                        player: player.clone(),
+                        demon: demon.clone(),
+                    },
+                ))
             }
             Prompt::GameEnd(GameEndPrompt::AnnounceWin { team }) => {
                 let Answer::GameEnd(GameEndAnswer::WinAnnounced) = answer else {
@@ -2630,6 +2943,9 @@ impl Ruleset for Tb {
                     | Answer::Undertaker(_)
                     | Answer::Ravenkeeper(_)
                     | Answer::Ability(_)
+                    | Answer::ScarletWoman(_)
+                    | Answer::Mayor(_)
+                    | Answer::Slayer(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }
@@ -2713,6 +3029,9 @@ impl Ruleset for Tb {
                     | Answer::Undertaker(_)
                     | Answer::Ravenkeeper(_)
                     | Answer::Ability(_)
+                    | Answer::ScarletWoman(_)
+                    | Answer::Mayor(_)
+                    | Answer::Slayer(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }

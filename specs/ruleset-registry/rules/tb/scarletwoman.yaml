@@ -93,4 +93,5 @@
     - Showing her a Demon other than the one she became.
   interactions:
     - A Scarlet Woman who became the Imp by the Imp killing themself at night is told under the Imp's rule (TB-SCARLETWOMAN-IMP-KILLS-SELF).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
