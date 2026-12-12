@@ -1,0 +1,126 @@
+id: tb.executions-about-to-die-executed-dies-and-day-ends
+title: At the close the player about to die is executed, then dies, then the execution is announced and the day ends at once
+ruleset: tb
+rules: [GEN-EXEC-AT-CLOSE, GEN-EXEC-KILLS, GEN-EXEC-ANNOUNCED, GEN-EXEC-ENDS-DAY, GEN-EXEC-ONE-PER-DAY, GEN-EXEC-ABOUT-TO-DIE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    Day 1 is reached as in tb.nominations-open-on-day-one. p2 nominates p1;
+    p2, p3 and p4 vote: 3 of five alive is at least half, and nobody else was
+    nominated today, so p1 is about to die with 3 (GEN-EXEC-ABOUT-TO-DIE) and
+    is not yet executed. The Storyteller closes nominations (GEN-NOM-CLOSE).
+    GEN-EXEC-AT-CLOSE (zh-wiki-rules-summary 三、3, "在处决阶段，当前“即将被处决”的玩家会被处决。")
+    executes p1, as its own event. GEN-EXEC-KILLS (en-wiki-glossary, Execution,
+    "The group decision to kill a player"): p1 is alive and nothing stops the
+    death (the Soldier is safe only from the Demon, TB-SOLDIER-NOT-PROTECTED),
+    so p1 dies, a separate event committed after the execution. GEN-EXEC-ANNOUNCED
+    (zh-wiki-rules-summary 三、3, "说书人会宣布这名玩家死亡"; timing, after the
+    execution and the death) then announces that p1 was executed and died; it
+    is also the death's announcement, so no DeathAnnounced is committed.
+    GEN-EXEC-ENDS-DAY (en-inferred-rules-summary executions-and-exile.1, "After
+    the execution ends, the day phase ends immediately."; zh, "在处决结束后，白天阶段随即结束。")
+    ends day 1 at once, after the announcement and before any dusk, so DayEnded
+    is committed in the same step and the only decision left is the signal for
+    night 2 (GEN-PHASE-DUSK). Four players remain alive and the Imp lives, so
+    no win condition is met (GEN-END-GOOD-WINS, GEN-END-EVIL-WINS). After the
+    day has ended no nomination and no close is accepted (GEN-EXEC-ENDS-DAY,
+    forbidden; GEN-EXEC-ONE-PER-DAY).
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of the five acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names, as earlier fixtures assume; Executed at the close cites GEN-EXEC-AT-CLOSE. The Died event is written without `rules`, because death.rs names GEN-DEATH-DIES and executions.rs names GEN-EXEC-KILLS for it.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71); option lists are in seat order.
+  - The `voters` of VoteTallied are given in an order that is both seat order and the order of the count.
+  - The execution announcement is committed directly, as the vocabulary has no prompt to confirm it.
+  - With an execution, DayEnded is committed at once after the announcement, not at the next CloseEyes signal (GEN-EXEC-ENDS-DAY timing distinguishes this from a day with no execution).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p1, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p2, p3, p4, p5] }
+  - note: The close executes p1; the execution, the death, the announcement and the end of the day are four events in that order.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - note: The day has ended; a nomination answers nothing pending.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor can nominations be closed again.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: CloseNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

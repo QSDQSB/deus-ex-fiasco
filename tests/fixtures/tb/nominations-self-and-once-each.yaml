@@ -1,0 +1,136 @@
+id: tb.nominations-self-and-once-each
+title: A player may nominate themself; nobody nominates twice or is nominated twice in a day; a vote with no hands up counts zero
+ruleset: tb
+rules: [GEN-NOM-SELF, GEN-NOM-ONCE-EACH, GEN-VOTE-COUNT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    Day 1 is reached as in tb.nominations-open-on-day-one. p3 nominates p3:
+    accepted (GEN-NOM-SELF, en-inferred-important-details nominations.2, "Yes,
+    a player may nominate themself."; zh-wiki-important-details 一、1,
+    "没错，玩家可以对自己发起提名。"), and the vote on it follows. Nobody raises a
+    hand, so the tally names no voter and counts 0 (GEN-VOTE-COUNT; "if your
+    hand is down, that’s not a vote", en-wiki-rules-explanation); 0 is below
+    half of five, so nobody is about to die. NominationsOpen is asked again:
+    p3 has nominated and has been nominated today, so p3 is neither a nominator
+    nor a nominee (GEN-NOM-ONCE-EACH, en-wiki-glossary, Nomination, "Each player
+    may nominate once per day, and each player can be nominated once per day.";
+    zh-wiki-rules-summary 三、2, "每名玩家每天只能发起一次提名，并且每名玩家每天只能被提名一次。").
+    A second nomination by p3, and a nomination of p3, are refused (forbidden;
+    zh-wiki-rules-summary, "如果玩家们尝试以不符合规则的方式发起提名，那就告诉他们这样是被禁止的。").
+    p1 then nominates p2, nobody votes, and the lists shrink again; a second
+    nomination by p1, and a nomination of p2, are refused.
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of the five acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names. The self-nomination's Nominated event is written without `rules`, because the doc comment names both GEN-NOM-NOMINATION and GEN-NOM-SELF for it.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71); option lists are in seat order.
+  - A nomination the rules forbid is refused as INVALID_INPUT and leaves NominationsOpen pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - note: p3 nominates themself.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p3 } }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p3, may_vote: [p1, p2, p3, p4, p5] }
+  - note: Nobody raises a hand.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p3, voters: [], votes: 0, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p4, p5] }
+  - note: p3 has already nominated today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p3 has already been nominated today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p2, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [], votes: 0, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p4, p5], nominees: [p1, p4, p5] }
+  - note: p1 has already nominated today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 has already been nominated today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

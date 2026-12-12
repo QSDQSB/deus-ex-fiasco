@@ -1,0 +1,122 @@
+id: tb.voting-alive-player-votes-on-every-nomination
+title: An alive player who voted on one nomination may vote on the next, and a count below half the alive players makes nobody about to die
+ruleset: tb
+rules: [GEN-VOTE-ALIVE-ANY-NUMBER, GEN-VOTE-COUNT, GEN-EXEC-ABOUT-TO-DIE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    Day 1 is reached as in tb.nominations-open-on-day-one. p1 nominates p2;
+    every alive player may vote (GEN-VOTE-ALIVE-ANY-NUMBER). p3 and p4 vote:
+    the tally names them and counts 2 (GEN-VOTE-COUNT). Half of five alive is
+    2.5, so 3 are needed (en-wiki-glossary, Execution, "votes equal to at least
+    half the number of alive players"; en-wiki-rules-explanation, "This player
+    needs a vote tally of at least 50% of the living players"), and 2 makes
+    nobody about to die: only the tally is committed (GEN-VOTE-COUNT,
+    forbidden: the count is not itself being about to die). NominationsOpen is
+    asked again without p1 as nominator and p2 as nominee (GEN-NOM-ONCE-EACH).
+    p2 then nominates p1, and p3 and p4, who voted on the first nomination, are
+    still offered and vote again with p5 (GEN-VOTE-ALIVE-ANY-NUMBER,
+    en-wiki-glossary, Alive, "may vote as many times as they wish"; Vote,
+    "Players may vote as many times as they want per day."; zh-wiki-rules-summary
+    三、2, "每名存活的玩家每天可以投票给任意数量的玩家。"). Their count is 3, at
+    least half of five and more than p2's 2, so p1 is about to die with 3
+    (GEN-EXEC-ABOUT-TO-DIE). NominationsOpen is asked again: p1 and p2 have
+    nominated, p1 and p2 have been nominated.
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of the five acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names, as earlier fixtures assume.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71).
+  - Option lists (`may_vote`, `nominators`, `nominees`) are in seat order, as earlier fixtures assume for option lists, not in the order of the count.
+  - The `voters` of each VoteTallied are given in an order that is both seat order and the order of the count (clockwise, ending with the nominee).
+  - "`needed` is half the alive players rounded up: 3 with five alive."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p2, may_vote: [p1, p2, p3, p4, p5] }
+  - note: Two votes of five alive is below half; nobody is about to die.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p4], votes: 2, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p3, p4, p5] }
+  - note: p3 and p4 voted before today and are still offered a vote.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p1, may_vote: [p1, p2, p3, p4, p5] }
+  - note: p3 and p4 vote again, with p5; three is enough and more than p2's two.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p3, p4, p5], nominees: [p3, p4, p5] }

@@ -1,0 +1,134 @@
+id: tb.voting-nominee-vote-counts-toward-about-to-die
+title: The nominee may vote on their own nomination, the count names each voter once, and only the count ends the vote
+ruleset: tb
+rules: [GEN-VOTE-COUNT, GEN-VOTE-NOMINEE-MAY-VOTE, GEN-EXEC-ABOUT-TO-DIE, GEN-NOM-ONE-AT-A-TIME]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    Day 1 is reached as in tb.nominations-open-on-day-one (same setup and
+    inputs): nobody acts on the first night of these five, dawn, nobody died,
+    the call for nominations, then the one NominationsOpen decision (D71).
+    p1 nominates p5 (GEN-NOM-NOMINATION). A vote follows (GEN-VOTE-COUNT,
+    en-wiki-glossary, Vote, "Raising a hand when the Storyteller is counting the
+    number of players in favor of an execution."): the Storyteller records who
+    voted, and while that vote has not ended no other nomination can be made
+    (GEN-NOM-ONE-AT-A-TIME, en-inferred-rules-summary nominations.1 with
+    zh-wiki-rules-summary 三、2, "如果一项提名已经被发起但处决投票尚未结束，则不能再提出另一项提名。"),
+    so the RecordVote decision is the only one pending, and neither a
+    nomination nor the close answers it. All five are alive, so all five may
+    vote (GEN-VOTE-ALIVE-ANY-NUMBER), the nominee included
+    (GEN-VOTE-NOMINEE-MAY-VOTE, zh-wiki-rules-summary, "被提名的玩家可以投票给自己，如果他愿意的话——他的票会在最后被统计。";
+    en-wiki-glossary, Vote, "The votes are tallied clockwise, ending with the
+    nominated player."). The Storyteller's hand passes each player once
+    (GEN-VOTE-COUNT, required), so an answer naming a voter twice cannot be a
+    count and is refused, as is an answer naming someone not in the game.
+    p3, p4 and p5 raise their hands: the tally names them and their number, 3.
+    Half of the five alive players is 2.5, so at least 3 votes are needed
+    (en-wiki-glossary, Execution, "votes equal to at least half the number of
+    alive players"); nobody else has been nominated today, so p5 is about to die
+    with 3 votes (GEN-EXEC-ABOUT-TO-DIE), as its own event after the tally, and
+    is not executed (GEN-EXEC-ABOUT-TO-DIE, forbidden). The nominee's own vote is
+    the one that reaches the threshold. The vote has ended, so NominationsOpen
+    is asked again: p1 has nominated and p5 has been nominated today
+    (GEN-NOM-ONCE-EACH); p5, about to die, may still nominate
+    (GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE). The fixture stops before the close:
+    executing the Imp would bring in the rules of how the game ends.
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of them, nor the Ravenkeeper or Undertaker, acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names (NominationsOpened GEN-NOM-OPEN, Nominated GEN-NOM-NOMINATION, VoteTallied GEN-VOTE-COUNT, AboutToDie GEN-EXEC-ABOUT-TO-DIE), as earlier fixtures assume.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT, as its doc comment says; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71).
+  - Option lists (`may_vote`, `nominators`, `nominees`) are in seat order, as earlier fixtures assume for option lists. Here the nominee is in the last seat, so seat order and the order of the count (clockwise, ending with the nominee) are the same.
+  - The `voters` of VoteTallied are given in an order that is both seat order and the order of the count, so the fixture does not depend on which of the two the engine uses.
+  - "`needed` is half the alive players rounded up, as its doc comment says: 3 with five alive."
+  - An answer naming a voter twice is refused (INVALID_INPUT), not silently de-duplicated; the answer's doc comment says each voter is named once.
+  - An answer of the wrong kind for the pending decision (a nomination or the close sent to RecordVote) is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - note: The game opens on night 1, waiting for the players to close their eyes (D70).
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - note: Nobody acts on this first night; dawn, nobody died, and day 1 waits for the call.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - note: p1 nominates p5; the vote on it is the only decision pending, and every player, the nominee included, may vote.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - note: While the vote has not ended, another nomination is refused.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Nominated, nominator: p2, nominee: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nominations cannot be closed in the middle of a vote either.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: CloseNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A player counted twice on one nomination is refused.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5, p5] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A voter who is not a player in this game is refused.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p9] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p3, p4 and the nominee p5 vote; three of five alive is enough, and nobody else was nominated today, so p5 is about to die, not executed.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] }
