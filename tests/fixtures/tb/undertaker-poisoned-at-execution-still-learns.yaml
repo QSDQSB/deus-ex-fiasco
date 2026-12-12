@@ -1,0 +1,161 @@
+id: tb.undertaker.poisoned-at-execution-still-learns
+title: The Undertaker is poisoned when the execution happens, sober that night, and is shown the executed player's true character
+ruleset: tb
+rules: [TB-UNDERTAKER-MARKED-WHEN-DRUNK, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Undertaker, p2 Poisoner, p3 Virgin, p4 Imp, p5 Soldier. Night 1: dusk, no
+    Minion or Demon info, the Poisoner chooses p1, the Undertaker, who is
+    poisoned through day 1 until the dusk of night 2 (TB-POISONER-POISONS,
+    TB-POISONER-ENDS); dawn, nobody died. Day 1: p2 nominates p5; p1, p2 and
+    p4 vote (3 of five); p5 is executed at the close and dies, while the
+    Undertaker is poisoned. TB-UNDERTAKER-MARKED-WHEN-DRUNK: "place it by the
+    character token of the player who died by execution, regardless of whether
+    the Undertaker is drunk or poisoned at that time." (en-inferred-undertaker,
+    undertaker.5; zh-wiki-undertaker, 提示标记, 死于今日,
+    "而不论此时送葬者是否醉酒中毒"), so the execution still counts. Night 2: dusk ends
+    p1's poisoning; the Poisoner chooses p3; the Imp attacks the dead p5, and
+    nobody dies; the Undertaker, now sober and healthy (interactions: what is
+    shown depends on the state when shown), is shown p5's true character, the
+    Soldier, the only legal option (TB-UNDERTAKER-LEARNS, D4); the Imp is
+    refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - Decision kinds, cited rules and the order of events as in tb.undertaker.learns-executed-character and tb.monk.poisoned-still-chooses-protects-nobody; with an execution on day 1, the dusk step of night 2 commits Dusk then PoisonEnded, DayEnded having been committed at the execution.
+  - The view's poisoned_by shows the Undertaker poisoned at the moment of the execution.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: poisoner, p3: virgin, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Undertaker for night 1 and day 1.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: p5 dies by execution while the Undertaker is poisoned.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, character: undertaker, life: Alive, poisoned_by: p2 }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: soldier, life: Dead }
+  - note: The Undertaker's poisoning ends at dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p1, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The execution still counts; the sober Undertaker is offered only the true character.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p5 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - rule: TB-UNDERTAKER-LEARNS
+          prompt: { type: UndertakerLearns, undertaker: p1, executed: p5, options: [soldier] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-UNDERTAKER-LEARNS }
+      answer: { type: UndertakerShown, character: soldier }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p5, character: soldier }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

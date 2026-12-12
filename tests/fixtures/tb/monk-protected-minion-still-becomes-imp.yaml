@@ -1,0 +1,159 @@
+id: tb.monk.protected-minion-still-becomes-imp
+title: A Minion protected by the Monk still becomes the Imp when the Imp kills themself; the protection does not stop a change by a Demon of their own alignment
+ruleset: tb
+rules: [TB-MONK-NOT-PROTECTED, TB-MONK-PROTECTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Monk, p2 Soldier, p3 Virgin, p4 Poisoner, p5 Imp. Night 1: dusk, no Minion
+    or Demon info, the Poisoner (chooses p3), dawn, nobody died. Day 1: no
+    nominations. Night 2 (zh-wiki-night-order, 其他夜晚: 投毒者, 僧侣, 小恶魔): the
+    day ends, dusk ends p3's poisoning; the Poisoner chooses p3 again; the
+    Monk chooses p4, the Poisoner, who becomes protected (TB-MONK-PROTECTS).
+    The Imp, not protected, chooses themself and dies (TB-IMP-KILLS), and the
+    Storyteller is asked which alive Minion becomes the Imp, p4 the only one
+    (TB-IMP-SELF-KILL, D4). TB-MONK-NOT-PROTECTED: the Monk cannot protect
+    against "a character change made to that player (the protection target) by
+    a Demon of the same alignment as that player" (en-inferred-monk, monk.5;
+    zh-wiki-monk, 规则细节, "来自与该玩家（保护目标）阵营相同的恶魔对他进行的角色变化"),
+    and required, "A protected Minion can still become the Imp under
+    TB-IMP-SELF-KILL; the Imp is of the Minion's alignment." So the protected
+    Poisoner is still offered and becomes the Imp. The Poisoner has left play,
+    so p3's poisoning ends (TB-POISONER-ENDS), and the new Imp is shown it
+    (TB-IMP-NEW-IMP-LEARNS), and does not attack that night. The protection
+    belongs to the player (TB-MONK-PROTECTS required) and lasts until dawn,
+    when it ends (TB-MONK-ENDS); dawn announces the old Imp's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The events from the Imp's self-kill to the new Imp being shown, and their order, are as in tb.imp.self-kill-poisoner-becomes-imp; ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL and ShowNewImp a DeliveryConfirmation citing TB-IMP-NEW-IMP-LEARNS.
+  - The protection of p4 is not ended by p4's change of character; it ends at dawn like any other, committed right after the Dawn event and before the death announcement.
+  - Other decision kinds, cited rules and NominationsOpen matching as in tb.monk.protects-attacked-player-nobody-dies.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: soldier, p3: virgin, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The Monk protects the Poisoner.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p4 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p4, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The unprotected Imp kills themself; the protected Poisoner is still the alive Minion offered.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p5 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p5, options: [p4] } }
+  - note: The protection does not stop the change of character.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p4 }, rules: [TB-IMP-SELF-KILL] }
+        - { event: { type: PoisonEnded, player: p3, reason: PoisonerLeftPlay }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p4 } }
+  - input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p4 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p4, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive, poisoned_by: null }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, life: Dead }

@@ -1,0 +1,144 @@
+id: tb.ravenkeeper.chooses-dead-player
+title: The Ravenkeeper killed at night, resolved at once, chooses the player executed the day before and is shown that dead player's character
+ruleset: tb
+rules: [TB-RAVENKEEPER-LEARNS, TB-RAVENKEEPER-WAKES, GEN-ABILITY-DEATH-TRIGGER-TIMING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Same five players as
+    tb.ravenkeeper.killed-at-night-learns-character: p1 Ravenkeeper, p2
+    Virgin, p3 Scarlet Woman, p4 Imp, p5 Soldier. Day 1: p3 nominates p5; p1,
+    p3 and p4 vote (3 of five), p5 is executed at the close and dies. Night 2:
+    the Imp kills p1 (four alive becomes three, so no win). The Storyteller
+    chooses to resolve the Ravenkeeper's ability at once
+    (GEN-ABILITY-DEATH-TRIGGER-TIMING permitted). TB-RAVENKEEPER-LEARNS
+    permitted: "The Ravenkeeper may choose a dead player if they wish."
+    (en-wiki-ravenkeeper, Summary, second bullet; zh-wiki-ravenkeeper, 角色简介,
+    "他可以选择一名已死亡的玩家"). The Ravenkeeper chooses the dead p5 and, sober and
+    healthy, is shown p5's actual character, the Soldier, the only legal
+    option (D4). Dawn announces p1's death.
+assumptions:
+  - As in tb.ravenkeeper.killed-at-night-learns-character for the seating, decision kinds, cited rules and event order.
+  - Day 1 as in tb.executions-about-to-die-executed-dies-and-day-ends; RecordVote's may_vote is in counting order ending with the nominee p5, which is also seat order.
+  - Resolving at once gives the same sequence as at the place in the night order here, since nothing in play lies between the Imp and the Ravenkeeper.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: ravenkeeper, p2: virgin, p3: scarletwoman, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, character: ravenkeeper, night_order_place_open: true }
+  - note: The Storyteller resolves the Ravenkeeper's ability at once.
+    input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtOnce }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, character: ravenkeeper, timing: AtOnce }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Ravenkeeper may choose the dead p5.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p5 }
+      pending:
+        - rule: TB-RAVENKEEPER-LEARNS
+          prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p5, options: [soldier] }
+  - input:
+      decision: { rule: TB-RAVENKEEPER-LEARNS }
+      answer: { type: RavenkeeperShown, character: soldier }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RavenkeeperShown, ravenkeeper: p1, target: p5, character: soldier }, rules: [TB-RAVENKEEPER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

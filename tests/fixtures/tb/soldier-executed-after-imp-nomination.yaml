@@ -1,0 +1,105 @@
+id: tb.soldier.executed-after-imp-nomination
+title: The Imp's player nominates the Soldier, who is executed and dies; the Soldier is safe only from the Demon's ability
+ruleset: tb
+rules: [TB-SOLDIER-NOT-PROTECTED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Scarlet Woman, p2 Imp, p3 Mayor, p4 Virgin, p5 Soldier. None has a
+    first-night entry and five players get no Minion or Demon info, so night 1
+    is dusk, dawn, nobody died. Day 1: p2, the Imp's player, nominates p5,
+    the Soldier. TB-SOLDIER-NOT-PROTECTED: "The Soldier can still die by
+    execution, even if the nominator was the Demon. The Soldier is protected
+    from the Demon's ability to kill, not the actions of the Demon player."
+    (en-wiki-soldier, Summary, second bullet; zh-wiki-soldier, 角色简介,
+    "即使发起提名的玩家是恶魔，士兵仍然会因为处决而死亡。"); required, the execution
+    resolves under the general rule of executions, whoever nominated. p1, p2
+    and p3 vote, 3 of five alive, so p5 is about to die
+    (GEN-EXEC-ABOUT-TO-DIE); nominations are asked again without p2 as
+    nominator or p5 as nominee (D71); at the close p5 is executed, dies, the
+    execution is announced and the day ends, as in
+    tb.executions-about-to-die-executed-dies-and-day-ends. Four are alive and
+    the Imp lives, so no win.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT, its may_vote in counting order, clockwise ending with the nominee p5, which is also seat order; VoteTallied lists the voters as recorded; needed is 3 of five.
+  - Events cite exactly the rule their vocabulary doc comments name; Died is matched without its cited rules; with an execution, DayEnded follows the announcement at once.
+  - The Virgin is not nominated, and the Mayor's win does not apply with four alive.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: scarletwoman, p2: imp, p3: mayor, p4: virgin, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Demon's player nominates the Soldier.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The Soldier is executed and dies; the Soldier's ability does not cover an execution.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: soldier, alignment: Good, life: Dead }
