@@ -187,8 +187,39 @@
     - The alignment is chosen separately under TB-SPY-REGISTERS-GOOD.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
     - While the Spy is drunk or poisoned its ability does nothing, so it registers as what it is, an evil Minion, the Spy, to every ability, and no registration is asked (D78, the owner, 2026-12-12; GEN-DRUNK-POISON-NO-ABILITY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.washerwoman-spy-registers-as-itself,
+      tb.washerwoman-spy-registers-as-townsfolk,
+      tb.librarian-spy-may-be-marked-outsider,
+      tb.virgin.spy-registers-townsfolk-executed,
+      tb.virgin.spy-registers-outsider-vote-continues,
+      tb.spy-registration-off-script-character-refused,
+      tb.spy.registers-differently-to-virgin-then-undertaker,
+      tb.spy.poisoned-not-marked-townsfolk-to-washerwoman and
+      tb.spy.dead-registers-as-butler-to-undertaker against en-wiki-spy
+      (ability line, Summary, How to Run, Examples) and zh-wiki-spy (角色能力,
+      角色简介, 范例, 运作方式), en-inferred-spy spy.9, the rulings on spy.3 and
+      spy.4, and D76, D78 and D84: the character registration is asked first
+      as its own decision with the ability's context, committed before the
+      ability resolves; the Washerwoman, Librarian and Undertaker options and
+      the Virgin's execution or vote follow the registered character (the Spy
+      itself, the Ravenkeeper, the Chef, the Saint, the Butler, the Drunk);
+      a Demon, another Minion and characters of another script are refused;
+      the day's answer is not reused at night; the actual character stays
+      the Spy; a dead Spy is asked, a poisoned one is not. Registration
+      options are never asserted (their order is unsettled), so the offered
+      set is checked only by the answers accepted and refused; registering as
+      a Townsfolk or Outsider in play is not exercised. Not reachable in
+      Trouble Brewing: an ability detecting alignment and character together
+      (the alignment chosen alongside, spy.10), a drunk Spy, and a single
+      legal registration; the Grimoire-token clause is checked only through
+      the view's actual character. Unbuilt: no shell, so the fixtures were
+      not run for this promotion.
 
 - id: TB-SPY-REGISTERS-WHEN-DEAD
   ruleset: tb
