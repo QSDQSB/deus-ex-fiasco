@@ -1,0 +1,119 @@
+id: tb.executions-day-without-execution-ends-at-eyes-closed
+title: A day with no execution ends when the players close their eyes, as its own event before dusk
+ruleset: tb
+rules: [GEN-EXEC-ENDS-DAY, GEN-EXEC-AT-CLOSE, GEN-EXEC-ONE-PER-DAY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. The game reaches the close of nominations on day 1 with
+    nobody nominated exactly as in tb.executions-none-when-nobody-nominated
+    (same setup, same inputs, same reasoning): nobody is about to die, so
+    nobody is executed (GEN-EXEC-AT-CLOSE; GEN-EXEC-ONE-PER-DAY, "there may be
+    none"), and the Storyteller's CloseEyes for night 2 is pending. GEN-EXEC-ENDS-DAY
+    (timing, for a day with no execution): the day ends when the Storyteller
+    signals that the players have closed their eyes (zh-wiki-rules-summary,
+    三、3, "宣布白天结束，并要求所有玩家闭上他们的眼睛"), and required: the end of
+    the day is its own event naming the day, committed before the dusk that
+    follows it (D68, strict order). So the signal commits DayEnded day 1, then
+    Dusk night 2 (GEN-PHASE-DUSK; GEN-PHASE-ALTERNATE, day N is followed by
+    night N + 1), then, at that dusk, the Poisoner's poisoning of p3 ends
+    (TB-POISONER-ENDS, en-wiki-poisoner, "Each dusk, the poisoned player
+    becomes healthy"; GEN-PHASE-DUSK, "until dusk" effects end at dusk, so
+    after the Dusk event). Night 2 uses the other-nights order
+    (zh-wiki-night-order, 其他夜晚, D26), where 投毒者 is the first entry in play
+    (before 小恶魔, 守鸦人 and 送葬者), so the alive Poisoner's choice is pending
+    with every player as an option. No execution, death or execution
+    announcement is committed at any step, and no nomination decision is
+    pending after the day has ended (GEN-EXEC-ENDS-DAY, forbidden).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). Nothing here depends on direction."
+  - Five players with three Townsfolk, one Minion and one Demon is an accepted setup.
+  - The day procedure of zh-wiki-rules-summary 三 is sequential, so during day 1 no CloseEyes decision is pending before nominations close.
+  - The nobody-died announcement is made at the dawn of the first night as of any night, and is committed after the Dawn event.
+  - After nominations open, the Nominate decision is listed before the CloseNominations decision; options are listed in seat order.
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume; DayEnded cites GEN-EXEC-ENDS-DAY only. The Nominate decision's rule is not asserted.
+  - The poisoning ending at dusk is committed after the Dusk event and before anything of night 2's order.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: ravenkeeper, p5: undertaker }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PlayerAction
+          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - note: The signal ends day 1 (no execution happened), then night 2 begins at dusk; the end of the day is not dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The day has ended, so a nomination answers nothing pending.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: Nominated, nominator: p3, nominee: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
