@@ -10,11 +10,17 @@ mod death;
 mod drunk;
 mod empath;
 mod poisoner;
+mod recluse;
+mod scarletwoman;
 mod spy;
+mod virgin;
 
 pub use common::*;
 pub use death::*;
 pub use drunk::*;
 pub use empath::*;
 pub use poisoner::*;
+pub use recluse::*;
+pub use scarletwoman::*;
 pub use spy::*;
+pub use virgin::*;

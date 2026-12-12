@@ -1,0 +1,111 @@
+# The Recluse (Trouble Brewing). Left to the general rules (D52), not restated
+# here: what registering as a character or alignment means and that it never
+# changes the actual one (en-wiki-glossary, "Register"; zh-wiki-interference),
+# that a registered character's ability is not gained (en-wiki-recluse,
+# Summary, fourth bullet, says the same as the glossary), and what being drunk
+# or poisoned does to the Recluse's registering. Not registered: the jinxes
+# with the Sage and the Ogre (neither is a Trouble Brewing character), the
+# Storyteller advice of recluse.4, and the bluffing advice of recluse.7.
+
+- id: TB-RECLUSE-REGISTERS-EVIL
+  ruleset: tb
+  title: To an ability that detects or affects evil characters, the Recluse registers as the alignment the Storyteller chooses
+  source:
+    ref: en-wiki-recluse
+    locator: Summary, first bullet
+    quote: "Whenever the Recluse's alignment is detected, the Storyteller chooses whether the Recluse registers as good or evil."
+  sourceZh:
+    ref: zh-wiki-recluse
+    locator: 角色简介, first bullet
+    quote: "任何时候要探查陌客的阵营时，由说书人来决定陌客被当作善良还是邪恶。"
+  timing: >-
+    Each time a registered rule resolves an ability that detects or affects
+    evil characters and the Recluse is a player it detects or affects, the
+    Empath's count of evil neighbours and the Chef's count of pairs included
+    (en-wiki-recluse, Examples, second and fifth examples). Follows the ruling
+    on recluse.2: the Storyteller chooses each time the Recluse is targeted by
+    an ability that detects or affects evil characters (en-wiki-recluse, How to
+    Run), not whenever a game rule does.
+  required:
+    - The engine asks the Storyteller what alignment the Recluse registers as for that determination, and waits.
+    - The ability resolves with the registered alignment, both for what it detects and for whether its effect applies to the Recluse (en-wiki-recluse, How to Run, "allowing an ability to work that would normally only affect evil, Minion, or Demon players").
+    - The registration holds for that determination only, and is recorded with the ability it was for.
+  permitted:
+    - The Storyteller chooses evil, or the Recluse's actual alignment, as when the Chef learns true information instead (en-wiki-recluse, Examples, fifth example).
+    - A different answer for each determination, even within one night (en-wiki-recluse, Summary, third bullet, "at different parts of the same night").
+    - The alignment is chosen independently of the character the Recluse registers as, so a Recluse may register as a good Demon or as an evil Recluse (en-inferred-recluse, recluse.3).
+  forbidden:
+    - The engine choosing in the Storyteller's place, even when one answer looks obvious.
+    - Reusing the answer of another determination without asking.
+    - Changing the Recluse's actual alignment.
+  interactions:
+    - What counts as one determination is the detecting ability's own rule; a Chef reading is one, in which the Recluse registers as one alignment for every pair (ruling on chef.2), with chef.1's ruling on the number shown.
+    - Alongside TB-RECLUSE-REGISTERS-MINION-OR-DEMON when the ability also detects or affects characters.
+    - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD).
+  status: UNIMPLEMENTED
+
+- id: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+  ruleset: tb
+  title: To an ability that detects or affects evil characters, the Recluse registers as the character the Storyteller chooses
+  source:
+    ref: en-wiki-recluse
+    locator: Summary, second bullet
+    quote: "Whenever the Recluse is targeted by an ability that affects specific Minions or Demons, the Storyteller chooses whether the Recluse registers as that specific Minion or Demon."
+  sourceZh:
+    ref: zh-wiki-recluse
+    locator: 角色简介, second bullet
+    quote: "任何时候陌客被影响特定的爪牙或恶魔角色的能力选择时，由说书人来决定陌客是否会被当作某种特定的爪牙或是恶魔角色。"
+  timing: >-
+    Each time a registered rule resolves an ability that detects or affects
+    evil characters and the Recluse is a player it detects or affects, such as
+    the Investigator learning a Minion (en-wiki-recluse, Examples, third
+    example), the Undertaker learning the executed character (fourth example)
+    and the Slayer's shot (first example). Follows the ruling on recluse.2 for
+    when the Storyteller chooses.
+  required:
+    - The engine asks the Storyteller what character the Recluse registers as for that determination, and waits.
+    - The ability resolves with the registered character, both for what it detects and for whether its effect applies to the Recluse, as when the Slayer's shot kills a Recluse registering as the Imp (en-wiki-recluse, Examples, first example).
+    - The registration holds for that determination only, and is recorded with the ability it was for.
+  permitted:
+    - The Storyteller chooses one specific Minion or Demon character (the ability line), or the Recluse's actual character. The Recluse's pages do not limit the choice to characters in play; a limit the detecting ability's own rule sets applies to what that ability can show.
+    - A different character for each determination, even within one night (en-wiki-recluse, Summary, third bullet).
+  forbidden:
+    - The engine choosing in the Storyteller's place, even when one answer looks obvious.
+    - Reusing the answer of another determination without asking.
+    - Registering as a Townsfolk; neither the ability line nor the Summary names one.
+    - Changing the Recluse's actual character.
+  interactions:
+    - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
+    - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    Whether the Recluse may register as an Outsider other than the Recluse.
+    The ability line, in both languages, names only a Minion or Demon
+    ("You might register as evil & as a Minion or Demon"; "爪牙角色或恶魔角色"),
+    while the third Summary bullet, in both languages, says the Recluse may
+    register "as an Outsider, Minion, or Demon" (zh: "外来者、爪牙或恶魔角色")
+    without saying whether that Outsider is only the Recluse itself. Until the
+    owner rules, the engine stops when a Storyteller answer names an Outsider
+    other than the Recluse.
+
+- id: TB-RECLUSE-REGISTERS-WHEN-DEAD
+  ruleset: tb
+  title: A dead Recluse still registers as the Storyteller chooses
+  source:
+    ref: en-wiki-recluse
+    locator: Summary, the ability line
+    quote: "You might register as evil & as a Minion or Demon, even if dead."
+  sourceZh:
+    ref: zh-wiki-recluse
+    locator: 角色能力
+    quote: "你可能会被当作邪恶阵营、爪牙角色或恶魔角色，即使你已死亡。"
+  timing: >-
+    Whenever TB-RECLUSE-REGISTERS-EVIL or TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+    would apply, with the Recluse dead. Follows the ruling on recluse.1:
+    registering as evil and registering as a Minion or Demon are both part of
+    the ability, as ruled for the Spy (spy.2).
+  required:
+    - The Storyteller is asked about a dead Recluse's registration exactly as about a living Recluse's.
+  forbidden:
+    - Treating the Recluse's death as ending the Recluse's registering.
+  status: UNIMPLEMENTED
