@@ -9,11 +9,14 @@ provenance:
     specs/decisions.md; no implementation code was read and the engine was not
     run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
     column 14: 9, 1, 3, 1; D75). Types from script-tool-roles "team"
-    (GEN-TYPE-TB-CHARACTERS): Chef, Empath, Fortune Teller, Undertaker, Monk,
+    (GEN-TYPE-TB-CHARACTERS): Chef, Empath, Washerwoman, Undertaker, Monk,
     Ravenkeeper, Virgin, Slayer, Soldier Townsfolk; Saint Outsider; Poisoner,
     Spy, Scarlet Woman Minions; Imp Demon. No [square brackets]; one character
     per player. Accepted; the game opens on the dusk signal of night 1 with
-    nothing committed (GEN-PHASE-DUSK, D70).
+    nothing committed (GEN-PHASE-DUSK, D70). No Fortune Teller is in play, so
+    D80's Red Herring opening does not apply. Revised under D80 by the fixture
+    author: p4 was the Fortune Teller and is now the Washerwoman, another
+    Townsfolk, so the counts and every expectation are unchanged.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
@@ -33,7 +36,7 @@ players:
   - { id: p13, seat: 13, name: p13 }
   - { id: p14, seat: 14, name: p14 }
 setup:
-  characters: { p1: chef, p2: empath, p3: poisoner, p4: fortuneteller, p5: undertaker, p6: saint, p7: monk, p8: spy, p9: ravenkeeper, p10: virgin, p11: imp, p12: slayer, p13: scarletwoman, p14: soldier }
+  characters: { p1: chef, p2: empath, p3: poisoner, p4: washerwoman, p5: undertaker, p6: saint, p7: monk, p8: spy, p9: ravenkeeper, p10: virgin, p11: imp, p12: slayer, p13: scarletwoman, p14: soldier }
 steps:
   - expect:
       status: SUSPENDED

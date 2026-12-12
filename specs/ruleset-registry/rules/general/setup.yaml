@@ -66,10 +66,8 @@
     - Which players volunteer to be the Travellers is the players' own choice, not the engine's.
   interactions:
     - Travellers have no vocabulary yet (see executions-and-exile.yaml); until they do, a game of more than fifteen players cannot be entered and stops.
-  # Implemented in crates/rulesets/src/tb/state.rs, but left UNIMPLEMENTED so its fixtures do not gate:
-  # tb.setup-fifteen-players-accepted has a sober Fortune Teller and opens on CloseEyes, against D80
-  # (the Red Herring is asked first); it awaits revision by a fixture author.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS
   ruleset: tb
@@ -126,11 +124,8 @@
     - The sheet governs because the setup page says so (en-wiki-setup, Secretly Choose Characters, "choose the appropriate number for the number of players, as listed on the setup sheet."), and the Chinese passage above names the Traveller sheet; the glossaries say the Traveller sheet lists the counts (en-wiki-glossary, Townsfolk; zh-wiki-glossary, 镇民).
     - The 15+ column is for fifteen players with characters from the bag; any further player is a Traveller (GEN-SETUP-OVER-FIFTEEN). Fewer than five players is refused for Trouble Brewing (GEN-SETUP-TB-MIN-PLAYERS).
     - Characters with [square brackets] change these counts afterwards (GEN-SETUP-MODIFY-AT-SETUP-ONLY), and the total is then one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
-  # Implemented in crates/rulesets/src/tb/state.rs for every game, but left UNIMPLEMENTED so its fixtures
-  # do not gate: tb.setup-{seven,ten,twelve,thirteen,fourteen,fifteen}-players-accepted have a sober
-  # Fortune Teller and open on CloseEyes, against D80 (the Red Herring is asked first); they await
-  # revision by a fixture author. Every other fixture's setup fits the table.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
   ruleset: tb
