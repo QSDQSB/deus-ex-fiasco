@@ -1,0 +1,108 @@
+id: tb.virgin.execution-replaces-player-about-to-die
+title: The Imp is about to die when a Townsfolk first nominates the Virgin; the nominator is executed, the day ends, and the Imp is not executed
+ruleset: tb
+rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, TB-VIRGIN-LOSES-ABILITY, GEN-EXEC-ONE-PER-DAY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, language-differences.md and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Scarlet Woman, p4
+    Imp, p5 Virgin. Day 1: p1 nominates p4; p1, p2 and p5 vote, three of five,
+    so p4 is about to die (GEN-EXEC-ABOUT-TO-DIE). Then the Soldier p2, a
+    Townsfolk, is the first to nominate the Virgin: "that Townsfolk is
+    executed immediately. Because there can only be one execution per day, the
+    nomination process immediately ends, even if a player was about to die."
+    (en-wiki-virgin, Summary, first bullet; zh-wiki-virgin, 角色简介,
+    "即使有其他玩家被提名且即将被处决"). So p2 is executed (as the Virgin's
+    execution, ruling on virgin.1), dies of it, is announced, the Virgin loses
+    the ability, and the day ends; the execution of the player who was about
+    to die is forbidden (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, forbidden;
+    GEN-EXEC-ONE-PER-DAY). p4, the Imp, stays alive; nobody wins. Closing
+    nominations, which would have executed p4, is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Order of the Virgin's step as in tb.virgin.townsfolk-nominator-executed; no NominationsClosed is committed."
+  - "No NoLongerAboutToDie is committed for p4: its doc comment gives only another nominee's higher or tied count as causes, and the day simply ends. This is not stated by either text."
+  - RecordVote's may_vote is not asserted, because p4 does not sit last and counting order and seat order differ.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p4 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p4 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p4, voters: [p1, p2, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p4, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p5] } }
+  - note: The Soldier nominates the Virgin; the Soldier is executed instead of the Imp, and the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p2 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The close that would have executed the Imp is not accepted.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: CloseNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

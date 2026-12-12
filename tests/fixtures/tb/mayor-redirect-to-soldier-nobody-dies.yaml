@@ -1,0 +1,105 @@
+id: tb.mayor.redirect-to-soldier-nobody-dies
+title: The Storyteller redirects the Imp's attack on the Mayor to the sober Soldier; the Soldier is safe from the Demon, so nobody dies that night
+ruleset: tb
+rules: [TB-MAYOR-REDIRECT, TB-MAYOR-REDIRECT-CANNOT-DIE, TB-MAYOR-SUBSTITUTE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Same game as
+    tb.mayor.redirect-substitute-dies up to the Storyteller's decision (five
+    players: p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman; the
+    Imp attacks p1 on night 2). The Storyteller chooses the Soldier p2, which
+    is permitted (en-wiki-mayor, Summary, sixth bullet, names the Soldier as a
+    choice). The redirection is recorded and the Mayor stays alive; p2 is
+    treated as the target of the Imp's attack (TB-MAYOR-SUBSTITUTE), and a
+    sober and healthy Soldier is safe from it (TB-SOLDIER-SAFE), so "that
+    player does not die tonight" (TB-MAYOR-REDIRECT-CANNOT-DIE; en-wiki-mayor,
+    Summary, sixth bullet; zh-wiki-mayor, 角色简介, "则当晚不会有玩家死亡"; ruling
+    on mayor.1, "that attack kills nobody"). The Mayor does not die after all
+    (forbidden). Dawn announces that nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - MayorWouldDie cites TB-MAYOR-REDIRECT; its kind is not asserted. MayorDeathRedirected is committed even though the substitute does not die, as TB-MAYOR-REDIRECT requires the redirection to be recorded and its doc comment says whether the substitute dies is a separate event.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Soldier cannot die of the Imp's attack, so nobody dies.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p2 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, character: soldier, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

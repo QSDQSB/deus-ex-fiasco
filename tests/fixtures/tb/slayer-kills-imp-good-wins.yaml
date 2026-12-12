@@ -1,0 +1,115 @@
+id: tb.slayer.kills-imp-good-wins
+title: On day 1 the sober Slayer publicly chooses the alive Imp; the Imp dies as a separate event and good wins at once
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Mayor, p4 Poisoner, p5 Imp. Night 1
+    (zh-wiki-night-order, 首个夜晚): dusk, no Minion or Demon info with five
+    players, the Poisoner chooses p2 (neither the Slayer nor the Imp), dawn,
+    nobody died. Day 1: nominations open; nothing prompts the Slayer
+    (TB-SLAYER-CHOICE, forbidden, prompting the Slayer). By D71 the Slayer's
+    shot is a further answer to the open NominationsOpen decision. p1 declares
+    the shot at p5 (en-wiki-slayer, How to Run, "During the day, the Slayer can
+    declare that they wish to use their ability. If so, the Slayer points at
+    any player."; zh-wiki-slayer, 运作方式): the choice is recorded
+    (SlayerChose). p5 is an alive Demon and the Slayer is sober and healthy, so
+    "declare that the chosen player dies" (TB-SLAYER-KILLS-DEMON; zh "宣布那名玩家死亡"),
+    committed as its own Died event after the choice. No Scarlet Woman is in
+    play and the Imp did not kill themself, so no player becomes the Demon, and
+    good wins once no alive player's character is a Demon (GEN-END-GOOD-WINS;
+    en-wiki-slayer, Examples, first example, "The Imp dies, and good wins!").
+    By house rule D72 (GEN-END-PENDING-AT-WIN) and GEN-END-TEAM-WINS the game
+    ends at once with GameWon, and nothing follows but the confirmation of the
+    announcement; no further nomination or shot is accepted.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The Slayer's shot answers the NominationsOpen decision (rule GEN-NOM-CLOSE), as D71 says later day actions join it.
+  - SlayerChose cites TB-SLAYER-CHOICE as its doc comment names; Died and GameWon are matched without their cited rules.
+  - "Order: the death follows the choice, and GameWon follows the death directly. TB-SLAYER-KILLS-DEMON's timing needs the Slayer to have the ability when the kill resolves, so the ability is spent after the death; once GameWon is committed nothing follows but WinAnnounced (GameWon's doc comment, D72), so neither SlayerAbilitySpent nor a DeathAnnounced for p5 is committed. This order is not stated by either text; see the report."
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, and once confirmed the game is TERMINAL with nothing pending, as tb.game-end-both-met-imp-executed-leaves-two assumes.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Slayer shoots the alive Imp; the choice and the death are two events, and good wins at once.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, life: Dead }
+  - note: The game is over; no nomination is accepted.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor another shot.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: SlayerShot, player: p2, target: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

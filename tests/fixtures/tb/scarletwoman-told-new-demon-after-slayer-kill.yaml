@@ -1,0 +1,125 @@
+id: tb.scarletwoman.told-new-demon-after-slayer-kill
+title: The Slayer kills the Imp by day with five alive; the Scarlet Woman becomes the Imp at once, is shown YOU ARE and the Imp at her place on night 2, and then acts as the Imp
+ruleset: tb
+rules: [TB-SCARLETWOMAN-TOLD-NEW-DEMON, TB-SCARLETWOMAN-BECOMES-DEMON, TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, TB-SLAYER-SPENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp; nobody acts on
+    night 1. Day 1: p1 shoots the alive Imp p5 and, sober and healthy, kills
+    it (TB-SLAYER-KILLS-DEMON). Five players were alive just before the
+    Demon's death and the Scarlet Woman is alive, sober and healthy, so she
+    "immediately becomes the Demon, and the game continues as if nothing
+    happened" (TB-SCARLETWOMAN-BECOMES-DEMON; en-wiki-scarletwoman, Summary,
+    first bullet; zh-wiki-scarletwoman, 角色简介); the trigger is the death,
+    "by day or by night, however it dies". Good does not win: p4 is an alive
+    Demon (GEN-END-GOOD-WINS, interaction). The death is declared without the
+    character and the Slayer's ability is spent. Nominations close with none.
+    Night 2 (zh-wiki-night-order, 其他夜晚: 红唇女郎 "如果红唇女郎的能力曾被触发，唤醒她并告知她变成了哪个恶魔角色"
+    comes before 小恶魔): "That night, wake the new Imp, show them the YOU ARE
+    info token, then show them the Imp token" (TB-SCARLETWOMAN-TOLD-NEW-DEMON;
+    en-wiki-scarletwoman, How to Run; zh 运作方式), so the engine waits for the
+    Storyteller to confirm she was shown the Imp, and records it as delivered
+    information, separate from the change of character made on day 1. Then,
+    at the Imp's place, p4 is the Imp in every way (TB-SCARLETWOMAN-BECOMES-DEMON,
+    required fourth bullet) and acts at the Imp's place in the night order
+    (D74), so the Imp's choice is asked of p4.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Shots answer the NominationsOpen decision (rule GEN-NOM-CLOSE), as D71 says.
+  - "Order of the shot's step: SlayerChose, Died, ScarletWomanBecameDemon (\"immediately\", and checked before good wins), DeathAnnounced, SlayerAbilitySpent. The change before the announcement follows tb.game-end-no-win-scarlet-woman-becomes-imp; the announcement before the ability's loss follows en-wiki-slayer's How to Run. Neither text states this order."
+  - ScarletWomanBecameDemon by day cites TB-SCARLETWOMAN-BECOMES-DEMON alone. Died and DeathAnnounced are matched without their rules.
+  - ShowScarletWomanDemon cites TB-SCARLETWOMAN-TOLD-NEW-DEMON; its kind is not asserted. Her answer commits ScarletWomanShownDemon citing that rule.
+  - ImpChooses for the new Imp lists every player, the dead p5 included, as for any Imp (TB-IMP-CHOICE).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Imp dies of the shot with five alive; the Scarlet Woman becomes the Imp at once and nobody wins.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: DeathAnnounced, player: p5 } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4], nominees: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Dead }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: At her place on night 2, before the Imp's, she is shown that she is the Imp.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { rule: TB-SCARLETWOMAN-TOLD-NEW-DEMON, prompt: { type: ShowScarletWomanDemon, player: p4, demon: imp } }
+  - note: The Imp's choice is not open until she has been told.
+    input:
+      decision: { prompt: { type: ShowScarletWomanDemon } }
+      answer: { type: ImpAttacked, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ShowScarletWomanDemon } }
+      answer: { type: ScarletWomanShownDemon }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ScarletWomanShownDemon, player: p4, demon: imp }, rules: [TB-SCARLETWOMAN-TOLD-NEW-DEMON] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }

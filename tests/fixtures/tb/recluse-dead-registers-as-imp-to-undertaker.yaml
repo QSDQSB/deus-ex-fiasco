@@ -1,0 +1,177 @@
+id: tb.recluse.dead-registers-as-imp-to-undertaker
+title: The Recluse is executed and dies; that night the dead Recluse's registration to the Undertaker is still asked, and registered as the Imp the Undertaker is shown the Imp
+ruleset: tb
+rules: [TB-RECLUSE-REGISTERS-WHEN-DEAD, TB-RECLUSE-REGISTERS-MINION-OR-DEMON, TB-RECLUSE-NO-OTHER-OUTSIDER, TB-UNDERTAKER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Undertaker, p2 Recluse, p3 Soldier, p4 Mayor, p5 Scarlet Woman, p6 Imp.
+    Six players get no Minion or Demon info and none of these acts on night 1
+    (the Undertaker acts "each night except the first"). Day 1: p1 nominates
+    p2, three of six vote (needed 3), p2 is executed at the close and dies,
+    and the day ends. Night 2 (zh-wiki-night-order, 其他夜晚: 小恶魔 before
+    送葬者): the Imp attacks the dead p2, which kills nobody
+    (GEN-DEATH-CANNOT-DIE-AGAIN). Then the Undertaker: p2 died by execution
+    today (TB-UNDERTAKER-LEARNS), and what is shown is the character p2
+    registers as to the Undertaker. The Recluse "might register as evil & as a
+    Minion or Demon, even if dead" (TB-RECLUSE-REGISTERS-WHEN-DEAD;
+    en-wiki-recluse, ability line; zh-wiki-recluse, 角色能力, "即使你已死亡"), so
+    the Storyteller is asked about the dead Recluse "exactly as about a living
+    Recluse's" (required), first, as its own decision with the context of p1's
+    Undertaker ability (D76, D65; TB-RECLUSE-REGISTERS-MINION-OR-DEMON, timing,
+    "the Undertaker learning the executed character (fourth example)";
+    interaction, "as when the executed Recluse registers as the Imp to the
+    Undertaker"). A Townsfolk is refused (forbidden) and another Outsider is
+    refused (TB-RECLUSE-NO-OTHER-OUTSIDER, D64). Registered as the Imp, the
+    registration is committed, and the sober Undertaker may be shown only that
+    character (TB-UNDERTAKER-LEARNS, required first bullet; forbidden, a
+    character other than the true one while sober), so showing the Recluse is
+    refused and the Imp is shown. Dawn: nobody died tonight.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The Recluse's registration is a StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON (as in tb.librarian-recluse-only-outsider-zero-allowed); its options are not asserted. The alignment is not asked, as the Undertaker is shown a character (D65).
+  - UndertakerLearns cites TB-UNDERTAKER-LEARNS and its kind is not asserted; once the Recluse registers as the Imp its only option is the Imp. UndertakerShown cites TB-UNDERTAKER-LEARNS, as its doc comment names.
+  - RecordVote's may_vote is not asserted, because p2 does not sit last. Died is matched without its rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: undertaker, p2: recluse, p3: soldier, p4: mayor, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5, p6], nominees: [p1, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Imp attacks the dead Recluse; nobody dies. The Undertaker is next, and the dead Recluse's registration is asked first.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p2 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p2
+            context: { ability_of: p1, character: undertaker }
+  - note: Not as a Townsfolk.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: soldier }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Not as another Outsider (D64).
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: saint }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The dead Recluse registers as the Imp to the Undertaker.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p2
+            context: { ability_of: p1, character: undertaker }
+            character: imp
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - { rule: TB-UNDERTAKER-LEARNS, prompt: { type: UndertakerLearns, undertaker: p1, executed: p2, options: [imp] } }
+  - note: The sober Undertaker is shown the registered character, not the Recluse.
+    input:
+      decision: { prompt: { type: UndertakerLearns } }
+      answer: { type: UndertakerShown, character: recluse }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: UndertakerLearns } }
+      answer: { type: UndertakerShown, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShown, undertaker: p1, executed: p2, character: imp }, rules: [TB-UNDERTAKER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: recluse, alignment: Good, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }
