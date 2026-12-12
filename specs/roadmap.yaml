@@ -202,12 +202,12 @@ stages:
     en: "M2-11: Demons that kill"
     zh: "M2-11：击杀的恶魔"
     delivers:
-      en: The remaining Demons, and the Godfather, whose kills depend on night choices and on who died.
-      zh: 其余恶魔和教父，其击杀取决于夜间选择和谁已死亡。
+      en: The remaining Demons, whose kills depend on night choices and on who died.
+      zh: 其余恶魔，其击杀取决于夜间选择和谁已死亡。
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [imp, shabaloth, po, nodashii, vigormortis, fanggu, godfather]
+    rows: [imp, shabaloth, po, nodashii, vigormortis, fanggu]
 
   - id: M2-12
     en: "M2-12: drunkenness, poisoning, madness and alignment"
@@ -224,18 +224,18 @@ stages:
     en: "M2-13: setup, voting and win conditions"
     zh: "M2-13：设置、投票与胜利条件"
     delivers:
-      en: Characters that change the setup, limit voting, or change how a team wins.
-      zh: 改变游戏设置、限制投票或改变阵营获胜方式的角色。
+      en: Characters that change the setup (such as the number of Outsiders), limit voting, or change how a team wins.
+      zh: 改变游戏设置（例如外来者人数）、限制投票或改变阵营获胜方式的角色。
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [baron, butler, eviltwin]
+    rows: [baron, butler, eviltwin, godfather]
 
   - id: M3
     en: "M3: Phase 1 acceptance"
     zh: "M3：第一阶段验收"
     delivers:
-      en: Full games for each script, replay, delivery modelled, the checklist of architecture.md §12 (72 characters per D21, bilingual per D31), and the remaining general-rules topics and the jinx lists.
+      en: Full games for each script, replay, delivery and its confirmation modelled, the checklist of architecture.md §12 (72 characters per D21, bilingual per D31), and the remaining general-rules topics and the jinx lists.
       zh: 每个剧本的完整对局、重放、已建模的告知确认、architecture.md §12 的清单（按 D21 为 72 个角色，按 D31 为双语），以及其余通则主题和相克规则列表。
     exit:
       en: The §12 checklist ticked, and human review per D13.

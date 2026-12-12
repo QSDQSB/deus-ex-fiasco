@@ -274,7 +274,28 @@ pub fn roadmap(root: &Path, rows: &[Row]) -> Result<Vec<Stage>, Vec<String>> {
     let Roadmap { stages } =
         serde_json::from_value(value).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
     let mut placed: Vec<(&str, &str)> = Vec::new();
-    for stage in &stages {
+    for (i, stage) in stages.iter().enumerate() {
+        if stages[..i].iter().any(|s| s.id == stage.id) {
+            problems.push(format!("{ROADMAP}: stage id {} is used twice", stage.id));
+        }
+        for item in &stage.items {
+            if stages
+                .iter()
+                .flat_map(|s| &s.items)
+                .take_while(|other| !std::ptr::eq(*other, item))
+                .any(|other| other.id == item.id)
+            {
+                problems.push(format!("{ROADMAP}: item id {} is used twice", item.id));
+            }
+            for need in &item.needs {
+                if !stages.iter().flat_map(|s| &s.items).any(|o| &o.id == need) {
+                    problems.push(format!(
+                        "{ROADMAP}: item {} needs unknown item {need}",
+                        item.id
+                    ));
+                }
+            }
+        }
         for id in &stage.rows {
             if !rows.iter().any(|row| &row.id == id) {
                 problems.push(format!(
@@ -491,7 +512,12 @@ mod tests {
             "stages:\n{}",
             STAGE.replace("zh: a\n    delivers", "zh: ''\n    delivers")
         );
-        assert!(roadmap_of(&yaml, "language").is_err());
+        let problems = roadmap_of(&yaml, "language").expect_err("a problem");
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("needs non-empty en and zh"))
+        );
     }
 
     #[test]
@@ -510,5 +536,28 @@ mod tests {
         let stages = [stage("a", true), stage("b", false), stage("c", false)];
         assert_eq!(current(&stages).map(|s| s.id.as_str()), Some("b"));
         assert!(current(&[stage("a", true)]).is_none());
+    }
+
+    #[test]
+    fn a_duplicate_stage_id_is_refused() {
+        let yaml = format!("stages:\n{STAGE}{STAGE}");
+        let problems = roadmap_of(&yaml, "dupstage").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("stage id A")));
+    }
+
+    #[test]
+    fn a_duplicate_item_id_is_refused() {
+        let item = "    items:\n      - {id: i, en: a, zh: a}\n      - {id: i, en: a, zh: a}\n";
+        let yaml = format!("stages:\n{STAGE}{item}");
+        let problems = roadmap_of(&yaml, "dupitem").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("item id i")));
+    }
+
+    #[test]
+    fn an_unknown_need_is_refused() {
+        let item = "    items:\n      - {id: i, en: a, zh: a, needs: [ghost]}\n";
+        let yaml = format!("stages:\n{STAGE}{item}");
+        let problems = roadmap_of(&yaml, "need").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("ghost")));
     }
 }
