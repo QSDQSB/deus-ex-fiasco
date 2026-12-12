@@ -274,6 +274,18 @@ A session's design call under D51, applying D71 and D77, on a point a fixture au
 **D82. When the Imp kills themself and the Scarlet Woman is the new Imp, her change is committed as ScarletWomanBecameDemon, then she is shown it with ShowNewImp. / 小恶魔自杀且红唇女郎成为新的小恶魔时，记录为 ScarletWomanBecameDemon，然后以 ShowNewImp 告知她。**
 A session's design call under D51, on a vocabulary gap two fixture authors and a reviewer reported. TB-SCARLETWOMAN-IMP-KILLS-SELF says she becomes the Imp by her own rule and is shown it under the Imp's rule (TB-IMP-NEW-IMP-LEARNS); the vocabulary's ScarletWomanBecameDemon names her rule. So after the Storyteller confirms her as the new Imp (ChooseNewImp, whose only option she is), the engine commits ScarletWomanBecameDemon (citing TB-IMP-SELF-KILL and TB-SCARLETWOMAN-IMP-KILLS-SELF), not BecameTheImp, then asks ShowNewImp; she does not act as the Imp that night (TB-IMP-NEW-IMP-WAITS). This is what the engine already does.
 
+**D83. The Spy may be chosen as the Fortune Teller's Red Herring. / 间谍可以被选为占卜师的“干扰项”。**
+The owner's ruling, 2026-12-12. TB-FORTUNETELLER-RED-HERRING-SETUP says "a good player"; the Spy may register as good (TB-SPY-REGISTERS-GOOD), so the Red Herring's options are the players who are actually good plus the Spy. The Recluse is actually good and was already an option.
+
+**D84. A game is contained within its script; this is a hard rule. / 一局游戏只限于其剧本之内；这是硬性规则。**
+The owner's ruling, 2026-12-12: "A game should be contained within a script; this is a hard rule." Every character the engine accepts, offers or shows in a game is a character of the script being played: the setup, a character a player registers as (the Spy, the Recluse), a false character shown to a drunk or poisoned player or to the Drunk, the Demon's bluffs, and any character a player becomes. The pages that do not limit these to the script are read within this rule. The engine's script-only `shortcut:` comments become this rule.
+
+**D85. Each character is held by at most one player at setup. / 设置时每个角色至多由一名玩家持有。**
+The owner's ruling, 2026-12-12. The tokens are drawn from one box with one token of each character (en-wiki-setup), so a setup that gives two players the same character is refused (INVALID_SETUP).
+
+**D86. When the players were told beforehand, the Storyteller chooses the Chef's number among those the registrations could produce. / 若事先已告知玩家，说书人从各种登记可能得出的数字中直接选择厨师的数字。**
+The owner's ruling, 2026-12-12, on TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND. Instead of asking a registration for each pair, the engine offers every count of evil pairs that some choice of per-pair registrations of the Spy and Recluse could produce, and the Storyteller picks the number directly; no registration events are committed for that reading.
+
 ## Sequencing
 
 The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order. A character's language findings are queued for the owner ahead of its work (D44), so they are ruled before its rules are registered.
