@@ -83,7 +83,7 @@ pub struct GameConfig {
 /// The kind of human input a decision waits for (architecture §5).
 ///
 /// The sixth input category, corrections and overrides, is not the answer to a
-/// decision and has no protocol yet. It is to be designed first thing in M1.
+/// decision. A correction is a [`Branch`] (D40); overrides have no protocol yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DecisionKind {
     /// A human records what a player did.
@@ -146,6 +146,18 @@ pub struct Input<A> {
     pub answer: A,
 }
 
+/// The Storyteller's return to an earlier point of the timeline, to continue
+/// from there (D40). What came after that point stays in the log, left.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Branch {
+    /// The state version the branch was asked for against. Any other is stale.
+    pub state_version: Seq,
+    /// The entry after which play continues. It must be a point where the game
+    /// rested: the last entry before an input or a branch.
+    pub to: Seq,
+}
+
 /// A mechanical fact a rule wants committed. It must name the rules that justify it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EventDraft<E> {
@@ -176,20 +188,26 @@ pub struct EventEntry<E> {
 }
 
 /// One entry of the single ordered timeline: a committed event, an issued
-/// decision or an accepted input.
+/// decision, an accepted input, or a branch back to an earlier point.
+///
+/// Entries are only ever appended. Each has a parent: a branch's parent is the
+/// entry it returns to, any other entry's parent is the entry before it. The
+/// active branch is the path from the last entry back to the first; every
+/// other entry is left, kept and never rewritten.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum LogEntry<E, P, A> {
     Event(EventEntry<E>),
     Decision { seq: Seq, decision: Decision<P> },
     Input { seq: Seq, input: Input<A> },
+    Branch { seq: Seq, branch: Branch },
 }
 
 impl<E, P, A> LogEntry<E, P, A> {
     pub fn seq(&self) -> Seq {
         match self {
             Self::Event(entry) => entry.seq,
-            Self::Decision { seq, .. } | Self::Input { seq, .. } => *seq,
+            Self::Decision { seq, .. } | Self::Input { seq, .. } | Self::Branch { seq, .. } => *seq,
         }
     }
 }

@@ -23,7 +23,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
-use clocktower_domain::{Diagnostic, DiagnosticCode, GameConfig, Input, Seq, Status};
+use clocktower_domain::{Branch, Diagnostic, DiagnosticCode, GameConfig, Input, Seq, Status};
 use clocktower_engine::{Entry, Game, Ruleset, Transition, replay};
 use core::marker::PhantomData;
 use serde::Serialize;
@@ -85,6 +85,9 @@ pub trait Session {
     /// Apply `input` if given, then resolve until a human is needed, the game
     /// ends or the engine cannot continue.
     fn advance(&mut self, input: Option<Input<Value>>) -> Report;
+    /// Go back to an earlier point where the game rested and resolve from
+    /// there (D40). The entries after it stay in the history, left.
+    fn branch(&mut self, branch: Branch) -> Report;
     fn state_version(&self) -> Seq;
     fn pending(&self) -> Vec<Value>;
     /// The whole history, as a JSON array.
@@ -94,7 +97,7 @@ pub trait Session {
     /// Check the properties every game must have, and return those that do
     /// not hold: the history survives a round trip through JSON, state and
     /// pending decisions equal those rebuilt from the history alone, and
-    /// re-executing the accepted inputs reproduces the same history.
+    /// re-executing the accepted inputs and branches reproduces the same history.
     fn audit(&self) -> Vec<String>;
 }
 
@@ -190,6 +193,15 @@ impl<R: JsonRuleset> Session for TypedSession<R> {
         report
     }
 
+    fn branch(&mut self, branch: Branch) -> Report {
+        let transition = self.game.branch(branch);
+        let report = self.report(&transition);
+        if transition.accepted {
+            self.game = transition.game;
+        }
+        report
+    }
+
     fn state_version(&self) -> Seq {
         self.game.state_version()
     }
@@ -241,14 +253,10 @@ impl<R: JsonRuleset> Session for TypedSession<R> {
             Err(_) => found.push(String::from("the game cannot be rebuilt from its log")),
         }
 
-        let inputs = game.log().iter().filter_map(|entry| match entry {
-            Entry::<R>::Input { input, .. } => Some(input.clone()),
-            Entry::<R>::Event(_) | Entry::<R>::Decision { .. } => None,
-        });
-        let replayed = replay::<R>(game.config().clone(), game.setup().clone(), inputs);
+        let replayed = replay::<R>(game.config().clone(), game.setup().clone(), game.acts());
         if !replayed.is_ok_and(|transition| transition.game.log() == game.log()) {
             found.push(String::from(
-                "replaying the accepted inputs did not reproduce the history",
+                "replaying the accepted inputs and branches did not reproduce the history",
             ));
         }
         found

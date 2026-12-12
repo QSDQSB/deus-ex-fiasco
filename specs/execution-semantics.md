@@ -6,15 +6,18 @@ This describes the kernel in `crates/engine` as it is built. It implements the p
 
 A `Game<R>` is immutable data for ruleset `R`: the config, the setup, the log, the ruleset's state and the pending decisions. Its fields are private, and every transition returns a new `Game` and leaves the old one usable.
 
-The log is the single ordered timeline. It holds three kinds of entry, numbered 0, 1, 2, …:
+The log is the single ordered timeline. It holds four kinds of entry, numbered 0, 1, 2, … in the order they were made, and is only ever appended to:
 
 | Entry | Meaning |
 | --- | --- |
 | `event` | A committed mechanical fact, with the rule ids that justify it and the entry that caused it |
 | `decision` | A point where the engine stopped for a human |
 | `input` | An accepted human input, answering one decision |
+| `branch` | The Storyteller went back to an earlier point and continued from there (D40) |
 
-The state version is the length of the log. Rejected inputs are not logged. Config, setup and log are all that need storing: state and pending decisions are rebuilt from them.
+Each entry has a parent: a branch's parent is the entry it returns to, any other entry's parent is the entry before it. The **active branch** is the path from the last entry back to the first. Every other entry is **left**: kept, never rewritten, and still a point that can be returned to. `Game::active` lists the active branch.
+
+The state version is the length of the log, so every accepted act, a branch included, makes inputs prepared earlier stale. Rejected inputs and refused branches are not logged. Config, setup and log are all that need storing: state and pending decisions are rebuilt from them.
 
 ## What a ruleset provides
 
@@ -30,7 +33,7 @@ A ruleset is a marker type implementing `Ruleset` (`crates/engine/src/ruleset.rs
 
 `step` returns one of four things: `Commit` some events, `Suspend` on one or more decisions, `Terminal` with an outcome, or `Unsupported` with a message.
 
-Because only `apply` can change state, the state is always the fold of the events, and the pending decisions are the logged decisions that no later input answers. `Game::rebuild` reconstructs a game from its log alone. `replay` re-executes recorded inputs from the initial state. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
+Because only `apply` can change state, the state is always the fold of the events on the active branch, and the pending decisions are the decisions on the active branch that no input on it answers. `Game::rebuild` reconstructs a game from its log alone, with the same fold that a branch uses. `replay` re-executes the recorded acts (`Act`: every input and every branch, in log order) from the initial state; `Game::acts` reads them from the log. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
 
 ## One transition
 
@@ -42,9 +45,21 @@ Because only `apply` can change state, the state is always the fold of the event
 
 `BLOCKED` has two causes. `UNSUPPORTED` means the ruleset reported a situation no rule covers. `STEP_LIMIT` means automatic resolution did not settle within the limit, which is how a dependency cycle shows up. In both cases the events already committed stay committed, and nothing is invented to get past the stop.
 
+## Branching (D40, D53)
+
+`game.branch(Branch { state_version, to })`:
+
+1. Check it. It must quote the current state version (`STALE_INPUT`), and `to` must be a point where the game rested: an entry followed in the log by an input or a branch. Anything else is `INVALID_INPUT`: an entry that does not exist, the entry the game rests at now, or a point inside an automatic resolution (between an input and its events, inside a batch of events, between two decisions issued together), whose state the game never waited in. A refused branch applies nothing.
+2. Append the `branch` entry. State and pending decisions are the fold of the new active branch, which ends at `to`.
+3. Resolve as `advance` does. From a resting point this appends nothing: the game is again suspended, terminal or blocked as it was there. A point where the game stopped at `STEP_LIMIT` is the exception: resolving again appends another run of events, as `advance` does.
+
+A wrong entry is repaired by branching to the point before it and entering the right one; an undo is a branch to the point before the last input. A left branch, the entries after the target, can be returned to by branching to its last entry, which was followed by the branch that left it. A branch entry is itself a resting point. A decision left behind cannot be answered (`UNKNOWN_DECISION`): decision ids are log positions and never repeat.
+
+Still open, as D40 says: what the engine does about information already told to players on a branch that was left. Delivered information is not modelled yet, and a branch is the Storyteller's explicit act, so the engine neither warns nor guesses.
+
 ## What the kernel enforces
 
-- An event must cite at least one rule, and a cause must be an earlier log entry.
+- An event must cite at least one rule, and a cause must be an earlier entry on the active branch.
 - A step must commit at least one event or suspend on at least one decision.
 - Breaking either is a `RULESET_FAULT`: the transition applies nothing and reports the defect. The kernel does not panic, because it may be running beside a live game.
 - A game can only be created for the ruleset id and version its config names.
@@ -57,13 +72,11 @@ Determinism is structural. The core crates are `no_std`, and clippy forbids the 
 
 ## Not designed yet
 
-- **Corrections and overrides.** Decided (`decisions.md` D34 to D38) and not built; until they are, a `BLOCKED` game has no way forward. The design, to be tested against the first slice:
+- **Overrides.** Decided (`decisions.md` D35, D37, D38) and not built; until they are, a `BLOCKED` game can only branch back. The design, to be tested against the first slice:
   - *Two kinds of cause.* An event cites rule ids, or the accepted manual override that caused it (D38). The kernel refuses an event with neither, as now.
   - *Manual override* (D35, D37, D38). An input the Storyteller may give at any time, not only in answer to a pending decision, so the kernel accepts it with nothing pending. It carries a reason and a list of changes to what the grimoire shows: a player's character, alignment, life or death, reminders. The ruleset turns it into events that change the actual state; each records the status before and after, and names any rule whose outcome it replaced. The log reads "at this point a manual override was made, and this is what changed". The ledger counts overrides per rule, so a gap covered by hand shows up as a rule to register.
   - *Closed set past a gap* (D35). When the engine is `BLOCKED`, the Storyteller may also record information given, a registration, or skip the step, each with a reason, as ruleset-defined override events with the same cause.
-  - *Branching* (D40, superseding D34). The log is one strictly ordered timeline. The Storyteller may return to any entry and continue from there: the new branch shares the log up to that entry and replays the inputs it keeps; the entries after it on the old branch stay in the log, marked as left, and can be returned to. This is the existing idea of a fork, made an input. A wrong entry and an undo are both repaired this way.
-  - *Open.* What the engine does about information already told to players on the branch that was left. That needs the record of delivered information, which does not exist yet.
-- **Forking.** A fork is a replay of a prefix of the inputs; there is no function for it yet.
+  - *One kind of act.* An override is a third `Act`, with the same state-version check and the same replay path as an input and a branch.
 - **Player views and observations.** Decisions carry a visibility field, but nothing filters by recipient, and delivered information is not yet modelled apart from the `DeliveryConfirmation` decision kind.
 - **Player state, abilities and effects.** `architecture.md` §4 lists them. Their types are to come out of the vertical slice.
 - **Randomness.** No ruleset needs it yet. If one does, the outcome must be a recorded input or come from seeded state held in the game.

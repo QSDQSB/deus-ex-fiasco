@@ -17,5 +17,5 @@ extern crate alloc;
 mod kernel;
 mod ruleset;
 
-pub use kernel::{Entry, Game, ReplayFailure, STEP_LIMIT, Transition, replay};
+pub use kernel::{Act, Entry, Game, ReplayFailure, STEP_LIMIT, Transition, replay};
 pub use ruleset::{Ruleset, Step};
