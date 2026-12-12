@@ -1,0 +1,115 @@
+id: tb.librarian-recluse-registers-as-minion-learns-zero
+title: With the Recluse the only Outsider, the Recluse registered as a Minion to the Librarian leaves "0" the only answer
+ruleset: tb
+rules: [TB-LIBRARIAN-ZERO, TB-LIBRARIAN-LEARNS, TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. en-wiki-librarian, Examples, second
+    example: "The Storyteller decides that the Recluse registers as a Minion,
+    not an Outsider. There are no other Outsiders in play. The Librarian learns
+    a "0"." (zh-wiki-librarian, 规则细节, 特定角色互动, 陌客,
+    "在仅有一名外来者且为陌客的情况下，图书管理员可能会将陌客当作非外来者角色，从而得知没有外来者在场").
+    TB-LIBRARIAN-ZERO, required: "A player who may register as a non-Outsider
+    and does so for this determination is not counted as an Outsider". Six
+    players (D75, 3/1/1/1), seats 1 to 6: p1 Librarian, p2 Soldier, p3 Mayor,
+    p4 Recluse, p5 Poisoner, p6 Imp. CloseEyes and Dusk (D70), no Minion or
+    Demon info with six players, 投毒者 then 图书管理员 (zh-wiki-night-order,
+    首个夜晚, D26). The Poisoner chooses the Imp. The Recluse's registration
+    changes the Librarian's options, so by D76 and D65 it is asked first, as a
+    StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON, committed
+    as its own event (D68). D76: the Recluse's options are "itself, a Minion
+    or a Demon (D64). So a Recluse may register as a Minion to the Librarian,
+    who then learns "0"". The Storyteller registers p4 as the Poisoner. Then no
+    player is or registers as an Outsider for this determination: the
+    Librarian's prompt offers no player and "0" (options [], zero true), and
+    marking p4 as the Recluse is refused, since the example's outcome is "0".
+    "0" is accepted. Nothing else acts on night 1 here (the Soldier, Mayor,
+    Recluse and Imp have no first-night entry), so dawn follows with nobody
+    dead and day 1 waits for nominations.
+assumptions:
+  - The options of RecluseCharacterRegistration are not asserted; the Poisoner, a Minion on the script and in play, is allowed on every reading of D76 and TB-RECLUSE-REGISTERS-MINION-OR-DEMON.
+  - The Recluse's alignment registration is not asked; the Librarian's ability shows characters, not alignments.
+  - A Recluse registered as a Minion may not be marked OUTSIDER as the Recluse for that determination. The example's "learns a 0" and TB-LIBRARIAN-ZERO's required clause give this; the literal wording of TB-LIBRARIAN-LEARNS' forbidden clause ("a character that the player marked OUTSIDER neither has nor registers as") and TB-LIBRARIAN-ZERO's forbidden clause ("while a player is ... an Outsider") would not by themselves refuse it (reported).
+  - The registration decision and event cite TB-RECLUSE-REGISTERS-MINION-OR-DEMON alone, as in tb.librarian-recluse-only-outsider-zero-allowed; the Librarian's decision is a StorytellerDecision whose rule id, like its event's, is not asserted.
+  - The dawn and day-1 events and decision are as in tb.executions-day-without-execution-ends-at-eyes-closed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: soldier, p3: mayor, p4: recluse, p5: poisoner, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p5, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Librarian's options depend on how the Recluse registers, so that is asked first (D76).
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p5, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p5 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+  - note: The Librarian's answer does not answer the registration.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller registers the Recluse as a Minion, the Poisoner, for the Librarian.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: librarian }
+            character: poisoner
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, options: [], zero: true }
+  - note: For this determination the Recluse is not an Outsider, so it may not be marked as the Recluse.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p3, character: recluse } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Librarian learns "0"; nothing else acts, so dawn follows.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShownZero, librarian: p1 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

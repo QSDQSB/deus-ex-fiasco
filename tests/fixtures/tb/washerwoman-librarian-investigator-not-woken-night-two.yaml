@@ -1,0 +1,173 @@
+id: tb.washerwoman-librarian-investigator-not-woken-night-two
+title: The Washerwoman, Librarian and Investigator act on the first night only; on night 2 none of them is woken
+ruleset: tb
+rules: [TB-WASHERWOMAN-LEARNS, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO, TB-INVESTIGATOR-LEARNS, TB-IMP-CHOICE, TB-IMP-KILLS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. Five players (D75,
+    GEN-SETUP-TYPE-COUNTS, 3/0/1/1), seats 1 to 5: p1 Washerwoman, p2
+    Librarian, p3 Investigator, p4 Poisoner, p5 Imp. Night 1: CloseEyes and
+    Dusk (D70); no Minion or Demon info with five players; the first-night
+    order (zh-wiki-night-order, 首个夜晚, D26) is 投毒者, 洗衣妇, 图书管理员, 调查员;
+    the Imp has no first-night entry. The Poisoner chooses the Imp, which
+    changes nothing for the three. Washerwoman: the Townsfolk are p1, p2, p3,
+    each shown only as their own character (TB-WASHERWOMAN-LEARNS; her own
+    player may be marked, permitted clause); p3 marked as the Investigator, p4
+    WRONG. Librarian: no player is or can register as an Outsider (no Spy or
+    Recluse), so no player may be marked and "0" is the only answer
+    (TB-LIBRARIAN-ZERO). Investigator: p4 is the only Minion, shown as the
+    Poisoner, and "no Minions" is not legal (TB-INVESTIGATOR-ZERO, forbidden);
+    p4 marked, p1 WRONG. Nothing else acts, so dawn, nobody died, day 1
+    nominations opened and closed with none (D71). Night 2 follows the
+    other-nights order (zh-wiki-night-order, 其他夜晚), which has no entry for
+    洗衣妇, 图书管理员 or 调查员; all three entries say "first night only" and
+    "They learn this only once and then learn nothing more" (en-wiki-washerwoman,
+    en-wiki-librarian, en-wiki-investigator, Summary, second bullet; each
+    entry's forbidden clause, "Waking ... for this on a night other than the
+    first"). So after the day ends and night 2's dusk ends the Imp's poisoning
+    (TB-POISONER-ENDS), the only pending decisions on night 2 are the
+    Poisoner's choice and then the Imp's; the Imp kills the Librarian, and
+    dawn follows with no information decision of any of the three pending at
+    any point of night 2.
+assumptions:
+  - The night-1 and day-1 events and decisions not about the three characters (Poisoner, dawn, nominations, day end, dusk, poison ending, the Imp's attack and death) are written as in tb.imp.kills-alive-player-on-night-two and tb.executions-day-without-execution-ends-at-eyes-closed; their exact cited rules are as those fixtures assume.
+  - The three information decisions are StorytellerDecisions; the Washerwoman's and Investigator's cite their LEARNS rule, as earlier fixtures assume; the Librarian's rule id is not asserted.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-own-player-marked-townsfolk.
+  - The NominationsOpen prompt is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: librarian, p3: investigator, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options:
+              - { marked: p1, characters: [washerwoman] }
+              - { marked: p2, characters: [librarian] }
+              - { marked: p3, characters: [investigator] }
+  - input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p4, character: investigator } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p3, wrong: p4, character: investigator } }
+          rules: [TB-WASHERWOMAN-LEARNS]
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p2, options: [], zero: true }
+  - input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShownZero, librarian: p2 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p3
+            options: [{ marked: p4, characters: [poisoner] }]
+            no_minions: false
+  - note: The Investigator is the last of the night's entries in play; dawn follows.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p1, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p3, shown: { marked: p4, wrong: p1, character: poisoner } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 - the Poisoner is the first entry in play; none of the three is woken.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p5, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: After the Poisoner comes the Imp, not the Washerwoman, Librarian or Investigator.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: After the Imp, dawn; still none of the three is woken.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

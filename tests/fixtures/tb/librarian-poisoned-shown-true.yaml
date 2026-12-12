@@ -1,0 +1,79 @@
+id: tb.librarian-poisoned-shown-true
+title: A poisoned Librarian may still be shown true information
+ruleset: tb
+rules: [TB-LIBRARIAN-MALFUNCTION, TB-LIBRARIAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. Six players (D75, 3/1/1/1), seats 1
+    to 6: p1 Librarian, p2 Soldier, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp.
+    CloseEyes and Dusk (D70), no Minion or Demon info with six players,
+    投毒者 then 图书管理员 (zh-wiki-night-order, 首个夜晚, D26). The Poisoner
+    chooses p1, who is poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). The
+    poisoned Librarian "is woken and shown information as usual"
+    (TB-LIBRARIAN-MALFUNCTION, required); the permitted clause ends "or true
+    information" (en-inferred-librarian, librarian.2 "may learn"; zh-wiki-librarian,
+    规则细节, first bullet), and the engine may not choose between true and false
+    (forbidden). "0" may also be shown (TB-LIBRARIAN-MALFUNCTION-ZERO), so zero
+    is true. The Imp (not an Outsider) is refused (forbidden). The true answer,
+    p3 marked as the Saint with p6 WRONG, is accepted and recorded as shown.
+    Nothing else acts on night 1 here, so dawn follows, nobody dead.
+assumptions:
+  - The options of the poisoned Librarian's prompt are not asserted (see tb.librarian-poisoned-shown-false-outsider); its rule id and the event's are not asserted.
+  - Whether the shown information was true or false is not asserted; LibrarianShown has no field for it.
+  - The Poisoner's and the dawn and day-1 events and decisions are as in tb.executions-day-without-execution-ends-at-eyes-closed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: soldier, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Poisoner poisons the Librarian, who is still woken.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, zero: true }
+  - note: Even a poisoned Librarian is shown an Outsider; the Imp is a Demon.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p6, wrong: p3, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true information is still allowed; then dawn.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p6, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p6, character: saint } }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

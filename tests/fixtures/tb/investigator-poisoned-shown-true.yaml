@@ -1,0 +1,78 @@
+id: tb.investigator.poisoned-shown-true
+title: A poisoned Investigator may still be shown true information
+ruleset: tb
+rules: [TB-INVESTIGATOR-MALFUNCTION, TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. Five players (D75, 3/0/1/1), seats 1
+    to 5: p1 Investigator, p2 Soldier, p3 Poisoner, p4 Imp, p5 Mayor. CloseEyes
+    and Dusk (D70), no Minion or Demon info with five players, 投毒者 then 调查员
+    (zh-wiki-night-order, 首个夜晚, D26). The Poisoner chooses p1, who is
+    poisoned (TB-POISONER-CHOICE, TB-POISONER-POISONS). The poisoned
+    Investigator "is woken and shown two players and a character as usual"
+    (TB-INVESTIGATOR-MALFUNCTION, required); the permitted clause ends "or true
+    information" (en-inferred-investigator, investigator.4 "may learn";
+    zh-wiki-investigator, 规则细节, third bullet), and the engine may not choose
+    between true and false (forbidden). "No Minions" may also be told (D63,
+    TB-INVESTIGATOR-MALFUNCTION-ZERO), so no_minions is true. The Chef (not a
+    Minion) is refused (forbidden). The true answer, p3 marked as the Poisoner
+    with p4 WRONG, is accepted and recorded as shown. Nothing else acts on
+    night 1 here, so dawn follows, nobody dead.
+assumptions:
+  - The options of the poisoned Investigator's prompt are not asserted (see tb.investigator.poisoned-shown-wrong-players-and-minion); its kind, rule id and the event's rule ids are not asserted.
+  - Whether the shown information was true or false is not asserted; InvestigatorShown has no field for it.
+  - The Poisoner's and the dawn and day-1 events and decisions are as in tb.executions-day-without-execution-ends-at-eyes-closed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: poisoner, p4: imp, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Investigator, who is still woken.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - note: Even a poisoned Investigator is shown a Minion; the Chef is a Townsfolk.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p5, character: chef } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true information is still allowed; then dawn.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p4, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p4, character: poisoner } }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
