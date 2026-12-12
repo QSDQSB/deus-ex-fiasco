@@ -1,0 +1,83 @@
+# The Washerwoman (Trouble Brewing). How a Spy may register as a Townsfolk to
+# the Washerwoman is TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER (en-wiki-washerwoman,
+# Examples, third example; zh-wiki-washerwoman, 规则细节, 特定角色互动); what
+# registering means, and that a dead player is not woken, are the general rules
+# (D52). Not registered: the advice to adjust the setup in washerwoman.1's
+# bullet ("说书人也应该调整角色配置"), which is Storyteller advice.
+
+- id: TB-WASHERWOMAN-LEARNS
+  ruleset: tb
+  title: On the first night the Washerwoman learns that one of two players is a particular Townsfolk
+  source:
+    ref: en-wiki-washerwoman
+    locator: How to Run
+    quote: "During the first night, wake the Washerwoman and point to the players marked '''TOWNSFOLK''' and '''WRONG'''. Show the character token marked '''TOWNSFOLK''' to the Washerwoman."
+  sourceZh:
+    ref: zh-wiki-washerwoman
+    locator: 运作方式
+    quote: "在首个夜晚里，唤醒洗衣妇，并指向标记有“镇民”和“错误”的玩家。将标记有“镇民”的玩家标记展示给洗衣妇。"
+  timing: >-
+    The first night only, at the Washerwoman's place in the night order
+    (zh-wiki-night-order, D26). "They learn this only once and then learn
+    nothing more" (en-wiki-washerwoman, Summary, second bullet; zh-wiki-washerwoman,
+    角色简介, "洗衣妇只会得知一次信息，之后便无法获取更多信息").
+  required:
+    - The Storyteller marks one player TOWNSFOLK and one other player WRONG (en-wiki-washerwoman, How to Run, first paragraph, "put the Washerwoman's '''TOWNSFOLK''' reminder token by any Townsfolk character token, and put the Washerwoman's '''WRONG''' reminder token by any other character token").
+    - The player marked TOWNSFOLK is a player whose character is a Townsfolk or who registers as one to the Washerwoman, following the ruling on washerwoman.3; the character shown is that Townsfolk, the registered one where the player registers (en-wiki-washerwoman, Examples, the Spy shown as the Ravenkeeper).
+    - The two players pointed to are different players.
+    - The Washerwoman is shown both players and the character, not which of the two is that character.
+    - The engine waits for the Storyteller to choose the two players and the character, and to confirm what was shown; it counts as delivered only once confirmed. A single legal choice is still a pending decision (D4).
+  permitted:
+    - The Storyteller chooses which player is marked TOWNSFOLK among those allowed, and any other player as WRONG ("any other character token"). The Washerwoman's own player may be marked WRONG, as "any other" excludes only the player marked TOWNSFOLK, and may be marked TOWNSFOLK, as TB-WASHERWOMAN-NEVER-NONE shows.
+  forbidden:
+    - The engine choosing the players or the character in the Storyteller's place.
+    - Waking the Washerwoman for this on a night other than the first.
+    - Showing a sober and healthy Washerwoman a character that the player marked TOWNSFOLK neither has nor registers as.
+  interactions:
+    - The Washerwoman is never shown that no Townsfolk is in play (TB-WASHERWOMAN-NEVER-NONE).
+    - A drunk or poisoned Washerwoman is TB-WASHERWOMAN-MALFUNCTION.
+  status: UNIMPLEMENTED
+
+- id: TB-WASHERWOMAN-NEVER-NONE
+  ruleset: tb
+  title: The Washerwoman always learns a Townsfolk, herself included when she is the only one
+  source:
+    ref: en-inferred-washerwoman
+    locator: washerwoman.1
+    quote: "In an extreme case (such as a 5-player game with the Baron in play), the Washerwoman learns that one of herself and any one player is the Washerwoman"
+  sourceZh:
+    ref: zh-wiki-washerwoman
+    locator: 规则细节, first bullet
+    quote: "在极端情况下（如5人局且有[[男爵]]在场时），洗衣妇会得知自己与任意一名玩家之中有[[洗衣妇]]，但这在大部分情况下也等同于明示[[洗衣妇]]有[[男爵]]在场了。"
+  timing: Whenever TB-WASHERWOMAN-LEARNS is resolved.
+  required:
+    - When the Washerwoman's own player is the only player who is or registers as a Townsfolk, she is marked TOWNSFOLK and shown the Washerwoman, with any other player as WRONG.
+  forbidden:
+    - Telling the Washerwoman that no Townsfolk is in play; unlike the Librarian and the Investigator, her ability has no such outcome (zh-wiki-washerwoman, 规则细节, first bullet, "[[洗衣妇]]永远不可能得知没有镇民在场").
+  interactions:
+    - A case of TB-WASHERWOMAN-LEARNS.
+  status: UNIMPLEMENTED
+
+- id: TB-WASHERWOMAN-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Washerwoman may be shown wrong players or a wrong Townsfolk, but still a Townsfolk
+  source:
+    ref: en-inferred-washerwoman
+    locator: washerwoman.2
+    quote: "But even so, the Storyteller should have the Washerwoman learn a Townsfolk character"
+  sourceZh:
+    ref: zh-wiki-washerwoman
+    locator: 规则细节, second bullet
+    quote: "但即使如此，说书人也应该让洗衣妇得知镇民角色，否则等同于在明示[[洗衣妇]]她自己醉酒中毒了，且给出的信息也不符合[[洗衣妇]]应该获取的信息内容。"
+  timing: When TB-WASHERWOMAN-LEARNS is resolved while the Washerwoman is drunk or poisoned.
+  required:
+    - The Washerwoman is woken and shown two players and a character as usual; whether what was shown was true or false is recorded.
+    - The character shown is a Townsfolk character.
+  permitted:
+    - The Storyteller shows the wrong players (players who are not the Townsfolk shown), the wrong character, or both (en-inferred-washerwoman, washerwoman.2, "may learn the wrong players ..., or learn the wrong character, or both"), or true information.
+  forbidden:
+    - Showing a character that is not a Townsfolk.
+    - The engine choosing between true and false information.
+  interactions:
+    - An exception to what TB-WASHERWOMAN-LEARNS requires of a sober and healthy Washerwoman; that a drunk or poisoned player may get false information is the general rule (D52).
+  status: UNIMPLEMENTED

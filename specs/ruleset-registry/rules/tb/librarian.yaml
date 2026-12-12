@@ -1,0 +1,129 @@
+# The Librarian (Trouble Brewing). How a Spy may register as an Outsider to the
+# Librarian is TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER (en-inferred-librarian,
+# librarian.4); how a Recluse may register as a non-Outsider is the Recluse's
+# rule (en-wiki-librarian, Examples, second example; zh-wiki-librarian, 规则细节,
+# 特定角色互动). What registering means, and that a dead player is not woken,
+# are the general rules (D52).
+
+- id: TB-LIBRARIAN-LEARNS
+  ruleset: tb
+  title: On the first night the Librarian learns that one of two players is a particular Outsider
+  source:
+    ref: en-wiki-librarian
+    locator: How to Run
+    quote: "During the first night, wake the Librarian and point to the players marked '''OUTSIDER''' and '''WRONG'''. Show the character token marked '''OUTSIDER''' to the Librarian."
+  sourceZh:
+    ref: zh-wiki-librarian
+    locator: 运作方式
+    quote: "在首个夜晚里，唤醒图书管理员，并指向标记有“外来者”和“错误”的玩家。将有“外来者”的玩家的角色标记展示给图书管理员。"
+  timing: >-
+    The first night only, at the Librarian's place in the night order
+    (zh-wiki-night-order, D26). "They learn this only once and then learn
+    nothing more" (en-wiki-librarian, Summary, second bullet; zh-wiki-librarian,
+    角色简介, "图书管理员只会得知一次信息，之后便无法获取更多信息").
+  required:
+    - The Storyteller marks one player OUTSIDER and one other player WRONG (en-wiki-librarian, How to Run, first paragraph, "put the Librarian's '''OUTSIDER''' reminder token by any Outsider character token, and put the Librarian's '''WRONG''' reminder token by any other character token").
+    - The player marked OUTSIDER is a player whose character is an Outsider or who registers as one to the Librarian, following the ruling on librarian.5; the character shown is that Outsider, the registered one where the player registers.
+    - The two players pointed to are different players.
+    - The Librarian is shown both players and the character, not which of the two is that character.
+    - The engine waits for the Storyteller to choose the two players and the character, and to confirm what was shown; it counts as delivered only once confirmed. A single legal choice is still a pending decision (D4).
+  permitted:
+    - The Storyteller chooses which player is marked OUTSIDER among those allowed, and any other player as WRONG ("any other character token").
+  forbidden:
+    - The engine choosing the players or the character in the Storyteller's place.
+    - Waking the Librarian for this on a night other than the first.
+    - Showing a sober and healthy Librarian a character that the player marked OUTSIDER neither has nor registers as.
+  interactions:
+    - When no player is or registers as an Outsider, TB-LIBRARIAN-ZERO applies instead.
+    - The Drunk is shown as the Drunk (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER).
+    - A drunk or poisoned Librarian is TB-LIBRARIAN-MALFUNCTION and TB-LIBRARIAN-MALFUNCTION-ZERO.
+  status: UNIMPLEMENTED
+
+- id: TB-LIBRARIAN-ZERO
+  ruleset: tb
+  title: When no Outsider is in play the Librarian learns zero
+  source:
+    ref: en-wiki-librarian
+    locator: Summary, the ability line
+    quote: "\"You start knowing that 1 of 2 players is a particular Outsider. (Or that zero are in play.)\""
+  sourceZh:
+    ref: zh-wiki-librarian
+    locator: 角色能力
+    quote: "在你的首个夜晚，你会得知两名玩家和一个外来者角色：这两名玩家之一是该角色（或者你会得知没有外来者在场）。"
+  timing: When TB-LIBRARIAN-LEARNS would be resolved and no player is, or registers as, an Outsider to the Librarian.
+  required:
+    - No tokens are placed, and the Librarian is shown the gesture "0" (en-inferred-librarian, librarian.1; zh-wiki-librarian, 运作方式, "如果说书人由于场上无外来者而未放置这两个标记，则对图书管理员展示手势“0”").
+    - A player who may register as a non-Outsider and does so for this determination is not counted as an Outsider (en-wiki-librarian, Examples, second example, the Recluse registering as a Minion, "The Librarian learns a \"0\"").
+    - The engine waits for the Storyteller to confirm what was shown; it counts as delivered only once confirmed.
+  forbidden:
+    - Showing a sober and healthy Librarian "0" while a player is, or registers as, an Outsider to the Librarian.
+  interactions:
+    - The other outcome of TB-LIBRARIAN-LEARNS.
+  status: UNIMPLEMENTED
+
+- id: TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER
+  ruleset: tb
+  title: A player who is the Drunk is shown to the Librarian as the Drunk, not as the Townsfolk they think they are
+  source:
+    ref: en-wiki-librarian
+    locator: Summary, third bullet
+    quote: "The Drunk is an Outsider. If the Librarian learns that one of two players is the Drunk, they do not learn the Townsfolk that the Drunk's player thinks they are."
+  sourceZh:
+    ref: zh-wiki-librarian
+    locator: 角色简介, third bullet
+    quote: "酒鬼是外来者。如果图书管理员得知两名玩家中有酒鬼，他不会得知酒鬼玩家以为的那个镇民角色。"
+  timing: Whenever TB-LIBRARIAN-LEARNS is resolved with the Drunk in play.
+  required:
+    - A player whose character is the Drunk is an Outsider for the Librarian's ability, and may be marked OUTSIDER.
+    - When that player is marked OUTSIDER, the character shown is the Drunk (en-wiki-librarian, Examples, third example, "The Drunk is Abdallah's actual character, even though he thinks he is the Monk").
+  forbidden:
+    - Showing the Townsfolk the Drunk's player thinks they are in place of the Drunk.
+  interactions:
+    - The Drunk's actual character and the Townsfolk they think they are are kept apart by TB-DRUNK-IS-THE-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: TB-LIBRARIAN-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Librarian may be shown wrong players or a wrong Outsider, but still an Outsider
+  source:
+    ref: en-inferred-librarian
+    locator: librarian.2
+    quote: "But even so, the Storyteller should have the Librarian learn an Outsider character"
+  sourceZh:
+    ref: zh-wiki-librarian
+    locator: 规则细节, first bullet
+    quote: "但即使如此，说书人也应该让[[图书管理员]]得知外来者角色，否则等同于在明示[[图书管理员]]他自己醉酒中毒了，且给出的信息也不符合[[图书管理员]]应该获取的信息内容。"
+  timing: When TB-LIBRARIAN-LEARNS is resolved while the Librarian is drunk or poisoned.
+  required:
+    - The Librarian is woken and shown information as usual; whether what was shown was true or false is recorded.
+    - Where two players and a character are shown, the character is an Outsider character.
+  permitted:
+    - The Storyteller shows the wrong players (players who do not have the Librarian's reminder tokens), the wrong character, or both (en-inferred-librarian, librarian.2, "may learn the wrong players ..., or learn the wrong character, or both"), or true information.
+  forbidden:
+    - Showing a character that is not an Outsider.
+    - The engine choosing between true and false information.
+  interactions:
+    - Showing "0" instead is TB-LIBRARIAN-MALFUNCTION-ZERO. That a drunk or poisoned player may get false information is the general rule (D52).
+  status: UNIMPLEMENTED
+
+- id: TB-LIBRARIAN-MALFUNCTION-ZERO
+  ruleset: tb
+  title: A drunk or poisoned Librarian may be shown zero although an Outsider is in play
+  source:
+    ref: en-inferred-librarian
+    locator: librarian.3
+    quote: "for a drunk or poisoned Librarian the Storyteller may in some cases also give information such as \"0\" to confuse the information."
+  sourceZh:
+    ref: zh-wiki-librarian
+    locator: 规则细节, second bullet
+    quote: "因为给出“0”这样的信息也在[[图书管理员]]的合理信息范围内，因此醉酒或中毒的[[图书管理员]]在某些情况下，说书人也可以给出“0”这样的信息以进行信息混淆。"
+  timing: When TB-LIBRARIAN-LEARNS is resolved while the Librarian is drunk or poisoned.
+  required:
+    - The showing of "0" is recorded as false information when a player is, or registers as, an Outsider to the Librarian.
+  permitted:
+    - The Storyteller shows "0" in place of two players and an Outsider.
+  forbidden:
+    - The engine choosing to show "0" in the Storyteller's place.
+  interactions:
+    - An exception to TB-LIBRARIAN-ZERO's "forbidden"; with TB-LIBRARIAN-MALFUNCTION, the options of a drunk or poisoned Librarian.
+  status: UNIMPLEMENTED

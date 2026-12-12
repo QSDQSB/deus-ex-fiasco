@@ -1,0 +1,145 @@
+# The Investigator (Trouble Brewing). How a Recluse may register as a Minion to
+# the Investigator is the Recluse's rule (en-wiki-investigator, Examples, third
+# example; zh-wiki-investigator, 规则细节, 特定角色互动). What registering means,
+# and that a dead player is not woken, are the general rules (D52). Not
+# registered: the Vizier jinx (zh-wiki-investigator, 规则细节, 相克规则), the
+# Vizier not being a Trouble Brewing character.
+
+- id: TB-INVESTIGATOR-LEARNS
+  ruleset: tb
+  title: On the first night the Investigator learns that one of two players is a particular Minion
+  source:
+    ref: en-wiki-investigator
+    locator: How to Run
+    quote: "During the first night, wake the Investigator and point to the players marked '''MINION''' and '''WRONG'''. Show the character token marked '''MINION''' to the Investigator."
+  sourceZh:
+    ref: zh-wiki-investigator
+    locator: 运作方式
+    quote: "在首个夜晚里，唤醒调查员，并指向标记有“爪牙”和“错误”的玩家。将标记有“爪牙”的玩家的角色标记展示给调查员。"
+  timing: >-
+    The first night only, at the Investigator's place in the night order
+    (zh-wiki-night-order, D26). "They learn this only once and then learn
+    nothing more" (en-wiki-investigator, Summary, second bullet;
+    zh-wiki-investigator, 角色简介, "调查员只会得知一次信息，之后便无法获取更多信息").
+  required:
+    - The Storyteller marks one player MINION and one other player WRONG (en-wiki-investigator, How to Run, first paragraph, "put the Investigator's '''MINION''' reminder token by any Minion character token, and put the Investigator's '''WRONG''' reminder token by any other character token").
+    - The player marked MINION is a player whose character is a Minion or who registers as one to the Investigator, following the ruling on investigator.5; the character shown is that Minion, the registered one where the player registers (en-wiki-investigator, Examples, third example, the Recluse shown as the Poisoner).
+    - The two players pointed to are different players.
+    - The Investigator is shown both players and the character, not which of the two is that character.
+    - The engine waits for the Storyteller to choose the two players and the character, and to confirm what was shown; it counts as delivered only once confirmed. A single legal choice is still a pending decision (D4).
+  permitted:
+    - The Storyteller chooses which player is marked MINION among those allowed, and any other player as WRONG ("any other character token").
+  forbidden:
+    - The engine choosing the players or the character in the Storyteller's place.
+    - Waking the Investigator for this on a night other than the first.
+    - Showing a sober and healthy Investigator a character that the player marked MINION neither has nor registers as.
+  interactions:
+    - When no player is or registers as a Minion, TB-INVESTIGATOR-ZERO applies instead.
+    - A drunk or poisoned Investigator is TB-INVESTIGATOR-MALFUNCTION.
+  status: UNIMPLEMENTED
+
+- id: TB-INVESTIGATOR-ZERO
+  ruleset: tb
+  title: When no Minion is in play the Investigator learns that no Minions are in play
+  source:
+    ref: en-inferred-investigator
+    locator: investigator.1
+    quote: "On your first night, you learn two players and a Minion character: one of these two players is that character (or you learn that no Minions are in play)."
+  sourceZh:
+    ref: zh-wiki-investigator
+    locator: 角色能力
+    quote: "在你的首个夜晚，你会得知两名玩家和一个爪牙角色：这两名玩家之一是该角色（或者你会得知没有爪牙在场）。"
+  timing: >-
+    When TB-INVESTIGATOR-LEARNS would be resolved and no player is, or
+    registers as, a Minion to the Investigator. Follows the ruling on
+    investigator.1, for the Chinese ability text; the English one
+    (en-wiki-investigator, Summary, the ability line) has no such outcome.
+    Also for an Investigator created while no Minion is in play (ruling on
+    investigator.3; en-inferred-investigator, investigator.3).
+  required:
+    - The Investigator learns that no Minions are in play ("0", en-inferred-investigator, investigator.3). Neither page gives a procedure for showing it.
+    - The engine waits for the Storyteller to confirm what was shown; it counts as delivered only once confirmed.
+  forbidden:
+    - Telling a sober and healthy Investigator that no Minions are in play while a player is, or registers as, a Minion to the Investigator.
+  interactions:
+    - The other outcome of TB-INVESTIGATOR-LEARNS. When the only Minion is the Spy it may register as a non-Minion (TB-INVESTIGATOR-SPY-AS-NON-MINION).
+  status: UNIMPLEMENTED
+
+- id: TB-INVESTIGATOR-SPY-AS-NON-MINION
+  ruleset: tb
+  title: When the only Minion is the Spy, the Spy may register to the Investigator as a non-Minion
+  source:
+    ref: en-inferred-investigator
+    locator: investigator.2
+    quote: "When there is only one Minion and it is the Spy, the Investigator may register the Spy as a non-Minion character, and so learn that no Minions are in play."
+  sourceZh:
+    ref: zh-wiki-investigator
+    locator: 规则细节, first bullet
+    quote: "在仅有一名爪牙且为[[间谍]]的情况下，[[调查员]]可能会将[[间谍]]当作非爪牙角色，从而得知没有爪牙在场。"
+  timing: >-
+    When TB-INVESTIGATOR-LEARNS is resolved and the only player whose
+    character is a Minion is the Spy. Follows the ruling on investigator.2.
+  required:
+    - The engine asks the Storyteller whether the Spy registers as a Minion or as a non-Minion for this determination, and waits.
+    - When the Spy registers as a non-Minion and no other player registers as a Minion, TB-INVESTIGATOR-ZERO applies.
+    - The registration holds for this determination only, and is recorded with the ability it was for.
+  permitted:
+    - The Storyteller chooses either.
+  forbidden:
+    - The engine choosing in the Storyteller's place.
+    - Changing the Spy's actual character.
+  interactions:
+    - The Spy's own pages give it registration as a Townsfolk or Outsider only to abilities that detect or affect those (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER); this rule is the Investigator's, adopted from the Chinese page.
+  status: UNIMPLEMENTED
+
+- id: TB-INVESTIGATOR-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Investigator may be shown wrong players or a wrong Minion, but still a Minion
+  source:
+    ref: en-inferred-investigator
+    locator: investigator.4
+    quote: "But even so, the Storyteller should have the Investigator learn a Minion character"
+  sourceZh:
+    ref: zh-wiki-investigator
+    locator: 规则细节, third bullet
+    quote: "但即使如此，说书人也应该让[[调查员]]得知爪牙角色，否则等同于在明示[[调查员]]他自己醉酒中毒，且给出的信息也不符合[[调查员]]应该获取的信息内容。"
+  timing: When TB-INVESTIGATOR-LEARNS is resolved while the Investigator is drunk or poisoned.
+  required:
+    - The Investigator is woken and shown two players and a character as usual; whether what was shown was true or false is recorded.
+    - The character shown is a Minion character.
+  permitted:
+    - The Storyteller shows the wrong players (players who do not have the Investigator's reminder tokens), the wrong character, or both (en-inferred-investigator, investigator.4, "may learn the wrong players ..., or learn the wrong character, or both"), or true information.
+  forbidden:
+    - Showing a character that is not a Minion.
+    - The engine choosing between true and false information.
+  interactions:
+    - An exception to what TB-INVESTIGATOR-LEARNS requires of a sober and healthy Investigator; that a drunk or poisoned player may get false information is the general rule (D52).
+    - Whether a drunk or poisoned Investigator may instead be told that no Minions are in play is TB-INVESTIGATOR-MALFUNCTION-ZERO.
+  status: UNIMPLEMENTED
+
+- id: TB-INVESTIGATOR-MALFUNCTION-ZERO
+  ruleset: tb
+  title: Whether a drunk or poisoned Investigator may be told that no Minions are in play is open
+  source:
+    ref: en-inferred-investigator
+    locator: investigator.4
+    quote: "But even so, the Storyteller should have the Investigator learn a Minion character"
+  sourceZh:
+    ref: zh-wiki-investigator
+    locator: 规则细节, third bullet
+    quote: "但即使如此，说书人也应该让[[调查员]]得知爪牙角色，否则等同于在明示[[调查员]]他自己醉酒中毒，且给出的信息也不符合[[调查员]]应该获取的信息内容。"
+  timing: When TB-INVESTIGATOR-LEARNS is resolved while the Investigator is drunk or poisoned and a player is, or registers as, a Minion to the Investigator.
+  required:
+    - The engine does not decide this. It asks the Storyteller, stating that the rule is open, whether the Investigator is told that no Minions are in play, and records the answer as false information.
+  forbidden:
+    - Treating "no Minions are in play" as either allowed or forbidden for a drunk or poisoned Investigator without the Storyteller's answer.
+  interactions:
+    - The Librarian's page allows "0" for a drunk or poisoned Librarian (TB-LIBRARIAN-MALFUNCTION-ZERO, librarian.3); the Investigator's pages have no such passage, and investigator.4 speaks only of the case where a Minion character is shown.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    The Investigator gained a "no Minions in play" outcome by the ruling on
+    investigator.1. Neither page says whether a drunk or poisoned Investigator
+    may be given it as false information while a Minion is in play. The
+    Librarian's page says so of the Librarian (librarian.3), and investigator.4
+    says only that a Minion character should be shown when one is shown. A
+    question for the owner.
