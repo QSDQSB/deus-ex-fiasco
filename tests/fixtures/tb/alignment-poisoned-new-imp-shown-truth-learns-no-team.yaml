@@ -32,17 +32,28 @@ provenance:
     (en-wiki-abilities, "If a player becomes a Minion or Demon character, they
     do not learn who the other evil players are."; zh-wiki-important-details,
     二、角色能力, 7, nor "三个不在场的善良角色"): after she is shown it, no Minion or
-    Demon info follows, that night or as the next decision; the night goes
-    straight to dawn (no other night-2 entry is reached: the new Imp does not
-    act, TB-IMP-NEW-IMP-WAITS; the Ravenkeeper did not die; nobody was
-    executed for the Undertaker), the Monk's protection ends at dawn, and p02's
-    death is announced.
+    Demon info follows, that night or as the next decision. The new Imp does
+    not act (TB-IMP-NEW-IMP-WAITS) and the Ravenkeeper did not die, so the
+    next entry is the Undertaker's, after the Imp's in the other nights'
+    order: nobody died by execution on day 1, so the alive Undertaker p09 is
+    woken and shown no token, and the engine waits for that confirmation
+    (TB-UNDERTAKER-NOTHING-TO-LEARN, house rule on undertaker.3, forbidden
+    "Leaving the Undertaker asleep on such a night"). Then dawn: the Monk's
+    protection ends and p02's death is announced. Revised by the
+    fixture-author agent after an implementer's report: the first version
+    went from the new Imp's showing straight to dawn, reading "nobody was
+    executed" as meaning the Undertaker is not woken; the registry entry
+    TB-UNDERTAKER-NOTHING-TO-LEARN requires the opposite. Only the last step
+    changed: it is split into the new Imp's showing, followed by the
+    Undertaker's decision, and the Undertaker's confirmation, followed by
+    dawn. Steps 1 to 12 are unchanged.
 assumptions:
   - "Night 1 to the Imp's choice on night 2: decision kinds, cited rules and the order of events as in tb.imp.self-kill-scarlet-woman-only-choice, except that the Poisoner chooses p10 on night 2."
   - ChooseNewImp lists the alive Minions in seat order; BecameTheImp cites TB-IMP-SELF-KILL and ShowNewImp is a DeliveryConfirmation citing TB-IMP-NEW-IMP-LEARNS, as in tb.imp.self-kill-poisoner-becomes-imp; a poisoned Scarlet Woman who becomes the Imp under the Imp's rule is recorded with BecameTheImp, not ScarletWomanBecameDemon.
   - The Poisoner has not left play and has not died, so no PoisonEnded is committed for p10 on the change.
   - "At dawn: Dawn, then the Monk's ProtectionEnded with reason Dawn, then DeathAnnounced, as in tb.monk.protected-minion-still-becomes-imp."
   - Died and DeathAnnounced are matched without their rules; the NominationsOpen prompt is matched by type and day only.
+  - The new Imp's showing comes at the Imp's place, before the Undertaker's entry (zh-wiki-night-order, 小恶魔, "如果他成功自杀，则在他入睡后通知一名爪牙角色变化"). UndertakerShowNothing cites TB-UNDERTAKER-NOTHING-TO-LEARN with its kind not asserted, and its confirmation commits UndertakerShownNothing before Dawn, as in tb.undertaker.shown-nothing-when-nobody-executed.
 players:
   - { id: p01, seat: 1, name: p01 }
   - { id: p02, seat: 2, name: p02 }
@@ -195,7 +206,7 @@ steps:
       decision: { rule: TB-IMP-NEW-IMP-LEARNS }
       answer: { type: MinionInfoShown }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Once she is shown she is the Imp, no Minion or Demon info follows; the night ends.
+  - note: Once she is shown she is the Imp, no Minion or Demon info follows; the next entry is the Undertaker's, with nobody executed today.
     input:
       decision: { rule: TB-IMP-NEW-IMP-LEARNS }
       answer: { type: NewImpShown }
@@ -203,6 +214,16 @@ steps:
       status: SUSPENDED
       events:
         - { event: { type: NewImpShown, player: p10 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+      pending:
+        - { rule: TB-UNDERTAKER-NOTHING-TO-LEARN, prompt: { type: UndertakerShowNothing, undertaker: p09 } }
+  - note: The Undertaker is shown nothing; then the night ends.
+    input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShownNothing }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShownNothing, undertaker: p09 }, rules: [TB-UNDERTAKER-NOTHING-TO-LEARN] }
         - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
         - { event: { type: ProtectionEnded, player: p03, reason: Dawn }, rules: [TB-MONK-ENDS] }
         - event: { type: DeathAnnounced, player: p02 }
