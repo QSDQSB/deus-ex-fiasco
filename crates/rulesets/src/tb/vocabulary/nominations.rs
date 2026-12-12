@@ -31,7 +31,8 @@ pub enum NominationPrompt {
     OpenNominations { day: u32 },
     /// A `PhaseControl` decision: say when nominations close on day `day`, or
     /// record a nomination made before then (GEN-NOM-CLOSE). One question with
-    /// two kinds of answer (D71): `Nominated`, or `CloseNominations`. Asked
+    /// two kinds of answer (D71): `Nominated`, or `CloseNominations`; a
+    /// Slayer shot may answer it too (D81). Asked
     /// only while nominations are open and no vote is under way, as only one
     /// nomination is open at a time; asked again, with fresh options, once a
     /// nomination's vote has ended. `nominators` are the players who may

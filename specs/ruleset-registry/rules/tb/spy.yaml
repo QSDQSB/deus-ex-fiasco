@@ -106,6 +106,7 @@
     - Alongside TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER when the ability also detects or affects Townsfolk or Outsiders.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
     - Asked only when the ability's outcome depends on the Spy's alignment (TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS, house rule, D65).
+    - While the Spy is drunk or poisoned its ability does nothing, so it registers as what it is, an evil Minion, the Spy, to every ability, and no registration is asked (D78, the owner, 2026-12-12; GEN-DRUNK-POISON-NO-ABILITY).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
@@ -141,6 +142,7 @@
   interactions:
     - The alignment is chosen separately under TB-SPY-REGISTERS-GOOD.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
+    - While the Spy is drunk or poisoned its ability does nothing, so it registers as what it is, an evil Minion, the Spy, to every ability, and no registration is asked (D78, the owner, 2026-12-12; GEN-DRUNK-POISON-NO-ABILITY).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 

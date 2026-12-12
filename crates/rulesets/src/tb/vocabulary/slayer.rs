@@ -3,7 +3,10 @@
 //!
 //! The Slayer acts by day, when the player chooses to, so nothing prompts for
 //! it: [`SlayerAnswer::SlayerShot`] is recorded during the day, by whoever
-//! publicly claims the Slayer's ability. A death it causes is
+//! publicly claims the Slayer's ability, as an answer to whichever day
+//! decision is pending (`OpenNominations`, `NominationsOpen`, `RecordVote`,
+//! or `CloseEyes` after nominations close without an execution; D81), which
+//! is asked again unchanged if the shot changed nothing. A death it causes is
 //! [`DeathEvent::Died`](super::DeathEvent::Died), a separate event.
 
 use super::common::PlayerId;

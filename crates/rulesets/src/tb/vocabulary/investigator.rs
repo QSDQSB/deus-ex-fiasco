@@ -48,8 +48,8 @@ pub enum InvestigatorPrompt {
         options: Vec<OneOfTwoOption>,
         no_minions: bool,
     },
-    /// Choose whether the Spy, the only Minion, registers as a Minion for
-    /// `context`.
+    /// Choose whether the Spy registers as a Minion for `context`, whether
+    /// or not another Minion is in play (D79).
     SpyMinionRegistration {
         spy: PlayerId,
         context: RegistrationContext,
