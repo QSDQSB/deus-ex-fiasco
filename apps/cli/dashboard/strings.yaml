@@ -71,7 +71,7 @@ next:
   role_fixture_author: {en: fixture-author, zh: 用例作者}
   role_reviewer: {en: reviewer, zh: 复核者}
   role_kernel: {en: kernel, zh: 内核}
-  column_role: {en: role, zh: 角色}
+  column_role: {en: role, zh: 职责}
   column_subject: {en: subject, zh: 对象}
   column_what: {en: what, zh: 事项}
   column_why: {en: why, zh: 原因}
@@ -80,7 +80,7 @@ next:
   finding_what: {en: "Rule on finding {finding} ({url})", zh: "裁定差异 {finding}（{url}）"}
   finding_why_now: {en: "{row} is in the current stage {stage}.", zh: "{row} 属于当前阶段 {stage}。"}
   finding_why_ahead: {en: "{row} is among the next characters queued ahead (stage {stage}).", zh: "{row} 是提前排队的后续角色之一（阶段 {stage}）。"}
-  unresolved_what: {en: "Rule on the unresolved ruling of {row}", zh: "裁定 {row} 的未决规则"}
+  unresolved_what: {en: "Rule on the unresolved ruling of {row}", zh: "对 {row} 的未决裁定作出裁定"}
   unresolved_why: {en: A rule of the row is UNRESOLVED_RULING., zh: 该行有规则为 UNRESOLVED_RULING。}
   main_what: {en: "Make main readable, so {row} can be reviewed", zh: "让 main 可读，以便复核 {row}"}
   main_why: {en: "git could not read main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 main，因此不知道实现是否已合并。"}
@@ -94,3 +94,4 @@ next:
   review_why: {en: Implemented with passing fixtures, and merged into main., zh: 已实现、用例通过，且已合并入 main。}
   kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
   waits: {en: "Nothing else is ready: the rest waits on the owner.", zh: "没有其他可做的事：其余都在等所有者。"}
+  all_done: {en: "Nothing is left to do: every stage is done.", zh: "没有待办：所有阶段均已完成。"}

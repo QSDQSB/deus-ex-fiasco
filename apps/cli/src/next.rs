@@ -28,6 +28,7 @@ pub struct WorkItem {
 
 /// How many characters after the current stage have their findings queued (D44).
 const AHEAD: usize = 3;
+const TRACKER: &str = "specs/tracker.yaml";
 
 struct Phrases(Value);
 
@@ -71,10 +72,10 @@ pub fn next(
     rows: &[Row],
     stages: &[Stage],
     merged: &dyn Fn(&str) -> Option<bool>,
-) -> Vec<WorkItem> {
+) -> Result<Vec<WorkItem>, Vec<String>> {
     let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
     let Some(at) = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id)) else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
     let row = |id: &String| rows.iter().find(|r| &r.id == id);
     let mut owner = Vec::new();
@@ -89,30 +90,51 @@ pub fn next(
         });
     };
 
-    // Open questions of the tracker (a tracker that cannot be read has none here;
-    // `cargo dashboard` refuses it).
-    let tracker: Value = std::fs::read_to_string(root.join("specs/tracker.yaml"))
-        .ok()
-        .and_then(|text| serde_saphyr::from_str(&text).ok())
-        .unwrap_or(Value::Null);
-    for q in tracker["questions"].as_array().into_iter().flatten() {
-        if q["status"] == "open" {
-            let id = q["id"].as_str().unwrap_or("?");
-            let (en, zh) = (
-                q["en"].as_str().unwrap_or(""),
-                q["zh"].as_str().unwrap_or(""),
-            );
-            let mut what = phrases.text("question_what", &[("text", en)]);
-            what.zh = phrases.text("question_what", &[("text", zh)]).zh;
-            push(
-                &mut owner,
-                Role::Owner,
-                id,
-                what,
-                phrases.text("question_why", &[]),
-                &stages[at],
-            );
+    // Open questions of the tracker; anything unreadable or malformed is a problem.
+    let mut problems = Vec::new();
+    let tracker: Value = match std::fs::read_to_string(root.join(TRACKER)) {
+        Ok(text) => serde_saphyr::from_str(&text).unwrap_or_else(|e| {
+            problems.push(format!("{TRACKER}: {e}"));
+            Value::Null
+        }),
+        Err(e) => {
+            problems.push(format!("{TRACKER}: {e}"));
+            Value::Null
         }
+    };
+    if problems.is_empty() && !tracker["questions"].is_array() {
+        problems.push(format!("{TRACKER}: no questions list"));
+    }
+    for q in tracker["questions"].as_array().into_iter().flatten() {
+        let Some(id) = q["id"].as_str().filter(|id| !id.is_empty()) else {
+            problems.push(format!("{TRACKER}: a question has no id"));
+            continue;
+        };
+        match q["status"].as_str() {
+            Some("recorded") => {}
+            Some("open") => {
+                let (Some(en), Some(zh)) = (q["en"].as_str(), q["zh"].as_str()) else {
+                    problems.push(format!("{TRACKER}: question {id} needs en and zh"));
+                    continue;
+                };
+                let mut what = phrases.text("question_what", &[("text", en)]);
+                what.zh = phrases.text("question_what", &[("text", zh)]).zh;
+                push(
+                    &mut owner,
+                    Role::Owner,
+                    id,
+                    what,
+                    phrases.text("question_why", &[]),
+                    &stages[at],
+                );
+            }
+            _ => problems.push(format!(
+                "{TRACKER}: question {id} must have status open or recorded"
+            )),
+        }
+    }
+    if !problems.is_empty() {
+        return Err(problems);
     }
 
     // Findings: every row of the current stage, then the first characters after it.
@@ -213,7 +235,7 @@ pub fn next(
         }
     }
     owner.extend(work);
-    owner
+    Ok(owner)
 }
 
 /// The table in one language, and a closing line when only the owner can act.
@@ -251,8 +273,15 @@ pub fn render(items: &[WorkItem], zh: bool) -> String {
         };
         out.push_str(&format!("{}{}{}{}\n", pad(0), pad(1), pad(2), row[3]));
     }
-    if items.iter().all(|i| i.role == Role::Owner) {
-        out.push_str(&pick(phrases.text("waits", &[])));
+    let line = if items.is_empty() {
+        Some("all_done")
+    } else if items.iter().all(|i| i.role == Role::Owner) {
+        Some("waits")
+    } else {
+        None
+    };
+    if let Some(key) = line {
+        out.push_str(&pick(phrases.text(key, &[])));
         out.push('\n');
     }
     out
@@ -310,8 +339,21 @@ mod tests {
         }
     }
 
+    /// A root whose tracker has the given questions (a YAML list body).
+    fn root_with(name: &str, tracker: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("clocktower-next-{name}"));
+        std::fs::create_dir_all(dir.join("specs")).expect("dir");
+        std::fs::write(dir.join(TRACKER), tracker).expect("write");
+        dir
+    }
+
     fn run(rows: &[Row], stages: &[Stage], merged: Option<bool>) -> Vec<WorkItem> {
-        next(Path::new("/nonexistent"), rows, stages, &|_| merged)
+        let root = root_with("empty", "questions: []\n");
+        next(&root, rows, stages, &|_| merged).expect("items")
+    }
+
+    fn run_in(root: &Path, rows: &[Row], stages: &[Stage]) -> Result<Vec<WorkItem>, Vec<String>> {
+        next(root, rows, stages, &|_| Some(true))
     }
 
     fn roles(items: &[WorkItem]) -> Vec<(Role, &str)> {
@@ -445,5 +487,44 @@ mod tests {
         crate::dashboard::missing_language(&strings["next"], "next", &mut problems);
         assert!(problems.is_empty(), "{problems:?}");
         assert!(strings["next"]["waits"]["zh"].is_string());
+    }
+
+    #[test]
+    fn an_open_tracker_question_is_an_owner_item() {
+        let tracker = "questions:\n  - {id: Q1, status: open, en: Why, zh: 为何}\n  - {id: Q2, status: recorded}\n";
+        let stages = [stage("S", false, &[], vec![])];
+        let items = run_in(&root_with("open", tracker), &[], &stages).expect("items");
+        assert_eq!(roles(&items), [(Role::Owner, "Q1")]);
+        assert!(items[0].what.en.contains("Why") && items[0].what.zh.contains("为何"));
+    }
+
+    #[test]
+    fn an_unreadable_or_malformed_tracker_is_a_problem() {
+        let stages = [stage("S", false, &[], vec![])];
+        assert!(run_in(Path::new("/nonexistent"), &[], &stages).is_err());
+        for (name, tracker) in [
+            ("garbled", "questions: [\n"),
+            ("noid", "questions:\n  - {status: open, en: a, zh: b}\n"),
+            ("badstatus", "questions:\n  - {id: Q, status: maybe}\n"),
+            ("nolist", "other: 1\n"),
+        ] {
+            let result = run_in(&root_with(name, tracker), &[], &stages);
+            assert!(result.is_err(), "{name}");
+        }
+    }
+
+    #[test]
+    fn an_unresolved_ruling_is_an_owner_item() {
+        let mut a = row("a", Kind::Character, Step::FindingsRuled, &[]);
+        a.waiting_on_owner = true;
+        let stages = [stage("S", false, &["a"], vec![])];
+        assert_eq!(roles(&run(&[a], &stages, Some(true))), [(Role::Owner, "a")]);
+    }
+
+    #[test]
+    fn an_empty_list_says_all_done_not_that_it_waits() {
+        let line = render(&[], false);
+        assert!(line.contains("Nothing is left") && !line.contains("waits on the owner"));
+        assert!(render(&[], true).contains("没有待办"));
     }
 }

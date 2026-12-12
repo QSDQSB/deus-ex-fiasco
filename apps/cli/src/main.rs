@@ -76,7 +76,17 @@ fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
 
 fn next(args: &[String]) -> ExitCode {
     let root = root();
-    let zh = args.windows(2).any(|w| w[0] == "--lang" && w[1] == "zh");
+    let zh = match args.iter().position(|a| a == "--lang") {
+        None => false,
+        Some(i) => match args.get(i + 1).map(String::as_str) {
+            Some("zh") => true,
+            Some("en") => false,
+            _ => {
+                eprintln!("! --lang takes en or zh\n{USAGE}");
+                return ExitCode::from(2);
+            }
+        },
+    };
     let report = real_report(root.clone());
     if !report.violations.is_empty() {
         eprintln!("! the ledger has violations; run cargo ledger");
@@ -101,9 +111,17 @@ fn next(args: &[String]) -> ExitCode {
             .find(|(_, r)| r.id == rule)
             .map(|(f, _)| f)
     };
-    let items = next::next(&root, &rows, &stages, &|rule| {
+    let items = match next::next(&root, &rows, &stages, &|rule| {
         merged(&root, file_of(rule)?, rule)
-    });
+    }) {
+        Ok(items) => items,
+        Err(problems) => {
+            for problem in problems {
+                eprintln!("! {problem}");
+            }
+            return ExitCode::FAILURE;
+        }
+    };
     if args.iter().any(|arg| arg == "--json") {
         println!(
             "{}",
@@ -282,5 +300,62 @@ fn main() -> ExitCode {
             eprintln!("{USAGE}");
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FILE: &str = "rules/tb/x.yaml";
+
+    fn rule_file(status: &str) -> String {
+        format!(
+            "- id: R-1\n  ruleset: x\n  title: t\n  source: {{ref: a, locator: b}}\n  status: {status}\n"
+        )
+    }
+
+    fn git(dir: &Path, args: &[&str]) {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .expect("git runs");
+        assert!(out.status.success(), "{args:?}: {out:?}");
+    }
+
+    fn repo(name: &str, status: Option<&str>) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("clocktower-merged-{name}"));
+        std::fs::remove_dir_all(&dir).ok();
+        std::fs::create_dir_all(dir.join("rules/tb")).expect("dir");
+        git(&dir, &["init", "-q", "-b", "main"]);
+        std::fs::write(dir.join("README"), "x").expect("write");
+        if let Some(status) = status {
+            std::fs::write(dir.join(FILE), rule_file(status)).expect("write");
+        }
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-q", "-m", "c"]);
+        dir
+    }
+
+    #[test]
+    fn merged_reads_main() {
+        let implemented = repo("impl", Some("IMPLEMENTED_UNVERIFIED"));
+        assert_eq!(merged(&implemented, FILE, "R-1"), Some(true));
+        assert_eq!(merged(&implemented, FILE, "R-2"), Some(false));
+        let verified = repo("verified", Some("VERIFIED_AGAINST_CASES"));
+        assert_eq!(merged(&verified, FILE, "R-1"), Some(true));
+        let unimplemented = repo("unimpl", Some("UNIMPLEMENTED"));
+        assert_eq!(merged(&unimplemented, FILE, "R-1"), Some(false));
+        let absent = repo("absent", None);
+        assert_eq!(merged(&absent, FILE, "R-1"), Some(false));
+    }
+
+    #[test]
+    fn merged_is_unknown_without_a_main_branch() {
+        let dir = repo("nomain", Some("IMPLEMENTED_UNVERIFIED"));
+        git(&dir, &["branch", "-m", "main", "trunk"]);
+        assert_eq!(merged(&dir, FILE, "R-1"), None);
     }
 }
