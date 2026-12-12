@@ -102,24 +102,15 @@
 
 - id: TB-EMPATH-CHANGE-AFTER-WAKING
   ruleset: tb
-  title: A change to the Empath's neighbors after the Empath acts and before dawn
+  title: The number the Empath was shown stands, whatever changes later that night
   source:
-    ref: en-wiki-empath
-    locator: Summary, third bullet
-    quote: "The Empath's information is accurate at dawn, not at dusk."
-  sourceZh:
-    ref: zh-wiki-empath
-    locator: 角色简介, third bullet
-    quote: "共情者的信息以当晚黎明时的状态为基准，而非黄昏。"
+    houseRule: D57, the owner, 2026-12-12
   timing: After the Empath has been shown their number (TB-EMPATH-COUNT) and before dawn of the same night.
-  adjudication:
-    - Until this is ruled, the engine stops and asks the Storyteller rather than revise or keep the number already shown.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    Both texts say the number is accurate "at dawn", and the Chinese adds that a
-    resurrected player is "usually" resurrected before the Empath acts, but the
-    Empath acts before dawn. Neither text says what holds if, later that same
-    night, a player dies or is resurrected, or a neighbor's alignment or
-    registration changes, so that the number already shown no longer matches
-    the state at dawn: whether the Storyteller should have anticipated it, or
-    the number stands as shown. The sources do not settle this.
+  required:
+    - The number is resolved from the state of the game at the Empath's place in the night order, and stands as shown.
+  forbidden:
+    - Revising the number, or asking the Storyteller to, because a death, a resurrection or a change of alignment or registration later that night makes it no longer match the state at dawn.
+  interactions:
+    - en-wiki-empath and zh-wiki-empath (Summary, third bullet; "accurate at dawn, not at dusk") do not say what holds after the Empath acts; this local ruling settles it by the night order. Effects earlier that night are TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
+  status: UNIMPLEMENTED
+

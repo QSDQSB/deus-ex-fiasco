@@ -32,7 +32,7 @@
     - The setup records which Townsfolk token went in the bag in the Drunk's place and which player drew it.
     - That player's character is the Drunk (TB-DRUNK-IS-THE-DRUNK); the Townsfolk on the token is only the character they think they are. The two are recorded separately.
   permitted:
-    - The Storyteller picks which Townsfolk token goes in the bag in the Drunk's place, from the Townsfolk characters of the script (en-wiki-glossary, "Character", as listed on the character sheet for the chosen edition). Whether it may be a Townsfolk that is also in play is open (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY).
+    - The Storyteller picks which Townsfolk token goes in the bag in the Drunk's place, from the Townsfolk characters of the script (en-wiki-glossary, "Character", as listed on the character sheet for the chosen edition). It may not be another player's character (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY, house rule D56).
   forbidden:
     - The engine picking the replacement Townsfolk, or which player is the Drunk.
     - Recording as the Drunk a player whose drawn token is not a Townsfolk.
@@ -42,26 +42,17 @@
 
 - id: TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY
   ruleset: tb
-  title: Whether the Townsfolk the Drunk thinks they are may also be another player's character
+  title: The Townsfolk the Drunk thinks they are is not another player's character
   source:
-    ref: en-wiki-drunk
-    locator: How to Run, first paragraph
-    quote: "remove the Drunk token and add a Townsfolk character token."
-  sourceZh:
-    ref: zh-wiki-drunk
-    locator: 运作方式, first paragraph
-    quote: "移除酒鬼标记并添加一枚额外的镇民角色标记。"
+    houseRule: D56, the owner, 2026-12-12
   timing: During setup, when the Storyteller picks the Townsfolk token that replaces the Drunk's (TB-DRUNK-SETUP).
+  required:
+    - The Townsfolk the Drunk thinks they are is not the actual character of any other player.
   forbidden:
-    - The engine accepting or refusing such a setup on its own judgement while this is open.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    Neither text says whether the Townsfolk token added in the Drunk's place may
-    be of a Townsfolk that another player also draws, or must be one that is not
-    otherwise in play. The Drunk pages, the setup pages and the glossaries were
-    searched; none says that a character can be in play at most once. Until this
-    is ruled, a setup in which the Townsfolk the Drunk thinks they are is also
-    another player's character stops the engine for the Storyteller.
+    - Accepting a setup in which the Drunk's Townsfolk is also another player's character; the engine refuses it.
+  interactions:
+    - Neither en-wiki-drunk (How to Run, "add a Townsfolk character token") nor zh-wiki-drunk (运作方式, "添加一枚额外的镇民角色标记") forbids it; this is a local ruling, not an official rule.
+  status: UNIMPLEMENTED
 
 - id: TB-DRUNK-IS-THE-DRUNK
   ruleset: tb
