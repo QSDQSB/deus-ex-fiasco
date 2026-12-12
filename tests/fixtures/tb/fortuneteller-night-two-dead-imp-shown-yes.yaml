@@ -1,0 +1,202 @@
+id: tb.fortuneteller.night-two-dead-imp-shown-yes
+title: On night 2, after the Imp killed themself and the Poisoner became the Imp, the Fortune Teller chooses the dead old Imp and a good player and learns "yes"
+ruleset: tb
+rules: [TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Poisoner, p3 Imp, p4 Soldier, p5
+    Virgin. Red Herring p5, asked before night 1. Night 1 (first-night order,
+    zh-wiki-night-order, D26): dusk, no Minion or Demon info, the Poisoner
+    (chooses p4), the Fortune Teller (chooses p2 and p4: no Demon, no Red
+    Herring, so "no"; the poisoned p4 is read normally,
+    GEN-DRUNK-POISON-TARGET-NORMAL), dawn, nobody died. Day 1 with no
+    nominations (D71). Night 2 (other-nights order): the day ends, dusk, p4's
+    poisoning ends; Poisoner (chooses p4), then the Imp, who kills themself;
+    the Storyteller chooses the Poisoner as the new Imp, p4's poisoning ends as
+    the Poisoner left play, and the new Imp is shown it, all as in
+    tb.imp.self-kill-poisoner-becomes-imp. Then 占卜师 (after 小恶魔 in 其他夜晚).
+    TB-FORTUNETELLER-CHOICE: alive or dead, so all five are options, the dead
+    p3 included. p1 chooses p3 and p4. TB-FORTUNETELLER-LEARNS, required, "A
+    dead Demon counts as a Demon" (en-wiki-fortuneteller, Summary, third
+    bullet, "If they choose a dead Demon, then the Fortune Teller still
+    receives a nod."; Examples, third example, "an alive Imp and a dead Imp");
+    p3's character is still the Imp. p4 is not the Red Herring, so the answer
+    rests on the dead Imp alone: "yes" only, "no" refused. Dawn announces p3's
+    death.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - Decision kinds and cited rules of the Fortune Teller as in tb.fortuneteller.red-herring-setup-good-players-only; those of the Poisoner and the Imp as in tb.imp.self-kill-poisoner-becomes-imp, whose events after the self-kill are copied from it. FortuneTellerShown cites TB-FORTUNETELLER-LEARNS alone here.
+  - A player whose character is the Imp and who is dead is "a dead Demon" to the Fortune Teller after another player became the Imp; the old Imp keeps the Imp character when they die (view of tb.imp.self-kill-poisoner-becomes-imp).
+  - The Soldier and Virgin have no night-order entry on nights 1 and 2.
+  - Died and DeathAnnounced are matched without their cited rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: poisoner, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p5 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p4], options: ["No"] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "No" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p3, options: [p2] } }
+  - input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p2 }, rules: [TB-IMP-SELF-KILL] }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerLeftPlay }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p2 } }
+  - note: The Fortune Teller acts after the Imp's entry, and may choose the dead.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p2 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p3, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p3, p4], options: ["Yes"] }
+  - note: A dead Demon still gets a nod.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

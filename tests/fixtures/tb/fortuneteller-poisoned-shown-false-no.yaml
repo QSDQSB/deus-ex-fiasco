@@ -1,0 +1,92 @@
+id: tb.fortuneteller.poisoned-shown-false-no
+title: A poisoned Fortune Teller is still woken and asked; choosing the Imp, they may be shown a false "no"
+ruleset: tb
+rules: [TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS, GEN-DRUNK-POISON-NOT-TOLD, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Poisoner, p3 Imp, p4 Soldier, p5
+    Virgin. Red Herring p5, asked before night 1. Night 1 (zh-wiki-night-order,
+    首个夜晚, D26): dusk, no Minion or Demon info, the Poisoner (投毒者, before
+    占卜师) chooses p1, who is poisoned. TB-FORTUNETELLER-LEARNS, interactions,
+    "A drunk or poisoned Fortune Teller is woken and answered as usual; that
+    the answer may then be false is the general rule": GEN-DRUNK-POISON-NOT-TOLD
+    (woken and asked with the Fortune Teller's own prompts) and
+    GEN-DRUNK-POISON-FALSE-INFO (en-wiki-states, "If their ability gives them
+    information, you can give them incorrect information."; zh-wiki-important-details,
+    三、3). p1 chooses p3 and p4; the true answer is "yes" (p3 is the Imp). The
+    Storyteller shows "no", which is accepted and recorded as shown. Dawn,
+    nobody died.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - The options of the poisoned Fortune Teller's FortuneTellerLearns are not asserted. GEN-DRUNK-POISON-FALSE-INFO requires every answer the ability could give, so both "yes" and "no", but their order is not fixed by any source.
+  - The kinds and cited rules of the poisoned Fortune Teller's decisions, and the rules cited by FortuneTellerChose and FortuneTellerShown, are not asserted. The Poisoner's as in tb.imp.kills-alive-player-on-night-two.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: poisoner, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p5 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Fortune Teller is poisoned; nothing tells them, and they are still woken at their place.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { prompt: { type: FortuneTellerChooses } }
+      answer: { type: FortuneTellerChose, players: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerChose, fortune_teller: p1, players: [p3, p4] }
+      pending:
+        - prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p3, p4] }
+  - note: The true answer is "yes"; the Storyteller shows "no".
+    input:
+      decision: { prompt: { type: FortuneTellerLearns } }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "No" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

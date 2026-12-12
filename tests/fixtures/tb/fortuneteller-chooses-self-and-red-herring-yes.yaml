@@ -1,0 +1,88 @@
+id: tb.fortuneteller.chooses-self-and-red-herring-yes
+title: The Fortune Teller chooses themself and the good player who is the Red Herring, and learns "yes" although neither is a Demon
+ruleset: tb
+rules: [TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The case of
+    en-wiki-fortuneteller, Examples, fourth example ("The Fortune Teller chooses
+    themself and a Saint, who is the Red Herring. The Fortune Teller learns a
+    'yes'."; zh-wiki-fortuneteller, 范例), with the Virgin in the Saint's place.
+    Five players (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp,
+    p4 Soldier, p5 Virgin. The Red Herring is asked before night 1 among the
+    good players (p1, p4, p5) and the Storyteller picks p5. Night 1: dusk, no
+    Minion or Demon info with five players, the Fortune Teller (only
+    first-night entry in play, zh-wiki-night-order, D26). p1 chooses themself
+    and p5. TB-FORTUNETELLER-LEARNS ("If either chosen player is a Demon or the
+    Red Herring, nod your head yes", en-wiki-fortuneteller, How to Run): p5 is
+    the Red Herring, so "yes" is the only answer for a sober and healthy
+    Fortune Teller, still a pending decision (D4); "no" is refused.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - Decision kinds and cited rules as in tb.fortuneteller.red-herring-setup-good-players-only; FortuneTellerShown is matched without its cited rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p5 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p1, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p1, p5] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p1, p5], options: ["Yes"] }
+  - note: The Red Herring registers as a Demon to the Fortune Teller.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

@@ -1,0 +1,79 @@
+id: tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring
+title: The Drunk who thinks they are the Fortune Teller gets no Red Herring, is woken and chooses as the Fortune Teller, and may be shown a false "yes"
+ruleset: tb
+rules: [TB-FORTUNETELLER-DRUNK-NO-RED-HERRING, TB-FORTUNETELLER-CHOICE, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Six players
+    (3/1/1/1, D75): p1 the Drunk, who thinks they are the Fortune Teller, p2
+    Scarlet Woman, p3 Imp, p4 Soldier, p5 Virgin, p6 Slayer; no player's
+    character is the Fortune Teller (D56). TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+    (en-inferred-fortuneteller, fortuneteller.3, "a Drunk who thinks they are
+    the Fortune Teller does not have the Fortune Teller's ability, and so does
+    not have the RED HERRING token."; zh-wiki-fortuneteller, 规则细节, second
+    bullet): no Red Herring is asked for, and TB-FORTUNETELLER-RED-HERRING-SETUP
+    applies only to a Fortune Teller who has the ability (its timing), so the
+    game opens on CloseEyes of night 1 with nothing else pending. Night 1: dusk,
+    no Minion or Demon info with six players; at 占卜师's place
+    (zh-wiki-night-order, 首个夜晚, D26) the Drunk is woken and asked with the
+    Fortune Teller's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK, "If that character
+    would wake to act at night, the Drunk wakes to act."), any two players as
+    for the Fortune Teller (TB-FORTUNETELLER-CHOICE). p1 chooses p4 and p5,
+    neither a Demon; there is no Red Herring. The Storyteller may give false
+    information (TB-DRUNK-FALSE-INFO, "the Storyteller may give them false
+    information instead—and the Storyteller is encouraged to do so") and shows
+    "yes", accepted and recorded as shown to p1. Dawn, nobody died.
+assumptions:
+  - The Drunk's prompts and events name the Drunk's player in the `fortune_teller` field, as the Drunk has no prompt of its own (vocabulary/drunk.rs).
+  - The options of the Drunk's FortuneTellerLearns are not asserted (both answers, in an order no source fixes), nor the kinds and cited rules of the Drunk's decisions and events.
+  - The Soldier, Virgin, Slayer, Scarlet Woman and Imp have no first-night entry.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin, p6: slayer }
+  drunk: [{ player: p1, townsfolk: fortuneteller }]
+steps:
+  - note: No Red Herring is asked for the Drunk.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { prompt: { type: FortuneTellerChooses } }
+      answer: { type: FortuneTellerChose, players: [p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerChose, fortune_teller: p1, players: [p4, p5] }
+      pending:
+        - prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p4, p5] }
+  - note: Neither is a Demon and there is no Red Herring; the Storyteller shows a false "yes".
+    input:
+      decision: { prompt: { type: FortuneTellerLearns } }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
