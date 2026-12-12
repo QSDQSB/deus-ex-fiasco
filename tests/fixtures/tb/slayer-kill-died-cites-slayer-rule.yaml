@@ -1,0 +1,89 @@
+id: tb.slayer.kill-died-cites-slayer-rule
+title: A working Slayer shoots the alive Imp; the Imp's death cites the Slayer's kill and the death rule, in that order, and good wins
+ruleset: tb
+rules: [TB-SLAYER-CHOICE, TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D89) and the vocabulary; no
+    implementation code was read and the engine was not run. Same game as
+    tb.slayer.kills-imp-good-wins: five players (3/0/1/1, D75), p1 Slayer, p2
+    Soldier, p3 Mayor, p4 Poisoner, p5 Imp; on night 1 the Poisoner chooses
+    p2, neither the Slayer nor the Imp. Day 1, nominations open; the sober,
+    healthy Slayer p1 shoots the alive Imp p5 (TB-SLAYER-CHOICE; D71, D81),
+    and "If the chosen player is an alive Demon, declare that the chosen
+    player dies" (TB-SLAYER-KILLS-DEMON; en-wiki-slayer, How to Run;
+    zh-wiki-slayer, 运作方式, "宣布那名玩家死亡"), as its own event after the
+    choice (GEN-DEATH-DIES). D89: a Died event cites the rule of the ability
+    that caused it, then GEN-DEATH-DIES, so "the Slayer's kill
+    [TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES]"; nothing redirected or qualified
+    it. No Scarlet Woman is in play, so good wins at once (GEN-END-GOOD-WINS,
+    D72).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Every event and decision other than the Imp's Died is as in tb.slayer.kills-imp-good-wins: SlayerChose, Died, then GameWon, with no SlayerAbilitySpent or DeathAnnounced once the game is won; GameWon is matched without its rules. That order is that fixture's assumption, not stated by the sources or by D89."
+  - "The `rules` list of an event is compared as a list, so its order is asserted, as D89 fixes it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Imp's death cites [TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES] (D89).
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 }, rules: [TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES] }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, life: Dead }
