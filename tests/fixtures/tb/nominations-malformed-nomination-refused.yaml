@@ -10,15 +10,24 @@ provenance:
     zh-wiki-glossary, 提名) requires that a nomination name the nominator and
     the nominee: a player nominates a player. An answer that leaves out
     either, or names someone who is not a player in this game, is not a
-    nomination and is refused, leaving the Nominate action pending. Day 1 and
-    the call for nominations are reached as in tb.nominations-open-on-day-one.
-    No nomination is accepted here: what follows an accepted nomination is the
-    vote on it, which has no vocabulary yet.
+    nomination and is refused, leaving the decision of open nominations
+    pending. Day 1 and the call for nominations are reached as in
+    tb.nominations-open-on-day-one. No nomination is accepted here: what
+    follows an accepted nomination is the vote on it, outside this fixture.
+    Revised under D71 by a fixture author, who read only the registry, the
+    pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code: the separate Nominate and CloseNominations decisions
+    became the one NominationsOpen decision, answered by Nominated or
+    CloseNominations, so the malformed answers are now sent to that decision
+    (selected by GEN-NOM-CLOSE). The last step still expects OpenNominations
+    refused, now because it is not an answer of NominationsOpen and nominations
+    are already open. Nothing else was changed.
 assumptions:
   - "`players` is the seat order; seat numbers increase clockwise (D61)."
   - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
   - The way to day 1 is as assumed in tb.nominations-open-on-day-one.
-  - The Nominate decision cites GEN-NOM-ONE-AT-A-TIME, the rule its vocabulary doc comment names in parentheses, as the other prompts' doc comments name theirs. If it cites GEN-NOM-NOMINATION instead, the inputs below select no decision and this fixture fails for that reason alone.
+  - The NominationsOpen decision is a PhaseControl decision citing GEN-NOM-CLOSE, the rule its vocabulary doc comment names in parentheses (D71). If it cites another rule, the inputs below select no decision and this fixture fails for that reason alone.
+  - The NominationsOpen prompt lists players in seat order.
   - An answer missing a field, or naming a player id not in `players`, is refused as INVALID_INPUT.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -57,34 +66,31 @@ steps:
       events:
         - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
       pending:
-        - kind: PlayerAction
-          rule: GEN-NOM-ONE-AT-A-TIME
-          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
         - kind: PhaseControl
           rule: GEN-NOM-CLOSE
-          prompt: { type: CloseNominations, day: 1 }
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
   - note: No nominee is named.
     input:
-      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      decision: { rule: GEN-NOM-CLOSE }
       answer: { type: Nominated, nominator: p1 }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
   - note: No nominator is named.
     input:
-      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      decision: { rule: GEN-NOM-CLOSE }
       answer: { type: Nominated, nominee: p5 }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
   - note: The nominee is not a player in this game.
     input:
-      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      decision: { rule: GEN-NOM-CLOSE }
       answer: { type: Nominated, nominator: p1, nominee: p9 }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
   - note: The nominator is not a player in this game.
     input:
-      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      decision: { rule: GEN-NOM-CLOSE }
       answer: { type: Nominated, nominator: p9, nominee: p5 }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: A call for nominations does not answer the Nominate action.
+  - note: Nominations are already open; a call for nominations does not answer the open-nominations decision.
     input:
-      decision: { rule: GEN-NOM-ONE-AT-A-TIME }
+      decision: { rule: GEN-NOM-CLOSE }
       answer: { type: OpenNominations }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }

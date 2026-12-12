@@ -32,14 +32,21 @@ provenance:
     then waits for the Storyteller to call for nominations (GEN-NOM-OPEN);
     once called, a nomination by any alive player of any player may be
     recorded (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE: all five are
-    alive) beside the Storyteller's close (GEN-NOM-CLOSE, "或者已经没有玩家再发起提名了").
+    alive) as one answer of the decision whose other answer is the
+    Storyteller's close (GEN-NOM-CLOSE, "或者已经没有玩家再发起提名了"; D71).
+    Revised under D71 by a fixture author, who read only the registry, the
+    pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code: the separate Nominate and CloseNominations decisions
+    pending after the call became the one NominationsOpen decision, and the
+    close is now that decision's CloseNominations answer; nothing else was
+    changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61). Nothing here depends on direction."
   - Five players with three Townsfolk, one Minion and one Demon is an accepted setup.
   - The day procedure of zh-wiki-rules-summary 三 is sequential, so during day 1 no CloseEyes decision is pending before nominations close; after the close, CloseEyes for night 2 is the only pending decision.
   - The nobody-died announcement is made at the dawn of the first night as of any night, and is committed after the Dawn event (the night sheet's 黎明 entry, "让所有玩家睁眼", precedes the announcement).
-  - After nominations open, the Nominate decision is listed before the CloseNominations decision (the vocabulary's order and its "pending beside Nominate"); options are listed in seat order.
-  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume. The Nominate decision's rule is not asserted, because the vocabulary's mention of GEN-NOM-ONE-AT-A-TIME may not be the rule it cites.
+  - After nominations open, the one pending decision is NominationsOpen, a PhaseControl decision citing GEN-NOM-CLOSE, the rule its vocabulary doc comment names (D71); options are listed in seat order.
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume.
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -91,11 +98,9 @@ steps:
       events:
         - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
       pending:
-        - kind: PlayerAction
-          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
         - kind: PhaseControl
           rule: GEN-NOM-CLOSE
-          prompt: { type: CloseNominations, day: 1 }
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
   - note: Nobody nominated, so nobody is about to die; closing nominations executes nobody and nobody dies.
     input:
       decision: { rule: GEN-NOM-CLOSE }
