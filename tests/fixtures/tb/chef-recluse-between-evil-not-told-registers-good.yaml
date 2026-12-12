@@ -1,0 +1,87 @@
+id: tb.chef-recluse-between-evil-not-told-registers-good
+title: A Recluse between two evil players, players not told beforehand, registers good once for both pairs, so the Chef learns 0 and never 1
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-CHEF-ONE-ALIGNMENT-PER-READING, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, TB-RECLUSE-REGISTERS-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. The same table as
+    tb.chef-recluse-between-evil-not-told-registers-evil: seats 1 to 6, p1
+    Chef, p2 Imp, p3 Recluse, p4 Scarlet Woman, p5 Empath, p6 Soldier. By the
+    rulings on chef.1 and chef.2 (en-inferred-chef; zh-wiki-chef, 范例 note and
+    规则细节), with the players not told beforehand the Recluse registers as
+    one alignment for both pairs, so the count is 0 or 2. The Storyteller
+    chooses the Recluse's actual alignment, good (TB-RECLUSE-REGISTERS-EVIL,
+    permitted: "evil, or the Recluse's actual alignment"), so neither p2-p3
+    nor p3-p4 is a pair, no other neighbors are both evil, and 0 is the only
+    legal number; 1 is refused. Opening as D70; six players, so no Minion or
+    Demon info; Chef then Empath (D26).
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The statement about telling the players is asked before the Recluse's registration, since the number of registration questions depends on it. Neither source orders the two questions.
+  - The registration's context names the Chef's player and the character chef. The options of the Recluse's registration, and the decision kinds and rules, are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: false }
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - input:
+      decision: { prompt: { type: RecluseAlignmentRegistration, recluse: p3 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Good
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0] }
+  - note: The Recluse's one alignment is good in both pairs; 1 is not allowed.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

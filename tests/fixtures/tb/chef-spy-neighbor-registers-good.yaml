@@ -1,0 +1,92 @@
+id: tb.chef-spy-neighbor-registers-good
+title: A Spy next to the Imp is asked once how they register to the Chef; registering good, the Chef learns 0
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-CHEF-ONE-ALIGNMENT-PER-READING, TB-SPY-REGISTERS-GOOD]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 5: p1 Chef, p2 Imp, p3 Spy, p4 Soldier, p5
+    Empath. Opening as D70; five players, so no Minion or Demon info;
+    first-night order (D26) Chef, Empath, Spy. TB-CHEF-PAIRS counts the
+    alignment players register as to the Chef; TB-SPY-REGISTERS-GOOD (timing
+    names "the Chef's count of pairs") asks the Storyteller, offering good or
+    the Spy's actual alignment. The Spy's neighbors are the Imp (evil) and the
+    Soldier (good), so the count depends on the Spy's registration (D65) and
+    the Spy is not between two evil players, so no statement about telling the
+    players beforehand is asked (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, timing;
+    vocabulary ChefToldBeforehand, "Asked when a player who may register
+    falsely sits between two players who are evil to the Chef"). The Spy is
+    asked once for this reading (TB-CHEF-ONE-ALIGNMENT-PER-READING), before the
+    Chef's number, which depends on it. Registered good, there is no pair of
+    neighbors both evil to the Chef, so 0 is the only legal number; 1 is
+    refused. en-wiki-chef, Tips, "The Spy might not register as an Evil player
+    for your information".
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
+  - The registration's context names the Chef's player and the character chef, as RegistrationContext documents; the options are in the order the Spy's entry words them ("good, or the Spy's actual alignment"), as the existing Spy fixtures assume.
+  - The decision kind and rule of the Spy's registration are asserted as in the existing Spy fixtures; the Chef's are not.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: imp, p3: spy, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Chef's count depends on the Spy, so the Storyteller is asked once, and nothing else yet.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p3
+            context: { ability_of: p1, character: chef }
+            options: [Good, Evil]
+  - note: A number does not answer the registration.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0] }
+  - note: With the Spy registered good, 1 is not the count.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

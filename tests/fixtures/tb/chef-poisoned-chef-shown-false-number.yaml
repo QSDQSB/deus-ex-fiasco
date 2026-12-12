@@ -1,0 +1,68 @@
+id: tb.chef-poisoned-chef-shown-false-number
+title: A poisoned Chef is still woken and asked, and the Storyteller may show a false number
+ruleset: tb
+rules: [TB-CHEF-PAIRS, GEN-DRUNK-POISON-NOT-TOLD, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 5: p1 Chef, p2 Poisoner, p3 Imp, p4
+    Soldier, p5 Empath. Opening as D70; five players, so no Minion or Demon
+    info; first-night order (D26) Poisoner, Chef, Empath. The Poisoner chooses
+    the Chef, who is poisoned. TB-CHEF-PAIRS, interactions: "A drunk or
+    poisoned Chef is woken and shown a number as usual; that the number may
+    then be false is the general rule of drunkenness and poisoning"
+    (en-wiki-states, "If their ability gives them information, you can give
+    them incorrect information."; zh-wiki-important-details, 三、3). So the Chef
+    is asked with the Chef's own prompt and nothing tells them they are
+    poisoned (GEN-DRUNK-POISON-NOT-TOLD). The true count is 1 (p2-p3); the
+    Storyteller shows 0, which is accepted and recorded as shown.
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
+  - The options of the poisoned Chef's prompt are not asserted. GEN-DRUNK-POISON-FALSE-INFO requires every answer the ability could give, but neither Chef page bounds the Chef's numbers ("0, 1, 2, etc."), so the exact list is not determined by the source. Only that 0 is accepted is asserted.
+  - The Poisoner's options and the rule ids cited by events are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: poisoner, p3: imp, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p2 }
+  - note: The Chef is poisoned; nothing tells them, and they are still asked at their place.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p2 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p2, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1 }
+  - note: The true count is 1; the Storyteller shows 0.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

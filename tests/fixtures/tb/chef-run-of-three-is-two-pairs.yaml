@@ -1,0 +1,107 @@
+id: tb.chef-run-of-three-is-two-pairs
+title: Three evil players in a row are two pairs; with ten players the Chef acts after Minion info, Demon info and the Poisoner
+ruleset: tb
+rules: [TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. en-wiki-chef, Summary, first bullet: "one player may
+    be a part of two pairs ... Three players sitting next to each other is two
+    pairs." (zh-wiki-chef, 角色简介, "三名相邻而坐的玩家是两对"). Seats 1 to 10:
+    p1 Chef, p2 Imp, p3 Scarlet Woman, p4 Poisoner, p5 Empath, p6 Soldier, p7
+    Mayor, p8 Virgin, p9 Slayer, p10 Ravenkeeper. p2, p3 and p4 are evil and
+    in a row: pairs p2-p3 and p3-p4, so 2; no other neighbors are both evil.
+    The game opens on CloseEyes for night 1 and dusk (D70). With seven or more
+    players the first night gives Minion info, then Demon info, before the
+    Poisoner (zh-wiki-night-order, 首个夜晚, 爪牙信息 and 恶魔信息, "如果有七名或更多玩家"),
+    showing the actual Minions and Demon (D73). The Poisoner (投毒者) then
+    chooses the Soldier, who is not one of the Chef's pairs. Then the Chef
+    (厨师), sober and healthy with no player able to register falsely, is
+    offered only 2 (TB-CHEF-PAIRS, forbidden; D4); 1 (counting the run once)
+    and 3 (counting players, not pairs) are refused. The Empath (共情者) is next.
+assumptions:
+  - Ten players of seven Townsfolk, two Minions and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - The `minions` of the Minion and Demon info list every Minion in seat order, as the existing phases fixtures assume.
+  - The options of ShowDemonInfo and PoisonerChooses are not asserted; they belong to those rules.
+  - The kind and rule of the Chef's decision and the rule ids cited by the Chef's and Poisoner's events are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    { p1: chef, p2: imp, p3: scarletwoman, p4: poisoner, p5: empath, p6: soldier, p7: mayor, p8: virgin, p9: slayer, p10: ravenkeeper }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p3, p4], demon: p2 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p3, p4], demon: p2 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - rule: GEN-PHASE-DEMON-INFO
+          prompt: { type: ShowDemonInfo, demon: p2, minions: [p3, p4] }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [monk, saint, washerwoman] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p2, minions: [p3, p4], bluffs: [monk, saint, washerwoman] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p6 }
+        - event: { type: PoisonedByPoisoner, player: p6, poisoner: p4 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [2] }
+  - note: Counting the run of three as one pair is wrong.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Three players in a row are two pairs, not three.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

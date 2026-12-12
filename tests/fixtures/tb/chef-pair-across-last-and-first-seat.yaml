@@ -1,0 +1,58 @@
+id: tb.chef-pair-across-last-and-first-seat
+title: The last seat and the first seat are neighbors, so evil players there are a pair for the Chef
+ruleset: tb
+rules: [TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Players sit in a circle; D61: "the last seat is
+    followed by the first". Seats 1 to 5: p1 Imp, p2 Chef, p3 Soldier, p4
+    Empath, p5 Scarlet Woman. p5 and p1 are neighbors and both evil, one pair
+    (en-wiki-chef, Summary, first bullet; How to Run, "the number of pairs of
+    neighboring evil players"), and no other neighbors are both evil. The
+    sober and healthy Chef is offered only 1 (TB-CHEF-PAIRS, forbidden; D4); 0,
+    which a reading that did not close the circle would give, is refused.
+    Opening as D70; five players, so no Minion or Demon info; the Chef then
+    the Empath (D26).
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
+  - The kind and rule of the Chef's decision and the rule ids cited by the Chef's event are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: imp, p2: chef, p3: soldier, p4: empath, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p2, options: [1] }
+  - note: Not closing the circle would give 0.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p2 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p2 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p2, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p4 }
