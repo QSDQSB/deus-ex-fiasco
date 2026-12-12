@@ -74,6 +74,17 @@ fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
     }))
 }
 
+/// `merged` for each rule of the suite, by the file that registers it.
+fn on_main<'a>(
+    root: &'a Path,
+    suite: &'a clocktower_harness::Suite,
+) -> impl Fn(&str) -> Option<bool> + 'a {
+    move |rule| {
+        let (file, _) = suite.rules.iter().find(|(_, r)| r.id == rule)?;
+        merged(root, file, rule)
+    }
+}
+
 fn next(args: &[String]) -> ExitCode {
     let root = root();
     let zh = match args.iter().position(|a| a == "--lang") {
@@ -104,16 +115,7 @@ fn next(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let file_of = |rule: &str| {
-        suite
-            .rules
-            .iter()
-            .find(|(_, r)| r.id == rule)
-            .map(|(f, _)| f)
-    };
-    let items = match next::next(&root, &rows, &stages, &|rule| {
-        merged(&root, file_of(rule)?, rule)
-    }) {
+    let items = match next::next(&root, &rows, &stages, &on_main(&root, &suite)) {
         Ok(items) => items,
         Err(problems) => {
             for problem in problems {
@@ -143,7 +145,8 @@ fn dashboard(args: &[String]) -> ExitCode {
         eprintln!("! the ledger has violations; run cargo ledger");
         return ExitCode::FAILURE;
     }
-    match dashboard::build(&root, &report) {
+    let suite = load_suite(&real_location(root.clone()));
+    match dashboard::build(&root, &report, &on_main(&root, &suite)) {
         Ok(page) => {
             let file = out.join("index.html");
             match std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&file, page)) {

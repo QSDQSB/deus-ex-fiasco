@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clocktower progress</title>
-<meta name="claude:search" content="A bilingual English and Chinese progress dashboard for a rule engine project. It shows milestones around a clock face, open decision points that can be answered with option buttons, language findings waiting for a ruling, the rule ledger and the list of recorded decisions. Also known as a project tracker or status board.">
+<meta name="claude:search" content="A bilingual English and Chinese progress dashboard for a rule engine project. It shows the roadmap stages around a clock face, the owner's queue of open decision points and language findings, a grid of every character, topic and jinx list with its five steps, the rule ledger and the list of recorded decisions. Also known as a project tracker or status board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Playfair+Display:wght@700&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -35,11 +35,14 @@ button{font:500 15px/1.3 var(--ui);cursor:pointer;min-height:44px;border-radius:
 #finding .fig{font-size:30px;color:var(--ink);margin-right:4px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .steps li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:baseline;color:var(--ink-2)}
+.steps .done{color:var(--ink-3)}
+.steps details{margin:0;grid-column:2/-1}.steps summary{min-height:0;color:inherit;font-weight:400;align-items:baseline}.steps summary .eyebrow{margin-inline-start:auto}
+.steps .sub{margin-top:10px}
 .steps i{width:9px;height:9px;transform:rotate(45deg) translateY(-1px);border:1px solid var(--ink-3);display:inline-block}
-.steps .done i{background:var(--ink-3)}
+.steps .done>i{background:var(--ink-3);opacity:.6}
 .steps .active{color:var(--ink)}
-.steps .active i{border-color:var(--brass);background:var(--brass)}
-.steps .active .eyebrow{color:var(--brass)}
+.steps .active>i{border-color:var(--brass);background:var(--brass)}
+.steps .active>.eyebrow,.steps .active>details>summary>.eyebrow{color:var(--brass)}
 .q{background:var(--ground-2);border-radius:10px;box-shadow:var(--shadow);padding:clamp(16px,2.5vw,24px);margin-bottom:18px}
 .q h3{margin:6px 0 14px}
 .opts{display:grid;gap:8px}
@@ -56,16 +59,20 @@ textarea{width:100%;font:16px/1.5 var(--ui);border-radius:10px;border:1px solid 
 .status{font-size:14px;color:var(--ink-3);margin:12px 0 0}
 .status.rec{color:var(--ink-2)}
 .status.rec .eyebrow{color:var(--brass);margin-right:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.ch{background:var(--ground-2);border-radius:10px;box-shadow:var(--shadow);padding:16px 18px}
-.ch h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ch h3 small{font:400 14px var(--ui);color:var(--ink-3);white-space:nowrap}
-.meter{height:1px;background:var(--line);margin:12px 0}
-.meter span{display:block;height:1px;background:var(--brass)}
+.rows{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
+.row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .chips,.row .quiet{grid-column:1/-1}
+.lz{display:inline-flex;gap:9px;padding:0 1px}
+.lz i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--ink-3);background:var(--ground)}
+.lz i.r{background:var(--ink);border-color:var(--ink)}
+.lz i.c{background:var(--brass);border-color:var(--brass)}
+.key{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-3);font-size:14px}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--ink-3)}
+h3.sec{margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips a{font:400 13px/1 var(--ui);padding:7px 9px;border-radius:6px;border:1px solid var(--line);color:var(--ink-2);text-decoration:none;transition:color .3s,border-color .3s}
 .chips a:hover{color:var(--ink);border-color:var(--ink-3)}
-.chips a.y{border-color:var(--brass)}
 .quiet{color:var(--ink-3);font-size:14px}
 .note{color:var(--ink-3);font-size:14px;max-width:68ch;margin:-8px 0 20px}
 details{margin-top:14px}
@@ -91,12 +98,12 @@ footer{color:var(--ink-3);font-size:13px}
   <div class="bar"><span id="meta" class="eyebrow"></span><button id="lang" type="button"></button></div>
   <div class="hero">
     <svg id="clock" viewBox="-175 -128 350 256" role="img"></svg>
-    <div><h1 id="h1">Clocktower progress</h1><p id="finding"></p><ul class="steps" id="steps"></ul></div>
+    <div><h1 id="h1">Clocktower progress</h1><p id="finding"></p><ol class="steps" id="steps"></ol></div>
   </div>
 </div></header>
 <main>
   <section class="band"><div class="wrap"><h2 id="qh"></h2><div id="qs"></div></div></section>
-  <section class="band"><div class="wrap"><h2 id="fh"></h2><p class="note" id="fn"></p><div id="fs"></div></div></section>
+  <section class="band"><div class="wrap"><h2 id="gh"></h2><p class="note" id="gn"></p><div id="gs"></div></div></section>
   <section class="band"><div class="wrap"><h2 id="lh"></h2><div id="ls"></div></div></section>
   <section class="band"><div class="wrap"><h2 id="dh"></h2><ul class="dec" id="ds"></ul></div></section>
 </main>
@@ -113,25 +120,47 @@ const t = o => (o && o[lang]) || '';
 const S = k => t(D.strings.ui[k]);
 let answers = {}, db = null, dbState = 'wait', chosen = {};
 
+const STEPS = ['findings_ruled', 'registered', 'fixtures', 'implemented', 'reviewed'];
+const at = D.stages.findIndex(s => s.id === D.current);
+const status = i => D.stages[i].done ? 'done' : i === at ? 'active' : i === at + 1 ? 'next' : 'later';
+// One mark per group: the M2 batches share one.
+const groups = [];
+D.stages.forEach((st, i) => {
+  const id = st.id.startsWith('M2-') ? 'M2' : st.id, last = groups[groups.length - 1];
+  if (last && last.id === id) last.stages.push(i); else groups.push({ id, stages: [i] });
+});
+for (const g of groups) {
+  const ss = g.stages.map(status);
+  g.status = ss.every(x => x === 'done') ? 'done' : ['active', 'next'].find(x => ss.includes(x)) || 'later';
+  g.done = ss.filter(x => x === 'done').length;
+  g.many = g.stages.length > 1;
+}
+const title = g => g.many ? S('m2') : t(D.stages[g.stages[0]]);
+const rowById = id => D.rows.find(r => r.id === id);
+const rowName = r => r.kind === 'jinxes' ? t(D.strings.scripts[r.script]) + (lang === 'zh' ? '：' : ': ') + t(r) : t(r);
+const isQuestion = item => D.questions.some(q => q.id === item.subject && q.status === 'open');
+const isFinding = item => !isQuestion(item) && (rowById(item.subject)?.pending_findings.length > 0);
+
 function clock() {
-  const ms = D.milestones, n = ms.length;
-  const at = i => -Math.PI / 2 + (i / n) * 2 * Math.PI;
-  const active = Math.max(0, ms.findIndex(m => m.status === 'active'));
+  const n = groups.length;
+  const angle = i => -Math.PI / 2 + (i / n) * 2 * Math.PI;
+  const active = Math.max(0, groups.findIndex(g => g.status === 'active'));
   let s = '<circle r="100" fill="none" stroke="var(--brass)" stroke-width="1"/><circle r="84" fill="none" stroke="var(--line)" stroke-width="1"/>';
   for (let k = 0; k < 60; k++) { const a = k / 60 * 2 * Math.PI, r1 = k % 5 ? 96 : 91; s += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 100).toFixed(1)}" y2="${(Math.sin(a) * 100).toFixed(1)}" stroke="var(--ink-3)" stroke-width="1"/>`; }
-  ms.forEach((m, i) => {
-    const a = at(i), x = Math.cos(a) * 84, y = Math.sin(a) * 84;
-    const fill = m.status === 'done' ? 'var(--ink-3)' : m.status === 'active' ? 'var(--brass)' : 'var(--ground)';
-    const edge = m.status === 'active' ? 'var(--brass)' : 'var(--ink-3)';
+  groups.forEach((g, i) => {
+    const a = angle(i), x = Math.cos(a) * 84, y = Math.sin(a) * 84;
+    const fill = g.status === 'done' ? 'var(--ink-3)' : g.status === 'active' ? 'var(--brass)' : 'var(--ground)';
+    const edge = g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)';
     s += `<rect x="${(x - 5.5).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="11" height="11" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" stroke="${edge}" stroke-width="1"/>`;
     const c = Math.cos(a), anchor = c > 0.2 ? 'start' : c < -0.2 ? 'end' : 'middle';
-    s += `<text x="${(c * 112).toFixed(1)}" y="${(Math.sin(a) * 114 + 4).toFixed(1)}" fill="${m.status === 'active' ? 'var(--ink)' : 'var(--ink-3)'}" font-family="Barlow, sans-serif" font-size="12" letter-spacing="1" text-anchor="${anchor}">${esc(m.id)}</text>`;
+    const label = g.many ? `${g.id} ${g.done}/${g.stages.length}` : g.id;
+    s += `<text x="${(c * 112).toFixed(1)}" y="${(Math.sin(a) * 114 + 4).toFixed(1)}" fill="${g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)'}" font-family="Barlow, sans-serif" font-size="12" letter-spacing="1" text-anchor="${anchor}">${esc(label)}</text>`;
   });
-  const a = at(active);
+  const a = angle(active);
   s += `<line x1="0" y1="0" x2="${(Math.cos(a) * 66).toFixed(1)}" y2="${(Math.sin(a) * 66).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/>`;
   s += `<line x1="0" y1="0" x2="${(Math.cos(a + Math.PI) * 16).toFixed(1)}" y2="${(Math.sin(a + Math.PI) * 16).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/><circle r="4" fill="var(--brass)"/>`;
   $('clock').innerHTML = s;
-  $('clock').setAttribute('aria-label', S('milestones') + ': ' + t(ms[active]));
+  $('clock').setAttribute('aria-label', S('stages') + ': ' + (groups[active] ? title(groups[active]) : ''));
 }
 
 function header() {
@@ -140,16 +169,21 @@ function header() {
   $('h1').textContent = S('title');
   $('lang').textContent = S('language');
   $('meta').textContent = `${S('rulesetVersion')} ${D.rulesetVersion || '—'}`;
-  const open = D.questions.filter(q => q.status === 'open').length;
-  const pending = D.findings.filter(f => D.strings.slice.includes(f.slug)).reduce((n, f) => n + f.pending.length, 0);
+  const open = D.queue.filter(isQuestion).length, pending = D.queue.filter(isFinding).length;
   const fill = (k, n) => esc(S(k)).replace('{n}', `<span class="fig">${n}</span>`);
-  $('finding').innerHTML = (open ? fill(open === 1 ? 'waitingOne' : 'waiting', open) : esc(S('waitingNone'))) + (pending ? (lang === 'zh' ? '' : ' ') + fill('sliceWaiting', pending) : '');
-  $('steps').innerHTML = D.milestones.map(m => `<li class="${esc(m.status)}"><i></i><span>${esc(t(m))}</span><span class="eyebrow">${esc(S(m.status))}</span></li>`).join('');
+  $('finding').innerHTML = [open && fill(open === 1 ? 'waitingOne' : 'waiting', open), pending && fill(pending === 1 ? 'queueFindingsOne' : 'queueFindings', pending)].filter(Boolean).join(lang === 'zh' ? '' : ' ') || esc(S('waitingNone'));
+  const eyebrow = st => `<span class="eyebrow">${esc(S(st))}</span>`;
+  const line = (st, label) => `<li class="${st}"><i></i><span>${esc(label)}</span>${eyebrow(st)}</li>`;
+  // The M2 batches fold under one line, open while one of them is current.
+  $('steps').innerHTML = groups.map(g => !g.many ? line(g.status, title(g)) :
+    `<li class="${g.status}"><i></i><details${g.status === 'active' ? ' open' : ''}><summary><span>${esc(title(g))} <span class="fig">${g.done}/${g.stages.length}</span></span>${eyebrow(g.status)}</summary><ol class="steps sub">${g.stages.map(i => line(status(i), t(D.stages[i]))).join('')}</ol></details></li>`).join('');
   clock();
 }
 
+const chips = r => r.pending_findings.map(p => `<a href="${esc(p.url)}" title="${esc(t(D.strings.impact[p.impact]))}">${esc(p.id)}</a>`).join('');
+
 function questions() {
-  $('qh').textContent = S('questions');
+  $('qh').textContent = S('queue');
   const card = q => {
     const a = answers[q.id], pick = chosen[q.id] ?? a?.option;
     const rec = q.status === 'recorded';
@@ -161,26 +195,43 @@ function questions() {
       `<textarea id="note-${esc(q.id)}" placeholder="${esc(S('note'))}" aria-label="${esc(S('note'))}">${esc(chosen['n' + q.id] ?? a?.note ?? '')}</textarea><button type="button" class="save" data-save="${esc(q.id)}" ${db ? '' : 'disabled'}>${esc(S('answer'))}</button>`);
     return `<article class="q" id="${esc(q.id)}"><span class="eyebrow">${esc(q.id)}</span><h3>${esc(t(q))}</h3><div class="opts">${opts}</div>${form}${status}</article>`;
   };
-  const open = D.questions.filter(q => q.status === 'open'), done = D.questions.filter(q => q.status !== 'open');
-  $('qs').innerHTML = (open.length ? open.map(card).join('') : `<p>${esc(S('waitingNone'))}</p>`) +
-    (done.length ? `<details><summary>${esc(S('recorded'))} · ${done.length}</summary>${done.map(card).join('')}</details>` : '');
+  // The owner items of `cargo next`, in its order: questions as cards, findings by row, the rest as lines.
+  const seen = new Set(), lines = [];
+  let html = '';
+  for (const item of D.queue) {
+    if (isQuestion(item)) { html += card(D.questions.find(q => q.id === item.subject)); continue; }
+    if (isFinding(item)) {
+      if (seen.has(item.subject)) continue;
+      seen.add(item.subject);
+      const r = rowById(item.subject), st = D.stages.find(s => s.id === item.stage);
+      lines.push(`<li class="row"><span>${esc(rowName(r))}</span><span class="quiet">${esc(t(st))}</span><span class="chips">${chips(r)}</span></li>`);
+      continue;
+    }
+    lines.push(`<li class="row"><span>${esc(t(item.what))}</span><span class="quiet">${esc(t(item.why))}</span></li>`);
+  }
+  if (lines.length) html += `${seen.size ? `<p class="note">${esc(S('queueNote'))}</p>` : ''}<ul class="rows">${lines.join('')}</ul>`;
+  const done = D.questions.filter(q => q.status !== 'open');
+  $('qs').innerHTML = (html || `<p>${esc(S('waitingNone'))}</p>`) +
+    (done.length ? `<details><summary>${esc(S('recorded'))} <span class="fig">${done.length}</span></summary>${done.map(card).join('')}</details>` : '');
 }
 
-function findings() {
-  $('fh').textContent = S('findings');
-  $('fn').textContent = S('findingsNote');
-  const card = f => {
-    const name = f.script === 'General rules' ? t(D.strings.topics[f.slug]) || f.slug : (lang === 'zh' ? f.zh : f.en);
-    const pct = f.owner ? Math.round(f.ruled / f.owner * 100) : 100;
-    const chips = f.pending.length ? f.pending.map(p => `<a class="${p.impact === 'yes' ? 'y' : ''}" href="${esc(p.url)}" title="${esc(p.kind)} · ${esc(t(D.strings.impact[p.impact]))}">${esc(p.id)}</a>`).join('') : `<span class="quiet">${esc(S('nothingWaiting'))}</span>`;
-    return `<div class="ch"><h3><span>${esc(name)}</span><small><span class="fig">${f.ruled}/${f.owner}</span> ${esc(S('ruled'))}</small></h3><div class="meter"><span style="width:${pct}%"></span></div><div class="chips">${chips}</div></div>`;
+function grid() {
+  $('gh').textContent = S('grid');
+  $('gn').textContent = S('gridNote');
+  const lozenges = r => {
+    const k = STEPS.indexOf(r.step);
+    const label = k < 0 ? S('notStarted') : S('stepOf').replace('{step}', t(D.strings.steps[r.step])).replace('{n}', k + 1);
+    return `<span class="lz" role="img" aria-label="${esc(label)}" title="${esc(label)}">${STEPS.map((_, i) => `<i class="${i < k ? 'r' : i === k ? 'c' : ''}"></i>`).join('')}</span>`;
   };
-  const slice = D.strings.slice.map(s => D.findings.find(f => f.slug === s)).filter(Boolean);
-  const rest = D.findings.filter(f => !D.strings.slice.includes(f.slug) && f.pending.length);
-  const groups = [...new Set(rest.map(f => f.script))];
-  $('fs').innerHTML = `<p class="eyebrow">${esc(S('firstSlice'))}</p><div class="grid">${slice.map(card).join('')}</div>` +
-    groups.map(g => { const fs = rest.filter(f => f.script === g); const n = fs.reduce((a, f) => a + f.pending.length, 0);
-      return `<details><summary>${esc(t(D.strings.scripts[g]) || g)} · ${n} ${esc(S('waitingShort'))}</summary><div class="grid">${fs.map(card).join('')}</div></details>`; }).join('');
+  const line = r => `<li class="row"><span>${esc(rowName(r))}</span>${lozenges(r)}${r.pending_findings.length ? `<span class="chips">${chips(r)}</span>` : ''}</li>`;
+  // The rows of the first two stages, from the current one, that name rows.
+  const near = D.stages.slice(Math.max(at, 0)).filter(s => s.rows.length).slice(0, 2).flatMap(s => s.rows);
+  const key = `<ol class="key">${STEPS.map(k => `<li><i></i>${esc(t(D.strings.steps[k]))}</li>`).join('')}</ol>`;
+  const group = r => r.kind === 'jinxes' ? 'jinxes' : r.script;
+  const names = { jinxes: t(D.strings.rows.jinxes) };
+  const rest = ['tb', 'bmr', 'snv', 'general', 'jinxes'].map(g => [g, D.rows.filter(r => group(r) === g && !near.includes(r.id))]).filter(([, rs]) => rs.length);
+  $('gs').innerHTML = key + (near.length ? `<h3 class="sec">${esc(S('near'))}</h3><ul class="rows">${near.map(rowById).filter(Boolean).map(line).join('')}</ul>` : '') +
+    rest.map(([g, rs]) => `<details><summary>${esc(names[g] || t(D.strings.scripts[g]))} <span class="fig">${rs.length}</span></summary><ul class="rows">${rs.map(line).join('')}</ul></details>`).join('');
 }
 
 function ledger() {
@@ -194,7 +245,7 @@ function decisions() {
   $('foot').textContent = `${S('generated')} ${D.commit}${D.dirty ? ' (' + S('uncommitted') + ')' : ''} · ${D.date}`;
 }
 
-function render() { header(); questions(); findings(); ledger(); decisions(); }
+function render() { header(); questions(); grid(); ledger(); decisions(); }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');

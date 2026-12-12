@@ -8,7 +8,9 @@
 # questions: open decision points for the owner. status is open or recorded;
 #   a recorded question names where its answer was recorded (a decision or a
 #   registry entry). An answer given on the dashboard stays there until it is
-#   recorded here.
+#   recorded here. A question asked about one language finding (D44) names it
+#   as `finding: <id>`, an id of language-differences.md; `cargo dashboard`
+#   refuses an id it cannot find there.
 
 questions:
   - id: OV-1

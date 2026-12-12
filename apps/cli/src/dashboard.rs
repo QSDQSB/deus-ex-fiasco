@@ -1,7 +1,7 @@
 //! `cargo dashboard`: the bilingual progress page of `decisions.md` D32,
 //! generated from the record and never edited by hand.
 
-use crate::progress;
+use crate::{next, progress};
 use clocktower_harness::{Cites, ConformanceReport, LedgerRow, SuiteLocation, load_suite};
 use serde_json::{Map, Value, json};
 use std::path::Path;
@@ -164,7 +164,12 @@ fn git(root: &Path, args: &[&str]) -> String {
 }
 
 /// Builds the page, or lists why it cannot be built.
-pub fn build(root: &Path, report: &ConformanceReport) -> Result<String, Vec<String>> {
+/// `merged` says whether a rule is implemented on `main`, as for `cargo next`.
+pub fn build(
+    root: &Path,
+    report: &ConformanceReport,
+    merged: &dyn Fn(&str) -> Option<bool>,
+) -> Result<String, Vec<String>> {
     let read = |path: &str| {
         std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
     };
@@ -185,23 +190,27 @@ pub fn build(root: &Path, report: &ConformanceReport) -> Result<String, Vec<Stri
     };
     let rows = progress::rows(root, &load_suite(&location), report)?;
     let stages = progress::roadmap(root, &rows)?;
-    let at = stages.iter().position(|s| !s.done);
-    // The page still draws milestones: done, the current stage, the next, then later.
-    let milestones: Vec<Value> = stages
-        .iter()
-        .enumerate()
-        .map(|(i, stage)| {
-            let status = match at {
-                _ if stage.done => "done",
-                Some(a) if i == a => "active",
-                Some(a) if i == a + 1 => "next",
-                _ => "later",
-            };
-            json!({"id": stage.id, "en": stage.en, "zh": stage.zh, "status": status})
-        })
+    // The owner's queue: the owner items of `cargo next` (D44).
+    let queue: Vec<_> = next::next(root, &rows, &stages, merged)?
+        .into_iter()
+        .filter(|item| item.role == next::Role::Owner)
         .collect();
+    let differences = read(DIFFERENCES)?;
     for question in tracker["questions"].as_array().into_iter().flatten() {
         let id = question["id"].as_str().unwrap_or("?");
+        // A question may ask about one finding of language-differences.md (D44).
+        if let Some(finding) = question.get("finding") {
+            let known = finding.as_str().is_some_and(|f| {
+                differences
+                    .lines()
+                    .any(|line| line.starts_with(&format!("**{f}** · ")))
+            });
+            if !known {
+                problems.push(format!(
+                    "tracker question {id}: finding {finding} is not in {DIFFERENCES}"
+                ));
+            }
+        }
         match question["status"].as_str() {
             Some("open") => {}
             Some("recorded") if question["record"].is_string() => {}
@@ -216,13 +225,15 @@ pub fn build(root: &Path, report: &ConformanceReport) -> Result<String, Vec<Stri
 
     let mut data = Map::new();
     data.insert("strings".into(), strings);
-    data.insert("milestones".into(), Value::Array(milestones));
+    data.insert("rows".into(), json!(rows));
+    data.insert("stages".into(), json!(stages));
+    data.insert(
+        "current".into(),
+        json!(progress::current(&stages).map(|s| &s.id)),
+    );
+    data.insert("queue".into(), json!(queue));
     data.insert("questions".into(), tracker["questions"].clone());
     data.insert("decisions".into(), Value::Array(decisions));
-    data.insert(
-        "findings".into(),
-        Value::Array(findings(&read(DIFFERENCES)?)),
-    );
     data.insert("ledger".into(), Value::Array(ledger(report)));
     data.insert("rulesetVersion".into(), json!(report.ruleset_version));
     data.insert(
@@ -285,6 +296,41 @@ mod tests {
         assert_eq!(groups[0]["owner"], 3);
         assert_eq!(groups[0]["ruled"], 1);
         assert_eq!(groups[0]["zh"], "间谍");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_finding_question_must_name_a_known_finding() {
+        use clocktower_harness::run_conformance;
+        let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = std::env::temp_dir().join("clocktower-dashboard-finding");
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("specs")).expect("dir");
+        // Everything is the real repository except the tracker.
+        for entry in std::fs::read_dir(real.join("specs")).expect("specs") {
+            let path = entry.expect("entry").path();
+            if path.file_name().is_some_and(|n| n != "tracker.yaml") {
+                std::os::unix::fs::symlink(
+                    &path,
+                    root.join("specs").join(path.file_name().expect("name")),
+                )
+                .expect("link");
+            }
+        }
+        let tracker = "questions:\n  - id: Q-1\n    status: open\n    finding: nosuch.1\n    \
+            en: a\n    zh: a\n    options:\n      - {id: a, en: a, zh: a}\n";
+        std::fs::write(root.join("specs/tracker.yaml"), tracker).expect("write");
+        let location = SuiteLocation {
+            registry_dir: root.join("specs/ruleset-registry"),
+            fixtures_dir: root.join("tests/fixtures"),
+            root: root.clone(),
+        };
+        let report = run_conformance(&location, &clocktower_rulesets::all());
+        let problems = build(&root, &report, &|_| None).err().unwrap_or_default();
+        assert!(
+            problems.iter().any(|p| p.contains("nosuch.1")),
+            "{problems:?}"
+        );
     }
 
     #[test]

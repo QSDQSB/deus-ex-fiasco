@@ -5,14 +5,16 @@ ui:
   waiting: {en: "{n} decisions wait for you.", zh: "{n} 项决定等你裁定。"}
   waitingOne: {en: "{n} decision waits for you.", zh: "{n} 项决定等你裁定。"}
   waitingNone: {en: No decision waits for you., zh: 没有等你裁定的决定。}
-  sliceWaiting: {en: "{n} language findings in the first slice wait for a ruling.", zh: "第一个切片有 {n} 项语言差异待裁定。"}
+  queueFindings: {en: "{n} language findings wait for your ruling.", zh: "{n} 项语言差异等你裁定。"}
+  queueFindingsOne: {en: "{n} language finding waits for your ruling.", zh: "{n} 项语言差异等你裁定。"}
   now: {en: Now, zh: 当前}
-  milestones: {en: Milestones, zh: 里程碑}
+  stages: {en: Stages, zh: 阶段}
+  m2: {en: "M2: the characters, in batches", zh: "M2：分批实现角色"}
   done: {en: Done, zh: 已完成}
   active: {en: In progress, zh: 进行中}
   next: {en: Next, zh: 下一步}
   later: {en: Later, zh: 之后}
-  questions: {en: Decision points, zh: 待决事项}
+  queue: {en: Waiting for you, zh: 等你裁定}
   recommended: {en: Recommended, zh: 推荐}
   note: {en: "Note, or your own answer", zh: 备注，或你自己的答案}
   answer: {en: Save answer, zh: 保存答案}
@@ -21,14 +23,12 @@ ui:
   recorded: {en: Recorded, zh: 已记录}
   noDb: {en: "Answers cannot be saved in this view; answer in chat instead.", zh: 此视图无法保存答案，请在对话中作答。}
   saveFailed: {en: "Could not save. Try again, or answer in chat.", zh: 保存失败。请重试，或在对话中作答。}
-  findings: {en: Language findings for the owner, zh: 待所有者裁定的语言差异}
-  findingsNote: {en: "Findings where both texts speak, or that were judged a conflict, and that have no ruling yet. Each links to its passage in the private repository; the pinned text is not copied here.", zh: 两种文本都有表述、或被判定为冲突、且尚未裁定的差异。每项链接到私有仓库中的原文位置；固定来源的文本不在此转载。}
-  ruled: {en: ruled, zh: 已裁定}
-  nothingWaiting: {en: No finding waits for a ruling, zh: 没有待裁定的差异}
-  waitingShort: {en: waiting, zh: 待裁定}
-  firstSlice: {en: First slice, zh: 第一个切片}
-  otherCharacters: {en: Other characters, zh: 其他角色}
-  generalRules: {en: General rules, zh: 通用规则}
+  queueNote: {en: "Each finding opens its passage in the private repository; the pinned text is not copied here.", zh: 每项差异链接到私有仓库中的原文位置；固定来源的文本不在此转载。}
+  grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
+  gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
+  near: {en: In the current and next stages, zh: 当前与下一阶段}
+  notStarted: {en: Findings not yet ruled, zh: 差异尚未裁定}
+  stepOf: {en: "{step}, step {n} of 5", zh: "{step}，第 {n} 步，共 5 步"}
   ledger: {en: Rule ledger, zh: 规则账本}
   ledgerEmpty: {en: No rule is registered yet. The first will come with the first slice., zh: 尚未登记任何规则。第一条规则将随第一个切片登记。}
   decisions: {en: Decisions, zh: 决定}
@@ -40,11 +40,17 @@ impact:
   "yes": {en: changes play, zh: 会影响游戏}
   possibly: {en: possibly changes play, zh: 也许影响游戏}
   unsure: {en: effect unsure, zh: 影响不确定}
+steps:
+  findings_ruled: {en: Findings ruled, zh: 差异已裁定}
+  registered: {en: Rules registered, zh: 规则已登记}
+  fixtures: {en: Fixtures written, zh: 用例已编写}
+  implemented: {en: Implemented, zh: 已实现}
+  reviewed: {en: Reviewed, zh: 已复核}
 scripts:
-  Trouble Brewing: {en: Trouble Brewing, zh: 暗流涌动}
-  Bad Moon Rising: {en: Bad Moon Rising, zh: 黯月初升}
-  Sects & Violets: {en: Sects & Violets, zh: 梦殒春宵}
-  General rules: {en: General rules, zh: 通用规则}
+  tb: {en: Trouble Brewing, zh: 暗流涌动}
+  bmr: {en: Bad Moon Rising, zh: 黯月初升}
+  snv: {en: Sects & Violets, zh: 梦殒春宵}
+  general: {en: General rules, zh: 通用规则}
 rows:
   jinxes: {en: Jinxes, zh: 相克规则}
 topics:
@@ -63,7 +69,6 @@ topics:
   Storyteller authority and general principles: {en: Storyteller authority and general principles, zh: 说书人的权威与一般原则}
   Other glossary definitions that differ: {en: Other glossary definitions that differ, zh: 其他有差异的术语定义}
   Glossary terms: {en: Glossary terms, zh: 术语}
-slice: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman]
 # `cargo next`: role names and item phrases. {x} marks a value filled in by the code.
 next:
   role_owner: {en: owner, zh: 所有者}
