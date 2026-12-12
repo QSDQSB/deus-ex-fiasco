@@ -1,0 +1,85 @@
+id: tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players
+title: The Drunk who thinks they are the Washerwoman is woken with her prompt and may be shown wrong players, but only a Townsfolk
+ruleset: tb
+rules: [TB-WASHERWOMAN-LEARNS, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and the
+    vocabulary; no implementation code was read. Six players (D75: 3/1/1/1),
+    seats 1 to 6: p1 the Drunk, who thinks they are the Washerwoman
+    (TB-DRUNK-SETUP; no other player is the Washerwoman, D56), p2 Empath, p3
+    Imp, p4 Virgin, p5 Scarlet Woman, p6 Soldier. Opening: CloseEyes and Dusk
+    for night 1 (D70); six players, so no Minion or Demon info; the
+    first-night sheet (zh-wiki-night-order 首个夜晚, D26) gives 洗衣妇 then 共情者,
+    and no other character here acts on the first night. The Drunk "wakes to
+    act" as the Washerwoman would (TB-DRUNK-ACTS-AS-TOWNSFOLK, en-wiki-drunk
+    How to Run; zh-wiki-drunk 运作方式), so p1 is asked with WasherwomanLearns,
+    as drunk.rs says (the Drunk has no prompt of their own). Under
+    TB-DRUNK-FALSE-INFO (en-wiki-drunk Summary, "the Storyteller may give them
+    false information instead"; zh-wiki-drunk 角色简介) every answer of the form
+    the Washerwoman's ability gives is allowed, true or false, and nothing
+    outside that form. The form is two players and a Townsfolk
+    (en-wiki-washerwoman, "1 of 2 players is a particular Townsfolk";
+    zh-wiki-washerwoman 角色能力, "两名玩家和一个镇民角色"). So p3 the Imp marked as the
+    Virgin and p5 the Scarlet Woman WRONG, wrong players with a Townsfolk that
+    is in play, is accepted and recorded as shown to p1. Refused: the Saint
+    (an Outsider) and the Scarlet Woman (a Minion) as the character shown, and
+    the same player as both. Then the Empath.
+assumptions:
+  - The options of the Drunk's WasherwomanLearns prompt are not asserted; whether the false Townsfolk must be on the script is not settled by the sources.
+  - The answer and event are the Washerwoman's, naming the Drunk's player as `washerwoman`, as in the Drunk's Empath fixtures.
+  - The rule ids cited and the decision kind are not asserted; the entries do not say which of TB-WASHERWOMAN-LEARNS, TB-DRUNK-ACTS-AS-TOWNSFOLK or TB-DRUNK-FALSE-INFO is cited.
+  - TB-WASHERWOMAN-MALFUNCTION is not listed. Its title says "drunk", and the Chinese passage (醉酒) may mean the Drunk who thinks they are the Washerwoman, but the Drunk registry separates the Drunk (a character) from being drunk (a state); the outcome here is the same either way.
+  - The Empath's prompt is asserted only by type and player.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: empath, p3: imp, p4: virgin, p5: scarletwoman, p6: soldier }
+  drunk: [{ player: p1, townsfolk: washerwoman }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Drunk is woken at the Washerwoman's place with her prompt.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: The Saint is an Outsider; the Washerwoman's ability shows a Townsfolk.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Scarlet Woman is a Minion; the Washerwoman's ability shows a Townsfolk.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Still two different players.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p3, character: virgin } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp and the Scarlet Woman, said to include the Virgin, who is p4; then the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p3, wrong: p5, character: virgin } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }

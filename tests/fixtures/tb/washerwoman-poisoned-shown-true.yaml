@@ -1,0 +1,75 @@
+id: tb.washerwoman-poisoned-shown-true
+title: A poisoned Washerwoman may still be shown true information
+ruleset: tb
+rules: [TB-WASHERWOMAN-MALFUNCTION, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and the
+    vocabulary; no implementation code was read. Five players (D75: 3/0/1/1),
+    seats 1 to 5: p1 Washerwoman, p2 Empath, p3 Poisoner, p4 Virgin, p5 Imp.
+    Opening: CloseEyes and Dusk for night 1 (D70); five players, so no Minion
+    or Demon info; the first-night sheet (zh-wiki-night-order 首个夜晚, D26)
+    gives 投毒者, 洗衣妇, 共情者. The Poisoner chooses p1, who is poisoned
+    (TB-POISONER-CHOICE, TB-POISONER-POISONS). The poisoned Washerwoman is
+    still woken with her own prompt (TB-WASHERWOMAN-MALFUNCTION, required;
+    GEN-DRUNK-POISON-NOT-TOLD). TB-WASHERWOMAN-MALFUNCTION permits "or true
+    information", and the forbidden clause bars the engine choosing between
+    true and false; the general rule is "may", not "must"
+    (GEN-DRUNK-POISON-FALSE-INFO; en-wiki-states, "you can give them incorrect
+    information"). So the true answer, p4 marked TOWNSFOLK as the Virgin and
+    p5 the Imp WRONG, is accepted and recorded as shown. A character that is
+    not a Townsfolk (the Poisoner) is refused (TB-WASHERWOMAN-MALFUNCTION,
+    forbidden). Then the Empath, next on the sheet.
+assumptions:
+  - The options of the poisoned Washerwoman's prompt are not asserted (see tb.washerwoman-poisoned-shown-wrong-players-and-character); the rule ids and decision kind are not asserted.
+  - The Poisoner's and Empath's prompts are asserted only by type and player; their own fixtures cover them.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: empath, p3: poisoner, p4: virgin, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Washerwoman; she is still woken with her own prompt.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: The Poisoner is not a Townsfolk, so it cannot be shown even as false information.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: poisoner } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true information is still allowed; then the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p5, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p4, wrong: p5, character: virgin } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }
