@@ -55,7 +55,7 @@ fn stopped(report: &Report) -> bool {
 
 #[test]
 fn the_poisoner_choosing_the_recluse_asks_no_registration() {
-    let mut game = start(&["poisoner", "recluse", "imp", "mayor", "virgin"]);
+    let mut game = start(&["poisoner", "recluse", "imp", "mayor", "virgin", "soldier"]);
     let night = dusk(&mut game);
     let report = answer(
         &mut game,
@@ -81,8 +81,31 @@ fn the_chef_stops_when_the_players_were_told_beforehand() {
 
 #[test]
 fn the_investigator_stops_with_the_spy_and_another_minion() {
-    let mut game = start(&["investigator", "spy", "poisoner", "imp", "mayor"]);
-    let night = dusk(&mut game);
+    // Two Minions need ten players (GEN-SETUP-TYPE-COUNTS), so Minion and
+    // Demon info come first.
+    let mut game = start(&[
+        "investigator",
+        "spy",
+        "poisoner",
+        "imp",
+        "mayor",
+        "soldier",
+        "virgin",
+        "monk",
+        "slayer",
+        "ravenkeeper",
+    ]);
+    let minion_info = dusk(&mut game);
+    let demon_info = answer(
+        &mut game,
+        &minion_info,
+        json!({ "type": "MinionInfoShown" }),
+    );
+    let night = answer(
+        &mut game,
+        &demon_info,
+        json!({ "type": "DemonInfoShown", "bluffs": ["chef", "empath", "washerwoman"] }),
+    );
     let report = answer(
         &mut game,
         &night,
@@ -93,7 +116,14 @@ fn the_investigator_stops_with_the_spy_and_another_minion() {
 
 #[test]
 fn the_investigator_asks_the_recluse_registration_first() {
-    let mut game = start(&["investigator", "recluse", "poisoner", "imp", "mayor"]);
+    let mut game = start(&[
+        "investigator",
+        "recluse",
+        "poisoner",
+        "imp",
+        "mayor",
+        "soldier",
+    ]);
     let night = dusk(&mut game);
     let report = answer(
         &mut game,
@@ -133,14 +163,8 @@ fn a_drunk_undertaker_with_nobody_executed_stops() {
 }
 
 #[test]
-fn an_empath_with_one_other_player_stops() {
-    let mut game = start(&["empath", "imp"]);
-    assert!(stopped(&dusk(&mut game)));
-}
-
-#[test]
 fn a_slayer_shot_during_a_vote_is_refused() {
-    let mut game = start(&["slayer", "imp", "mayor", "virgin", "saint"]);
+    let mut game = start(&["slayer", "imp", "mayor", "virgin", "saint", "scarletwoman"]);
     let day = dusk(&mut game);
     let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
     let vote = answer(

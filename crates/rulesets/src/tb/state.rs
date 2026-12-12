@@ -224,6 +224,12 @@ pub struct State {
     pub spent_virgins: BTreeSet<PlayerId>,
     /// The Slayers whose ability is spent (TB-SLAYER-SPENT).
     pub spent_slayers: BTreeSet<PlayerId>,
+    /// Each Fortune Teller's Red Herring, from its choice to its end
+    /// (TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-RED-HERRING-ENDS).
+    pub red_herrings: BTreeMap<PlayerId, PlayerId>,
+    /// The two players each Fortune Teller chose this night
+    /// (TB-FORTUNETELLER-CHOICE).
+    pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
 }
 
 impl State {
@@ -288,7 +294,7 @@ impl State {
                 ));
             }
         }
-        check_baron(&players, &mut problems);
+        check_type_counts(config.players.len(), &players, &mut problems);
         if problems.is_empty() {
             Ok(State {
                 players,
@@ -313,6 +319,8 @@ impl State {
                 master: None,
                 spent_virgins: BTreeSet::new(),
                 spent_slayers: BTreeSet::new(),
+                red_herrings: BTreeMap::new(),
+                fortune_teller_choices: BTreeMap::new(),
             })
         } else {
             Err(problems)
@@ -503,25 +511,50 @@ const TYPE_COUNTS: [[usize; 4]; 11] = [
     [9, 2, 3, 1],
 ];
 
-/// TB-BARON-PLUS-TWO-OUTSIDERS: with the Baron in play, the counts of actual
-/// characters (the Drunk an Outsider) are the table's, two Townsfolk turned
-/// into Outsiders.
-// shortcut: the table is enforced only with the Baron in play; two fixtures (tb.drunkenness-poisoned-spy-no-registration, tb.phases-first-night-order-then-dawn) have setups it refuses, so GEN-SETUP-TYPE-COUNTS waits for them to be revised.
-fn check_baron(players: &[PlayerState], problems: &mut Vec<String>) {
-    if !players.iter().any(|p| p.is("baron")) {
-        return;
-    }
-    let count = players.len();
-    let Some(row) = count
-        .checked_sub(5)
-        .and_then(|at| TYPE_COUNTS.get(at.min(TYPE_COUNTS.len() - 1)))
-    else {
+/// Trouble Brewing's fewest players (GEN-SETUP-TB-MIN-PLAYERS).
+const MIN_PLAYERS: usize = 5;
+
+/// The most players with a character from the bag (GEN-SETUP-OVER-FIFTEEN).
+const MAX_FROM_BAG: usize = 15;
+
+/// The game's `count` players, then the counts of the actual characters of
+/// `players` (the Drunk an Outsider) by type: the table's for that number
+/// (GEN-SETUP-TYPE-COUNTS, D75), two Townsfolk turned into Outsiders while the
+/// Baron is in play (TB-BARON-PLUS-TWO-OUTSIDERS).
+fn check_type_counts(count: usize, players: &[PlayerState], problems: &mut Vec<String>) {
+    if count < MIN_PLAYERS {
         problems.push(format!(
-            "The setup sheet has no counts for {count} players (GEN-SETUP-TYPE-COUNTS). / 开局配置表没有 {count} 名玩家的人数（GEN-SETUP-TYPE-COUNTS）。"
+            "Trouble Brewing needs five or more players; this game has {count} (GEN-SETUP-TB-MIN-PLAYERS). / 《暗流涌动》需要五名或更多玩家；本局有 {count} 名（GEN-SETUP-TB-MIN-PLAYERS）。"
         ));
         return;
+    }
+    if count > MAX_FROM_BAG {
+        // Travellers have no vocabulary yet, so every player has a character
+        // from the bag.
+        problems.push(format!(
+            "{count} players have characters from the bag; beyond fifteen every player is a Traveller, and Travellers are not implemented (GEN-SETUP-OVER-FIFTEEN). / {count} 名玩家持有袋中角色；超过十五名时，超出的玩家都是旅行者，而旅行者尚未实现（GEN-SETUP-OVER-FIFTEEN）。"
+        ));
+        return;
+    }
+    // A player refused above is already a problem; the counts would only
+    // repeat it.
+    let Some(row) = TYPE_COUNTS
+        .get(count - MIN_PLAYERS)
+        .filter(|_| players.len() == count)
+    else {
+        return;
     };
-    let expected = [row[0] - 2, row[1] + 2, row[2], row[3]];
+    let baron = players.iter().any(|p| p.is("baron"));
+    let (expected, rule, with, with_zh) = if baron {
+        (
+            [row[0] - 2, row[1] + 2, row[2], row[3]],
+            "TB-BARON-PLUS-TWO-OUTSIDERS",
+            "With the Baron, ",
+            "男爵在场时，",
+        )
+    } else {
+        (*row, "GEN-SETUP-TYPE-COUNTS", "", "")
+    };
     let actual = [Team::Townsfolk, Team::Outsider, Team::Minion, Team::Demon].map(|wanted| {
         players
             .iter()
@@ -532,7 +565,7 @@ fn check_baron(players: &[PlayerState], problems: &mut Vec<String>) {
         let [t, o, m, d] = expected;
         let [at, ao, am, ad] = actual;
         problems.push(format!(
-            "With the Baron, {count} players need {t} Townsfolk, {o} Outsiders, {m} Minions and {d} Demon; this setup has {at}, {ao}, {am}, {ad} (TB-BARON-PLUS-TWO-OUTSIDERS). / 男爵在场时，{count} 名玩家需要 {t} 名镇民、{o} 名外来者、{m} 名爪牙和 {d} 名恶魔；此配置为 {at}、{ao}、{am}、{ad}（TB-BARON-PLUS-TWO-OUTSIDERS）。"
+            "{with}{count} players need {t} Townsfolk, {o} Outsiders, {m} Minions and {d} Demon; this setup has {at}, {ao}, {am}, {ad} ({rule}). / {with_zh}{count} 名玩家需要 {t} 名镇民、{o} 名外来者、{m} 名爪牙和 {d} 名恶魔；此配置为 {at}、{ao}、{am}、{ad}（{rule}）。"
         ));
     }
 }

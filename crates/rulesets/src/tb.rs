@@ -1,12 +1,14 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
 //! Drunk, the Spy, the Recluse's registrations, the Monk, the Soldier, the
-//! Undertaker, the Ravenkeeper, the Imp, the Mayor's redirect and the Butler
-//! reach at night, and nominations, the vote, the execution and the death it
-//! causes reach by day (M1b, M1c), with the Virgin, the Saint and the Slayer,
-//! the Scarlet Woman becoming the Demon and being told, the Mayor's win at
-//! dusk and the end of the game after any death; the Baron's setup is
-//! checked when the game is created. Everything else stops with
+//! Undertaker, the Ravenkeeper, the Imp, the Mayor's redirect, the Butler and
+//! the Fortune Teller (with the Red Herring chosen before night 1) reach at
+//! night, and nominations, the vote, the execution and the death it causes
+//! reach by day (M1b, M1c), with the Virgin, the Saint and the Slayer, the
+//! Scarlet Woman becoming the Demon and being told, the Mayor's win at dusk
+//! and the end of the game after any death; the setup (player count, the
+//! setup sheet's counts, the Baron's and the Drunk's adjustments) is checked
+//! when the game is created. Everything else stops with
 //! [`Step::Unsupported`] at
 //! its place in the night order or the day.
 //!
@@ -62,6 +64,7 @@ pub enum Event {
     Virgin(VirginEvent),
     Slayer(SlayerEvent),
     Mayor(MayorEvent),
+    FortuneTeller(FortuneTellerEvent),
     GameEnd(GameEndEvent),
 }
 
@@ -87,6 +90,7 @@ pub enum Prompt {
     Ability(AbilityPrompt),
     ScarletWoman(ScarletWomanPrompt),
     Mayor(MayorPrompt),
+    FortuneTeller(FortuneTellerPrompt),
     GameEnd(GameEndPrompt),
 }
 
@@ -113,6 +117,7 @@ pub enum Answer {
     ScarletWoman(ScarletWomanAnswer),
     Mayor(MayorAnswer),
     Slayer(SlayerAnswer),
+    FortuneTeller(FortuneTellerAnswer),
     GameEnd(GameEndAnswer),
 }
 
@@ -1106,6 +1111,7 @@ fn answer_mayor(
         | Answer::Ability(_)
         | Answer::ScarletWoman(_)
         | Answer::Slayer(_)
+        | Answer::FortuneTeller(_)
         | Answer::GameEnd(_) => mismatched(),
     }
 }
@@ -1296,6 +1302,18 @@ fn died(
     {
         events.push(master_ended(master, butler, MasterEndReason::ButlerDied));
     }
+    // A dead Fortune Teller's Red Herring ends, and none replaces it
+    // (TB-FORTUNETELLER-RED-HERRING-ENDS).
+    if let Some(red_herring) = state.red_herrings.get(&player.id) {
+        events.push(EventDraft::new(
+            Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
+                fortune_teller: player.id.clone(),
+                player: red_herring.clone(),
+                reason: RedHerringEndReason::FortuneTellerDied,
+            }),
+            "TB-FORTUNETELLER-RED-HERRING-ENDS",
+        ));
+    }
     Ok((events, false))
 }
 
@@ -1444,8 +1462,11 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 "undertaker" if !state.acted.contains(&player.id) => {
                     Some(undertaker_turn(state, player))
                 }
+                "fortuneteller" if !state.acted.contains(&player.id) => {
+                    Some(fortune_teller_turn(state, player))
+                }
                 "empath" | "spy" | "chef" | "investigator" | "washerwoman" | "librarian"
-                | "butler" | "undertaker" => None,
+                | "butler" | "undertaker" | "fortuneteller" => None,
                 _ => Some(unsupported(
                     None,
                     "A character acting at this point of the night is not implemented. / 夜晚此时行动的角色尚未实现。",
@@ -1493,6 +1514,184 @@ fn night_step(state: &State, night: u32) -> TbStep {
         events.push(announced);
     }
     Step::Commit(events)
+}
+
+/// While preparing the first night, before the call to close eyes (D80): each
+/// Fortune Teller's Red Herring, chosen by the Storyteller from the good
+/// players (TB-FORTUNETELLER-RED-HERRING-SETUP); then night 1's dusk.
+fn start_step(state: &State) -> TbStep {
+    // By actual character: the Drunk who thinks they are the Fortune Teller
+    // has no Red Herring (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
+    let Some(fortune_teller) = state
+        .players
+        .iter()
+        .find(|p| p.is("fortuneteller") && !state.red_herrings.contains_key(&p.id))
+    else {
+        return close_eyes(1);
+    };
+    // shortcut: actual good players only; whether a Spy, who may register as good, may be chosen is not settled (the entry leaves it to the rule of registration), widen once ruled.
+    storyteller(
+        "TB-FORTUNETELLER-RED-HERRING-SETUP",
+        Prompt::FortuneTeller(FortuneTellerPrompt::ChooseRedHerring {
+            fortune_teller: fortune_teller.id.clone(),
+            options: state
+                .players
+                .iter()
+                .filter(|p| p.alignment == Alignment::Good)
+                .map(|p| p.id.clone())
+                .collect(),
+        }),
+    )
+}
+
+/// The Fortune Teller's choice of any two players, alive or dead, themself
+/// included (TB-FORTUNETELLER-CHOICE), then the answer they are shown
+/// (TB-FORTUNETELLER-LEARNS). The Drunk who thinks they are the Fortune
+/// Teller is woken the same way (TB-DRUNK-ACTS-AS-TOWNSFOLK).
+fn fortune_teller_turn(state: &State, fortune_teller: &PlayerState) -> TbStep {
+    let drunk = fortune_teller.is("drunk");
+    let Some(players) = state.fortune_teller_choices.get(&fortune_teller.id) else {
+        return ask(
+            DecisionKind::PlayerAction,
+            Owner::Player {
+                player: fortune_teller.id.clone(),
+            },
+            if drunk {
+                "TB-DRUNK-ACTS-AS-TOWNSFOLK"
+            } else {
+                "TB-FORTUNETELLER-CHOICE"
+            },
+            Prompt::FortuneTeller(FortuneTellerPrompt::FortuneTellerChooses {
+                fortune_teller: fortune_teller.id.clone(),
+                options: every_player(state),
+            }),
+        );
+    };
+    let prompt = |options| {
+        Prompt::FortuneTeller(FortuneTellerPrompt::FortuneTellerLearns {
+            fortune_teller: fortune_teller.id.clone(),
+            players: players.clone(),
+            options,
+        })
+    };
+    let both = || vec![FortuneTellerResult::Yes, FortuneTellerResult::No];
+    // Either answer may be shown (TB-DRUNK-FALSE-INFO,
+    // GEN-DRUNK-POISON-FALSE-INFO); no registration changes that (D76).
+    if drunk {
+        return storyteller("TB-DRUNK-FALSE-INFO", prompt(both()));
+    }
+    if fortune_teller.poisoned_by.is_some() {
+        return storyteller("TB-FORTUNETELLER-LEARNS", prompt(both()));
+    }
+    let red_herring = state.red_herrings.get(&fortune_teller.id);
+    let chosen: Vec<&PlayerState> = players.iter().filter_map(|id| state.player(id)).collect();
+    // A dead Demon counts, and the Red Herring stays one after its death
+    // (TB-FORTUNETELLER-RED-HERRING-STAYS).
+    let mut yes = chosen
+        .iter()
+        .any(|p| Some(&p.id) == red_herring || State::is_demon(p));
+    // Only the Recluse may register as a Demon (D64; the Spy never does,
+    // D76), asked first and only while the answer still depends on it (D65).
+    if !yes {
+        let context = registration_context(fortune_teller, "fortuneteller");
+        for recluse in chosen
+            .iter()
+            .filter(|p| p.is("recluse") && may_register_otherwise(p))
+        {
+            match registered_character(state, &context, recluse) {
+                Ok(character) if is_demon(&character) => {
+                    yes = true;
+                    break;
+                }
+                Ok(_) => {}
+                Err(ask) => return Step::Suspend(vec![*ask]),
+            }
+        }
+    }
+    let result = if yes {
+        FortuneTellerResult::Yes
+    } else {
+        FortuneTellerResult::No
+    };
+    storyteller("TB-FORTUNETELLER-LEARNS", prompt(vec![result]))
+}
+
+fn answer_fortune_teller(
+    state: &State,
+    prompt: &FortuneTellerPrompt,
+    answer: &Answer,
+    rule: &str,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let one = |event| Ok(vec![EventDraft::new(Event::FortuneTeller(event), rule)]);
+    match prompt {
+        FortuneTellerPrompt::ChooseRedHerring {
+            fortune_teller,
+            options,
+        } => {
+            let Answer::FortuneTeller(FortuneTellerAnswer::RedHerringChosen { player }) = answer
+            else {
+                return mismatched();
+            };
+            offered(options, player)?;
+            one(FortuneTellerEvent::RedHerringChosen {
+                fortune_teller: fortune_teller.clone(),
+                player: player.clone(),
+            })
+        }
+        FortuneTellerPrompt::FortuneTellerChooses {
+            fortune_teller,
+            options,
+        } => {
+            let Answer::FortuneTeller(FortuneTellerAnswer::FortuneTellerChose { players }) = answer
+            else {
+                return mismatched();
+            };
+            let [first, second] = players;
+            offered(options, first)?;
+            offered(options, second)?;
+            if first == second {
+                return Err(String::from(
+                    "Choose two different players. / 须选择两名不同的玩家。",
+                ));
+            }
+            one(FortuneTellerEvent::FortuneTellerChose {
+                fortune_teller: fortune_teller.clone(),
+                players: players.clone(),
+            })
+        }
+        FortuneTellerPrompt::FortuneTellerLearns {
+            fortune_teller,
+            players,
+            options,
+        } => {
+            let Answer::FortuneTeller(FortuneTellerAnswer::FortuneTellerShown { result }) = answer
+            else {
+                return mismatched();
+            };
+            offered(options, result)?;
+            let mut draft = EventDraft::new(
+                Event::FortuneTeller(FortuneTellerEvent::FortuneTellerShown {
+                    fortune_teller: fortune_teller.clone(),
+                    result: *result,
+                }),
+                rule,
+            );
+            if rule == "TB-FORTUNETELLER-LEARNS" {
+                if poisoned(state, fortune_teller) {
+                    draft.rules.push(RuleId::new("GEN-DRUNK-POISON-FALSE-INFO"));
+                } else if state
+                    .red_herrings
+                    .get(fortune_teller)
+                    .is_some_and(|red_herring| players.contains(red_herring))
+                {
+                    draft
+                        .rules
+                        .push(RuleId::new("TB-FORTUNETELLER-RED-HERRING-STAYS"));
+                }
+            }
+            Ok(vec![draft])
+        }
+    }
 }
 
 /// The Storyteller's signal that the players have closed their eyes for
@@ -2130,6 +2329,7 @@ fn answer_nomination(
             | Answer::Ability(_)
             | Answer::ScarletWoman(_)
             | Answer::Mayor(_)
+            | Answer::FortuneTeller(_)
             | Answer::GameEnd(_) => mismatched(),
         },
     }
@@ -2166,6 +2366,33 @@ impl Ruleset for Tb {
                 state.mayor_substitute = None;
                 state.died_tonight.clear();
                 state.death_triggers.clear();
+                state.fortune_teller_choices.clear();
+            }
+            Event::FortuneTeller(FortuneTellerEvent::RedHerringChosen {
+                fortune_teller,
+                player,
+            }) => {
+                state
+                    .red_herrings
+                    .insert(fortune_teller.clone(), player.clone());
+            }
+            Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
+                fortune_teller, ..
+            }) => {
+                state.red_herrings.remove(fortune_teller);
+            }
+            Event::FortuneTeller(FortuneTellerEvent::FortuneTellerChose {
+                fortune_teller,
+                players,
+            }) => {
+                state
+                    .fortune_teller_choices
+                    .insert(fortune_teller.clone(), players.clone());
+            }
+            Event::FortuneTeller(FortuneTellerEvent::FortuneTellerShown {
+                fortune_teller, ..
+            }) => {
+                state.acted.insert(fortune_teller.clone());
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
@@ -2460,8 +2687,9 @@ impl Ruleset for Tb {
             };
         }
         match state.phase {
-            // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE).
-            Phase::Start => close_eyes(1),
+            // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE),
+            // once the first night is prepared (D80).
+            Phase::Start => start_step(state),
             Phase::Night(night) => night_step(state, night),
             Phase::Day(day, nominations) => day_step(state, day, nominations),
         }
@@ -2495,6 +2723,7 @@ impl Ruleset for Tb {
         }
         match &decision.prompt {
             Prompt::Phase(prompt) => answer_phase(state, prompt, answer, rule),
+            Prompt::FortuneTeller(prompt) => answer_fortune_teller(state, prompt, answer, rule),
             Prompt::Nomination(prompt) => answer_nomination(state, prompt, answer, rule),
             Prompt::Vote(VotePrompt::RecordVote { nominee, may_vote }) => {
                 let Answer::Vote(VoteAnswer::Voted { voters }) = answer else {
@@ -2946,6 +3175,7 @@ impl Ruleset for Tb {
                     | Answer::ScarletWoman(_)
                     | Answer::Mayor(_)
                     | Answer::Slayer(_)
+                    | Answer::FortuneTeller(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }
@@ -3032,6 +3262,7 @@ impl Ruleset for Tb {
                     | Answer::ScarletWoman(_)
                     | Answer::Mayor(_)
                     | Answer::Slayer(_)
+                    | Answer::FortuneTeller(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }
