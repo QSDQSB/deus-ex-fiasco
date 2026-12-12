@@ -1,7 +1,7 @@
 id: tb.investigator.drunk-thinks-investigator-shown-true
 title: The Drunk who thinks they are the Investigator is woken as the Investigator, offered false answers too, and may be shown the truth
 ruleset: tb
-rules: [TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+rules: [TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO, TB-INVESTIGATOR-LEARNS, TB-INVESTIGATOR-ZERO]
 provenance:
   independent: true
   basis: >-
