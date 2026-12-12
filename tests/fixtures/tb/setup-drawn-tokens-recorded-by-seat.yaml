@@ -28,7 +28,7 @@ provenance:
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
-  - The view lists every player in seat order (View's doc comment), and may be asserted on the opening step; `thinks` and `poisoned_by` serialise as null when absent, as earlier fixtures assert `poisoned_by: null`.
+  - 'The view lists every player in seat order (View''s doc comment), and may be asserted on the opening step; `thinks` and `poisoned_by` serialise as null when absent, as earlier fixtures assert `poisoned_by: null`.'
 players:
   - { id: zoe, seat: 1, name: Zoe }
   - { id: yann, seat: 2, name: Yann }
