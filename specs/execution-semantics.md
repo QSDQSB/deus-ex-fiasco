@@ -6,7 +6,7 @@ This describes the kernel in `crates/engine` as it is built. It implements the p
 
 A `Game<R>` is immutable data for ruleset `R`: the config, the setup, the log, the ruleset's state and the pending decisions. Its fields are private, and every transition returns a new `Game` and leaves the old one usable.
 
-The log is the single ordered timeline. It holds four kinds of entry, numbered 0, 1, 2, … in the order they were made, and is only ever appended to:
+The log is the single ordered timeline. It holds five kinds of entry, numbered 0, 1, 2, … in the order they were made, and is only ever appended to:
 
 | Entry | Meaning |
 | --- | --- |
@@ -14,6 +14,7 @@ The log is the single ordered timeline. It holds four kinds of entry, numbered 0
 | `decision` | A point where the engine stopped for a human |
 | `input` | An accepted human input, answering one decision |
 | `branch` | The Storyteller went back to an earlier point and continued from there (D40) |
+| `override` | The Storyteller changed the actual state by a manual override (D38) |
 
 Each entry has a parent: a branch's parent is the entry it returns to, any other entry's parent is the entry before it. The **active branch** is the path from the last entry back to the first. Every other entry is **left**: kept, never rewritten, and still a point that can be returned to. `Game::active` lists the active branch.
 
@@ -21,7 +22,7 @@ The state version is the length of the log, so every accepted act, a branch incl
 
 ## What a ruleset provides
 
-A ruleset is a marker type implementing `Ruleset` (`crates/engine/src/ruleset.rs`). It defines its own vocabulary as types: `Setup`, `State`, `Event`, `Prompt` (what a decision asks, including the legal answers), `Answer`, `Outcome` and `View`. Its functions take no `self`, so a ruleset has no state of its own.
+A ruleset is a marker type implementing `Ruleset` (`crates/engine/src/ruleset.rs`). It defines its own vocabulary as types: `Setup`, `State`, `Event`, `Prompt` (what a decision asks, including the legal answers), `Answer`, `Outcome`, `Change` (what a manual override may change) and `View`. Its functions take no `self`, so a ruleset has no state of its own.
 
 | Function | Role |
 | --- | --- |
@@ -29,11 +30,12 @@ A ruleset is a marker type implementing `Ruleset` (`crates/engine/src/ruleset.rs
 | `apply(&mut state, event)` | The only place state changes |
 | `step(&state)` | What happens next when nothing is pending |
 | `answer(&state, decision, answer)` | The events a legal answer causes, or why the answer is not legal |
+| `manual_override(&state, status, change)` | The events that carry out a manual override, or why it cannot be applied where the game stands |
 | `view(&state)` | The Storyteller's ground-truth snapshot, read by fixtures and interfaces |
 
 `step` returns one of four things: `Commit` some events, `Suspend` on one or more decisions, `Terminal` with an outcome, or `Unsupported` with a message.
 
-Because only `apply` can change state, the state is always the fold of the events on the active branch, and the pending decisions are the decisions on the active branch that no input on it answers. `Game::rebuild` reconstructs a game from its log alone, with the same fold that a branch uses. `replay` re-executes the recorded acts (`Act`: every input and every branch, in log order) from the initial state; `Game::acts` reads them from the log. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
+Because only `apply` can change state, the state is always the fold of the events on the active branch, and the pending decisions are the decisions on the active branch that no input on it answers. `Game::rebuild` reconstructs a game from its log alone, with the same fold that a branch uses. `replay` re-executes the recorded acts (`Act`: every input, branch and override, in log order) from the initial state; `Game::acts` reads them from the log. These are the two different checks of `architecture.md` §7, and the harness runs both on every fixture.
 
 ## One transition
 
@@ -49,7 +51,7 @@ Because only `apply` can change state, the state is always the fold of the event
 
 `game.branch(Branch { state_version, to })`:
 
-1. Check it. It must quote the current state version (`STALE_INPUT`), and `to` must be a point where the game rested: an entry followed in the log by an input or a branch. Anything else is `INVALID_INPUT`: an entry that does not exist, the entry the game rests at now, or a point inside an automatic resolution (between an input and its events, inside a batch of events, between two decisions issued together), whose state the game never waited in. A refused branch applies nothing.
+1. Check it. It must quote the current state version (`STALE_INPUT`), and `to` must be a point where the game rested: an entry followed in the log by an input, a branch or an override. Anything else is `INVALID_INPUT`: an entry that does not exist, the entry the game rests at now, or a point inside an automatic resolution (between an input and its events, inside a batch of events, between two decisions issued together), whose state the game never waited in. A refused branch applies nothing.
 2. Append the `branch` entry. State and pending decisions are the fold of the new active branch, which ends at `to`.
 3. Resolve as `advance` does. From a resting point this appends nothing: the game is again suspended, terminal or blocked as it was there. A point where the game stopped at `STEP_LIMIT` is the exception: resolving again appends another run of events, as `advance` does.
 
@@ -57,9 +59,22 @@ A wrong entry is repaired by branching to the point before it and entering the r
 
 Still open, as D40 says: what the engine does about information already told to players on a branch that was left. Delivered information is not modelled yet, and a branch is the Storyteller's explicit act, so the engine neither warns nor guesses.
 
+## Manual override (D35, D37, D38, D54)
+
+`game.manual_override(ManualOverride { state_version, reason, replaces, change })`, at any point: suspended, blocked or ended.
+
+1. Check it. It must quote the current state version (`STALE_INPUT`) and give a reason that is not blank (`INVALID_INPUT`). The ruleset's `manual_override` turns `change` into events, given where the game stands (`status`), so that a change D35 allows only past a gap can be refused elsewhere; its refusal is `INVALID_INPUT`, and so is a change that yields no events. A refused override applies nothing.
+2. Append the `override` entry and withdraw every pending decision: it was asked of the state before the change, and its legal answers may no longer hold. A withdrawn decision cannot be answered (`UNKNOWN_DECISION`).
+3. Commit the events, each caused by the override entry and citing no rule. They change the actual state, through `apply`, like any event.
+4. Resolve as `advance` does: `step` asks again from the changed state.
+
+`change` is in the ruleset's own words, so a recorded override means the same thing when replayed (D37). `replaces` names the rules whose outcome the override replaced (D38); nothing checks it yet. An override that changes nothing is refused, so a "skip the step" past a gap (D35) must be a change that commits an event. Because an override withdraws whatever was pending, `step` must be right from any state, including one reached when only some of the decisions it asked together were answered.
+
+An override is a human act: the entry before it is a resting point, so a branch can return to before it (an undo) or to after it.
+
 ## What the kernel enforces
 
-- An event must cite at least one rule, and a cause must be an earlier entry on the active branch.
+- An event must cite at least one rule or be caused by a manual override (D38), and a cause must be an earlier entry on the active branch.
 - A step must commit at least one event or suspend on at least one decision.
 - Breaking either is a `RULESET_FAULT`: the transition applies nothing and reports the defect. The kernel does not panic, because it may be running beside a live game.
 - A game can only be created for the ruleset id and version its config names.
@@ -72,11 +87,7 @@ Determinism is structural. The core crates are `no_std`, and clippy forbids the 
 
 ## Not designed yet
 
-- **Overrides.** Decided (`decisions.md` D35, D37, D38) and not built; until they are, a `BLOCKED` game can only branch back. The design, to be tested against the first slice:
-  - *Two kinds of cause.* An event cites rule ids, or the accepted manual override that caused it (D38). The kernel refuses an event with neither, as now.
-  - *Manual override* (D35, D37, D38). An input the Storyteller may give at any time, not only in answer to a pending decision, so the kernel accepts it with nothing pending. It carries a reason and a list of changes to what the grimoire shows: a player's character, alignment, life or death, reminders. The ruleset turns it into events that change the actual state; each records the status before and after, and names any rule whose outcome it replaced. The log reads "at this point a manual override was made, and this is what changed". The ledger counts overrides per rule, so a gap covered by hand shows up as a rule to register.
-  - *Closed set past a gap* (D35). When the engine is `BLOCKED`, the Storyteller may also record information given, a registration, or skip the step, each with a reason, as ruleset-defined override events with the same cause.
-  - *One kind of act.* An override is a third `Act`, with the same state-version check and the same replay path as an input and a branch.
+- **What overrides leave for later.** The ledger's count of overrides per rule (D35, D38) and a check that `replaces` names registered rules need fixtures that contain overrides; fixtures cannot yet express a branch or an override. The Blood on the Clocktower `Change` (the statuses of D37, and D35's closed set past a gap apart from the free edit) is written with the first slice's player state.
 - **Player views and observations.** Decisions carry a visibility field, but nothing filters by recipient, and delivered information is not yet modelled apart from the `DeliveryConfirmation` decision kind.
 - **Player state, abilities and effects.** `architecture.md` §4 lists them. Their types are to come out of the vertical slice.
 - **Randomness.** No ruleset needs it yet. If one does, the outcome must be a recorded input or come from seeded state held in the game.

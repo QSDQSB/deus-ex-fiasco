@@ -76,12 +76,14 @@ Notes from the comparison:
 - English: "Here, the {{Good|Recluse}} is registering as evil for the {{Evil|Imp}}-{{Evil|Recluse}} pair, but as good for the {{Evil|Poisoner}}-{{Good|Recluse}} pair."
 - Chinese: "建议说书人应该提前告知玩家，否则应该默认这种情况下要么得知“0”，要么得知“2”。"
 - Both pages give the example where a Recluse sits between the Imp and the Poisoner and the Chef learns "1". The Chinese page adds a note that this is only an illustration and that, unless the Storyteller told the players beforehand, the default result in this situation should be "0" or "2", not "1".
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: unless the Storyteller told the players beforehand, a Chef reading with a misregistering player between two evil players gives "0" or "2", not "1". / 依照中文：除非说书人提前告知玩家，当会被误认的玩家位于两名邪恶玩家之间时，厨师应得知“0”或“2”，而不是“1”。
 
 **chef.2** · clarification · could change play: yes
 
 - English: "Here, the {{Good|Recluse}} is registering as evil for the {{Evil|Imp}}-{{Evil|Recluse}} pair, but as good for the {{Evil|Poisoner}}-{{Good|Recluse}} pair."
 - Chinese: "但通常来说，我们建议按照在[[厨师]]的单次能力探查中始终保持同一阵营来进行判断，以提升[[厨师]]玩家的游戏体验。"
 - The Chinese rule-details section recommends that a misregistering player keeps one alignment for the whole of a single Chef reading. The English page has no such recommendation and its only statement on the point is the example where the Recluse registers differently in each pair.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: within one Chef reading, a player who might register falsely registers as one alignment for every pair. / 依照中文：在厨师的单次能力探查中，可能被误认的玩家对所有相邻对始终被当作同一阵营。
 
 **chef.3** · only in chinese · could change play: possibly
 
@@ -104,6 +106,7 @@ Notes from the comparison:
 - English: "You start knowing that 1 of 2 players is a particular Minion."
 - Chinese: "在你的首个夜晚，你会得知两名玩家和一个爪牙角色：这两名玩家之一是该角色（或者你会得知没有爪牙在场）。"
 - The Chinese ability text includes an alternative outcome, "(or you learn that no Minions are in play)". The English ability text has no such alternative.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Investigator learns that 1 of 2 players is a particular Minion, or learns that no Minions are in play. / 依照中文：调查员得知两名玩家之一是某个特定爪牙，或者得知没有爪牙在场。
 
 **investigator.2** · only in chinese · could change play: yes
 
@@ -111,6 +114,7 @@ Notes from the comparison:
 - Chinese: "在仅有一名爪牙且为[[间谍]]的情况下，[[调查员]]可能会将[[间谍]]当作非爪牙角色，从而得知没有爪牙在场。"
 - The Chinese page says that when the only Minion is the Spy, the Investigator may register the Spy as a non-Minion and learn that no Minions are in play. The English page has no such outcome.
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: ""You start knowing that 1 of 2 players is a particular Minion."". The outcome rests on the Chinese ability text, which adds "or you learn that no Minion is in play"; the English ability states only that the Investigator learns that 1 of 2 players is a particular Minion and has no zero outcome (unlike the English Librarian ability), so learning that no Minion is in play is not compatible with the English text.
+- Ruling: 2026-12-12, the owner, in chat. Adopt: when the only Minion is the Spy, the Investigator may register the Spy as a non-Minion and so learn that no Minions are in play. / 采纳：在仅有一名爪牙且为间谍的情况下，调查员可能会将间谍当作非爪牙角色，从而得知没有爪牙在场。
 
 **investigator.3** · only in chinese · could change play: possibly
 
@@ -118,6 +122,7 @@ Notes from the comparison:
 - Chinese: "此时有新的[[调查员]]产生时，也会因此得知“0”。"
 - The Chinese page says an Investigator created mid-game when no Minion is in play (it names the Pit-Hag as a cause) learns "0". The English page does not cover this case.
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: ""You start knowing that 1 of 2 players is a particular Minion."". The Chinese gives the Investigator a "0" outcome that comes from the Chinese ability's "or you learn that no Minion is in play" clause, which the English ability does not contain, so the two texts differ on whether the Investigator can learn "0" at all.
+- Ruling: 2026-12-12, the owner, in chat. Adopt: an Investigator created while no Minion is in play learns "0" (no Minions in play). / 采纳：没有爪牙在场时新产生的调查员会得知“0”（没有爪牙在场）。
 
 **investigator.4** · only in chinese · could change play: possibly
 
@@ -131,6 +136,7 @@ Notes from the comparison:
 - English: "put the Investigator's '''MINION''' reminder token by any Minion character token"
 - Chinese: "放置条件：放置在一个对应爪牙角色或能被当作爪牙角色的角色标记旁边。"
 - The Chinese reminder-token section allows the MINION token by a Minion character or by a character that can register as a Minion. The English How to Run names only a Minion character token (its Recluse example does show a non-Minion registering as a Minion).
+- Ruling: 2026-12-12, the session under D52. Align: the MINION reminder goes by a player whose character is that Minion or who registers as that Minion, as the English Recluse example shows; the engine records the registration, not the token. / 对齐合并：“爪牙”提示标记放在角色为该爪牙或被当作该爪牙的玩家旁，英文的陌客例子也是如此；引擎记录的是被当作的角色，而不是标记。
 
 ### washerwoman (Washerwoman / 洗衣妇)
 
@@ -153,6 +159,7 @@ Notes from the comparison:
 - English: "put the Washerwoman's '''TOWNSFOLK''' reminder token by any Townsfolk character token"
 - Chinese: "放置条件：放置在一个镇民角色或能被当作镇民角色的角色标记旁边。"
 - The Chinese reminder-token section allows the TOWNSFOLK token by a Townsfolk character or by a character that can register as a Townsfolk. The English How to Run names only a Townsfolk character token (its Spy example does show a non-Townsfolk registering as a Townsfolk).
+- Ruling: 2026-12-12, the session under D52. Align: the TOWNSFOLK reminder goes by a player whose character is a Townsfolk or who registers as one, as the English Spy example shows; as ruled for investigator.5. / 对齐合并：“镇民”提示标记放在角色为镇民或被当作镇民的玩家旁，英文的间谍例子也是如此；与 investigator.5 的裁定一致。
 
 ### librarian (Librarian / 图书管理员)
 
@@ -189,6 +196,7 @@ Notes from the comparison:
 - English: "put the Librarian's '''OUTSIDER''' reminder token by any Outsider character token"
 - Chinese: "放置条件：放置在一个对应外来者角色或能被当作外来者角色的角色标记旁边。"
 - The Chinese reminder-token section allows the OUTSIDER token by an Outsider character or by a character that can register as an Outsider. The English How to Run names only an Outsider character token.
+- Ruling: 2026-12-12, the session under D52. Align: the OUTSIDER reminder goes by a player whose character is an Outsider or who registers as one (e.g. the Spy, as ruled for spy.3); as ruled for investigator.5 and washerwoman.3. / 对齐合并：“外来者”提示标记放在角色为外来者或被当作外来者的玩家旁（例如间谍，见 spy.3 的裁定）；与 investigator.5 和 washerwoman.3 的裁定一致。
 
 ### empath (Empath / 共情者)
 
@@ -206,12 +214,14 @@ Notes from the comparison:
 - English: "The Red Herring is the same player throughout the entire game."
 - Chinese: "一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记。"
 - The English page says the Red Herring is the same player for the whole game. The Chinese rule-details section says that if the Red Herring player becomes evil, the Storyteller must choose another good player and move the token (it adds that this cannot arise in Trouble Brewing because that script has no alignment change).
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: if the Red Herring player turns evil, the Storyteller chooses another good player as the Red Herring; while that player's alignment does not change, the Red Herring stays the same. The owner asked to follow Chinese if it gives a rationale, otherwise English; it does (zh-wiki/fortuneteller.wiki:55): "the same player all game" was written for Trouble Brewing, which has no alignment change, and the ability checks a good player dynamically, as with the Widow; the English ability line also says "a good player". / 依照中文：如果“干扰项”玩家变为邪恶阵营，说书人重新选择另一名善良玩家作为“干扰项”；只要该玩家阵营不变，“干扰项”就始终不变。所有者要求：中文若有依据则依照中文，否则依照英文；中文给出了依据（zh-wiki/fortuneteller.wiki:55）：“一整场游戏中只会是同一名玩家”是针对没有阵营转变的暗流涌动而写的，占卜师的能力是动态检测善良玩家，与寡妇的情况类似；英文的能力本身也写作“一名善良玩家”。
 
 **fortuneteller.2** · ability · could change play: unsure
 
 - English: "There is a good player that registers as a Demon to you."
 - Chinese: "会有一名善良玩家始终被你的能力当作恶魔。"
 - The Chinese ability text says a good player "always" (始终) registers as a Demon "to your ability"; the English ability text has no word for "always".
+- Ruling: 2026-12-12, the session under D52. Align: "always" repeats that the Red Herring is fixed; whether it moves when that player turns evil is fortuneteller.1. / 对齐合并：“始终”只是重申“干扰项”固定不变；该玩家变为邪恶时是否更换见 fortuneteller.1。
 
 **fortuneteller.3** · only in chinese · could change play: possibly
 
@@ -253,6 +263,7 @@ Notes from the comparison:
 - English: "In smaller games, making the Fortune Teller their own Red Herring is sometimes advised, as the Fortune Teller gets more information that way."
 - Chinese: "在小型游戏中（指汀西维尔模式），我们建议你在某些情况下将占卜师本人作为“干扰项”，以使占卜师能通过这种方式得到更多信息。"
 - The Chinese advice specifies that "smaller games" means Teensyville mode; the English advice says only "smaller games".
+- Ruling: 2026-12-12, the session under D52. Align: advice only in both texts; "smaller games" means Teensyville, and it sets no rule. / 对齐合并：两边都只是建议；“小型游戏”指汀西维尔模式，不构成规则。
 
 ### undertaker (Undertaker / 送葬者)
 
@@ -261,6 +272,7 @@ Notes from the comparison:
 - English: "Each night*, you learn which character died by execution today."
 - Chinese: "每个夜晚*，你会得知今天白天死于处决的玩家的角色。"
 - The Chinese ability text says "today during the day" (今天白天); the English ability text says only "today".
+- Ruling: 2026-12-12, the session under D52. Align: "today" and "today during the day" name the same execution; whether a night execution counts is left to undertaker.2. / 对齐合并：“今天”和“今天白天”指同一次处决；夜晚的处决是否计入留给 undertaker.2。
 
 **undertaker.2** · only in chinese · could change play: possibly
 
@@ -274,6 +286,7 @@ Notes from the comparison:
 - English: "The Storyteller either does not wake the Undertaker at night, or wakes them but does not show a token."
 - Chinese: "说书人可以自行决定并提前告知玩家本场游戏将以何种方式运作。然而，不论是否唤醒[[送葬者]]，都不应该对[[侍女]]获得的消息产生影响。"
 - Both pages give the two options (do not wake, or wake and show nothing). The Chinese page adds that the Storyteller decides and tells the players in advance which way the game runs, and that the choice must not affect what the Chambermaid learns; the English page has neither addition.
+- Ruling: 2026-12-12, the owner, in chat. House rule: when nobody died by execution today, the Storyteller always wakes the Undertaker and shows no token. What this means for the Chambermaid's count is left to the Chambermaid's findings. Owner's note: "let's fix 'wake them and show nothing'." / 本地规则：当天无人死于处决时，说书人总是唤醒送葬者且不展示任何标记。这对侍女计数的影响留给侍女的差异处理。所有者的说明（原文为英文）：“固定为‘唤醒但不展示’。”
 
 **undertaker.4** · only in chinese · could change play: possibly
 
@@ -342,12 +355,14 @@ Notes from the comparison:
 - English: "Once per game, during the day, publicly choose a player: if they are the Demon, they die."
 - Chinese: "每局游戏限一次，你可以在白天时公开选择一名玩家：如果他是恶魔，他死亡。"
 - The Chinese ability text says "you may" (你可以) publicly choose a player; the English ability text has no "may".
+- 中文说明: 中文的能力说“你可以”在白天公开选择一名玩家；英文的能力没有“可以”。
 
 **slayer.2** · clarification · could change play: unsure
 
 - English: "If the Slayer slays the Lleech host, the host dies."
 - Chinese: "如果猎手选择了痢蛭的宿主，则宿主会死亡。"
 - In the Lleech jinx the English condition is that the Slayer "slays" the host; the Chinese condition is that the Slayer "chooses" (选择了) the host.
+- 中文说明: 在痢蛭的相克规则中，英文的条件是猎手“击杀”宿主；中文的条件是猎手“选择了”宿主。
 
 **slayer.3** · only in chinese · could change play: unsure
 
@@ -923,6 +938,7 @@ Notes from the comparison:
 - English: "When preparing the first night, choose a Grandchild by marking any good character with the '''GRANDCHILD''' reminder."
 - Chinese: "放置条件：放置在一个善良角色或能被当作善良角色的角色标记旁边。"
 - The Chinese reminder rules allow the Grandchild marker on a good character or a character that can be treated (register) as a good character; the English only says "any good character". (The Chinese "how to run" paragraph itself also says only "任意一个善良角色".)
+- Ruling: 2026-12-12, the session under D52. Align: the Grandchild is a player who is good or who registers as good to the Grandmother, the Storyteller deciding registration as ruled for spy.4; as ruled for investigator.5. / 对齐合并：孙子是善良玩家或被祖母当作善良的玩家，是否被当作由说书人决定（与 spy.4 的裁定一致）；与 investigator.5 的裁定一致。
 
 **grandmother.2** · only in chinese · could change play: possibly
 
@@ -960,6 +976,7 @@ Notes from the comparison:
 - English: "If the Chambermaid chooses a dead player accidentally, the Storyteller prompts them to choose again."
 - Chinese: "如果侍女不小心选择了已死亡的玩家或是自己，说书人应提醒她重新选择。"
 - The Chinese says the Storyteller prompts a new choice when the Chambermaid chooses a dead player or herself; the English mentions only a dead player. The Chinese also points to a separate page (互动干扰) for details, which is not among the compared files.
+- Ruling: 2026-12-12, the session under D52. Align: the Chambermaid chooses 2 alive players other than herself, as both ability lines say; prompting a new choice when she picks a dead player or herself only enforces that. / 对齐合并：侍女选择除自己以外的两名存活玩家，两边的能力都如此；选择了死亡玩家或自己时提醒重新选择只是执行这一限制。
 
 **chambermaid.2** · only in chinese · could change play: possibly
 
@@ -973,6 +990,7 @@ Notes from the comparison:
 - English: "Later, Chambermaid chooses the {{Evil|Shabaloth}} and the {{Good|Fool}}."
 - Chinese: "同一晚，[[侍女]]选择了[[沙巴洛斯]]和[[弄臣]]。"
 - The English example says "Later"; the Chinese says "the same night". The result (a "0") is the same in both, but the English wording does not fix which night the second choice happens on.
+- Ruling: 2026-12-12, the session under D52. Align: the second choice is on the same night, as the English example's sequence shows; the result and the rule are the same. / 对齐合并：第二次选择在同一晚，英文例子的顺序也表明如此；结果与规则相同。
 
 ### innkeeper (Innkeeper / 旅店老板)
 
@@ -1085,6 +1103,7 @@ Notes from the comparison:
 - English: "They lose their ability, so their statement does not kill anyone tonight."
 - Chinese: "若此时造谣者醉酒中毒，或造谣者死亡或离场，则直接移除该标记。"
 - The Chinese says that if the Gossip is drunk or poisoned (or dead, or has left play) when their turn comes at night, the marker is removed and nobody dies. The English covers only the dead Gossip (in an example) and the opposite case of drunk by day but sober at night; it does not state what happens when the Gossip is drunk or poisoned at night.
+- Ruling: 2026-12-12, the session under D52. Adopt: a Gossip who is drunk, poisoned, dead or out of play when their night turn comes kills nobody, as the general rules on abilities already give; drunkenness and poisoning are judged at the night turn, not at the statement. / 采纳：如果造谣者在夜晚轮到其行动时醉酒、中毒、死亡或已离场，则无人死亡，这本就是一般能力规则的结果；醉酒和中毒按夜晚行动时判断，而不是按发表言论时。
 
 ### courtier (Courtier / 侍臣)
 
@@ -1366,6 +1385,7 @@ No difference found.
 - Chinese: "如果最后一名存活的恶魔死于处决，游戏继续。"
 - Chinese says "the last living Demon"; English says "the Demon".
 - 中文说明: 中文说“最后一名存活的恶魔”；英文说“恶魔”。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the game continues if the last living Demon dies by execution. / 依照中文：如果最后一名存活的恶魔死于处决，游戏继续。
 
 **mastermind.2** · ability · could change play: unsure
 
@@ -1373,6 +1393,7 @@ No difference found.
 - Chinese: "如果恶魔因为死于处决而因此导致游戏结束时，再额外进行一个夜晚和一个白天。"
 - English ability says "1 more day"; Chinese ability says "one more night and one more day". (The English summary elsewhere speaks of "this extra night and day".)
 - 中文说明: 英文的能力说“再进行1个白天”；中文的能力说“再额外进行一个夜晚和一个白天”。（英文在别处的概述中说的是“这个额外的夜晚和白天”。）
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: if the Demon's death by execution would end the game, play for one more night and one more day. / 依照中文：如果恶魔因死于处决而导致游戏结束，再额外进行一个夜晚和一个白天。
 
 **mastermind.3** · clarification · could change play: unsure
 
@@ -1380,6 +1401,7 @@ No difference found.
 - Chinese: "**[[亡骨魔]]：如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。"
 - The Vigormortis jinx applies in English to "a Mastermind that has their ability", and in Chinese to a Mastermind "killed by the Vigormortis".
 - 中文说明: 在亡骨魔的相克规则中，英文适用于“拥有能力的主谋”，中文适用于“被亡骨魔杀死的”主谋。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: in the Vigormortis jinx, a Mastermind killed by the Vigormortis keeps the ability if the Vigormortis dies. / 依照中文：在亡骨魔的相克规则中，如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。
 
 **mastermind.4** · only in chinese · could change play: possibly
 
@@ -1418,6 +1440,7 @@ No difference found.
 - Chinese: "除了首个夜晚以外的每个夜晚，其他标有普卡的“中毒”提示标记的玩家死亡——将“死亡”提示标记放置到这些玩家的角色标记旁"
 - English speaks of "the other player" (singular); Chinese says "these players" (这些玩家, plural) and specifies the Pukka's own POISONED reminder.
 - 中文说明: 英文说“另一名玩家”（单数）；中文说“这些玩家”（复数），并指明是普卡自己的“中毒”提示标记。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: each night except the first, the players marked with the Pukka's own POISONED reminder die. / 依照中文：除首个夜晚外的每个夜晚，标有普卡自己的“中毒”提示标记的玩家死亡。
 
 **pukka.5** · ability · could change play: unsure
 
@@ -1497,6 +1520,7 @@ No difference found.
 - English: "You start knowing how many steps from the Demon to its nearest Minion."
 - Chinese: "在你的首个夜晚，你会得知恶魔与爪牙之间最近的距离。（邻座的玩家距离为1）"
 - English says "You start knowing" and measures from "the Demon to its nearest Minion"; Chinese says "on your first night" and "the nearest distance between Demon and Minion", and adds in the ability itself that neighbouring players are at distance 1. The timing words and the reference point (one Demon's nearest Minion versus the smallest Demon-Minion distance) are not the same wording.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: on their first night the Clockmaker learns the smallest distance between any Demon and any Minion, neighbours being at distance 1. / 依照中文：在首个夜晚，钟表匠得知恶魔与爪牙之间最近的距离，邻座的玩家距离为1。
 
 **clockmaker.2** · only in chinese · could change play: possibly
 
@@ -1562,12 +1586,14 @@ No difference found.
 - English: "Each night, you learn how many players' abilities worked abnormally (since dawn) due to another character's ability."
 - Chinese: "每个夜晚，你会得知有多少名玩家的能力因为其他角色的能力而未正常生效。（从上个黎明到你被唤醒时）"
 - English gives the window as "since dawn"; Chinese gives it as "from the last dawn until you are woken", stating the end of the window explicitly.
+- Ruling: 2026-12-12, the session under D52. Align: the window runs from the last dawn until the Mathematician wakes; a night ability's information can only reach the moment of waking. / 对齐合并：时间范围是从上个黎明到数学家被唤醒时；夜晚能力的信息只能截至被唤醒的那一刻。
 
 **mathematician.2** · clarification · could change play: yes
 
 - English: "The Mathematician does not learn which players this happened to, only how many times it happened."
 - Chinese: "数学家不会得知异常发生在哪名玩家身上，只会得知异常在多少名玩家身上发生了。"
 - English says the Mathematician learns how many times it happened; Chinese says how many players it happened to.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Mathematician learns how many players' abilities worked abnormally, so a player whose ability malfunctions twice counts once. / 依照中文：数学家得知有多少名玩家的能力未正常生效，因此能力两次异常的玩家只计一次。
 
 **mathematician.3** · only in chinese · could change play: yes
 
@@ -1588,6 +1614,7 @@ No difference found.
 - English: "Put the Mathematician to sleep. Remove all '''ABNORMAL''' reminders."
 - Chinese: "移除时机：在数学家获取信息后，说书人可以任由自己方便来进行移除。或在黎明时移除。"
 - English removes all reminders right after the Mathematician is put to sleep. The Chinese reminder section allows removal at the Storyteller's convenience after the information is given, or at dawn (the Chinese run paragraph itself matches English).
+- Ruling: 2026-12-12, the session under D52. Align: what is counted is set by the window in both ability lines, from the last dawn; when the ABNORMAL reminders are physically removed is Grimoire bookkeeping and adds or removes nothing from the count. / 对齐合并：计数的范围由两边能力所述的时间范围决定，即从上个黎明开始；“异常”提示标记何时实际移除只是魔典记录，不会增减计数。
 
 **mathematician.6** · only in chinese · could change play: possibly
 
@@ -1603,6 +1630,7 @@ No difference found.
 - English: "Each night, wake the Dreamer. They point at any player."
 - Chinese: "让他指向除自己和旅行者外的任意一名玩家。"
 - The English run instruction says any player; the Chinese run instruction says any player except themself and Travellers. Both ability lines and both summaries exclude the Dreamer and Travellers.
+- Ruling: 2026-12-12, the session under D52. Align: the Dreamer chooses a player other than themself and not a Traveller, as both ability lines say; the English run line is shorthand. / 对齐合并：筑梦师选择除自己和旅行者以外的一名玩家，两边的能力都如此；英文的运行说明只是简写。
 
 ### flowergirl (Flowergirl / 卖花女孩)
 
@@ -1618,6 +1646,7 @@ No difference found.
 - English: "Each day, if the Demon votes for any execution, replace the '''DEMON NOT VOTED''' reminder with the '''DEMON VOTED''' reminder."
 - Chinese: "放置时机：有任何恶魔玩家在处决投票中举手并被计票时。"
 - English triggers on the Demon voting for any execution; the Chinese reminder section triggers when a Demon raises their hand in an execution vote and the vote is counted. The "and is counted" condition is not in English.
+- Ruling: 2026-12-12, the session under D52. Align: a vote is a raised hand counted by the Storyteller, as both glossaries define it, so "the Demon votes" and "a Demon's raised hand is counted" are the same trigger. / 对齐合并：两边的术语表都把投票定义为被说书人计入的举手，因此“恶魔投票”与“恶魔举手并被计票”是同一触发条件。
 
 ### towncrier (Town Crier / 城镇公告员)
 
@@ -1633,12 +1662,14 @@ No difference found.
 - English: "Each day, if any Minion makes a nomination, replace the '''MINIONS NOT NOMINATED''' reminder with the '''MINION NOMINATED''' reminder."
 - Chinese: "放置时机：有任何爪牙玩家在提名流程中提名了一名玩家并被说书人成功受理时。"
 - English triggers when any Minion makes a nomination; the Chinese reminder section triggers when a Minion nominates a player during the nomination process and the Storyteller accepts the nomination. The acceptance condition is not in English.
+- 中文说明: 英文在任一爪牙发起提名时触发；中文的提示标记部分在爪牙于提名环节提名一名玩家并被说书人成功受理时触发。英文没有“被受理”这一条件。
 
 **towncrier.3** · how to run · could change play: unsure
 
 - English: "Then, put the Town Crier to sleep. Remove the '''MINION NOMINATED''' reminder, if any."
 - Chinese: "移除条件：在黎明时。"
 - English removes the "Minion nominated" reminder right after the Town Crier is put to sleep. The Chinese reminder section removes it at dawn (the Chinese run paragraph itself matches English).
+- 中文说明: 英文在公告员入睡后立即移除“有爪牙提名”提示标记；中文的提示标记部分在黎明时移除（中文的运行说明本身与英文一致）。
 
 ### oracle (Oracle / 神谕者)
 
@@ -1652,6 +1683,7 @@ No difference found.
 - Chinese: "从规则上来讲，给出这样的信息是不允许的，因为这种含糊不清的内容并不能算是‘正确’或是‘错误’的信息。"
 - Chinese adds a rules-detail section on "riddle"-style Savant information, quoting a designer reply: by the rules such vague statements are not allowed because they are neither true nor false, but it is fine if the Storyteller chooses to give them; it also advises the Storyteller how to do so. English has nothing on riddle-style information.
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "One must be true, and one must be false, and the Savant won't know which is which.". The English page requires one true and one false piece of information, while the Chinese passage allows the Storyteller to give riddle-style information that it itself says is neither true nor false.
+- Ruling: 2026-12-12, the owner, in chat. Reject: the Savant gets one true and one false statement; riddle-style statements that are neither true nor false are not part of the rules the engine runs. / 拒绝：博学者得到一条正确和一条错误的信息；既不正确也不错误的谜语式信息不属于引擎执行的规则。
 
 ### seamstress (Seamstress / 女裁缝)
 
@@ -1660,6 +1692,7 @@ No difference found.
 - English: "Once per game, at night, choose 2 players (not yourself): you learn if they are the same alignment."
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择除你以外的两名玩家：你会得知他们是否为同一阵营。"
 - The Chinese ability line says "you may choose" (你可以选择); the English ability line says "choose" with no "may". Both run sections let the Seamstress decline on a given night.
+- 中文说明: 中文的能力说“你可以选择”；英文的能力说“选择”，没有“可以”。两边的运行说明都允许女裁缝在某个夜晚放弃选择。
 
 **seamstress.2** · only in chinese · could change play: yes
 
@@ -1676,6 +1709,7 @@ No difference found.
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择一个善良角色：你获得该角色的能力。"
 - The Chinese ability line says "you may choose" (你可以选择); the English ability line says "choose" with no "may". Both run sections let the Philosopher decline on a given night.
 - 中文说明: 中文的能力说“你可以选择”；英文的能力说“选择”，没有“可以”。两边的运行说明都允许哲学家在某个夜晚放弃选择。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the Philosopher may choose a good character; choosing is optional. / 依照中文：哲学家可以选择一个善良角色；选择不是必须的。
 
 **philosopher.2** · only in chinese · could change play: yes
 
@@ -1823,12 +1857,14 @@ No difference found.
 - English: "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters."
 - Chinese: "如果你死亡，在当晚恶魔可以选择两名玩家（不能选择其他恶魔）交换角色。"
 - The English condition is "if you died today or tonight". The Chinese reads "if you die, on that night the Demon may choose...", without the words "today or tonight".
+- Ruling: 2026-12-12, the session under D52. Align: if the Barber dies, by day or by night, the Demon may choose that night; "today or tonight" only spells out both cases. / 对齐合并：理发师无论在白天还是夜晚死亡，恶魔都可以在当晚进行选择；“今天或今晚”只是把两种情况写明。
 
 **barber.2** · clarification · could change play: unsure
 
 - English: "even if it was a "you start knowing" ability or a "once per game" ability that the original character already used"
 - Chinese: "包括“在你的首个夜晚”的能力或已经被使用的“每局游戏限一次”的能力"
 - The English names "you start knowing" abilities. The Chinese names "on your first night" abilities. These are two different ability wordings.
+- Ruling: 2026-12-12, the session under D52. Align: "在你的首个夜晚" is the Chinese rendering of "you start knowing" (glossary), so both name the same class of ability. / 对齐合并：“在你的首个夜晚”是“you start knowing”的中文译法（术语表），两者指同一类能力。
 
 **barber.3** · only in chinese · could change play: possibly
 
@@ -1887,6 +1923,7 @@ No difference found.
 - English: "they are "mad" they are this character tomorrow, or might be executed."
 - Chinese: "他明天白天和夜晚需要“疯狂”地证明自己是这个角色，不然他可能被处决。"
 - The English ability line says "tomorrow". The Chinese ability line says "tomorrow during the day and the night". (The English how-to-run text does say "During the next day or night".)
+- Ruling: 2026-12-12, the session under D52. Align: the mad player must be mad tomorrow, day and night, and the Storyteller may execute them during the next day or night, as both how-to-run texts say. When the madness ends is left to cerenovus.2. / 对齐合并：被选中的玩家明天白天和夜晚都需要“疯狂”，说书人可以在下一个白天或夜晚处决他，两边的运行说明都如此。疯狂何时结束留给 cerenovus.2。
 
 **cerenovus.2** · only in chinese · could change play: possibly
 
@@ -1916,6 +1953,7 @@ No difference found.
 - English: "you may choose any players to kill or to protect throughout the night to balance the game"
 - Chinese: "你能在当晚杀死任意数量的玩家或阻止被恶魔攻击的玩家死亡来平衡游戏"
 - The English lets the Storyteller protect "any players". The Chinese limits the protection to preventing the death of players attacked by the Demon.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Storyteller may kill any players that night, but may protect only players attacked by the Demon. / 依照中文：说书人可以在当晚杀死任意玩家，但只能阻止被恶魔攻击的玩家死亡。
 
 **pithag.2** · only in chinese · could change play: yes
 
@@ -1923,6 +1961,7 @@ No difference found.
 - Chinese: "说书人只能阻止恶魔造成的死亡，由非恶魔玩家造成的死亡无法阻止。"
 - The Chinese rule details state that only deaths caused by a Demon can be prevented, and deaths caused by non-Demon players cannot. The English page has no such limit (see finding 1).
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "If a Demon is created, you may choose any players to kill or to protect throughout the night to balance the game.". The English page lets the Storyteller choose any players to protect throughout the night, while the Chinese text allows preventing only deaths caused by a Demon, so the scope of protection differs.
+- Ruling: 2026-12-12, the owner, in chat. Adopt: the Storyteller can prevent only deaths caused by a Demon; deaths caused by non-Demon players cannot be prevented. / 采纳：说书人只能阻止恶魔造成的死亡，非恶魔玩家造成的死亡无法阻止。
 
 **pithag.3** · only in chinese · could change play: yes
 
@@ -1936,6 +1975,7 @@ No difference found.
 - English: "Additional deaths are considered attacks from the Pit-Hag."
 - Chinese: "由你选择且未被恶魔选择的玩家的死亡视为被麻脸巫婆杀死。"
 - The English says "additional deaths" are considered attacks from the Pit-Hag. The Chinese says the deaths of players chosen by the Storyteller and not chosen by the Demon are considered kills by the Pit-Hag. The set of deaths covered is worded differently, and "attack" versus "killed by" differ.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the deaths of players the Storyteller chose and the Demon did not choose count as killed by the Pit-Hag. / 依照中文：由说书人选择且未被恶魔选择的玩家的死亡视为被麻脸巫婆杀死。
 
 **pithag.5** · only in chinese · could change play: possibly
 
@@ -1943,6 +1983,7 @@ No difference found.
 - Chinese: "麻脸巫婆造成死亡的时间范围为当前剧本中首个能够造成死亡的恶魔行动开始前，到最后一个能够造成死亡的恶魔行动结束后。"
 - The Chinese page defines a time window for these deaths (from before the first death-causing Demon on the script acts until after the last one acts), and says the Storyteller may act several times within it. The English page says only "throughout the night".
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "If a Demon is created, you may choose any players to kill or to protect throughout the night to balance the game.". The English page lets the Storyteller kill or protect 'throughout the night', while the Chinese text bounds the window by the actions of the death-causing Demons on the script, so both speak on the timing and differ.
+- Ruling: 2026-12-12, the owner, in chat. Adopt: the Storyteller may cause or prevent these deaths, possibly several times, from before the first death-causing Demon on the script acts until after the last one acts. / 采纳：说书人可以在当前剧本中首个能够造成死亡的恶魔行动开始前，到最后一个能够造成死亡的恶魔行动结束后这段时间内（可多次）造成或阻止这些死亡。
 
 **pithag.6** · only in chinese · could change play: yes
 
@@ -1977,18 +2018,21 @@ No difference found.
 - English: "If a Demon is made, deaths tonight are arbitrary."
 - Chinese: "如果因此创造了一个恶魔，当晚的死亡由说书人决定。"
 - The English ability line says deaths are "arbitrary" and does not name who decides. The Chinese ability line says the deaths that night are decided by the Storyteller.
+- Ruling: 2026-12-12, the session under D52. Align: the deaths that night are the Storyteller's to decide; the English how-to-run says the Storyteller chooses them. / 对齐合并：当晚的死亡由说书人决定；英文运行说明写明由说书人选择。
 
 **pithag.11** · clarification · could change play: unsure
 
 - English: "Each night, the Pit-Hag chooses a player and a character to turn that player into."
 - Chinese: "除首个夜晚以外的每个夜晚，麻脸巫婆需要选择一名玩家和一个角色，那名玩家变为她选择的角色。"
 - The English summary bullet says "Each night" with no exception. The Chinese bullet says "each night except the first". (Both ability lines carry the asterisk and both how-to-run texts say except the first night; the difference is in this bullet only.)
+- Ruling: 2026-12-12, the session under D52. Align: each night except the first, as both ability lines and both how-to-run texts say. / 对齐合并：除首个夜晚以外的每个夜晚，两边的能力和运行说明都如此。
 
 **pithag.12** · clarification · could change play: possibly
 
 - English: "If there is a spare token, the Pit-Hag can create an extra Village Idiot."
 - Chinese: "如果村夫在场数量不足3人，麻脸巫婆可以创造新的村夫。"
 - Jinx with the Village Idiot. The English condition is that a spare token exists. The Chinese condition is that fewer than 3 Village Idiots are in play.
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Pit-Hag may create a new Village Idiot while fewer than 3 Village Idiots are in play. Owner's note: "The Chinese rule indicates village idiot's ability '+0~2 village idiots'" (the Village Idiot page is not pinned; the pinned script tool's roles.json also gives "+0 to +2 Village Idiots"). / 依照中文：如果村夫在场数量不足3人，麻脸巫婆可以创造新的村夫。所有者的说明（原文为英文）：中文规则写明村夫的能力为“+0~2 个村夫”（村夫页面未固定；已固定的剧本工具 roles.json 同样写作“+0 to +2 Village Idiots”）。
 
 **pithag.13** · only in chinese · could change play: possibly
 
@@ -2152,18 +2196,21 @@ No difference found.
 - English: "If the Vortox kills the Banshee, all players learn that the Banshee has died."
 - Chinese: "如果涡流杀死了报丧女妖，玩家仍然会得知正确信息。"
 - Jinx with the Banshee. The English says all players learn that the Banshee has died. The Chinese says players still learn correct information, and adds a note that a "general simplification principle" on the Chinese wiki already covers this and the jinx is only explanatory; the English page has no such note.
+- Ruling: 2026-12-12, the session under D52. Align: the Vortox does not falsify the Banshee's announcement; all players learn truly that the Banshee has died. / 对齐合并：涡流不会让报丧女妖的公告变为错误信息；所有玩家如实得知报丧女妖已死亡。
 
 **vortox.2** · ability · could change play: unsure
 
 - English: "Townsfolk abilities yield false info."
 - Chinese: "镇民玩家的能力都会产生错误信息。"
 - The English ability line speaks of "Townsfolk abilities". The Chinese ability line speaks of the abilities of Townsfolk players.
+- Ruling: 2026-12-12, the session under D52. Align: a Townsfolk player who gets information from their ability gets false information; the English page's own detail bullet says "a Townsfolk player". / 对齐合并：镇民玩家从自己的能力中获得的信息都是错误的；英文页面自己的说明条目也写作“镇民玩家”。
 
 **vortox.3** · example · could change play: unsure
 
 - English: "because this information comes from the {{Evil|Pit-Hag}}'s ability, not a Townsfolk's ability"
 - Chinese: "因为这个信息来自于玩家的角色变化，而非镇民的能力"
 - The outcome of the example is the same, but the stated reason differs. English says the information comes from the Pit-Hag's ability. Chinese says it comes from the player's character change.
+- Ruling: 2026-12-12, the session under D52. Align: the information is true because it comes from the player's character change, not from a Townsfolk ability; the English page also says the Vortox does not affect information from a character change. / 对齐合并：该信息为真，因为它来自玩家的角色变化，而不是镇民的能力；英文页面也说涡流不影响角色变化带来的信息。
 
 **vortox.4** · only in chinese · could change play: possibly
 

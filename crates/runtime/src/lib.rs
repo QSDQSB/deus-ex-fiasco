@@ -23,7 +23,9 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
-use clocktower_domain::{Branch, Diagnostic, DiagnosticCode, GameConfig, Input, Seq, Status};
+use clocktower_domain::{
+    Branch, Diagnostic, DiagnosticCode, GameConfig, Input, ManualOverride, Seq, Status,
+};
 use clocktower_engine::{Entry, Game, Ruleset, Transition, replay};
 use core::marker::PhantomData;
 use serde::Serialize;
@@ -37,6 +39,7 @@ pub trait JsonRuleset:
         Event: Serialize + DeserializeOwned,
         Prompt: Serialize + DeserializeOwned,
         Answer: Serialize + DeserializeOwned,
+        Change: Serialize + DeserializeOwned,
         Outcome: Serialize,
         View: Serialize,
     > + 'static
@@ -49,6 +52,7 @@ impl<R> JsonRuleset for R where
             Event: Serialize + DeserializeOwned,
             Prompt: Serialize + DeserializeOwned,
             Answer: Serialize + DeserializeOwned,
+            Change: Serialize + DeserializeOwned,
             Outcome: Serialize,
             View: Serialize,
         > + 'static
@@ -88,6 +92,9 @@ pub trait Session {
     /// Go back to an earlier point where the game rested and resolve from
     /// there (D40). The entries after it stay in the history, left.
     fn branch(&mut self, branch: Branch) -> Report;
+    /// Change the actual state as the Storyteller says (D38), withdraw what
+    /// was pending, and resolve from the changed state.
+    fn manual_override(&mut self, manual: ManualOverride<Value>) -> Report;
     fn state_version(&self) -> Seq;
     fn pending(&self) -> Vec<Value>;
     /// The whole history, as a JSON array.
@@ -97,7 +104,7 @@ pub trait Session {
     /// Check the properties every game must have, and return those that do
     /// not hold: the history survives a round trip through JSON, state and
     /// pending decisions equal those rebuilt from the history alone, and
-    /// re-executing the accepted inputs and branches reproduces the same history.
+    /// re-executing the accepted inputs, branches and overrides reproduces the same history.
     fn audit(&self) -> Vec<String>;
 }
 
@@ -143,6 +150,21 @@ impl<R: JsonRuleset> Playable for Typed<R> {
 }
 
 impl<R: JsonRuleset> TypedSession<R> {
+    /// Input the ruleset has no form for: describe the resting game without
+    /// applying anything.
+    fn refused(&self, message: String) -> Report {
+        let resting = self.game.advance(None);
+        Report {
+            accepted: false,
+            status: resting.status,
+            state_version: self.game.state_version(),
+            events: Vec::new(),
+            pending: self.pending(),
+            outcome: resting.outcome.as_ref().map(json),
+            diagnostics: vec![Diagnostic::new(DiagnosticCode::InvalidInput, message)],
+        }
+    }
+
     fn report(&self, transition: &Transition<R>) -> Report {
         Report {
             accepted: transition.accepted,
@@ -167,21 +189,9 @@ impl<R: JsonRuleset> Session for TypedSession<R> {
                     answer,
                 }),
                 Err(error) => {
-                    // Not an answer this ruleset has a form for. Describe the
-                    // resting game without applying anything.
-                    let resting = self.game.advance(None);
-                    return Report {
-                        accepted: false,
-                        status: resting.status,
-                        state_version: self.game.state_version(),
-                        events: Vec::new(),
-                        pending: self.pending(),
-                        outcome: resting.outcome.as_ref().map(json),
-                        diagnostics: vec![Diagnostic::new(
-                            DiagnosticCode::InvalidInput,
-                            format!("the answer is not of a form this ruleset takes: {error}"),
-                        )],
-                    };
+                    return self.refused(format!(
+                        "the answer is not of a form this ruleset takes: {error}"
+                    ));
                 }
             },
         };
@@ -195,6 +205,28 @@ impl<R: JsonRuleset> Session for TypedSession<R> {
 
     fn branch(&mut self, branch: Branch) -> Report {
         let transition = self.game.branch(branch);
+        let report = self.report(&transition);
+        if transition.accepted {
+            self.game = transition.game;
+        }
+        report
+    }
+
+    fn manual_override(&mut self, manual: ManualOverride<Value>) -> Report {
+        let change = match serde_json::from_value::<R::Change>(manual.change) {
+            Ok(change) => change,
+            Err(error) => {
+                return self.refused(format!(
+                    "the change is not of a form this ruleset takes: {error}"
+                ));
+            }
+        };
+        let transition = self.game.manual_override(ManualOverride {
+            state_version: manual.state_version,
+            reason: manual.reason,
+            replaces: manual.replaces,
+            change,
+        });
         let report = self.report(&transition);
         if transition.accepted {
             self.game = transition.game;
@@ -256,7 +288,7 @@ impl<R: JsonRuleset> Session for TypedSession<R> {
         let replayed = replay::<R>(game.config().clone(), game.setup().clone(), game.acts());
         if !replayed.is_ok_and(|transition| transition.game.log() == game.log()) {
             found.push(String::from(
-                "replaying the accepted inputs and branches did not reproduce the history",
+                "replaying the accepted inputs, branches and overrides did not reproduce the history",
             ));
         }
         found

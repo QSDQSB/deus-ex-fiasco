@@ -2,14 +2,16 @@
 //! is right, then that each of its checks fails what is wrong. A harness that
 //! cannot fail proves nothing.
 
-use clocktower_domain::{Decision, EventDraft, EventEntry, FixtureResult, GameConfig, RuleStatus};
+use clocktower_domain::{
+    Decision, EventDraft, EventEntry, FixtureResult, GameConfig, ManualOverride, RuleStatus, Status,
+};
 use clocktower_engine::{Ruleset, Step};
 use clocktower_harness::{
     Cites, ConformanceReport, Fixture, ReviewerKind, SuiteLocation, assert_conformance,
     format_ledger, load_suite, run_conformance, run_fixture,
 };
 use clocktower_runtime::{Playable, playable};
-use clocktower_synthetic::{Answer, Event, Outcome, Prompt, Setup, State, Synthetic, View};
+use clocktower_synthetic::{Answer, Change, Event, Outcome, Prompt, Setup, State, Synthetic, View};
 use serde_json::json;
 use std::collections::BTreeSet;
 use std::fs;
@@ -209,6 +211,7 @@ impl Ruleset for Drifting {
     type Prompt = Prompt;
     type Answer = Answer;
     type Outcome = Outcome;
+    type Change = Change;
     type View = View;
     fn init(config: &GameConfig, setup: &Setup) -> Result<Self::State, Vec<String>> {
         Synthetic::init(config, setup).map(|state| (state, 0))
@@ -226,6 +229,13 @@ impl Ruleset for Drifting {
         answer: &Answer,
     ) -> Result<Vec<EventDraft<Event>>, String> {
         Synthetic::answer(&state.0, decision, answer)
+    }
+    fn manual_override(
+        state: &Self::State,
+        status: Status,
+        change: &Change,
+    ) -> Result<Vec<Event>, String> {
+        Synthetic::manual_override(&state.0, status, change)
     }
     fn view(state: &Self::State) -> View {
         Synthetic::view(&state.0)
@@ -597,4 +607,40 @@ fn catches_a_misspelt_key_in_an_entry() {
             .any(|v| v.contains("rules/synthetic.yaml")),
         "{violations:?}"
     );
+}
+
+// --- a manual override through the JSON boundary ----------------------------
+
+#[test]
+fn a_session_takes_a_manual_override_in_json_and_keeps_its_history_whole() {
+    let config = GameConfig {
+        ruleset: "synthetic".into(),
+        ruleset_version: "0".into(),
+        players: Vec::new(),
+    };
+    let mut session = playable::<Synthetic>()
+        .create(config, json!({ "start": 13 }))
+        .expect("setup is legal");
+    assert_eq!(session.advance(None).status, Status::Blocked);
+
+    let version = session.state_version();
+    let manual = |change| ManualOverride {
+        state_version: version,
+        reason: "a gap".into(),
+        replaces: Vec::new(),
+        change,
+    };
+    let malformed = manual(json!({ "type": "SetCounter", "to": "four" }));
+    let refused = session.manual_override(malformed);
+    assert!(!refused.accepted);
+    assert_eq!(refused.status, Status::Blocked);
+
+    let report = session.manual_override(manual(json!({ "type": "SetCounter", "to": 4 })));
+    assert!(report.accepted);
+    assert_eq!(report.status, Status::Suspended);
+    assert_eq!(
+        report.events[0]["event"],
+        json!({ "type": "Overridden", "from": 13, "to": 4 })
+    );
+    assert_eq!(session.audit(), Vec::<String>::new());
 }

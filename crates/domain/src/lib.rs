@@ -83,7 +83,7 @@ pub struct GameConfig {
 /// The kind of human input a decision waits for (architecture §5).
 ///
 /// The sixth input category, corrections and overrides, is not the answer to a
-/// decision. A correction is a [`Branch`] (D40); overrides have no protocol yet.
+/// decision. A correction is a [`Branch`] (D40), an override a [`ManualOverride`] (D38).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DecisionKind {
     /// A human records what a player did.
@@ -158,6 +158,21 @@ pub struct Branch {
     pub to: Seq,
 }
 
+/// The Storyteller's explicit change to the actual state of the game, at any
+/// point (D35, D37, D38). `change` is the ruleset's own vocabulary of what may
+/// be changed. The events that carry it out cite this entry, not a rule.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ManualOverride<C> {
+    /// The state version the override was made against. Any other is stale.
+    pub state_version: Seq,
+    /// Why the Storyteller made it. Required.
+    pub reason: String,
+    /// The rules whose outcome it replaced, if any.
+    pub replaces: Vec<RuleId>,
+    pub change: C,
+}
+
 /// A mechanical fact a rule wants committed. It must name the rules that justify it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EventDraft<E> {
@@ -188,7 +203,8 @@ pub struct EventEntry<E> {
 }
 
 /// One entry of the single ordered timeline: a committed event, an issued
-/// decision, an accepted input, or a branch back to an earlier point.
+/// decision, an accepted input, a branch back to an earlier point, or a
+/// manual override.
 ///
 /// Entries are only ever appended. Each has a parent: a branch's parent is the
 /// entry it returns to, any other entry's parent is the entry before it. The
@@ -196,18 +212,22 @@ pub struct EventEntry<E> {
 /// other entry is left, kept and never rewritten.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
-pub enum LogEntry<E, P, A> {
+pub enum LogEntry<E, P, A, C> {
     Event(EventEntry<E>),
     Decision { seq: Seq, decision: Decision<P> },
     Input { seq: Seq, input: Input<A> },
     Branch { seq: Seq, branch: Branch },
+    Override { seq: Seq, manual: ManualOverride<C> },
 }
 
-impl<E, P, A> LogEntry<E, P, A> {
+impl<E, P, A, C> LogEntry<E, P, A, C> {
     pub fn seq(&self) -> Seq {
         match self {
             Self::Event(entry) => entry.seq,
-            Self::Decision { seq, .. } | Self::Input { seq, .. } | Self::Branch { seq, .. } => *seq,
+            Self::Decision { seq, .. }
+            | Self::Input { seq, .. }
+            | Self::Branch { seq, .. }
+            | Self::Override { seq, .. } => *seq,
         }
     }
 }

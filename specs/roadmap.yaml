@@ -32,6 +32,7 @@ stages:
   - id: Tracking
     en: Tracking and coordination
     zh: 进度跟踪与协作
+    done: true
     delivers:
       en: The roadmap, the per-row tracker, cargo next and the session routine.
       zh: 路线图、逐行进度跟踪、cargo next 和会话流程。
@@ -77,6 +78,7 @@ stages:
       - id: manual-override
         en: Manual override by the Storyteller (D35, D37, D38)
         zh: 说书人的手动覆盖（D35、D37、D38）
+        done: true
       - id: player-state
         en: Player state
         zh: 玩家状态

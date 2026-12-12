@@ -1,6 +1,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
-use clocktower_domain::{Decision, DecisionDraft, EventDraft, EventEntry, GameConfig, RuleId};
+use clocktower_domain::{
+    Decision, DecisionDraft, EventDraft, EventEntry, GameConfig, RuleId, Status,
+};
 use core::fmt::Debug;
 
 /// What a ruleset wants to happen next when no human input is outstanding.
@@ -35,6 +37,8 @@ pub trait Ruleset {
     type Prompt: Clone + Debug + PartialEq;
     type Answer: Clone + Debug + PartialEq;
     type Outcome: Clone + Debug + PartialEq;
+    /// What the Storyteller may change by a manual override (D35, D37, D38).
+    type Change: Clone + Debug + PartialEq;
     /// The Storyteller's ground-truth snapshot. This, not `State`, is what
     /// fixtures and interfaces read, so internal state can change shape freely.
     type View;
@@ -55,6 +59,19 @@ pub trait Ruleset {
         decision: &Decision<Self::Prompt>,
         answer: &Self::Answer,
     ) -> Result<Vec<EventDraft<Self::Event>>, String>;
+
+    /// The events that carry out a manual override in the actual state, or why
+    /// it cannot be applied where the game stands (`status`: some changes are
+    /// allowed only past a gap, D35). They are plain events: the kernel records
+    /// them as caused by the override, citing no rule. An `Err` changes nothing.
+    /// An override withdraws what was pending, so [`Ruleset::step`] must be
+    /// right from any state, including one reached after only some of the
+    /// decisions it suspended on together were answered.
+    fn manual_override(
+        state: &Self::State,
+        status: Status,
+        change: &Self::Change,
+    ) -> Result<Vec<Self::Event>, String>;
 
     fn view(state: &Self::State) -> Self::View;
 }

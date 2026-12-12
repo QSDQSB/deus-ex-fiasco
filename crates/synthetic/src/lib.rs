@@ -23,14 +23,17 @@ use alloc::vec;
 use alloc::vec::Vec;
 use clocktower_domain::{
     Decision, DecisionDraft, DecisionKind, EventDraft, EventEntry, GameConfig, Owner, RuleId,
-    Visibility,
+    Status, Visibility,
 };
 use clocktower_engine::{Ruleset, Step};
 
 mod vocabulary;
-pub use vocabulary::{Answer, Event, Outcome, Prompt, Setup, View};
+pub use vocabulary::{Answer, Change, Event, Outcome, Prompt, Setup, View};
 
 pub struct Synthetic;
+
+/// The highest the counter may be set to, at setup or by an override.
+const MAX: u32 = 100;
 
 /// Internal. Fixtures see it only through [`View`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -66,10 +69,11 @@ impl Ruleset for Synthetic {
     type Prompt = Prompt;
     type Answer = Answer;
     type Outcome = Outcome;
+    type Change = Change;
     type View = View;
 
     fn init(_config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
-        if setup.start > 100 {
+        if setup.start > MAX {
             return Err(vec![String::from(
                 "start must be a whole number from 0 to 100",
             )]);
@@ -81,7 +85,7 @@ impl Ruleset for Synthetic {
 
     fn apply(state: &mut State, event: &EventEntry<Event>) {
         match event.event {
-            Event::Decremented { to, .. } => state.counter = to,
+            Event::Decremented { to, .. } | Event::Overridden { to, .. } => state.counter = to,
         }
     }
 
@@ -142,6 +146,23 @@ impl Ruleset for Synthetic {
             | (Prompt::JudgeSignal, Answer::Decrement { .. }) => Err(String::from(
                 "that kind of answer does not fit this decision",
             )),
+        }
+    }
+
+    fn manual_override(
+        state: &State,
+        _status: Status,
+        change: &Change,
+    ) -> Result<Vec<Event>, String> {
+        match *change {
+            Change::SetCounter { to } if to > MAX => {
+                Err(String::from("the counter cannot be set above 100"))
+            }
+            Change::SetCounter { to } if to == state.counter => Ok(Vec::new()),
+            Change::SetCounter { to } => Ok(vec![Event::Overridden {
+                from: state.counter,
+                to,
+            }]),
         }
     }
 

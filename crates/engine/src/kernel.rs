@@ -5,19 +5,26 @@ use alloc::vec;
 use alloc::vec::Vec;
 use clocktower_domain::{
     Branch, Decision, DecisionDraft, DecisionId, Diagnostic, DiagnosticCode, EventDraft,
-    EventEntry, GameConfig, Input, LogEntry, Seq, Status,
+    EventEntry, GameConfig, Input, LogEntry, ManualOverride, Seq, Status,
 };
 use core::fmt;
 
 /// A log entry in the vocabulary of ruleset `R`.
-pub type Entry<R> = LogEntry<<R as Ruleset>::Event, <R as Ruleset>::Prompt, <R as Ruleset>::Answer>;
+pub type Entry<R> = LogEntry<
+    <R as Ruleset>::Event,
+    <R as Ruleset>::Prompt,
+    <R as Ruleset>::Answer,
+    <R as Ruleset>::Change,
+>;
 
-/// What a human does to a game: answer a pending decision, or go back to an
-/// earlier point and continue from there (D40). [`replay`] re-executes these.
+/// What a human does to a game: answer a pending decision, go back to an
+/// earlier point and continue from there (D40), or change the state by a
+/// manual override (D38). [`replay`] re-executes these.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Act<A> {
+pub enum Act<A, C> {
     Input(Input<A>),
     Branch(Branch),
+    Override(ManualOverride<C>),
 }
 
 /// The state and pending decisions where the active branch ends.
@@ -117,12 +124,13 @@ impl<R: Ruleset> Game<R> {
 
     /// Every human act in the log, in order: what [`replay`] re-executes to
     /// reproduce the whole history, left branches included.
-    pub fn acts(&self) -> Vec<Act<R::Answer>> {
+    pub fn acts(&self) -> Vec<Act<R::Answer, R::Change>> {
         self.log
             .iter()
             .filter_map(|entry| match entry {
                 LogEntry::Input { input, .. } => Some(Act::Input(input.clone())),
                 LogEntry::Branch { branch, .. } => Some(Act::Branch(branch.clone())),
+                LogEntry::Override { manual, .. } => Some(Act::Override(manual.clone())),
                 LogEntry::Event(_) | LogEntry::Decision { .. } => None,
             })
             .collect()
@@ -173,6 +181,33 @@ impl<R: Ruleset> Game<R> {
             Ok((state, pending)) => self.settle(Work::new(log, state, pending)),
             Err(diagnostics) => self.unchanged(diagnostics),
         }
+    }
+
+    /// Change the actual state as the Storyteller says (D35, D37, D38), at any
+    /// point, then resolve from the changed state as [`Game::advance`] does.
+    /// Every pending decision is withdrawn first: it was asked of the state
+    /// before the change. The events cite the override, not a rule. A refused
+    /// override applies nothing.
+    pub fn manual_override(&self, manual: ManualOverride<R::Change>) -> Transition<R> {
+        let events = match self.check_manual_override(&manual) {
+            Ok(events) => events,
+            Err(diagnostics) => return self.unchanged(diagnostics),
+        };
+        let mut work = Work::<R>::new(self.log.clone(), self.state.clone(), Vec::new());
+        let seq = work.next_seq();
+        work.push(LogEntry::Override { seq, manual });
+        let drafts = events
+            .into_iter()
+            .map(|event| EventDraft {
+                event,
+                rules: Vec::new(),
+                caused_by: Some(seq),
+            })
+            .collect();
+        if let Err(fault) = work.commit(drafts, None) {
+            return self.unchanged(vec![fault]);
+        }
+        self.settle(work)
     }
 
     /// Resolve automatically until a human is needed, the game ends, or the
@@ -266,9 +301,10 @@ impl<R: Ruleset> Game<R> {
             chain.push(entry);
             cursor = match entry {
                 LogEntry::Event(event) => event.caused_by,
-                LogEntry::Decision { .. } | LogEntry::Input { .. } | LogEntry::Branch { .. } => {
-                    None
-                }
+                LogEntry::Decision { .. }
+                | LogEntry::Input { .. }
+                | LogEntry::Branch { .. }
+                | LogEntry::Override { .. } => None,
             };
         }
         chain
@@ -303,6 +339,38 @@ impl<R: Ruleset> Game<R> {
         }
     }
 
+    /// The events that carry out `manual`, or why it is refused.
+    fn check_manual_override(
+        &self,
+        manual: &ManualOverride<R::Change>,
+    ) -> Result<Vec<R::Event>, Vec<Diagnostic>> {
+        let reject = |code, message: String| Err(vec![Diagnostic::new(code, message)]);
+        let version = self.state_version();
+        if manual.state_version != version {
+            return reject(
+                DiagnosticCode::StaleInput,
+                format!(
+                    "override is for state version {}; the game is at {version}",
+                    manual.state_version
+                ),
+            );
+        }
+        if manual.reason.trim().is_empty() {
+            return reject(
+                DiagnosticCode::InvalidInput,
+                String::from("an override needs a reason"),
+            );
+        }
+        match R::manual_override(&self.state, self.status(), &manual.change) {
+            Ok(events) if events.is_empty() => reject(
+                DiagnosticCode::InvalidInput,
+                String::from("the override changes nothing"),
+            ),
+            Ok(events) => Ok(events),
+            Err(message) => reject(DiagnosticCode::InvalidInput, message),
+        }
+    }
+
     /// Why `branch` would be refused right now.
     fn check_branch(&self, branch: &Branch) -> Result<(), Vec<Diagnostic>> {
         let reject = |code, message: String| Err(vec![Diagnostic::new(code, message)]);
@@ -333,7 +401,7 @@ impl<R: Ruleset> Game<R> {
             return reject(
                 DiagnosticCode::InvalidInput,
                 format!(
-                    "the game did not rest at entry {to}; branch to the last entry before an input or a branch"
+                    "the game did not rest at entry {to}; branch to the last entry before an input, a branch or an override"
                 ),
             );
         }
@@ -363,15 +431,24 @@ impl<R: Ruleset> Game<R> {
         }
     }
 
-    /// A transition that applied nothing, describing where the game rests.
-    fn unchanged(&self, diagnostics: Vec<Diagnostic>) -> Transition<R> {
-        let (status, outcome) = if !self.pending.is_empty() {
+    /// Where the game rests: waiting on a decision, ended, or blocked.
+    pub fn status(&self) -> Status {
+        self.resting().0
+    }
+
+    fn resting(&self) -> (Status, Option<R::Outcome>) {
+        if !self.pending.is_empty() {
             (Status::Suspended, None)
         } else if let Step::Terminal(outcome) = R::step(&self.state) {
             (Status::Terminal, Some(outcome))
         } else {
             (Status::Blocked, None)
-        };
+        }
+    }
+
+    /// A transition that applied nothing, describing where the game rests.
+    fn unchanged(&self, diagnostics: Vec<Diagnostic>) -> Transition<R> {
+        let (status, outcome) = self.resting();
         Transition {
             game: self.clone(),
             accepted: false,
@@ -388,7 +465,7 @@ impl<R: Ruleset> Game<R> {
 pub fn replay<R: Ruleset>(
     config: GameConfig,
     setup: R::Setup,
-    acts: impl IntoIterator<Item = Act<R::Answer>>,
+    acts: impl IntoIterator<Item = Act<R::Answer, R::Change>>,
 ) -> Result<Transition<R>, ReplayFailure> {
     let game = Game::<R>::create(config, setup).map_err(|diagnostics| ReplayFailure {
         at: None,
@@ -399,6 +476,7 @@ pub fn replay<R: Ruleset>(
         transition = match act {
             Act::Input(input) => transition.game.advance(Some(input)),
             Act::Branch(branch) => transition.game.branch(branch),
+            Act::Override(manual) => transition.game.manual_override(manual),
         };
         if !transition.accepted {
             return Err(ReplayFailure {
@@ -447,10 +525,6 @@ impl<R: Ruleset> Work<R> {
         default_cause: Option<Seq>,
     ) -> Result<(), Diagnostic> {
         for draft in drafts {
-            if draft.rules.is_empty() {
-                return Err(fault(&format!("event {:?} cites no rule", draft.event)));
-            }
-            let seq = self.next_seq();
             let caused_by = draft.caused_by.or(default_cause);
             if caused_by.is_some_and(|cause| self.active.binary_search(&cause).is_err()) {
                 return Err(fault(&format!(
@@ -458,8 +532,19 @@ impl<R: Ruleset> Work<R> {
                     draft.event
                 )));
             }
+            // An event cites a rule, or the manual override that caused it (D38).
+            let by_override = caused_by
+                .and_then(|cause| usize::try_from(cause).ok())
+                .and_then(|cause| self.log.get(cause))
+                .is_some_and(|cause| matches!(cause, LogEntry::Override { .. }));
+            if draft.rules.is_empty() && !by_override {
+                return Err(fault(&format!(
+                    "event {:?} cites neither a rule nor a manual override",
+                    draft.event
+                )));
+            }
             let entry = EventEntry {
-                seq,
+                seq: self.next_seq(),
                 rules: draft.rules,
                 caused_by,
                 event: draft.event,
@@ -488,7 +573,7 @@ impl<R: Ruleset> Work<R> {
 
 /// The active branch of `log`: from the last entry back through each entry's
 /// parent (a branch's target, otherwise the entry before), in ascending order.
-fn active_path<E, P, A>(log: &[LogEntry<E, P, A>]) -> Vec<Seq> {
+fn active_path<E, P, A, C>(log: &[LogEntry<E, P, A, C>]) -> Vec<Seq> {
     let mut path = Vec::new();
     let mut cursor = (log.len() as Seq).checked_sub(1);
     while let Some(at) = cursor {
@@ -496,9 +581,12 @@ fn active_path<E, P, A>(log: &[LogEntry<E, P, A>]) -> Vec<Seq> {
         cursor = match usize::try_from(at).ok().and_then(|i| log.get(i)) {
             // A target is always earlier (checked before it is logged), so this ends.
             Some(LogEntry::Branch { branch, .. }) => (branch.to < at).then_some(branch.to),
-            Some(LogEntry::Event(_) | LogEntry::Decision { .. } | LogEntry::Input { .. }) => {
-                at.checked_sub(1)
-            }
+            Some(
+                LogEntry::Event(_)
+                | LogEntry::Decision { .. }
+                | LogEntry::Input { .. }
+                | LogEntry::Override { .. },
+            ) => at.checked_sub(1),
             None => None,
         };
     }
@@ -506,14 +594,20 @@ fn active_path<E, P, A>(log: &[LogEntry<E, P, A>]) -> Vec<Seq> {
     path
 }
 
-/// Whether the game rested at entry `to` of `log`: a human act followed it.
+/// Whether the game rested at entry `to` of `log`: a human act (an input, a
+/// branch or an override) followed it.
 /// Every other point lies inside an automatic resolution, whose state was
 /// never one the game waited in.
-fn rested_at<E, P, A>(log: &[LogEntry<E, P, A>], to: Seq) -> bool {
+fn rested_at<E, P, A, C>(log: &[LogEntry<E, P, A, C>], to: Seq) -> bool {
     to.checked_add(1)
         .and_then(|next| usize::try_from(next).ok())
         .and_then(|next| log.get(next))
-        .is_some_and(|next| matches!(next, LogEntry::Input { .. } | LogEntry::Branch { .. }))
+        .is_some_and(|next| {
+            matches!(
+                next,
+                LogEntry::Input { .. } | LogEntry::Branch { .. } | LogEntry::Override { .. }
+            )
+        })
 }
 
 /// The state and pending decisions at the end of the active branch of `log`:
@@ -537,6 +631,8 @@ fn resting<R: Ruleset>(
             Some(LogEntry::Input { input, .. }) => {
                 pending.retain(|candidate| candidate.id != input.decision);
             }
+            // An override withdraws every decision pending before it.
+            Some(LogEntry::Override { .. }) => pending.clear(),
             Some(LogEntry::Branch { .. }) | None => {}
         }
     }
