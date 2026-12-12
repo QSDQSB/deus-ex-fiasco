@@ -1,0 +1,69 @@
+id: tb.recluse.not-asked-when-poisoner-chooses-it
+title: The Poisoner chooses the Recluse; the Recluse is poisoned and no registration is asked
+ruleset: tb
+rules: [TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, TB-POISONER-CHOICE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS (house rule
+    D65): forbidden, "Asking how the Recluse registers for an ability whose
+    effect is the same on every player, such as the Poisoner choosing the
+    Recluse". Six players (3/1/1/1, D75), seats 1 to 6: p1 Poisoner, p2
+    Soldier, p3 Recluse, p4 Mayor, p5 Virgin, p6 Imp. Six players, no Minion or
+    Demon info; on the first night only 投毒者 acts here (zh-wiki-night-order,
+    首个夜晚, D26; the Soldier, Recluse, Mayor, Virgin and Imp have no
+    first-night entry). The Poisoner chooses the Recluse: the choice and the
+    poisoning are two events (TB-POISONER-CHOICE, TB-POISONER-POISONS), and
+    nothing else is asked, neither the Recluse's alignment nor its character;
+    the night ends and dawn follows with nobody dead. The view shows the
+    Recluse poisoned by p1, still good and the Recluse.
+assumptions:
+  - "PoisonerChooses options are not asserted; its kind and rule are as in tb.poisoner.first-night-choice-poisons."
+  - "The dawn events and day-1 decision are as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: poisoner, p2: soldier, p3: recluse, p4: mayor, p5: virgin, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1 } }
+  - note: The Poisoner's effect is the same on every player, so how the Recluse registers is not asked (D65).
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: recluse, alignment: Good, life: Alive, poisoned_by: p1 }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }

@@ -1,0 +1,145 @@
+id: tb.spy.registers-differently-to-chef-then-empath
+title: On the first night the Spy registers as good to the Chef and is asked again for the Empath, registering as evil; the Chef's answer is not reused
+ruleset: tb
+rules: [TB-SPY-REGISTERS-GOOD, TB-CHEF-PAIRS, TB-EMPATH-COUNT, TB-SPY-SEES-GRIMOIRE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-SPY-REGISTERS-GOOD: timing,
+    "Each time a registered rule resolves an ability that detects or affects
+    good players ... the Chef's count of pairs included"; required, "The
+    registration holds for that determination only"; permitted, "A different
+    answer for each determination, even within one night (en-wiki-spy,
+    Summary, 'even as many characters or both alignments during the same
+    night')"; forbidden, "Reusing the answer of another determination without
+    asking". Five players (3/0/1/1, D75), seats 1 to 5: p1 Chef, p2 Imp, p3
+    Spy, p4 Empath, p5 Soldier. Five players, no Minion or Demon info;
+    first-night order 厨师, 共情者, 间谍 (zh-wiki-night-order, D26). Chef: the
+    Spy sits between the Imp (evil) and the Empath (good), so the count depends
+    on the Spy (D65) and no ChefToldBeforehand is asked (the Spy is not between
+    two evil players). The registration is asked first (D76), with the Chef's
+    context; answered good, no neighbouring pair is evil (p1-p2, p2-p3, p3-p4,
+    p4-p5, p5-p1), so 0 only. Empath: alive neighbours p5 (clockwise, D61) and
+    p3 (counterclockwise); the count depends on the Spy, so the registration
+    is asked again, with the Empath's context; answered evil, the Empath
+    learns 1 only, and 0 (what the Chef's answer would give) is refused. The
+    sober Spy is then shown the Grimoire, "True" only, and dawn follows.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "SpyAlignmentRegistration options are listed [Good, Evil], as in tb.spy-registers-good-to-empath and tb.chef-spy-neighbor-registers-good."
+  - "The Spy's character is not asked to the Chef or the Empath; both detect alignment only."
+  - "The Chef's and Empath's decision kinds and cited rules are not asserted; the Spy's are asserted as in the existing Spy fixtures."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: imp, p3: spy, p4: empath, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p3
+            context: { ability_of: p1, character: chef }
+            options: [Good, Evil]
+  - note: To the Chef, the Spy registers as good.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0] }
+  - note: The Empath's count is a new determination, so the Spy's alignment is asked again.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p3
+            context: { ability_of: p4, character: empath }
+            options: [Good, Evil]
+  - note: A number does not answer the registration; the Empath is not shown anything before it.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: To the Empath, the Spy registers as evil.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p3
+            context: { ability_of: p4, character: empath }
+            alignment: Evil
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - prompt: { type: EmpathLearns, empath: p4, clockwise: p5, counterclockwise: p3, options: [1] }
+  - note: 0 would reuse the Chef's answer (good).
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p4 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p4 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p4, number: 1 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p3, options: ["True"] } }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p3, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: spy, alignment: Evil, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

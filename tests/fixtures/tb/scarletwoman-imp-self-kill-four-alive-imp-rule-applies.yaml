@@ -1,0 +1,153 @@
+id: tb.scarletwoman.imp-self-kill-four-alive-imp-rule-applies
+title: With four alive the Imp kills themself; the Scarlet Woman's own rule does not apply, but under the Imp's rule the Storyteller is asked which alive Minion becomes the Imp, she is chosen, and the game goes on
+ruleset: tb
+rules: [TB-SCARLETWOMAN-IMP-KILLS-SELF, TB-IMP-SELF-KILL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-SCARLETWOMAN-IMP-KILLS-SELF,
+    interactions: "With fewer than five counted, or her ability not working,
+    the Imp's own rule applies without this constraint." TB-IMP-SELF-KILL
+    (en-wiki-imp, How to Run, "If the Imp killed themself at night, choose an
+    alive Minion ... changing their character to the Imp"; zh-wiki-imp,
+    运作方式): the engine asks the Storyteller which alive Minion becomes the
+    Imp and waits; the game does not end for the old Imp's death when a Minion
+    becomes the Imp (en-wiki-imp, Summary, third bullet). Five players
+    (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Slayer, p4 Scarlet Woman, p5 Imp;
+    nobody acts on night 1. Day 1: p2 nominates p1; p2, p3 and p4 vote, three
+    of five (needed 3); p1 is executed at the close and dies; the day ends.
+    Night 2 (其他夜晚, D26): the Imp attacks themself with four alive and dies.
+    Four were alive, so the Scarlet Woman's rule does not apply (neither
+    TB-SCARLETWOMAN-BECOMES-DEMON nor TB-SCARLETWOMAN-IMP-KILLS-SELF, both
+    "five or more"), and she does not become the Demon by it; but the Imp's own
+    rule still applies, and she is an alive Minion, so ChooseNewImp offers her.
+    A good player is refused. Chosen, her character becomes the Imp, she is
+    shown it (TB-IMP-NEW-IMP-LEARNS), and dawn announces p5's death; no team
+    wins, with three alive.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). The nominee p1 sits first, so the voters p2, p3, p4 are in both seat order and the order of the count."
+  - "Day-1 events follow tb.executions-about-to-die-executed-dies-and-day-ends; Died and DeathAnnounced are matched without their rules."
+  - "ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL, and ShowNewImp a DeliveryConfirmation citing TB-IMP-NEW-IMP-LEARNS, as in tb.imp.self-kill-poisoner-becomes-imp."
+  - "The event recording her change is matched as an empty object, any single event: D82's title says a Scarlet Woman who becomes the Imp after a self-kill is committed as ScarletWomanBecameDemon, but its body and that event's doc comment rest on her own rule and five or more alive, which do not hold here, so BecameTheImp is as likely. Which is meant is reported, not assumed. Her change is asserted through the view."
+  - "NewImpShown is committed for her as for any new Imp under TB-IMP-NEW-IMP-LEARNS, which D82 also uses for the Scarlet Woman."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: slayer, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5 } }
+  - note: Four alive; the Imp kills themself. The game does not end, and the Imp's rule asks which alive Minion becomes the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p5 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p5, options: [p4] } }
+  - note: A good player is not a Minion.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller chooses the Scarlet Woman under the Imp's rule.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: {}
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p4 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Dead }
+  - input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p4 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

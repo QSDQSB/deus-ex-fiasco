@@ -1,0 +1,131 @@
+id: tb.recluse.registers-differently-to-chef-then-empath
+title: On the first night the Recluse registers as evil to the Chef and is asked again for the Empath, registering as good; the Chef's answer is not reused
+ruleset: tb
+rules: [TB-RECLUSE-REGISTERS-EVIL, TB-CHEF-PAIRS, TB-EMPATH-COUNT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-RECLUSE-REGISTERS-EVIL:
+    timing, "the Empath's count of evil neighbours and the Chef's count of
+    pairs included"; required, "The registration holds for that determination
+    only"; permitted, "A different answer for each determination, even within
+    one night (en-wiki-recluse, Summary, third bullet, 'at different parts of
+    the same night')"; forbidden, "Reusing the answer of another determination
+    without asking". Six players (3/1/1/1, D75), seats 1 to 6: p1 Chef, p2
+    Imp, p3 Recluse, p4 Empath, p5 Soldier, p6 Scarlet Woman. Six players, no
+    Minion or Demon info; first-night order 厨师 then 共情者 (zh-wiki-night-order,
+    D26); the Imp, Scarlet Woman, Recluse and Soldier do not act. Chef: the
+    Recluse sits between the Imp (evil) and the Empath (good), so the count
+    depends on the Recluse (D65) and no ChefToldBeforehand is asked; the
+    registration is asked first (D76) with the Chef's context and answered
+    evil, so p2-p3 is the only evil pair (p6-p1 has the good Chef) and 1 is the
+    only number. Empath: alive neighbours p5 (clockwise, D61) and p3
+    (counterclockwise); the count depends on the Recluse, so the registration
+    is asked again with the Empath's context, answered good, and 0 is the only
+    number; 1 (what the Chef's answer would give) is refused. Dawn follows.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The Recluse's alignment registration options are not asserted; the entry fixes the set (evil, or the Recluse's actual alignment) but not the order."
+  - "The Recluse's character is not asked to the Chef or the Empath; both detect alignment only."
+  - "The registration decisions and events cite TB-RECLUSE-REGISTERS-EVIL; the Chef's and Empath's kinds and cited rules are not asserted."
+  - "The dawn events and day-1 decision are as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: empath, p5: soldier, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-EVIL
+          prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - note: To the Chef, the Recluse registers as evil.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-EVIL }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Evil
+          rules: [TB-RECLUSE-REGISTERS-EVIL]
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [1] }
+  - note: The Empath's count is a new determination, so the Recluse's alignment is asked again.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-EVIL
+          prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p4, character: empath }
+  - note: To the Empath, the Recluse registers as good, its actual alignment.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-EVIL }
+      answer: { type: RecluseRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p3
+            context: { ability_of: p4, character: empath }
+            alignment: Good
+          rules: [TB-RECLUSE-REGISTERS-EVIL]
+      pending:
+        - prompt: { type: EmpathLearns, empath: p4, clockwise: p5, counterclockwise: p3, options: [0] }
+  - note: 1 would reuse the Chef's answer (evil).
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p4 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p4 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p4, number: 0 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: recluse, alignment: Good, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }
