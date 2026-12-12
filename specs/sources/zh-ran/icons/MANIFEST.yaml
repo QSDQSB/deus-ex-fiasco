@@ -1,0 +1,219 @@
+# Character icons from ran.dogyupi.com (D49): private use on the owner's own pages only; never published or shared.
+# Retrieved 2026-12-12. url is the file fetched; sha256 is of the committed file.
+icons:
+  - id: artist
+    url: "https://ran.dogyupi.com/botc/roles/artist.webp"
+    sha256: 848aee038d35fd303442e3dad5961db129b433f86f40122f543d088245a80f52
+  - id: assassin
+    url: "https://ran.dogyupi.com/botc/roles/assassin.webp"
+    sha256: 5bff809dcd7bdcb11f7dd36efda9dc693b2f4894a40b82a57b25a53192ae5888
+  - id: barber
+    url: "https://ran.dogyupi.com/botc/roles/barber.webp"
+    sha256: 17527f686446b7a77e5574e6ca7a52f7ac2a7d5c769e87d16fc85c817d3efcce
+  - id: baron
+    url: "https://ran.dogyupi.com/botc/roles/baron.webp"
+    sha256: c886481cfa467a5294b05d3b9921a30a30440ba7f13b1e6e65f6ab237cde89f7
+  - id: butler
+    url: "https://ran.dogyupi.com/botc/roles/butler.webp"
+    sha256: fbcc27fb63515cff539e58865d9969fe17d999e7668a8f441eea7c77d6a5e4cf
+  - id: cerenovus
+    url: "https://ran.dogyupi.com/botc/roles/cerenovus.webp"
+    sha256: 3aacbf6bc127fee61461d1ae7d575e31b36565390807a0a222ff409e5d167bc3
+  - id: chambermaid
+    url: "https://ran.dogyupi.com/botc/roles/chambermaid.webp"
+    sha256: 72cc89d71ef33b3fc67204d9546d252b39479750c0e0f8c4ccdc7b79cc4a4120
+  - id: chef
+    url: "https://ran.dogyupi.com/botc/roles/chef.webp"
+    sha256: e04efb79f64d67e622a077732fe189c92580da3c186a5d4f44be649341bd8422
+  - id: clockmaker
+    url: "https://ran.dogyupi.com/botc/roles/clockmaker.webp"
+    sha256: 62e6046ab14033afa472496f3bf98c481eb3ec80245617b8824d305f1533e4a2
+  - id: courtier
+    url: "https://ran.dogyupi.com/botc/roles/courtier.webp"
+    sha256: b0a597564ee86c7a3e4b784c9c37ff4d904ab1cb2f7c84e081338944a10fe867
+  - id: devilsadvocate
+    url: "https://ran.dogyupi.com/botc/roles/devils_advocate.webp"
+    sha256: c61fce05db1f17778a78e63ede1deef14f88441416e3f2d16cc9d7d64d290fef
+  - id: dreamer
+    url: "https://ran.dogyupi.com/botc/roles/dreamer.webp"
+    sha256: 3b1fb47513e069e988b51c28c59fd26948eb73f2efccc7a6c45431bb4836c879
+  - id: drunk
+    url: "https://ran.dogyupi.com/botc/roles/drunk.webp"
+    sha256: 0fbdc257722381ee2744902a339630c9e541be884a6e0219cfc59d8518a13fdb
+  - id: empath
+    url: "https://ran.dogyupi.com/botc/roles/empath.webp"
+    sha256: 9d2ad9a203c29a39f2c8c85dc3e7e3f8b0210718f93c84789ded1058bec6a47c
+  - id: eviltwin
+    url: "https://ran.dogyupi.com/botc/roles/evil_twin.webp"
+    sha256: 417a41aa1612e18d1a5a37e2ce6cce70a1dfdb4622e6b034527f63ea66196537
+  - id: exorcist
+    url: "https://ran.dogyupi.com/botc/roles/exorcist.webp"
+    sha256: cb45594b828c5ef3a21f6fe95be9f8bd2e8692123df6ec0a60152324bcf85176
+  - id: fanggu
+    url: "https://ran.dogyupi.com/botc/roles/fang_gu.webp"
+    sha256: 8e45a172aa5f3dc9bf79911c524019f9313280d4a1d48d580c2909fe5f421d81
+  - id: flowergirl
+    url: "https://ran.dogyupi.com/botc/roles/flowergirl.webp"
+    sha256: 0c57f1cb437dcf9ec97ba961cc63053761751b0e2936166a433b831e735d0949
+  - id: fool
+    url: "https://ran.dogyupi.com/botc/roles/fool.webp"
+    sha256: 99198a22a20308a2ba66b332c46e5cccafccdb7b46921ee0775b21806c76920d
+  - id: fortuneteller
+    url: "https://ran.dogyupi.com/botc/roles/fortune_teller.webp"
+    sha256: 10a3abcaeff63841e2d741685f6b245889c6ff5a4cf2b3f35b7d6834929f3ba3
+  - id: gambler
+    url: "https://ran.dogyupi.com/botc/roles/gambler.webp"
+    sha256: 105f4c4ee126135406e3b827f8cf3b0be515d89911a56f1a75d194412045ffc1
+  - id: godfather
+    url: "https://ran.dogyupi.com/botc/roles/godfather.webp"
+    sha256: 4251df73c24842077b8a5a06dca9dd63649f6f251bad1d062a56859c6842565c
+  - id: goon
+    url: "https://ran.dogyupi.com/botc/roles/goon.webp"
+    sha256: 301795ec5e2194cc069f70d9c9e443848274eeb8d265a7772e399be6f0af82fd
+  - id: gossip
+    url: "https://ran.dogyupi.com/botc/roles/gossip.webp"
+    sha256: 9468d2e965b77c71cee4d876c9ae4ac92b41cfa2cb667ecca079d7a901a7fc00
+  - id: grandmother
+    url: "https://ran.dogyupi.com/botc/roles/grandmother.webp"
+    sha256: 4ef1373697c67105adc8cbba6846c56c811443f295a0408a4565af0e4d178b51
+  - id: imp
+    url: "https://ran.dogyupi.com/botc/roles/imp.webp"
+    sha256: c1a7aeab5026ced7ce732d0d1d1a86ee0076542e16b8913395bd3c4cc2044b76
+  - id: innkeeper
+    url: "https://ran.dogyupi.com/botc/roles/innkeeper.webp"
+    sha256: 0c3f82a07dfcefdfe009c4f7766cd09452f533ea53cf9d1bee93df76084e4932
+  - id: investigator
+    url: "https://ran.dogyupi.com/botc/roles/investigator.webp"
+    sha256: e1775709f5f23e64ff35c16e9af1a69a6bcdc60ce6ce500c0094737636396703
+  - id: juggler
+    url: "https://ran.dogyupi.com/botc/roles/juggler.webp"
+    sha256: 7612af192ef218c0795c82f56535659144a10cc94d4e80360c34b7d139cd7404
+  - id: klutz
+    url: "https://ran.dogyupi.com/botc/roles/klutz.webp"
+    sha256: 884c0b21524460685a750ed41d90a7008b712552da7ac4bab216d630269bb2fa
+  - id: librarian
+    url: "https://ran.dogyupi.com/botc/roles/librarian.webp"
+    sha256: 3f3360863f899a79b02a5bf5a3d7141ce3c198ad4e7eb44e229d00585f67368d
+  - id: lunatic
+    url: "https://ran.dogyupi.com/botc/roles/lunatic.webp"
+    sha256: 7547c2d274e31f17a7aa54e6cabf805efc363742dae8b80af3492b18ff97a04c
+  - id: mastermind
+    url: "https://ran.dogyupi.com/botc/roles/mastermind.webp"
+    sha256: ed7276b1cb49500235484300e4707959dd6db20e3cd8e4adc0404a198bfcf1a2
+  - id: mathematician
+    url: "https://ran.dogyupi.com/botc/roles/mathematician.webp"
+    sha256: ba21a70aca2d683bd22cad842ad7b3649b2a31262ea023884ab0fc8575ed1ce1
+  - id: mayor
+    url: "https://ran.dogyupi.com/botc/roles/mayor.webp"
+    sha256: 04419953f10906111149bdda84bce8a54479dc45a98a8c763babfea8aa39dcb7
+  - id: minstrel
+    url: "https://ran.dogyupi.com/botc/roles/minstrel.webp"
+    sha256: cc7754b147f737e439d797e1e048a7421eb3e735ab8180b861f8ae6bf96d55a2
+  - id: monk
+    url: "https://ran.dogyupi.com/botc/roles/monk.webp"
+    sha256: 91f4ba60c19485eb395d017f5053193a2ad8df2e9770e70e0b26f1180179a99d
+  - id: moonchild
+    url: "https://ran.dogyupi.com/botc/roles/moonchild.webp"
+    sha256: 1667baa4c2e614c7b6d75d6eb9264c5775589db12e16b41278ddee2f9f3b25d9
+  - id: mutant
+    url: "https://ran.dogyupi.com/botc/roles/mutant.webp"
+    sha256: 3fe20c8e4e6bd6d4642afc86402040c3a9a7904e29d85dda338cb213e19524b6
+  - id: nodashii
+    url: "https://ran.dogyupi.com/botc/roles/no_dashii.webp"
+    sha256: 02e8e430c30dcb6bb9fc3ea4480e05a2e9e6328e08c85ef3ea88bddc7723a25e
+  - id: oracle
+    url: "https://ran.dogyupi.com/botc/roles/oracle.webp"
+    sha256: 9674a01af145ff11379c0b0c71710aae3e2ea12e31bb0b564454647282721936
+  - id: pacifist
+    url: "https://ran.dogyupi.com/botc/roles/pacifist.webp"
+    sha256: 870a591f86eddf2b98a16f41db9fde2e44e1a5896cb1fd1483bbc8ed6245e74f
+  - id: philosopher
+    url: "https://ran.dogyupi.com/botc/roles/philosopher.webp"
+    sha256: e2c8ddda47e45bc2cd26479a45dbf4bd6d84f75bfc3971986dc27a9a91026353
+  - id: pithag
+    url: "https://ran.dogyupi.com/botc/roles/pit-hag.webp"
+    sha256: 5ad1025fbaa37f9a95058ade340a99d854478fe2fb2e356bda9397446ce641c6
+  - id: po
+    url: "https://ran.dogyupi.com/botc/roles/po.webp"
+    sha256: 01b87a980c0024b0f864cf1dcc335112dcefa6e0d529bfb85040c07cf61fbd83
+  - id: poisoner
+    url: "https://ran.dogyupi.com/botc/roles/poisoner.webp"
+    sha256: 4ee5a8edfcc82a8e7cfdef65dd6ca8d2a46ec854af8e23221ac764101ec63b49
+  - id: professor
+    url: "https://ran.dogyupi.com/botc/roles/professor.webp"
+    sha256: a80c7ede4a740937444fea02e15ae8334b848449ba206abdcfbca51f67349291
+  - id: pukka
+    url: "https://ran.dogyupi.com/botc/roles/pukka.webp"
+    sha256: f878620ed849625a943873d495ffdda5cd6773bf26aab1c0e31146830e986561
+  - id: ravenkeeper
+    url: "https://ran.dogyupi.com/botc/roles/ravenkeeper.webp"
+    sha256: 991f318c981dd42a0f51ac35ea18ab916fc25c7cd8f0072daeac1dfc15349f4f
+  - id: recluse
+    url: "https://ran.dogyupi.com/botc/roles/recluse.webp"
+    sha256: 635b737e708aa74ddfcffb5acf1ac1e0ee09936bcbacb9a16787da94f56c3df7
+  - id: sage
+    url: "https://ran.dogyupi.com/botc/roles/sage.webp"
+    sha256: 55e29f3c42dde9e50e0b88c3125a91ad0c2b18c98b7becaea786ee9b405d9998
+  - id: sailor
+    url: "https://ran.dogyupi.com/botc/roles/sailor.webp"
+    sha256: f95fc82b4330a774a01508a89596b5bb4ffadbe7ca96f002520eb6736796acbd
+  - id: saint
+    url: "https://ran.dogyupi.com/botc/roles/saint.webp"
+    sha256: b35e92e6e6f5947b5714a0bfc8d8c914ec6fb0497f8c6a6d378aa1f836b37810
+  - id: savant
+    url: "https://ran.dogyupi.com/botc/roles/savant.webp"
+    sha256: a2a70edb83b9135611a069925e6ccf857e5eb24734a0ee376e9a6e2f3f1306ff
+  - id: scarletwoman
+    url: "https://ran.dogyupi.com/botc/roles/scarlet_woman.webp"
+    sha256: d71dcbc1c53ae2c5038633200fa81689f1be0cba7d025d7c3fa276e15d163704
+  - id: seamstress
+    url: "https://ran.dogyupi.com/botc/roles/seamstress.webp"
+    sha256: 28c4e37837f91ea26148978362d0495b0604b15d8668db0a7d6e4c7fbbba514e
+  - id: shabaloth
+    url: "https://ran.dogyupi.com/botc/roles/shabaloth.webp"
+    sha256: 51bf660588b7ec4aa21cdca1189741146d8b6372ba4583fc1d5c7445bc05824c
+  - id: slayer
+    url: "https://ran.dogyupi.com/botc/roles/slayer.webp"
+    sha256: 42695362e2bf653498a1911b077af3fa1dd05bcc1c24f1007e20e75661c4ef76
+  - id: snakecharmer
+    url: "https://ran.dogyupi.com/botc/roles/snake_charmer.webp"
+    sha256: da4471b6529f5143bd6e36cb2b04ed5758515b269eaa63ddd5cba55abcfe5e65
+  - id: soldier
+    url: "https://ran.dogyupi.com/botc/roles/soldier.webp"
+    sha256: ed4c73349e0a79ef13ca91ad2b34411fa2aa663d1c4e09568df3be332e9d196a
+  - id: spy
+    url: "https://ran.dogyupi.com/botc/roles/spy.webp"
+    sha256: d8cfdfcc1fe150063591a55adbfab41fe7eb2e8b2297f84c3993ae8fea43f3e0
+  - id: sweetheart
+    url: "https://ran.dogyupi.com/botc/roles/sweetheart.webp"
+    sha256: 4891d3af9fbd3e5aefe61d84954e9f8b17ac57f73e99105589a9c6d7f3bf861d
+  - id: tealady
+    url: "https://ran.dogyupi.com/botc/roles/tea_lady.webp"
+    sha256: 0d511c87cda4b015139d72908ab19cccfe2f50bf18178a3c55e9da651160538e
+  - id: tinker
+    url: "https://ran.dogyupi.com/botc/roles/tinker.webp"
+    sha256: 0cd8fa42f23a2bebe8da95699c67d9306aaee06b4ecd5edb8af5a266dce380b1
+  - id: towncrier
+    url: "https://ran.dogyupi.com/botc/roles/town_crier.webp"
+    sha256: 3b3aa6c90d221b780c48fe9d2654436e6bf997f68f7ae20ad71b6becb19b3c7f
+  - id: undertaker
+    url: "https://ran.dogyupi.com/botc/roles/undertaker.webp"
+    sha256: 471d7aac5c27ddeae8247799e4be7c4cfff3a5b142365bdff1797b875c72271c
+  - id: vigormortis
+    url: "https://ran.dogyupi.com/botc/roles/vigormortis.webp"
+    sha256: db2bad981de8d0ad3e9433a18542fe19509d6d6b51a3ec22b384aab7ab07d2c7
+  - id: virgin
+    url: "https://ran.dogyupi.com/botc/roles/virgin.webp"
+    sha256: ea6ffda16cdb589573aa0adf3f96a91371cc612578df183529fccfa8ebad671b
+  - id: vortox
+    url: "https://ran.dogyupi.com/botc/roles/vortox.webp"
+    sha256: 2e80e1440a59c8ee7fefc3d8852b12621c1855ab25cd40244b6f1532c12801ab
+  - id: washerwoman
+    url: "https://ran.dogyupi.com/botc/roles/washerwoman.webp"
+    sha256: 5379a216133f7d9f87cf659d559f2b5e600df6c0caf2c4cd06a3598ab8e82e61
+  - id: witch
+    url: "https://ran.dogyupi.com/botc/roles/witch.webp"
+    sha256: f40fdf74e453db18271ef17f4b532ee57807252327603d8e465c06a3fbbcd8ca
+  - id: zombuul
+    url: "https://ran.dogyupi.com/botc/roles/zombuul.webp"
+    sha256: 519a0c2d04279173c09e22ea4dd4a37799e67c4d560adc66992d781978d63db4
