@@ -6,12 +6,14 @@
 //! `Event`, `Prompt` and `Answer` are assembled from them with the `Ruleset`.
 
 mod common;
+mod death;
 mod drunk;
 mod empath;
 mod poisoner;
 mod spy;
 
 pub use common::*;
+pub use death::*;
 pub use drunk::*;
 pub use empath::*;
 pub use poisoner::*;
