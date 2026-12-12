@@ -160,6 +160,8 @@ fn dashboard(args: &[String]) -> ExitCode {
             let file = out.join("index.html");
             match std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&file, page)) {
                 Ok(()) => {
+                    // The routine publishes this path as printed, so it is given without `..`.
+                    let file = std::fs::canonicalize(&file).unwrap_or(file);
                     println!("{}", file.display());
                     ExitCode::SUCCESS
                 }
