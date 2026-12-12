@@ -35,7 +35,7 @@ provenance:
     D61, and p1, both good; the Recluse is not the Empath's neighbour, so
     nothing about the Recluse is asked for the Empath).
 assumptions:
-  - The options of RecluseCharacterRegistration are not asserted. D76 as relayed gives "the characters of the type the ability may show, plus the Recluse's actual character"; with D64 that is the Recluse alone, which leaves no way to register as a Minion and so contradicts en-wiki-librarian's second example and TB-LIBRARIAN-ZERO (required, second bullet). Whether Minions (and Demons) are offered, and which, is reported as open. The Recluse itself is allowed on every reading.
+  - 'The options of RecluseCharacterRegistration are not asserted. The recorded D76 gives the Recluse''s options as what it may register as under its own rule: itself, a Minion or a Demon (D64). It leaves whether they are limited to the script to the Recluse''s own rule, whose entry (TB-RECLUSE-REGISTERS-MINION-OR-DEMON, permitted) does not limit them to characters in play and says nothing of the script; so the exact list and its order are not settled. The Recluse itself is allowed, and the Saint and the Mayor refused, on every reading.'
   - The Recluse's alignment registration is not asked; the Librarian's ability shows characters, not alignments.
   - The registration decision is a StorytellerDecision citing TB-RECLUSE-REGISTERS-MINION-OR-DEMON and its event cites that rule alone; the Librarian's decision is a StorytellerDecision whose rule id, like those of its event, is not asserted.
   - Registering the Recluse as its actual character is still committed as a RecluseRegisteredCharacter event (D76, "the registration is committed as its own event before the information").

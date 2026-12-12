@@ -28,7 +28,7 @@ provenance:
     is accepted. The Empath p10 then wakes: alive neighbours p1
     (clockwise, D61, the last seat followed by the first) and p9, both good, so 0.
 assumptions:
-  - A ten-player game of seven Townsfolk, two Minions and one Demon is accepted as a setup; the distribution table is not pinned text.
+  - A ten-player game of seven Townsfolk, no Outsider, two Minions and one Demon is the setup the pinned table gives for ten players (D75, GEN-SETUP-TYPE-COUNTS).
   - "`players` is the seat order; clockwise is increasing seat (D61)."
   - The options of InvestigatorLearns are listed in seat order of the marked player. The source fixes the set, not the order; a failure that is only an order difference is a format question.
   - The Demon info options are in alphabetical order, as in tb.phases-minion-and-demon-info-seven-players.

@@ -26,7 +26,7 @@ provenance:
     both TOWNSFOLK and WRONG (two different players). Accepted: p1 as the
     Washerwoman, p3 the Baron WRONG. Then the Drunk is woken as the Empath.
 assumptions:
-  - The Baron's setup (one Townsfolk, two Outsiders at five players) is accepted as entered; the Baron's rules are not registered and the setup counts are not pinned (GEN-SETUP-TYPE-COUNTS is UNRESOLVED_RULING). If the ruleset refuses or does not support the Baron, this fixture reports that and is not evidence either way.
+  - The setup (one Townsfolk, two Outsiders, one Minion, one Demon at five players) is the D75 table's 3/0/1/1 (GEN-SETUP-TYPE-COUNTS) adjusted by the Baron (TB-BARON-PLUS-TWO-OUTSIDERS, "remove any two Townsfolk character tokens and add any two Outsider character tokens"), so it is a legal setup. Neither rule is implemented yet; if the ruleset refuses or does not support this setup with the Baron, this fixture reports that and is not evidence either way.
   - The rule ids cited by the Washerwoman's decision and event, and the decision kind, are not asserted, since TB-WASHERWOMAN-NEVER-NONE may be cited alongside TB-WASHERWOMAN-LEARNS.
   - The Drunk's Empath prompt is asserted only by type and player; its options are TB-DRUNK-FALSE-INFO's and are covered by the Drunk's fixtures.
   - An answer of another character's type is refused as INVALID_INPUT.

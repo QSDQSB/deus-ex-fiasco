@@ -29,7 +29,7 @@ provenance:
     Minion), and no Minions. Accepted: p3 marked, p4 WRONG, scarletwoman. The
     Empath then wakes: alive neighbours p1 (clockwise, D61) and p4, so 1.
 assumptions:
-  - A five-player game of three Townsfolk, one Minion and one Demon is accepted as a setup; the distribution table is not pinned text.
+  - A five-player game of three Townsfolk, no Outsider, one Minion and one Demon is the setup the pinned table gives for five players (D75, GEN-SETUP-TYPE-COUNTS).
   - "`players` is the seat order, seats 1 to 5; clockwise is increasing seat (D61)."
   - The Investigator's decision cites TB-INVESTIGATOR-LEARNS and the InvestigatorShown event cites it alone. Its kind is not asserted.
   - The Empath's prompt is written as in tb.empath-spy-neighbor-registers-evil; its kind and rule are not asserted.

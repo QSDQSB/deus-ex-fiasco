@@ -33,7 +33,7 @@ assumptions:
   - The Librarian's decision is a StorytellerDecision (the entry says the engine waits for the Storyteller to choose and confirm); its rule id and the rule ids of the Librarian's event are not asserted.
   - LibrarianLearns lists players in seat order; here there is one.
   - The Poisoner's decision is a PlayerAction citing TB-POISONER-CHOICE and its two events cite TB-POISONER-CHOICE and TB-POISONER-POISONS, as in tb.poisoner.first-night-choice-poisons; its options are not asserted.
-  - Six players are three Townsfolk, one Outsider, one Minion and one Demon (D75 as given in the task; not found in specs/decisions.md of this worktree).
+  - Six players are three Townsfolk, one Outsider, one Minion and one Demon, the setup the pinned table gives for six players (D75, GEN-SETUP-TYPE-COUNTS).
   - An answer naming a player who is not in the game is refused as INVALID_INPUT.
 players:
   - { id: p1, seat: 1, name: p1 }
