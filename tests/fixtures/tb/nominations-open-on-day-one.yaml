@@ -1,0 +1,95 @@
+id: tb.nominations-open-on-day-one
+title: Nominations are not taken before the Storyteller calls for them on day 1, and are taken once called
+ruleset: tb
+rules: [GEN-NOM-OPEN]
+provenance:
+  independent: true
+  basis: >-
+    GEN-NOM-OPEN (en-wiki-rules-explanation, Before the First Nomination, "I am
+    about to call for nominations."; zh-wiki-rules-summary, 三、白天阶段,
+    2.提名与投票, "由说书人宣布白天进入提名环节。在你觉得合适的时候让玩家们开始提名。")
+    requires that nominations open only when the Storyteller calls for them,
+    as an event naming the day, and forbids a nomination before that. The way
+    to day 1 is worked from the phase rules: the game begins with night 1
+    (GEN-PHASE-ALTERNATE), which starts only at the Storyteller's signal that
+    the players have closed their eyes, the first night included
+    (GEN-PHASE-DUSK). Five players, so no Minion or Demon info
+    (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO); the Soldier, Ravenkeeper,
+    Undertaker, Scarlet Woman and Imp have no entry on the first-night side of
+    zh-wiki-night-order (D26), so nothing is woken and dawn follows
+    (GEN-PHASE-DAWN). Nobody died, so the players are told so
+    (GEN-PHASE-DAWN-NOBODY-DIED; zh-wiki-rules-summary 二、2 states it for
+    every night, without excepting the first). Day 1 then waits for the
+    Storyteller's call. Once called, NominationsOpened names day 1, and the
+    pending decisions are the Nominate action and the Storyteller's close
+    (GEN-NOM-CLOSE), which does not happen by itself. Nobody has nominated or
+    been nominated today and all five are alive, so every player may nominate
+    and be nominated (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE).
+assumptions:
+  - "`players` is the seat order; seat numbers increase clockwise (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
+  - The opening advance commits nothing and asks only for the dusk signal of night 1 (CloseEyes, PhaseControl, citing GEN-PHASE-DUSK as its vocabulary doc comment does).
+  - Phase events cite the one rule their vocabulary doc comment names (Dusk GEN-PHASE-DUSK, Dawn GEN-PHASE-DAWN, NobodyDiedAnnounced GEN-PHASE-DAWN-NOBODY-DIED), and NobodyDiedAnnounced follows Dawn.
+  - At the start of day 1 the call for nominations is the only pending decision; the day cannot end, and nothing else is asked, before nominations have been opened and closed. The sources describe every day as having a nomination phase (zh-wiki-rules-summary 三、2 and 3) but do not say this outright.
+  - The Nominate prompt lists players in seat order, and is listed before CloseNominations. The rule the Nominate decision cites is not asserted.
+  - A Nominated answer sent to a decision that is not the Nominate action is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - note: The game begins with night 1, which waits for the players to close their eyes.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - note: Before the first day, a nomination is refused.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody acts on this first night; dawn comes, nobody died, and day 1 waits for the call.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - note: It is day, but nominations have not been called for, so a nomination is refused.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Closing what was never opened is not an answer to the call for nominations.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: CloseNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller calls for nominations.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PlayerAction
+          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
