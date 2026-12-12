@@ -1,0 +1,112 @@
+id: tb.monk.protects-imp-self-attack-no-new-imp
+title: The Monk protects the Imp, the Imp attacks themself, nothing happens, and no Minion becomes the Imp
+ruleset: tb
+rules: [TB-MONK-PROTECTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Same five players and road to
+    night 2 as tb.monk.protects-attacked-player-nobody-dies: p1 Monk, p2
+    Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp. On night 2 the Monk chooses
+    p5, the Imp, who becomes protected (TB-MONK-PROTECTS). The Imp chooses
+    themself. TB-MONK-PROTECTS interactions, from en-wiki-monk, Examples, third
+    example: "The Monk protects the Imp. The Imp chooses to kill themself
+    tonight, but nothing happens. The Imp stays alive and a new Imp is not
+    created." (zh-wiki-monk, 范例, "小恶魔仍然存活，并且也没有新的小恶魔被创造出来。").
+    So the attack is recorded and nothing else: no death, no new Imp, and so
+    the Scarlet Woman's rule is not reached. Dawn ends the protection
+    (TB-MONK-ENDS) and announces that nobody died. Choosing a new Imp is
+    refused afterwards, since nothing asks it.
+assumptions:
+  - As in tb.monk.protects-attacked-player-nobody-dies for the seating, the night order, decision kinds, cited rules and the place of ProtectionEnded at dawn.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The Monk protects the Imp.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p5 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p5, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The protected Imp attacks themself; nothing happens and no new Imp is created.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p5, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Alive }
+  - note: No Minion becomes the Imp, so there is no new Imp to choose.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: NewImpChosen, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

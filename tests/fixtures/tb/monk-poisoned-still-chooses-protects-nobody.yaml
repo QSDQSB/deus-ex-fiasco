@@ -1,0 +1,135 @@
+id: tb.monk.poisoned-still-chooses-protects-nobody
+title: A poisoned Monk is still woken and their choice recorded, but the chosen player is not protected and dies of the Imp's attack
+ruleset: tb
+rules: [TB-MONK-CHOICE, TB-MONK-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Monk, p2 Poisoner, p3 Soldier, p4 Virgin, p5 Imp. Night 1
+    (zh-wiki-night-order, 首个夜晚): dusk, no Minion or Demon info with five
+    players, the Poisoner (chooses p3), dawn, nobody died. Day 1: no
+    nominations. Night 2 (其他夜晚): the day ends, dusk ends p3's poisoning
+    (TB-POISONER-ENDS); 投毒者 comes before 僧侣 and 小恶魔. The Poisoner chooses
+    p1, the Monk, who is poisoned (TB-POISONER-POISONS). TB-MONK-MALFUNCTION:
+    "If an ability is triggered or used when the player is drunk or poisoned,
+    the ability is wasted. It has no effect now, and no effect later on"
+    (en-wiki-states); zh-wiki-monk, 提示标记, 保护, "若此时僧侣醉酒中毒，不放置该标记。".
+    Required: the Monk is woken and the choice recorded as usual (so the same
+    options, everyone but p1), and the chosen player does not become
+    protected. So the choice of p4 commits MonkChose and no ProtectedByMonk.
+    The Imp attacks p4, who is alive and unprotected, so p4 dies
+    (TB-IMP-KILLS), and dawn announces it. No protection was given, so none
+    ends at dawn.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The Soldier and Virgin have no entry that wakes them on nights 1 or 2.
+  - PoisonerChooses, MonkChooses and ImpChooses are PlayerAction decisions citing TB-POISONER-CHOICE, TB-MONK-CHOICE and TB-IMP-CHOICE, with options in seat order. Events cite exactly the rule their vocabulary doc comments name; Died and DeathAnnounced are matched without their cited rules.
+  - NominationsOpen is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: poisoner, p3: soldier, p4: virgin, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Monk; the Monk is still woken, with the same options.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The poisoned Monk's choice is recorded, and protects nobody.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p4 }, rules: [TB-MONK-CHOICE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The player the poisoned Monk chose is not safe, and dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: monk, life: Alive, poisoned_by: p2 }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive, poisoned_by: null }
+          - { player: p4, character: virgin, life: Dead }
+          - { player: p5, life: Alive }

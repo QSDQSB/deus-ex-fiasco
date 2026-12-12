@@ -1,0 +1,163 @@
+id: tb.monk.protected-mayor-survives-then-executed
+title: The Imp's attack on the Monk-protected Mayor kills nobody and the Mayor's redirect does not trigger; the next day the Imp nominates the Mayor, who is executed and dies
+ruleset: tb
+rules: [TB-MONK-PROTECTS, TB-MONK-NOT-PROTECTED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Monk, p2 Virgin, p3 Scarlet Woman, p4 Imp, p5 Mayor. Night 1 and day 1 as
+    in tb.monk.protects-attacked-player-nobody-dies. Night 2: the Monk chooses
+    p5, the Mayor, who is protected. The Imp attacks p5. TB-MONK-PROTECTS
+    interactions, from en-wiki-monk, Examples, second example: "The Monk
+    protects the Mayor, and the Imp attacks the Mayor. The Mayor's "another
+    player dies" ability does not trigger, because the Mayor is safe from the
+    Imp. Nobody dies tonight." (zh-wiki-monk, 范例, the same). So the attack is
+    recorded and nothing else: no Mayor redirect question, no death. Dawn ends
+    the protection (TB-MONK-ENDS) and announces nobody died. Day 2:
+    TB-MONK-NOT-PROTECTED, "A protected player can still be executed, even when
+    the Demon's player nominated them" (en-wiki-monk, Summary, third bullet,
+    "The Monk does not protect against the Demon nominating and executing
+    someone."; zh-wiki-monk, 角色简介, "僧侣无法保护被恶魔提名并处决的玩家。"). The Imp
+    p4 nominates p5; p1, p3 and p4 vote, 3 of five alive, so p5 is about to
+    die (GEN-EXEC-ABOUT-TO-DIE); at the close p5 is executed and dies
+    (GEN-EXEC-AT-CLOSE, GEN-EXEC-KILLS), the execution is announced and the day
+    ends. Four are alive and the Imp lives, so no win.
+assumptions:
+  - As in tb.monk.protects-attacked-player-nobody-dies for the seating, the night order, decision kinds, cited rules and the place of ProtectionEnded at dawn.
+  - The Mayor has no entry that wakes them; their redirect question (MayorWouldDie) is asked only when the Mayor would die.
+  - Day 2 as in tb.executions-about-to-die-executed-dies-and-day-ends; RecordVote's may_vote is in counting order, clockwise ending with the nominee p5, which is also seat order; NominationsOpen after the vote lists in seat order the players who may still nominate and be nominated.
+  - In Trouble Brewing the protection has always ended at dawn before any execution, so this case shows the execution of the player protected the night before, as the Leviathan and Riot jinxes in zh-wiki-monk put it ("僧侣上个夜晚保护的那名玩家").
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: virgin, p3: scarletwoman, p4: imp, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p5 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p5, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The protected Mayor would not die, so the redirect is not asked and nobody dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p5, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: No other player dies in the Mayor's place.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: SubstituteDies, player: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Demon's player nominates the Mayor the Monk protected last night.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The execution kills the Mayor; the Monk's protection never covered it.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: mayor, life: Dead }

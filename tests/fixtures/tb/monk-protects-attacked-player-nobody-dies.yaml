@@ -1,0 +1,193 @@
+id: tb.monk.protects-attacked-player-nobody-dies
+title: The Monk may not choose themself; the protected player survives the Imp's attack, the Imp attacks no one else, the protection ends at dawn, and the next night the same player dies
+ruleset: tb
+rules: [TB-MONK-CHOICE, TB-MONK-PROTECTS, TB-MONK-ENDS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Monk, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp. Night 1: none of
+    the five has a first-night entry (zh-wiki-night-order, 首个夜晚; the Monk acts
+    "Each night except the first", en-wiki-monk, How to Run) and five players
+    get no Minion or Demon info, so dusk, dawn, nobody died. Day 1: nominations
+    opened and closed with none (D71). Night 2 (其他夜晚): 僧侣 comes before
+    红唇女郎 (not triggered) and 小恶魔. TB-MONK-CHOICE: "The Monk points at any
+    player except themself. (If the Monk points at themself, shake your head
+    no and prompt them to point at another player.)" (en-wiki-monk; zh-wiki-monk,
+    运作方式), so the options are every player but p1, and p1 is refused. The
+    Monk chooses p3, who becomes protected at once (TB-MONK-PROTECTS required).
+    The Imp chooses p3: "If the Demon attacks a player who has been protected
+    by the Monk, then that player does not die. The Demon does not get to
+    attack another player—there is simply no death tonight." (en-wiki-monk,
+    Summary; zh-wiki-monk, 角色简介), and the attack is still recorded
+    (TB-MONK-PROTECTS forbidden, "Treating the failed attack as no attack").
+    "At dawn, declare that no one died at night." and "At dawn, remove the
+    SAFE reminder token." (en-wiki-monk, How to Run; zh-wiki-monk, 移除时机
+    "在黎明时"), so at dawn the protection ends with reason Dawn
+    (TB-MONK-ENDS required) and nobody died is announced. After the attack an
+    Imp answer is refused. Night 3: the Monk chooses p2; the Imp attacks p3
+    again, who is no longer protected (TB-MONK-ENDS forbidden, "The protection
+    lasting past dawn"), and p3 dies (TB-IMP-KILLS).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The Soldier, Virgin and Scarlet Woman have no entry that wakes them on nights 1 to 3; the Scarlet Woman's other-nights entry is only for a triggered ability.
+  - MonkChooses is a PlayerAction citing TB-MONK-CHOICE, its options in seat order (as tb.imp.self-kill-scarlet-woman-only-choice assumes); ImpChooses is a PlayerAction citing TB-IMP-CHOICE with every player as an option.
+  - MonkChose, ProtectedByMonk, ProtectionEnded and ImpAttacked cite exactly the rule their vocabulary doc comments name. Died and DeathAnnounced are matched without their cited rules.
+  - At dawn ProtectionEnded is committed right after the Dawn event and before the dawn announcement, as PoisonEnded follows Dusk in earlier fixtures. The sources do not order the removal of the SAFE token against the announcement.
+  - NominationsOpen is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Monk does not wake on the first night.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: On night 2 the Monk is the first to wake, and may choose anyone but themself.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The Monk pointing at themself is refused and asked again.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p3 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p3, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The attack on the protected player is recorded; nobody dies; the protection ends at dawn.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p3, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: virgin, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The Imp does not get to attack another player instead.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: ImpAttacked, target: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p2 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p2, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: Last night's protection did not last past dawn, so p3 dies of this attack.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p2, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: virgin, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
