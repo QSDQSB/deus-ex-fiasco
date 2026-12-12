@@ -680,6 +680,7 @@ Notes from the comparison:
 - Chinese: "移除时机：白天阶段结束时，或投毒者死亡或离场时。"
 - English removes the poison at each dusk (and has one example where the Poisoner becomes the Imp); Chinese additionally says the reminder is removed when the Poisoner dies or leaves play, and words the regular removal as "when the day phase ends".
 - 中文说明: 英文在每个黄昏移除中毒（并有一个投毒者成为小恶魔的例子）；中文另外说，投毒者死亡或离场时也移除该提示标记，并把常规的移除表述为“白天阶段结束时”。
+- Ruling: 2026-12-12, the owner, in chat. Align: both apply, combined into one rule. The poisoned player becomes healthy at each dusk (English), worded in Chinese as when the day phase ends, and also when the Poisoner dies or leaves play (Chinese). / 对齐合并：两者都适用，合并为一条规则。中毒的玩家在每个黄昏恢复健康（英文；中文表述为白天阶段结束时），投毒者死亡或离场时也恢复健康（中文）。
 
 **poisoner.3** · only in chinese · could change play: possibly
 
