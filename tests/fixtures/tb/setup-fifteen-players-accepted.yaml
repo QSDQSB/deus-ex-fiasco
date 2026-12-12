@@ -14,11 +14,15 @@ provenance:
     zh-wiki-rules-summary, "如果游戏中有超过15名玩家，那么超出这个数量的玩家必须自愿成为旅行者。"):
     fifteen is not more than fifteen, so no player need be a Traveller and all
     fifteen have characters from the bag. Types from script-tool-roles "team"
-    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Librarian, Investigator, Fortune
-    Teller, Undertaker, Virgin, Slayer, Soldier, Mayor Townsfolk; Recluse,
-    Butler Outsiders; Poisoner, Spy, Scarlet Woman Minions; Imp Demon. No
-    [square brackets]; one character per player. Accepted; the game opens on the
-    dusk signal of night 1 with nothing committed (GEN-PHASE-DUSK, D70).
+    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Librarian, Investigator, Chef,
+    Undertaker, Virgin, Slayer, Soldier, Mayor Townsfolk; Recluse, Butler
+    Outsiders; Poisoner, Spy, Scarlet Woman Minions; Imp Demon. No [square
+    brackets]; one character per player. Accepted; the game opens on the dusk
+    signal of night 1 with nothing committed (GEN-PHASE-DUSK, D70). No Fortune
+    Teller is in play, so D80's Red Herring opening does not apply. Revised
+    under D80 by the fixture author: p6 was the Fortune Teller and is now the
+    Chef, another Townsfolk, so the counts and every expectation are
+    unchanged.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
@@ -39,7 +43,7 @@ players:
   - { id: p14, seat: 14, name: p14 }
   - { id: p15, seat: 15, name: p15 }
 setup:
-  characters: { p1: washerwoman, p2: recluse, p3: librarian, p4: poisoner, p5: investigator, p6: fortuneteller, p7: spy, p8: undertaker, p9: butler, p10: virgin, p11: imp, p12: slayer, p13: scarletwoman, p14: soldier, p15: mayor }
+  characters: { p1: washerwoman, p2: recluse, p3: librarian, p4: poisoner, p5: investigator, p6: chef, p7: spy, p8: undertaker, p9: butler, p10: virgin, p11: imp, p12: slayer, p13: scarletwoman, p14: soldier, p15: mayor }
 steps:
   - expect:
       status: SUSPENDED
