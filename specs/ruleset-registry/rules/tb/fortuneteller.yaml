@@ -183,9 +183,10 @@
     - The Storyteller chooses any other good player ("另一名善良玩家").
   forbidden:
     - The engine choosing the new Red Herring, even when only one player is legal.
-    - Keeping an evil player as the Red Herring.
+    - 'Keeping as the Red Herring a player who has turned evil during the game (a Spy chosen under D83 has not turned evil: it was evil from the start and stays the Red Herring).'
   interactions:
     - The only exception to TB-FORTUNETELLER-RED-HERRING-STAYS. What changes a player's alignment is the general rule of alignment.
+    - 'D83 (owner, 2026-12-12): the Spy may be chosen as the Red Herring at setup; this rule concerns only a good Red Herring whose alignment changes later.'
   status: UNIMPLEMENTED
 
 - id: TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
