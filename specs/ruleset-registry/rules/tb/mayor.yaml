@@ -166,5 +166,26 @@
     - 'The death is its own event, citing the original attack and the substitution as its cause (D89: [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE]); MayorDeathRedirected cites TB-MAYOR-REDIRECT.'
   forbidden:
     - Treating the substitute's death as having no cause, or as the Mayor's ability killing them.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.mayor.substitute-died-cites-imp-kill-then-substitute,
+      tb.mayor.poisoned-soldier-substitute-died-cites-malfunction,
+      tb.mayor.redirect-substitute-dies, tb.mayor.redirect-to-soldier-nobody-dies,
+      tb.mayor.substitute-is-the-imp-self-kill,
+      tb.monk.protected-player-as-mayor-substitute-nobody-dies and
+      tb.ravenkeeper.dies-as-mayor-substitute-is-woken, and compared them with
+      en-inferred-mayor (mayor.5, mayor.6) and zh-wiki-mayor (规则细节, first and
+      second bullets) and D89. The substitute is treated as the Imp's target:
+      an alive, unprotected substitute dies as its own event; a sober Soldier
+      or Monk-protected substitute does not; a poisoned Soldier does; the Imp
+      as substitute is a self-kill. The substitute's Died cites exactly
+      [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE], with
+      TB-SOLDIER-MALFUNCTION appended for the poisoned Soldier, and
+      MayorDeathRedirected cites TB-MAYOR-REDIRECT. Not reachable in Trouble
+      Brewing: killing abilities other than the Imp's (the Moonchild of
+      mayor.6, the Sage of mayor.5) and a choice made by the Storyteller rather
+      than the ability's owner. Unbuilt: the build has not run this promotion.

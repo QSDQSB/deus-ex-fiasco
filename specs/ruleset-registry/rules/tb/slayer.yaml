@@ -80,8 +80,36 @@
     - Revealing the dead player's character (en-wiki-slayer, Summary, "The players do not learn the identity of the dead player.").
   interactions:
     - The Demon's death may end the game under the general rule of how the game ends and who wins.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.slayer.kill-died-cites-slayer-rule,
+      tb.slayer.nothing-happened-cites-miss-or-claim, tb.slayer.kills-imp-good-wins,
+      tb.slayer.claims-and-miss-then-spent,
+      tb.slayer.poisoned-shot-spent-and-not-restored,
+      tb.slayer.shoots-dead-imp-nothing-happens,
+      tb.slayer.shoots-recluse-registering-as-imp,
+      tb.slayer.shot-before-nominations-open-kills-imp,
+      tb.slayer.shot-after-nominations-close-kills-imp,
+      tb.slayer.shot-during-vote-kills-imp-vote-not-counted,
+      tb.slayer.shot-during-vote-misses-and-vote-goes-on and
+      tb.scarletwoman.told-new-demon-after-slayer-kill, and compared them with
+      en-wiki-slayer (How to Run; Summary; Examples, first and second) and
+      zh-wiki-slayer (运作方式; 角色简介; 范例), with D72, D77, D81 and D89. An
+      alive Imp dies as its own event after SlayerChose, the Died citing
+      exactly [TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES]; a working Slayer's miss
+      commits NothingHappened citing TB-SLAYER-KILLS-DEMON; a dead Imp and a
+      poisoned Slayer's shot kill nobody; the Recluse's registration is asked
+      first and as the Imp the Recluse dies; the Imp's death ends the game (or
+      the Scarlet Woman takes over) at every day timing D77 and D81 allow.
+      DeathAnnounced carries only the player. Not reachable in Trouble Brewing:
+      a drunk real Slayer (the Drunk is never the Slayer; their shot is a
+      claim, D77). Not checked, since unasserted and not fixed by D89: the
+      rules cited by the Recluse's Died and by NothingHappened after a
+      poisoned Slayer's shot. Unbuilt: the build has not run this promotion.
 
 - id: TB-SLAYER-SPENT
   ruleset: tb
