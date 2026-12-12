@@ -1,10 +1,12 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
-//! Drunk, the Spy, the Recluse's registrations, the Imp and the Butler reach at
-//! night, and nominations, the vote, the execution and the death it causes
-//! reach by day (M1b, M1c), with the Virgin and the Saint, the Scarlet Woman
-//! becoming the Demon and the end of the game after any death; the Baron's
-//! setup is checked when the game is created. Everything else stops with [`Step::Unsupported`] at
+//! Drunk, the Spy, the Recluse's registrations, the Monk, the Soldier, the
+//! Undertaker, the Ravenkeeper, the Imp and the Butler reach at night, and
+//! nominations, the vote, the execution and the death it causes reach by day
+//! (M1b, M1c), with the Virgin and the Saint, the Scarlet Woman becoming the
+//! Demon and the end of the game after any death; the Baron's setup is
+//! checked when the game is created. Everything else stops with
+//! [`Step::Unsupported`] at
 //! its place in the night order or the day.
 //!
 //! The script's own `Event`, `Prompt` and `Answer` are assembled here from the
@@ -24,7 +26,9 @@ use clocktower_domain::{
 };
 use clocktower_engine::{Ruleset, Step};
 use serde::{Deserialize, Serialize};
-use state::{Choice, Nominations, Phase, PlayerState, State, Today, is_outsider, is_townsfolk};
+use state::{
+    Choice, Nominations, Phase, PlayerState, State, Today, is_minion, is_outsider, is_townsfolk,
+};
 use vocabulary::*;
 
 pub struct Tb;
@@ -47,6 +51,9 @@ pub enum Event {
     Librarian(LibrarianEvent),
     Imp(ImpEvent),
     Monk(MonkEvent),
+    Undertaker(UndertakerEvent),
+    Ravenkeeper(RavenkeeperEvent),
+    Ability(AbilityEvent),
     ScarletWoman(ScarletWomanEvent),
     Butler(ButlerEvent),
     Saint(SaintEvent),
@@ -71,6 +78,9 @@ pub enum Prompt {
     Imp(ImpPrompt),
     Monk(MonkPrompt),
     Butler(ButlerPrompt),
+    Undertaker(UndertakerPrompt),
+    Ravenkeeper(RavenkeeperPrompt),
+    Ability(AbilityPrompt),
     GameEnd(GameEndPrompt),
 }
 
@@ -91,6 +101,9 @@ pub enum Answer {
     Imp(ImpAnswer),
     Monk(MonkAnswer),
     Butler(ButlerAnswer),
+    Undertaker(UndertakerAnswer),
+    Ravenkeeper(RavenkeeperAnswer),
+    Ability(AbilityAnswer),
     GameEnd(GameEndAnswer),
 }
 
@@ -446,26 +459,29 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         };
         return storyteller(rule, prompt(options, true));
     }
-    if state
-        .players
-        .iter()
-        .any(|p| p.is("recluse") && may_register_otherwise(p))
-    {
-        return unsupported(
-            Some("TB-RECLUSE-REGISTERS-MINION-OR-DEMON"),
-            "The Recluse registering as a Minion to the Investigator is not implemented. Storyteller, decide. / 陌客对调查员被当作爪牙尚未实现。请说书人裁定。",
-        );
-    }
-    let minions: Vec<&PlayerState> = state
-        .minions()
-        .iter()
-        .filter_map(|id| state.player(id))
-        .collect();
+    let minions = state.minions().len();
     let context = registration_context(investigator, "investigator");
     let mut options = Vec::new();
-    for minion in minions.iter() {
+    for minion in state.players.iter() {
+        // The Recluse's character registration is asked first, and a Recluse
+        // registered as a Minion may be marked as that Minion (D76, D64,
+        // TB-RECLUSE-REGISTERS-MINION-OR-DEMON).
+        if minion.is("recluse") && may_register_otherwise(minion) {
+            match registered_character(state, &context, minion) {
+                Ok(character) if is_minion(&character) => options.push(OneOfTwoOption {
+                    marked: minion.id.clone(),
+                    characters: vec![character],
+                }),
+                Ok(_) => {}
+                Err(ask) => return Step::Suspend(vec![*ask]),
+            }
+            continue;
+        }
+        if !State::is_minion(minion) {
+            continue;
+        }
         if minion.is("spy") && may_register_otherwise(minion) {
-            if minions.len() != 1 {
+            if minions != 1 {
                 return unsupported(
                     Some("TB-INVESTIGATOR-SPY-AS-NON-MINION"),
                     "Whether the Spy may register as a non-Minion to the Investigator while another Minion is in play is not settled. Storyteller, decide. / 另有爪牙在场时，间谍能否对调查员被当作非爪牙尚未确定。请说书人裁定。",
@@ -734,14 +750,10 @@ fn monk_turn(state: &State, monk: &PlayerState) -> Option<TbStep> {
             }),
         ));
     };
+    // A drunk or poisoned Monk's choice was resolved as wasted when it was
+    // recorded (TB-MONK-MALFUNCTION).
     if choice.resolved {
         return None;
-    }
-    if monk.is("drunk") || monk.poisoned_by.is_some() {
-        return Some(unsupported(
-            Some("TB-MONK-MALFUNCTION"),
-            "A drunk or poisoned Monk's choice is not implemented. Storyteller, decide. / 醉酒或中毒的僧侣的选择尚未实现。请说书人裁定。",
-        ));
     }
     Some(Step::Commit(vec![EventDraft::new(
         Event::Monk(MonkEvent::ProtectedByMonk {
@@ -750,6 +762,168 @@ fn monk_turn(state: &State, monk: &PlayerState) -> Option<TbStep> {
         }),
         "TB-MONK-PROTECTS",
     )]))
+}
+
+/// When `player`'s death-triggered ability is resolved tonight, if chosen.
+fn death_trigger(state: &State, player: &PlayerId) -> Option<DeathTriggerTiming> {
+    state
+        .death_triggers
+        .iter()
+        .find(|(who, _)| who == player)
+        .map(|(_, timing)| *timing)
+}
+
+/// The Storyteller's choice of when the Ravenkeeper's ability, triggered by
+/// their death tonight, is resolved (GEN-ABILITY-DEATH-TRIGGER-TIMING).
+fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
+    // The Imp acts before the Ravenkeeper (OTHER_NIGHTS), so after a death by
+    // the Imp's attack the Ravenkeeper's place has not passed.
+    if !state
+        .attack
+        .as_ref()
+        .is_some_and(|(_, target)| target == &player.id)
+    {
+        return unsupported(
+            Some("GEN-ABILITY-DEATH-TRIGGER-TIMING"),
+            "The Ravenkeeper died tonight other than by the Imp's attack; whether their place in the night order has passed is not implemented. Storyteller, decide. / 守鸦人今晚并非因小恶魔的攻击而死亡；其夜晚顺序位置是否已过尚未实现。请说书人裁定。",
+        );
+    }
+    storyteller(
+        "GEN-ABILITY-DEATH-TRIGGER-TIMING",
+        Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
+            player: player.id.clone(),
+            character: CharacterId(String::from(player.wakes_as())),
+            night_order_place_open: true,
+        }),
+    )
+}
+
+/// The characters a character token shown to `of` (as `character`) for
+/// `target` may be, with the rule that offers them, or the registration to
+/// ask first (D76). `rule` is the ability's own.
+fn token_options(
+    state: &State,
+    of: &PlayerState,
+    character: &str,
+    rule: &'static str,
+    target: &PlayerState,
+) -> Result<(&'static str, Vec<CharacterId>), TbStep> {
+    // False information may be any character token (GEN-DRUNK-POISON-FALSE-INFO,
+    // TB-DRUNK-FALSE-INFO); no registration changes that (D76).
+    // shortcut: only the script's characters; widen if a token from outside the script is ruled legal.
+    if of.is("drunk") {
+        return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
+    }
+    if of.poisoned_by.is_some() {
+        return Ok((rule, State::script_character_ids()));
+    }
+    if may_register_otherwise(target) {
+        return match registered_character(state, &registration_context(of, character), target) {
+            Ok(shown) => Ok((rule, vec![shown])),
+            Err(ask) => Err(Step::Suspend(vec![*ask])),
+        };
+    }
+    Ok((rule, vec![target.character.clone()]))
+}
+
+/// The dead Ravenkeeper's choice of any player (TB-RAVENKEEPER-WAKES,
+/// GEN-ABILITY-ANY-PLAYER), then the character they are shown
+/// (TB-RAVENKEEPER-LEARNS). A drunk or poisoned one, or the Drunk, is woken
+/// the same way (TB-RAVENKEEPER-WHEN-DRUNK).
+fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> {
+    if state.acted.contains(&ravenkeeper.id) {
+        return None;
+    }
+    let Some(choice) = state.choice_of(&ravenkeeper.id) else {
+        let rule = if ravenkeeper.is("drunk") || ravenkeeper.poisoned_by.is_some() {
+            "TB-RAVENKEEPER-WHEN-DRUNK"
+        } else {
+            "TB-RAVENKEEPER-WAKES"
+        };
+        return Some(ask(
+            DecisionKind::PlayerAction,
+            Owner::Player {
+                player: ravenkeeper.id.clone(),
+            },
+            rule,
+            Prompt::Ravenkeeper(RavenkeeperPrompt::RavenkeeperChooses {
+                ravenkeeper: ravenkeeper.id.clone(),
+                options: every_player(state),
+            }),
+        ));
+    };
+    let Some(target) = state.player(&choice.target) else {
+        return Some(unsupported(
+            None,
+            "The chosen player is not in the game. / 被选择的玩家不在游戏中。",
+        ));
+    };
+    Some(
+        match token_options(
+            state,
+            ravenkeeper,
+            "ravenkeeper",
+            "TB-RAVENKEEPER-LEARNS",
+            target,
+        ) {
+            Ok((rule, options)) => storyteller(
+                rule,
+                Prompt::Ravenkeeper(RavenkeeperPrompt::RavenkeeperLearns {
+                    ravenkeeper: ravenkeeper.id.clone(),
+                    target: target.id.clone(),
+                    options,
+                }),
+            ),
+            Err(ask) => ask,
+        },
+    )
+}
+
+/// The Undertaker is shown the character of the player who died by execution
+/// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
+/// (TB-UNDERTAKER-NOTHING-TO-LEARN).
+fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
+    let malfunction = undertaker.is("drunk") || undertaker.poisoned_by.is_some();
+    // Whatever the Undertaker's state at the execution
+    // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
+    let Some(executed) = state
+        .today
+        .died_by_execution
+        .as_ref()
+        .and_then(|id| state.player(id))
+    else {
+        if malfunction {
+            return unsupported(
+                Some("TB-UNDERTAKER-NOTHING-TO-LEARN"),
+                "Nobody died by execution today and the Undertaker is drunk or poisoned: whether a token may be shown is not settled. Storyteller, decide. / 今天无人死于处决且送葬者醉酒或中毒：能否展示角色标记尚未确定。请说书人裁定。",
+            );
+        }
+        return ask(
+            DecisionKind::DeliveryConfirmation,
+            Owner::Storyteller,
+            "TB-UNDERTAKER-NOTHING-TO-LEARN",
+            Prompt::Undertaker(UndertakerPrompt::UndertakerShowNothing {
+                undertaker: undertaker.id.clone(),
+            }),
+        );
+    };
+    match token_options(
+        state,
+        undertaker,
+        "undertaker",
+        "TB-UNDERTAKER-LEARNS",
+        executed,
+    ) {
+        Ok((rule, options)) => storyteller(
+            rule,
+            Prompt::Undertaker(UndertakerPrompt::UndertakerLearns {
+                undertaker: undertaker.id.clone(),
+                executed: executed.id.clone(),
+                options,
+            }),
+        ),
+        Err(ask) => ask,
+    }
 }
 
 /// The Imp's choice of any player, alive or dead, themself included
@@ -794,14 +968,10 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
     if target.life == Life::Dead || imp.poisoned_by.is_some() || target.protected_by.is_some() {
         return None;
     }
-    if target.is("soldier") {
-        if target.poisoned_by.is_some() {
-            return Some(unsupported(
-                Some("TB-SOLDIER-MALFUNCTION"),
-                "The Imp attacks a poisoned Soldier: not implemented. Storyteller, decide. / 小恶魔攻击中毒的士兵：尚未实现。请说书人裁定。",
-            ));
-        }
-        // TB-SOLDIER-SAFE: the attack is recorded, and nothing happens.
+    // TB-SOLDIER-SAFE: the attack is recorded, and nothing happens; a
+    // poisoned Soldier has no ability and dies (TB-SOLDIER-MALFUNCTION).
+    let soldier_malfunction = target.is("soldier");
+    if soldier_malfunction && target.poisoned_by.is_none() {
         return None;
     }
     if target.is("mayor") && target.poisoned_by.is_none() {
@@ -812,7 +982,12 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
     }
     Some(
         match died(state, target, "TB-IMP-KILLS", target.id == imp.id) {
-            Ok((events, _)) => Step::Commit(events),
+            Ok((mut events, _)) => {
+                if soldier_malfunction && let Some(death) = events.first_mut() {
+                    death.rules.push(RuleId::new("TB-SOLDIER-MALFUNCTION"));
+                }
+                Step::Commit(events)
+            }
             Err(stop) => stop,
         },
     )
@@ -892,7 +1067,8 @@ fn alive_before_self_kill(state: &State) -> usize {
 /// becoming the Demon, which is checked before the win
 /// (TB-SCARLETWOMAN-BECOMES-DEMON); else a win, after which nothing follows
 /// (GEN-END-TEAM-WINS, D72); else a dead Poisoner's poisoning ending
-/// (TB-POISONER-ENDS). With `self_kill` the Imp died of their own attack, and
+/// (TB-POISONER-ENDS) and a dead Monk's protection ending (TB-MONK-ENDS).
+/// With `self_kill` the Imp died of their own attack, and
 /// while a Minion is alive the Imp's own rule picks the new Imp
 /// (TB-IMP-SELF-KILL). Returns the events and whether the game was won.
 fn died(
@@ -901,16 +1077,6 @@ fn died(
     cause: &str,
     self_kill: bool,
 ) -> Result<(Vec<EventDraft<Event>>, bool), TbStep> {
-    if state
-        .players
-        .iter()
-        .any(|p| p.protected_by.as_ref() == Some(&player.id))
-    {
-        return Err(unsupported(
-            Some("TB-MONK-ENDS"),
-            "The Monk dies while their protection is in effect: its end is not implemented. Storyteller, decide. / 僧侣在其保护生效期间死亡：保护的终止尚未实现。请说书人裁定。",
-        ));
-    }
     let mut death = EventDraft::new(
         Event::Death(DeathEvent::Died {
             player: player.id.clone(),
@@ -979,6 +1145,19 @@ fn died(
         }
         events.push(win);
         return Ok((events, true));
+    }
+    for protected in state
+        .players
+        .iter()
+        .filter(|p| p.protected_by.as_ref() == Some(&player.id))
+    {
+        events.push(EventDraft::new(
+            Event::Monk(MonkEvent::ProtectionEnded {
+                player: protected.id.clone(),
+                reason: ProtectionEndReason::MonkDied,
+            }),
+            "TB-MONK-ENDS",
+        ));
     }
     for poisoned in state
         .players
@@ -1062,6 +1241,22 @@ fn night_step(state: &State, night: u32) -> TbStep {
     } else {
         &OTHER_NIGHTS
     };
+    // An ability triggered by a death tonight: first the Storyteller's choice
+    // of when, then at once if so chosen (GEN-ABILITY-DEATH-TRIGGER-TIMING).
+    for player in state.died_tonight.iter().filter_map(|id| state.player(id)) {
+        if player.wakes_as() != "ravenkeeper" {
+            continue;
+        }
+        match death_trigger(state, &player.id) {
+            None => return death_trigger_timing(state, player),
+            Some(DeathTriggerTiming::AtOnce) => {
+                if let Some(step) = ravenkeeper_turn(state, player) {
+                    return step;
+                }
+            }
+            Some(DeathTriggerTiming::AtNightOrderPlace) => {}
+        }
+    }
     for character in order {
         if *character == "imp"
             && let Some(step) = new_imp_step(state)
@@ -1079,13 +1274,17 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 continue;
             }
             if player.life == Life::Dead {
-                if *character == "ravenkeeper" && state.died_tonight.contains(&player.id) {
-                    return unsupported(
-                        Some("TB-RAVENKEEPER-WAKES"),
-                        "The Ravenkeeper died tonight; their ability is not implemented. Storyteller, decide. / 守鸦人今晚死亡；其能力尚未实现。请说书人裁定。",
-                    );
+                // A dead player is not woken (GEN-DEATH-NOT-WOKEN), but a
+                // Ravenkeeper who died tonight is, at their place if the
+                // Storyteller chose it (TB-RAVENKEEPER-WAKES).
+                if *character == "ravenkeeper"
+                    && state.died_tonight.contains(&player.id)
+                    && death_trigger(state, &player.id)
+                        == Some(DeathTriggerTiming::AtNightOrderPlace)
+                    && let Some(step) = ravenkeeper_turn(state, player)
+                {
+                    return step;
                 }
-                // A dead player is not woken (GEN-DEATH-NOT-WOKEN).
                 continue;
             }
             let turn = match *character {
@@ -1110,8 +1309,11 @@ fn night_step(state: &State, night: u32) -> TbStep {
                     Some(librarian_turn(state, player))
                 }
                 "butler" if !state.acted.contains(&player.id) => Some(butler_turn(state, player)),
+                "undertaker" if !state.acted.contains(&player.id) => {
+                    Some(undertaker_turn(state, player))
+                }
                 "empath" | "spy" | "chef" | "investigator" | "washerwoman" | "librarian"
-                | "butler" => None,
+                | "butler" | "undertaker" => None,
                 _ => Some(unsupported(
                     None,
                     "A character acting at this point of the night is not implemented. / 夜晚此时行动的角色尚未实现。",
@@ -1122,16 +1324,23 @@ fn night_step(state: &State, night: u32) -> TbStep {
             }
         }
     }
-    if state.players.iter().any(|p| p.protected_by.is_some()) {
-        return unsupported(
-            Some("TB-MONK-ENDS"),
-            "The Monk's protection ending at dawn is not implemented. Storyteller, decide. / 僧侣的保护在黎明终止尚未实现。请说书人裁定。",
-        );
-    }
     let mut events = vec![EventDraft::new(
         Event::Phase(PhaseEvent::Dawn { night }),
         "GEN-PHASE-DAWN",
     )];
+    // The Monk's protection ends at dawn (TB-MONK-ENDS), after the Dawn it
+    // follows from (D68) and before the announcement. shortcut: the sources do
+    // not order the token's removal against the announcement; neither tells
+    // the players anything about it.
+    for player in state.players.iter().filter(|p| p.protected_by.is_some()) {
+        events.push(EventDraft::new(
+            Event::Monk(MonkEvent::ProtectionEnded {
+                player: player.id.clone(),
+                reason: ProtectionEndReason::Dawn,
+            }),
+            "TB-MONK-ENDS",
+        ));
+    }
     if state.died_tonight.is_empty() {
         events.push(EventDraft::new(
             Event::Phase(PhaseEvent::NobodyDiedAnnounced { night }),
@@ -1334,7 +1543,7 @@ fn alive(state: &State) -> usize {
 /// (GEN-EXEC-AT-CLOSE), or, with none, the signal for the next night.
 fn close_step(state: &State, day: u32) -> TbStep {
     let today = &state.today;
-    if today.ended || today.executed {
+    if today.ended || today.executed.is_some() {
         return close_eyes(day + 1);
     }
     let Some((player, _)) = &today.about_to_die else {
@@ -1656,6 +1865,9 @@ fn answer_nomination(
             | Answer::Imp(_)
             | Answer::Monk(_)
             | Answer::Butler(_)
+            | Answer::Undertaker(_)
+            | Answer::Ravenkeeper(_)
+            | Answer::Ability(_)
             | Answer::GameEnd(_) => mismatched(),
         },
     }
@@ -1690,6 +1902,7 @@ impl Ruleset for Tb {
                 state.attack = None;
                 state.new_imp = None;
                 state.died_tonight.clear();
+                state.death_triggers.clear();
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
@@ -1732,14 +1945,20 @@ impl Ruleset for Tb {
                     state.today.about_to_die = None;
                 }
             }
-            Event::Execution(ExecutionEvent::Executed { .. }) => state.today.executed = true,
+            Event::Execution(ExecutionEvent::Executed { player }) => {
+                state.today.executed = Some(player.clone());
+            }
             Event::Death(DeathEvent::Died { player }) => {
                 if let Some(dead) = state.player_mut(player) {
                     dead.life = Life::Dead;
                     dead.vote_token = true;
                 }
-                if let Phase::Night(_) = state.phase {
-                    state.died_tonight.push(player.clone());
+                match state.phase {
+                    Phase::Night(_) => state.died_tonight.push(player.clone()),
+                    Phase::Day(..) if state.today.executed.as_ref() == Some(player) => {
+                        state.today.died_by_execution = Some(player.clone());
+                    }
+                    Phase::Day(..) | Phase::Start => {}
                 }
             }
             Event::Imp(ImpEvent::ImpAttacked { imp, target }) => {
@@ -1776,11 +1995,29 @@ impl Ruleset for Tb {
                 state.scarlet_woman_to_tell = None;
             }
             Event::Monk(MonkEvent::MonkChose { monk, target }) => {
+                // A drunk or poisoned Monk's ability is wasted, that whole
+                // night (TB-MONK-MALFUNCTION): nothing is left to resolve.
+                let wasted = state
+                    .player(monk)
+                    .is_some_and(|p| p.is("drunk") || p.poisoned_by.is_some());
                 state.choices.push(Choice {
                     chooser: monk.clone(),
                     target: target.clone(),
+                    resolved: wasted,
+                });
+            }
+            Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperChose {
+                ravenkeeper,
+                target,
+            }) => {
+                state.choices.push(Choice {
+                    chooser: ravenkeeper.clone(),
+                    target: target.clone(),
                     resolved: false,
                 });
+            }
+            Event::Ability(AbilityEvent::DeathTriggerTimingChosen { player, timing, .. }) => {
+                state.death_triggers.push((player.clone(), *timing));
             }
             Event::Monk(MonkEvent::ProtectedByMonk { player, monk }) => {
                 if let Some(target) = state.player_mut(player) {
@@ -1806,11 +2043,13 @@ impl Ruleset for Tb {
             Event::Butler(ButlerEvent::MasterEnded { .. }) => state.master = None,
             // The win that follows is its own event.
             Event::Saint(SaintEvent::SaintTeamLost { .. }) => {}
-            Event::Virgin(VirginEvent::NominatorExecutedByVirgin { .. }) => {
+            // An execution like any other, so the Undertaker learns of it
+            // (TB-UNDERTAKER-LEARNS).
+            Event::Virgin(VirginEvent::NominatorExecutedByVirgin { nominator, .. }) => {
                 if let Phase::Day(day, _) = state.phase {
                     state.phase = Phase::Day(day, Nominations::Closed);
                 }
-                state.today.executed = true;
+                state.today.executed = Some(nominator.clone());
             }
             Event::Virgin(VirginEvent::VirginLostAbility { virgin }) => {
                 state.spent_virgins.insert(virgin.clone());
@@ -1868,7 +2107,17 @@ impl Ruleset for Tb {
                     librarian: player, ..
                 }
                 | LibrarianEvent::LibrarianShownZero { librarian: player },
-            ) => {
+            )
+            | Event::Undertaker(
+                UndertakerEvent::UndertakerShown {
+                    undertaker: player, ..
+                }
+                | UndertakerEvent::UndertakerShownNothing { undertaker: player },
+            )
+            | Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperShown {
+                ravenkeeper: player,
+                ..
+            }) => {
                 state.acted.insert(player.clone());
             }
             Event::Spy(SpyEvent::SpyRegisteredAlignment {
@@ -2049,6 +2298,111 @@ impl Ruleset for Tb {
                     ));
                 }
                 Ok(events)
+            }
+            Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
+                player,
+                character,
+                night_order_place_open,
+            }) => {
+                let Answer::Ability(AbilityAnswer::DeathTriggerTimingChosen { timing }) = answer
+                else {
+                    return mismatched();
+                };
+                if *timing == DeathTriggerTiming::AtNightOrderPlace && !night_order_place_open {
+                    return Err(String::from(
+                        "The place in the night order has passed tonight. / 今晚该夜晚顺序位置已过。",
+                    ));
+                }
+                one(Event::Ability(AbilityEvent::DeathTriggerTimingChosen {
+                    player: player.clone(),
+                    character: character.clone(),
+                    timing: *timing,
+                }))
+            }
+            Prompt::Ravenkeeper(RavenkeeperPrompt::RavenkeeperChooses {
+                ravenkeeper,
+                options,
+            }) => {
+                let Answer::Ravenkeeper(RavenkeeperAnswer::RavenkeeperChose { target }) = answer
+                else {
+                    return mismatched();
+                };
+                offered(options, target)?;
+                let mut draft = EventDraft::new(
+                    Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperChose {
+                        ravenkeeper: ravenkeeper.clone(),
+                        target: target.clone(),
+                    }),
+                    rule,
+                );
+                if state.player(target).is_some_and(|p| p.life == Life::Dead) {
+                    draft.rules.push(RuleId::new("GEN-ABILITY-ANY-PLAYER"));
+                }
+                Ok(vec![draft])
+            }
+            Prompt::Ravenkeeper(RavenkeeperPrompt::RavenkeeperLearns {
+                ravenkeeper,
+                target,
+                options,
+            }) => {
+                let Answer::Ravenkeeper(RavenkeeperAnswer::RavenkeeperShown { character }) = answer
+                else {
+                    return mismatched();
+                };
+                offered(options, character)?;
+                let mut draft = EventDraft::new(
+                    Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperShown {
+                        ravenkeeper: ravenkeeper.clone(),
+                        target: target.clone(),
+                        character: character.clone(),
+                    }),
+                    rule,
+                );
+                if rule == "TB-RAVENKEEPER-LEARNS" && poisoned(state, ravenkeeper) {
+                    draft.rules.push(RuleId::new("GEN-DRUNK-POISON-FALSE-INFO"));
+                }
+                Ok(vec![draft])
+            }
+            Prompt::Undertaker(UndertakerPrompt::UndertakerLearns {
+                undertaker,
+                executed,
+                options,
+            }) => {
+                let Answer::Undertaker(UndertakerAnswer::UndertakerShown { character }) = answer
+                else {
+                    return Err(String::from(
+                        "A player died by execution today; confirm the token shown. / 今天有玩家死于处决；请确认展示的角色标记。",
+                    ));
+                };
+                offered(options, character)?;
+                let mut draft = EventDraft::new(
+                    Event::Undertaker(UndertakerEvent::UndertakerShown {
+                        undertaker: undertaker.clone(),
+                        executed: executed.clone(),
+                        character: character.clone(),
+                    }),
+                    rule,
+                );
+                if rule == "TB-UNDERTAKER-LEARNS" {
+                    if poisoned(state, undertaker) {
+                        draft.rules.push(RuleId::new("GEN-DRUNK-POISON-FALSE-INFO"));
+                    } else if state.player(executed).is_some_and(|p| p.is("drunk")) {
+                        draft
+                            .rules
+                            .push(RuleId::new("TB-UNDERTAKER-ACTUAL-CHARACTER"));
+                    }
+                }
+                Ok(vec![draft])
+            }
+            Prompt::Undertaker(UndertakerPrompt::UndertakerShowNothing { undertaker }) => {
+                let Answer::Undertaker(UndertakerAnswer::UndertakerShownNothing) = answer else {
+                    return Err(String::from(
+                        "Nobody died by execution today; no token is shown. / 今天无人死于处决；不展示角色标记。",
+                    ));
+                };
+                one(Event::Undertaker(UndertakerEvent::UndertakerShownNothing {
+                    undertaker: undertaker.clone(),
+                }))
             }
             Prompt::GameEnd(GameEndPrompt::AnnounceWin { team }) => {
                 let Answer::GameEnd(GameEndAnswer::WinAnnounced) = answer else {
@@ -2273,6 +2627,9 @@ impl Ruleset for Tb {
                     | Answer::Imp(_)
                     | Answer::Monk(_)
                     | Answer::Butler(_)
+                    | Answer::Undertaker(_)
+                    | Answer::Ravenkeeper(_)
+                    | Answer::Ability(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }
@@ -2353,6 +2710,9 @@ impl Ruleset for Tb {
                     | Answer::Imp(_)
                     | Answer::Monk(_)
                     | Answer::Butler(_)
+                    | Answer::Undertaker(_)
+                    | Answer::Ravenkeeper(_)
+                    | Answer::Ability(_)
                     | Answer::GameEnd(_) => mismatched(),
                 }
             }

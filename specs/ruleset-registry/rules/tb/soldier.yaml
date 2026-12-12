@@ -52,7 +52,8 @@
     - Applying TB-SOLDIER-SAFE to a Soldier who is drunk or poisoned at the moment of the attack.
   interactions:
     - An exception to TB-SOLDIER-SAFE. The Drunk who thinks they are the Soldier has no Soldier ability at all (TB-DRUNK-IS-THE-DRUNK).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SOLDIER-NOT-PROTECTED
   ruleset: tb
@@ -71,4 +72,5 @@
     - A character change made to the Soldier by a Demon of the Soldier's alignment is not stopped (en-inferred-soldier, soldier.4, with zh-wiki-soldier, 规则细节, second bullet).
   forbidden:
     - Treating the Soldier's safety as covering anything but the Demon's ability.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

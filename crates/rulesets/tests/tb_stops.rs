@@ -92,13 +92,42 @@ fn the_investigator_stops_with_the_spy_and_another_minion() {
 }
 
 #[test]
-fn the_investigator_stops_with_the_recluse_in_play() {
+fn the_investigator_asks_the_recluse_registration_first() {
     let mut game = start(&["investigator", "recluse", "poisoner", "imp", "mayor"]);
     let night = dusk(&mut game);
     let report = answer(
         &mut game,
         &night,
         json!({ "type": "PoisonerChose", "target": "p4" }),
+    );
+    assert!(report.accepted && !stopped(&report), "{report:?}");
+    assert_eq!(
+        report.pending[0]["prompt"]["type"], "RecluseCharacterRegistration",
+        "{report:?}"
+    );
+}
+
+#[test]
+fn a_drunk_undertaker_with_nobody_executed_stops() {
+    let mut game = start(&["poisoner", "undertaker", "imp", "mayor", "virgin"]);
+    let night = dusk(&mut game);
+    let day = answer(
+        &mut game,
+        &night,
+        json!({ "type": "PoisonerChose", "target": "p1" }),
+    );
+    let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
+    let close = answer(&mut game, &open, json!({ "type": "CloseNominations" }));
+    let night = answer(&mut game, &close, json!({ "type": "EyesClosed" }));
+    let imp = answer(
+        &mut game,
+        &night,
+        json!({ "type": "PoisonerChose", "target": "p1" }),
+    );
+    let report = answer(
+        &mut game,
+        &imp,
+        json!({ "type": "ImpAttacked", "target": "p4" }),
     );
     assert!(report.accepted && stopped(&report), "{report:?}");
 }

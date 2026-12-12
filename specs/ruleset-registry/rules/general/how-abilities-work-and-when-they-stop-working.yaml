@@ -190,7 +190,8 @@
     - The ability text comes before the order of the night sheet (en-wiki-abilities, "The ability text on the character token is more important than the order of resolution on the night sheet.").
     - TB-RAVENKEEPER-WAKES places the Ravenkeeper at their place in the night order; this rule adds the choice of at once.
     - Each such ability, and whether it works while drunk or poisoned, is its character's rule and GEN-DEATH-KEEPS-ABILITY.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-BECOME-EVIL-NO-INFO
   ruleset: tb
@@ -288,4 +289,5 @@
     - Leaving the chooser or a dead player out of the options of an "any player" choice that does not exclude them.
   interactions:
     - An ability that excludes a player (the Monk, "not yourself") is its own rule, and takes precedence (GEN-ABILITY-OVER-CORE-RULES).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
