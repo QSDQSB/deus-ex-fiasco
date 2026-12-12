@@ -1,0 +1,171 @@
+id: tb.imp.self-kill-scarlet-woman-only-choice
+title: With ten players alive and two alive Minions, an Imp who kills themself leaves the Scarlet Woman as the only legal new Imp, still asked of the Storyteller; the Poisoner is refused
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS, TB-IMP-SELF-KILL, TB-SCARLETWOMAN-IMP-KILLS-SELF]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries and the pinned passages, without
+    reading implementation code or running the engine. Ten players (7/0/2/1,
+    D75; script-tool data.typ playerCountTable): p01 Poisoner, p02 Imp, p03
+    Soldier, p04 Mayor, p05 Virgin, p06 Slayer, p07 Ravenkeeper, p08 Monk, p09
+    Undertaker, p10 Scarlet Woman. Night 1 (zh-wiki-night-order 首个夜晚): dusk,
+    Minion info and Demon info (seven or more players; GEN-PHASE-MINION-INFO,
+    GEN-PHASE-DEMON-INFO), whose options are the script's good characters not in
+    play, then the Poisoner (chooses p04); none of the seven Townsfolk nor the
+    Scarlet Woman wakes on the first night; dawn, nobody died. Day 1:
+    nominations opened and closed with none. Night 2 (其他夜晚): the day ends,
+    dusk, p04's poisoning ends; the Poisoner (chooses p04), then the Monk
+    (僧侣, before 红唇女郎 and 小恶魔; chooses p03, any player but themself); the
+    Scarlet Woman's entry wakes her only if her ability was triggered, which it
+    was not; then the Imp, who chooses themself and, sober and healthy and not
+    protected, dies (TB-IMP-KILLS). Ten players were alive when the Imp killed
+    themself and the Scarlet Woman is sober, healthy and alive, so "If five or
+    more players are alive when the Imp kills themself at night, the Scarlet
+    Woman must become the new Imp" (TB-SCARLETWOMAN-IMP-KILLS-SELF;
+    en-wiki-scarletwoman, Summary, fourth bullet; zh-wiki-scarletwoman, 角色简介,
+    "必须是由红唇女郎来变成新的小恶魔"). Its required clause: where the Imp's rule
+    has the Storyteller choose an alive Minion, "the Scarlet Woman is the only
+    legal choice; the Storyteller still confirms it". So ChooseNewImp is
+    pending with the Scarlet Woman as its only option, and naming the alive
+    Poisoner, otherwise a legal Minion under TB-IMP-SELF-KILL, is refused
+    (TB-SCARLETWOMAN-IMP-KILLS-SELF forbidden, "Any other Minion becoming the Imp
+    while this rule applies"). The fixture stops there: which events follow the
+    confirmation (BecameTheImp under the Imp's rule, or ScarletWomanBecameDemon,
+    whose doc comment also cites TB-SCARLETWOMAN-IMP-KILLS-SELF) is not settled
+    by the vocabulary, so no expectation is written for it.
+assumptions:
+  - Ten players with seven Townsfolk, no Outsider, two Minions and one Demon is an accepted setup (D75); player ids sort in seat order; clockwise is increasing seat (D61), nothing here depends on direction.
+  - The Soldier, Mayor, Virgin, Slayer, Ravenkeeper, Undertaker and Scarlet Woman have no first-night entry; the Monk's first entry is on night 2; on night 2 the Ravenkeeper and Undertaker entries come after the Imp, so they are not reached here.
+  - Minion lists are in seat order; the options of ShowDemonInfo are listed in alphabetical order of the character id, as the earlier phases fixtures assume.
+  - ImpChooses and MonkChooses are PlayerAction decisions citing TB-IMP-CHOICE and TB-MONK-CHOICE; ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL even when the Scarlet Woman's rule limits its options. ImpAttacked, MonkChose and ProtectedByMonk cite the rule their vocabulary doc comments name.
+  - Died is matched without its cited rules. The Slayer's day action, if offered, appears only as fields of the NominationsOpen prompt, which is matched by type and day only.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p01: poisoner, p02: imp, p03: soldier, p04: mayor, p05: virgin, p06: slayer, p07: ravenkeeper, p08: monk, p09: undertaker, p10: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p01, p10], demon: p02 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p01, p10], demon: p02 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p02
+            minions: [p01, p10]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, recluse, saint, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, washerwoman] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p02, minions: [p01, p10], bluffs: [chef, empath, washerwoman] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p04 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p04, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p04, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p04 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p04, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p08, options: [p01, p02, p03, p04, p05, p06, p07, p09, p10] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p03 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p08, target: p03 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p03, monk: p08 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p02, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - note: The Imp kills themself with ten players alive; the Scarlet Woman is the only legal new Imp, and the Storyteller still confirms it.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p02, target: p02 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p02 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p02, options: [p10] } }
+  - note: The alive Poisoner may not become the Imp while the Scarlet Woman's rule applies.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p01 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

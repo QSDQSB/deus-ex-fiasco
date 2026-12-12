@@ -1,0 +1,129 @@
+id: tb.imp.attack-on-soldier-kills-nobody
+title: The Imp's attack on a sober, healthy Soldier is recorded, nobody dies, the Imp attacks no one else, and dawn announces that nobody died
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS, TB-SOLDIER-SAFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries and the pinned passages, without
+    reading implementation code or running the engine. Same game and inputs as
+    tb.imp.kills-alive-player-on-night-two up to the Imp's choice on night 2:
+    p1 Poisoner, p2 Imp, p3 Soldier, p4 Mayor, p5 Virgin; the Poisoner chooses
+    p4 on both nights, so the Soldier is sober and healthy. The Imp chooses p3.
+    The choice is recorded as the attack whether or not anyone dies
+    (TB-IMP-CHOICE required). The Soldier "cannot die from the Demon's
+    ability. So, if the Imp attacks the Soldier at night, nothing happens.
+    Nobody dies. The Imp does not get to choose another player to attack
+    instead." (TB-SOLDIER-SAFE; en-wiki-soldier, Summary; zh-wiki-soldier,
+    角色简介, "无事发生。没有任何人会死亡。"), which is an exception to
+    TB-IMP-KILLS (forbidden: a death of the Soldier from this attack; the Imp
+    choosing another player after an attack fails). So the step commits only
+    the attack, no Died event, no second Imp decision; no other night-2 entry
+    is in play, so dawn follows, and since nobody died the players are told so
+    (GEN-PHASE-DAWN-NOBODY-DIED). The Soldier stays alive. After the attack an
+    attempt to answer a second Imp choice is refused, as nothing is pending for
+    it.
+assumptions:
+  - Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); seats are clockwise in increasing order (D61), nothing here depends on direction.
+  - The Soldier, Mayor and Virgin have no night-order entry that wakes them on night 1 or 2.
+  - ImpChooses is a PlayerAction decision citing TB-IMP-CHOICE; its options list every player in seat order; ImpAttacked cites exactly TB-IMP-CHOICE.
+  - The Soldier's protection adds no event of its own (soldier.yaml header, "its effect is the death that is not committed").
+  - The NominationsOpen prompt is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The attack on the Soldier is recorded; nobody dies and the Imp is not asked again.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The Imp does not get to attack another player instead.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: ImpAttacked, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

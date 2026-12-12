@@ -1,0 +1,124 @@
+id: tb.imp.poisoned-attack-kills-nobody
+title: A poisoned Imp is still woken and chooses; the attack is recorded but wasted, and the alive Virgin it targets does not die
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries and the pinned passages, without
+    reading implementation code or running the engine. p1 Poisoner, p2 Imp, p3
+    Soldier, p4 Mayor, p5 Virgin. Night 1 and day 1 as in
+    tb.imp.kills-alive-player-on-night-two (the Poisoner chooses p4; nobody
+    dies; no nominations). On night 2 the Poisoner, who acts before the Imp
+    (zh-wiki-night-order, 其他夜晚: 投毒者 before 小恶魔), chooses the Imp p2, who
+    becomes poisoned at once (TB-POISONER-POISONS). The Imp is still woken and
+    asked: a drunk or poisoned player is woken (GEN-PHASE-NIGHT-ORDER
+    interactions; en-wiki-states, "a drunk Monk still wakes each night"), and the
+    ImpChooses prompt is documented as asked the same way of a poisoned Imp. The
+    choice of p5 is recorded as the Imp's attack "whether or not the Imp's
+    ability works at that moment" (TB-IMP-CHOICE required). TB-IMP-KILLS forbids
+    "A death when the Imp is drunk or poisoned as they choose; the ability is
+    wasted" (en-wiki-states, "If an ability is triggered or used when the player
+    is drunk or poisoned, the ability is wasted."; zh-wiki-imp, 提示标记, the DEAD
+    reminder is placed only if "小恶魔未醉酒中毒"). So no Died event; dawn follows
+    with the announcement that nobody died, and p5 stays alive.
+assumptions:
+  - Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); seats are clockwise in increasing order (D61), nothing here depends on direction.
+  - The Soldier, Mayor and Virgin have no night-order entry that wakes them on night 1 or 2.
+  - ImpChooses is a PlayerAction decision citing TB-IMP-CHOICE; its options list every player in seat order; ImpAttacked cites exactly TB-IMP-CHOICE.
+  - The Imp's poisoning stays in force through the Imp's choice; nothing between the Poisoner and the Imp in the night order ends it.
+  - The NominationsOpen prompt is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Imp; the poisoned Imp is still asked to choose.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The attack is recorded; the ability is wasted, so nobody dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: imp, life: Alive, poisoned_by: p1 }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: virgin, life: Alive }
