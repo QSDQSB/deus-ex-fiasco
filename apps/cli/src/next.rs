@@ -163,7 +163,8 @@ pub fn next(
         };
     };
 
-    // Findings: every row of the current stage, then the first characters after it.
+    // Findings: every row of the current stage, then the next AHEAD characters after
+    // it that still have pending findings (D51).
     let mut finding = |into: &mut Vec<WorkItem>, row: &Row, stage: &Stage, key: &str| {
         for f in &row.pending_findings {
             let id = f["id"].as_str().filter(|id| !id.is_empty());
@@ -200,7 +201,7 @@ pub fn next(
     let ahead = stages[at + 1..]
         .iter()
         .flat_map(|s| s.rows.iter().filter_map(row).map(move |r| (s, r)))
-        .filter(|(_, r)| r.kind == Kind::Character)
+        .filter(|(_, r)| r.kind == Kind::Character && !r.pending_findings.is_empty())
         .take(AHEAD);
     for (stage, r) in ahead {
         finding(&mut owner, r, stage, "finding_why_ahead");
@@ -464,6 +465,36 @@ mod tests {
             stage("S1", false, &[], vec![]),
             stage("S2", false, &["c1", "c2"], vec![]),
             stage("S3", false, &["c3", "c4"], vec![]),
+        ];
+        let items = run(&rows, &stages, Some(true));
+        assert_eq!(
+            roles(&items),
+            [
+                (Role::Owner, "c1"),
+                (Role::Owner, "c2"),
+                (Role::Owner, "c3")
+            ]
+        );
+    }
+
+    #[test]
+    fn characters_without_pending_findings_do_not_use_up_the_three() {
+        let mut rows: Vec<Row> = ["r1", "r2"]
+            .iter()
+            .map(|n| row(n, Kind::Character, Step::Reviewed, &[]))
+            .collect();
+        for n in ["c1", "c2", "c3", "c4"] {
+            rows.push(row(
+                n,
+                Kind::Character,
+                Step::NotStarted,
+                &[&format!("{n}.1")],
+            ));
+        }
+        let stages = [
+            stage("S1", false, &[], vec![]),
+            stage("S2", false, &["r1", "r2"], vec![]),
+            stage("S3", false, &["c1", "c2", "c3", "c4"], vec![]),
         ];
         let items = run(&rows, &stages, Some(true));
         assert_eq!(
