@@ -1,0 +1,152 @@
+id: tb.baron.poisoned-setup-not-reverted
+title: The Poisoner poisons the Baron on night 1; no character changes and both added Outsiders stay in play, while the Baron is poisoned and after the poisoning ends
+ruleset: tb
+rules: [TB-BARON-NOT-REVERTED, TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Ten players with the Baron: 5
+    Townsfolk, 2 Outsiders, 2 Minions, 1 Demon (GEN-SETUP-TYPE-COUNTS, D75,
+    7/0/2/1 for ten; TB-BARON-PLUS-TWO-OUTSIDERS, the Townsfolk less two and the
+    Outsiders plus two): p01 Poisoner, p02 Baron, p03 Imp, p04 Soldier, p05
+    Mayor, p06 Virgin, p07 Slayer, p08 Ravenkeeper, p09 Saint, p10 Recluse, so
+    the setup is accepted. Night 1 (zh-wiki-night-order, 首个夜晚): dusk; Minion
+    info and Demon info (ten players), the Demon's options being the script's
+    good characters not in play; the Poisoner chooses the Baron, who is
+    poisoned (TB-POISONER-POISONS); none of the others has a first-night entry;
+    dawn, nobody died. TB-BARON-NOT-REVERTED (en-wiki-baron, Summary, first
+    bullet, "This change happens during setup, and it does not revert if the
+    Baron dies."; zh-wiki-baron, 角色简介), timing, "whatever happens to the
+    Baron's player: death, drunkenness or poisoning, or a change of character",
+    and forbidden, undoing the setup change "when the Baron ... becomes drunk or
+    poisoned": no event changes a character, and the view still shows every
+    player's character, the Saint and the Recluse as Outsiders in play, while
+    the Baron is poisoned and again after the poisoning ends at the dusk of
+    night 2. The Recluse is never asked to register: no ability here detects it
+    (D65).
+assumptions:
+  - "Ten players at 5/2/2/1 with the Baron is an accepted setup (D75 with the Baron's adjustment); `players` is the seating; player ids sort in seat order; nothing here depends on direction."
+  - "Minion lists are in seat order; the options of ShowDemonInfo are in alphabetical order of character id, as tb.imp.self-kill-scarlet-woman-only-choice assumes."
+  - "Choosing the Baron asks no registration of anyone (D65). At the dusk of night 2, DayEnded, Dusk and PoisonEnded come in that order, as in tb.imp.self-kill-poisoner-becomes-imp."
+  - "The view lists every player in seat order; character, alignment, life and poisoned_by are asserted."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p01: poisoner, p02: baron, p03: imp, p04: soldier, p05: mayor, p06: virgin, p07: slayer, p08: ravenkeeper, p09: saint, p10: recluse }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p01, p02], demon: p03 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p01, p02], demon: p03 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p03
+            minions: [p01, p02]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, monk, undertaker, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, washerwoman] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p03, minions: [p01, p02], bluffs: [chef, empath, washerwoman] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - note: The Baron is poisoned; nothing about the setup changes.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p02 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p01, character: poisoner, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p02, character: baron, alignment: Evil, life: Alive, poisoned_by: p01 }
+          - { player: p03, character: imp, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p04, character: soldier, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p05, character: mayor, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p06, character: virgin, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p07, character: slayer, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p08, character: ravenkeeper, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p09, character: saint, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p10, character: recluse, alignment: Good, life: Alive, poisoned_by: null }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The Baron's poisoning ends at dusk; the setup is still unchanged.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p02, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+      view:
+        players:
+          - { player: p01, character: poisoner, alignment: Evil, life: Alive }
+          - { player: p02, character: baron, alignment: Evil, life: Alive, poisoned_by: null }
+          - { player: p03, character: imp, alignment: Evil, life: Alive }
+          - { player: p04, character: soldier, alignment: Good, life: Alive }
+          - { player: p05, character: mayor, alignment: Good, life: Alive }
+          - { player: p06, character: virgin, alignment: Good, life: Alive }
+          - { player: p07, character: slayer, alignment: Good, life: Alive }
+          - { player: p08, character: ravenkeeper, alignment: Good, life: Alive }
+          - { player: p09, character: saint, alignment: Good, life: Alive }
+          - { player: p10, character: recluse, alignment: Good, life: Alive }

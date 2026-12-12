@@ -1,0 +1,167 @@
+id: tb.slayer.shoots-dead-imp-nothing-happens
+title: After the Scarlet Woman took over from the executed Imp, the Slayer shoots the dead old Imp; nothing happens and the ability is spent, so a later shot at the new Imp is only a claim
+ruleset: tb
+rules: [TB-SLAYER-KILLS-DEMON, TB-SLAYER-CHOICE, TB-SLAYER-SPENT, TB-SLAYER-CLAIM-WITHOUT-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp. Night 1: nothing.
+    Day 1: p2 nominates p5; three of five vote; p5 is executed and dies with
+    five alive, so the Scarlet Woman becomes the Imp at once and the game goes
+    on (as in tb.game-end-no-win-scarlet-woman-becomes-imp). Night 2: she is
+    shown that she is the Imp at her place (TB-SCARLETWOMAN-TOLD-NEW-DEMON, as in
+    tb.scarletwoman.told-new-demon-after-slayer-kill), then attacks the sober
+    Soldier, which kills nobody; dawn, nobody died. Day 2, before nominations
+    open (D77, D81): p1 shoots the dead p5. TB-SLAYER-KILLS-DEMON (en-wiki-slayer,
+    How to Run, "If the chosen player is not an alive Demon, say Nothing
+    happens."; Summary, "Even if the Slayer chooses a dead Imp, nothing happens,
+    because a dead player can't die again."; zh-wiki-slayer, 运作方式): p5's
+    character is the Imp but p5 is dead, so no death, and the Storyteller says
+    "Nothing happens" (required second bullet; forbidden first bullet). The
+    choice is recorded (TB-SLAYER-CHOICE) and the ability is spent "Either way"
+    (TB-SLAYER-SPENT). OpenNominations is asked again unchanged (D81). p1 then
+    shoots p4, the alive Imp: with the ability spent this is a claim
+    (TB-SLAYER-CLAIM-WITHOUT-ABILITY, timing, "a Slayer who has spent the
+    ability"), nothing happens, and p4 lives.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Day 1 and night 2 events and decisions as in tb.game-end-no-win-scarlet-woman-becomes-imp and tb.scarletwoman.told-new-demon-after-slayer-kill; ShowScarletWomanDemon is selected by its prompt type, its kind not asserted."
+  - "A shot before nominations open answers the pending OpenNominations decision (D81), as in tb.slayer.shot-before-nominations-open-kills-imp."
+  - "Order for the miss: SlayerChose, NothingHappened, SlayerAbilitySpent, as in tb.slayer.claims-and-miss-then-spent. NothingHappened, Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The Imp is executed with five alive; the Scarlet Woman becomes the Imp.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { rule: TB-SCARLETWOMAN-TOLD-NEW-DEMON, prompt: { type: ShowScarletWomanDemon, player: p4, demon: imp } }
+  - input:
+      decision: { prompt: { type: ShowScarletWomanDemon } }
+      answer: { type: ScarletWomanShownDemon }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ScarletWomanShownDemon, player: p4, demon: imp }, rules: [TB-SCARLETWOMAN-TOLD-NEW-DEMON] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: The Slayer shoots the dead old Imp; nothing happens and the ability is spent.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: NothingHappened } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, character: imp, life: Dead }
+  - note: A second shot, at the alive new Imp, is only a claim; nothing happens.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: SlayerShot, player: p1, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerClaimWithoutAbility, player: p1, target: p4 }, rules: [TB-SLAYER-CLAIM-WITHOUT-ABILITY] }
+        - { event: { type: NothingHappened } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, character: imp, life: Dead }

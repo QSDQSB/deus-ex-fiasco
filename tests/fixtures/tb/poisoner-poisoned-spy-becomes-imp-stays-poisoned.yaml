@@ -1,0 +1,303 @@
+id: tb.poisoner.poisoned-spy-becomes-imp-stays-poisoned
+title: The poisoned Spy becomes the Imp when the Imp kills themself; the poisoning stays with the player until dusk, and the poisoned new Imp is still shown that they are the Imp
+ruleset: tb
+rules: [TB-POISONER-POISONS, TB-POISONER-ENDS, TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS, TB-IMP-NEW-IMP-WAITS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Ten players (7/0/2/1, D75): p01
+    Poisoner, p02 Spy, p03 Imp, p04 Soldier, p05 Mayor, p06 Virgin, p07 Slayer,
+    p08 Ravenkeeper, p09 Monk, p10 Undertaker. Night 1 (zh-wiki-night-order,
+    首个夜晚): dusk; Minion info and Demon info (seven or more players), the
+    Demon's options being the script's good characters not in play; the
+    Poisoner chooses p04; the sober Spy is shown the Grimoire; dawn, nobody
+    died. Day 1: no nominations. Night 2 (其他夜晚): the day ends, dusk, p04's
+    poisoning ends (TB-POISONER-ENDS). The Poisoner chooses the Spy p02, who is
+    poisoned (TB-POISONER-POISONS). The Monk chooses p04. The Imp attacks
+    themself and dies (TB-IMP-KILLS). TB-IMP-SELF-KILL: the Storyteller chooses
+    among the alive Minions, p01 and p02, and chooses the poisoned Spy. Its
+    character changes to the Imp. TB-POISONER-POISONS required, "The poisoned
+    state belongs to the player, not to their character": p02 is still poisoned
+    by p01 after becoming the Imp, and the Poisoner is still in play and alive,
+    so nothing ends it before dusk (TB-POISONER-ENDS). TB-IMP-NEW-IMP-LEARNS
+    (en-wiki-imp, How to Run, "Wake the new Imp, show them the YOU ARE info
+    token, then show them the Imp token."; zh-wiki-imp, 运作方式): the engine
+    waits for the Storyteller to confirm the showing, and "The new Imp is shown
+    the truth even if drunk or poisoned" (en-wiki-states, "It is not affected by
+    drunkenness or poisoning"), so the poisoned p02 is asked ShowNewImp exactly
+    as a sober Minion would be, and the showing is its own event. The new Imp
+    does not act that night (TB-IMP-NEW-IMP-WAITS). The Undertaker, with nobody
+    executed today, is woken and shown nothing (TB-UNDERTAKER-NOTHING-TO-LEARN);
+    the Spy's entry is not reached for p02, who is no longer the Spy. At dawn
+    the Monk's protection ends and the old Imp's death is announced. Day 2: no
+    nominations. Night 3: at dusk p02's poisoning ends with reason Dusk
+    (TB-POISONER-ENDS); the Poisoner and the Monk choose, then the new Imp p02 is
+    asked to attack (TB-IMP-NEW-IMP-WAITS, "From the next night on").
+assumptions:
+  - "Ten players with seven Townsfolk, no Outsider, two Minions and one Demon is an accepted setup (D75); `players` is the seating; player ids sort in seat order; nothing here depends on direction."
+  - "Minion lists are in seat order; the options of ShowDemonInfo are in alphabetical order of character id, as tb.imp.self-kill-scarlet-woman-only-choice assumes."
+  - "ShowSpyGrimoire for the sober Spy offers only the string True and SpyShownGrimoire cites TB-SPY-SEES-GRIMOIRE, as tb.virgin.spy-registers-townsfolk-executed assumes."
+  - "Decision kinds and citations as in tb.imp.self-kill-poisoner-becomes-imp; ChooseNewImp's options are in seat order; MonkChooses lists every player but the Monk in seat order."
+  - "The Recluse is left out of this game on purpose; whether a Recluse may be offered in ChooseNewImp as registering as a Minion is not settled by the sources."
+  - "At dawn, ProtectionEnded comes right after Dawn and before the death announcement, as in tb.monk.protects-attacked-player-nobody-dies. At the dusk of night 3, DayEnded, Dusk and PoisonEnded come in that order."
+  - "Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p01: poisoner, p02: spy, p03: imp, p04: soldier, p05: mayor, p06: virgin, p07: slayer, p08: ravenkeeper, p09: monk, p10: undertaker }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p01, p02], demon: p03 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p01, p02], demon: p03 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p03
+            minions: [p01, p02]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, recluse, saint, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, washerwoman] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p03, minions: [p01, p02], bluffs: [chef, empath, washerwoman] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p04 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p04, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-SPY-SEES-GRIMOIRE, prompt: { type: ShowSpyGrimoire, spy: p02, options: ["True"] } }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p02, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p04, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - note: The Poisoner poisons the Spy.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p02 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p09, options: [p01, p02, p03, p04, p05, p06, p07, p08, p10] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p09, target: p04 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p04, monk: p09 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p03, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - note: The Imp kills themself; both alive Minions may become the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p03 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p03, target: p03 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p03 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p03, options: [p01, p02] } }
+  - note: The poisoned Spy becomes the Imp and stays poisoned by the Poisoner.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p02 }, rules: [TB-IMP-SELF-KILL] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p02 } }
+      view:
+        players:
+          - { player: p01, character: poisoner, life: Alive, poisoned_by: null }
+          - { player: p02, character: imp, alignment: Evil, life: Alive, poisoned_by: p01 }
+          - { player: p03, character: imp, life: Dead }
+          - { player: p04 }
+          - { player: p05 }
+          - { player: p06 }
+          - { player: p07 }
+          - { player: p08 }
+          - { player: p09 }
+          - { player: p10 }
+  - note: The poisoned new Imp does not attack tonight.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: ImpAttacked, target: p05 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The poisoned new Imp is shown the truth all the same; the Undertaker is woken next and shown nothing.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p02 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+      pending:
+        - { rule: TB-UNDERTAKER-NOTHING-TO-LEARN, prompt: { type: UndertakerShowNothing, undertaker: p10 } }
+  - input:
+      decision: { rule: TB-UNDERTAKER-NOTHING-TO-LEARN }
+      answer: { type: UndertakerShownNothing }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: UndertakerShownNothing, undertaker: p10 }, rules: [TB-UNDERTAKER-NOTHING-TO-LEARN] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p04, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - event: { type: DeathAnnounced, player: p03 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p01 }
+          - { player: p02, character: imp, life: Alive, poisoned_by: p01 }
+          - { player: p03 }
+          - { player: p04 }
+          - { player: p05 }
+          - { player: p06 }
+          - { player: p07 }
+          - { player: p08 }
+          - { player: p09 }
+          - { player: p10 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: At dusk the new Imp's poisoning ends, with reason Dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p02, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+      view:
+        players:
+          - { player: p01 }
+          - { player: p02, character: imp, life: Alive, poisoned_by: null }
+          - { player: p03 }
+          - { player: p04 }
+          - { player: p05 }
+          - { player: p06 }
+          - { player: p07 }
+          - { player: p08 }
+          - { player: p09 }
+          - { player: p10 }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p05 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p05 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p05, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p09, options: [p01, p02, p03, p04, p05, p06, p07, p08, p10] } }
+  - note: From night 3 the new Imp attacks.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p09, target: p04 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p04, monk: p09 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p02, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }

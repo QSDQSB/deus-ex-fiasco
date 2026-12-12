@@ -1,0 +1,174 @@
+id: tb.scarletwoman.imp-self-kill-becomes-imp-shown-new-imp
+title: The Imp kills themself with five alive; the Storyteller confirms the Scarlet Woman, her change is committed as ScarletWomanBecameDemon, she is shown it under the Imp's rule, and she is not told again at her own place on night 3
+ruleset: tb
+rules: [TB-SCARLETWOMAN-IMP-KILLS-SELF, TB-SCARLETWOMAN-TOLD-NEW-DEMON, TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS, TB-IMP-NEW-IMP-WAITS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Soldier, p2 Virgin, p3 Slayer, p4 Imp, p5 Scarlet Woman. Night 1 and day 1
+    pass with nothing. Night 2: the Imp attacks themself and dies (TB-IMP-KILLS).
+    Five players were alive when the Imp killed themself and the Scarlet Woman
+    is alive, sober and healthy, so "the Scarlet Woman must become the new Imp"
+    (TB-SCARLETWOMAN-IMP-KILLS-SELF; en-wiki-scarletwoman, Summary, fourth
+    bullet; zh-wiki-scarletwoman, 角色简介, "必须是由红唇女郎来变成新的小恶魔"); she
+    is the only option of ChooseNewImp and the Storyteller still confirms it
+    (required); a good player is refused (TB-IMP-SELF-KILL forbidden). D82:
+    after the confirmation the engine commits ScarletWomanBecameDemon, citing
+    TB-IMP-SELF-KILL and TB-SCARLETWOMAN-IMP-KILLS-SELF, not BecameTheImp, then
+    asks ShowNewImp (TB-IMP-NEW-IMP-LEARNS; en-wiki-imp, How to Run, "Wake the
+    new Imp, show them the YOU ARE info token, then show them the Imp token.").
+    TB-SCARLETWOMAN-IMP-KILLS-SELF interactions and TB-SCARLETWOMAN-TOLD-NEW-DEMON
+    interactions: she is told under the Imp's rule, at the Imp's place, "not
+    under TB-SCARLETWOMAN-TOLD-NEW-DEMON", so ShowNewImp is answered with
+    NewImpShown, a ScarletWomanShownDemon answer is refused, and on night 3 no
+    ShowScarletWomanDemon is asked at her place (红唇女郎, before 小恶魔 in
+    zh-wiki-night-order, 其他夜晚); TB-SCARLETWOMAN-TOLD-NEW-DEMON's own timing is
+    "The night after she became the Demon by day". She does not act as the Imp
+    on night 2 (TB-IMP-NEW-IMP-WAITS); good does not win, since she is an alive
+    Demon (GEN-END-GOOD-WINS interaction). Dawn announces p4's death. Day 2: no
+    nominations. Night 3: the new Imp p5 is the first asked, to attack.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Decision kinds and citations of ChooseNewImp and ShowNewImp as in tb.imp.self-kill-poisoner-becomes-imp."
+  - "ScarletWomanBecameDemon is matched without its rules: D82 names both rules it cites but the harness compares a rules list in order, which D82 does not fix."
+  - "No PendingAtWin or other decision is asked between the Imp's death and ChooseNewImp, since TB-IMP-SELF-KILL is applied first (GEN-END-PENDING-AT-WIN interactions)."
+  - "Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself with five alive; the Scarlet Woman is the only option, still asked.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p4, options: [p5] } }
+  - note: A good player is not a Minion.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Confirmed, her change is ScarletWomanBecameDemon (D82), and she is then shown it under the Imp's rule.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ScarletWomanBecameDemon, scarlet_woman: p5, demon: imp }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p5 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Dead }
+          - { player: p5, character: imp, alignment: Evil, life: Alive }
+  - note: She is told under the Imp's rule, not with the Scarlet Woman's answer.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: ScarletWomanShownDemon }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor does she attack tonight.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: ImpAttacked, target: p1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p5 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: On night 3 she is not told again at the Scarlet Woman's place; the new Imp is asked to attack.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }

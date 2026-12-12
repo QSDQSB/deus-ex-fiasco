@@ -1,0 +1,113 @@
+id: tb.butler.chooses-same-master-two-nights
+title: The Butler's Master ends at dusk and on night 2 the Butler may choose the same player again, who becomes the Master again
+ruleset: tb
+rules: [TB-BUTLER-CHOICE, TB-BUTLER-MASTER, TB-BUTLER-MASTER-ENDS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Soldier, p2 Butler, p3 Ravenkeeper, p4 Virgin, p5 Scarlet Woman, p6 Imp.
+    Night 1: the Butler, the only first-night entry, chooses p6, who becomes the
+    Master (TB-BUTLER-CHOICE, TB-BUTLER-MASTER). Day 1: no nominations. At the
+    dusk of night 2 the Master ends with reason Dusk (TB-BUTLER-MASTER-ENDS).
+    Night 2 (zh-wiki-night-order, 其他夜晚, 小恶魔 before 管家): the Imp attacks
+    the sober Soldier, which kills nobody. The Butler is woken again with every
+    other player as an option, p6 included: TB-BUTLER-CHOICE (en-wiki-butler,
+    Summary, first bullet, "Each night, the Butler chooses a player to be their
+    Master. This may be the same player as last night or a different one.";
+    zh-wiki-butler, 角色简介, "这名玩家可以是与前一夜相同的"). The Butler chooses
+    p6 again: the choice is recorded and p6 becomes the Master again, as two
+    events (TB-BUTLER-MASTER). Dawn, nobody died.
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Decision kinds, citations and the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler-master-ends-at-dusk-dead-master-chosen."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: virgin, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-BUTLER-CHOICE, prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p6 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p6, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MasterEnded, master: p6, butler: p2, reason: Dusk }, rules: [TB-BUTLER-MASTER-ENDS] }
+      pending:
+        - { rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Imp attacks the Soldier and nobody dies; the Butler is offered last night's Master again.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-BUTLER-CHOICE, prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] } }
+  - note: The same Master as last night is chosen and becomes the Master again.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p6 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p6, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
