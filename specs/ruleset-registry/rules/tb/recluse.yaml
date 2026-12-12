@@ -81,7 +81,7 @@
     - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).
     - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
-  # Implemented for the Librarian, the Investigator, the Undertaker and the Ravenkeeper; only the first two have fixtures.
+  # Implemented for the Librarian, the Investigator, the Undertaker, the Ravenkeeper and the Slayer; all but the Ravenkeeper have fixtures.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
@@ -105,7 +105,8 @@
     - The Storyteller is asked about a dead Recluse's registration exactly as about a living Recluse's.
   forbidden:
     - Treating the Recluse's death as ending the Recluse's registering.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RECLUSE-NO-OTHER-OUTSIDER
   ruleset: tb

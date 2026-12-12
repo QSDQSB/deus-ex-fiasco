@@ -36,7 +36,8 @@
     - A use at night.
   interactions:
     - The effect is TB-SLAYER-KILLS-DEMON; either way the ability is spent under TB-SLAYER-SPENT.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SLAYER-KILLS-DEMON
   ruleset: tb
@@ -64,7 +65,8 @@
     - Revealing the dead player's character (en-wiki-slayer, Summary, "The players do not learn the identity of the dead player.").
   interactions:
     - The Demon's death may end the game under the general rule of how the game ends and who wins.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SLAYER-SPENT
   ruleset: tb
@@ -85,7 +87,8 @@
   forbidden:
     - A second use of the ability by the same player.
     - Restoring the ability when the Slayer becomes sober or healthy.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SLAYER-CLAIM-WITHOUT-ABILITY
   ruleset: tb
@@ -110,4 +113,5 @@
   forbidden:
     - A death, or any other effect, from the claim, even if the chosen player is the Demon (en-wiki-slayer, Examples, third example).
     - Revealing that the claimant has no Slayer ability.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
