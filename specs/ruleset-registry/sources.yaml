@@ -31,6 +31,16 @@ sources:
     file: specs/sources/script-tool/nightsheet.json
     sha256: 99a2815bb31bcec3e107bf7f1c2fb305e301d317981d855704d3d954ec4c3f75
     notes: "Decoded from the data URL the bundle registers as /data/nightsheet.json. Bundle sha256 71adecc73d7c48512ce1e74570aaf96bdec01e6ba106e3d0a07051977a03296b."
+  - id: script-tool-print-template
+    title: "Script tool print template"
+    authority: official
+    language: en
+    url: "https://script.bloodontheclocktower.com/typst/data.typ"
+    version: "2026-12-12"
+    retrieved: 2026-12-12
+    file: specs/sources/script-tool/data.typ
+    sha256: 2099b2100e0496b6a7855bac9efb8e610e13a1624544df6f419d3b263aa3d5ba
+    notes: "The file as served. It has no version of its own; the sha256 pins it."
   - id: en-wiki-rules-explanation
     title: "Rules Explanation"
     authority: official

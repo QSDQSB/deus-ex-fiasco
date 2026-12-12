@@ -11,11 +11,13 @@
 # token they drew, and the character they think they are (GEN-SETUP-DRUNK-TOKEN,
 # TB-DRUNK-SETUP).
 #
-# Not in the pinned text, and so not registered as numbers: how many Townsfolk,
-# Outsiders, Minions and Demons a game of each size has. Both languages point to
-# a printed sheet ("as listed on the setup sheet"; 参照旅行者列表), and neither
-# pinned page holds its table (language-differences.md, General rules, coverage
-# notes). GEN-SETUP-TYPE-COUNTS is UNRESOLVED_RULING for that reason.
+# How many Townsfolk, Outsiders, Minions and Demons a game of each size has:
+# both wikis point to a printed sheet ("as listed on the setup sheet";
+# 参照旅行者列表) and neither holds its table (language-differences.md, General
+# rules, coverage notes). The table is pinned from the official script tool's
+# print template (script-tool-print-template), and the owner confirmed it
+# against the printed Chinese Traveller sheet (D75); GEN-SETUP-TYPE-COUNTS
+# cites it.
 #
 # Not registered, because they put nothing into play the engine can observe:
 # arranging the chairs (the seat order is the game config's; clockwise is D61),
@@ -93,30 +95,33 @@
   ruleset: tb
   title: How many Townsfolk, Outsiders, Minions and Demons a game has follows the setup sheet for its number of players
   source:
-    ref: en-wiki-setup
-    locator: Secretly Choose Characters, first paragraph
-    quote: "Take all of the Townsfolk '''character tokens''' out of the chosen edition box, and choose the appropriate number for the number of players, as listed on the setup sheet."
+    ref: script-tool-print-template
+    locator: "#let playerCountTable, the table's rows (the last column of the first row is 15 with a superscript +)"
+    quote: |-
+      [#players], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14],
+      [#townsfolk], [3], [3], [5], [5], [5], [7], [7], [7], [9], [9], [9],
+      [#outsiders], [0], [1], [0], [1], [2], [0], [1], [2], [0], [1], [2],
+      [#minions], [1], [1], [1], [1], [1], [2], [2], [2], [3], [3], [3],
+      [#demons], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1], [1],
   sourceZh:
     ref: zh-wiki-rules-summary
     locator: 一、初始设置, 6.秘密选择角色
     quote: "根据游戏人数，参照旅行者列表设置本局出场角色。"
-  timing: At setup, before any character token is added or removed for [square brackets] (GEN-SETUP-MODIFY-AT-SETUP-ONLY).
+  timing: >-
+    At setup, before any character token is added or removed for [square
+    brackets] (GEN-SETUP-MODIFY-AT-SETUP-ONLY). The counts are the official
+    script tool's print template; the template has no Chinese text, and the
+    owner confirmed every cell from 5 to 15+ players against the printed
+    Chinese Traveller sheet (玩家数 / 镇民 / 外来者 / 爪牙 / 恶魔) (D75).
   required:
-    - The number of characters of each type, before any adjustment for [square brackets], is the one the setup sheet gives for the number of players.
+    - "Before any adjustment for [square brackets], a game has, by number of players: 5: 3 Townsfolk, 0 Outsiders, 1 Minion, 1 Demon; 6: 3, 1, 1, 1; 7: 5, 0, 1, 1; 8: 5, 1, 1, 1; 9: 5, 2, 1, 1; 10: 7, 0, 2, 1; 11: 7, 1, 2, 1; 12: 7, 2, 2, 1; 13: 9, 0, 3, 1; 14: 9, 1, 3, 1; 15 or more: 9, 2, 3, 1."
   forbidden:
-    - Checking, refusing or correcting a setup against counts that are not in the pinned text.
-  adjudication:
-    - Whether the counts the Storyteller entered are the ones the setup sheet gives is theirs to judge until the counts are pinned.
+    - Accepting a setup whose counts, before the adjustments for [square brackets], are not the table's for its number of players.
   interactions:
-    - The English and Chinese both say the sheet lists the counts (en-wiki-glossary, Townsfolk, "The Traveller sheet lists the number of Townsfolk in the current game."; zh-wiki-glossary, 镇民, "旅行者列表中列举了不同游戏人数下的镇民数量。"), and the setup page names the Demon in the singular ("and the Demon"), but neither gives a number. The glossary's "usually one to three Minions per game" (en-wiki-glossary, Minion) is not a count.
-  status: UNRESOLVED_RULING
-  unresolved: >-
-    The number of Townsfolk, Outsiders, Minions and Demons for each player
-    count is on the printed setup sheet and Traveller sheet, and no pinned
-    source holds that table in either language (language-differences.md,
-    General rules, coverage notes). Pinning a source that holds it, or adopting
-    a house rule, is the owner's decision. Until then the engine cannot check a
-    setup's counts and takes the counts the Storyteller entered as theirs.
+    - The sheet governs because the setup page says so (en-wiki-setup, Secretly Choose Characters, "choose the appropriate number for the number of players, as listed on the setup sheet."), and the Chinese passage above names the Traveller sheet; the glossaries say the Traveller sheet lists the counts (en-wiki-glossary, Townsfolk; zh-wiki-glossary, 镇民).
+    - The 15+ column is for fifteen players with characters from the bag; any further player is a Traveller (GEN-SETUP-OVER-FIFTEEN). Fewer than five players is refused for Trouble Brewing (GEN-SETUP-TB-MIN-PLAYERS).
+    - Characters with [square brackets] change these counts afterwards (GEN-SETUP-MODIFY-AT-SETUP-ONLY), and the total is then one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
+  status: UNIMPLEMENTED
 
 - id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
   ruleset: tb
