@@ -72,7 +72,7 @@
   required:
     - If the chosen player is alive and is, or registers to the Slayer's ability as, a Demon, they die (GEN-DEATH-DIES), as a death caused by the Slayer's ability.
     - Otherwise nothing happens, and the Storyteller says so publicly.
-    - The death is its own event, separate from the choice, and cites the choice as its cause.
+    - 'The death is its own event, separate from the choice, and cites the Slayer''s ability as its cause (D89: [TB-SLAYER-KILLS-DEMON, GEN-DEATH-DIES]).'
     - Whether a player who may register as a Demon (such as the Recluse) does so for this choice is asked of the Storyteller under that player's rule (en-wiki-slayer, Examples, second example).
   forbidden:
     - A death when the chosen player is dead, even a dead Demon (en-wiki-slayer, Summary, "Even if the Slayer chooses a dead Imp, nothing happens, because a dead player can't die again.").
