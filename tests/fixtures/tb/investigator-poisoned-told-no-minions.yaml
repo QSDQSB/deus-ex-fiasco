@@ -1,0 +1,67 @@
+id: tb.investigator.poisoned-told-no-minions
+title: A poisoned Investigator may be told that no Minions are in play while a Minion is
+ruleset: tb
+rules: [TB-INVESTIGATOR-MALFUNCTION-ZERO, TB-INVESTIGATOR-MALFUNCTION, TB-POISONER-CHOICE, TB-POISONER-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. The game of
+    tb.investigator.poisoned-shown-wrong-players-and-minion: p1 Investigator,
+    p2 Soldier, p3 Poisoner, p4 Imp, p5 Empath; the Poisoner poisons p1. A
+    Minion, p3, is in play, but D63 (house rule, the owner, 2026-12-12;
+    TB-INVESTIGATOR-MALFUNCTION-ZERO, permitted, "The Storyteller tells the
+    Investigator that no Minions are in play in place of two players and a
+    Minion") allows a drunk or poisoned Investigator to be told so as false
+    information. The engine offers it (no_minions true) and does not choose it
+    (forbidden: "The engine choosing to tell the Investigator so"), so it is
+    still the Storyteller's answer to the pending decision. Accepted and
+    recorded as InvestigatorShownNoMinions for p1; the Empath then wakes
+    (alive neighbours p1 and p4, so 1).
+assumptions:
+  - Setup and seat order as in tb.investigator.poisoned-shown-wrong-players-and-minion.
+  - The event is InvestigatorShownNoMinions, the vocabulary's one word for telling "no Minions"; that it was false is not a field of the event, so it is not asserted (it follows from p3 being a Minion and p1 being poisoned).
+  - Kinds and cited rules after the opening are not asserted; the options of the Investigator's prompt are not asserted (see tb.investigator.poisoned-shown-wrong-players-and-minion).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: poisoner, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShownNoMinions }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShownNoMinions, investigator: p1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }
