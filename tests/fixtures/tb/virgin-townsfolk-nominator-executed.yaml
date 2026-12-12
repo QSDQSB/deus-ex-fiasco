@@ -27,7 +27,7 @@ provenance:
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "Order: Nominated, NominatorExecutedByVirgin, Died, ExecutionAnnounced, VirginLostAbility, DayEnded. The execution, death and declaration precede the loss of the ability as in en-wiki-virgin's How to Run, and DayEnded comes last (GEN-EXEC-ENDS-DAY, after the execution and its announcement). Neither text states an event order."
-  - No NominationsClosed is committed: nominations were not closed by the Storyteller's decision (GEN-NOM-CLOSE) but ended with the day.
+  - 'No NominationsClosed is committed: nominations were not closed by the Storyteller''s decision (GEN-NOM-CLOSE) but ended with the day.'
   - Each event cites the rule its doc comment names; Died is matched without its rules.
 players:
   - { id: p1, seat: 1, name: p1 }

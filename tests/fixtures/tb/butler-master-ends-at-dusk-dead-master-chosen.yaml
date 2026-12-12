@@ -1,0 +1,135 @@
+id: tb.butler-master-ends-at-dusk-dead-master-chosen
+title: The Butler's Master ends at the next dusk; on night 2 the Butler wakes after the Imp and may choose a different, dead player
+ruleset: tb
+rules: [TB-BUTLER-MASTER-ENDS, TB-BUTLER-CHOICE, TB-BUTLER-MASTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Night 1 is that of tb.butler-first-night-chooses-master
+    (same setup): the Butler p2 chooses the Imp p6, who becomes the Master. Day 1:
+    nominations open and close with nobody nominated, so nobody is executed and
+    the Storyteller's eyes-closed signal ends the day, then night 2 begins
+    (GEN-EXEC-ENDS-DAY, GEN-PHASE-DUSK). TB-BUTLER-MASTER-ENDS (en-inferred-butler,
+    butler.3, "When removed: at dusk, or when the Butler dies or leaves play.";
+    zh-wiki-butler, 提示标记, 主人, "移除时机：在黄昏时，或管家死亡或离场时。"):
+    at that dusk p6 is no longer the Master, recorded with its reason, Dusk
+    (required). Night 2 (zh-wiki-night-order, 其他夜晚): 小恶魔 comes before 管家,
+    and the Scarlet Woman wakes only if her ability triggered. The Imp attacks
+    p4, the Undertaker, who dies (TB-IMP-KILLS). The Ravenkeeper did not die.
+    Then the Butler, alive, wakes again (TB-BUTLER-CHOICE, "Each night") with
+    every other player as an option, the dead p4 included (permitted, "alive or
+    dead, the same player as the night before or another"; en-wiki-butler,
+    Summary, sixth bullet, "If the Butler chooses a dead player as their Master,
+    this still applies."). The Butler chooses p4, who becomes the Master
+    (TB-BUTLER-MASTER). The dead Undertaker is not woken (GEN-DEATH-NOT-WOKEN),
+    so dawn comes and p4's death is announced.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - ButlerChooses is a PlayerAction citing TB-BUTLER-CHOICE, options in seat order. ImpChooses cites TB-IMP-CHOICE, its kind not asserted. Died and DeathAnnounced are written without `rules`.
+  - MasterEnded cites TB-BUTLER-MASTER-ENDS and is committed after the Dusk event, as an effect lasting "until dusk" ends there (GEN-PHASE-DUSK), in the same place as PoisonEnded in tb.executions-day-without-execution-ends-at-eyes-closed; DayEnded comes before Dusk as in that fixture.
+  - The night-2 death is announced after the Dawn event, as in the earlier Imp fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: undertaker, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p6 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p6, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Day 1 ends and night 2 begins; at dusk p6 stops being the Master.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MasterEnded, master: p6, butler: p2, reason: Dusk }, rules: [TB-BUTLER-MASTER-ENDS] }
+      pending:
+        - rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The Imp kills the Undertaker; the Butler wakes after the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p4 } }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] }
+  - note: The Butler still cannot choose themself on night 2.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Butler chooses the dead p4, a different player from last night; p4 becomes the Master.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p4 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

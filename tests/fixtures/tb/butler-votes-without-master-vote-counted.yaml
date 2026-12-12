@@ -1,0 +1,108 @@
+id: tb.butler-votes-without-master-vote-counted
+title: The Butler is offered a vote like anyone; a Butler vote cast while the Master did not vote is counted and decides the nomination
+ruleset: tb
+rules: [TB-BUTLER-VOTES-WITH-MASTER, TB-BUTLER-ILLEGAL-VOTE-COUNTED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Six players (D75: 3 Townsfolk, 1 Outsider, 1 Minion,
+    1 Demon): p1 Soldier, p2 Butler, p3 Ravenkeeper, p4 Undertaker, p5 Scarlet
+    Woman, p6 Imp. Night 1: the Butler, the only first-night entry here (six
+    players get no Minion or Demon info), chooses p1, who becomes the Master
+    (TB-BUTLER-CHOICE, TB-BUTLER-MASTER). Day 1: p3 nominates p6.
+    TB-BUTLER-VOTES-WITH-MASTER, required: "The Butler is offered as a voter
+    like any other player (GEN-VOTE-COUNT); the engine does not narrow the
+    voters by the Master's vote, and does not check a recorded Butler vote
+    against it" (en-wiki-butler, Summary, "It is not the Storyteller's
+    responsibility to monitor the Butler."; zh-wiki-butler,
+    "说书人没有监视管家的责任。"). So every player, the Butler included, may
+    vote. p2, p3 and p4 vote; the Master p1 does not, so the Butler's vote is one
+    the restriction did not allow. TB-BUTLER-ILLEGAL-VOTE-COUNTED: it is counted
+    like any other (en-wiki-butler, How to Run, "If the Butler accidentally votes
+    illegally, tally the Butler's vote anyway."; zh-wiki-butler,
+    "如果管家不小心进行了违规投票，仍统计管家的票。"), with no penalty and no flag
+    (forbidden). The tally is 3, half of six alive, so p6 is about to die
+    (GEN-EXEC-ABOUT-TO-DIE): without the Butler's vote it would have been 2 and
+    nobody would be about to die, so leaving the vote out would show.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - ButlerChooses is a PlayerAction citing TB-BUTLER-CHOICE; RecordVote is a PlayerAction citing GEN-VOTE-COUNT with may_vote in counting order, which is seat order since the nominee sits last.
+  - A refused or flagged vote would show as a rejected input, a missing voter, a different count, or an extra event or pending decision; the step lists all events and pending decisions, so none may appear.
+  - The fixture stops before the close, so the Imp's execution and the Scarlet Woman are not reached.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: undertaker, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p1 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p1, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - note: The Butler is offered a vote like every other player, whatever the Master does.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - note: The Butler votes though the Master p1 does not; the vote is counted, and it is the third vote.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] }

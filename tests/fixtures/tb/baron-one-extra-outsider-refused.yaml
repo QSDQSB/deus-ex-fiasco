@@ -1,0 +1,32 @@
+id: tb.baron-one-extra-outsider-refused
+title: A six-player setup with the Baron that adds only one Outsider is refused
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. Six players: the D75 table gives 3 Townsfolk, 1 Outsider, 1 Minion, 1
+    Demon (GEN-SETUP-TYPE-COUNTS). With the Baron, TB-BARON-PLUS-TWO-OUTSIDERS
+    requires 1 Townsfolk, 3 Outsiders, 1 Minion, 1 Demon ("remove any two
+    Townsfolk character tokens and add any two Outsider character tokens";
+    zh-wiki-baron, "移除任意两个镇民角色标记，并添加任意两个外来者角色标记"). This
+    setup has 2 Townsfolk (Soldier, Ravenkeeper) and 2 Outsiders (Saint,
+    Butler): one Outsider added instead of two, which matches neither the table
+    nor the Baron's adjustment. Forbidden: "Accepting a setup with the Baron
+    whose counts are not adjusted this way; the engine refuses it."
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are, its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: saint, p3: ravenkeeper, p4: butler, p5: baron, p6: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

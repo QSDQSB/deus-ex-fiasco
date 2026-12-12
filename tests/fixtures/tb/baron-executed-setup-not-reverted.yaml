@@ -1,0 +1,129 @@
+id: tb.baron-executed-setup-not-reverted
+title: The Baron is executed and dies; every player keeps their character, and the two added Outsiders stay in play
+ruleset: tb
+rules: [TB-BARON-NOT-REVERTED, TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Five players with the Baron: 1 Townsfolk, 2
+    Outsiders, 1 Minion, 1 Demon (GEN-SETUP-TYPE-COUNTS, D75: 3, 0, 1, 1;
+    TB-BARON-PLUS-TWO-OUTSIDERS): p1 Soldier, p2 Saint, p3 Recluse, p4 Imp, p5
+    Baron, so the setup is accepted. Night 1: none of them has a first-night
+    entry and five players get no Minion or Demon info, so dusk, dawn, nobody
+    died. Day 1: p1 nominates p5; p1, p2 and p3 vote, 3 of five alive, so p5 is
+    about to die, is executed at the close and dies; four are alive and the Imp
+    lives, so nobody wins, the execution is announced and the day ends.
+    TB-BARON-NOT-REVERTED (en-wiki-baron, Summary, "This change happens during
+    setup, and it does not revert if the Baron dies."; zh-wiki-baron, 角色简介,
+    "外来者的数量变化会发生在初始设置时，且不会因为男爵死亡而恢复成原本的数量。"):
+    required, "Nothing that happens to the Baron during the game changes any
+    player's character or the number of Outsiders or Townsfolk in play"; so no
+    event changes a character, and the view still shows the Saint and the
+    Recluse as Outsiders in play, after the death and again after night 2's
+    dusk. Night 2 (zh-wiki-night-order, 其他夜晚): the Imp is the only entry.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; the nominee sits last, so counting order is seat order. ImpChooses cites TB-IMP-CHOICE, its kind not asserted.
+  - Died is written without `rules`. The execution announcement and DayEnded follow the death directly, as in earlier fixtures.
+  - The Recluse is not asked how it registers at any point here, since no ability that detects or affects it acts (D65).
+  - The view lists every player in seat order (View's doc comment); only character, alignment and life are asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: saint, p3: recluse, p4: imp, p5: baron }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] }
+  - note: The Baron is executed and dies; no character changes, and both Outsiders stay.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, character: soldier, alignment: Good, life: Alive }
+          - { player: p2, character: saint, alignment: Good, life: Alive }
+          - { player: p3, character: recluse, alignment: Good, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: baron, alignment: Evil, life: Dead }
+  - note: A new night changes nothing either.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] }
+      view:
+        players:
+          - { player: p1, character: soldier, alignment: Good, life: Alive }
+          - { player: p2, character: saint, alignment: Good, life: Alive }
+          - { player: p3, character: recluse, alignment: Good, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: baron, alignment: Evil, life: Dead }

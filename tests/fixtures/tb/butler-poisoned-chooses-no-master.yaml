@@ -1,0 +1,124 @@
+id: tb.butler-poisoned-chooses-no-master
+title: A poisoned Butler is still woken and their choice recorded, but nobody becomes the Master, and no Master ends at the next dusk
+ruleset: tb
+rules: [TB-BUTLER-MALFUNCTION, TB-BUTLER-CHOICE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Six players (D75: 3 Townsfolk, 1 Outsider, 1 Minion,
+    1 Demon): p1 Poisoner, p2 Butler, p3 Soldier, p4 Ravenkeeper, p5 Undertaker,
+    p6 Imp. Night 1 (zh-wiki-night-order, 首个夜晚): 投毒者 comes before 管家, and
+    six players get no Minion or Demon info. The Poisoner chooses p2, who is
+    poisoned for the rest of the night and day 1 (TB-POISONER-POISONS). The
+    Butler is then woken and asked as usual, every other player an option
+    (TB-BUTLER-CHOICE, required, "The choice is recorded as the Butler's,
+    whether or not the Butler's ability works"; TB-BUTLER-MALFUNCTION, required,
+    "The Butler is woken and their choice is recorded as usual"; ButlerChooses'
+    doc comment, "A drunk or poisoned Butler is asked the same way"). The Butler
+    chooses p3; ButlerChose is recorded, and no MasterChosen follows
+    (TB-BUTLER-MALFUNCTION, en-inferred-butler, butler.2, "If the Butler is drunk
+    or poisoned at this time, do not place this reminder token."; zh-wiki-butler,
+    提示标记, 主人, 放置条件, "若此时管家醉酒中毒，不放置该标记。"). Dawn, nobody
+    died. Day 1: nominations open and close with nobody nominated. At night 2's
+    dusk the poisoning ends (TB-POISONER-ENDS) and the Butler is sober, but the
+    choice still has "no effect later on" (en-wiki-states), so p3 never became
+    the Master and no MasterEnded is committed at that dusk. Night 2's first
+    entry is the Poisoner again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - PoisonerChooses and ButlerChooses are PlayerAction decisions citing TB-POISONER-CHOICE and TB-BUTLER-CHOICE, options in seat order.
+  - ButlerChose of a poisoned Butler cites TB-BUTLER-CHOICE only, as ButlerChose's doc comment names; whether it should also cite TB-BUTLER-MALFUNCTION is not asserted beyond that list.
+  - The end of the poisoning at dusk is committed after DayEnded and Dusk, as in tb.executions-day-without-execution-ends-at-eyes-closed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: poisoner, p2: butler, p3: soldier, p4: ravenkeeper, p5: undertaker, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The Poisoner poisons the Butler; the Butler is still woken and asked the same way.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] }
+  - note: Even poisoned, the Butler may not choose themself.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The choice is recorded; nobody becomes the Master.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p3 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: At dusk the poisoning ends; the Butler's choice still made no Master, so no Master ends.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p2, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5, p6] }

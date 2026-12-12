@@ -1,0 +1,147 @@
+id: tb.saint-dead-when-executed-no-loss
+title: A Saint the Imp killed is executed the next day; a dead Saint does not die again, so nobody loses
+ruleset: tb
+rules: [TB-SAINT-EXECUTED-TEAM-LOSES, TB-SAINT-OTHER-DEATH-CONTINUES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Nights 1 and 2 and day 1 are those of
+    tb.saint-killed-by-imp-game-continues, with the same reasoning: the Imp
+    kills the Saint p6 on night 2 and the game continues
+    (TB-SAINT-OTHER-DEATH-CONTINUES). Day 2: p1 nominates the dead p6; a dead
+    player may be nominated, and p6 still has their vote token (GEN-NOM-ONCE-EACH,
+    GEN-DEATH-ONE-VOTE). p1, p2 and p3 vote: 3, half of the five alive rounded
+    up, so p6 is about to die and is executed at the close.
+    TB-SAINT-EXECUTED-TEAM-LOSES forbids "Ending the game when the Saint was
+    already dead when executed (GEN-EXEC-DEAD-PLAYER); a dead player does not
+    die again (GEN-DEATH-CANNOT-DIE-AGAIN) and has no ability
+    (GEN-DEATH-LOSES-ABILITY)", and its timing requires that the execution
+    "causes the Saint's death". So no death, no SaintTeamLost and no win; the
+    players are told p6 was executed and did not die (GEN-EXEC-ANNOUNCED), and
+    day 2 ends (GEN-EXEC-ENDS-DAY). Five are alive and the Imp lives.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table). The Virgin is never nominated.
+  - ImpChooses cites TB-IMP-CHOICE, its kind not asserted. Died, DeathAnnounced, and Executed of a dead player are written without `rules`, as in tb.executions-dead-player-votes-once-and-is-executed.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; the nominee is in the last seat, so counting order is seat order.
+  - p6 does not vote on their own nomination, so the dead Saint's vote token is not spent.
+  - The announcement of an execution that caused no death says `died` false, also when the executed player was already dead, as in the earlier executions fixture.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: virgin, p4: scarletwoman, p5: imp, p6: saint }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p6 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p6 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5, p6] }
+  - note: The dead Saint is nominated; the dead p6 still has a vote token.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - note: The dead Saint is executed and does not die again; no team loses, and the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 } }
+        - { event: { type: ExecutionAnnounced, player: p6, died: false }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }

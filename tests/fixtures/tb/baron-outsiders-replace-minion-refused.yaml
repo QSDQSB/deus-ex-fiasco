@@ -1,0 +1,37 @@
+id: tb.baron-outsiders-replace-minion-refused
+title: A ten-player setup with the Baron whose two Outsiders replace a Townsfolk and a Minion is refused
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. Ten players: the D75 table gives 7 Townsfolk, 0 Outsiders, 2 Minions, 1
+    Demon (GEN-SETUP-TYPE-COUNTS). With the Baron, TB-BARON-PLUS-TWO-OUTSIDERS
+    requires 5, 2, 2, 1: "The two added Outsiders replace Townsfolk, never
+    another type" (en-wiki-baron, Summary, "The added Outsiders always replace
+    Townsfolk, not other character types."; zh-wiki-baron,
+    "增加的外来者角色总是会替换掉原本的镇民角色，而不是其他角色类型。"), and forbidden:
+    "Adding the two Outsiders in place of Minions or Demons, or changing the
+    number of Minions or Demons". This setup has 6 Townsfolk, 2 Outsiders (Saint,
+    Butler), 1 Minion (the Baron) and 1 Demon: one Outsider took a Minion's
+    place. It is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are, its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p1: soldier, p2: monk, p3: ravenkeeper, p4: virgin, p5: undertaker, p6: mayor, p7: saint, p8: butler, p9: baron, p10: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,30 @@
+id: tb.baron-unadjusted-counts-refused
+title: A seven-player setup with the Baron but the setup sheet's unadjusted counts (five Townsfolk, no Outsider) is refused
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. Seven players: 5 Townsfolk, 0 Outsiders, 1 Minion, 1 Demon is the D75
+    table's row (GEN-SETUP-TYPE-COUNTS), but the Minion is the Baron, and
+    TB-BARON-PLUS-TWO-OUTSIDERS requires the Townsfolk less two and the
+    Outsiders plus two (3, 2, 1, 1) and forbids "Accepting a setup with the
+    Baron whose counts are not adjusted this way; the engine refuses it". So
+    the setup is refused with INVALID_SETUP.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: soldier, p2: monk, p3: ravenkeeper, p4: virgin, p5: undertaker, p6: baron, p7: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

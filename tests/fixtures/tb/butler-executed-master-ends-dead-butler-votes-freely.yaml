@@ -1,0 +1,185 @@
+id: tb.butler-executed-master-ends-dead-butler-votes-freely
+title: The Butler is executed and dies, so the Master ends at once; the dead Butler is not woken and later votes with their token though no Master voted
+ruleset: tb
+rules: [TB-BUTLER-MASTER-ENDS, TB-BUTLER-CHOICE, TB-BUTLER-VOTES-WITH-MASTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Six players (D75: 3 Townsfolk, 1 Outsider, 1 Minion,
+    1 Demon): p1 Soldier, p2 Ravenkeeper, p3 Undertaker, p4 Scarlet Woman, p5
+    Imp, p6 Butler. Night 1: the Butler chooses the Imp p5, who becomes the
+    Master (TB-BUTLER-CHOICE, TB-BUTLER-MASTER). Day 1: p1 nominates the Butler
+    p6; p1, p2 and p3 vote, 3 of six alive, so p6 is about to die, is executed
+    at the close and dies (GEN-EXEC-KILLS). TB-BUTLER-MASTER-ENDS, required:
+    "When the Butler dies, the Master ends at once", and "The reason the Master
+    ended ... is recorded" (en-inferred-butler, butler.3, "When removed: at dusk,
+    or when the Butler dies or leaves play."; zh-wiki-butler, 提示标记, 主人,
+    "移除时机：在黄昏时，或管家死亡或离场时。"). So MasterEnded with reason
+    ButlerDied follows the death, then the announcement and the end of the day.
+    At night 2's dusk there is no Master left to end. Night 2
+    (zh-wiki-night-order, 其他夜晚): the Imp attacks p3, the Undertaker, who dies;
+    the Ravenkeeper did not die; the dead Butler is not woken (TB-BUTLER-CHOICE,
+    timing, "for a Butler who is alive"; GEN-DEATH-NOT-WOKEN), nor the dead
+    Undertaker, so dawn comes and p3's death is announced. Day 2: p1 nominates
+    p6 again; the dead p6 still has their vote token. The dead Butler has no
+    ability and "votes like any dead player" (TB-BUTLER-MASTER-ENDS, required;
+    en-wiki-butler, Examples, third, "Because dead players have no ability, the
+    Butler may vote with their vote token at any time."), so p6 votes alone
+    though the former Master p5 does not, and the vote is counted: 1 against
+    half of four alive, 2, so nobody is about to die; then p6's token is
+    removed (GEN-DEATH-ONE-VOTE).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - ButlerChooses is a PlayerAction citing TB-BUTLER-CHOICE. ImpChooses cites TB-IMP-CHOICE, its kind not asserted. RecordVote is a PlayerAction citing GEN-VOTE-COUNT; the nominee sits last, so counting order is seat order.
+  - MasterEnded (ButlerDied) is committed directly after the Butler's Died event and before ExecutionAnnounced, since the Master ends "at once" when the Butler dies; the sources fix no order relative to the announcement.
+  - Died and DeathAnnounced are written without `rules`. VoteTokenRemoved follows VoteTallied, as in tb.executions-dead-player-votes-once-and-is-executed.
+  - A dead nominee may be nominated again on a later day (GEN-NOM-ONCE-EACH, the counts start again each day).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp, p6: butler }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p6, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p6, target: p5 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p5, butler: p6 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] }
+  - note: The Butler is executed and dies; the Master ends at once, before the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: MasterEnded, master: p5, butler: p6, reason: ButlerDied }, rules: [TB-BUTLER-MASTER-ENDS] }
+        - { event: { type: ExecutionAnnounced, player: p6, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: No Master is left to end at dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The Imp kills the Undertaker; the dead Butler is not woken, so dawn comes.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - note: The dead Butler votes with their token while the former Master p5 does not; the vote counts and the token is spent.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p6] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p6], votes: 1, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: VoteTokenRemoved, player: p6 }, rules: [GEN-DEATH-ONE-VOTE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p2, p4, p5], nominees: [p1, p2, p3, p4, p5] }

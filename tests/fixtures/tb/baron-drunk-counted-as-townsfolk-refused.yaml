@@ -1,0 +1,36 @@
+id: tb.baron-drunk-counted-as-townsfolk-refused
+title: A five-player Baron setup that is right only if the Drunk's Townsfolk token counted as a Townsfolk is refused
+ruleset: tb
+rules: [TB-BARON-PLUS-TWO-OUTSIDERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. Five players with the Baron need 1 Townsfolk, 2 Outsiders, 1 Minion, 1
+    Demon (GEN-SETUP-TYPE-COUNTS, D75: 3, 0, 1, 1; TB-BARON-PLUS-TWO-OUTSIDERS).
+    Required: "A player whose character is the Drunk counts as an Outsider,
+    though they drew a Townsfolk token" (en-wiki-baron, Examples, second
+    example, "one player isn't a Townsfolk—they are an Outsider: the Drunk").
+    Here p1 is the Drunk thinking they are the Soldier, p2 the Saint, p3 the
+    Butler, p4 the Baron, p5 the Imp. Counting the tokens drawn (Soldier, Saint,
+    Butler) would give 1 Townsfolk and 2 Outsiders, the Baron's counts; but by
+    actual character there are 0 Townsfolk and 3 Outsiders (Drunk, Saint,
+    Butler), which is not. So the setup is refused (forbidden, "Accepting a
+    setup with the Baron whose counts are not adjusted this way; the engine
+    refuses it").
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The counts are of actual characters (the setup's `characters`), as the Baron page's second example counts the Drunk.
+  - A refused setup is written as the existing setup refusals are, its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: drunk, p2: saint, p3: butler, p4: baron, p5: imp }
+  drunk: [{ player: p1, townsfolk: soldier }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,124 @@
+id: tb.saint-executed-dies-evil-wins
+title: The Saint is executed on day 1 and dies of it; the Saint's team loses at once, evil wins, and nothing more of the day follows
+ruleset: tb
+rules: [TB-SAINT-EXECUTED-TEAM-LOSES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entry, the pinned sources, specs/decisions.md
+    and the vocabulary; no implementation code was read and the engine was not
+    run. TB-SAINT-EXECUTED-TEAM-LOSES (en-wiki-saint, How to Run, "If the Saint
+    dies by execution, declare that the game ends and evil wins."; zh-wiki-saint,
+    运作方式, "如果圣徒因处决而死亡，宣布游戏结束且邪恶阵营获胜。"). Six players
+    (GEN-SETUP-TYPE-COUNTS, D75: 3 Townsfolk, 1 Outsider, 1 Minion, 1 Demon): p1
+    Soldier, p2 Ravenkeeper, p3 Undertaker, p4 Scarlet Woman, p5 Imp, p6 Saint.
+    None of them has a first-night entry (zh-wiki-night-order, 首个夜晚) and six
+    players get no Minion or Demon info, so night 1 is dusk, dawn, nobody died.
+    Day 1: p1 nominates p6, the Saint; every player is alive and may vote. p1,
+    p2 and p3 vote: 3, half of six alive, so p6 is about to die. At the close p6
+    is executed and, alive and healthy, dies of it (GEN-EXEC-KILLS). The Saint
+    had their ability as they died, so the Saint's team loses, recorded as its
+    own event (required: "The Saint's loss is recorded as its own event,
+    separate from the execution, the death and the win"), and the other team,
+    evil, wins at once (required, "In Trouble Brewing the Saint is always good,
+    so evil wins"; GEN-END-TEAM-WINS). By D72 and the entry's forbidden list
+    ("Continuing the game ... once the Saint has died by execution") nothing of
+    the day follows the win: no execution announcement and no end of day, only
+    the Storyteller's confirmation that the win was declared. Five players are
+    still alive and the Imp lives, so no other win condition is met and only
+    the Saint's ability ends the game. After the win a phase input is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75 table).
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT, its may_vote in counting order, clockwise ending with the nominee; the nominee sits in the last seat, so that is also seat order.
+  - SaintTeamLost cites TB-SAINT-EXECUTED-TEAM-LOSES, the rule its doc comment names. Died and GameWon are written without `rules`, as in the earlier game-end fixtures, because more than one rule is plausible for them.
+  - SaintTeamLost is committed after the death and before GameWon, since the loss is what causes the win.
+  - "As in tb.game-end-evil-wins-execution-leaves-two, a win ends the game before ExecutionAnnounced and DayEnded (D72; GameWon's doc comment, \"Nothing follows but WinAnnounced\"). The Saint's pages say only to declare that the game ends; whether the execution is announced first is not stated."
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS; once confirmed the game is TERMINAL with nothing pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp, p6: saint }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] }
+  - note: The Saint is executed and dies; the Saint's team loses, evil wins, and the game ends at once.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p6 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p6 } }
+        - { event: { type: SaintTeamLost, saint: p6 }, rules: [TB-SAINT-EXECUTED-TEAM-LOSES] }
+        - { event: { type: GameWon, team: Evil } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+  - note: The game is over; no night follows.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
