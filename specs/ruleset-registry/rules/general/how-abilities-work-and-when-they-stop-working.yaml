@@ -1,0 +1,306 @@
+# How abilities work and when they stop working: a general rule, for every
+# character. Registered under ruleset `tb` like the rules of death (D55); the
+# ids carry no script.
+#
+# Kept apart (D52): an ability malfunctioning, while its player is drunk or
+# poisoned, after which it works again (GEN-DRUNK-POISON-NO-ABILITY,
+# GEN-DRUNK-POISON-REGAIN), and an ability being lost, by death
+# (GEN-DEATH-LOSES-ABILITY) or by a change of character (GEN-ABILITY-NEW-CHARACTER
+# here). Both end the ability's persistent effects; only the first is undone
+# when the cause ends. Using an ability and its effect are separate steps in
+# order (D68).
+#
+# Left to other rules, not restated here: that abilities are lost at death and
+# while drunk or poisoned (en-wiki-abilities, "Abilities are lost immediately on
+# death, poisoning, or drunkenness.") is GEN-DEATH-LOSES-ABILITY and
+# GEN-DRUNK-POISON-NO-ABILITY; that some abilities work after death is
+# GEN-DEATH-KEEPS-ABILITY.
+#
+# Not registered: how-abilities-work-and-when-they-stop-working.6 (ruled Align
+# by the session under D52): both texts send the Storyteller to the character's
+# own entry for a conflict between abilities, which is where this registry
+# records each such conflict; it puts nothing into play by itself.
+
+- id: GEN-ABILITY-WORKS-AT-ONCE
+  ruleset: tb
+  title: An ability works at once when it is used
+  source:
+    ref: en-wiki-abilities
+    locator: "When used, abilities work immediately."
+    quote: "When used, abilities work immediately."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 1
+    quote: "当角色使用能力时，它会立即生效。"
+  timing: At each use of an ability.
+  required:
+    - The effect of an ability is committed right after its use, before anything later in the order is resolved.
+    - A player killed by an ability is dead from then on, and is not woken later that night to use their own ability unless it says so (en-wiki-abilities, "they do not get to wake up later that night to use their ability").
+    - An ability that protects a player works against what comes after it in the order (en-wiki-abilities, the Monk and the Empath, "the Empath does not die").
+  forbidden:
+    - Deferring an ability's effect to dawn or any later point that its text does not name.
+  interactions:
+    - An ability triggered by its character's death may be resolved at once or later; that is GEN-ABILITY-DEATH-TRIGGER-TIMING.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-OWN-INFORMATION
+  ruleset: tb
+  title: A player is told only what their own character's ability says they learn
+  source:
+    ref: en-wiki-abilities
+    locator: "Only tell a player what their own character’s ability says they learn."
+    quote: "Only tell a player what their own character’s ability says they learn."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 2
+    quote: "说书人仅需要告诉玩家他通过自己的角色能力能够得知的信息。"
+  timing: >-
+    Whenever information is given to a player. The Chinese "仅需要" ("need
+    only") is weaker than the English "Only tell"; its examples ("他们不知道",
+    "不会知道是如何死亡的") withhold the same things as the English ones, so the
+    outcome is the same.
+  required:
+    - The engine proposes to a player only what their own character's ability says they learn, or what a general rule gives them (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, the announcements at dawn and of an execution).
+    - Players do not learn that another player's ability was used, worked or failed, or that a player changed character (en-wiki-abilities, "If the Imp dies and the Scarlet Woman becomes the Imp, do the other players learn that this has happened? No.").
+  forbidden:
+    - Telling a protected player they were protected, or the players which ability killed whom (en-wiki-abilities, "they only learn which players died, not how").
+  interactions:
+    - The announcement of deaths is GEN-DEATH-ANNOUNCED-NOT-HOW.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-STORYTELLER-CHOOSES
+  ruleset: tb
+  title: If an ability does not say "choose", the Storyteller makes its decision
+  source:
+    ref: en-wiki-abilities
+    locator: "If an ability does not say “choose” the Storyteller makes the decision."
+    quote: "If an ability does not say “choose” the Storyteller makes the decision."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 5
+    quote: "如果一项能力描述中没有 “选择” 一词，这项能力就由说书人来做出选择。"
+  timing: Whenever an ability needs a decision.
+  required:
+    - Where the ability's text says "choose", its player chooses, and the engine records the player's choice.
+    - Where it does not, the Storyteller decides, and the engine waits for the Storyteller's decision, even if only one option is legal.
+  forbidden:
+    - The engine making either decision.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-INCORRECT-USE
+  ruleset: tb
+  title: A player who tries to use their ability incorrectly is told so and chooses again
+  source:
+    ref: en-wiki-abilities
+    locator: "If a player tries to use their ability incorrectly, let them know."
+    quote: "If a player tries to use their ability incorrectly, let them know."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 6
+    quote: "如果一名玩家尝试以错误的方式使用他的能力，立刻提醒他。"
+  timing: Whenever a player's choice for their ability is not one their ability allows.
+  required:
+    - The choice is refused and the player chooses again (en-wiki-abilities, "motion for them to choose a different player"); the refused choice is not a use of the ability and has no effect.
+  forbidden:
+    - Recording a choice the ability does not allow, or treating it as the player's one choice.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-NEW-CHARACTER
+  ruleset: tb
+  title: A player who becomes a new character gains its ability at once and loses the old one
+  source:
+    ref: en-wiki-abilities
+    locator: "If a player becomes a new character, they gain the new character’s ability immediately."
+    quote: "If a player becomes a new character, they gain the new character’s ability immediately."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7
+    quote: "他会立即获得这个新角色的能力，并失去原本的角色能力。"
+  timing: At the change of character.
+  required:
+    - The old ability is lost at once and its persistent effects end (en-wiki-abilities, "They lose their old ability immediately and any of its persistent effects end.").
+    - The new ability is the player's from then on. A "once per game" ability that was used before may be used again (en-wiki-abilities, "If the new ability is a “once per game” ability and has already been used, they may use it again.").
+    - The player's drunkenness, poisoning and alignment are not changed by it (GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER).
+  forbidden:
+    - Keeping any effect of the old ability, or treating a used "once per game" ability of the new character as spent.
+  interactions:
+    - The change itself is each character's rule (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON).
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT
+  ruleset: tb
+  title: A new character's ability that normally works only on the first night works that night
+  source:
+    ref: en-wiki-abilities
+    locator: "If a player becomes a new character, they gain the new character’s ability immediately."
+    quote: "If the new ability normally only functions on the first night, it functions tonight."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7
+    quote: "如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。"
+  timing: The night of the change of character.
+  required:
+    - The ability works that night, though it is not on the other nights' side of the night sheet.
+  interactions:
+    - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
+  ruleset: tb
+  title: When a first-night information ability of a character created mid-game is resolved is not settled beyond "most after the night's death-causing effects"
+  source:
+    ref: en-inferred-important-details
+    locator: how-abilities-work-and-when-they-stop-working.2
+    quote: "But note that the great majority of abilities that gain information should be resolved after all effects that cause death."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 8
+    quote: "但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。"
+  timing: >-
+    The night a character with a first-night ability is created mid-game
+    (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT). The owner ruled that the Chinese
+    text applies (D29). The sentence before it, only in the Chinese text, has
+    such an ability resolved as soon as possible ("这些角色会尽可能快地进行进场能力的效果结算").
+  required:
+    - The engine stops and asks the Storyteller when the ability is resolved, offering only moments after every effect of that night that can cause death, for an ability that gains information.
+  adjudication:
+    - Whether the ability is one of "the great majority" of information abilities; the texts do not say which are not.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    The text says "the great majority" of information abilities, not all, and
+    names no exception; and "as soon as possible" is in the Chinese text only,
+    outside the inferred passage, with no place in the night order given. In
+    Trouble Brewing the only character created mid-game is the Imp
+    (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts
+    "Each night*", not on the first night, so the gap does not reach the
+    Trouble Brewing prototype.
+
+- id: GEN-ABILITY-DEATH-TRIGGER-TIMING
+  ruleset: tb
+  title: An ability triggered by its character's death at night is resolved at once or at its place in the night order, as the Storyteller chooses each time
+  source:
+    ref: en-wiki-abilities
+    locator: "Some abilities may happen at a different time than what is listed on the night sheet."
+    quote: "The night sheet lists which characters act in what order, but some abilities may take effect earlier or later, such as when an ability triggers immediately when a character dies."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 8
+    quote: "说书人可以按照最及时的顺序来结算角色死亡效果，但也能依照夜晚顺序表的顺序来执行效果"
+  timing: >-
+    When a character whose ability triggers on their death dies at night.
+    Follows the owner's ruling on how-abilities-work-and-when-they-stop-working.1
+    (follow Chinese): the ability may be resolved at once or at that
+    character's place in the night order, the latest moment; the choice is the
+    Storyteller's, so the engine asks it each time.
+  required:
+    - The engine asks the Storyteller, each time, whether the triggered ability is resolved at once or at the character's place in the night order, and waits.
+    - The choice is recorded as its own event, and the ability is resolved at the moment chosen.
+    - If the character's place in the night order has already passed that night, the place is no longer a moment to offer, and the ability is resolved at once (zh-wiki-important-details, 二、角色能力, 8, "也应当在某一角色死亡时立即如常被触发"; the ruling calls the place "the latest moment"); the Storyteller still confirms it.
+  permitted:
+    - The Storyteller chooses at once or the place in the night order, while both are open.
+  forbidden:
+    - The engine choosing the moment, even when only one is open.
+    - Resolving the ability later than the character's place in the night order that night.
+  interactions:
+    - The ability text comes before the order of the night sheet (en-wiki-abilities, "The ability text on the character token is more important than the order of resolution on the night sheet.").
+    - TB-RAVENKEEPER-WAKES places the Ravenkeeper at their place in the night order; this rule adds the choice of at once.
+    - Each such ability, and whether it works while drunk or poisoned, is its character's rule and GEN-DEATH-KEEPS-ABILITY.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-BECOME-EVIL-NO-INFO
+  ruleset: tb
+  title: A player who becomes a Minion or Demon mid-game does not learn the other evil players, nor three not-in-play characters
+  source:
+    ref: en-wiki-abilities
+    locator: If a player becomes a new character, second paragraph
+    quote: "If a player becomes a Minion or Demon character, they do not learn who the other evil players are."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7
+    quote: "如果一名玩家在游戏过程中变成了爪牙或恶魔角色，他不会得知其他邪恶玩家是谁，也不会因为变成了恶魔角色而得知三个不在场的善良角色。"
+  timing: At a change of character to a Minion or a Demon after the first night's information.
+  required:
+    - No Minion or Demon information is proposed to them for the change (en-wiki-abilities, "That information is for the evil players at the beginning of the game, and has nothing to do with abilities."); that information is GEN-PHASE-MINION-INFO and GEN-PHASE-DEMON-INFO, on the first night only.
+  forbidden:
+    - Showing them the other evil players, or three characters not in play, because of the change.
+  interactions:
+    - What they are shown of their own new character is that character's rule (TB-IMP-NEW-IMP-LEARNS, TB-SCARLETWOMAN-TOLD-NEW-DEMON).
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-SQUARE-BRACKETS
+  ruleset: tb
+  title: The part of an ability in square brackets has no effect once the game has begun
+  source:
+    ref: en-wiki-abilities
+    locator: If a player becomes a new character, third paragraph
+    quote: "If a player becomes a character whose ability text has square brackets - [like this] - that portion of the ability has no effect."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7
+    quote: "仅在初始设置时有效，在游戏过程中不会产生任何效果。如果有玩家变成了这样的角色，这部分内容的能力也不会有任何效果。"
+  timing: At a change of character during the game.
+  required:
+    - The bracketed part of the new character's ability changes nothing (en-wiki-abilities, "Square brackets indicate a different game setup"); the setup stays as it is.
+  forbidden:
+    - Adding or removing characters, or changing the setup, because of a bracketed part gained mid-game.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-OVER-CORE-RULES
+  ruleset: tb
+  title: Where a character's ability conflicts with the core rules, the ability takes precedence
+  source:
+    ref: en-inferred-important-details
+    locator: how-abilities-work-and-when-they-stop-working.3
+    quote: "When a character ability conflicts with the core rules, the character ability takes precedence."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 一、规则特例, 3
+    quote: "角色能力与核心规则冲突时，以角色能力为准。"
+  timing: Wherever a character's rule and a general rule would give different outcomes.
+  required:
+    - The character's rule is applied, and the general rule only where the character's rule does not speak; the character's entry names the general rule it overrides.
+  forbidden:
+    - Applying a general rule against what a character's ability says.
+  interactions:
+    - An ability works only while it works (GEN-DRUNK-POISON-NO-ABILITY, GEN-DEATH-LOSES-ABILITY); a lost or malfunctioning ability overrides nothing.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN
+  ruleset: tb
+  title: What the rules do not forbid is allowed
+  source:
+    ref: en-inferred-important-details
+    locator: how-abilities-work-and-when-they-stop-working.4
+    quote: "If the rulebook does not say \"you cannot do a certain thing\", then you can do that thing."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 一、规则特例, 1
+    quote: "如果规则书中没有提及 “你不能做某件事情”，那么你就可以做这件事情。"
+  timing: Whenever an act's legality is in question.
+  required:
+    - The engine refuses an act only where a registered rule forbids it. The page's examples are each their own rule here (GEN-NOM-SELF, GEN-VOTE-NOMINEE-MAY-VOTE, GEN-ABILITY-ANY-PLAYER).
+    - That an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
+  forbidden:
+    - Refusing an act no rule forbids.
+    - Treating a gap in what the engine implements as a rule that forbids.
+  status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-ANY-PLAYER
+  ruleset: tb
+  title: Choosing "any player" at night includes the chooser themself and dead players
+  source:
+    ref: en-inferred-important-details
+    locator: how-abilities-work-and-when-they-stop-working.5
+    quote: "Yes, choosing \"any player\" at night means that you can choose yourself or choose a dead player."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 一、规则特例, 1
+    quote: "没错，在夜晚选择“任意玩家”，意思就是可以选择自己或是选择已死亡的玩家。"
+  timing: Whenever an ability lets its player choose "any player" at night.
+  required:
+    - The options offered include the chooser and every dead player, unless the ability's own text excludes them.
+  forbidden:
+    - Leaving the chooser or a dead player out of the options of an "any player" choice that does not exclude them.
+  interactions:
+    - An ability that excludes a player (the Monk, "not yourself") is its own rule, and takes precedence (GEN-ABILITY-OVER-CORE-RULES).
+  status: UNIMPLEMENTED

@@ -1,0 +1,98 @@
+# Voting: a general rule, for every character. Registered under ruleset `tb`
+# like the rules of death (D55); the ids carry no script.
+#
+# Kept apart (D52): a nomination (nominations), the vote on it (here), the
+# votes needed and being about to die (GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-TIE),
+# an execution (executions-and-exile), and a death. A vote decides nothing by
+# itself: its tally is what the rules of execution compare.
+#
+# Left to other rules, not restated here: that a dead player votes only once
+# more, spending their vote token (GEN-DEATH-ONE-VOTE); that dead players'
+# votes count toward the tally while the threshold is half the alive players
+# (GEN-EXEC-ABOUT-TO-DIE); that supporting an exile is not a vote
+# (GEN-EXILE-NOT-EXECUTION, GEN-EXILE-SUPPORT).
+#
+# Not registered: zh-wiki-rules-summary (三、白天阶段, 2.提名与投票) has the
+# Storyteller count aloud and announce the result after the count
+# ("在计票结束之后，会宣布本次投票结果。"). The English files have no such
+# sentence and the comparison recorded no finding for it, so no English is
+# inferred; the count is made in the open, hand by hand, so the tally is
+# recorded as public, and what follows from it is GEN-EXEC-ABOUT-TO-DIE.
+
+- id: GEN-VOTE-COUNT
+  ruleset: tb
+  title: After a nomination the Storyteller counts the raised hands once round the circle, clockwise, ending with the nominee
+  source:
+    ref: en-wiki-glossary
+    locator: "Vote"
+    quote: "Raising a hand when the Storyteller is counting the number of players in favor of an execution."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "投票"
+    quote: "当说书人统计一次处决提名时，举手表示赞成这次处决的行为。"
+  timing: >-
+    After a nomination (GEN-NOM-NOMINATION), before any other nomination
+    (GEN-NOM-ONE-AT-A-TIME). en-wiki-glossary (Vote): "The votes are tallied
+    clockwise, ending with the nominated player."; zh-wiki-glossary (投票):
+    "投票会以顺时针方向进行统计，并终止于当前被提名的玩家。" Clockwise is the
+    order of increasing seat (D61). The count goes once round:
+    zh-wiki-rules-summary (三、白天阶段, 2.提名与投票), "直到你转完一圈，重新指向被提名的玩家".
+  required:
+    - Each nomination gets exactly one count, and the vote on it ends with that count.
+    - A player whose hand is up when the Storyteller reaches them has voted for the execution; a player whose hand is down has not (en-wiki-rules-explanation, Before the First Nomination, "if your hand is up when I get to you, that’s a vote, and if your hand is down, that’s not a vote."). There is no vote against.
+    - The Storyteller's hand passes each player once, so a player votes at most once on one nomination.
+    - The count is its own event, naming the nominee, the players who voted, and their number.
+  forbidden:
+    - Counting a player twice on one nomination.
+    - Treating the count as making the nominee about to die, or as an execution; that is GEN-EXEC-ABOUT-TO-DIE and GEN-EXEC-AT-CLOSE.
+  adjudication:
+    - Whose hand was up. The engine cannot see the table; the Storyteller records who voted.
+  interactions:
+    - A dead player's vote counts only if they still have their vote token, and spends it (GEN-DEATH-ONE-VOTE).
+  status: UNIMPLEMENTED
+
+- id: GEN-VOTE-NOMINEE-MAY-VOTE
+  ruleset: tb
+  title: The nominee may vote on their own nomination, and their vote is counted last
+  source:
+    ref: en-wiki-glossary
+    locator: "Vote"
+    quote: "The votes are tallied clockwise, ending with the nominated player."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 2.提名与投票
+    quote: "被提名的玩家可以投票给自己，如果他愿意的话——他的票会在最后被统计。"
+  timing: >-
+    At the count of the vote on their nomination. Follows the ruling on
+    voting.1 (the session under D52): the English count ends with the
+    nominee, so the nominee's raised hand is counted.
+    zh-wiki-important-details (一、规则特例, 1) says the same:
+    "没错，玩家可以在对自己的提名中投票。"
+  required:
+    - A nominee who raises their hand has voted on their own nomination, under the same limits as any other voter (GEN-DEATH-ONE-VOTE).
+  forbidden:
+    - Refusing a vote because the voter is the nominee.
+  status: UNIMPLEMENTED
+
+- id: GEN-VOTE-ALIVE-ANY-NUMBER
+  ruleset: tb
+  title: An alive player may vote on as many nominations as they wish each day
+  source:
+    ref: en-wiki-glossary
+    locator: "Alive"
+    quote: "Alive players have their ability, may vote as many times as they wish, and may nominate players."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "存活"
+    quote: "存活玩家会具有他们的角色能力，能够在任意提名中参与投票，也可以对玩家发起提名。"
+  timing: >-
+    Each vote of the day. en-wiki-glossary (Vote): "Players may vote as many
+    times as they want per day."; zh-wiki-rules-summary (三、白天阶段, 2.提名与投票):
+    "每名存活的玩家每天可以投票给任意数量的玩家。"
+  required:
+    - An alive player may vote on every nomination of the day, whatever they voted before; their earlier votes do not stop a later one.
+  forbidden:
+    - Refusing an alive player's vote because they voted earlier that day.
+  interactions:
+    - A dead player's limit is GEN-DEATH-ONE-VOTE. Limits a character's own ability sets on its player's vote are that character's rule.
+  status: UNIMPLEMENTED
