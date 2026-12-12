@@ -1,0 +1,74 @@
+id: tb.chef-one-pair-true-count
+title: A sober and healthy Chef with one pair of neighboring evil players is offered only 1, and other numbers are refused
+ruleset: tb
+rules: [TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 5: p1 Chef, p2 Imp, p3 Scarlet Woman, p4
+    Empath, p5 Soldier. The Imp and the Scarlet Woman are evil and sit next to
+    each other; no other two neighbors are both evil, so there is one pair
+    (en-wiki-chef, Summary, first bullet, "two players sitting next to each
+    other is one pair"; zh-wiki-chef, 角色简介). No player can register falsely
+    and the Chef is sober and healthy, so 1 is the only legal number
+    (TB-CHEF-PAIRS, forbidden), still a pending decision (D4), and 0 and 2 are
+    refused. The game opens on CloseEyes for night 1 and dusk (D70,
+    GEN-PHASE-DUSK); with five players there is no Minion or Demon info
+    (zh-wiki-night-order, 首个夜晚, "如果有七名或更多玩家"); the Imp, Scarlet Woman
+    and Soldier have no first-night entry, so the Chef (厨师) is first and the
+    Empath (共情者) next (D26). The number is recorded as shown only once the
+    Storyteller confirms it (TB-CHEF-PAIRS, required).
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - The kind and rule of the Chef's decision and the rule ids cited by the Chef's event are not asserted; the vocabulary does not state them.
+  - The Empath's prompt is asserted only by type and player; its options are the Empath's rules, not the Chef's.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: imp, p3: scarletwoman, p4: empath, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Chef is first on the first-night sheet here; one pair, so only 1.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [1] }
+  - note: 0 is not the true count.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 2 is not the true count.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The answer of another question does not answer the Chef's.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p4 }

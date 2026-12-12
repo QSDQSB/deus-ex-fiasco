@@ -1,0 +1,102 @@
+id: tb.chef-recluse-between-evil-not-told-registers-evil
+title: A Recluse between two evil players, players not told beforehand, registers evil once for both pairs, so the Chef learns 2 and never 1
+ruleset: tb
+rules: [TB-CHEF-PAIRS, TB-CHEF-ONE-ALIGNMENT-PER-READING, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, TB-RECLUSE-REGISTERS-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. Seats 1 to 6: p1 Chef, p2 Imp, p3 Recluse, p4
+    Scarlet Woman, p5 Empath, p6 Soldier: the Recluse sits between the Imp and
+    the Scarlet Woman, the case of en-wiki-chef, Examples, fourth example, and
+    zh-wiki-chef, 范例, with its note. By the rulings on chef.1 and chef.2 (for
+    the Chinese text; en-inferred-chef chef.1, "otherwise, the default should
+    be that in this situation the Chef learns either "0" or "2""; chef.2,
+    "a player keeps the same alignment throughout a single use of the Chef's
+    ability"), whether the players were told beforehand decides whether the
+    Recluse may register differently in each pair, and only the Storyteller
+    can say (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, adjudication; forbidden:
+    assuming either). So after dusk the Storyteller is first asked whether the
+    players were told: until that is known, it is not known whether the
+    Recluse is asked once or per pair. Not told: the Recluse is asked once for
+    this reading (TB-CHEF-ONE-ALIGNMENT-PER-READING; TB-RECLUSE-REGISTERS-EVIL),
+    and the count depends on it (D65). Registered evil for both pairs, p2-p3
+    and p3-p4 are pairs and no other neighbors are both evil, so 2 is the only
+    legal number for a sober and healthy Chef; 1 is refused. Opening as D70;
+    six players, so no Minion or Demon info; Chef then Empath (D26).
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The statement about telling the players is asked before the Recluse's registration, since the number of registration questions depends on it. Neither source orders the two questions; this order follows from that dependency.
+  - The registration's context names the Chef's player and the character chef. The options of the Recluse's registration, and the decision kinds and rules of the Chef's and Recluse's decisions, are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The engine cannot know whether the players were told; it asks.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: A number does not answer whether the players were told.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Not told, so the Recluse registers once for the whole reading.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: false }
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - note: One answer covers both pairs; no second registration is asked.
+    input:
+      decision: { prompt: { type: RecluseAlignmentRegistration, recluse: p3 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Evil
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [2] }
+  - note: 1 would need the Recluse to register differently in each pair, which needs the players to have been told.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

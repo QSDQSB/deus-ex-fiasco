@@ -1,0 +1,56 @@
+id: tb.chef-recluse-between-evil-told-beforehand
+title: The Storyteller's statement that the players were told beforehand is recorded as such before anything else of the Chef's reading
+ruleset: tb
+rules: [TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code. The same table as
+    tb.chef-recluse-between-evil-not-told-registers-evil: the Recluse (p3) sits
+    between the Imp (p2) and the Scarlet Woman (p4). Whether the players were
+    told beforehand is the Storyteller's statement, which the engine cannot
+    observe and must not assume (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND,
+    adjudication and forbidden), so it is asked first, and "told" is recorded
+    as stated, naming the Chef. What follows is deliberately not asserted:
+    with the players told, the Recluse may register differently in each pair
+    (permitted; en-wiki-chef, Examples, fourth example, "The Chef learns a
+    "1""), but neither the entry nor the source says how that is asked (one
+    question per pair, or the Chef offered 0, 1 and 2), and
+    RegistrationContext names no pair.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The pending decisions after the statement are not asserted (see the basis); this fixture stops there. The reported gap is that the source and the vocabulary do not fix how per-pair registration is asked.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: The Storyteller states the players were told. Only the record of that is asserted.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: true }
