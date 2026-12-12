@@ -1,0 +1,156 @@
+id: tb.game-end-good-wins-imp-self-kill-no-minion
+title: The Imp kills themself at night with no Minion alive; nobody becomes the Imp and good wins at once
+ruleset: tb
+rules: [GEN-END-GOOD-WINS, GEN-END-TEAM-WINS, TB-IMP-SELF-KILL-NO-MINION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. On night 2 four players are alive: p1 Soldier, p2
+    Ravenkeeper, p3 Undertaker and p4 Imp; the only Minion, the Scarlet Woman
+    p5, was executed and died on day 1. The Imp's player chooses themself
+    (TB-IMP-CHOICE, "any player ... themself included"); p4 is alive and
+    nothing stops the attack, so p4 dies (TB-IMP-KILLS). No Minion is alive,
+    so by house rule D62 (TB-IMP-SELF-KILL-NO-MINION) the death stands, no
+    player becomes the Imp and the Storyteller is not asked to choose one;
+    "what follows the Demon's death is the general rule". GEN-END-GOOD-WINS
+    (en-wiki-glossary, Win, "Good wins when the Demon dies."; en-wiki-imp,
+    Summary, third bullet, "If the Imp dies, the game ends and good wins.")
+    is met: no alive player's character is a Demon. Three are alive, so evil's
+    condition is not met. GEN-END-TEAM-WINS and house rule D72: the game ends
+    at once, so nothing of the rest of night 2 happens (the Undertaker, who
+    would be woken for the day-1 execution, is not; no dawn, no death
+    announcement), and the one pending decision is the confirmation that
+    good's win was declared. The road to night 2 is that of
+    tb.game-end-evil-wins-execution-leaves-two (same setup, same inputs, same
+    reasoning).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume. The citations of Died and GameWon are not asserted.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; its may_vote is in counting order, clockwise ending with the nominee p5, which is also seat order. VoteTallied lists voters as recorded and needed is 3 of five.
+  - After a vote NominationsOpen is asked again with fresh options in seat order (D71, GEN-NOM-ONCE-EACH, GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE).
+  - ImpChooses is a PlayerAction citing TB-IMP-CHOICE, its options every player in seat order, dead ones included.
+  - D62 commits no event of its own for "nobody becomes the Imp"; the vocabulary has none.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, and once confirmed the game is TERMINAL with nothing pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] }
+  - note: The Imp dies of their own attack with no Minion alive; nobody becomes the Imp, and good wins at once.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p4 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-END-TEAM-WINS
+          prompt: { type: AnnounceWin, team: Good }
+  - note: The dead Scarlet Woman cannot become the Imp, and nobody is asked to choose one.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: NewImpChosen, player: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Dead }
+          - { player: p5, character: scarletwoman, life: Dead }
