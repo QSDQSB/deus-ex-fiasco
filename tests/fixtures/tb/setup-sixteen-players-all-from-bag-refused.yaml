@@ -1,0 +1,45 @@
+id: tb.setup-sixteen-players-all-from-bag-refused
+title: Sixteen players all given characters from the bag is refused; beyond fifteen, every further player is a Traveller
+ruleset: tb
+rules: [GEN-SETUP-OVER-FIFTEEN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-OVER-FIFTEEN (en-wiki-setup, Secretly Choose Characters, "If
+    there are more than fifteen players in this game, then any excess players
+    must volunteer to be Travellers."; zh-wiki-rules-summary, 一、初始设置, 6,
+    "如果游戏中有超过15名玩家，那么超出这个数量的玩家必须自愿成为旅行者。"):
+    required, "A setup that gives more than fifteen players characters from the
+    bag is refused". Here sixteen players each have a Trouble Brewing character
+    that is not a Traveller (script-tool-roles "team"): ten Townsfolk
+    (Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller,
+    Undertaker, Monk, Virgin, Soldier), two Outsiders (Saint, Butler), three
+    Minions (Poisoner, Spy, Scarlet Woman), one Demon (Imp). The setup is
+    refused. GEN-SETUP-TYPE-COUNTS would refuse it as well: the 15+ column
+    (9, 2, 3, 1) sums to fifteen, so no sixteen bag characters can match it.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+  - { id: p13, seat: 13, name: p13 }
+  - { id: p14, seat: 14, name: p14 }
+  - { id: p15, seat: 15, name: p15 }
+  - { id: p16, seat: 16, name: p16 }
+setup:
+  characters: { p1: washerwoman, p2: librarian, p3: saint, p4: investigator, p5: poisoner, p6: chef, p7: empath, p8: imp, p9: fortuneteller, p10: undertaker, p11: spy, p12: monk, p13: butler, p14: virgin, p15: scarletwoman, p16: soldier }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }
