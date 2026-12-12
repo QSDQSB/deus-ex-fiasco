@@ -45,6 +45,8 @@ scripts:
   Bad Moon Rising: {en: Bad Moon Rising, zh: 黯月初升}
   Sects & Violets: {en: Sects & Violets, zh: 梦殒春宵}
   General rules: {en: General rules, zh: 通用规则}
+rows:
+  jinxes: {en: Jinxes, zh: 相克规则}
 topics:
   Setup: {en: Setup, zh: 游戏设置}
   Phases of a day and a night: {en: Phases of a day and a night, zh: 白天与夜晚的阶段}

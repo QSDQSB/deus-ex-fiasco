@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::Command;
 
 const TEMPLATE: &str = include_str!("../dashboard/index.html");
-const STRINGS: &str = include_str!("../dashboard/strings.yaml");
+pub(crate) const STRINGS: &str = include_str!("../dashboard/strings.yaml");
 const REPO: &str = "https://github.com/QSDQSB/deus-ex-fiasco/blob/main/";
 const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
 

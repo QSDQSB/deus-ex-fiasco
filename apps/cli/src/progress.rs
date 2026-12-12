@@ -1,7 +1,7 @@
 //! Where each character, topic and jinx list stands, read from the repository
 //! (the plan of 2026-12-11, D21): one row per rule file.
 
-use crate::dashboard::findings;
+use crate::dashboard::{STRINGS, findings};
 use clocktower_domain::{FixtureResult, RuleStatus};
 use clocktower_harness::{ConformanceReport, LedgerRow, Suite};
 use serde::Serialize;
@@ -101,6 +101,23 @@ pub fn rows(
     let roles: Vec<Value> =
         serde_json::from_str(&read(ROLES)?).map_err(|e| vec![format!("{ROLES}: {e}")])?;
     let groups = findings(&read(DIFFERENCES)?);
+    let strings: Value = serde_saphyr::from_str(STRINGS)
+        .map_err(|e| vec![format!("apps/cli/dashboard/strings.yaml: {e}")])?;
+    // Both languages of a catalogue entry, or why it has none (D31).
+    let name = |section: &str, key: &str, problems: &mut Vec<String>| {
+        let entry = &strings[section][key];
+        match (entry["en"].as_str(), entry["zh"].as_str()) {
+            (Some(en), Some(zh)) if !en.is_empty() && !zh.is_empty() => {
+                (en.to_string(), zh.to_string())
+            }
+            _ => {
+                problems.push(format!(
+                    "strings.yaml {section}.{key}: needs non-empty en and zh"
+                ));
+                (key.to_string(), key.to_string())
+            }
+        }
+    };
     let group = |script: &str, key: &str| {
         groups
             .iter()
@@ -155,14 +172,16 @@ pub fn rows(
         }
         let file = format!("{RULES}/{script}/jinxes.yaml");
         let mut row = skeleton(format!("{script}-jinxes"), Kind::Jinxes, script, None, "");
-        (row.en, row.zh) = ("Jinxes".into(), "相克规则".into());
+        (row.en, row.zh) = name("rows", "jinxes", &mut problems);
         skeletons.push((file, row));
     }
     for g in groups.iter().filter(|g| g["script"] == "General rules") {
         let heading = g["slug"].as_str().unwrap_or_default();
         let id = slug(heading);
         let file = format!("{RULES}/general/{id}.yaml");
-        skeletons.push((file, skeleton(id, Kind::Topic, "general", Some(g), heading)));
+        let mut row = skeleton(id, Kind::Topic, "general", Some(g), heading);
+        (row.en, row.zh) = name("topics", heading, &mut problems);
+        skeletons.push((file, row));
     }
 
     for (file, rule) in &suite.rules {
@@ -322,5 +341,20 @@ mod tests {
             found.iter().filter(|r| r.kind == Kind::Character).count(),
             72
         );
+    }
+
+    #[test]
+    fn a_topic_without_a_catalogue_entry_is_a_problem() {
+        let (suite, report) = real();
+        let dir = std::env::temp_dir().join("clocktower-progress-test");
+        let registry = dir.join("specs/ruleset-registry");
+        std::fs::create_dir_all(&registry).expect("dir");
+        let text = std::fs::read_to_string(root().join(DIFFERENCES)).expect("read");
+        let extra = format!("{text}\n### Unlisted topic\n");
+        std::fs::write(dir.join(DIFFERENCES), extra).expect("write");
+        std::fs::create_dir_all(dir.join("specs/sources/script-tool")).expect("dir");
+        std::fs::copy(root().join(ROLES), dir.join(ROLES)).expect("copy");
+        let problems = rows(&dir, &suite, &report).expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("Unlisted topic")));
     }
 }
