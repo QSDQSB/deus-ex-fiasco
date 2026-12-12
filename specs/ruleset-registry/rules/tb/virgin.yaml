@@ -38,7 +38,8 @@
   interactions:
     - A Spy who nominates the Virgin is a Townsfolk here only if the Storyteller has the Spy register as one (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, ruling on virgin.5).
     - The Virgin loses the ability as well (TB-VIRGIN-LOSES-ABILITY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR
   ruleset: tb
@@ -59,7 +60,8 @@
   interactions:
     - The Virgin loses the ability all the same (TB-VIRGIN-LOSES-ABILITY).
     - A Spy registering as an Outsider, Minion or Demon, or as their actual character, is not a Townsfolk here (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-VIRGIN-LOSES-ABILITY
   ruleset: tb
@@ -85,7 +87,8 @@
   interactions:
     - A nomination that does not count does not spend it (TB-VIRGIN-INVALID-NOMINATION).
     - Losing the ability is not the same as the ability malfunctioning while drunk or poisoned; the loss lasts after the drunkenness or poisoning ends.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-VIRGIN-INVALID-NOMINATION
   ruleset: tb
@@ -105,4 +108,5 @@
     - Executing the nominator, or recording the loss of the Virgin's ability, for a nomination that does not count.
   interactions:
     - Which nominations do not count is the general rule of nominations.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

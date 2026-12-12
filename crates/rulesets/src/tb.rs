@@ -1,10 +1,12 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
 //! Drunk, the Spy, the Recluse's registrations, the Monk, the Soldier, the
-//! Undertaker, the Ravenkeeper and the Imp reach at night, and
+//! Undertaker, the Ravenkeeper, the Imp and the Butler reach at night, and
 //! nominations, the vote, the execution and the death it causes reach by day
-//! (M1b, M1c), with the Scarlet Woman becoming the Demon and the end of the
-//! game after any death. Everything else stops with [`Step::Unsupported`] at
+//! (M1b, M1c), with the Virgin and the Saint, the Scarlet Woman becoming the
+//! Demon and the end of the game after any death; the Baron's setup is
+//! checked when the game is created. Everything else stops with
+//! [`Step::Unsupported`] at
 //! its place in the night order or the day.
 //!
 //! The script's own `Event`, `Prompt` and `Answer` are assembled here from the
@@ -53,6 +55,9 @@ pub enum Event {
     Ravenkeeper(RavenkeeperEvent),
     Ability(AbilityEvent),
     ScarletWoman(ScarletWomanEvent),
+    Butler(ButlerEvent),
+    Saint(SaintEvent),
+    Virgin(VirginEvent),
     GameEnd(GameEndEvent),
 }
 
@@ -72,6 +77,7 @@ pub enum Prompt {
     Librarian(LibrarianPrompt),
     Imp(ImpPrompt),
     Monk(MonkPrompt),
+    Butler(ButlerPrompt),
     Undertaker(UndertakerPrompt),
     Ravenkeeper(RavenkeeperPrompt),
     Ability(AbilityPrompt),
@@ -94,6 +100,7 @@ pub enum Answer {
     Librarian(LibrarianAnswer),
     Imp(ImpAnswer),
     Monk(MonkAnswer),
+    Butler(ButlerAnswer),
     Undertaker(UndertakerAnswer),
     Ravenkeeper(RavenkeeperAnswer),
     Ability(AbilityAnswer),
@@ -705,6 +712,25 @@ fn every_player(state: &State) -> Vec<PlayerId> {
     state.players.iter().map(|p| p.id.clone()).collect()
 }
 
+/// The Butler's choice of any player but themself (TB-BUTLER-CHOICE); the
+/// Master it makes is committed with the answer (TB-BUTLER-MASTER).
+fn butler_turn(state: &State, butler: &PlayerState) -> TbStep {
+    ask(
+        DecisionKind::PlayerAction,
+        Owner::Player {
+            player: butler.id.clone(),
+        },
+        "TB-BUTLER-CHOICE",
+        Prompt::Butler(ButlerPrompt::ButlerChooses {
+            butler: butler.id.clone(),
+            options: every_player(state)
+                .into_iter()
+                .filter(|p| p != &butler.id)
+                .collect(),
+        }),
+    )
+}
+
 /// The Monk's choice of any player but themself (TB-MONK-CHOICE), then the
 /// protection it gives (TB-MONK-PROTECTS).
 fn monk_turn(state: &State, monk: &PlayerState) -> Option<TbStep> {
@@ -1146,7 +1172,29 @@ fn died(
             "TB-POISONER-ENDS",
         ));
     }
+    // The dead Butler has no ability, so the Master ends at once
+    // (TB-BUTLER-MASTER-ENDS).
+    if let Some((master, butler)) = &state.master
+        && butler == &player.id
+    {
+        events.push(master_ended(master, butler, MasterEndReason::ButlerDied));
+    }
     Ok((events, false))
+}
+
+fn master_ended(
+    master: &PlayerId,
+    butler: &PlayerId,
+    reason: MasterEndReason,
+) -> EventDraft<Event> {
+    EventDraft::new(
+        Event::Butler(ButlerEvent::MasterEnded {
+            master: master.clone(),
+            butler: butler.clone(),
+            reason,
+        }),
+        "TB-BUTLER-MASTER-ENDS",
+    )
 }
 
 /// Minion info, then Demon info, on night 1 with seven or more players
@@ -1260,11 +1308,12 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 "librarian" if !state.acted.contains(&player.id) => {
                     Some(librarian_turn(state, player))
                 }
+                "butler" if !state.acted.contains(&player.id) => Some(butler_turn(state, player)),
                 "undertaker" if !state.acted.contains(&player.id) => {
                     Some(undertaker_turn(state, player))
                 }
                 "empath" | "spy" | "chef" | "investigator" | "washerwoman" | "librarian"
-                | "undertaker" => None,
+                | "butler" | "undertaker" => None,
                 _ => Some(unsupported(
                     None,
                     "A character acting at this point of the night is not implemented. / 夜晚此时行动的角色尚未实现。",
@@ -1364,22 +1413,12 @@ fn vote_step(state: &State) -> TbStep {
             "The nominee is not in the game. / 被提名的玩家不在游戏中。",
         );
     };
-    if nominee.is("virgin") || nominee.wakes_as() == "virgin" {
-        return unsupported(
-            Some("TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR"),
-            "The Virgin was nominated; her ability is not implemented. Storyteller, decide. / 贞洁者被提名；其能力尚未实现。请说书人裁定。",
-        );
+    if let Some(step) = virgin_step(state, nominee) {
+        return step;
     }
-    if state
-        .players
-        .iter()
-        .any(|p| p.is("butler") && p.life == Life::Alive)
-    {
-        return unsupported(
-            None,
-            "The Butler's limit on voting is not implemented. Storyteller, decide. / 管家的投票限制尚未实现。请说书人裁定。",
-        );
-    }
+    // A Butler is offered like anyone: their limit is their own to keep, and
+    // a vote they cast is counted (TB-BUTLER-VOTES-WITH-MASTER,
+    // TB-BUTLER-ILLEGAL-VOTE-COUNTED).
     ask(
         DecisionKind::PlayerAction,
         Owner::Storyteller,
@@ -1397,6 +1436,99 @@ fn vote_step(state: &State) -> TbStep {
                 .collect(),
         }),
     )
+}
+
+/// The Virgin's first nomination, before any vote on it: a Townsfolk
+/// nominator is executed and the day ends
+/// (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR), anyone else changes nothing
+/// (TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR), and the ability is spent either way
+/// (TB-VIRGIN-LOSES-ABILITY). `None` once there is no Virgin's ability here.
+fn virgin_step(state: &State, nominee: &PlayerState) -> Option<TbStep> {
+    if nominee.wakes_as() == "virgin" && !nominee.is("virgin") {
+        return Some(unsupported(
+            Some("TB-VIRGIN-LOSES-ABILITY"),
+            "The Drunk who thinks they are the Virgin was nominated; this is not implemented. Storyteller, decide. / 以为自己是贞洁者的酒鬼被提名；尚未实现。请说书人裁定。",
+        ));
+    }
+    // A dead Virgin has no ability (GEN-DEATH-LOSES-ABILITY).
+    if !nominee.is("virgin")
+        || nominee.life == Life::Dead
+        || state.spent_virgins.contains(&nominee.id)
+    {
+        return None;
+    }
+    let lost = EventDraft::new(
+        Event::Virgin(VirginEvent::VirginLostAbility {
+            virgin: nominee.id.clone(),
+        }),
+        "TB-VIRGIN-LOSES-ABILITY",
+    );
+    // Poisoned, the ability does nothing, but the first nomination is spent;
+    // no registration changes that (D65).
+    if nominee.poisoned_by.is_some() {
+        return Some(Step::Commit(vec![lost]));
+    }
+    let Some(nominator) = state
+        .today
+        .nominators
+        .last()
+        .and_then(|id| state.player(id))
+    else {
+        return Some(unsupported(
+            Some("TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR"),
+            "The nominator is not in the game. / 提名者不在游戏中。",
+        ));
+    };
+    // The Spy may register as a Townsfolk, and is asked (D76); the Recluse
+    // never does (D64), and the Drunk is an Outsider.
+    let townsfolk = if nominator.is("spy") && may_register_otherwise(nominator) {
+        match registered_character(state, &registration_context(nominee, "virgin"), nominator) {
+            Ok(character) => is_townsfolk(&character),
+            Err(ask) => return Some(Step::Suspend(vec![*ask])),
+        }
+    } else {
+        is_townsfolk(&nominator.character)
+    };
+    if !townsfolk {
+        return Some(Step::Commit(vec![lost]));
+    }
+    let mut events = vec![EventDraft::new(
+        Event::Virgin(VirginEvent::NominatorExecutedByVirgin {
+            virgin: nominee.id.clone(),
+            nominator: nominator.id.clone(),
+        }),
+        "TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR",
+    )];
+    let (deaths, won) = match died(state, nominator, "GEN-EXEC-KILLS", false) {
+        Ok(outcome) => outcome,
+        Err(stop) => return Some(stop),
+    };
+    events.extend(deaths);
+    // Nothing follows the win but its announcement (D72).
+    if won {
+        return Some(Step::Commit(events));
+    }
+    // Declared at once; no vote, no further nomination and no other execution
+    // today, so the day ends (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR).
+    events.push(EventDraft::new(
+        Event::Execution(ExecutionEvent::ExecutionAnnounced {
+            player: nominator.id.clone(),
+            died: true,
+        }),
+        "GEN-EXEC-ANNOUNCED",
+    ));
+    events.push(lost);
+    let Phase::Day(day, _) = state.phase else {
+        return Some(unsupported(
+            Some("TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR"),
+            "The Virgin was nominated outside a day. / 贞洁者在白天以外被提名。",
+        ));
+    };
+    events.push(EventDraft::new(
+        Event::Execution(ExecutionEvent::DayEnded { day }),
+        "GEN-EXEC-ENDS-DAY",
+    ));
+    Some(Step::Commit(events))
 }
 
 fn alive(state: &State) -> usize {
@@ -1445,13 +1577,39 @@ fn close_step(state: &State, day: u32) -> TbStep {
     let dies = target.life == Life::Alive;
     let mut events = Vec::new();
     if dies {
-        if target.is("saint") {
-            return unsupported(
-                None,
-                "Executing the Saint: the Saint's ability is not implemented. Storyteller, decide. / 处决圣徒：圣徒的能力尚未实现。请说书人裁定。",
-            );
-        }
         events.push(executed);
+        // A sober and healthy Saint dying by execution loses the game for
+        // their team at once (TB-SAINT-EXECUTED-TEAM-LOSES, D72).
+        if target.is("saint") && target.poisoned_by.is_none() {
+            let mut death = EventDraft::new(
+                Event::Death(DeathEvent::Died {
+                    player: target.id.clone(),
+                }),
+                "GEN-EXEC-KILLS",
+            );
+            death.rules.push(RuleId::new("GEN-DEATH-DIES"));
+            let mut win = EventDraft::new(
+                Event::GameEnd(GameEndEvent::GameWon {
+                    team: match target.alignment {
+                        Alignment::Good => Alignment::Evil,
+                        Alignment::Evil => Alignment::Good,
+                    },
+                }),
+                "GEN-END-TEAM-WINS",
+            );
+            win.rules.push(RuleId::new("TB-SAINT-EXECUTED-TEAM-LOSES"));
+            events.extend([
+                death,
+                EventDraft::new(
+                    Event::Saint(SaintEvent::SaintTeamLost {
+                        saint: target.id.clone(),
+                    }),
+                    "TB-SAINT-EXECUTED-TEAM-LOSES",
+                ),
+                win,
+            ]);
+            return Step::Commit(events);
+        }
         let (deaths, won) = match died(state, target, "GEN-EXEC-KILLS", false) {
             Ok(outcome) => outcome,
             Err(stop) => return stop,
@@ -1596,6 +1754,11 @@ fn dusk(state: &State, night: u32) -> Vec<EventDraft<Event>> {
             "TB-POISONER-ENDS",
         ));
     }
+    // Independent of the poisonings ending: a Master exists only for a Butler
+    // who was sober and healthy when choosing.
+    if let Some((master, butler)) = &state.master {
+        events.push(master_ended(master, butler, MasterEndReason::Dusk));
+    }
     events
 }
 
@@ -1701,6 +1864,7 @@ fn answer_nomination(
             | Answer::Librarian(_)
             | Answer::Imp(_)
             | Answer::Monk(_)
+            | Answer::Butler(_)
             | Answer::Undertaker(_)
             | Answer::Ravenkeeper(_)
             | Answer::Ability(_)
@@ -1869,6 +2033,26 @@ impl Ruleset for Tb {
                 if let Some(target) = state.player_mut(player) {
                     target.protected_by = None;
                 }
+            }
+            Event::Butler(ButlerEvent::ButlerChose { butler, .. }) => {
+                state.acted.insert(butler.clone());
+            }
+            Event::Butler(ButlerEvent::MasterChosen { master, butler }) => {
+                state.master = Some((master.clone(), butler.clone()));
+            }
+            Event::Butler(ButlerEvent::MasterEnded { .. }) => state.master = None,
+            // The win that follows is its own event.
+            Event::Saint(SaintEvent::SaintTeamLost { .. }) => {}
+            // An execution like any other, so the Undertaker learns of it
+            // (TB-UNDERTAKER-LEARNS).
+            Event::Virgin(VirginEvent::NominatorExecutedByVirgin { nominator, .. }) => {
+                if let Phase::Day(day, _) = state.phase {
+                    state.phase = Phase::Day(day, Nominations::Closed);
+                }
+                state.today.executed = Some(nominator.clone());
+            }
+            Event::Virgin(VirginEvent::VirginLostAbility { virgin }) => {
+                state.spent_virgins.insert(virgin.clone());
             }
             Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
             Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
@@ -2089,6 +2273,31 @@ impl Ruleset for Tb {
                     monk: monk.clone(),
                     target: target.clone(),
                 }))
+            }
+            Prompt::Butler(ButlerPrompt::ButlerChooses { butler, options }) => {
+                let Answer::Butler(ButlerAnswer::ButlerChose { target }) = answer else {
+                    return mismatched();
+                };
+                offered(options, target)?;
+                let mut events = vec![EventDraft::new(
+                    Event::Butler(ButlerEvent::ButlerChose {
+                        butler: butler.clone(),
+                        target: target.clone(),
+                    }),
+                    rule,
+                )];
+                // A drunk or poisoned Butler's choice makes no Master
+                // (TB-BUTLER-MALFUNCTION).
+                if !poisoned(state, butler) {
+                    events.push(EventDraft::new(
+                        Event::Butler(ButlerEvent::MasterChosen {
+                            master: target.clone(),
+                            butler: butler.clone(),
+                        }),
+                        "TB-BUTLER-MASTER",
+                    ));
+                }
+                Ok(events)
             }
             Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
                 player,
@@ -2417,6 +2626,7 @@ impl Ruleset for Tb {
                     | Answer::Washerwoman(_)
                     | Answer::Imp(_)
                     | Answer::Monk(_)
+                    | Answer::Butler(_)
                     | Answer::Undertaker(_)
                     | Answer::Ravenkeeper(_)
                     | Answer::Ability(_)
@@ -2499,6 +2709,7 @@ impl Ruleset for Tb {
                     | Answer::Librarian(_)
                     | Answer::Imp(_)
                     | Answer::Monk(_)
+                    | Answer::Butler(_)
                     | Answer::Undertaker(_)
                     | Answer::Ravenkeeper(_)
                     | Answer::Ability(_)
