@@ -29,8 +29,24 @@
   interactions:
     - '"Good" is the player''s alignment. Whether a player who may register as good (the Spy) may be chosen is the general rule of registration, decided there.'
     - The Red Herring stays the same player (TB-FORTUNETELLER-RED-HERRING-STAYS) unless they turn evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), and ends with the Fortune Teller (TB-FORTUNETELLER-RED-HERRING-ENDS).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.fortuneteller.red-herring-setup-good-players-only,
+      tb.fortuneteller.chooses-self-and-red-herring-yes and
+      tb.fortuneteller.recluse-registers-as-imp-shown-yes with
+      en-wiki-fortuneteller How to Run first paragraph and Summary second bullet,
+      and zh-wiki-fortuneteller 运作方式 and 角色简介: before CloseEyes of night 1
+      (D80) the Storyteller is asked among the good players by alignment, the
+      Fortune Teller and the Recluse included, evil players and unknown names
+      refused, and no event tells the Fortune Teller. The fixtures' assumption
+      on placing the decision before dusk is now D80. Not exercisable in
+      Trouble Brewing: a single legal player (every legal setup has at least
+      three good players). Promotion unbuilt: no shell, so the fixtures were not
+      run.
 
 - id: TB-FORTUNETELLER-CHOICE
   ruleset: tb
@@ -59,8 +75,21 @@
     - Recording fewer or more than two players.
   interactions:
     - What the Fortune Teller learns from the choice is TB-FORTUNETELLER-LEARNS.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared every tb.fortuneteller fixture with en-wiki-fortuneteller Summary
+      third bullet and How to Run, and zh-wiki-fortuneteller 角色简介 and
+      运作方式: a PlayerAction on night 1 and on night 2 with every player as an
+      option, the chooser and the dead included (the dead old Imp chosen in
+      tb.fortuneteller.night-two-dead-imp-shown-yes); one player, three players,
+      the same player twice and an unknown name refused
+      (tb.fortuneteller.no-demon-chosen-shown-no); a dead Fortune Teller not
+      woken (tb.fortuneteller.red-herring-ends-when-fortune-teller-dies).
+      Promotion unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-FORTUNETELLER-LEARNS
   ruleset: tb
@@ -85,8 +114,22 @@
   interactions:
     - The Red Herring is set by TB-FORTUNETELLER-RED-HERRING-SETUP and its successors; a Drunk who thinks they are the Fortune Teller has none (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
     - A drunk or poisoned Fortune Teller is woken and answered as usual; that the answer may then be false is the general rule of drunkenness and poisoning.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.fortuneteller fixtures listing this rule with
+      en-wiki-fortuneteller How to Run second paragraph, Summary and Examples,
+      and zh-wiki-fortuneteller 运作方式: "yes" for the Imp, the dead old Imp, the
+      Red Herring (another player or the Fortune Teller themself) and the
+      Recluse registered as the Imp; "no" for a Minion and a good player, and
+      for the Recluse registered as itself; the Recluse not asked when the Imp
+      is also chosen or the Fortune Teller is poisoned (D65, D76); a poisoned
+      Fortune Teller given a false "no"; the wrong answer, and an answer naming
+      the Demon, refused. Promotion unbuilt: no shell, so the fixtures were not
+      run.
 
 - id: TB-FORTUNETELLER-RED-HERRING-STAYS
   ruleset: tb
@@ -111,8 +154,21 @@
   forbidden:
     - Moving the Red Herring to another player for any reason other than TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, including the Red Herring's death.
     - More than one Red Herring for one Fortune Teller at a time.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.fortuneteller.red-herring-stays-after-its-death with
+      en-wiki-fortuneteller Summary second bullet ("The Red Herring is the same
+      player throughout the entire game") and zh-wiki-fortuneteller 角色简介,
+      under the rulings on fortuneteller.1 and fortuneteller.2: the Red Herring
+      gives "yes" on nights 1 and 2, stays the Red Herring after the Imp kills
+      them, and no new one is asked. The exception for a Red Herring turning
+      evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL) cannot arise in Trouble
+      Brewing (zh-wiki-fortuneteller 规则细节 first bullet). Promotion unbuilt:
+      no shell, so the fixtures were not run.
 
 - id: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
   ruleset: tb
@@ -161,8 +217,20 @@
     - Asking the Storyteller for a Red Herring for that player, or answering that player "yes" because a chosen player is a Red Herring.
   interactions:
     - What a Drunk who thinks they are the Fortune Teller is woken for and shown is the general rule of drunkenness, decided there.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring and
+      the three tb.drunkenness fixtures whose Drunk thinks they are the Fortune
+      Teller with en-inferred-fortuneteller fortuneteller.3 and
+      zh-wiki-fortuneteller 规则细节 second bullet: the game opens on CloseEyes
+      with no ChooseRedHerring, and the Drunk is woken as the Fortune Teller. The
+      second forbidden clause (no "yes" because of a Red Herring) has no
+      observable test, since the Drunk may be shown either answer. Promotion
+      unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-FORTUNETELLER-RED-HERRING-ENDS
   ruleset: tb
@@ -182,5 +250,16 @@
     - Choosing a new Red Herring when the Fortune Teller dies or leaves play.
   interactions:
     - Dying and leaving play are separate causes and are recorded as such.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.fortuneteller.red-herring-ends-when-fortune-teller-dies with
+      en-inferred-fortuneteller fortuneteller.7 and zh-wiki-fortuneteller 提示标记
+      干扰项 ("移除时机：占卜师死亡或离场时"): RedHerringEnded with reason
+      FortuneTellerDied right after the death, no new Red Herring asked, and the
+      dead Fortune Teller not woken. Not exercisable in Trouble Brewing: the
+      Fortune Teller leaving play. Promotion unbuilt: no shell, so the fixtures
+      were not run.

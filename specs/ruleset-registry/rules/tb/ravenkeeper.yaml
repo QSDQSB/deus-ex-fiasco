@@ -82,5 +82,17 @@
     - Skipping the wake because the Ravenkeeper is drunk or poisoned, or is the Drunk.
   interactions:
     - What they may then be shown (false information) is the general rule of drunkenness and poisoning. The 提线木偶 is not in Trouble Brewing.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.ravenkeeper.poisoned-still-woken and
+      tb.ravenkeeper.drunk-thinks-ravenkeeper-still-woken with
+      en-inferred-ravenkeeper ravenkeeper.2 and zh-wiki-ravenkeeper 规则细节
+      second bullet: the poisoned Ravenkeeper and the Drunk who thinks they are
+      the Ravenkeeper, killed at night, are asked the timing question, choose
+      among every player, and the information decision is pending. What they
+      are then shown is left to the general rule and not asserted. Promotion
+      unbuilt: no shell, so the fixtures were not run.
