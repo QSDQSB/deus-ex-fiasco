@@ -1,0 +1,145 @@
+id: tb.imp.kills-alive-player-on-night-two
+title: The Imp is not woken on night 1; on night 2 the Imp's choice is an attack, and the alive Virgin it targets dies as a separate event, announced at dawn
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS, GEN-PHASE-DAWN-ANNOUNCE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries and the pinned passages, without
+    reading implementation code or running the engine. Five players: p1
+    Poisoner, p2 Imp, p3 Soldier, p4 Mayor, p5 Virgin (3/0/1/1, D75). Night 1
+    (first-night side, zh-wiki-night-order 首个夜晚): dusk, no Minion or Demon
+    info with five players, the Poisoner (chooses p4), dawn, nobody died. The
+    Imp acts "each night except the first" (TB-IMP-CHOICE; en-wiki-imp, How to
+    Run, "Each night except the first, wake the Imp."; zh-wiki-imp, 运作方式), so
+    no Imp decision is pending on night 1. Day 1: nominations opened and closed
+    with none (D71). Night 2 (other-nights side): the day ends, dusk, the
+    night-1 poisoning of p4 ends at dusk (TB-POISONER-ENDS), the Poisoner (投毒者)
+    comes before the Imp (小恶魔) and chooses p4 again. The Imp is then asked
+    to choose; "The Imp points at any player", and "any player—alive or
+    dead—can be chosen" (en-wiki-imp, How to Run), so all five players are
+    options, the Imp included. The Imp chooses p5: the choice is recorded as
+    the attack (ImpAttacked), and since p5 is alive, the Imp is sober and
+    healthy and nothing protects p5, "The chosen player dies" (TB-IMP-KILLS;
+    zh-wiki-imp, "被选择的玩家死亡"), committed as its own Died event after the
+    attack (TB-IMP-KILLS required, "The death is its own event, separate from
+    the attack"). No other night-2 entry is in play (no Monk, Ravenkeeper,
+    Empath, Undertaker, Spy, Scarlet Woman), so dawn follows, where p5 is
+    announced as dead (GEN-PHASE-DAWN-ANNOUNCE; en-wiki-imp, "At dawn, declare
+    which player died at night."), and day 2 waits for the call for
+    nominations. Rejected inputs: a name that is not a player is not "any
+    player", and a Poisoner's answer does not answer the Imp's choice.
+assumptions:
+  - Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating, clockwise is increasing seat (D61), nothing here depends on direction.
+  - The Soldier, Mayor and Virgin have no night-order entry that wakes them on night 1 or 2.
+  - ImpChooses is a PlayerAction decision citing TB-IMP-CHOICE, like the Poisoner's choice; its options list every player in seat order.
+  - ImpAttacked cites exactly TB-IMP-CHOICE, as its vocabulary doc comment names. Died and DeathAnnounced are matched without their cited rules, since the vocabulary does not fix which of TB-IMP-KILLS, GEN-DEATH-DIES, GEN-DEATH-ANNOUNCED-NOT-HOW and GEN-PHASE-DAWN-ANNOUNCE each cites.
+  - At dawn the Dawn event is committed before the death announcement, as fixtures already assume for the nobody-died announcement.
+  - The NominationsOpen prompt is matched by type and day only.
+  - The night-2 Poisoner choice of p4 (the Mayor, not attacked) has no bearing on the Imp.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp is not woken on the first night, so dawn follows the Poisoner.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: On night 2 the Imp is woken after the Poisoner and may choose any player, themself included.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A Poisoner's answer does not answer the Imp's choice.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The attack and the death are two events; dawn announces the death.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: poisoner, life: Alive }
+          - { player: p2, character: imp, life: Alive }
+          - { player: p3, character: soldier, life: Alive }
+          - { player: p4, character: mayor, life: Alive }
+          - { player: p5, character: virgin, alignment: Good, life: Dead }

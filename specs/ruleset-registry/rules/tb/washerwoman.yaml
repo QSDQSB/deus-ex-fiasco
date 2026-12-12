@@ -36,7 +36,8 @@
   interactions:
     - The Washerwoman is never shown that no Townsfolk is in play (TB-WASHERWOMAN-NEVER-NONE).
     - A drunk or poisoned Washerwoman is TB-WASHERWOMAN-MALFUNCTION.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-WASHERWOMAN-NEVER-NONE
   ruleset: tb
@@ -56,7 +57,8 @@
     - Telling the Washerwoman that no Townsfolk is in play; unlike the Librarian and the Investigator, her ability has no such outcome (zh-wiki-washerwoman, 规则细节, first bullet, "[[洗衣妇]]永远不可能得知没有镇民在场").
   interactions:
     - A case of TB-WASHERWOMAN-LEARNS.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-WASHERWOMAN-MALFUNCTION
   ruleset: tb
@@ -80,4 +82,5 @@
     - The engine choosing between true and false information.
   interactions:
     - An exception to what TB-WASHERWOMAN-LEARNS requires of a sober and healthy Washerwoman; that a drunk or poisoned player may get false information is the general rule (D52).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

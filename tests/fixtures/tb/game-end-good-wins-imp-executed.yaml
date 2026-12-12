@@ -1,0 +1,155 @@
+id: tb.game-end-good-wins-imp-executed
+title: The Imp is executed on day 1 and dies, so good wins at once; nothing follows but the announcement of the win
+ruleset: tb
+rules: [GEN-END-GOOD-WINS, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. GEN-END-GOOD-WINS (en-wiki-glossary, Win, "Good wins when
+    the Demon dies."; zh-wiki-glossary, 获胜, "当所有恶魔死亡时，善良阵营获胜。";
+    en-wiki-imp, Summary, third bullet, "If the Imp dies, the game ends and
+    good wins.") is met when p5, the only Demon, dies. GEN-END-TEAM-WINS
+    (en-wiki-glossary, Win, "At the end of the game, one team will win.";
+    zh-wiki-rules-summary, 四、游戏结束, "直到有阵营获胜时宣告本局游戏结束") requires
+    the win as its own event naming the team, after which no nomination, phase
+    or night follows, and the declaration to the players as a separate event,
+    recorded once the Storyteller confirms it ("宣布善良阵营获胜"). House rule
+    D72 (GEN-END-PENDING-AT-WIN): the game ends as soon as the condition is
+    met, and the vocabulary's GameWon says nothing follows it but
+    WinAnnounced, so the execution's announcement and the end of the day are
+    not committed after the death. The road to the death: night 1 with five
+    players has no Minion or Demon info (GEN-PHASE-MINION-INFO); of the
+    Poisoner, Soldier, Ravenkeeper, Undertaker and Imp only 投毒者 has a
+    first-night entry (zh-wiki-night-order, 首个夜晚, D26), so the Poisoner
+    chooses, then dawn and the nobody-died announcement. On day 1 p3 nominates
+    p5 (GEN-NOM-NOMINATION); every alive player may vote, the nominee included
+    (GEN-VOTE-ALIVE-ANY-NUMBER, GEN-VOTE-NOMINEE-MAY-VOTE); three of five
+    vote, which is at least half the five alive and beats no other nominee, so
+    p5 is about to die (GEN-EXEC-ABOUT-TO-DIE); nominations are offered again
+    without p3 as nominator or p5 as nominee (GEN-NOM-ONCE-EACH); at the close
+    p5 is executed (GEN-EXEC-AT-CLOSE) and dies (GEN-EXEC-KILLS). No Scarlet
+    Woman is in play, so nothing makes another player the Demon first.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume. The citations of Died and GameWon are not asserted, because which rules they cite (the death's cause, the win condition met, GEN-END-TEAM-WINS) is not fixed by one doc comment.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT. Its may_vote list is in counting order, clockwise ending with the nominee; with p5 the nominee this is also seat order. VoteTallied lists the voters in the order they were recorded, which here is also counting order.
+  - VoteTallied's needed is half the five alive players rounded up, 3, as its doc comment says.
+  - After the vote, the one pending decision is NominationsOpen again (D71), listing in seat order the players who may still nominate (all alive players who have not nominated today, p5 about to die included, GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE) and be nominated (every player not nominated today).
+  - When the death meets the win condition, GameWon follows the death directly; no ExecutionAnnounced or DayEnded is committed (D72; GameWon's doc comment, "Nothing follows but WinAnnounced"). The sources do not say whether the execution's announcement is made before the win is declared.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, the only decision pending after the win, and the game is TERMINAL with nothing pending once it is confirmed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: soldier, p3: ravenkeeper, p4: undertaker, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4] }
+  - note: The Imp is executed and dies; with no Demon alive, good wins at once and the game ends. Only the announcement of the win is left.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-END-TEAM-WINS
+          prompt: { type: AnnounceWin, team: Good }
+  - note: The game is over; no nomination follows the win.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The game is over; no night follows the win.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller confirms good's win was declared; the game is finished.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+      view:
+        players:
+          - { player: p1, alignment: Evil, life: Alive }
+          - { player: p2, alignment: Good, life: Alive }
+          - { player: p3, alignment: Good, life: Alive }
+          - { player: p4, alignment: Good, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Dead }
