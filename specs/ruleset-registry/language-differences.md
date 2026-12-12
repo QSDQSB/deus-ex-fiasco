@@ -356,6 +356,7 @@ Notes from the comparison:
 - Chinese: "每局游戏限一次，你可以在白天时公开选择一名玩家：如果他是恶魔，他死亡。"
 - The Chinese ability text says "you may" (你可以) publicly choose a player; the English ability text has no "may".
 - 中文说明: 中文的能力说“你可以”在白天公开选择一名玩家；英文的能力没有“可以”。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: once per game, during the day, the Slayer may publicly choose a player; using the ability is optional. Owner's note: "it's really the same" / 依照中文：每局游戏限一次，猎手可以在白天公开选择一名玩家；使用能力不是必须的。
 
 **slayer.2** · clarification · could change play: unsure
 
@@ -363,6 +364,7 @@ Notes from the comparison:
 - Chinese: "如果猎手选择了痢蛭的宿主，则宿主会死亡。"
 - In the Lleech jinx the English condition is that the Slayer "slays" the host; the Chinese condition is that the Slayer "chooses" (选择了) the host.
 - 中文说明: 在痢蛭的相克规则中，英文的条件是猎手“击杀”宿主；中文的条件是猎手“选择了”宿主。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: in the Lleech jinx, if the Slayer chooses the Lleech host, the host dies. Owner's note: "slayer 'chooses' the host to enable his ability (to shoot), then the host will die. This is the same..." / 依照中文：在痢蛭的相克规则中，如果猎手选择了痢蛭的宿主，宿主死亡。
 
 **slayer.3** · only in chinese · could change play: unsure
 
@@ -1663,6 +1665,7 @@ No difference found.
 - Chinese: "放置时机：有任何爪牙玩家在提名流程中提名了一名玩家并被说书人成功受理时。"
 - English triggers when any Minion makes a nomination; the Chinese reminder section triggers when a Minion nominates a player during the nomination process and the Storyteller accepts the nomination. The acceptance condition is not in English.
 - 中文说明: 英文在任一爪牙发起提名时触发；中文的提示标记部分在爪牙于提名环节提名一名玩家并被说书人成功受理时触发。英文没有“被受理”这一条件。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow English: each day, if any Minion makes a nomination, the MINIONS NOT NOMINATED reminder is replaced with MINION NOMINATED; there is no separate condition that the Storyteller accepts the nomination. / 依照英文：每个白天，如果有任何爪牙发起提名，就把“没有爪牙提名”提示标记替换为“有爪牙提名”；没有另外的“被说书人受理”条件。
 
 **towncrier.3** · how to run · could change play: unsure
 
@@ -1670,6 +1673,7 @@ No difference found.
 - Chinese: "移除条件：在黎明时。"
 - English removes the "Minion nominated" reminder right after the Town Crier is put to sleep. The Chinese reminder section removes it at dawn (the Chinese run paragraph itself matches English).
 - 中文说明: 英文在公告员入睡后立即移除“有爪牙提名”提示标记；中文的提示标记部分在黎明时移除（中文的运行说明本身与英文一致）。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the MINION NOMINATED reminder is removed at dawn. / 依照中文：“有爪牙提名”提示标记在黎明时移除。
 
 ### oracle (Oracle / 神谕者)
 
@@ -1693,6 +1697,7 @@ No difference found.
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择除你以外的两名玩家：你会得知他们是否为同一阵营。"
 - The Chinese ability line says "you may choose" (你可以选择); the English ability line says "choose" with no "may". Both run sections let the Seamstress decline on a given night.
 - 中文说明: 中文的能力说“你可以选择”；英文的能力说“选择”，没有“可以”。两边的运行说明都允许女裁缝在某个夜晚放弃选择。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the Seamstress may choose 2 players (not themself); choosing is optional. Owner's note: "it's really the same." / 依照中文：女裁缝可以选择除自己以外的两名玩家；选择不是必须的。
 
 **seamstress.2** · only in chinese · could change play: yes
 
