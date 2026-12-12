@@ -1155,11 +1155,11 @@ Notes from the comparison:
 ### professor (Professor / 教授)
 
 **professor.1** · ability · could change play: unsure
-- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the earlier rulings on optional choices: once per game, at night*, the Professor may choose a dead player; choosing is optional. / 依照中文，与此前关于可选选择的裁定一致：每局游戏限一次，在夜晚时*，教授可以选择一名死亡的玩家；选择不是必须的。
 
 - English: "Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected."
 - Chinese: "每局游戏限一次，在夜晚时*，你可以选择一名死亡的玩家：如果他是镇民，你会将他起死回生。"
 - The Chinese ability text says "you may choose" (optional); the English ability text says "choose" with no "may". (The English summary says the Professor "can choose" and the "How to Run" lets them shake their head no.)
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the earlier rulings on optional choices: once per game, at night*, the Professor may choose a dead player; choosing is optional. / 依照中文，与此前关于可选选择的裁定一致：每局游戏限一次，在夜晚时*，教授可以选择一名死亡的玩家；选择不是必须的。
 
 **professor.2** · only in chinese · could change play: yes
 
@@ -1183,11 +1183,11 @@ Notes from the comparison:
 - Second reading (D25): English inferred in `en-inferred-professor`, under professor.4.
 
 **professor.5** · clarification · could change play: unsure
-- Ruling: 2026-12-12, the session under D52. Align: a resurrected Townsfolk whose ability works only on the first night ("You start knowing" in English, 在你的首个夜晚 in Chinese) wakes as soon as the Professor goes to sleep to use it again. Every pinned such ability is worded both ways. / 对齐合并：被复活的镇民若其能力只在首个夜晚生效（英文为 "You start knowing"，中文为“在你的首个夜晚”），会在教授入睡后立即被唤醒再次使用该能力。所有已固定的此类能力两种表述都对应。
 
 - English: "If they had a "first night only" or "you start knowing" ability, they immediately wake to use it again, as soon as the Professor goes to sleep."
 - Chinese: "如果复活的镇民有“在你的首个夜晚”的能力，则会在教授重新入睡后立即被唤醒来使用这类能力。"
 - The English names two kinds of ability ("first night only" and "you start knowing"); the Chinese bullet names one ("on your first night", the Chinese glossary's rendering of "start knowing"). Whether the Chinese phrase is meant to cover both kinds is not stated in the bullet (the Chinese "how to run" speaks of characters woken only on the first night).
+- Ruling: 2026-12-12, the session under D52. Align: a resurrected Townsfolk whose ability works only on the first night ("You start knowing" in English, 在你的首个夜晚 in Chinese) wakes as soon as the Professor goes to sleep to use it again. Every pinned such ability is worded both ways. / 对齐合并：被复活的镇民若其能力只在首个夜晚生效（英文为 "You start knowing"，中文为“在你的首个夜晚”），会在教授入睡后立即被唤醒再次使用该能力。所有已固定的此类能力两种表述都对应。
 
 ### minstrel (Minstrel / 吟游诗人)
 
@@ -1756,11 +1756,11 @@ No difference found.
 ### artist (Artist / 艺术家)
 
 **artist.1** · ability · could change play: unsure
-- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the earlier rulings on optional choices: once per game, during the day, the Artist may privately ask the Storyteller one yes/no question and learns the answer; asking is optional. / 依照中文，与此前关于可选选择的裁定一致：每局游戏限一次，艺术家可以在白天私下询问说书人一个是非问题，并得知答案；提问不是必须的。
 
 - English: "Once per game, during the day, privately ask the Storyteller any yes/no question."
 - Chinese: "每局游戏限一次，在白天时，你可以私下询问说书人一个是非问题，你会得知该问题的答案。"
 - The Chinese ability line says "you may ask" and adds "you learn the answer to the question"; the English ability line has neither phrase (the English summary does say the Artist "may ask" and that the Storyteller answers honestly).
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the earlier rulings on optional choices: once per game, during the day, the Artist may privately ask the Storyteller one yes/no question and learns the answer; asking is optional. / 依照中文，与此前关于可选选择的裁定一致：每局游戏限一次，艺术家可以在白天私下询问说书人一个是非问题，并得知答案；提问不是必须的。
 
 **artist.2** · only in chinese · could change play: yes
 
@@ -1770,20 +1770,20 @@ No difference found.
 - Second reading (D25): English inferred in `en-inferred-artist`, under artist.2.
 
 **artist.3** · clarification · could change play: yes
-- Ruling: 2026-12-12, the session under D52. Follow Chinese, which gives its reason (asking again could itself hint at the answer): the Storyteller may answer "I don't know" to a vague question, to several questions nested into one, or when prompting a new question would give a hint, and that answer uses up the ability. Otherwise, a question that cannot be answered yes, no or I don't know is asked again. Ruled by the session at the owner's direction of 2026-12-12 to rule wording findings without asking. / 依照中文（中文给出了理由：让艺术家重新提问本身可能透露答案）：对于含糊的问题、把多个问题嵌套成一个的问题，或者让艺术家重新提问会给出提示时，说书人可以回答“我不知道”，这样会用掉该能力。其他无法用是、否或“我不知道”回答的问题，则让艺术家重新提问。本裁定由本次会话按所有者 2026-12-12 的指示（措辞类差异无需询问）作出。
 
 - English: "or if you cannot answer in one of these ways, prompt the Artist to ask again in a different way"
 - Chinese: "请注意说书人有权回答“我不知道”，且这样会使得艺术家的能力被浪费掉。"
 - Chinese adds that the Storyteller may answer "I don't know" to vague questions, to several questions nested into one, or when asking the Artist to re-ask would itself give a hint, and that this answer uses up the ability. English only tells the Storyteller to prompt the Artist to ask again when the question cannot be answered yes, no or I don't know (the Chinese run paragraph also has this instruction).
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, which gives its reason (asking again could itself hint at the answer): the Storyteller may answer "I don't know" to a vague question, to several questions nested into one, or when prompting a new question would give a hint, and that answer uses up the ability. Otherwise, a question that cannot be answered yes, no or I don't know is asked again. Ruled by the session at the owner's direction of 2026-12-12 to rule wording findings without asking. / 依照中文（中文给出了理由：让艺术家重新提问本身可能透露答案）：对于含糊的问题、把多个问题嵌套成一个的问题，或者让艺术家重新提问会给出提示时，说书人可以回答“我不知道”，这样会用掉该能力。其他无法用是、否或“我不知道”回答的问题，则让艺术家重新提问。本裁定由本次会话按所有者 2026-12-12 的指示（措辞类差异无需询问）作出。
 
 ### juggler (Juggler / 杂耍艺人)
 
 **juggler.1** · ability · could change play: unsure
-- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with seamstress.1 and philosopher.1: on their first day the Juggler may publicly guess up to 5 players' characters; guessing is optional. That night they learn how many guesses were correct. / 依照中文，与 seamstress.1 和 philosopher.1 一致：杂耍艺人在自己的首个白天可以公开猜测最多五名玩家的角色；猜测不是必须的。当晚他会得知猜对了几个。
 
 - English: "On your 1st day, publicly guess up to 5 players' characters. That night, you learn how many you got correct."
 - Chinese: "在你的首个白天，你可以公开猜测任意玩家的角色最多五次。在当晚，你会得知猜测正确的角色数量。"
 - The Chinese ability line says "you may guess" and "up to five times", and that the Juggler learns "the number of correctly guessed characters"; the English ability line has no "may" and says "how many you got correct". Both summaries say the Juggler may guess and learns how many guesses were right.
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with seamstress.1 and philosopher.1: on their first day the Juggler may publicly make up to 5 guesses of any players' characters; guessing is optional. That night they learn how many guesses were correct. / 依照中文，与 seamstress.1 和 philosopher.1 一致：杂耍艺人在自己的首个白天可以公开猜测任意玩家的角色最多五次；猜测不是必须的。当晚他会得知猜对了几个。
 
 **juggler.2** · only in chinese · could change play: yes
 
@@ -1800,11 +1800,11 @@ No difference found.
 - Second reading (D25): English inferred (a recommendation to the Storyteller) in `en-inferred-juggler`, under juggler.3.
 
 **juggler.4** · clarification · could change play: unsure
-- Ruling: 2026-12-12, the session under D52. Align: in the Cannibal jinx, if the Juggler guesses on their first day and dies by execution that day, that night the Cannibal learns how many guesses were correct, in place of the Juggler. A dead Cannibal has no ability under the general rules, so "living" changes nothing. / 对齐合并：在食人族的相克规则中，如果杂耍艺人在首个白天猜测后当天死于处决，当晚食人族代替杂耍艺人得知猜对了几个。按通则，死亡的食人族没有能力，所以“存活的”不改变任何结果。
 
 - English: "If the Juggler guesses on their first day and dies by execution, tonight the living Cannibal learns how many guesses the Juggler got correct."
 - Chinese: "如果杂耍艺人在自己的首个白天猜测后在当天死于处决，当晚食人族会替杂耍艺人得知对应的信息。"
 - In the Cannibal jinx, English says "the living Cannibal"; Chinese says only "the Cannibal" with no "living", and says the Juggler dies by execution "that same day" and the Cannibal learns the information "in place of the Juggler".
+- Ruling: 2026-12-12, the session under D52. Align: in the Cannibal jinx, if the Juggler guesses on their first day and dies by execution that day, that night the Cannibal learns how many guesses were correct, in place of the Juggler. A dead Cannibal has no ability under the general rules, so "living" changes nothing. / 对齐合并：在食人族的相克规则中，如果杂耍艺人在首个白天猜测后当天死于处决，当晚食人族代替杂耍艺人得知猜对了几个。按通则，死亡的食人族没有能力，所以“存活的”不改变任何结果。
 
 ### sage (Sage / 贤者)
 
