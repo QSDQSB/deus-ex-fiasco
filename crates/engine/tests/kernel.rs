@@ -1,10 +1,10 @@
 //! The kernel's protocol, exercised through the synthetic ruleset.
 
 use clocktower_domain::{
-    Decision, DecisionId, DiagnosticCode, EventDraft, EventEntry, GameConfig, Input, LogEntry,
-    RuleId, Status,
+    Branch, Decision, DecisionId, DiagnosticCode, EventDraft, EventEntry, GameConfig, Input,
+    LogEntry, RuleId, Seq, Status,
 };
-use clocktower_engine::{Game, Ruleset, STEP_LIMIT, Step, Transition, replay};
+use clocktower_engine::{Act, Game, Ruleset, STEP_LIMIT, Step, Transition, replay};
 use clocktower_synthetic::{Answer, Event, Outcome, Prompt, Setup, State, Synthetic, View};
 
 fn config() -> GameConfig {
@@ -271,16 +271,21 @@ fn rebuild_refuses_a_log_whose_entries_are_out_of_order() {
 #[test]
 fn re_executing_the_recorded_inputs_reproduces_the_history() {
     let (inputs, transitions) = played();
-    let replayed = replay::<Synthetic>(config(), Setup { start: 5 }, inputs).expect("replays");
+    let acts = inputs.into_iter().map(Act::Input);
+    let replayed = replay::<Synthetic>(config(), Setup { start: 5 }, acts).expect("replays");
     assert_eq!(replayed.game, transitions[2].game);
 }
 
 #[test]
 fn replay_stops_at_an_input_the_rules_no_longer_accept() {
     let (inputs, _) = played();
-    let failure = replay::<Synthetic>(config(), Setup { start: 6 }, inputs)
-        .err()
-        .expect("6 starts with a choice, not an adjudication");
+    let failure = replay::<Synthetic>(
+        config(),
+        Setup { start: 6 },
+        inputs.into_iter().map(Act::Input),
+    )
+    .err()
+    .expect("6 starts with a choice, not an adjudication");
     assert_eq!(failure.at, Some(0));
 }
 
@@ -295,4 +300,230 @@ fn an_event_can_be_traced_back_to_the_input_that_caused_it() {
         [LogEntry::Event(_), LogEntry::Input { .. }]
     ));
     assert!(finished.game.explain(999).is_empty());
+}
+
+// Branching (D40). The played game's log: 0 the adjudication at 5, 1 its
+// answer, 2-3 down to 3, 4 the choice at 3, 5 its answer, 6-7 down to 0.
+// The game rested at 0, 4 and 7.
+
+fn back(game: &Game<Synthetic>, to: Seq) -> Transition<Synthetic> {
+    game.branch(Branch {
+        state_version: game.state_version(),
+        to,
+    })
+}
+
+fn finished() -> Game<Synthetic> {
+    played().1.remove(2).game
+}
+
+#[test]
+fn undoing_the_last_input_returns_to_its_decision_and_keeps_what_was_left() {
+    let finished = finished();
+    let undone = back(&finished, 4);
+    assert!(undone.accepted);
+    assert_eq!(undone.status, Status::Suspended);
+    assert!(undone.events.is_empty());
+    assert_eq!(undone.game.view(), View { counter: 3 });
+    assert_eq!(undone.game.pending()[0].id, DecisionId(4));
+    assert_eq!(undone.game.log()[..8], finished.log()[..]);
+    assert_eq!(undone.game.active(), [0, 1, 2, 3, 4, 8]);
+
+    let redone = undone
+        .game
+        .advance(Some(answer(&undone.game, Answer::Decrement { by: 1 })));
+    assert_eq!(redone.status, Status::Terminal);
+    let chain = redone.game.explain(redone.events[0].seq);
+    assert!(matches!(
+        chain.as_slice(),
+        [LogEntry::Event(_), LogEntry::Input { seq: 9, .. }]
+    ));
+}
+
+#[test]
+fn an_earlier_input_is_corrected_by_branching_before_it() {
+    let corrected = back(&finished(), 0);
+    assert_eq!(corrected.game.view(), View { counter: 5 });
+    let input = answer(&corrected.game, Answer::Signal { given: true });
+    let result = corrected.game.advance(Some(input));
+    assert_eq!(result.status, Status::Terminal);
+    assert_eq!(result.events.len(), 1);
+}
+
+/// Undo the choice, choose 1 instead, then return to the first ending.
+fn returned() -> Game<Synthetic> {
+    let undone = back(&finished(), 4).game;
+    let redone = undone
+        .advance(Some(answer(&undone, Answer::Decrement { by: 1 })))
+        .game;
+    back(&redone, 7).game
+}
+
+#[test]
+fn a_left_branch_can_be_returned_to() {
+    let game = returned();
+    assert_eq!(game.view(), finished().view());
+    let returned_at = game.state_version() - 1;
+    assert_eq!(game.active(), [0, 1, 2, 3, 4, 5, 6, 7, returned_at]);
+    assert_eq!(game.advance(None).status, Status::Terminal);
+}
+
+#[test]
+fn a_branch_entry_is_itself_a_point_that_can_be_returned_to() {
+    let game = returned();
+    let result = back(&game, 8);
+    assert!(result.accepted);
+    assert_eq!(result.game.view(), View { counter: 3 });
+    assert_eq!(result.game.pending()[0].id, DecisionId(4));
+}
+
+#[test]
+fn a_blocked_game_can_branch_back_past_the_gap() {
+    let suspended = start(15);
+    let blocked = suspended.game.advance(Some(answer(
+        &suspended.game,
+        Answer::Signal { given: false },
+    )));
+    assert_eq!(blocked.status, Status::Blocked);
+    let result = back(&blocked.game, 0);
+    assert_eq!(result.status, Status::Suspended);
+    assert_eq!(result.game.view(), View { counter: 15 });
+}
+
+#[test]
+fn refuses_a_branch_that_is_stale_or_does_not_name_a_resting_point() {
+    let game = finished();
+    let cases = [
+        (
+            "where the game rests now",
+            7,
+            game.state_version(),
+            DiagnosticCode::InvalidInput,
+        ),
+        (
+            "inside an automatic resolution",
+            2,
+            game.state_version(),
+            DiagnosticCode::InvalidInput,
+        ),
+        (
+            "after an input, before its events",
+            1,
+            game.state_version(),
+            DiagnosticCode::InvalidInput,
+        ),
+        (
+            "an entry that does not exist",
+            99,
+            game.state_version(),
+            DiagnosticCode::InvalidInput,
+        ),
+        ("a stale state version", 4, 0, DiagnosticCode::StaleInput),
+    ];
+    for (name, to, state_version, code) in cases {
+        let result = game.branch(Branch { state_version, to });
+        assert!(!result.accepted, "{name}");
+        assert_eq!(codes(&result), [code], "{name}");
+        assert_eq!(result.game, game, "{name}");
+    }
+}
+
+#[test]
+fn inputs_from_before_a_branch_and_decisions_left_behind_are_refused() {
+    let suspended = start(5);
+    let old = answer(&suspended.game, Answer::Signal { given: false });
+    let at_choice = suspended.game.advance(Some(old.clone())).game;
+    let branched = back(&at_choice, 0).game;
+    assert_eq!(
+        codes(&branched.advance(Some(old))),
+        [DiagnosticCode::StaleInput]
+    );
+    let left = Input {
+        decision: DecisionId(4),
+        state_version: branched.state_version(),
+        answer: Answer::Decrement { by: 1 },
+    };
+    assert_eq!(
+        codes(&branched.advance(Some(left))),
+        [DiagnosticCode::UnknownDecision]
+    );
+}
+
+#[test]
+fn several_branches_still_rebuild_and_replay_to_the_same_game() {
+    let game = returned();
+    let rebuilt = Game::<Synthetic>::rebuild(config(), Setup { start: 5 }, game.log().to_vec())
+        .expect("the log is its own");
+    assert_eq!(rebuilt, game);
+    let replayed = replay::<Synthetic>(config(), Setup { start: 5 }, game.acts()).expect("replays");
+    assert_eq!(replayed.game, game);
+}
+
+#[test]
+fn rebuild_refuses_a_branch_to_a_point_where_the_game_did_not_rest() {
+    let mut log = back(&finished(), 4).game.log().to_vec();
+    let Some(LogEntry::Branch { branch, .. }) = log.last_mut() else {
+        panic!("the last entry is the branch");
+    };
+    branch.to = 2;
+    assert!(Game::<Synthetic>::rebuild(config(), Setup { start: 5 }, log).is_err());
+}
+
+/// The synthetic game, but every answer names entry 6 as its cause.
+struct Backward;
+impl Ruleset for Backward {
+    const ID: &'static str = Synthetic::ID;
+    const VERSION: &'static str = Synthetic::VERSION;
+    type Setup = Setup;
+    type State = State;
+    type Event = Event;
+    type Prompt = Prompt;
+    type Answer = Answer;
+    type Outcome = Outcome;
+    type View = View;
+    fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
+        Synthetic::init(config, setup)
+    }
+    fn apply(state: &mut State, event: &EventEntry<Event>) {
+        Synthetic::apply(state, event)
+    }
+    fn step(state: &State) -> Step<Event, Prompt, Outcome> {
+        Synthetic::step(state)
+    }
+    fn answer(
+        state: &State,
+        decision: &Decision<Prompt>,
+        answer: &Answer,
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        Synthetic::answer(state, decision, answer).map(|drafts| {
+            drafts
+                .into_iter()
+                .map(|draft| EventDraft {
+                    caused_by: Some(6),
+                    ..draft
+                })
+                .collect()
+        })
+    }
+    fn view(state: &State) -> View {
+        Synthetic::view(state)
+    }
+}
+
+#[test]
+fn an_event_may_not_name_a_cause_on_a_branch_that_was_left() {
+    // Go back to the choice at 4; entry 6, an event of the first ending, is left.
+    let branched = back(&finished(), 4).game;
+    let game = Game::<Backward>::rebuild(config(), Setup { start: 5 }, branched.log().to_vec())
+        .expect("the same log, read by the same vocabulary");
+    let input = Input {
+        decision: DecisionId(4),
+        state_version: game.state_version(),
+        answer: Answer::Decrement { by: 1 },
+    };
+    assert!(branched.advance(Some(input.clone())).accepted);
+    let answered = game.advance(Some(input));
+    assert!(!answered.accepted);
+    assert_eq!(codes(&answered), [DiagnosticCode::RulesetFault]);
+    assert_eq!(answered.game, game);
 }

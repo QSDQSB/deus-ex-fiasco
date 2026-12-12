@@ -4,13 +4,24 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 use clocktower_domain::{
-    Decision, DecisionDraft, DecisionId, Diagnostic, DiagnosticCode, EventDraft, EventEntry,
-    GameConfig, Input, LogEntry, Seq, Status,
+    Branch, Decision, DecisionDraft, DecisionId, Diagnostic, DiagnosticCode, EventDraft,
+    EventEntry, GameConfig, Input, LogEntry, Seq, Status,
 };
 use core::fmt;
 
 /// A log entry in the vocabulary of ruleset `R`.
 pub type Entry<R> = LogEntry<<R as Ruleset>::Event, <R as Ruleset>::Prompt, <R as Ruleset>::Answer>;
+
+/// What a human does to a game: answer a pending decision, or go back to an
+/// earlier point and continue from there (D40). [`replay`] re-executes these.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Act<A> {
+    Input(Input<A>),
+    Branch(Branch),
+}
+
+/// The state and pending decisions where the active branch ends.
+type Resting<R> = (<R as Ruleset>::State, Vec<Decision<<R as Ruleset>::Prompt>>);
 
 /// A legal input: the decision it answers and the events that follow from it.
 type Checked<R> = (DecisionId, Vec<EventDraft<<R as Ruleset>::Event>>);
@@ -44,7 +55,7 @@ pub struct Transition<R: Ruleset> {
 /// Why [`replay`] stopped early.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReplayFailure {
-    /// Index of the input that was not accepted, or `None` if setup was refused.
+    /// Index of the act that was not accepted, or `None` if setup was refused.
     pub at: Option<usize>,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -98,7 +109,27 @@ impl<R: Ruleset> Game<R> {
         R::view(&self.state)
     }
 
-    /// The version an input must quote: the length of the log.
+    /// The entries of the active branch, first to last. Every other entry of
+    /// the log is left: kept, and still a point that can be returned to.
+    pub fn active(&self) -> Vec<Seq> {
+        active_path(&self.log)
+    }
+
+    /// Every human act in the log, in order: what [`replay`] re-executes to
+    /// reproduce the whole history, left branches included.
+    pub fn acts(&self) -> Vec<Act<R::Answer>> {
+        self.log
+            .iter()
+            .filter_map(|entry| match entry {
+                LogEntry::Input { input, .. } => Some(Act::Input(input.clone())),
+                LogEntry::Branch { branch, .. } => Some(Act::Branch(branch.clone())),
+                LogEntry::Event(_) | LogEntry::Decision { .. } => None,
+            })
+            .collect()
+    }
+
+    /// The version an input or a branch must quote: the length of the log, so
+    /// every accepted act, a branch included, makes earlier inputs stale.
     pub fn state_version(&self) -> Seq {
         self.log.len() as Seq
     }
@@ -111,12 +142,7 @@ impl<R: Ruleset> Game<R> {
     /// Apply `input` if given, then resolve automatically until a human is
     /// needed, the game ends, or the ruleset reports that it cannot continue.
     pub fn advance(&self, input: Option<Input<R::Answer>>) -> Transition<R> {
-        let mut work = Work::<R> {
-            log: self.log.clone(),
-            state: self.state.clone(),
-            pending: self.pending.clone(),
-            events: Vec::new(),
-        };
+        let mut work = Work::<R>::new(self.log.clone(), self.state.clone(), self.pending.clone());
 
         if let Some(input) = input {
             let (decision, drafts) = match self.check(&input) {
@@ -124,13 +150,34 @@ impl<R: Ruleset> Game<R> {
                 Err(diagnostics) => return self.unchanged(diagnostics),
             };
             let seq = work.next_seq();
-            work.log.push(LogEntry::Input { seq, input });
+            work.push(LogEntry::Input { seq, input });
             work.pending.retain(|candidate| candidate.id != decision);
             if let Err(fault) = work.commit(drafts, Some(seq)) {
                 return self.unchanged(vec![fault]);
             }
         }
+        self.settle(work)
+    }
 
+    /// Go back to the point where the game rested at entry `branch.to`, and
+    /// resolve from there as [`Game::advance`] does (D40). The entries after
+    /// that point stay in the log, left. A refused branch applies nothing.
+    pub fn branch(&self, branch: Branch) -> Transition<R> {
+        if let Err(diagnostics) = self.check_branch(&branch) {
+            return self.unchanged(diagnostics);
+        }
+        let mut log = self.log.clone();
+        let seq = log.len() as Seq;
+        log.push(LogEntry::Branch { seq, branch });
+        match resting::<R>(&self.config, &self.setup, &log) {
+            Ok((state, pending)) => self.settle(Work::new(log, state, pending)),
+            Err(diagnostics) => self.unchanged(diagnostics),
+        }
+    }
+
+    /// Resolve automatically until a human is needed, the game ends, or the
+    /// ruleset reports that it cannot continue.
+    fn settle(&self, mut work: Work<R>) -> Transition<R> {
         let mut steps = 0;
         while work.pending.is_empty() {
             if steps == STEP_LIMIT {
@@ -183,21 +230,26 @@ impl<R: Ruleset> Game<R> {
     ) -> Result<Self, Vec<Diagnostic>> {
         let mut game = Self::create(config, setup)?;
         for (index, entry) in log.iter().enumerate() {
+            let invalid =
+                |message| Err(vec![Diagnostic::new(DiagnosticCode::InvalidSetup, message)]);
             if entry.seq() != index as Seq {
-                return Err(vec![Diagnostic::new(
-                    DiagnosticCode::InvalidSetup,
-                    format!("log entry {index} carries sequence number {}", entry.seq()),
-                )]);
+                return invalid(format!(
+                    "log entry {index} carries sequence number {}",
+                    entry.seq()
+                ));
             }
-            match entry {
-                LogEntry::Event(event) => R::apply(&mut game.state, event),
-                LogEntry::Decision { decision, .. } => game.pending.push(decision.clone()),
-                LogEntry::Input { input, .. } => {
-                    game.pending
-                        .retain(|candidate| candidate.id != input.decision);
-                }
+            if let LogEntry::Branch { branch, .. } = entry
+                && !log
+                    .get(..index)
+                    .is_some_and(|before| rested_at(before, branch.to))
+            {
+                return invalid(format!(
+                    "log entry {index} branches to {}, not a point where the game rested before it",
+                    branch.to
+                ));
             }
         }
+        (game.state, game.pending) = resting::<R>(&game.config, &game.setup, &log)?;
         game.log = log;
         Ok(game)
     }
@@ -214,7 +266,9 @@ impl<R: Ruleset> Game<R> {
             chain.push(entry);
             cursor = match entry {
                 LogEntry::Event(event) => event.caused_by,
-                LogEntry::Decision { .. } | LogEntry::Input { .. } => None,
+                LogEntry::Decision { .. } | LogEntry::Input { .. } | LogEntry::Branch { .. } => {
+                    None
+                }
             };
         }
         chain
@@ -247,6 +301,43 @@ impl<R: Ruleset> Game<R> {
                 rule: Some(decision.rule.clone()),
             }]),
         }
+    }
+
+    /// Why `branch` would be refused right now.
+    fn check_branch(&self, branch: &Branch) -> Result<(), Vec<Diagnostic>> {
+        let reject = |code, message: String| Err(vec![Diagnostic::new(code, message)]);
+        let version = self.state_version();
+        if branch.state_version != version {
+            return reject(
+                DiagnosticCode::StaleInput,
+                format!(
+                    "branch is for state version {}; the game is at {version}",
+                    branch.state_version
+                ),
+            );
+        }
+        let to = branch.to;
+        if to.checked_add(1) == Some(version) {
+            return reject(
+                DiagnosticCode::InvalidInput,
+                format!("the game already rests at entry {to}"),
+            );
+        }
+        if to >= version {
+            return reject(
+                DiagnosticCode::InvalidInput,
+                format!("there is no entry {to}"),
+            );
+        }
+        if !rested_at(&self.log, to) {
+            return reject(
+                DiagnosticCode::InvalidInput,
+                format!(
+                    "the game did not rest at entry {to}; branch to the last entry before an input or a branch"
+                ),
+            );
+        }
+        Ok(())
     }
 
     fn finish(
@@ -292,20 +383,23 @@ impl<R: Ruleset> Game<R> {
     }
 }
 
-/// Re-execute recorded inputs from the initial state. Stops at the first input
+/// Re-execute recorded acts from the initial state. Stops at the first act
 /// that is not accepted.
 pub fn replay<R: Ruleset>(
     config: GameConfig,
     setup: R::Setup,
-    inputs: impl IntoIterator<Item = Input<R::Answer>>,
+    acts: impl IntoIterator<Item = Act<R::Answer>>,
 ) -> Result<Transition<R>, ReplayFailure> {
     let game = Game::<R>::create(config, setup).map_err(|diagnostics| ReplayFailure {
         at: None,
         diagnostics,
     })?;
     let mut transition = game.advance(None);
-    for (index, input) in inputs.into_iter().enumerate() {
-        transition = transition.game.advance(Some(input));
+    for (index, act) in acts.into_iter().enumerate() {
+        transition = match act {
+            Act::Input(input) => transition.game.advance(Some(input)),
+            Act::Branch(branch) => transition.game.branch(branch),
+        };
         if !transition.accepted {
             return Err(ReplayFailure {
                 at: Some(index),
@@ -320,14 +414,31 @@ pub fn replay<R: Ruleset>(
 /// the transition completes.
 struct Work<R: Ruleset> {
     log: Vec<Entry<R>>,
+    /// The active branch, ascending; everything appended joins it.
+    active: Vec<Seq>,
     state: R::State,
     pending: Vec<Decision<R::Prompt>>,
     events: Vec<EventEntry<R::Event>>,
 }
 
 impl<R: Ruleset> Work<R> {
+    fn new(log: Vec<Entry<R>>, state: R::State, pending: Vec<Decision<R::Prompt>>) -> Self {
+        Self {
+            active: active_path(&log),
+            log,
+            state,
+            pending,
+            events: Vec::new(),
+        }
+    }
+
     fn next_seq(&self) -> Seq {
         self.log.len() as Seq
+    }
+
+    fn push(&mut self, entry: Entry<R>) {
+        self.active.push(entry.seq());
+        self.log.push(entry);
     }
 
     fn commit(
@@ -341,9 +452,9 @@ impl<R: Ruleset> Work<R> {
             }
             let seq = self.next_seq();
             let caused_by = draft.caused_by.or(default_cause);
-            if caused_by.is_some_and(|cause| cause >= seq) {
+            if caused_by.is_some_and(|cause| self.active.binary_search(&cause).is_err()) {
                 return Err(fault(&format!(
-                    "event {:?} names a cause that is not an earlier entry",
+                    "event {:?} names a cause that is not an earlier entry on the active branch",
                     draft.event
                 )));
             }
@@ -355,7 +466,7 @@ impl<R: Ruleset> Work<R> {
             };
             R::apply(&mut self.state, &entry);
             self.events.push(entry.clone());
-            self.log.push(LogEntry::Event(entry));
+            self.push(LogEntry::Event(entry));
         }
         Ok(())
     }
@@ -371,8 +482,65 @@ impl<R: Ruleset> Work<R> {
             prompt: draft.prompt,
         };
         self.pending.push(decision.clone());
-        self.log.push(LogEntry::Decision { seq, decision });
+        self.push(LogEntry::Decision { seq, decision });
     }
+}
+
+/// The active branch of `log`: from the last entry back through each entry's
+/// parent (a branch's target, otherwise the entry before), in ascending order.
+fn active_path<E, P, A>(log: &[LogEntry<E, P, A>]) -> Vec<Seq> {
+    let mut path = Vec::new();
+    let mut cursor = (log.len() as Seq).checked_sub(1);
+    while let Some(at) = cursor {
+        path.push(at);
+        cursor = match usize::try_from(at).ok().and_then(|i| log.get(i)) {
+            // A target is always earlier (checked before it is logged), so this ends.
+            Some(LogEntry::Branch { branch, .. }) => (branch.to < at).then_some(branch.to),
+            Some(LogEntry::Event(_) | LogEntry::Decision { .. } | LogEntry::Input { .. }) => {
+                at.checked_sub(1)
+            }
+            None => None,
+        };
+    }
+    path.reverse();
+    path
+}
+
+/// Whether the game rested at entry `to` of `log`: a human act followed it.
+/// Every other point lies inside an automatic resolution, whose state was
+/// never one the game waited in.
+fn rested_at<E, P, A>(log: &[LogEntry<E, P, A>], to: Seq) -> bool {
+    to.checked_add(1)
+        .and_then(|next| usize::try_from(next).ok())
+        .and_then(|next| log.get(next))
+        .is_some_and(|next| matches!(next, LogEntry::Input { .. } | LogEntry::Branch { .. }))
+}
+
+/// The state and pending decisions at the end of the active branch of `log`:
+/// the fold of its events, and its decisions that no input on it answers.
+fn resting<R: Ruleset>(
+    config: &GameConfig,
+    setup: &R::Setup,
+    log: &[Entry<R>],
+) -> Result<Resting<R>, Vec<Diagnostic>> {
+    let mut state = R::init(config, setup).map_err(|messages| {
+        messages
+            .into_iter()
+            .map(|message| Diagnostic::new(DiagnosticCode::InvalidSetup, message))
+            .collect::<Vec<_>>()
+    })?;
+    let mut pending: Vec<Decision<R::Prompt>> = Vec::new();
+    for seq in active_path(log) {
+        match usize::try_from(seq).ok().and_then(|i| log.get(i)) {
+            Some(LogEntry::Event(event)) => R::apply(&mut state, event),
+            Some(LogEntry::Decision { decision, .. }) => pending.push(decision.clone()),
+            Some(LogEntry::Input { input, .. }) => {
+                pending.retain(|candidate| candidate.id != input.decision);
+            }
+            Some(LogEntry::Branch { .. }) | None => {}
+        }
+    }
+    Ok((state, pending))
 }
 
 fn fault(message: &str) -> Diagnostic {

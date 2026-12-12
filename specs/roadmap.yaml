@@ -73,6 +73,7 @@ stages:
       - id: branching
         en: Branching of the history after a correction (D40)
         zh: 更正后的历史分支（D40）
+        done: true
       - id: manual-override
         en: Manual override by the Storyteller (D35, D37, D38)
         zh: 说书人的手动覆盖（D35、D37、D38）

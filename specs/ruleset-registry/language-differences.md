@@ -480,6 +480,7 @@ Notes from the comparison:
 - Chinese: "[[洗衣妇]]被处决，并且投票终止。"
 - In the same example English says the Washerwoman "dies"; Chinese says the Washerwoman "is executed".
 - 中文说明: 在同一个例子中，英文说洗衣妇“死亡”；中文说洗衣妇“被处决”。
+- Ruling: 2026-12-12, the owner, in chat. Align: what the Virgin's ability causes is an execution; the death in the English example is what an execution normally leads to under the general rules, not a further effect of the Virgin. Owner's note: "the Virgin's ability should be an execution; the game's normal logic is that under normal circumstances an execution causes death. Being on the block, execution and death are three concepts." / 对齐合并：贞洁者的能力造成的是处决；英文例子中的死亡是一般规则下处决通常带来的结果，而不是贞洁者的额外效果。所有者的说明：“贞洁者带来的能力应该是‘处决’，游戏正常衍生的逻辑是‘在正常情况下处决会死亡’。‘站上处决台’、‘处决’和‘死亡’是三个概念。”
 
 **virgin.2** · only in chinese · could change play: yes
 
@@ -508,6 +509,7 @@ Notes from the comparison:
 - Chinese: "因为他可能会被当作镇民"
 - About the Spy triggering the Virgin, English says the Spy "registers" as a Townsfolk; Chinese says the Spy "might be" registered as a Townsfolk.
 - 中文说明: 关于间谍触发贞洁者，英文说间谍“被当作”镇民；中文说间谍“可能会”被当作镇民。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Spy might register as a Townsfolk to the Virgin, and the Storyteller decides whether it does. / 依照中文：间谍可能会被贞洁者当作镇民，是否如此由说书人决定。
 
 **virgin.6** · only in english · could change play: unsure
 
@@ -609,6 +611,7 @@ Notes from the comparison:
 - Chinese: "你可能会被当作邪恶阵营、爪牙角色或恶魔角色，即使你已死亡。"
 - English joins the two parts with "&" (evil and as a Minion or Demon); Chinese lists three alternatives separated by commas and "or" (evil alignment, Minion character, or Demon character).
 - 中文说明: 英文用“&”连接两部分（邪恶阵营，以及爪牙或恶魔角色）；中文列出三个并列的选项，用逗号和“或”分隔（邪恶阵营、爪牙角色或恶魔角色）。
+- Ruling: 2026-12-12, the owner, in chat. Follow English, as offered: registering as evil and as a Minion or Demon go together, as ruled for spy.2. / 依照英文（按所给选项）：被当作邪恶阵营与被当作爪牙或恶魔角色是一起的，与 spy.2 的裁定一致。
 
 **recluse.2** · how to run · could change play: possibly
 
@@ -616,6 +619,7 @@ Notes from the comparison:
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且陌客因此被选中为目标时，由你决定陌客被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "evil characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Recluse is the target.
 - 中文说明: 英文把说书人的选择限定在探查或影响“邪恶角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且陌客是目标时都适用。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: the Storyteller chooses the character and alignment the Recluse registers as each time the Recluse is targeted by an ability that detects or affects evil characters, as ruled for spy.4. / 依照英文：每当陌客成为探查或影响邪恶角色的能力的目标时，由说书人决定陌客被当作哪种角色和哪种阵营，与 spy.4 的裁定一致。
 
 **recluse.3** · only in chinese · could change play: possibly
 
@@ -637,6 +641,7 @@ Notes from the comparison:
 - Chinese: "陌客可能会被贤者当作杀死他的恶魔。"
 - The Chinese Sage jinx specifies the Recluse may register as "the Demon that killed" the Sage; English says only "the Demon".
 - 中文说明: 中文的贤者相克规则指明陌客可能被当作“杀死他的恶魔”；英文只说“恶魔”。
+- Ruling: 2026-12-12, the owner, in chat. Align: both texts mean the same thing: the Recluse might register to the Sage as the Demon that killed the Sage. / 对齐合并：两种文本意思相同：陌客可能会被贤者当作杀死贤者的恶魔。
 
 **recluse.6** · clarification · could change play: unsure
 
@@ -644,6 +649,7 @@ Notes from the comparison:
 - Chinese: "如果陌客被食人魔当作邪恶阵营，食人魔会得知自己转变为邪恶。"
 - English says the Ogre "learns that they are evil" (who "they" is is not explicit); Chinese says the Ogre learns that the Ogre itself has turned evil.
 - 中文说明: 英文说食人魔得知“they are evil”（英文代词“they”指谁并不明确）；中文说食人魔得知自己已转变为邪恶。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the Ogre learns that the Ogre itself has turned evil. / 依照中文：食人魔得知自己已转变为邪恶。
 
 **recluse.7** · only in english · could change play: unsure
 
@@ -726,6 +732,7 @@ Notes from the comparison:
 - Chinese: "每个夜晚，你能查看魔典。"
 - English says "you see the Grimoire"; Chinese says "you can look at the Grimoire".
 - 中文说明: 英文说“你看到魔典”；中文说“你能查看魔典”。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: each night the Spy is always shown the Grimoire. / 依照英文：每个夜晚，间谍总是会看到魔典。
 
 **spy.2** · ability · could change play: unsure
 
@@ -733,6 +740,7 @@ Notes from the comparison:
 - Chinese: "你可能会被当作善良阵营、镇民角色或外来者角色，即使你已死亡。"
 - English joins the two parts with "&" (good and as a Townsfolk or Outsider); Chinese lists three alternatives (good alignment, Townsfolk character, or Outsider character).
 - 中文说明: 英文用“&”连接两部分（善良阵营，以及镇民或外来者角色）；中文列出三个并列的选项（善良阵营、镇民角色或外来者角色）。
+- Ruling: 2026-12-12, the owner, in chat. Follow English, as offered: registering as good and as a Townsfolk or Outsider go together. / 依照英文（按所给选项）：被当作善良阵营与被当作镇民或外来者角色是一起的。
 
 **spy.3** · clarification · could change play: possibly
 
@@ -740,6 +748,7 @@ Notes from the comparison:
 - Chinese: "如果任何角色的能力会探查或影响镇民角色或外来者角色，间谍可能会被那名角色当作是一个特定的镇民或外来者角色。"
 - English covers abilities that "detect" Townsfolk or Outsiders; Chinese covers abilities that "detect or affect" them.
 - 中文说明: 英文涵盖“探查”镇民或外来者的能力；中文涵盖“探查或影响”它们的能力。
+- Ruling: 2026-12-12, the owner, in chat. Align: the Spy might register as a specific Townsfolk or Outsider to abilities that detect or affect Townsfolk or Outsiders; the English How to Run (spy.4) already says "detects or affects". / 对齐合并：对于探查或影响镇民或外来者角色的能力，间谍可能会被当作一个特定的镇民或外来者角色；英文的运行说明（spy.4）本就写作“探查或影响”。
 
 **spy.4** · how to run · could change play: possibly
 
@@ -747,6 +756,7 @@ Notes from the comparison:
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且间谍因此被选中为目标时，由你决定间谍被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "good characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Spy is the target.
 - 中文说明: 英文把说书人的选择限定在探查或影响“善良角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且间谍是目标时都适用。
+- Ruling: 2026-12-12, the owner, in chat. Follow English: the Storyteller chooses the character and alignment the Spy registers as each time the Spy is targeted by an ability that detects or affects good characters. / 依照英文：每当间谍成为探查或影响善良角色的能力的目标时，由说书人决定间谍被当作哪种角色和哪种阵营。
 
 **spy.5** · only in chinese · could change play: yes
 
@@ -825,12 +835,16 @@ Notes from the comparison:
 - English: "If five or more players are alive when the Imp kills themself at night, the Scarlet Woman must become the new Imp."
 - Chinese: "（前提是，红唇女郎此时能力正常生效）"
 - Chinese adds the condition that this applies only if the Scarlet Woman's ability is working at that moment; the English sentence has no such condition.
+- 中文说明: 中文补充了一个条件：只有当红唇女郎此时能力正常生效时才适用；英文的这句话没有这个条件。
+- Ruling: 2026-12-12, the session under D52. Align: if the Imp kills itself with five or more players alive, the Scarlet Woman becomes the new Imp, provided her ability is working at that moment, as the general rules on abilities already give. / 对齐合并：小恶魔自杀时若有五名或更多玩家存活，红唇女郎成为新的小恶魔，前提是她此时能力正常生效，这本就是一般能力规则的结果。
 
 **scarletwoman.2** · how to run · could change play: possibly
 
 - English: "mark the Scarlet Woman with the '''IS THE DEMON''' reminder"
 - Chinese: "交换恶魔与红唇女郎的角色，并用红唇女郎的“是恶魔”标记标记原恶魔"
 - English (and the Chinese How to Run) mark the Scarlet Woman with IS THE DEMON; the Chinese reminder-token section additionally recommends swapping the characters of the dead Demon and the Scarlet Woman and putting the IS THE DEMON reminder on the original Demon.
+- 中文说明: 英文（以及中文的运行说明）用“是恶魔”标记标记红唇女郎；中文的提示标记部分另外建议交换已死恶魔与红唇女郎的角色，并把“是恶魔”标记放在原恶魔旁。
+- Ruling: 2026-12-12, the session under D52. Align: the Scarlet Woman becomes the Demon. The Chinese token swap with the IS THE DEMON reminder is a recommended way to record this in a physical Grimoire; the engine records the change of character itself, not the tokens. / 对齐合并：红唇女郎变成恶魔。中文所述的交换标记并放置“是恶魔”提示标记，是在实体魔典中记录这一变化的推荐做法；引擎记录的是角色变化本身，而不是标记。
 
 **scarletwoman.3** · only in chinese · could change play: unsure
 
@@ -851,18 +865,24 @@ Notes from the comparison:
 - English: "If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman becomes the Scarlet Woman again."
 - Chinese: "如果即将出现两名存活的恶魔，其中之一是由红唇女郎转变的，则红唇女郎变成的恶魔会变回红唇女郎。"
 - In the Al-Hadikhia jinx English says "two Demons"; Chinese says "two living Demons".
+- 中文说明: 在哈迪寂亚的相克规则中，英文说“两名恶魔”；中文说“两名存活的恶魔”。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: in the Al-Hadikhia jinx only living Demons count; the Scarlet Woman becomes the Scarlet Woman again only if there would be two living Demons, one of them the Scarlet Woman. / 依照中文：在哈迪寂亚的相克规则中只计算存活的恶魔；只有即将出现两名存活的恶魔、其中之一是红唇女郎时，红唇女郎才变回红唇女郎。
 
 **scarletwoman.6** · clarification · could change play: unsure
 
 - English: "If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman remains the Scarlet Woman."
 - Chinese: "如果即将出现两名存活的恶魔，其中之一是由红唇女郎转变的，红唇女郎不会变成恶魔。"
 - In the Fang Gu jinx English says "two Demons"; Chinese says "two living Demons".
+- 中文说明: 在方古的相克规则中，英文说“两名恶魔”；中文说“两名存活的恶魔”。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: in the Fang Gu jinx only living Demons count; the Scarlet Woman stays the Scarlet Woman only if there would be two living Demons, one of them the Scarlet Woman. / 依照中文：在方古的相克规则中只计算存活的恶魔；只有即将出现两名存活的恶魔、其中之一是红唇女郎时，红唇女郎才不会变成恶魔。
 
 **scarletwoman.7** · clarification · could change play: unsure
 
 - English: "If Lil' Monsta dies with 5 or more players alive, the Scarlet Woman babysits Lil' Monsta for the rest of the game."
 - Chinese: "如果在五名及以上的玩家存活时照看小怪宝的玩家死亡，之后红唇女郎必须要一直照看小怪宝。"
 - English triggers when "Lil' Monsta dies"; Chinese triggers when "the player babysitting Lil' Monsta dies".
+- 中文说明: 英文的触发条件是“小怪宝死亡”；中文的触发条件是“照看小怪宝的玩家死亡”。
+- Ruling: 2026-12-12, the owner, in chat. Align: the two triggers are the same event. Lil' Monsta is a Demon not bound to one character: a Minion babysits it, and who babysits may change from night to night. By the game rules, the death of the player babysitting it right now is Lil' Monsta dying. Owner's note: "lil' monsta is a special demon that doesn't bind with a specific character, the minions take care of it on each night and it might transfer from one to another. You should differentiate the concept that 'the one taking care of him right now dies' always leads to lil' monsta dies, this is about the game rules." / 对齐合并：两种触发条件是同一事件。小怪宝是一个不与某个角色绑定的恶魔：由爪牙照看它，照看者每晚可能变化。按照游戏规则，此刻照看它的玩家死亡就是小怪宝死亡。所有者的说明（原文为英文）：小怪宝是一个特殊的恶魔，不与特定角色绑定，爪牙每晚照看它，它可能从一名爪牙转到另一名爪牙；应当分清这个概念：“此刻照看它的人死亡”总是导致小怪宝死亡，这属于游戏规则。
 
 **scarletwoman.8** · only in chinese · could change play: possibly
 
@@ -961,6 +981,8 @@ Notes from the comparison:
 - English: "If the Leviathan nominates and executes an Innkeeper-protected player, good wins."
 - Chinese: "如果利维坦提名并处决了旅店老板上个夜晚保护的其中一名玩家，善良阵营获胜。"
 - In the Leviathan jinx (and identically in the Riot jinx) the English says "an Innkeeper-protected player"; the Chinese says "one of the players the Innkeeper protected the previous night". The English does not say which night's protection counts, while both pages say the protection marker is removed at dawn.
+- 中文说明: 在利维坦的相克规则中（暴乱的相克规则也相同），英文说“受旅店老板保护的玩家”；中文说“旅店老板上个夜晚保护的其中一名玩家”。英文没有说明哪一晚的保护算数，而两边的页面都说保护标记在黎明时移除。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: in the Leviathan and Riot jinxes, good wins if the Leviathan nominates and executes one of the players the Innkeeper protected the previous night. / 依照中文：在利维坦和暴乱的相克规则中，如果利维坦提名并处决了旅店老板上个夜晚保护的其中一名玩家，善良阵营获胜。
 
 **innkeeper.2** · only in chinese · could change play: possibly
 
@@ -981,12 +1003,16 @@ Notes from the comparison:
 - English: "At dawn, remove the '''SAFE''' reminders."
 - Chinese: "移除时机：在黎明时，或旅店老板死亡或离场时。"
 - The Chinese says the "cannot die" reminders are removed at dawn or when the Innkeeper dies or leaves play, and likewise the DRUNK reminder at dusk or when the Innkeeper dies or leaves ("移除时机：在黄昏时，或旅店老板死亡或离场时。"). The English gives only dawn and dusk.
+- 中文说明: 中文说“不会死亡”提示标记在黎明时、或旅店老板死亡或离场时移除，“醉酒”提示标记同样在黄昏时、或旅店老板死亡或离场时移除。英文只给出黎明和黄昏。
+- Ruling: 2026-12-12, the session under D52. Align: the protection ends at dawn and the drunkenness at dusk, and both also end when the Innkeeper dies or leaves play, as ruled for poisoner.2. / 对齐合并：保护在黎明结束，醉酒在黄昏结束；旅店老板死亡或离场时两者也都结束，与 poisoner.2 的裁定一致。
 
 **innkeeper.5** · clarification · could change play: unsure
 
 - English: "They are also safe from death caused by Outsiders, Minions, Townsfolk, and Travellers."
 - Chinese: "受保护的玩家也不会因为外来者、爪牙、镇民和旅行者的能力而死亡。"
 - The English says protected players are safe from death "caused by" those character types; the Chinese says they do not die "because of the abilities of" those character types. The Chinese wording is narrower if a death can be caused by such a character other than through an ability.
+- 中文说明: 英文说受保护的玩家不会因这些类型的角色“造成”的死亡而死亡；中文说他们不会因这些类型角色的“能力”而死亡。如果这类角色能以能力之外的方式造成死亡，中文的说法范围更窄。
+- Ruling: 2026-12-12, the session under D52. Align: the protected players cannot die that night, whatever the cause; the sentence naming the character types only gives examples. / 对齐合并：受保护的玩家当晚不会死亡，无论死因为何；列举角色类型的那句话只是举例。
 
 ### gambler (Gambler / 赌徒)
 
@@ -1339,18 +1365,21 @@ No difference found.
 - English: "If the Demon dies by execution, the game continues."
 - Chinese: "如果最后一名存活的恶魔死于处决，游戏继续。"
 - Chinese says "the last living Demon"; English says "the Demon".
+- 中文说明: 中文说“最后一名存活的恶魔”；英文说“恶魔”。
 
 **mastermind.2** · ability · could change play: unsure
 
 - English: "If the Demon dies by execution (ending the game), play for 1 more day."
 - Chinese: "如果恶魔因为死于处决而因此导致游戏结束时，再额外进行一个夜晚和一个白天。"
 - English ability says "1 more day"; Chinese ability says "one more night and one more day". (The English summary elsewhere speaks of "this extra night and day".)
+- 中文说明: 英文的能力说“再进行1个白天”；中文的能力说“再额外进行一个夜晚和一个白天”。（英文在别处的概述中说的是“这个额外的夜晚和白天”。）
 
 **mastermind.3** · clarification · could change play: unsure
 
 - English: "A Mastermind that has their ability keeps it if the Vigormortis dies."
 - Chinese: "**[[亡骨魔]]：如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。"
 - The Vigormortis jinx applies in English to "a Mastermind that has their ability", and in Chinese to a Mastermind "killed by the Vigormortis".
+- 中文说明: 在亡骨魔的相克规则中，英文适用于“拥有能力的主谋”，中文适用于“被亡骨魔杀死的”主谋。
 
 **mastermind.4** · only in chinese · could change play: possibly
 
@@ -1380,18 +1409,23 @@ No difference found.
 - English: "But when the Pukka sobers up, the poison resumes and kills the player at night."
 - Chinese: "在普卡醉酒期间，虽然造谣者不再中毒，但不会因此移除造谣者的中毒标记，并在普卡恢复清醒的时候立刻让原本选择的造谣者重新中毒。"
 - Chinese adds, in a note to the second example, that the earlier victim is not poisoned while the Pukka is drunk, is poisoned again the moment the Pukka sobers up, and that the player chosen while drunk is skipped because the kill only looks at the last successfully poisoned player. English only says the poison "resumes".
+- 中文说明: 中文在第二个例子的注释中补充：普卡醉酒期间，之前的目标不再中毒；普卡恢复清醒的那一刻，该玩家立刻重新中毒；普卡醉酒时选择的玩家会被跳过，因为致死只看最后一个成功中毒的玩家。英文只说中毒“恢复”。
+- Ruling: 2026-12-12, the session under D52. Align: while the Pukka is drunk, its earlier victim is not poisoned but stays marked, and is poisoned again the moment the Pukka sobers up; the kill looks only at the last player the Pukka successfully poisoned. / 对齐合并：普卡醉酒期间，之前的目标不中毒但保留标记，普卡恢复清醒时立即重新中毒；致死只看普卡最后一个成功中毒的玩家。
 
 **pukka.4** · how to run · could change play: unsure
 
 - English: "Each night except the first, the other player marked '''POISONED dies'''"
 - Chinese: "除了首个夜晚以外的每个夜晚，其他标有普卡的“中毒”提示标记的玩家死亡——将“死亡”提示标记放置到这些玩家的角色标记旁"
 - English speaks of "the other player" (singular); Chinese says "these players" (这些玩家, plural) and specifies the Pukka's own POISONED reminder.
+- 中文说明: 英文说“另一名玩家”（单数）；中文说“这些玩家”（复数），并指明是普卡自己的“中毒”提示标记。
 
 **pukka.5** · ability · could change play: unsure
 
 - English: "The previously poisoned player dies then becomes healthy."
 - Chinese: "'''上个因你的能力中毒的玩家会死亡并恢复健康。'''"
 - Chinese specifies the previous player poisoned "by your ability"; English says "the previously poisoned player" without that qualifier.
+- 中文说明: 中文指明是上一个“因你的能力”中毒的玩家；英文说“之前中毒的玩家”，没有这个限定。
+- Ruling: 2026-12-12, the session under D52. Align: the player who dies is the previous player poisoned by the Pukka's ability; poisoning from other sources does not count. / 对齐合并：死亡的是上一个因普卡能力中毒的玩家；其他来源的中毒不算。
 
 **pukka.6** · only in chinese · could change play: possibly
 
@@ -1641,6 +1675,7 @@ No difference found.
 - English: "Once per game, at night, choose a good character: gain that ability. If this character is in play, they are drunk."
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择一个善良角色：你获得该角色的能力。"
 - The Chinese ability line says "you may choose" (你可以选择); the English ability line says "choose" with no "may". Both run sections let the Philosopher decline on a given night.
+- 中文说明: 中文的能力说“你可以选择”；英文的能力说“选择”，没有“可以”。两边的运行说明都允许哲学家在某个夜晚放弃选择。
 
 **philosopher.2** · only in chinese · could change play: yes
 
