@@ -964,6 +964,7 @@ Notes from the comparison:
 - English: "Each night, wake the Sailor. They point at any player."
 - Chinese: "让水手指向任意一名存活玩家。"
 - The English "How to Run" says the Sailor points at any player; the Chinese says any alive player. (Both ability texts say an alive player.)
+- Ruling: 2026-12-12, the session under D52. Align: the Sailor chooses an alive player, as both ability lines say; prompting a new choice when the Sailor points at a dead player only enforces that, as ruled for chambermaid.1. / 对齐合并：水手选择一名存活的玩家，两边的能力都如此；指向已死亡的玩家时提醒重新选择只是执行这一限制，与 chambermaid.1 的裁定一致。
 
 **sailor.2** · only in chinese · could change play: possibly
 
@@ -1058,18 +1059,21 @@ Notes from the comparison:
 - English: "the Demon, if chosen, learns who you are then doesn't wake tonight."
 - Chinese: "如果你选中了恶魔，他会得知你是驱魔人，但他当晚不会因其自身能力而被唤醒。"
 - The English ability text says the chosen Demon "doesn't wake tonight" without qualification; the Chinese ability text says the Demon does not wake tonight "due to their own ability". (The English "How to Run" section separately says the Demon still wakes for other characters' abilities.)
+- Ruling: 2026-12-12, the session under D52. Align: a Demon chosen by the Exorcist learns who the Exorcist is and is not woken that night to use its own ability; it is still woken if another character's ability needs it, as both pages' How to Run say. / 对齐合并：被驱魔人选中的恶魔会得知谁是驱魔人，并且当晚不会因其自身能力而被唤醒；如果其他角色的能力需要，仍会被唤醒，两边页面的运行说明都如此。
 
 **exorcist.2** · how to run · could change play: possibly
 
 - English: "Later tonight, do not wake the Demon."
 - Chinese: "当晚的后续时段中，不要因为恶魔的自身能力唤醒恶魔。"
 - The English instruction is an unqualified "do not wake the Demon"; the Chinese instruction is "do not wake the Demon for the Demon's own ability". Both pages follow this with a paragraph saying the Demon may still be woken by other characters' abilities.
+- Ruling: 2026-12-12, the session under D52. Align: later that night the Storyteller does not wake the chosen Demon for its own ability but may wake it for other characters' abilities, as ruled for exorcist.1. / 对齐合并：当晚后续时段中，说书人不因恶魔的自身能力唤醒被选中的恶魔，但可以因其他角色的能力唤醒它，与 exorcist.1 的裁定一致。
 
 **exorcist.3** · clarification · could change play: unsure
 
 - English: "Each night, the Exorcist chooses a player."
 - Chinese: "除首个夜晚以外的每个夜晚，驱魔人都需要选择一名玩家。"
 - The English summary bullet says "Each night"; the Chinese bullet says "each night except the first". (Both ability texts carry the asterisk and both "How to Run" sections say except the first night.)
+- Ruling: 2026-12-12, the session under D52. Align: the Exorcist chooses a player each night except the first, as both ability lines (night*) and both How to Run sections say; the English summary's "Each night" is shorthand. / 对齐合并：驱魔人在除首个夜晚以外的每个夜晚选择一名玩家，两边的能力（夜晚*）和两边的运行说明都如此；英文概要中的“每个夜晚”只是简写。
 
 **exorcist.4** · only in chinese · could change play: possibly
 
@@ -1340,6 +1344,7 @@ No difference found.
 - English: "Each night, wake the Devil's Advocate. They point at any player. Put the Devil's Advocate to sleep."
 - Chinese: "如果魔鬼代言人选择了他上一夜曾选择的玩家或已死亡的玩家，提醒他更换目标。"
 - Chinese instructs the Storyteller to make the Devil's Advocate choose again if they pick last night's player or a dead player. The English How to Run section has no such step (the restriction itself appears in the English summary).
+- Ruling: 2026-12-12, the session under D52. Align: the Devil's Advocate chooses a living player other than last night's, as both ability lines say; prompting a new choice when they pick last night's player or a dead player only enforces that, as ruled for chambermaid.1. / 对齐合并：魔鬼代言人选择一名存活且与上个夜晚不同的玩家，两边的能力都如此；选择了上一夜选过的玩家或已死亡的玩家时提醒更换目标只是执行这一限制，与 chambermaid.1 的裁定一致。
 
 **devilsadvocate.3** · only in chinese · could change play: possibly
 
@@ -1360,6 +1365,7 @@ No difference found.
 - English: "The Devil's Advocate protects the {{Good|Grandmother}}."
 - Chinese: "[[魔鬼代言人]]保护了[[教父]]。"
 - The protected character in the example is the Grandmother in English and the Godfather (教父) in Chinese. The stated outcome (executed but remains alive) is the same.
+- Ruling: 2026-12-12, the session under D52. Follow English, as the owner ruled poisoner.5: the player the Devil's Advocate protects in the example is the Grandmother; that player is executed but remains alive, the same outcome as in the Chinese. / 依照英文，与所有者对 poisoner.5 的裁定一致：例子中魔鬼代言人保护的玩家是祖母；该玩家被处决但依然存活，与中文的结果相同。
 
 ### assassin (Assassin / 刺客)
 
