@@ -99,8 +99,16 @@
     - Counting an execution as a death, or a death as an execution; the two are separate facts and both must hold.
   interactions:
     - A death by execution at night is TB-UNDERTAKER-DAY-EXECUTION. What an execution is, and when it causes death, is the general rule of executions.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.undertaker fixtures (not woken after a night death, a day
+      without execution or a Slayer kill; woken after an execution) with
+      en-wiki-undertaker and zh-wiki-undertaker. Not reachable in Trouble Brewing,
+      so not covered: exile. Unbuilt: the build has not run this promotion.
 
 - id: TB-UNDERTAKER-DAY-EXECUTION
   ruleset: tb

@@ -189,5 +189,15 @@
     - Treating a Fabled as any player's character, or as good or evil.
   interactions:
     - No Fabled has vocabulary or rules yet; a game that needs one stops.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-fabled-as-player-character-refused and compared it with en-wiki-glossary
+      and zh-wiki-glossary (Fabled, 传奇角色) and en-wiki-character-types. The
+      refusal is overdetermined, as the fixture says (the Angel is also off the
+      script and the counts are wrong); in Trouble Brewing every Fabled is off
+      the script, so no setup can isolate this rule's refusal. Unbuilt: the
+      build has not run this promotion.

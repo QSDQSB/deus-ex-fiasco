@@ -79,5 +79,14 @@
     - Removing an Outsider, adding a Townsfolk, or otherwise undoing the setup change when the Baron dies, becomes drunk or poisoned, or changes character.
   interactions:
     - A player who becomes the Baron during the game adds no Outsiders (GEN-ABILITY-SQUARE-BRACKETS).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb/state.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.baron-executed-setup-not-reverted, tb.baron-poisoned-setup-not-reverted
+      and tb.setup-baron-becomes-imp-no-adjustment with en-wiki-baron (Summary,
+      first bullet) and zh-wiki-baron (角色简介). Not reachable in Trouble Brewing,
+      so not covered: a player becoming the Baron mid-game. Unbuilt: the build
+      has not run this promotion.

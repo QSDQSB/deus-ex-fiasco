@@ -32,8 +32,16 @@
   interactions:
     - Whether another win condition met at the same time comes first is the general rule of how the game ends and who wins, not this one.
     - With Travellers alive, three alive players would already meet evil's win condition, so the Travellers must be exiled first (en-inferred-mayor, mayor.3, with zh-wiki-mayor, 角色简介, fourth bullet); that is the general rule of how the game ends.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.mayor wins-three-alive, dead-three-alive,
+      no-win-after-executing-dead-player, poisoned-during-day and tied-vote with
+      en-wiki-mayor and zh-wiki-mayor. Not reachable in Trouble Brewing, so not
+      covered: Travellers. Unbuilt: the build has not run this promotion.
 
 - id: TB-MAYOR-WIN-SETTLED-BY-DAY
   ruleset: tb
@@ -130,8 +138,15 @@
     - The Mayor dying of that attack after all.
   interactions:
     - Whether the substitute can die is decided as if they had been the target of the killing ability (TB-MAYOR-SUBSTITUTE), so a sober and healthy Soldier is safe (TB-SOLDIER-SAFE), a Monk-protected player is safe (TB-MONK-PROTECTS), and a dead player cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.mayor fixtures with a dead, a Soldier and a Monk-protected
+      substitute with en-wiki-mayor and zh-wiki-mayor. Unbuilt: the build has not
+      run this promotion.
 
 - id: TB-MAYOR-SUBSTITUTE
   ruleset: tb

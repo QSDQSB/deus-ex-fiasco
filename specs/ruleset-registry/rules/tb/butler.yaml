@@ -36,8 +36,18 @@
     - The Storyteller or the engine choosing in the player's place.
   interactions:
     - The effect of the choice is TB-BUTLER-MASTER, or nothing under TB-BUTLER-MALFUNCTION.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.butler first-night-chooses-master (self and a non-player
+      refused), chooses-same-master-two-nights, master-ends-at-dusk-dead-master-chosen,
+      executed-master-ends (dead Butler not woken), poisoned-chooses-no-master and
+      tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen
+      with en-wiki-butler and zh-wiki-butler and the ruling on butler.1. Unbuilt:
+      the build has not run this promotion.
 
 - id: TB-BUTLER-MASTER
   ruleset: tb

@@ -26,8 +26,17 @@
   interactions:
     - Which players are neighbors is TB-CHEF-DEAD-NEIGHBORS-COUNT.
     - A drunk or poisoned Chef is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared the tb.chef fixtures (one-pair, run-of-three, pair-across-last-and-first,
+      zero-pairs, poisoned-chef-shown-false-number, poisoned-neighbor-still-counted,
+      drunk Chef, and the Recluse and Spy cases) with en-wiki-chef and zh-wiki-chef.
+      Not reachable in Trouble Brewing, so not covered: Travellers. Unbuilt: the
+      build has not run this promotion.
 
 - id: TB-CHEF-DEAD-NEIGHBORS-COUNT
   ruleset: tb
