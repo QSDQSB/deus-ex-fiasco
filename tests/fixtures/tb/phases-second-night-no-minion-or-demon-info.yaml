@@ -1,0 +1,141 @@
+id: tb.phases-second-night-no-minion-or-demon-info
+title: With seven players, Minion and Demon info come on night 1 only; night 2 follows the other-nights side and starts with the Poisoner
+ruleset: tb
+rules: [GEN-PHASE-NIGHT-ORDER, GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, GEN-PHASE-ALTERNATE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seven players: p1 Empath, p2 Soldier, p3 Poisoner, p4
+    Virgin, p5 Ravenkeeper, p6 Imp, p7 Undertaker. Night 1 uses the first-night
+    side (en-wiki-glossary, Night sheet; GEN-PHASE-NIGHT-ORDER): dusk, Minion
+    info, Demon info (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, seven or more
+    players, night 1 only), the Poisoner, the Empath, dawn (zh-wiki-night-order,
+    首个夜晚, D26). The Poisoner chooses the Virgin. The Empath's alive neighbours
+    are p2 (clockwise, D61) and p7, both good, so 0 is the only legal number.
+    Nobody died, so dawn is followed by the announcement that nobody died. Day 1
+    follows (GEN-PHASE-ALTERNATE); nominations are opened and closed with none
+    made, so no execution, and night 2 begins at the signal. Night 2 uses the
+    other-nights side (zh-wiki-rules-summary 二、1, "如果这不是游戏过程中的首个夜晚，使用“其他夜晚”这一面的行动顺序"),
+    which has no Minion info or Demon info (zh-wiki-night-order, 其他夜晚; both
+    entries forbid them on any night but the first). Its first entry with work
+    to do here is the Poisoner (投毒者, before 小恶魔); the Ravenkeeper did not die.
+    So after dusk of night 2 the Poisoner is asked directly, and the Virgin's
+    poisoning has ended at that dusk (TB-POISONER-ENDS).
+assumptions:
+  - Seven players of five Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - Player lists are in seat order, which is also the order of the player ids; the `minions` lists name every Minion.
+  - The options of ShowDemonInfo are listed in alphabetical order of the character id; the source fixes the set, not the order.
+  - At dawn the Dawn event is committed before the announcement that nobody died.
+  - "The only decision pending at the start of day 1 is the call for nominations, and the next night's CloseEyes is pending only after nominations close (zh-wiki-rules-summary 三、2 and 三、3)."
+  - Once nominations are open, Nominate and CloseNominations are both pending, in that order; Nominate is matched only by its prompt type and day.
+  - "At the night 2 signal the events are, in order: DayEnded for day 1, Dusk for night 2, then the poisoning's end (D68)."
+  - Events of nominations and of the end of the day are matched without their cited rules; phase and character events cite the rule their vocabulary file names.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: poisoner, p4: virgin, p5: ravenkeeper, p6: imp, p7: undertaker }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p3], demon: p6 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p3], demon: p6 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p6
+            minions: [p3]
+            options: [butler, chef, drunk, fortuneteller, investigator, librarian, mayor, monk, recluse, saint, slayer, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [washerwoman, fortuneteller, butler] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p6, minions: [p3], bluffs: [washerwoman, fortuneteller, butler] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5, p6, p7] }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p7, options: [0] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 0 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: NominationsOpened, day: 1 }
+      pending:
+        - prompt: { type: Nominate, day: 1 }
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: CloseNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: NominationsClosed, day: 1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 has no Minion info or Demon info; the Poisoner is the first to act.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DayEnded, day: 1 }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5, p6, p7] }

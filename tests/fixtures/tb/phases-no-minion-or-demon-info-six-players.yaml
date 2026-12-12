@@ -1,0 +1,53 @@
+id: tb.phases-no-minion-or-demon-info-six-players
+title: With six players, the first night gives no Minion info and no Demon info; the Poisoner is the first to act
+ruleset: tb
+rules: [GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Both GEN-PHASE-MINION-INFO and GEN-PHASE-DEMON-INFO apply
+    only "if there are seven or more players" (en-wiki-glossary, Minion info and
+    Demon info; zh-wiki-glossary, 爪牙信息 and 恶魔信息, "七人及以上"; zh-wiki-night-order,
+    "如果有七名或更多玩家"), and both entries forbid giving them with fewer. Six
+    players: p1 Empath, p2 Soldier, p3 Poisoner, p4 Saint, p5 Imp, p6 Virgin.
+    After dusk of night 1, the first entry of the first-night order
+    (zh-wiki-night-order, 首个夜晚, D26) with something to do is therefore the
+    Poisoner (投毒者); the Soldier, Saint, Imp and Virgin have no first-night entry
+    and the Empath comes after the Poisoner. No Minion info or Demon info is
+    pending or committed, and a confirmation of Minion info is refused.
+assumptions:
+  - Six players of three Townsfolk, one Outsider, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - The options of PoisonerChooses are listed in seat order, which is also the order of the player ids.
+  - An answer of another decision's type is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: poisoner, p4: saint, p5: imp, p6: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Six players, so straight from dusk to the Poisoner.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5, p6] }
+  - note: There is no Minion info to confirm.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: MinionInfoShown }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

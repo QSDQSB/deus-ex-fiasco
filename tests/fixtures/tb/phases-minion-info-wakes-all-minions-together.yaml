@@ -1,0 +1,105 @@
+id: tb.phases-minion-info-wakes-all-minions-together
+title: With two Minions, Minion info is one entry showing both Minions the Minions and the Demon, and the Demon learns both Minions
+ruleset: tb
+rules: [GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, GEN-PHASE-NIGHT-ORDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Ten players: p01 Soldier, p02 Poisoner, p03 Virgin, p04
+    Ravenkeeper, p05 Imp, p06 Undertaker, p07 Scarlet Woman, p08 Mayor, p09
+    Slayer, p10 Monk. Two Minions, p02 and p07. GEN-PHASE-MINION-INFO: the
+    Minions learn which other players are Minions and which player is the Demon
+    (en-wiki-glossary, Minion info; zh-wiki-glossary, 爪牙信息), and all the Minions
+    are woken at the same time (en-inferred-rules-summary
+    phases-of-a-day-and-a-night.2 with zh-wiki-rules-summary 二、2,
+    "(1)同时唤醒所有的爪牙"); GEN-PHASE-NIGHT-ORDER says it is still one entry. So
+    after dusk there is one decision, not one per Minion, naming both Minions
+    and the Demon p05. GEN-PHASE-DEMON-INFO: the Demon then learns which players
+    are the Minions, both of them (en-wiki-glossary, Demon info;
+    zh-wiki-night-order 恶魔信息 "指向所有爪牙"), and is shown three good characters
+    not in play. Trouble Brewing's good characters (script-tool-roles, edition
+    tb, townsfolk and outsider) less the seven in play (soldier, virgin,
+    ravenkeeper, undertaker, mayor, slayer, monk) leave ten options. In the
+    first-night order (zh-wiki-night-order, 首个夜晚, D26) none of the others
+    acts before the Poisoner: the Scarlet Woman, Monk, Undertaker, Ravenkeeper,
+    Soldier, Virgin, Mayor, Slayer and Imp have no first-night entry. So the
+    Poisoner comes next, with every player as an option.
+assumptions:
+  - Ten players of seven Townsfolk, two Minions and one Demon are an accepted setup; the setup counts are not pinned as text.
+  - The `minions` lists name every Minion, the woken Minions included, in seat order (also the order of the player ids).
+  - The options of ShowDemonInfo are listed in alphabetical order of the character id; the source fixes the set, not the order.
+  - The Drunk counts as a good character not in play and so is an option.
+  - The Scarlet Woman, which has no vocabulary, does not stop the engine on the first night, since she has no first-night entry.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: soldier
+    p02: poisoner
+    p03: virgin
+    p04: ravenkeeper
+    p05: imp
+    p06: undertaker
+    p07: scarletwoman
+    p08: mayor
+    p09: slayer
+    p10: monk
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: One Minion info entry for both Minions.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p02, p07], demon: p05 }
+  - note: Confirmed once, for both Minions; then Demon info names both Minions.
+    input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p02, p07], demon: p05 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p05
+            minions: [p02, p07]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, recluse, saint, washerwoman]
+  - note: The Monk is in play.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [empath, chef, monk] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [empath, librarian, recluse] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p05, minions: [p02, p07], bluffs: [empath, librarian, recluse] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p02, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] }
