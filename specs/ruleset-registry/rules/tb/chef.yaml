@@ -125,5 +125,23 @@
   interactions:
     - An exception to TB-CHEF-ONE-ALIGNMENT-PER-READING.
     - Applies only to a sober and healthy Chef; a drunk or poisoned Chef is offered every number as false information (TB-CHEF-PAIRS, GEN-DRUNK-POISON-FALSE-INFO).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-recluse-between-evil-told-beforehand,
+      tb.chef-recluse-between-evil-told-beforehand-storyteller-picks-count,
+      tb.chef-recluse-between-evil-not-told-registers-evil,
+      tb.chef-recluse-between-evil-not-told-registers-good and
+      tb.chef-poisoned-recluse-between-evil-no-question-any-number against
+      en-inferred-chef chef.1 with zh-wiki-chef 范例 (the note to the fourth
+      example), under the ruling on chef.1 and D86: with the Recluse between
+      two evil players the Storyteller is asked first whether the players were
+      told, and no other answer is taken for it; not told, one registration
+      gives 2 or 0 and 1 is refused; told, ChefLearns offers exactly 0, 1 and
+      2 with no registration asked or committed, and 3 is refused; a poisoned
+      Chef is asked neither question and may be shown 1. The same case with
+      the Spy as the misregistering player is not exercised. Unbuilt: no
+      shell, so the fixtures were not run for this promotion.

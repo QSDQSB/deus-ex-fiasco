@@ -77,8 +77,23 @@
   forbidden:
     - Good winning because one of several Demons died while another is alive.
     - Leaving a good Demon out of the count.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.imp.new-imp-executed-good-wins and
+      tb.scarletwoman.four-alive-imp-executed-good-wins against
+      en-inferred-rules-summary how-the-game-ends-and-who-wins.4 with
+      zh-wiki-rules-summary 四、游戏结束, and the ruling on .3: after the Imp
+      kills themself and the Poisoner becomes the Imp, no win is committed
+      while that second Demon lives; good wins only when it too is executed,
+      and when the only Demon dies with four alive. Not reachable in Trouble
+      Brewing, so not covered: two Demons alive at once (a new Imp or the
+      Scarlet Woman only replaces a dead one), and a good Demon, which D87
+      makes unreachable (the Recluse is never offered as the new Imp).
+      Unbuilt: no shell, so the fixtures were not run for this promotion.
 
 - id: GEN-END-EVIL-WINS
   ruleset: tb
