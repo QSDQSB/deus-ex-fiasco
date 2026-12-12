@@ -1,0 +1,113 @@
+# The Slayer (Trouble Brewing). Kept apart (D52): the Slayer's public choice;
+# the death it causes when the chosen player is an alive Demon; the ability
+# being spent, which is not the Slayer losing their character; and a public
+# claim by a player who has no Slayer ability, which does nothing. Not
+# registered: the Lleech jinx (slayer.2), whose Demon is in none of the three
+# base scripts; when the NO ABILITY reminder is removed (slayer.3,
+# en-inferred-slayer), Grimoire housekeeping with no effect in play, since a
+# dead Slayer has no ability anyway (GEN-DEATH-LOSES-ABILITY); the advice to let
+# the group discuss before the Slayer chooses.
+
+- id: TB-SLAYER-CHOICE
+  ruleset: tb
+  title: Once per game, during the day, the Slayer's player may publicly choose a player
+  source:
+    ref: en-wiki-slayer
+    locator: How to Run, first paragraph
+    quote: "During the day, the Slayer can declare that they wish to use their ability. If so, the Slayer points at any player."
+  sourceZh:
+    ref: zh-wiki-slayer
+    locator: 运作方式, first paragraph
+    quote: "在白天时，猎手可以宣布他想要使用他的能力。如果他这么做了，让猎手指向任意一名玩家。"
+  timing: >-
+    At any time during a day (en-wiki-slayer, Summary, first bullet, "The
+    Slayer can choose to use their ability at any time during the day"), by an
+    alive Slayer who has not spent the ability. Follows the ruling on
+    slayer.1: using the ability is optional.
+  required:
+    - The use is public; the Storyteller records the declaration and the chosen player.
+    - Exactly one player is chosen.
+    - The choice is recorded as the Slayer's whether or not the Slayer's ability works at that moment.
+  permitted:
+    - The Slayer's player chooses any player, alive or dead.
+    - The Slayer's player never uses the ability.
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place, or prompting the Slayer to use the ability.
+    - A use at night.
+  interactions:
+    - The effect is TB-SLAYER-KILLS-DEMON; either way the ability is spent under TB-SLAYER-SPENT.
+  status: UNIMPLEMENTED
+
+- id: TB-SLAYER-KILLS-DEMON
+  ruleset: tb
+  title: If the player the Slayer chose is an alive Demon, they die; otherwise nothing happens
+  source:
+    ref: en-wiki-slayer
+    locator: How to Run, first paragraph
+    quote: "If the chosen player is an alive Demon, declare that the chosen player '''dies'''—put a shroud on their character token in the Grimoire. If the chosen player is not an alive Demon, say \"Nothing happens.\""
+  sourceZh:
+    ref: zh-wiki-slayer
+    locator: 运作方式, first paragraph
+    quote: "如果被选择的玩家是一名存活的恶魔，宣布那名玩家死亡——在魔典中那名玩家的角色标记上放置一枚帷幕标记。如果被选择的玩家不是一名存活的恶魔，宣布“无事发生”。"
+  timing: >-
+    At once, when the Slayer's choice (TB-SLAYER-CHOICE) is recorded and the
+    Slayer has their ability (en-wiki-slayer, Summary, "the Demon dies
+    immediately").
+  required:
+    - If the chosen player is alive and is, or registers to the Slayer's ability as, a Demon, they die (GEN-DEATH-DIES), as a death caused by the Slayer's ability.
+    - Otherwise nothing happens, and the Storyteller says so publicly.
+    - The death is its own event, separate from the choice, and cites the choice as its cause.
+    - Whether a player who may register as a Demon (such as the Recluse) does so for this choice is asked of the Storyteller under that player's rule (en-wiki-slayer, Examples, second example).
+  forbidden:
+    - A death when the chosen player is dead, even a dead Demon (en-wiki-slayer, Summary, "Even if the Slayer chooses a dead Imp, nothing happens, because a dead player can't die again.").
+    - A death when the Slayer is drunk or poisoned as they choose (en-wiki-states, "A drunk Slayer cannot slay anybody").
+    - Revealing the dead player's character (en-wiki-slayer, Summary, "The players do not learn the identity of the dead player.").
+  interactions:
+    - The Demon's death may end the game under the general rule of how the game ends and who wins.
+  status: UNIMPLEMENTED
+
+- id: TB-SLAYER-SPENT
+  ruleset: tb
+  title: Once the Slayer has chosen, the ability is spent, even if it had no effect or the Slayer was drunk or poisoned
+  source:
+    ref: en-wiki-slayer
+    locator: Summary, third bullet
+    quote: "A Slayer that uses their ability while poisoned or drunk may not use it again."
+  sourceZh:
+    ref: zh-wiki-slayer
+    locator: 角色简介, third bullet
+    quote: "处于醉酒或中毒状态下且使用了自己能力的猎手将无法再次使用他的能力。"
+  timing: When the Slayer's choice (TB-SLAYER-CHOICE) is recorded, whatever its effect.
+  required:
+    - The Slayer has no ability for the rest of the game (en-wiki-slayer, How to Run, "Either way, '''the Slayer loses their ability'''"; en-wiki-glossary, "Once per game").
+    - The Slayer's character is still the Slayer.
+    - This holds whether the Slayer was sober and healthy, drunk or poisoned (zh-wiki-slayer, 提示标记, 失去能力, "不论猎手是否醉酒中毒，都要放置该标记。").
+  forbidden:
+    - A second use of the ability by the same player.
+    - Restoring the ability when the Slayer becomes sober or healthy.
+  status: UNIMPLEMENTED
+
+- id: TB-SLAYER-CLAIM-WITHOUT-ABILITY
+  ruleset: tb
+  title: A public Slayer shot by a player without the Slayer's ability does nothing
+  source:
+    ref: en-wiki-slayer
+    locator: How to Run, the example box, first paragraph
+    quote: "If a player is bluffing as the Slayer and declares they wish to use their ability, act as if they were indeed the Slayer—allow time for discussion, let them make the decision, and act like you're fiddling with tokens in your Grimoire, then say “Nothing happens.”"
+  sourceZh:
+    ref: zh-wiki-slayer
+    locator: 运作方式, the example box, first paragraph
+    quote: "如果一名玩家谎称自己是猎手并想要使用自己的能力，如同他真的是猎手一样配合他进行表演——允许短暂的讨论时间，让他做出自己的决定，然后你装作在魔典中摆弄标记的样子，并说“无事发生”。"
+  timing: >-
+    During a day, when a player who is not the Slayer, or a Slayer who has
+    spent the ability, publicly declares using it (en-wiki-slayer, Summary,
+    "a player who's pretending to be the Slayer may pretend to use the Slayer
+    ability"). A Slayer who has spent it has no ability to use
+    (en-wiki-glossary, Once per game, "they cannot use this ability again").
+  required:
+    - The claim and the chosen player are recorded as a public claim, not as a use of the Slayer's ability.
+    - Nothing happens, and the Storyteller says so publicly, as for a Slayer whose choice is not an alive Demon.
+  forbidden:
+    - A death, or any other effect, from the claim, even if the chosen player is the Demon (en-wiki-slayer, Examples, third example).
+    - Revealing that the claimant has no Slayer ability.
+  status: UNIMPLEMENTED
