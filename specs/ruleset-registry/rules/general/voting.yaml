@@ -49,7 +49,8 @@
     - Whose hand was up. The engine cannot see the table; the Storyteller records who voted.
   interactions:
     - A dead player's vote counts only if they still have their vote token, and spends it (GEN-DEATH-ONE-VOTE).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-VOTE-NOMINEE-MAY-VOTE
   ruleset: tb
@@ -72,7 +73,8 @@
     - A nominee who raises their hand has voted on their own nomination, under the same limits as any other voter (GEN-DEATH-ONE-VOTE).
   forbidden:
     - Refusing a vote because the voter is the nominee.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-VOTE-ALIVE-ANY-NUMBER
   ruleset: tb
@@ -95,4 +97,5 @@
     - Refusing an alive player's vote because they voted earlier that day.
   interactions:
     - A dead player's limit is GEN-DEATH-ONE-VOTE. Limits a character's own ability sets on its player's vote are that character's rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

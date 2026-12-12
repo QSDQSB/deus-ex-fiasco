@@ -37,7 +37,8 @@
     - Making a nominee about to die whose count does not exceed every other count today, ties included (GEN-EXEC-TIE).
   interactions:
     - The vote count itself, and who may vote, are the rules of voting and GEN-DEATH-ONE-VOTE.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-TIE
   ruleset: tb
@@ -56,7 +57,8 @@
     - A later nominee becomes about to die only with more votes than the tied count, and at least half the alive players (zh-wiki-rules-summary, "接下来被提名玩家的得票数必须超过原本打平的票数，你才能宣布那名玩家即将被处决。").
   forbidden:
     - Executing either tied player, or choosing between them.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-AT-CLOSE
   ruleset: tb
@@ -126,7 +128,8 @@
     - Committing the death without the execution, or the execution as the death.
   interactions:
     - An executed player who is already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-NOT-DEATH
   ruleset: tb
@@ -165,7 +168,8 @@
     - No death is committed (GEN-DEATH-CANNOT-DIE-AGAIN).
   forbidden:
     - Allowing another execution that day because the executed player was already dead.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-ANNOUNCED
   ruleset: tb
@@ -184,7 +188,8 @@
     - For an executed player who dies, this announcement is the announcement of the death (GEN-DEATH-ANNOUNCED-NOT-HOW); no second one is made. This is a design choice (D52, the simpler of two equal options), not quoted.
   forbidden:
     - Naming any player's character (GEN-DEATH-CHARACTER-NOT-REVEALED).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-ENDS-DAY
   ruleset: tb
