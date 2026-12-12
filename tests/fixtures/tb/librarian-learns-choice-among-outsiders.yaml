@@ -1,0 +1,125 @@
+id: tb.librarian-learns-choice-among-outsiders
+title: With two Outsiders in play, either may be marked OUTSIDER, each only as their own character, and the other may be WRONG
+ruleset: tb
+rules: [TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Nine players
+    in seats 1 to 9: p1 Librarian, p2 Empath, p3 Mayor, p4 Butler, p5 Soldier,
+    p6 Saint, p7 Poisoner, p8 Imp, p9 Virgin (five Townsfolk, two Outsiders,
+    one Minion, one Demon). After CloseEyes and Dusk (D70), seven or more
+    players means Minion info, then Demon info (zh-wiki-night-order, 首个夜晚,
+    爪牙信息 and 恶魔信息), showing the actual Minion p7 and Demon p8 (D73), as in
+    tb.phases-minion-and-demon-info-seven-players; chef, monk and slayer are
+    good Trouble Brewing characters not in play. Then 投毒者 (who chooses the
+    Imp), 图书管理员, 共情者; the Butler acts later (管家, after 占卜师). At the
+    Librarian's place both p4 and p6 are Outsiders, and nobody may register as
+    one (no Spy). The Storyteller "chooses which player is marked OUTSIDER among
+    those allowed" (TB-LIBRARIAN-LEARNS, permitted), so both are options, each
+    with only their own character: "the character shown is that Outsider"
+    (required; en-wiki-librarian, How to Run, "Show the character token marked
+    OUTSIDER"). "0" may not be shown (TB-LIBRARIAN-ZERO, forbidden). Showing
+    the Butler's player as the Saint, or the Saint's as the Butler, is refused
+    (TB-LIBRARIAN-LEARNS, forbidden). The Saint's player is marked with the
+    Butler's player WRONG, "any other character token" including another
+    Outsider's. The Empath p2 is then offered only 0 (p3 clockwise, D61, and
+    p1, both good).
+assumptions:
+  - LibrarianLearns lists its options in seat order.
+  - The options of ShowDemonInfo are not asserted; the DemonInfoShown answer follows tb.phases-minion-and-demon-info-seven-players.
+  - Minion info is a DeliveryConfirmation citing GEN-PHASE-MINION-INFO and Demon info a StorytellerDecision citing GEN-PHASE-DEMON-INFO, as in that fixture.
+  - As in tb.librarian-learns-the-outsider-in-play for the Librarian's decision kind, the Poisoner's events and the setup counts (D75 as given in the task, nine players 5/2/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: mayor, p4: butler, p5: soldier, p6: saint, p7: poisoner, p8: imp, p9: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p7], demon: p8 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p7], demon: p8 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt: { type: ShowDemonInfo, demon: p8, minions: [p7] }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, monk, slayer] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p8, minions: [p7], bluffs: [chef, monk, slayer] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p7 } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p8 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p7, target: p8 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p8, poisoner: p7 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p4, characters: [butler] }
+              - { marked: p6, characters: [saint] }
+            zero: false
+  - note: The Butler's player is not the Saint.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p6, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint's player is not the Butler.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p6, wrong: p4, character: butler } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Outsiders are in play, so "0" is refused.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller picks the Saint, with the Butler's player as WRONG.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p6, wrong: p4, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p6, wrong: p4, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

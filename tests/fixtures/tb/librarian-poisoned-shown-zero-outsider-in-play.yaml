@@ -1,0 +1,79 @@
+id: tb.librarian-poisoned-shown-zero-outsider-in-play
+title: A poisoned Librarian may be shown "0" although an Outsider is in play
+ruleset: tb
+rules: [TB-LIBRARIAN-MALFUNCTION-ZERO, TB-LIBRARIAN-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Six players
+    in seats 1 to 6: p1 Librarian, p2 Empath, p3 Saint, p4 Poisoner, p5 Mayor,
+    p6 Imp (three Townsfolk, one Outsider, one Minion, one Demon). CloseEyes
+    and Dusk (D70), no Minion or Demon info with six players, then 投毒者,
+    图书管理员, 共情者 (zh-wiki-night-order, 首个夜晚, D26). The Poisoner chooses the
+    Librarian, who becomes poisoned. A sober Librarian could not be shown "0"
+    here (TB-LIBRARIAN-ZERO, forbidden: the Saint is in play), but
+    en-inferred-librarian, librarian.3 (zh-wiki-librarian, 规则细节, second
+    bullet): "for a drunk or poisoned Librarian the Storyteller may in some
+    cases also give information such as "0" to confuse the information", so
+    zero is true (TB-LIBRARIAN-MALFUNCTION-ZERO, permitted) and it is the
+    Storyteller's choice, not the engine's (forbidden). Showing a Townsfolk as
+    the Outsider is still refused (TB-LIBRARIAN-MALFUNCTION, forbidden). The
+    Storyteller shows "0", which is accepted and recorded. The Empath p2,
+    sober, is then offered only 0 (p3 clockwise, D61, and p1, both good).
+assumptions:
+  - The options of the poisoned Librarian's prompt are not asserted, for the reasons given in tb.librarian-poisoned-shown-false-outsider.
+  - That this "0" was false information is not asserted; LibrarianShownZero has no field for it (see the report on TB-LIBRARIAN-MALFUNCTION-ZERO, required).
+  - '"In some cases" (librarian.3) is read as the Storyteller''s discretion, not as a condition the engine checks; the passage names no condition beyond the Librarian being drunk or poisoned.'
+  - As in tb.librarian-learns-the-outsider-in-play for the Librarian's decision kind, the Poisoner's events and the setup counts (six players 3/1/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, zero: true }
+  - note: The Mayor is a Townsfolk; a poisoned Librarian is still shown an Outsider.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p2, character: mayor } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint is in play; the Storyteller shows "0".
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShownZero, librarian: p1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

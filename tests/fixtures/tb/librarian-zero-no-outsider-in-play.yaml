@@ -1,0 +1,81 @@
+id: tb.librarian-zero-no-outsider-in-play
+title: With no Outsider in play and nobody who may register as one, a sober Librarian may only be shown "0"
+ruleset: tb
+rules: [TB-LIBRARIAN-ZERO, TB-LIBRARIAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, language-differences.md, the
+    vocabulary and existing fixtures, never implementation code. Five players
+    in seats 1 to 5: p1 Librarian, p2 Empath, p3 Soldier, p4 Poisoner, p5 Imp
+    (three Townsfolk, no Outsider, one Minion, one Demon). CloseEyes and Dusk
+    (D70), no Minion or Demon info with five players, then 投毒者 (who chooses
+    the Imp), 图书管理员, 共情者 (zh-wiki-night-order, 首个夜晚, D26). Nobody is an
+    Outsider and nobody may register as one (no Spy, no Recluse), so
+    TB-LIBRARIAN-ZERO applies: "(Or that zero are in play.)" (en-wiki-librarian,
+    ability line; zh-wiki-librarian, 角色能力), and "如果说书人由于场上无外来者而未放置这两个标记，
+    则对图书管理员展示手势“0”" (zh-wiki-librarian, 运作方式; en-inferred-librarian,
+    librarian.1). No player may be marked OUTSIDER, so the prompt has no
+    options and allows "0"; it still waits for the Storyteller's confirmation
+    (required). Two players and an Outsider not in play, or a Townsfolk shown
+    as an Outsider, are refused (TB-LIBRARIAN-LEARNS, forbidden, "a character
+    that the player marked OUTSIDER neither has nor registers as"). "0" is
+    accepted and recorded. The Empath p2 is then offered only 0 (p3
+    clockwise, D61, and p1, both good).
+assumptions:
+  - The Librarian's prompt is LibrarianLearns with empty options and zero true, as the vocabulary's doc comment describes the fields; the decision is a StorytellerDecision and its rule id is not asserted.
+  - As in tb.librarian-learns-the-outsider-in-play for the Poisoner's events and the setup counts (five players 3/0/1/1).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: soldier, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: LibrarianLearns, librarian: p1, options: [], zero: true }
+  - note: The Saint is not in play.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p4, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Soldier is a Townsfolk, not an Outsider.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p4, character: soldier } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShownZero, librarian: p1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }
