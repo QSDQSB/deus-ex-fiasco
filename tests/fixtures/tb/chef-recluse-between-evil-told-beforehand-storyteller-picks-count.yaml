@@ -1,0 +1,85 @@
+id: tb.chef-recluse-between-evil-told-beforehand-storyteller-picks-count
+title: With a Recluse between two evil players and the players told beforehand, the Storyteller picks the Chef's number among 0, 1 and 2, with no registration asked
+ruleset: tb
+rules: [TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Extends the
+    scenario of tb.chef-recluse-between-evil-told-beforehand past the answer
+    it stops before. Six players (3/1/1/1, D75), seats 1 to 6: p1 Chef, p2
+    Imp, p3 Recluse, p4 Scarlet Woman, p5 Empath, p6 Soldier; the Recluse sits
+    between two evil players, the case of en-wiki-chef, Examples, fourth
+    example, and zh-wiki-chef, 范例, with its note. After dusk (D70), six
+    players so no Minion or Demon info, the Storyteller is first asked whether
+    the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND,
+    adjudication) and answers "told". Then D86 (the owner, 2026-12-12): the
+    engine "offers every count of evil pairs that some choice of per-pair
+    registrations of the Spy and Recluse could produce, and the Storyteller
+    picks the number directly; no registration events are committed for that
+    reading". Neighbouring pairs (D61, the last seat next to the first): p1-p2
+    (Chef good), p2-p3, p3-p4, p4-p5 (Empath good), p5-p6, p6-p1. Only p2-p3
+    and p3-p4 can be evil pairs, each according to how the Recluse registers
+    in that pair (TB-RECLUSE-REGISTERS-EVIL): good in both gives 0, evil in one
+    gives 1 (the source example), evil in both gives 2. So ChefLearns offers
+    0, 1 and 2, and 3 is refused. The Storyteller picks 1: ChefShown alone is
+    committed, with no RecluseRegisteredAlignment. Then the Empath (共情者 after
+    厨师, zh-wiki-night-order 首个夜晚, D26): alive neighbours p6 (clockwise,
+    D61) and p4, neither a Spy nor a Recluse, so no registration is asked; the
+    Scarlet Woman is evil and the Soldier good, so 1 only (TB-EMPATH-COUNT).
+assumptions:
+  - "The ChefToldBeforehand decision and event are matched as in tb.chef-recluse-between-evil-not-told-registers-evil, without kind or cited rules."
+  - "ChefLearns lists its numbers in ascending order; the source fixes the set, not the order."
+  - "The Chef is sober and healthy here, so the options are exactly those per-pair registrations can produce; what a drunk or poisoned Chef in the same seat would be offered is not asserted."
+  - "The Empath's prompt fields are as in tb.phases-first-night-order-then-dawn; its kind and rule are not asserted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: Told beforehand, so the Storyteller picks the number directly among every count the per-pair registrations could give (D86); no registration is asked.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: true }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
+  - note: Only two pairs could be evil, so no registrations give 3.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Recluse evil in one pair and good in the other, as in the source example; no registration event is committed.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }

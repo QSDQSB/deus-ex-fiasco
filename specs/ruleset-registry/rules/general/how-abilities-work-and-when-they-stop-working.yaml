@@ -275,7 +275,10 @@
   forbidden:
     - Refusing an act no rule forbids.
     - Treating a gap in what the engine implements as a rule that forbids.
-  status: UNIMPLEMENTED
+  interactions:
+    - The engine's earlier script-only and Red Herring limits, which no registered rule stated, are now rules (D84 on the registration and false-information rules and GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS; D83 on TB-FORTUNETELLER-RED-HERRING-SETUP); no `shortcut:` in the ruleset refuses an act.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-ANY-PLAYER
   ruleset: tb

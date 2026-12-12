@@ -1,0 +1,125 @@
+id: tb.fortuneteller.spy-chosen-as-red-herring-shown-yes
+title: The Spy is offered among the Red Herring options and chosen; the Fortune Teller choosing the Spy is then shown "yes"
+ruleset: tb
+rules: [TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75, GEN-SETUP-TYPE-COUNTS): p1 Fortune Teller, p2 Spy, p3 Imp,
+    p4 Soldier, p5 Virgin. D83 (the owner, 2026-12-12): "the Red Herring's
+    options are the players who are actually good plus the Spy", because
+    TB-FORTUNETELLER-RED-HERRING-SETUP says "a good player" (en-wiki-fortuneteller,
+    How to Run, "by any good character token"; zh-wiki-fortuneteller, 运作方式,
+    "任意善良角色标记旁") and the Spy may register as good (TB-SPY-REGISTERS-GOOD).
+    So with a sober Fortune Teller the game opens (D80) with ChooseRedHerring
+    alone, its options p1, p2, p4, p5 in seat order (the Fortune Teller
+    included, en-wiki-fortuneteller Summary, second bullet); the Imp p3 is
+    still refused. The Storyteller picks the Spy p2: RedHerringChosen, then
+    CloseEyes for night 1. After dusk (D70), five players so no Minion or Demon
+    info; first-night order 占卜师 then 间谍 (zh-wiki-night-order, 首个夜晚, D26;
+    the Imp, Soldier and Virgin have no first-night entry).
+    TB-FORTUNETELLER-CHOICE offers all five players; p1 chooses p2 and p4.
+    TB-FORTUNETELLER-LEARNS, required, "the Red Herring always does" register
+    as a Demon (en-wiki-fortuneteller, ability line, "There is a good player
+    that registers as a Demon to you"), and the Red Herring stays the same
+    player while that player's alignment does not change
+    (TB-FORTUNETELLER-RED-HERRING-STAYS); the Spy's actual alignment does not
+    change. So "yes" is the only answer for a sober and healthy Fortune
+    Teller, still a pending decision (D4), and "no" is refused. No Spy
+    registration is asked: nothing the Spy may register as (good or evil; a
+    Townsfolk, an Outsider or the Spy, never a Demon, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+    forbidden) changes that answer (D65, D76). Then the sober Spy is shown the
+    Grimoire, only "True" (TB-SPY-SEES-GRIMOIRE, TB-SPY-GRIMOIRE-MALFUNCTION),
+    then dawn, nobody died, day 1 waits for nominations.
+assumptions:
+  - "Choosing the Spy as the Red Herring commits only RedHerringChosen, with no Spy registration event; D83 makes the Spy an option directly, and choosing the Red Herring is preparing the night, not an ability detecting the Spy."
+  - "No Spy registration is asked before FortuneTellerLearns; the Spy, as Red Herring, gives 'yes' whatever it registers as (see the basis). If the engine is meant to ask whether the Spy still registers as good for each reading, D83 does not say so and this expectation should be revisited by a ruling, not by the engine's output."
+  - "Option lists of players are in seat order, as in tb.fortuneteller.red-herring-setup-good-players-only; decision kinds and cited rules are as there."
+  - "FortuneTellerShown is matched without its cited rules, as in tb.fortuneteller.red-herring-setup-good-players-only."
+  - "The Spy's Grimoire prompt, the dawn events and the day-1 decision are as in tb.phases-first-night-order-then-dawn."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: spy, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - note: The Spy is among the Red Herring options (D83).
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p2, p4, p5] }
+  - note: The Imp is evil and cannot register as good.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller makes the Spy the Red Herring; then night 1 waits for eyes closed.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p2 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The Fortune Teller chooses the Spy and the Soldier.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p4], options: ["Yes"] }
+  - note: The Spy is the Red Herring, so "no" is not the true answer.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Yes; then the Spy sees the Grimoire.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p2, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

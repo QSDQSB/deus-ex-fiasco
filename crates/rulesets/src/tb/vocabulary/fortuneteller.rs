@@ -60,7 +60,7 @@ pub enum FortuneTellerEvent {
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum FortuneTellerPrompt {
     /// Choose the Red Herring of `fortune_teller`. `options` are the good
-    /// players, the Fortune Teller included.
+    /// players, the Fortune Teller included, and the Spy (D83).
     ChooseRedHerring {
         fortune_teller: PlayerId,
         options: Vec<PlayerId>,

@@ -91,6 +91,23 @@
     - Telling the players which characters are in play.
   interactions:
     - How many of each type is GEN-SETUP-TYPE-COUNTS.
+    - A game is contained within its script, a hard rule (D84); this rule is its setup instance. Each character is held by at most one player (GEN-SETUP-NO-DUPLICATE-CHARACTERS).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
+
+- id: GEN-SETUP-NO-DUPLICATE-CHARACTERS
+  ruleset: tb
+  title: Each character is held by at most one player at setup
+  source:
+    houseRule: D85, the owner, 2026-12-12
+  timing: At setup, when the Storyteller enters the characters in play (GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS).
+  required:
+    - No two players of the setup have the same character.
+  forbidden:
+    - Accepting a setup that gives two players the same character; the engine refuses it (INVALID_SETUP).
+  interactions:
+    - The owner's ground is that the tokens are drawn from one box with one token of each character (en-wiki-setup, Secretly Choose Characters, "Take all of the Townsfolk character tokens out of the chosen edition box"); the pinned text does not state the limit itself, so it is recorded as a house rule.
+    - The Townsfolk the Drunk thinks they are is a separate limit (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY, D56).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb/state.rs
 

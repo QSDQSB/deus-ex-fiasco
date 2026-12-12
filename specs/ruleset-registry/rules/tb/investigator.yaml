@@ -115,11 +115,11 @@
   timing: When TB-INVESTIGATOR-LEARNS is resolved while the Investigator is drunk or poisoned.
   required:
     - The Investigator is woken and shown two players and a character as usual.
-    - The character shown is a Minion character.
+    - The character shown is a Minion character of the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12).
   permitted:
     - The Storyteller shows the wrong players (players who do not have the Investigator's reminder tokens), the wrong character, or both (en-inferred-investigator, investigator.4, "may learn the wrong players ..., or learn the wrong character, or both"), or true information.
   forbidden:
-    - Showing a character that is not a Minion.
+    - Showing a character that is not a Minion, or one that is not on the script (D84).
     - The engine choosing between true and false information.
   interactions:
     - An exception to what TB-INVESTIGATOR-LEARNS requires of a sober and healthy Investigator; that a drunk or poisoned player may get false information is the general rule (D52).

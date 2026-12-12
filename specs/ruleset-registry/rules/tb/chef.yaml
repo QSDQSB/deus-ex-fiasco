@@ -107,12 +107,14 @@
   required:
     - Unless the Storyteller told the players beforehand, that player registers as one alignment for both pairs (TB-CHEF-ONE-ALIGNMENT-PER-READING), so the two pairs count together as 0 or 2.
   permitted:
-    - If the Storyteller told the players beforehand, the player may register differently in each pair, as in en-wiki-chef, Examples, fourth example ("The Chef learns a \"1\"").
+    - If the Storyteller told the players beforehand, the player may register differently in each pair, as in en-wiki-chef, Examples, fourth example ("The Chef learns a \"1\""). The engine then offers every number of evil pairs that some choice of per-pair registrations of the Spy and Recluse could produce, and the Storyteller picks the number directly; no registration is asked and no registration event is committed for that reading (D86, the owner, 2026-12-12).
   adjudication:
     - Whether the Storyteller told the players beforehand. The engine cannot observe it; the Storyteller states it.
   forbidden:
     - Assuming the players were told, or were not, without the Storyteller's statement.
+    - Offering, when the players were told, a number no choice of per-pair registrations could produce (D86).
   interactions:
     - An exception to TB-CHEF-ONE-ALIGNMENT-PER-READING.
+    - Applies only to a sober and healthy Chef; a drunk or poisoned Chef is offered every number as false information (TB-CHEF-PAIRS, GEN-DRUNK-POISON-FALSE-INFO).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs

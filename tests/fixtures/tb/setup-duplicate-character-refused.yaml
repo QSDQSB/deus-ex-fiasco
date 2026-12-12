@@ -1,0 +1,38 @@
+id: tb.setup-duplicate-character-refused
+title: A setup that gives two players the same character is refused
+ruleset: tb
+rules: [GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS, GEN-SETUP-NO-DUPLICATE-CHARACTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. D85 (the
+    owner, 2026-12-12): each character is held by at most one player at setup,
+    since the tokens are drawn from one box with one token of each character
+    (en-wiki-setup, Secretly Choose Characters, "Take all of the Townsfolk
+    character tokens out of the chosen edition box, and choose the appropriate
+    number"), so "a setup that gives two players the same character is refused
+    (INVALID_SETUP)". Six players, seats 1 to 6: p1 Chef, p2 Chef, p3 Empath,
+    p4 Recluse, p5 Poisoner, p6 Imp. Everything else is legal: six players is
+    3 Townsfolk, 1 Outsider, 1 Minion, 1 Demon (GEN-SETUP-TYPE-COUNTS, D75),
+    which this is counting each player's character; every character is of
+    edition "tb" in script-tool-roles (GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS,
+    D84); no character changes the setup; each player has one character
+    (GEN-SETUP-ONE-TOKEN-PER-PLAYER). The only ground for refusal is that p1
+    and p2 are both the Chef.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "No registered rule states D85 yet; the fixture cites GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS, the rule of choosing the characters from the edition box, as the nearest. If D85 is registered as its own rule or a clause of another, this fixture's rules should name it."
+  - "A refused setup is written as the existing setup refusals are, its first step expecting INVALID_SETUP."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: chef, p3: empath, p4: recluse, p5: poisoner, p6: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

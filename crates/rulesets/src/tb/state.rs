@@ -281,6 +281,19 @@ impl State {
                 vote_token: false,
             });
         }
+        // One token of each character in the box (GEN-SETUP-NO-DUPLICATE-CHARACTERS, D85).
+        for (index, player) in players.iter().enumerate() {
+            if players
+                .iter()
+                .take(index)
+                .any(|earlier| earlier.character == player.character)
+            {
+                problems.push(format!(
+                    "{} is given to more than one player (GEN-SETUP-NO-DUPLICATE-CHARACTERS). / {} 被分配给了不止一名玩家（GEN-SETUP-NO-DUPLICATE-CHARACTERS）。",
+                    player.character.0, player.character.0
+                ));
+            }
+        }
         for id in setup.characters.keys() {
             if !config.players.iter().any(|player| &player.id == id) {
                 problems.push(format!(
@@ -383,15 +396,14 @@ impl State {
 
     /// What the Spy may register as to an ability (D76,
     /// TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER): a Townsfolk, an Outsider, or
-    /// the Spy.
-    // shortcut: only the script's Townsfolk and Outsiders; the Spy's pages do not limit it to the script, so widen once that is ruled.
+    /// the Spy, of the script: a game is contained within its script (D84).
     pub fn spy_character_options() -> Vec<CharacterId> {
         script_characters(&[Team::Townsfolk, Team::Outsider], Some("spy"))
     }
 
     /// What the Recluse may register as to an ability (D64, D76,
-    /// TB-RECLUSE-REGISTERS-MINION-OR-DEMON): the Recluse, a Minion or a Demon.
-    // shortcut: only the script's Minions and Demon; widen once a limit to the script is ruled either way.
+    /// TB-RECLUSE-REGISTERS-MINION-OR-DEMON): the Recluse, a Minion or a Demon,
+    /// of the script: a game is contained within its script (D84).
     pub fn recluse_character_options() -> Vec<CharacterId> {
         script_characters(&[Team::Minion, Team::Demon], Some("recluse"))
     }

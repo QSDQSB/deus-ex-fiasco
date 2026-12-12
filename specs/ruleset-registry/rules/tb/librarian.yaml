@@ -99,11 +99,11 @@
   timing: When TB-LIBRARIAN-LEARNS is resolved while the Librarian is drunk or poisoned.
   required:
     - The Librarian is woken and shown information as usual.
-    - Where two players and a character are shown, the character is an Outsider character.
+    - Where two players and a character are shown, the character is an Outsider character of the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12).
   permitted:
     - The Storyteller shows the wrong players (players who do not have the Librarian's reminder tokens), the wrong character, or both (en-inferred-librarian, librarian.2, "may learn the wrong players ..., or learn the wrong character, or both"), or true information.
   forbidden:
-    - Showing a character that is not an Outsider.
+    - Showing a character that is not an Outsider, or one that is not on the script (D84).
     - The engine choosing between true and false information.
   interactions:
     - Showing "0" instead is TB-LIBRARIAN-MALFUNCTION-ZERO. That a drunk or poisoned player may get false information is the general rule (D52).

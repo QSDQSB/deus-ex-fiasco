@@ -66,17 +66,34 @@ fn the_poisoner_choosing_the_recluse_asks_no_registration() {
     assert_eq!(report.events[1]["event"]["type"], "PoisonedByPoisoner");
 }
 
+/// D86: told beforehand, the Chef is offered the counts from the pairs that
+/// must be evil (Imp and Poisoner) to those that may be (with the Spy and the
+/// Recluse), and nothing is asked about either.
 #[test]
-fn the_chef_stops_when_the_players_were_told_beforehand() {
-    let mut game = start(&["chef", "imp", "recluse", "scarletwoman", "mayor", "virgin"]);
-    let night = dusk(&mut game);
-    assert_eq!(night.pending[0]["prompt"]["type"], "ChefToldBeforehand");
-    let report = answer(
+fn the_chef_told_beforehand_is_offered_every_count_per_pair_registrations_give() {
+    let mut game = start(&[
+        "chef", "imp", "poisoner", "spy", "recluse", "mayor", "virgin", "soldier", "monk",
+        "slayer", "empath",
+    ]);
+    let mut night = dusk(&mut game);
+    for given in [
+        json!({ "type": "MinionInfoShown" }),
+        json!({ "type": "DemonInfoShown", "bluffs": ["washerwoman", "librarian", "investigator"] }),
+        json!({ "type": "PoisonerChose", "target": "p10" }),
+    ] {
+        night = answer(&mut game, &night, given);
+    }
+    let night = answer(
         &mut game,
         &night,
         json!({ "type": "ChefToldBeforehand", "told": true }),
     );
-    assert!(report.accepted && stopped(&report), "{report:?}");
+    assert!(night.accepted && !stopped(&night), "{night:?}");
+    assert_eq!(
+        night.pending[0]["prompt"]["type"], "ChefLearns",
+        "{night:?}"
+    );
+    assert_eq!(night.pending[0]["prompt"]["options"], json!([1, 2, 3]));
 }
 
 #[test]

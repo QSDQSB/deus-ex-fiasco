@@ -133,6 +133,7 @@
   forbidden:
     - The engine choosing what the Drunk learns, even where only one answer would keep the Drunk's belief.
     - Information outside the form that Townsfolk's ability gives, or outside the Drunk's belief (TB-DRUNK-BELIEF-SCOPE).
+    - Showing a character that is not on the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12).
   interactions:
     - A drunk or poisoned Drunk is treated the same way (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
   status: IMPLEMENTED_UNVERIFIED
