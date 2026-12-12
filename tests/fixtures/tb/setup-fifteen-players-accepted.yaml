@@ -1,0 +1,48 @@
+id: tb.setup-fifteen-players-accepted
+title: Fifteen players, the most who may draw from the bag, with nine Townsfolk, two Outsiders, three Minions and one Demon is accepted
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS, GEN-SETUP-OVER-FIFTEEN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column "15+": 9, 2, 3, 1; D75). GEN-SETUP-OVER-FIFTEEN (en-wiki-setup,
+    Secretly Choose Characters, "If there are more than fifteen players in this
+    game, then any excess players must volunteer to be Travellers.";
+    zh-wiki-rules-summary, "如果游戏中有超过15名玩家，那么超出这个数量的玩家必须自愿成为旅行者。"):
+    fifteen is not more than fifteen, so no player need be a Traveller and all
+    fifteen have characters from the bag. Types from script-tool-roles "team"
+    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Librarian, Investigator, Fortune
+    Teller, Undertaker, Virgin, Slayer, Soldier, Mayor Townsfolk; Recluse,
+    Butler Outsiders; Poisoner, Spy, Scarlet Woman Minions; Imp Demon. No
+    [square brackets]; one character per player. Accepted; the game opens on the
+    dusk signal of night 1 with nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+  - { id: p13, seat: 13, name: p13 }
+  - { id: p14, seat: 14, name: p14 }
+  - { id: p15, seat: 15, name: p15 }
+setup:
+  characters: { p1: washerwoman, p2: recluse, p3: librarian, p4: poisoner, p5: investigator, p6: fortuneteller, p7: spy, p8: undertaker, p9: butler, p10: virgin, p11: imp, p12: slayer, p13: scarletwoman, p14: soldier, p15: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

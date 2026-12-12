@@ -1,0 +1,95 @@
+id: tb.fortuneteller.imp-chosen-shown-yes
+title: On night 1 the Fortune Teller chooses the Imp and a good player who is not the Red Herring, and learns "yes", without learning which of the two
+ruleset: tb
+rules: [TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. The case of
+    en-wiki-fortuneteller, Examples, second example ("The Fortune Teller
+    chooses the Imp and the Empath, and learns a 'yes'."; zh-wiki-fortuneteller,
+    范例), with the Virgin in the Empath's place. Five players (3/0/1/1, D75): p1
+    Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier, p5 Virgin. Red
+    Herring p4, asked before night 1. Night 1 (first night included, "Each
+    night", en-wiki-glossary): dusk, no Minion or Demon info with five
+    players, the Fortune Teller. p1 chooses p3 and p5. p3 is a Demon, so the
+    only answer for a sober and healthy Fortune Teller is "yes"
+    (TB-FORTUNETELLER-LEARNS, How to Run), a pending decision even so (D4);
+    "no" is refused (forbidden, "Showing an answer other than the true one").
+    The Fortune Teller does not learn which is the Demon (Summary, first
+    bullet), and the answer has no place to say it, so an answer naming p3 is
+    refused.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - Decision kinds and cited rules as in tb.fortuneteller.red-herring-setup-good-players-only. FortuneTellerShown cites TB-FORTUNETELLER-LEARNS alone when the answer rests only on a Demon chosen.
+  - An answer with a field the vocabulary does not have is refused as INVALID_INPUT.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p3, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p3, p5] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p3, p5], options: ["Yes"] }
+  - note: The Imp is a Demon; "no" is false and the Fortune Teller is sober and healthy.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Fortune Teller is not told which of the two is the Demon.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes", demon: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

@@ -1,0 +1,56 @@
+id: tb.setup-drunk-token-recorded-apart
+title: The player who drew a Townsfolk token in the Drunk's place has the Drunk as their character and that Townsfolk only as what they think they are
+ruleset: tb
+rules: [GEN-SETUP-DRUNK-TOKEN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-DRUNK-TOKEN (en-wiki-rules-explanation, Before the Game
+    Starts, "if you are the Drunk, you drew a different character token out of
+    the bag and only I know that you are actually the Drunk.";
+    zh-wiki-rules-explanation, 在游戏开始之前,
+    "你会从袋子里抽出一个镇民角色标记，只有说书人知道你实际上是酒鬼。"): required,
+    "The Drunk's player draws a Townsfolk token; that Townsfolk is the
+    character they think they are, and their character is the Drunk. The two
+    are recorded separately."; forbidden, "Recording the Townsfolk on the drawn
+    token as the player's character." p2 drew the Empath token in the Drunk's
+    place (the setup's `drunk` record; TB-DRUNK-SETUP), and the Empath is no
+    other player's character (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY). So the
+    Storyteller's view shows p2 with character drunk and thinks empath, and good
+    because the Drunk is an Outsider (GEN-TYPE-STARTING-ALIGNMENT, "the Drunk
+    starts good because the Drunk is an Outsider"); every other player thinks
+    nothing else. Counts by actual character: Chef, Monk, Soldier Townsfolk;
+    the Drunk; Poisoner; Imp, the D75 column for six (GEN-SETUP-TYPE-COUNTS).
+    The game opens on the dusk signal of night 1 with nothing committed
+    (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+  - The view lists every player in seat order (View's doc comment) and may be asserted on the opening step; PerceivedCharacter serialises as the bare character id, and an absent `thinks` as null.
+  - That the player is never told they are the Drunk (the entry's other forbidden case) cannot be observed here and is not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: drunk, p3: poisoner, p4: monk, p5: imp, p6: soldier }
+  drunk: [{ player: p2, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+      view:
+        players:
+          - { player: p1, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p2, character: drunk, thinks: empath, alignment: Good, life: Alive }
+          - { player: p3, character: poisoner, thinks: null, alignment: Evil, life: Alive }
+          - { player: p4, character: monk, thinks: null, alignment: Good, life: Alive }
+          - { player: p5, character: imp, thinks: null, alignment: Evil, life: Alive }
+          - { player: p6, character: soldier, thinks: null, alignment: Good, life: Alive }

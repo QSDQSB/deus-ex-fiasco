@@ -1,0 +1,86 @@
+id: tb.fortuneteller.recluse-with-imp-not-asked
+title: The Fortune Teller chooses the Recluse and the Imp; the answer is "yes" whatever the Recluse registers as, so its registration is not asked
+ruleset: tb
+rules: [TB-FORTUNETELLER-LEARNS, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Same game as
+    tb.fortuneteller.recluse-registers-as-imp-shown-yes: six players (3/1/1/1,
+    D75), p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Recluse, p5 Soldier,
+    p6 Virgin; Red Herring p6. p1 chooses p3 and p4. p3 is a Demon, so the
+    answer is "yes" ("If either chosen player is a Demon", en-wiki-fortuneteller,
+    How to Run) whatever p4 registers as. TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS
+    (house rule D65) and D76, "It is not asked when no possible answer changes
+    the options": no Recluse registration is asked, and the Fortune Teller's
+    decision follows the choice at once with "yes" as its only option (D4);
+    "no" is refused.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - Decision kinds and cited rules of the Fortune Teller as in tb.fortuneteller.red-herring-setup-good-players-only; FortuneTellerShown is matched without its cited rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: recluse, p5: soldier, p6: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p6 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5, p6] }
+  - note: With the Imp chosen, the Recluse's registration cannot change the answer and is not asked.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p3, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p3, p4], options: ["Yes"] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

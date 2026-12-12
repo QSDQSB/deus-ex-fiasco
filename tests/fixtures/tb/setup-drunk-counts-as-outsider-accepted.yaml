@@ -1,0 +1,43 @@
+id: tb.setup-drunk-counts-as-outsider-accepted
+title: Six players whose one Outsider is the Drunk, who drew a Townsfolk token, is accepted; the counts are of actual characters
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 6: 3, 1, 1, 1; D75). The Drunk is an Outsider (script-tool-roles,
+    drunk, team "outsider"; TB-DRUNK-IS-THE-DRUNK, "They are now an Outsider").
+    The Drunk is chosen among the characters and only then swapped for a
+    Townsfolk token (en-wiki-drunk, How to Run, "before putting character
+    tokens in the bag, remove the Drunk token and add a Townsfolk character
+    token"), so the counts are of the characters chosen, the Drunk among the
+    Outsiders (en-wiki-drunk, Tips & Tricks, "if there are more or fewer Outsiders than
+    you expected"). Here p1's character is the Drunk, who thinks they are the
+    Chef, no other player's character (TB-DRUNK-SETUP,
+    TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY); Empath, Soldier, Virgin Townsfolk;
+    Poisoner; Imp. Actual characters 3, 1, 1, 1: accepted, though the tokens
+    drawn are four Townsfolk. The game opens on the dusk signal of night 1 with
+    nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+  - The counts are of actual characters (the setup's `characters`), not of the tokens drawn, as tb.baron-drunk-counts-as-outsider-accepted also assumes for the Baron's adjusted counts.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: empath, p3: soldier, p4: virgin, p5: poisoner, p6: imp }
+  drunk: [{ player: p1, townsfolk: chef }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

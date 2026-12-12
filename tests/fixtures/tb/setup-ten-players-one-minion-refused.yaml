@@ -1,0 +1,34 @@
+id: tb.setup-ten-players-one-minion-refused
+title: Ten players with eight Townsfolk and one Minion is refused; ten players have two Minions
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 10: 7, 0, 2, 1; D75); forbidden, "Accepting a setup whose counts,
+    before the adjustments for [square brackets], are not the table's for its
+    number of players". Here: Washerwoman, Librarian, Investigator, Chef,
+    Empath, Fortune Teller, Undertaker, Monk Townsfolk (8), no Outsider,
+    Poisoner (1), Imp (1), from script-tool-roles "team". No [square brackets];
+    8, 0, 1, 1 must equal 7, 0, 2, 1, and does not. Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p1: washerwoman, p2: librarian, p3: investigator, p4: poisoner, p5: chef, p6: empath, p7: imp, p8: fortuneteller, p9: undertaker, p10: monk }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

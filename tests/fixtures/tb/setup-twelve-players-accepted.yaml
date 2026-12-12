@@ -1,0 +1,40 @@
+id: tb.setup-twelve-players-accepted
+title: Twelve players with seven Townsfolk, two Outsiders, two Minions and one Demon is accepted
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 12: 7, 2, 2, 1; D75). Types from script-tool-roles "team"
+    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Librarian, Investigator, Empath,
+    Fortune Teller, Undertaker, Monk Townsfolk; Saint, Butler Outsiders;
+    Scarlet Woman, Spy Minions; Imp Demon. No [square brackets]; one character
+    per player. Accepted; the game opens on the dusk signal of night 1 with
+    nothing committed (GEN-PHASE-DUSK, D70).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.baron-seven-players-two-outsiders-accepted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+setup:
+  characters: { p1: washerwoman, p2: saint, p3: librarian, p4: scarletwoman, p5: investigator, p6: empath, p7: butler, p8: fortuneteller, p9: imp, p10: undertaker, p11: spy, p12: monk }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

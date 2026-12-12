@@ -1,0 +1,37 @@
+id: tb.setup-drunk-counted-as-townsfolk-refused
+title: Seven players whose tokens drawn are five Townsfolk, one of them the Drunk's, is refused; actually there are four Townsfolk and one Outsider
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 7: 5, 0, 1, 1; D75). The Drunk is an Outsider (script-tool-roles,
+    drunk, team "outsider"; TB-DRUNK-IS-THE-DRUNK), chosen among the characters
+    before being swapped for a Townsfolk token (en-wiki-drunk, How to Run). Here
+    p1's character is the Drunk, who thinks they are the Chef; Empath, Soldier,
+    Virgin, Monk Townsfolk; Poisoner; Imp. The tokens drawn would be five
+    Townsfolk, one Minion, one Demon, the column for seven, but the actual
+    characters are 4, 1, 1, 1, and no character has [square brackets] that
+    adds an Outsider (the Minion is not the Baron). Forbidden, "Accepting a
+    setup whose counts ... are not the table's for its number of players":
+    refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+  - The counts are of actual characters (the setup's `characters`), not of the tokens drawn.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: drunk, p2: empath, p3: soldier, p4: virgin, p5: monk, p6: poisoner, p7: imp }
+  drunk: [{ player: p1, townsfolk: chef }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

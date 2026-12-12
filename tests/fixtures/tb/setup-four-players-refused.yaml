@@ -1,0 +1,29 @@
+id: tb.setup-four-players-refused
+title: A Trouble Brewing game of four players is refused
+ruleset: tb
+rules: [GEN-SETUP-TB-MIN-PLAYERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned sources and
+    specs/decisions.md; no implementation code was read and the engine was not
+    run. GEN-SETUP-TB-MIN-PLAYERS (en-wiki-setup, Choose An Edition, "You’ll
+    need five or more players for Trouble Brewing"; zh-wiki-rules-summary,
+    一、初始设置, 3, "《暗流涌动》需要五名或更多的玩家。"): required, "A Trouble
+    Brewing setup with fewer than five players is refused"; forbidden,
+    "Starting a Trouble Brewing game with four or fewer players". Four players,
+    each with one Trouble Brewing character (Soldier, Monk Townsfolk; Poisoner
+    Minion; Imp Demon). The D75 table has no column for four, so no
+    distribution could make it legal; the refusal rests on the player count.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as the existing setup refusals are (tb.drunk.setup-outsider-token-refused), its first step expecting INVALID_SETUP.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+setup:
+  characters: { p1: soldier, p2: monk, p3: poisoner, p4: imp }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }
