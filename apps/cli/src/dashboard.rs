@@ -21,8 +21,15 @@ pub(crate) fn missing_language(value: &Value, path: &str, out: &mut Vec<String>)
                     .and_then(Value::as_str)
                     .is_some_and(|s| !s.trim().is_empty())
             };
-            if (map.contains_key("en") || map.contains_key("zh")) && !(has("en") && has("zh")) {
+            let text = map.contains_key("en") || map.contains_key("zh");
+            if text && !(has("en") && has("zh")) {
                 out.push(format!("{path}: needs non-empty en and zh"));
+            }
+            // `{en: a, b, zh: c}` in YAML cuts the English at the comma and leaves a key `b` with no value.
+            if text && map.values().any(Value::is_null) {
+                out.push(format!(
+                    "{path}: a key has no value; quote a text that holds a comma"
+                ));
             }
             for (key, child) in map {
                 missing_language(child, &format!("{path}.{key}"), out);
@@ -444,6 +451,17 @@ mod tests {
                 "t.a[0]: needs non-empty en and zh",
                 "t.b: needs non-empty en and zh"
             ]
+        );
+    }
+
+    #[test]
+    fn an_unquoted_comma_in_a_text_is_refused() {
+        let strings: Value = serde_saphyr::from_str("a: {en: One, two, zh: 一}\n").expect("yaml");
+        let mut out = Vec::new();
+        missing_language(&strings, "t", &mut out);
+        assert_eq!(
+            out,
+            ["t.a: a key has no value; quote a text that holds a comma"]
         );
     }
 
