@@ -269,6 +269,8 @@
     - For an executed player who dies, this announcement is the announcement of the death (GEN-DEATH-ANNOUNCED-NOT-HOW); no second one is made. This is a design choice (D52, the simpler of two equal options), not quoted.
   forbidden:
     - Naming any player's character (GEN-DEATH-CHARACTER-NOT-REVEALED).
+  interactions:
+    - 'D91: when the death wins the game, GameWon follows at once (D72) and the win announcement replaces this one; no ExecutionAnnounced is committed.'
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
