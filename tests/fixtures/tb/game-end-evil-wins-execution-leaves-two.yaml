@@ -1,0 +1,209 @@
+id: tb.game-end-evil-wins-execution-leaves-two
+title: The game goes on with four and with three alive; executing a good player on day 2 leaves two alive and evil wins
+ruleset: tb
+rules: [GEN-END-EVIL-WINS, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. GEN-END-EVIL-WINS (en-wiki-glossary, Win, "Evil wins when
+    there are only two alive players, not including Travellers.";
+    zh-wiki-glossary, 获胜, "当仅有两名玩家存活时（旅行者的数量不计算在内），邪恶阵营获胜。";
+    zh-wiki-rules-summary, 四、游戏结束, "邪恶阵营可以通过恶魔杀死一名玩家或者处决了一名错误的玩家来赢得游戏胜利。")
+    is met when the day-2 execution kills p1 and leaves p2 and p4 alive. With
+    four alive after day 1 and three alive after night 2 the game continues
+    (ruling .7; en-wiki-glossary, Alive, "As long as three or more players
+    are alive, the game continues."), and good has not won while the Imp p4
+    is alive (GEN-END-GOOD-WINS, forbidden). GEN-END-TEAM-WINS: the win is its
+    own event naming Evil, nothing follows but the Storyteller's confirmation
+    that the win was declared (house rule D72). The road: no character has a
+    first-night entry and five players get no Minion or Demon info, so night 1
+    is dusk, dawn, nobody died. Day 1: p1 nominates p5 (the Scarlet Woman),
+    three of five vote, p5 is about to die, executed at the close and dies;
+    she is not the Demon, so no Demon-death rule applies; the execution is
+    announced and the day ends (GEN-EXEC-ANNOUNCED, GEN-EXEC-ENDS-DAY). Night
+    2 (zh-wiki-night-order, 其他夜晚): the Scarlet Woman's line is only for a
+    Scarlet Woman whose ability triggered, so the Imp is first; the Imp's
+    player chooses p3, the Undertaker, who is alive and not protected, so p3
+    dies (TB-IMP-CHOICE, TB-IMP-KILLS); the Ravenkeeper did not die and the
+    dead Undertaker is not woken (GEN-DEATH-NOT-WOKEN), so dawn comes and p3's
+    death is announced (GEN-PHASE-DAWN-ANNOUNCE). Day 2: only alive players
+    nominate (GEN-DEATH-CANNOT-NOMINATE), any player may be nominated
+    (GEN-NOM-ONCE-EACH); p2 nominates p1, p2 and p4 vote, which is at least
+    half of the three alive, so p1 is about to die and is executed and dies.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume. The citations of Died, DeathAnnounced and GameWon are not asserted.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT. On day 1 its may_vote is in counting order, clockwise ending with the nominee p5, which is also seat order. On day 2 the nominee is p1, where counting order and seat order differ, so may_vote is not asserted there; by GEN-VOTE-ALIVE-ANY-NUMBER and GEN-DEATH-ONE-VOTE it should hold all five players, the dead p3 and p5 still having their vote tokens.
+  - VoteTallied lists the voters as recorded (here also in counting order) and needed is half the alive players rounded up (3 of five, 2 of three).
+  - After a vote NominationsOpen is asked again with fresh options in seat order (D71, GEN-NOM-ONCE-EACH, GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE).
+  - ImpChooses is a PlayerAction citing TB-IMP-CHOICE, its options every player in seat order, dead ones included.
+  - A death in the night is announced after the Dawn event, as the nobody-died announcement is in earlier fixtures.
+  - When the death meets the win condition, GameWon follows the death directly; no ExecutionAnnounced or DayEnded is committed (D72; GameWon's doc comment, "Nothing follows but WinAnnounced").
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, and once confirmed the game is TERMINAL with nothing pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] }
+  - note: The Scarlet Woman is executed and dies; four are alive and the Imp lives, so nobody wins and the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-IMP-CHOICE
+          prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] }
+  - note: The Imp kills the Undertaker; three are alive, so the game goes on to day 2.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 2 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p1 }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p4], votes: 2, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 2 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 2, nominators: [p1, p4], nominees: [p2, p3, p4, p5] }
+  - note: The Soldier is executed and dies; only p2 and p4 are alive, so evil wins at once and the game ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: GameWon, team: Evil } }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-END-TEAM-WINS
+          prompt: { type: AnnounceWin, team: Evil }
+  - note: The game is over; no night follows the win.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

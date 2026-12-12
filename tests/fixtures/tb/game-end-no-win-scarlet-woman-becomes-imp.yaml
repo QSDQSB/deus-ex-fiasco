@@ -1,0 +1,128 @@
+id: tb.game-end-no-win-scarlet-woman-becomes-imp
+title: The Imp is executed with five alive and the Scarlet Woman becomes the Imp, so good does not win and the day ends as usual
+ruleset: tb
+rules: [GEN-END-GOOD-WINS, TB-SCARLETWOMAN-BECOMES-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. GEN-END-GOOD-WINS: good wins once no alive player's actual
+    character is a Demon; its interaction says a rule that makes another
+    player the Demon when the Demon dies is checked first, and then good does
+    not win. TB-SCARLETWOMAN-BECOMES-DEMON (en-wiki-scarletwoman, Summary,
+    "If there are five or more players just before the Demon dies ... then
+    the Scarlet Woman immediately becomes the Demon, and the game continues as
+    if nothing happened."; zh-wiki-scarletwoman, "那么红唇女郎会立刻变成恶魔，
+    游戏会如同恶魔尚未死亡一样继续进行。"): five are alive just before p5, the
+    Imp, dies by execution, and the Scarlet Woman p4 is alive, sober and
+    healthy, so her character changes at once to the Imp, her alignment
+    unchanged, and good does not win: p4 is an alive Demon. No GameWon is
+    committed, and the day goes on as without a win: the execution's
+    announcement (GEN-EXEC-ANNOUNCED, after the execution and the death) and
+    the end of the day (GEN-EXEC-ENDS-DAY, after the execution and its
+    announcement), then the Storyteller's signal for night 2 (GEN-PHASE-DUSK).
+    Evil has not won either: four players are alive (GEN-END-EVIL-WINS). The
+    road to day 1 is that of tb.nominations-open-on-day-one (same setup): no
+    character here has a first-night entry and five players get no Minion or
+    Demon info. On day 1 p1 nominates p5, three of five vote (at least half
+    the alive), so p5 is about to die (GEN-EXEC-ABOUT-TO-DIE) and is executed
+    at the close (GEN-EXEC-AT-CLOSE) and dies (GEN-EXEC-KILLS).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume; the Scarlet Woman's change cites TB-SCARLETWOMAN-BECOMES-DEMON alone, as it happens by day. The citation of Died is not asserted.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT; may_vote is in counting order, clockwise ending with the nominee, which with p5 the nominee is also seat order. VoteTallied lists voters as recorded and needed is 3 (half of five, rounded up).
+  - After the vote, NominationsOpen is asked again with fresh options in seat order (D71, GEN-NOM-ONCE-EACH, GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE).
+  - The Scarlet Woman's change is committed directly after the Demon's death ("immediately") and before the execution's announcement. The order of those two is not stated by either text.
+  - The Scarlet Woman is not shown her new character by day; that is at night 2 (TB-SCARLETWOMAN-TOLD-NEW-DEMON), after this fixture ends.
+  - The view shows p4's actual character as the Imp once she has changed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] }
+  - note: The Imp dies with five alive; the Scarlet Woman becomes the Imp at once, so no team wins and the day ends as usual.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Dead }
+  - note: No win was declared, so there is nothing to confirm.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: WinAnnounced }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
