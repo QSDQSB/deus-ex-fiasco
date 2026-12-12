@@ -33,7 +33,8 @@
   interactions:
     - Any execution counts, whether after a vote (GEN-EXEC-AT-CLOSE) or caused by an ability.
     - The win it causes is GEN-END-TEAM-WINS; the death and its announcement are the general rules' (GEN-EXEC-ANNOUNCED).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SAINT-OTHER-DEATH-CONTINUES
   ruleset: tb
@@ -53,4 +54,5 @@
     - Ending the game, or making a team lose, because of the Saint's death other than by execution.
   interactions:
     - The game may still end by the general rules (GEN-END-GOOD-WINS, GEN-END-EVIL-WINS); this rule only says the Saint's ability does not end it.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

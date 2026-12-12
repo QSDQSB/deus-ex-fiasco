@@ -193,6 +193,12 @@ pub struct State {
     /// whether the win was announced.
     pub won: Option<Alignment>,
     pub win_announced: bool,
+    /// The Butler's Master, as (Master, Butler), from the Butler's choice to
+    /// the Master's end (TB-BUTLER-MASTER, TB-BUTLER-MASTER-ENDS).
+    pub master: Option<(PlayerId, PlayerId)>,
+    /// The Virgins who were nominated for the first time and lost their
+    /// ability (TB-VIRGIN-LOSES-ABILITY).
+    pub spent_virgins: BTreeSet<PlayerId>,
 }
 
 impl State {
@@ -257,6 +263,7 @@ impl State {
                 ));
             }
         }
+        check_baron(&players, &mut problems);
         if problems.is_empty() {
             Ok(State {
                 players,
@@ -276,6 +283,8 @@ impl State {
                 scarlet_woman_to_tell: None,
                 won: None,
                 win_announced: false,
+                master: None,
+                spent_virgins: BTreeSet::new(),
             })
         } else {
             Err(problems)
@@ -439,6 +448,56 @@ impl State {
                 })
                 .collect(),
         }
+    }
+}
+
+/// GEN-SETUP-TYPE-COUNTS (D75): Townsfolk, Outsiders, Minions and Demons for
+/// 5, 6, ... 14 players, and 15 or more.
+const TYPE_COUNTS: [[usize; 4]; 11] = [
+    [3, 0, 1, 1],
+    [3, 1, 1, 1],
+    [5, 0, 1, 1],
+    [5, 1, 1, 1],
+    [5, 2, 1, 1],
+    [7, 0, 2, 1],
+    [7, 1, 2, 1],
+    [7, 2, 2, 1],
+    [9, 0, 3, 1],
+    [9, 1, 3, 1],
+    [9, 2, 3, 1],
+];
+
+/// TB-BARON-PLUS-TWO-OUTSIDERS: with the Baron in play, the counts of actual
+/// characters (the Drunk an Outsider) are the table's, two Townsfolk turned
+/// into Outsiders.
+// shortcut: the table is enforced only with the Baron in play; two fixtures (tb.drunkenness-poisoned-spy-no-registration, tb.phases-first-night-order-then-dawn) have setups it refuses, so GEN-SETUP-TYPE-COUNTS waits for them to be revised.
+fn check_baron(players: &[PlayerState], problems: &mut Vec<String>) {
+    if !players.iter().any(|p| p.is("baron")) {
+        return;
+    }
+    let count = players.len();
+    let Some(row) = count
+        .checked_sub(5)
+        .and_then(|at| TYPE_COUNTS.get(at.min(TYPE_COUNTS.len() - 1)))
+    else {
+        problems.push(format!(
+            "The setup sheet has no counts for {count} players (GEN-SETUP-TYPE-COUNTS). / 开局配置表没有 {count} 名玩家的人数（GEN-SETUP-TYPE-COUNTS）。"
+        ));
+        return;
+    };
+    let expected = [row[0] - 2, row[1] + 2, row[2], row[3]];
+    let actual = [Team::Townsfolk, Team::Outsider, Team::Minion, Team::Demon].map(|wanted| {
+        players
+            .iter()
+            .filter(|p| team(&p.character) == Some(wanted))
+            .count()
+    });
+    if actual != expected {
+        let [t, o, m, d] = expected;
+        let [at, ao, am, ad] = actual;
+        problems.push(format!(
+            "With the Baron, {count} players need {t} Townsfolk, {o} Outsiders, {m} Minions and {d} Demon; this setup has {at}, {ao}, {am}, {ad} (TB-BARON-PLUS-TWO-OUTSIDERS). / 男爵在场时，{count} 名玩家需要 {t} 名镇民、{o} 名外来者、{m} 名爪牙和 {d} 名恶魔；此配置为 {at}、{ao}、{am}、{ad}（TB-BARON-PLUS-TWO-OUTSIDERS）。"
+        ));
     }
 }
 

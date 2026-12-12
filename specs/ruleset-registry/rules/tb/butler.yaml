@@ -36,7 +36,8 @@
     - The Storyteller or the engine choosing in the player's place.
   interactions:
     - The effect of the choice is TB-BUTLER-MASTER, or nothing under TB-BUTLER-MALFUNCTION.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-BUTLER-MASTER
   ruleset: tb
@@ -59,7 +60,8 @@
     - A Master for a choice made while the Butler was drunk or poisoned (TB-BUTLER-MALFUNCTION).
   interactions:
     - What being the Master means for the Butler's votes is TB-BUTLER-VOTES-WITH-MASTER.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-BUTLER-MASTER-ENDS
   ruleset: tb
@@ -82,7 +84,8 @@
     - The reason the Master ended (dusk, the Butler's death, the Butler leaving play) is recorded.
   forbidden:
     - A Master lasting past dusk.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-BUTLER-MALFUNCTION
   ruleset: tb
@@ -108,7 +111,8 @@
     - Revealing to the Butler that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
   interactions:
     - An exception to TB-BUTLER-MASTER.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-BUTLER-VOTES-WITH-MASTER
   ruleset: tb
@@ -140,7 +144,8 @@
   interactions:
     - A Butler's illegal vote that is recorded is TB-BUTLER-ILLEGAL-VOTE-COUNTED.
     - A dead Master may vote only with their vote token (en-wiki-butler, Summary, sixth bullet; GEN-DEATH-ONE-VOTE), and the Butler follows what that Master does.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-BUTLER-ILLEGAL-VOTE-COUNTED
   ruleset: tb
@@ -159,4 +164,5 @@
   forbidden:
     - Leaving the vote out of the tally.
     - Any in-game penalty for it (en-inferred-butler, butler.5, "it does not mean that a player who cheats needs to be punished in the game"; zh-wiki-butler, 规则细节, second bullet, "并不意味着作弊的玩家需要在游戏中受到处罚").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

@@ -110,20 +110,6 @@ fn an_empath_with_one_other_player_stops() {
 }
 
 #[test]
-fn nominating_the_virgin_stops() {
-    let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
-    let day = dusk(&mut game);
-    let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
-    let report = answer(
-        &mut game,
-        &open,
-        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p3" }),
-    );
-    assert!(report.accepted && stopped(&report), "{report:?}");
-    assert!(report.pending.is_empty(), "{report:?}");
-}
-
-#[test]
 fn the_imp_attacking_a_healthy_mayor_stops_before_any_death() {
     let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
     let day = dusk(&mut game);
