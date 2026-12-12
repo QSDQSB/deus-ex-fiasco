@@ -253,7 +253,11 @@ pub fn next(
                     add(Role::FixtureAuthor, "fixtures_what", "fixtures_why");
                     // Fixtures the vocabulary cannot yet express wait on the implementer (D59).
                     if r.implementable {
-                        add(Role::Implementer, "implement_some_what", "implement_some_why");
+                        add(
+                            Role::Implementer,
+                            "implement_some_what",
+                            "implement_some_why",
+                        );
                     }
                 }
                 Step::Fixtures => add(Role::Implementer, "implement_what", "implement_why"),
