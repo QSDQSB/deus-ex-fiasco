@@ -1,0 +1,83 @@
+# The Ravenkeeper (Trouble Brewing). Left to the general rules (D52), not
+# restated here: what a drunk or poisoned Ravenkeeper may be shown (false
+# information), how the chosen player may register as another character (the
+# Spy, the Recluse, the general rule of registration), and which players "any
+# player" covers beyond the dead (the general rule of choosing). Not
+# registered: the jinxes of ravenkeeper.1 (the Leviathan and Riot are not in
+# Trouble Brewing). ravenkeeper.3 is already in the English text and is part of
+# TB-RAVENKEEPER-WAKES.
+
+- id: TB-RAVENKEEPER-WAKES
+  ruleset: tb
+  title: A Ravenkeeper who died tonight is woken, though dead, to use their ability
+  source:
+    ref: en-wiki-ravenkeeper
+    locator: How to Run, first paragraph
+    quote: "If the Ravenkeeper died tonight, wake them."
+  sourceZh:
+    ref: zh-wiki-ravenkeeper
+    locator: 运作方式, first paragraph
+    quote: "如果守鸦人在夜晚死去，唤醒他。"
+  timing: >-
+    On a night the Ravenkeeper died earlier that night, at the Ravenkeeper's
+    place in the night order (zh-wiki-night-order, D26, which lists the
+    Ravenkeeper among the nights other than the first). The
+    Ravenkeeper "is woken on the night that they die, and chooses a player
+    immediately" (en-wiki-ravenkeeper, Summary, first bullet).
+  required:
+    - The Ravenkeeper is woken whatever caused their death that night, a death in another player's place included (en-wiki-ravenkeeper, Examples, second example, the Ravenkeeper dying instead of the Mayor).
+    - The engine then waits for the Ravenkeeper's choice (TB-RAVENKEEPER-LEARNS).
+  forbidden:
+    - Waking the Ravenkeeper after a death during the day ("If you die at night", en-wiki-ravenkeeper, Summary, the ability line).
+    - Waking the Ravenkeeper on a later night for a death on an earlier one.
+    - Treating an attempt to kill the Ravenkeeper that did not kill them as a death.
+  interactions:
+    - An exception to the general rule that a dead player is not woken to act; the ability itself says the dead Ravenkeeper is woken.
+    - A drunk or poisoned Ravenkeeper, or the Drunk who thinks they are the Ravenkeeper, is woken too (TB-RAVENKEEPER-WHEN-DRUNK).
+    - Neither text says what happens if the Ravenkeeper dies that night after their place in the night order; the engine stops and asks rather than guess.
+  status: UNIMPLEMENTED
+
+- id: TB-RAVENKEEPER-LEARNS
+  ruleset: tb
+  title: The woken Ravenkeeper chooses a player, alive or dead, and is shown that player's character
+  source:
+    ref: en-wiki-ravenkeeper
+    locator: How to Run, first paragraph
+    quote: "They point at any player. Show the chosen player's character token to the Ravenkeeper."
+  sourceZh:
+    ref: zh-wiki-ravenkeeper
+    locator: 运作方式, first paragraph
+    quote: "让守鸦人指向任意一名玩家。对守鸦人展示那名玩家的角色标记。"
+  timing: When the Ravenkeeper has been woken under TB-RAVENKEEPER-WAKES, that night.
+  required:
+    - The Ravenkeeper's player chooses exactly one player, and the choice is recorded as theirs.
+    - What is shown is the character the chosen player registers as to the Ravenkeeper; with no registration in question, that is their actual character.
+    - The engine proposes the character and waits for the Storyteller to confirm what was shown; it counts as delivered only once confirmed. A single legal character is still a pending decision (D4).
+  permitted:
+    - The Ravenkeeper's player chooses any player, a dead player included (en-wiki-ravenkeeper, Summary, second bullet, "The Ravenkeeper may choose a dead player if they wish.").
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place; the ability says "choose".
+    - Showing a character other than the true one while the Ravenkeeper is sober and healthy and the chosen player may not register otherwise.
+  interactions:
+    - When the chosen player may register as another character (en-wiki-ravenkeeper, Examples, second example, the dead Recluse registering as the Scarlet Woman), that is the general rule of registration or the registering character's own rule, decided there.
+  status: UNIMPLEMENTED
+
+- id: TB-RAVENKEEPER-WHEN-DRUNK
+  ruleset: tb
+  title: A drunk or poisoned Ravenkeeper, or the Drunk who thinks they are the Ravenkeeper, is still woken when dying at night
+  source:
+    ref: en-inferred-ravenkeeper
+    locator: ravenkeeper.2
+    quote: "A drunk or poisoned Ravenkeeper, or a Drunk or 提线木偶 who thinks they are the Ravenkeeper, is still woken and uses the ability if they die at night."
+  sourceZh:
+    ref: zh-wiki-ravenkeeper
+    locator: 规则细节, second bullet
+    quote: "醉酒或中毒的[[守鸦人]]，或是以为自己是[[守鸦人]]的[[酒鬼]]或[[提线木偶]]如果在夜晚死亡，仍然会被唤醒并使用能力。"
+  timing: As TB-RAVENKEEPER-WAKES, for a Ravenkeeper who is drunk or poisoned, or a player who is the Drunk (TB-DRUNK-IS-THE-DRUNK) and thinks they are the Ravenkeeper.
+  required:
+    - That player is woken and chooses a player as under TB-RAVENKEEPER-LEARNS.
+  forbidden:
+    - Skipping the wake because the Ravenkeeper is drunk or poisoned, or is the Drunk.
+  interactions:
+    - What they may then be shown (false information) is the general rule of drunkenness and poisoning. The 提线木偶 is not in Trouble Brewing.
+  status: UNIMPLEMENTED

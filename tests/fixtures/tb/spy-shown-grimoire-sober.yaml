@@ -41,11 +41,11 @@ steps:
       pending:
         - kind: StorytellerDecision
           rule: TB-SPY-SEES-GRIMOIRE
-          prompt: { type: ShowSpyGrimoire, spy: p1, options: [True] }
+          prompt: { type: ShowSpyGrimoire, spy: p1, options: ["True"] }
   - note: The Spy is sober and healthy, so recording that false content was shown is refused.
     input:
       decision: { rule: TB-SPY-SEES-GRIMOIRE }
-      answer: { type: SpyShownGrimoire, shown: False }
+      answer: { type: SpyShownGrimoire, shown: "False" }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
   - note: A registration answer does not answer the Spy's viewing of the Grimoire.
     input:
