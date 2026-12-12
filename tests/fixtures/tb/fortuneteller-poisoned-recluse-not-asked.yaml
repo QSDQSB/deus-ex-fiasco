@@ -1,0 +1,91 @@
+id: tb.fortuneteller.poisoned-recluse-not-asked
+title: A poisoned Fortune Teller chooses the Recluse; the answer may be false anyway, so the Recluse's registration is not asked
+ruleset: tb
+rules: [TB-FORTUNETELLER-LEARNS, GEN-DRUNK-POISON-FALSE-INFO, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Six players
+    (3/1/1/1, D75): p1 Fortune Teller, p2 Poisoner, p3 Imp, p4 Recluse, p5
+    Soldier, p6 Virgin. Red Herring options are p1, p4, p5, p6; p6 is chosen.
+    Night 1: dusk, no Minion or Demon info with six players, the Poisoner
+    chooses p1, then the Fortune Teller chooses p4 and p5. A sober Fortune
+    Teller would need the Recluse's registration, but p1 is poisoned, so either
+    answer may be given (GEN-DRUNK-POISON-FALSE-INFO); D76, "It is not asked
+    when no possible answer changes the options (D65): when the information
+    may be false anyway because the ability's owner is drunk or poisoned".
+    So the Fortune Teller's decision follows the choice with no registration
+    asked. The Storyteller shows "yes", accepted and recorded as shown. Dawn,
+    nobody died.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - As in tb.fortuneteller.poisoned-shown-false-no, the options, kinds and cited rules of the poisoned Fortune Teller's decisions and events are not asserted.
+  - The Poisoner's choice of p1 has the same effect on every player, so no registration is asked for it (D65).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: fortuneteller, p2: poisoner, p3: imp, p4: recluse, p5: soldier, p6: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p6 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5, p6] }
+  - note: The answer may be false anyway, so no registration of the Recluse is asked.
+    input:
+      decision: { prompt: { type: FortuneTellerChooses } }
+      answer: { type: FortuneTellerChose, players: [p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerChose, fortune_teller: p1, players: [p4, p5] }
+      pending:
+        - prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p4, p5] }
+  - input:
+      decision: { prompt: { type: FortuneTellerLearns } }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

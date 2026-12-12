@@ -1,0 +1,110 @@
+id: tb.fortuneteller.no-demon-chosen-shown-no
+title: The Fortune Teller must choose exactly two players; choosing a Minion and a good player who is not the Red Herring, they learn "no"
+ruleset: tb
+rules: [TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier, p5
+    Virgin. Red Herring p4, asked before night 1. Night 1: dusk, no Minion or
+    Demon info, the Fortune Teller. TB-FORTUNETELLER-CHOICE: "Two players are
+    chosen" ("Each night, choose 2 players", en-wiki-fortuneteller, Summary;
+    "points at any two players", How to Run); forbidden, "Recording fewer or
+    more than two players". So one player, three players, the same player
+    twice, and a name that is no player are refused. p1 then chooses p2 and
+    p5. Neither is a Demon (the Scarlet Woman is a Minion) nor the Red
+    Herring, so "Otherwise, shake your head no" (How to Run; zh-wiki-fortuneteller,
+    运作方式, "否则，摇头表示“否”"): "no" is the only answer for a sober and
+    healthy Fortune Teller, still a pending decision (D4), and "yes" is
+    refused. As en-wiki-fortuneteller, Examples, first example ("chooses the
+    Mayor and the Undertaker, and learns a 'no'").
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1 (zh-wiki-rules-summary, 二、1 before 二、2); the registry entry does not place it relative to dusk.
+  - Choosing the same player twice is not choosing two players, and is refused. The source says "two players" and "any two players"; it does not say so in other words.
+  - Decision kinds and cited rules as in tb.fortuneteller.red-herring-setup-good-players-only; FortuneTellerShown cites TB-FORTUNETELLER-LEARNS alone here.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: One player is not two.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Three players are more than two.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p3, p5] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The same player twice is one player.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p2] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p9] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p5] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p5], options: ["No"] }
+  - note: A Minion is not a Demon, and neither is the Red Herring.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "No" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

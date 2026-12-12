@@ -1,0 +1,116 @@
+id: tb.fortuneteller.red-herring-setup-good-players-only
+title: Before night 1 the Storyteller is asked for the Red Herring among the good players, the Fortune Teller included; evil players are refused; the Fortune Teller as their own Red Herring then gets "yes" choosing themself
+ruleset: tb
+rules: [TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-CHOICE, TB-FORTUNETELLER-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier, p5
+    Virgin. TB-FORTUNETELLER-RED-HERRING-SETUP (en-wiki-fortuneteller, How to
+    Run, "While preparing the first night, put the Fortune Teller's RED HERRING
+    reminder token by any good character token"; zh-wiki-fortuneteller, 运作方式):
+    the engine asks the Storyteller and waits; the options are the good
+    players, the Fortune Teller included ("This player may be any good player,
+    even the Fortune Teller themself", Summary, second bullet), so p1, p4, p5
+    in seat order. The evil Scarlet Woman and Imp are refused, as is a name
+    that is no player. Preparing the night comes before the players close
+    their eyes (zh-wiki-rules-summary, 二、1 准备夜晚阶段, "根据需要添加或移除提示标记",
+    then 二、2 "让所有玩家闭眼，然后进入黄昏"), so the Red Herring is asked before
+    CloseEyes of night 1. The Storyteller picks p1. After dusk (D70), with five
+    players there is no Minion or Demon info, and 占卜师 is the only first-night
+    entry in play (zh-wiki-night-order, 首个夜晚, D26). TB-FORTUNETELLER-CHOICE:
+    any two players, alive or dead, themself included, so all five are
+    options. p1 chooses themself and p4. TB-FORTUNETELLER-LEARNS: p1 is the Red
+    Herring, so "yes" is the only answer for a sober and healthy Fortune
+    Teller and is still a pending decision (D4); "no" is refused. Dawn,
+    nobody died, day 1 waits for nominations.
+assumptions:
+  - The Red Herring decision is asked alone at the opening, before CloseEyes of night 1, and CloseEyes is pending only once it is answered. The registry entry says "while preparing the first night" but does not place the decision relative to dusk; this placement rests on the order of zh-wiki-rules-summary 二、1 and 二、2.
+  - ChooseRedHerring is a StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-SETUP and RedHerringChosen cites that rule alone; FortuneTellerChooses is a PlayerAction citing TB-FORTUNETELLER-CHOICE (the ability says "choose") and FortuneTellerChose cites that rule alone; FortuneTellerLearns is a StorytellerDecision citing TB-FORTUNETELLER-LEARNS.
+  - Option lists of players are in seat order; the chosen players are carried in the order the answer gives them.
+  - FortuneTellerShown is matched without its cited rules, since a "yes" due to the Red Herring may also cite a Red Herring rule.
+  - The Scarlet Woman, Imp, Soldier and Virgin have no first-night entry.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - note: While preparing the first night, the Storyteller is asked for the Red Herring among the good players.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - note: The Scarlet Woman is evil.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp is evil.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Fortune Teller may be their own Red Herring; then night 1 waits for eyes closed.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p1 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The Fortune Teller chooses themself and the Soldier.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p1, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p1, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p1, p4], options: ["Yes"] }
+  - note: The Fortune Teller is their own Red Herring, so "no" is not the true answer.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
