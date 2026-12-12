@@ -41,7 +41,8 @@
     - Checked before the general rule that good wins when the Demon dies.
     - When the Imp kills themself at night, see TB-SCARLETWOMAN-IMP-KILLS-SELF.
     - She is told of the change under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SCARLETWOMAN-IMP-KILLS-SELF
   ruleset: tb
@@ -67,7 +68,8 @@
   interactions:
     - With fewer than five counted, or her ability not working, the Imp's own rule applies without this constraint.
     - She is woken and shown she is the Imp under the Imp's rule, at the Imp's place in the night order (en-wiki-imp, How to Run, second paragraph), not under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SCARLETWOMAN-TOLD-NEW-DEMON
   ruleset: tb

@@ -86,7 +86,8 @@
   interactions:
     - Except where GEN-DEATH-KEEPS-ABILITY keeps the ability.
     - Being dead, not having no ability, is what stops the waking; drunk and poisoned players are woken (GEN-DEATH-LOSES-ABILITY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-KEEPS-ABILITY
   ruleset: tb
@@ -174,7 +175,8 @@
     - A second death event for the same player while they stay dead.
   interactions:
     - A dead player may still be executed (en-wiki-states, "even dead players may be executed again"); that is the rule of executions, and the execution causes no death under this rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-WINS-WITH-TEAM
   ruleset: tb
@@ -239,4 +241,5 @@
   interactions:
     - It never names the character either (GEN-DEATH-CHARACTER-NOT-REVEALED).
     - A player who did not die, for example under GEN-DEATH-CANNOT-DIE-AGAIN, is not announced as dead.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

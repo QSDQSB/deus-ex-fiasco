@@ -124,22 +124,21 @@ fn nominating_the_virgin_stops() {
 }
 
 #[test]
-fn executing_the_demon_stops_before_the_execution() {
+fn the_imp_attacking_a_healthy_mayor_stops_before_any_death() {
     let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
     let day = dusk(&mut game);
     let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
-    let vote = answer(
-        &mut game,
-        &open,
-        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p1" }),
+    let close = answer(&mut game, &open, json!({ "type": "CloseNominations" }));
+    let night = answer(&mut game, &close, json!({ "type": "EyesClosed" }));
+    assert_eq!(
+        night.pending[0]["prompt"]["type"], "ImpChooses",
+        "{night:?}"
     );
-    let tallied = answer(
+    let report = answer(
         &mut game,
-        &vote,
-        json!({ "type": "Voted", "voters": ["p0", "p2", "p4"] }),
+        &night,
+        json!({ "type": "ImpAttacked", "target": "p2" }),
     );
-    assert_eq!(tallied.events[1]["event"]["type"], "AboutToDie");
-    let report = answer(&mut game, &tallied, json!({ "type": "CloseNominations" }));
     assert!(report.accepted && stopped(&report), "{report:?}");
     assert_eq!(report.events.len(), 1, "{report:?}");
 }

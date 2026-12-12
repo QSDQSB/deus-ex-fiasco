@@ -89,7 +89,8 @@
     - The poisoning lasting past dusk.
   interactions:
     - A player poisoned again by the next night's choice becomes poisoned again under TB-POISONER-POISONS; healthy at dusk and poisoned again later that night are two events.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-MALFUNCTION
   ruleset: tb
