@@ -1,4 +1,4 @@
-# Character icons from ran.dogyupi.com (D49): private use on the owner's own pages only; never published or shared.
+# Character icons from ran.dogyupi.com (D49; kept outside specs/sources, which cargo pin rewrites): private use on the owner's own pages only; never published or shared.
 # Retrieved 2026-12-12. url is the file fetched; sha256 is of the committed file.
 icons:
   - id: artist
