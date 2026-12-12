@@ -17,13 +17,35 @@ pub enum Role {
     Kernel,
 }
 
+/// What an item is, so a session tells a question from information (D42).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemKind {
+    /// An open question of `specs/tracker.yaml`, asked as multiple choice.
+    Question,
+    /// A language finding to rule on, with its `choices` (D48, D50).
+    Finding,
+    /// A rule of the row is `UNRESOLVED_RULING`.
+    Unresolved,
+    /// Something only the owner can do, shown and not asked.
+    Info,
+    /// Work for a helper or for the session.
+    Work,
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct WorkItem {
     pub role: Role,
+    pub kind: ItemKind,
     pub subject: String,
     pub what: Text,
     pub why: Text,
-    pub stage: String,
+    /// The stage the item belongs to; `None` for a question when every stage is done.
+    pub stage: Option<String>,
+    /// The rule ids of the row, for a helper; empty for owner and kernel items.
+    pub rules: Vec<String>,
+    /// For a finding, the choices the window offers (D48); empty otherwise.
+    pub choices: Vec<String>,
 }
 
 /// How many characters after the current stage have their findings queued (D44).
@@ -67,6 +89,7 @@ impl Role {
 
 /// The ready work: owner items first, then roadmap order. Ready means the
 /// current stage and the one after it; findings are queued a little further.
+/// The tracker's open questions are listed even when every stage is done.
 pub fn next(
     root: &Path,
     rows: &[Row],
@@ -74,20 +97,19 @@ pub fn next(
     merged: &dyn Fn(&str) -> Option<bool>,
 ) -> Result<Vec<WorkItem>, Vec<String>> {
     let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
-    let Some(at) = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id)) else {
-        return Ok(Vec::new());
-    };
+    let at = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id));
     let row = |id: &String| rows.iter().find(|r| &r.id == id);
     let mut owner = Vec::new();
     let mut work = Vec::new();
-    let push = |into: &mut Vec<WorkItem>, role, subject: &str, what, why, stage: &Stage| {
-        into.push(WorkItem {
-            role,
-            subject: subject.to_string(),
-            what,
-            why,
-            stage: stage.id.clone(),
-        });
+    let item = |role, kind, subject: &str, what, why, stage: Option<&Stage>| WorkItem {
+        role,
+        kind,
+        subject: subject.to_string(),
+        what,
+        why,
+        stage: stage.map(|s| s.id.clone()),
+        rules: Vec::new(),
+        choices: Vec::new(),
     };
 
     // Open questions of the tracker; anything unreadable or malformed is a problem.
@@ -119,34 +141,57 @@ pub fn next(
                 };
                 let mut what = phrases.text("question_what", &[("text", en)]);
                 what.zh = phrases.text("question_what", &[("text", zh)]).zh;
-                push(
-                    &mut owner,
+                owner.push(item(
                     Role::Owner,
+                    ItemKind::Question,
                     id,
                     what,
                     phrases.text("question_why", &[]),
-                    &stages[at],
-                );
+                    at.map(|at| &stages[at]),
+                ));
             }
             _ => problems.push(format!(
                 "{TRACKER}: question {id} must have status open or recorded"
             )),
         }
     }
-    if !problems.is_empty() {
-        return Err(problems);
-    }
+    let Some(at) = at else {
+        return if problems.is_empty() {
+            Ok(owner)
+        } else {
+            Err(problems)
+        };
+    };
 
     // Findings: every row of the current stage, then the first characters after it.
-    let finding = |into: &mut Vec<WorkItem>, row: &Row, stage: &Stage, key: &str| {
+    let mut finding = |into: &mut Vec<WorkItem>, row: &Row, stage: &Stage, key: &str| {
         for f in &row.pending_findings {
-            let fill = [
-                ("finding", f["id"].as_str().unwrap_or("?")),
-                ("url", f["url"].as_str().unwrap_or("")),
-            ];
-            let what = phrases.text("finding_what", &fill);
+            let id = f["id"].as_str().filter(|id| !id.is_empty());
+            let url = f["url"].as_str().filter(|url| !url.is_empty());
+            let choices: Option<Vec<String>> = f["choices"].as_array().and_then(|cs| {
+                cs.iter()
+                    .map(|c| c.as_str().map(ToString::to_string))
+                    .collect()
+            });
+            let (Some(id), Some(url), Some(choices)) = (id, url, choices) else {
+                problems.push(format!(
+                    "a finding of {} has no id, link or choices: {f}",
+                    row.id
+                ));
+                continue;
+            };
+            let what = phrases.text("finding_what", &[("finding", id), ("url", url)]);
             let why = phrases.text(key, &[("row", &row.id), ("stage", &stage.id)]);
-            push(into, Role::Owner, &row.id, what, why, stage);
+            let mut it = item(
+                Role::Owner,
+                ItemKind::Finding,
+                &row.id,
+                what,
+                why,
+                Some(stage),
+            );
+            it.choices = choices;
+            into.push(it);
         }
     };
     for r in stages[at].rows.iter().filter_map(row) {
@@ -160,31 +205,43 @@ pub fn next(
     for (stage, r) in ahead {
         finding(&mut owner, r, stage, "finding_why_ahead");
     }
+    if !problems.is_empty() {
+        return Err(problems);
+    }
 
     for stage in stages.iter().skip(at).take(2) {
         for r in stage.rows.iter().filter_map(row) {
             let subject = r.id.as_str();
             let fill = [("row", subject)];
-            let mut add = |role, what: &str, why: &str| {
-                push(
-                    &mut work,
-                    role,
+            let owner_item = |kind, what: &str, why: &str| {
+                item(
+                    Role::Owner,
+                    kind,
                     subject,
                     phrases.text(what, &fill),
                     phrases.text(why, &[]),
-                    stage,
+                    Some(stage),
+                )
+            };
+            let mut add = |role, what: &str, why: &str| {
+                let mut it = item(
+                    role,
+                    ItemKind::Work,
+                    subject,
+                    phrases.text(what, &fill),
+                    phrases.text(why, &[]),
+                    Some(stage),
                 );
+                it.rules.clone_from(&r.rules);
+                work.push(it);
             };
             if r.waiting_on_owner {
                 if r.pending_findings.is_empty() {
-                    push(
-                        &mut owner,
-                        Role::Owner,
-                        subject,
-                        phrases.text("unresolved_what", &fill),
-                        phrases.text("unresolved_why", &[]),
-                        stage,
-                    );
+                    owner.push(owner_item(
+                        ItemKind::Unresolved,
+                        "unresolved_what",
+                        "unresolved_why",
+                    ));
                 }
                 continue;
             }
@@ -196,14 +253,7 @@ pub fn next(
                 Step::Implemented => {
                     let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
                     if on_main.contains(&None) {
-                        push(
-                            &mut owner,
-                            Role::Owner,
-                            subject,
-                            phrases.text("main_what", &fill),
-                            phrases.text("main_why", &[]),
-                            stage,
-                        );
+                        owner.push(owner_item(ItemKind::Info, "main_what", "main_why"));
                     } else if on_main.iter().all(|m| *m == Some(true)) {
                         add(Role::Reviewer, "review_what", "review_why");
                     }
@@ -223,14 +273,14 @@ pub fn next(
                     en: it.en.clone(),
                     zh: it.zh.clone(),
                 };
-                push(
-                    &mut work,
+                work.push(item(
                     Role::Kernel,
+                    ItemKind::Work,
                     &it.id,
                     what,
                     phrases.text("kernel_why", &[("stage", &stage.id)]),
-                    stage,
-                );
+                    Some(stage),
+                ));
             }
         }
     }
@@ -310,7 +360,7 @@ mod tests {
             waiting_on_owner: !findings.is_empty(),
             pending_findings: findings
                 .iter()
-                .map(|f| json!({"id": f, "url": format!("https://x/{f}")}))
+                .map(|f| json!({"id": f, "url": format!("https://x/{f}"), "choices": ["adopt", "reject", "open"]}))
                 .collect(),
             rules: vec![format!("{id}-1")],
         }
@@ -341,7 +391,8 @@ mod tests {
 
     /// A root whose tracker has the given questions (a YAML list body).
     fn root_with(name: &str, tracker: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("clocktower-next-{name}"));
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-next-{name}-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("specs")).expect("dir");
         std::fs::write(dir.join(TRACKER), tracker).expect("write");
         dir
@@ -522,6 +573,70 @@ mod tests {
         a.waiting_on_owner = true;
         let stages = [stage("S", false, &["a"], vec![])];
         assert_eq!(roles(&run(&[a], &stages, Some(true))), [(Role::Owner, "a")]);
+    }
+
+    #[test]
+    fn items_say_their_kind_rules_and_choices() {
+        let rows = [
+            row("a", Kind::Character, Step::Registered, &[]),
+            row("b", Kind::Character, Step::NotStarted, &["b.1"]),
+        ];
+        let stages = [stage("S", false, &["a", "b"], vec![item("k", false, &[])])];
+        let items = run(&rows, &stages, Some(true));
+        let kinds: Vec<ItemKind> = items.iter().map(|i| i.kind).collect();
+        assert_eq!(kinds, [ItemKind::Finding, ItemKind::Work, ItemKind::Work]);
+        assert_eq!(items[0].choices, ["adopt", "reject", "open"]);
+        assert!(items[0].rules.is_empty());
+        assert_eq!(items[1].rules, ["a-1"]);
+        assert!(items[1].choices.is_empty() && items[2].rules.is_empty());
+        let json = serde_json::to_value(&items[0]).expect("json");
+        assert_eq!(json["kind"], "finding");
+        assert_eq!(json["choices"], json!(["adopt", "reject", "open"]));
+    }
+
+    #[test]
+    fn a_question_main_or_unresolved_item_has_its_kind() {
+        let tracker = "questions:\n  - {id: Q1, status: open, en: Why, zh: 为何}\n";
+        let mut u = row("u", Kind::Character, Step::FindingsRuled, &[]);
+        u.waiting_on_owner = true;
+        let m = row("m", Kind::Character, Step::Implemented, &[]);
+        let stages = [stage("S", false, &["u", "m"], vec![])];
+        let root = root_with("kinds", tracker);
+        let items = next(&root, &[u, m], &stages, &|_| None).expect("items");
+        let kinds: Vec<ItemKind> = items.iter().map(|i| i.kind).collect();
+        assert_eq!(
+            kinds,
+            [ItemKind::Question, ItemKind::Unresolved, ItemKind::Info]
+        );
+    }
+
+    #[test]
+    fn a_finding_without_an_id_link_or_choices_is_a_problem() {
+        let stages = [stage("S", false, &["a"], vec![])];
+        for broken in [
+            json!({"url": "u", "choices": ["open"]}),
+            json!({"id": "a.1", "choices": ["open"]}),
+            json!({"id": "a.1", "url": "u"}),
+        ] {
+            let mut a = row("a", Kind::Character, Step::NotStarted, &[]);
+            a.pending_findings = vec![broken.clone()];
+            let root = root_with("broken", "questions: []\n");
+            assert!(
+                next(&root, &[a], &stages, &|_| Some(true)).is_err(),
+                "{broken}"
+            );
+        }
+    }
+
+    #[test]
+    fn with_every_stage_done_open_questions_are_still_listed_and_checked() {
+        let stages = [stage("S", true, &[], vec![])];
+        let open = "questions:\n  - {id: Q1, status: open, en: Why, zh: 为何}\n";
+        let items = run_in(&root_with("alldone", open), &[], &stages).expect("items");
+        assert_eq!(roles(&items), [(Role::Owner, "Q1")]);
+        assert_eq!(items[0].stage, None);
+        let bad = "questions:\n  - {id: Q, status: maybe}\n";
+        assert!(run_in(&root_with("alldonebad", bad), &[], &stages).is_err());
     }
 
     #[test]

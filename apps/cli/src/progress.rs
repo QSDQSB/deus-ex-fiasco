@@ -91,17 +91,19 @@ fn slug(text: &str) -> String {
         .join("-")
 }
 
+/// The rows; a finding links to its line under `blob` (`dashboard::blob`).
 pub fn rows(
     root: &Path,
     suite: &Suite,
     report: &ConformanceReport,
+    blob: &str,
 ) -> Result<Vec<Row>, Vec<String>> {
     let read = |path: &str| {
         std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
     };
     let roles: Vec<Value> =
         serde_json::from_str(&read(ROLES)?).map_err(|e| vec![format!("{ROLES}: {e}")])?;
-    let groups = findings(&read(DIFFERENCES)?);
+    let groups = findings(&read(DIFFERENCES)?, blob);
     let strings: Value = serde_saphyr::from_str(STRINGS)
         .map_err(|e| vec![format!("apps/cli/dashboard/strings.yaml: {e}")])?;
     // Both languages of a catalogue entry, or why it has none (D31).
@@ -177,7 +179,12 @@ pub fn rows(
         skeletons.push((file, row));
     }
     for g in groups.iter().filter(|g| g["script"] == "General rules") {
-        let heading = g["slug"].as_str().unwrap_or_default();
+        let Some(heading) = g["slug"].as_str().filter(|h| !h.is_empty()) else {
+            problems.push(format!(
+                "{DIFFERENCES}: a general-rules section has no heading"
+            ));
+            continue;
+        };
         let id = slug(heading);
         let file = format!("{RULES}/general/{id}.yaml");
         let mut row = skeleton(id, Kind::Topic, "general", Some(g), heading);
@@ -391,7 +398,7 @@ mod tests {
         ));
         let mut report = report;
         report.rows = vec![unresolved];
-        let found = rows(&root(), &suite, &report).expect("rows");
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
         let chef = found.iter().find(|r| r.id == "chef").expect("chef");
         assert!(chef.waiting_on_owner);
         assert_eq!(chef.step, Step::FindingsRuled);
@@ -431,42 +438,62 @@ mod tests {
             "UNIMPLEMENTED",
         ));
         let (_, report) = real();
-        let problems = rows(&root(), &suite, &report).expect_err("a problem");
+        let problems = rows(&root(), &suite, &report, "B/").expect_err("a problem");
         assert!(problems.iter().any(|p| p.contains("rules/tb/misc.yaml")));
     }
 
     #[test]
     fn the_three_scripts_have_72_characters() {
         let (suite, report) = real();
-        let found = rows(&root(), &suite, &report).expect("rows");
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
         assert_eq!(
             found.iter().filter(|r| r.kind == Kind::Character).count(),
             72
         );
     }
 
-    #[test]
-    fn a_topic_without_a_catalogue_entry_is_a_problem() {
+    /// The problems of the real record with `extra` appended to its last
+    /// section, General rules.
+    fn problems_with(name: &str, extra: &str) -> Vec<String> {
         let (suite, report) = real();
-        let dir = std::env::temp_dir().join("clocktower-progress-test");
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-progress-{name}-{}", std::process::id()));
         let registry = dir.join("specs/ruleset-registry");
         std::fs::create_dir_all(&registry).expect("dir");
         let text = std::fs::read_to_string(root().join(DIFFERENCES)).expect("read");
-        let extra = format!("{text}\n### Unlisted topic\n");
-        std::fs::write(dir.join(DIFFERENCES), extra).expect("write");
+        std::fs::write(dir.join(DIFFERENCES), format!("{text}{extra}")).expect("write");
         std::fs::create_dir_all(dir.join("specs/sources/script-tool")).expect("dir");
         std::fs::copy(root().join(ROLES), dir.join(ROLES)).expect("copy");
-        let problems = rows(&dir, &suite, &report).expect_err("a problem");
+        let problems = rows(&dir, &suite, &report, "B/").expect_err("a problem");
+        std::fs::remove_dir_all(&dir).ok();
+        problems
+    }
+
+    #[test]
+    fn a_topic_without_a_catalogue_entry_is_a_problem() {
+        let problems = problems_with("unlisted", "\n### Unlisted topic\n");
         assert!(problems.iter().any(|p| p.contains("Unlisted topic")));
+    }
+
+    #[test]
+    fn a_topic_without_a_heading_is_a_problem_not_a_blank_row() {
+        let problems = problems_with("blank", "\n### \n");
+        assert!(
+            problems.iter().any(|p| p.contains("has no heading")),
+            "{problems:?}"
+        );
     }
 
     fn roadmap_of(yaml: &str, name: &str) -> Result<Vec<Stage>, Vec<String>> {
         let (suite, report) = real();
-        let found = rows(&root(), &suite, &report).expect("rows");
-        let dir = std::env::temp_dir().join(format!("clocktower-roadmap-{name}"));
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-roadmap-{name}-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("specs")).expect("dir");
         std::fs::write(dir.join(ROADMAP), yaml).expect("write");
-        roadmap(&dir, &found)
+        let result = roadmap(&dir, &found);
+        std::fs::remove_dir_all(&dir).ok();
+        result
     }
 
     fn stage(id: &str, done: bool) -> Stage {
@@ -523,7 +550,7 @@ mod tests {
     #[test]
     fn every_row_is_in_some_stage() {
         let (suite, report) = real();
-        let found = rows(&root(), &suite, &report).expect("rows");
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
         let stages = roadmap(&root(), &found).expect("the real roadmap");
         for row in &found {
             let places = stages.iter().filter(|s| s.rows.contains(&row.id)).count();

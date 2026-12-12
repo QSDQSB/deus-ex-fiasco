@@ -43,8 +43,9 @@ fn real_report(root: PathBuf) -> clocktower_harness::ConformanceReport {
     run_conformance(&real_location(root), &clocktower_rulesets::all())
 }
 
-/// Whether a rule is implemented on `main`: its file there says IMPLEMENTED_UNVERIFIED
-/// or VERIFIED_AGAINST_CASES. `None` when git or the branch cannot be read.
+/// Whether a rule is implemented on `origin/main`: its file there says
+/// IMPLEMENTED_UNVERIFIED or VERIFIED_AGAINST_CASES. `None` when git or the
+/// branch cannot be read; a local `main` is never read instead, as it may be stale.
 fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
     let git = |args: &[&str]| {
         Command::new("git")
@@ -53,15 +54,20 @@ fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
             .output()
             .ok()
     };
-    if !git(&["rev-parse", "--verify", "--quiet", "main"])?
-        .status
-        .success()
+    if !git(&[
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "refs/remotes/origin/main",
+    ])?
+    .status
+    .success()
     {
         return None;
     }
-    let shown = git(&["show", &format!("main:{file}")])?;
+    let shown = git(&["show", &format!("refs/remotes/origin/main:{file}")])?;
     if !shown.status.success() {
-        return Some(false); // the file is not on main
+        return Some(false); // the file is not on origin/main
     }
     let rules: Vec<clocktower_harness::Rule> =
         serde_saphyr::from_str(&String::from_utf8_lossy(&shown.stdout)).ok()?;
@@ -104,7 +110,7 @@ fn next(args: &[String]) -> ExitCode {
         return ExitCode::FAILURE;
     }
     let suite = load_suite(&real_location(root.clone()));
-    let built = progress::rows(&root, &suite, &report)
+    let built = progress::rows(&root, &suite, &report, &dashboard::blob(&root))
         .and_then(|rows| progress::roadmap(&root, &rows).map(|stages| (rows, stages)));
     let (rows, stages) = match built {
         Ok(built) => built,
@@ -125,10 +131,13 @@ fn next(args: &[String]) -> ExitCode {
         }
     };
     if args.iter().any(|arg| arg == "--json") {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&items).unwrap_or_default()
-        );
+        match serde_json::to_string_pretty(&items) {
+            Ok(json) => println!("{json}"),
+            Err(error) => {
+                eprintln!("! the list cannot be written as JSON: {error}");
+                return ExitCode::FAILURE;
+            }
+        }
     } else {
         print!("{}", next::render(&items, zh));
     }
@@ -319,9 +328,15 @@ mod tests {
     }
 
     fn git(dir: &Path, args: &[&str]) {
+        // No signing and no hooks of the machine's own configuration.
         let out = Command::new("git")
             .current_dir(dir)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args([
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
             .args(args)
             .output()
             .expect("git runs");
@@ -329,21 +344,25 @@ mod tests {
     }
 
     fn repo(name: &str, status: Option<&str>) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("clocktower-merged-{name}"));
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-merged-{name}-{}", std::process::id()));
         std::fs::remove_dir_all(&dir).ok();
         std::fs::create_dir_all(dir.join("rules/tb")).expect("dir");
         git(&dir, &["init", "-q", "-b", "main"]);
+        git(&dir, &["config", "user.name", "t"]);
+        git(&dir, &["config", "user.email", "t@t"]);
         std::fs::write(dir.join("README"), "x").expect("write");
         if let Some(status) = status {
             std::fs::write(dir.join(FILE), rule_file(status)).expect("write");
         }
         git(&dir, &["add", "."]);
         git(&dir, &["commit", "-q", "-m", "c"]);
+        git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         dir
     }
 
     #[test]
-    fn merged_reads_main() {
+    fn merged_reads_origin_main() {
         let implemented = repo("impl", Some("IMPLEMENTED_UNVERIFIED"));
         assert_eq!(merged(&implemented, FILE, "R-1"), Some(true));
         assert_eq!(merged(&implemented, FILE, "R-2"), Some(false));
@@ -353,12 +372,27 @@ mod tests {
         assert_eq!(merged(&unimplemented, FILE, "R-1"), Some(false));
         let absent = repo("absent", None);
         assert_eq!(merged(&absent, FILE, "R-1"), Some(false));
+        for dir in [implemented, verified, unimplemented, absent] {
+            std::fs::remove_dir_all(dir).ok();
+        }
     }
 
     #[test]
-    fn merged_is_unknown_without_a_main_branch() {
+    fn merged_is_unknown_without_origin_main_even_with_a_local_main() {
         let dir = repo("nomain", Some("IMPLEMENTED_UNVERIFIED"));
-        git(&dir, &["branch", "-m", "main", "trunk"]);
+        git(&dir, &["update-ref", "-d", "refs/remotes/origin/main"]);
         assert_eq!(merged(&dir, FILE, "R-1"), None);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn merged_reads_origin_main_not_a_stale_local_main() {
+        let dir = repo("stale", Some("UNIMPLEMENTED"));
+        std::fs::write(dir.join(FILE), rule_file("IMPLEMENTED_UNVERIFIED")).expect("write");
+        git(&dir, &["commit", "-q", "-am", "implemented"]);
+        git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        git(&dir, &["reset", "-q", "--hard", "HEAD~1"]);
+        assert_eq!(merged(&dir, FILE, "R-1"), Some(true));
+        std::fs::remove_dir_all(dir).ok();
     }
 }

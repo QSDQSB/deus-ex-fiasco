@@ -19,8 +19,6 @@ ui:
   note: {en: "Note, or your own answer", zh: 备注，或你自己的答案}
   answer: {en: Save answer, zh: 保存答案}
   saved: {en: "Answered here; waiting to be recorded in the repository", zh: 已在此作答，等待记入仓库}
-  recordedAs: {en: Recorded as, zh: 已记录为}
-  recorded: {en: Recorded, zh: 已记录}
   noDb: {en: "Answers cannot be saved in this view; answer in chat instead.", zh: 此视图无法保存答案，请在对话中作答。}
   saveFailed: {en: "Could not save. Try again, or answer in chat.", zh: 保存失败。请重试，或在对话中作答。}
   differences: {en: Language differences, zh: 语言差异}
@@ -50,9 +48,10 @@ ui:
   stepOf: {en: "{step}, step {n} of 5", zh: "{step}，第 {n} 步，共 5 步"}
   ledger: {en: Rule ledger, zh: 规则账本}
   ledgerEmpty: {en: No rule is registered yet. The first will come with the first slice., zh: 尚未登记任何规则。第一条规则将随第一个切片登记。}
-  decisions: {en: Decisions, zh: 决定}
   generated: {en: Generated from commit, zh: 生成自提交}
   uncommitted: {en: with uncommitted changes, zh: 含未提交的改动}
+  stateUnknown: {en: "git could not say whether there are uncommitted changes", zh: git 无法确认是否有未提交的改动}
+  unknown: {en: unknown, zh: 未知}
   rulesetVersion: {en: Ruleset version, zh: 规则集版本}
   language: {en: 中文, zh: English}
 impact:
@@ -74,16 +73,38 @@ choice:
   follow-en: {en: Follow English, zh: 依从英文}
   follow-zh: {en: Follow Chinese, zh: 依从中文}
   align: {en: Align, zh: 对齐合并}
-  open: {en: Leave open, zh: 暂不裁定}
+  open: {en: Not yet, zh: 暂不裁定}
   adopt: {en: Adopt, zh: 采纳}
   reject: {en: Do not adopt, zh: 不采纳}
 choiceHelp:
   follow-en: {en: The English text applies, zh: 以英文文本为准}
   follow-zh: {en: The Chinese text applies, zh: 以中文文本为准}
   align: {en: "Both apply, combined into one rule", zh: 两者都适用，合并为一条规则}
-  open: {en: "The engine asks the Storyteller each time (UNRESOLVED_RULING)", zh: 引擎每次询问说书人（UNRESOLVED_RULING）}
+  open: {en: "Stays in your queue; the character waits", zh: 留在你的待办中，该角色等待}
   adopt: {en: "It applies, though only one text says it", zh: 虽然只有一种文本写明，仍然适用}
   reject: {en: It does not apply, zh: 不适用}
+# The rule ledger's table: its columns, and each status, citation and evidence a rule can have.
+ledger:
+  columns:
+    id: {en: Rule, zh: 规则}
+    status: {en: Status, zh: 状态}
+    cites: {en: Cites, zh: 引用}
+    evidence: {en: Evidence, zh: 证据}
+  status:
+    UNIMPLEMENTED: {en: Not implemented, zh: 未实现}
+    IMPLEMENTED_UNVERIFIED: {en: Implemented, not yet verified, zh: 已实现，尚未验证}
+    VERIFIED_AGAINST_CASES: {en: Verified against cases, zh: 已用用例验证}
+    UNRESOLVED_RULING: {en: Unresolved ruling, zh: 未决裁定}
+  cites:
+    english: {en: English only, zh: 仅英文}
+    english_and_chinese: {en: English and Chinese, zh: 中英文}
+    inferred_english: {en: "Chinese, with English inferred", zh: 中文，附推断的英文}
+    house_rule: {en: House rule, zh: 房规}
+  evidence:
+    PASS: {en: Pass, zh: 通过}
+    FAIL: {en: Fail, zh: 失败}
+    UNSUPPORTED: {en: Unsupported, zh: 不支持}
+    UNTESTED: {en: Untested, zh: 未测试}
 steps:
   findings_ruled: {en: Findings ruled, zh: 差异已裁定}
   registered: {en: Rules registered, zh: 规则已登记}
@@ -143,8 +164,8 @@ next:
   finding_why_ahead: {en: "{row} is among the next characters queued ahead (stage {stage}).", zh: "{row} 是提前排队的后续角色之一（阶段 {stage}）。"}
   unresolved_what: {en: "Rule on the unresolved ruling of {row}", zh: "对 {row} 的未决裁定作出裁定"}
   unresolved_why: {en: A rule of the row is UNRESOLVED_RULING., zh: 该行有规则为 UNRESOLVED_RULING。}
-  main_what: {en: "Make main readable, so {row} can be reviewed", zh: "让 main 可读，以便复核 {row}"}
-  main_why: {en: "git could not read main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 main，因此不知道实现是否已合并。"}
+  main_what: {en: "Make origin/main readable (git fetch origin), so {row} can be reviewed", zh: "让 origin/main 可读（git fetch origin），以便复核 {row}"}
+  main_why: {en: "git could not read origin/main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 origin/main，因此不知道实现是否已合并。"}
   register_what: {en: "Register the rules of {row}", zh: "登记 {row} 的规则"}
   register_why: {en: Its findings are ruled., zh: 它的差异已裁定。}
   fixtures_what: {en: "Write fixtures for the rules of {row} that have none", zh: "为 {row} 中尚无用例的规则编写用例"}

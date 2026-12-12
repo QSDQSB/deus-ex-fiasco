@@ -9,7 +9,7 @@ use std::process::Command;
 
 const TEMPLATE: &str = include_str!("../dashboard/index.html");
 pub(crate) const STRINGS: &str = include_str!("../dashboard/strings.yaml");
-const REPO: &str = "https://github.com/QSDQSB/deus-ex-fiasco/blob/main/";
+const REPO: &str = "https://github.com/QSDQSB/deus-ex-fiasco/";
 const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
 
 /// Every text in a catalogue has both languages (D31). Returns where one is missing.
@@ -37,9 +37,10 @@ pub(crate) fn missing_language(value: &Value, path: &str, out: &mut Vec<String>)
     }
 }
 
-/// `**D1. English title / 中文标题**` lines of decisions.md (D33).
-fn decisions(text: &str, problems: &mut Vec<String>) -> Vec<Value> {
-    let mut out = Vec::new();
+/// Checks the `**D1. English title / 中文标题**` lines of decisions.md (D33)
+/// and returns how many there are.
+fn decisions(text: &str, problems: &mut Vec<String>) -> usize {
+    let mut out = 0;
     for line in text.lines() {
         let Some(inner) = line
             .strip_prefix("**D")
@@ -51,7 +52,7 @@ fn decisions(text: &str, problems: &mut Vec<String>) -> Vec<Value> {
             continue;
         };
         match title.rsplit_once(" / ") {
-            Some((en, zh)) => out.push(json!({"id": format!("D{number}"), "en": en, "zh": zh})),
+            Some(_) => out += 1,
             None => problems.push(format!("decisions.md D{number}: the title has no Chinese")),
         }
     }
@@ -89,10 +90,20 @@ fn plain(excerpt: &str) -> String {
     out
 }
 
+/// The prefix of a link to a file at the commit the record was read from, so a
+/// finding's line number matches what the link shows. `main` when git cannot
+/// name the commit; the page's footer then says the commit is unknown.
+pub(crate) fn blob(root: &Path) -> String {
+    let commit = git(root, &["rev-parse", "HEAD"]).unwrap_or_else(|| "main".into());
+    format!("{REPO}blob/{commit}/")
+}
+
 /// Per character or topic of language-differences.md: the findings still waiting
-/// for the owner, linked by line, with the short excerpts the entry already quotes
-/// and its description, for the owner's window (D48).
-pub(crate) fn findings(text: &str) -> Vec<Value> {
+/// for the owner, linked by line under `blob` (see [`blob`]), with the short
+/// excerpts the entry already quotes and its description, for the owner's window (D48).
+/// Only a `- Ruling:` line (or the older "ruled on it (D…)") rules a finding;
+/// an `- Owner note:` does not (D50).
+pub(crate) fn findings(text: &str, blob: &str) -> Vec<Value> {
     let mut groups: Vec<Value> = Vec::new();
     let mut script = String::new();
     // (the finding, two-sided, owner conflict, ruled)
@@ -158,7 +169,7 @@ pub(crate) fn findings(text: &str) -> Vec<Value> {
                 .trim_start_matches("could change play: ")
                 .to_string();
             let finding = json!({"id": id, "kind": kind, "impact": impact,
-                "url": format!("{REPO}{DIFFERENCES}#L{}", index + 1),
+                "url": format!("{blob}{DIFFERENCES}#L{}", index + 1),
                 "english": null, "chinese": null, "says": {}});
             current = Some((finding, true, false, false));
         } else if let Some(finding) = current.as_mut() {
@@ -174,6 +185,7 @@ pub(crate) fn findings(text: &str) -> Vec<Value> {
                 finding.0["says"].get("en").is_none()
                     && !line.starts_with("- Second reading")
                     && !line.starts_with("- Ruling:")
+                    && !line.starts_with("- Owner note:")
             }) {
                 // The first other bullet says what differs, in plain words.
                 finding.0["says"]["en"] = json!(en);
@@ -251,28 +263,36 @@ fn catalogued(strings: &Value, scripts: &[&str], stages: &[&str], problems: &mut
     }
 }
 
+/// The key of a rule's citation in strings.yaml `ledger.cites`.
+fn cites_key(cites: Cites) -> &'static str {
+    match cites {
+        Cites::English => "english",
+        Cites::EnglishAndChinese => "english_and_chinese",
+        Cites::InferredEnglish => "inferred_english",
+        Cites::HouseRule => "house_rule",
+    }
+}
+
+/// The ledger rows, with status, citation and evidence as keys of strings.yaml
+/// `ledger`, which the page shows in both languages (D31).
 fn ledger(report: &ConformanceReport) -> Vec<Value> {
     let row = |row: &LedgerRow| {
-        let cites = match row.cites {
-            Cites::English => "en only",
-            Cites::EnglishAndChinese => "en+zh",
-            Cites::InferredEnglish => "zh (en inferred)",
-            Cites::HouseRule => "house rule",
-        };
         json!({"id": row.id, "ruleset": row.ruleset, "title": row.title, "status": row.status,
-            "cites": cites, "evidence": row.evidence, "fixtures": row.fixtures.len()})
+            "cites": cites_key(row.cites), "evidence": row.evidence, "fixtures": row.fixtures.len()})
     };
     report.rows.iter().map(row).collect()
 }
 
-fn git(root: &Path, args: &[&str]) -> String {
-    Command::new("git")
+/// git's output, or `None` when git cannot run or refuses.
+fn git(root: &Path, args: &[&str]) -> Option<String> {
+    let out = Command::new("git")
         .current_dir(root)
         .args(args)
         .output()
-        .ok()
-        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
-        .unwrap_or_default()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
 /// Builds the page, or lists why it cannot be built.
@@ -294,13 +314,15 @@ pub fn build(
     let mut problems = Vec::new();
     missing_language(&tracker, "tracker", &mut problems);
     missing_language(&strings, "strings", &mut problems);
-    let decisions = decisions(&read("specs/decisions.md")?, &mut problems);
+    // The decisions are no longer shown (the owner, 2026-12-12), but their titles stay bilingual.
+    decisions(&read("specs/decisions.md")?, &mut problems);
     let location = SuiteLocation {
         registry_dir: root.join("specs/ruleset-registry"),
         fixtures_dir: root.join("tests/fixtures"),
         root: root.to_path_buf(),
     };
-    let rows = progress::rows(root, &load_suite(&location), report)?;
+    let blob = blob(root);
+    let rows = progress::rows(root, &load_suite(&location), report, &blob)?;
     let stages = progress::roadmap(root, &rows)?;
     // The owner's queue: the owner items of `cargo next` (D44).
     let queue: Vec<_> = next::next(root, &rows, &stages, merged)?
@@ -312,17 +334,8 @@ pub fn build(
     catalogued(&strings, &scripts, &ids, &mut problems);
     // The queued findings, in queue order, as the page tells them apart (D48).
     let mut queued: Vec<Value> = Vec::new();
-    for item in &queue {
-        let question = tracker["questions"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .any(|q| q["id"] == item.subject.as_str());
-        let Some(row) = rows
-            .iter()
-            .find(|r| r.id == item.subject)
-            .filter(|_| !question)
-        else {
+    for item in queue.iter().filter(|i| i.kind == next::ItemKind::Finding) {
+        let Some(row) = rows.iter().find(|r| r.id == item.subject) else {
             continue;
         };
         for finding in &row.pending_findings {
@@ -383,23 +396,29 @@ pub fn build(
         json!(progress::current(&stages).map(|s| &s.id)),
     );
     data.insert("queue".into(), json!(queue));
-    data.insert("questions".into(), tracker["questions"].clone());
-    data.insert("decisions".into(), Value::Array(decisions));
+    // Only open questions are shown; recorded ones are past (the owner, 2026-12-12).
+    let open: Vec<&Value> = tracker["questions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|q| q["status"] == "open")
+        .collect();
+    data.insert("questions".into(), json!(open));
     data.insert("ledger".into(), Value::Array(ledger(report)));
     data.insert("rulesetVersion".into(), json!(report.ruleset_version));
+    // null where git cannot say, which the footer shows as unknown, never as clean.
     data.insert(
         "commit".into(),
         json!(git(root, &["rev-parse", "--short", "HEAD"])),
     );
     data.insert(
         "dirty".into(),
-        json!(!git(root, &["status", "--porcelain"]).is_empty()),
+        json!(git(root, &["status", "--porcelain"]).map(|out| !out.is_empty())),
     );
     data.insert(
         "date".into(),
         json!(git(root, &["log", "-1", "--format=%cs"])),
     );
-    data.insert("repo".into(), json!(REPO));
 
     // JSON inside <script>: every `<` escaped so the data cannot close the tag.
     let json = Value::Object(data).to_string().replace('<', "\\u003c");
@@ -409,6 +428,7 @@ pub fn build(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clocktower_domain::{FixtureResult, RuleStatus};
 
     #[test]
     fn a_text_missing_either_language_is_refused() {
@@ -435,7 +455,7 @@ mod tests {
             **spy.3** · only in chinese · could change play: yes\n\n- English: absent\n\
             - Second reading (D25): **a conflict for the owner** (D17)\n\n\
             **spy.4** · rule · could change play: yes\n\n- English: \"d\"\n- Chinese: \"e\"\n- Ruling: D40\n";
-        let groups = findings(text);
+        let groups = findings(text, "B/");
         assert_eq!(groups.len(), 1);
         let ids: Vec<&str> = groups[0]["pending"]
             .as_array()
@@ -456,7 +476,7 @@ mod tests {
             - They differ.\n- 中文说明: 两者不同。\n\n\
             **spy.2** · rule · could change play: yes\n\n- English: \"c\"\n- Chinese: \"d\"\n\
             - They differ again.\n";
-        let groups = findings(text);
+        let groups = findings(text, "B/");
         let queued = groups[0]["pending"].as_array().cloned().unwrap_or_default();
         let strings: Value = serde_saphyr::from_str(STRINGS).expect("strings");
         let mut problems = Vec::new();
@@ -478,7 +498,7 @@ mod tests {
             - English names the Butler; Chinese names the Recluse.\n\
             - 中文说明: 英文举的是管家；中文举的是陌客。\n\
             - Second reading (D25): nothing.\n";
-        let finding = &findings(text)[0]["pending"][0];
+        let finding = &findings(text, "B/")[0]["pending"][0];
         assert_eq!(finding["kind"], "clarification");
         assert_eq!(finding["impact"], "unsure");
         assert_eq!(finding["english"], "(e.g. Butler, POISONED chef)");
@@ -500,7 +520,7 @@ mod tests {
             **spy.3** · only in chinese · could change play: yes\n\n- English: absent\n\
             - Chinese: \"c\"\n- Chinese says more.\n\
             - Second reading (D25): **a conflict for the owner** (D17)\n";
-        let finding = &findings(text)[0]["pending"][0];
+        let finding = &findings(text, "B/")[0]["pending"][0];
         assert_eq!(finding["english"], Value::Null);
         assert_eq!(finding["chinese"], "c");
         assert_eq!(finding["choices"], json!(["adopt", "reject", "open"]));
@@ -511,7 +531,10 @@ mod tests {
     fn a_finding_question_must_name_a_known_finding() {
         use clocktower_harness::run_conformance;
         let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let root = std::env::temp_dir().join("clocktower-dashboard-finding");
+        let root = std::env::temp_dir().join(format!(
+            "clocktower-dashboard-finding-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("specs")).expect("dir");
         // Everything is the real repository except the tracker.
@@ -535,6 +558,7 @@ mod tests {
         };
         let report = run_conformance(&location, &clocktower_rulesets::all());
         let problems = build(&root, &report, &|_| None).err().unwrap_or_default();
+        std::fs::remove_dir_all(&root).ok();
         assert!(
             problems.iter().any(|p| p.contains("nosuch.1")),
             "{problems:?}"
@@ -570,6 +594,84 @@ mod tests {
         .unwrap_or_default();
         let found = decisions(&text, &mut problems);
         assert!(problems.is_empty(), "{problems:?}");
-        assert!(found.len() >= 33);
+        assert!(found >= 33);
+    }
+
+    #[test]
+    fn an_owner_note_does_not_rule_a_finding() {
+        let text = "## Trouble Brewing\n\n### spy (Spy / 间谍)\n\n\
+            **spy.1** · rule · could change play: yes\n\n- English: \"a\"\n- Chinese: \"b\"\n\
+            - Owner note: 2026-12-12, think about it.\n- They differ.\n\n\
+            **spy.2** · rule · could change play: yes\n\n- English: \"c\"\n- Chinese: \"d\"\n\
+            - They differ.\n- Ruling: 2026-12-12, follow English.\n\n\
+            **spy.3** · rule · could change play: yes\n\n- English: \"e\"\n- Chinese: \"f\"\n\
+            - Second reading (D25): a conflict; the project owner ruled on it (D28).\n";
+        let group = &findings(text, "B/")[0];
+        let pending: Vec<&str> = group["pending"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| f["id"].as_str())
+            .collect();
+        assert_eq!(pending, ["spy.1"]);
+        assert_eq!(group["owner"], 3);
+        assert_eq!(group["ruled"], 2);
+        // The note is not taken for the description either.
+        assert_eq!(group["pending"][0]["says"]["en"], "They differ.");
+    }
+
+    #[test]
+    fn a_finding_links_to_its_line_at_the_given_commit() {
+        let text = "## Trouble Brewing\n\n### spy (Spy / 间谍)\n\n\
+            **spy.1** · rule · could change play: yes\n\n- English: \"a\"\n- Chinese: \"b\"\n";
+        let url = findings(text, "https://x/blob/abc123/")[0]["pending"][0]["url"].clone();
+        assert_eq!(url, format!("https://x/blob/abc123/{DIFFERENCES}#L5"));
+    }
+
+    #[test]
+    fn git_that_fails_is_unknown_not_empty() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        assert_eq!(git(root, &["no-such-command"]), None);
+        assert!(git(root, &["rev-parse", "HEAD"]).is_some());
+    }
+
+    #[test]
+    fn every_ledger_value_has_a_label_in_both_languages() {
+        let strings: Value = serde_saphyr::from_str(STRINGS).expect("strings");
+        let mut keys = Vec::new();
+        for status in [
+            RuleStatus::Unimplemented,
+            RuleStatus::ImplementedUnverified,
+            RuleStatus::VerifiedAgainstCases,
+            RuleStatus::UnresolvedRuling,
+        ] {
+            keys.push(("status", json!(status)));
+        }
+        for cites in [
+            Cites::English,
+            Cites::EnglishAndChinese,
+            Cites::InferredEnglish,
+            Cites::HouseRule,
+        ] {
+            keys.push(("cites", json!(cites_key(cites))));
+        }
+        for evidence in [
+            FixtureResult::Pass,
+            FixtureResult::Fail,
+            FixtureResult::Unsupported,
+            FixtureResult::Untested,
+        ] {
+            keys.push(("evidence", json!(evidence)));
+        }
+        for column in ["id", "status", "cites", "evidence"] {
+            keys.push(("columns", json!(column)));
+        }
+        for (section, key) in keys {
+            let entry = &strings["ledger"][section][key.as_str().expect("a key")];
+            assert!(
+                entry["en"].is_string() && entry["zh"].is_string(),
+                "ledger.{section}.{key}"
+            );
+        }
     }
 }
