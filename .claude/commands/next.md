@@ -10,7 +10,7 @@ Work on your own branch `claude/<short-name>`. First look for an earlier session
 
 Never change `.claude/settings.json`, permissions or hooks. If a command is blocked, ask the owner.
 
-Some tools below (`db_list`, `get_artifact`, `publish_files`) may be deferred: load them with ToolSearch first.
+Some tools below (`AskUserQuestion`, `db_list`, `get_artifact`, `publish_files`) may be deferred: load them with ToolSearch first.
 
 ## 1. Sync
 
@@ -32,7 +32,7 @@ Run `cargo next --json`. Every owner item that is a question still open goes to 
 
 Run `cargo next --json` again. If it reports problems (an unreadable tracker, a refused row, a non-zero exit), stop and surface them to the owner. Do not work around them.
 
-If the list is empty, or holds owner items only, deliver nothing: report what waits on the owner and stop.
+If the list is empty, or holds owner items only, skip steps 4 and 5 (no helper work) but still run steps 6.4 to 6.7 and step 7 for whatever step 1 and step 2 recorded (Ruling lines, decisions, tracker updates): check, dashboard, republish, commit and push. Then report what waits on the owner and stop.
 
 ## 4. Choose
 
