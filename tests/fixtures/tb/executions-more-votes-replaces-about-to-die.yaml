@@ -1,0 +1,117 @@
+id: tb.executions-more-votes-replaces-about-to-die
+title: A later nominee with more votes becomes about to die, and the player about to die before stops being so
+ruleset: tb
+rules: [GEN-EXEC-ABOUT-TO-DIE, GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    Day 1 is reached as in tb.nominations-open-on-day-one. p2 nominates p1, and
+    3 votes of five alive make p1 about to die (GEN-EXEC-ABOUT-TO-DIE). p1, about
+    to die, nominates p5 (GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE), and p1, p2, p3 and
+    p4 vote: 4 is at least half of five and more than p1's 3 (en-wiki-glossary,
+    About to die, "The player who has enough votes to be executed and more votes
+    than any other player today."; zh-wiki-rules-summary 三、2, "这名玩家今天将被处决……除非接下来被提名的玩家获得更多票数。"),
+    so p5 becomes about to die with 4 and p1 stops being about to die, each as
+    its own event (GEN-EXEC-ABOUT-TO-DIE, required). The order of those two
+    events is not stated by the source; it is written here as the new player
+    first and then the old one, because the entry says the old player stops
+    "when another nominee becomes about to die", so the second follows from the
+    first (D68, strict order). See the assumptions. The fixture stops before the
+    close: executing the Imp would bring in the rules of how the game ends.
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of the five acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names; NoLongerAboutToDie, when another nominee got more votes, cites GEN-EXEC-ABOUT-TO-DIE.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71); option lists are in seat order.
+  - The `voters` of each VoteTallied are given in an order that is both seat order and the order of the count.
+  - "Not settled by the source: AboutToDie of the new nominee is committed before NoLongerAboutToDie of the old one. If the reviewer rules the other order, the last step's two events swap; nothing else changes."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p1, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - note: Four votes beat p1's three; p5 becomes about to die and p1 stops being so.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3, p4], votes: 4, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 4 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+        - { event: { type: NoLongerAboutToDie, player: p1 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p3, p4, p5], nominees: [p2, p3, p4] }

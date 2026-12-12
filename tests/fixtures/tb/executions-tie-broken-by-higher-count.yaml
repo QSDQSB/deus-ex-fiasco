@@ -1,0 +1,136 @@
+id: tb.executions-tie-broken-by-higher-count
+title: After a tie, a later nominee with more votes than the tied count becomes about to die
+ruleset: tb
+rules: [GEN-EXEC-TIE, GEN-EXEC-ABOUT-TO-DIE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry, the pinned sources, specs/decisions.md and
+    the vocabulary; no implementation code was read and the engine was not run.
+    The first seven steps are those of tb.executions-tie-nobody-executed, with
+    the same reasoning: p1 is about to die with 3, p2 ties with 3, and neither is
+    about to die (GEN-EXEC-TIE). p3 then nominates p5, who gets 4 votes: at
+    least half of five alive, and more than the tied 3 and every other count
+    today (GEN-EXEC-TIE, required, zh-wiki-rules-summary 三、2,
+    "接下来被提名玩家的得票数必须超过原本打平的票数，你才能宣布那名玩家即将被处决。";
+    GEN-EXEC-ABOUT-TO-DIE, en-wiki-glossary, Execution, "more votes than any
+    other nominated player"), so p5 is about to die with 4. Nobody was about to
+    die before, so no NoLongerAboutToDie is committed. The fixture stops before
+    the close: executing the Imp would bring in the rules of how the game ends.
+assumptions:
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The setup is accepted although the Soldier, Scarlet Woman and Imp have no implemented rules; none of the five acts on the first night (zh-wiki-night-order, 首个夜晚).
+  - Events cite exactly the rule their vocabulary doc comment names; NoLongerAboutToDie on a tie cites GEN-EXEC-TIE.
+  - RecordVote is a PlayerAction decision citing GEN-VOTE-COUNT; NominationsOpen is a PhaseControl decision citing GEN-NOM-CLOSE (D71); option lists are in seat order.
+  - The `voters` of each VoteTallied are given in an order that is both seat order and the order of the count.
+  - AboutToDie cites GEN-EXEC-ABOUT-TO-DIE only, even when it follows a tie.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: undertaker, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p1, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p3, p4, p5], nominees: [p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p2, may_vote: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: NoLongerAboutToDie, player: p1 }, rules: [GEN-EXEC-TIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p3, p4, p5], nominees: [p3, p4, p5] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] }
+  - note: Four votes beat the tied three; p5 is about to die.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3, p4], votes: 4, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 4 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: NominationsOpen, day: 1, nominators: [p4, p5], nominees: [p3, p4] }
