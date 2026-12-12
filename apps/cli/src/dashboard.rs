@@ -59,7 +59,7 @@ fn decisions(text: &str, problems: &mut Vec<String>) -> Vec<Value> {
 
 /// Per character or topic of language-differences.md: the findings still waiting
 /// for the owner, linked by line, without quoting the pinned text (D6, D16).
-fn findings(text: &str) -> Vec<Value> {
+pub(crate) fn findings(text: &str) -> Vec<Value> {
     let mut groups: Vec<Value> = Vec::new();
     let mut script = String::new();
     // (id, line, kind, impact, two-sided, owner conflict, ruled)

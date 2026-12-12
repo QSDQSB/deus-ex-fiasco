@@ -11,6 +11,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 mod dashboard;
+#[allow(
+    dead_code,
+    reason = "consumed by cargo next and the dashboard grid in later tasks"
+)]
+mod progress;
 
 const USAGE: &str = "Usage:
   cargo ledger [--synthetic]          Coverage ledger: every rule with its status and evidence.

@@ -1,0 +1,326 @@
+//! Where each character, topic and jinx list stands, read from the repository
+//! (the plan of 2026-12-11, D21): one row per rule file.
+
+use crate::dashboard::findings;
+use clocktower_domain::{FixtureResult, RuleStatus};
+use clocktower_harness::{ConformanceReport, LedgerRow, Suite};
+use serde::Serialize;
+use serde_json::Value;
+use std::path::Path;
+
+const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
+const ROLES: &str = "specs/sources/script-tool/roles.json";
+const RULES: &str = "specs/ruleset-registry/rules";
+/// Script id, the heading of its section in language-differences.md.
+const SCRIPTS: [(&str, &str); 3] = [
+    ("tb", "Trouble Brewing"),
+    ("bmr", "Bad Moon Rising"),
+    ("snv", "Sects & Violets"),
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Character,
+    Topic,
+    Jinxes,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Step {
+    NotStarted,
+    FindingsRuled,
+    Registered,
+    Fixtures,
+    Implemented,
+    Reviewed,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Row {
+    pub id: String,
+    pub kind: Kind,
+    /// `tb`, `bmr`, `snv`, or `general` for topics.
+    pub script: String,
+    pub en: String,
+    pub zh: String,
+    pub step: Step,
+    pub waiting_on_owner: bool,
+    pub pending_findings: Vec<Value>,
+    pub rules: Vec<String>,
+}
+
+/// The lowest step any rule has reached; a row with no rules waits on its findings.
+pub(crate) fn step_of(
+    rules: &[&LedgerRow],
+    independent_fixture: &dyn Fn(&str) -> bool,
+    pending_findings: usize,
+) -> Step {
+    let one = |rule: &&LedgerRow| match rule.status {
+        RuleStatus::UnresolvedRuling => Step::FindingsRuled,
+        RuleStatus::VerifiedAgainstCases => Step::Reviewed,
+        RuleStatus::ImplementedUnverified if rule.evidence == FixtureResult::Pass => {
+            Step::Implemented
+        }
+        RuleStatus::ImplementedUnverified | RuleStatus::Unimplemented => {
+            if independent_fixture(&rule.id) {
+                Step::Fixtures
+            } else {
+                Step::Registered
+            }
+        }
+    };
+    rules
+        .iter()
+        .map(one)
+        .min()
+        .unwrap_or(if pending_findings > 0 {
+            Step::NotStarted
+        } else {
+            Step::FindingsRuled
+        })
+}
+
+fn slug(text: &str) -> String {
+    text.to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
+pub fn rows(
+    root: &Path,
+    suite: &Suite,
+    report: &ConformanceReport,
+) -> Result<Vec<Row>, Vec<String>> {
+    let read = |path: &str| {
+        std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
+    };
+    let roles: Vec<Value> =
+        serde_json::from_str(&read(ROLES)?).map_err(|e| vec![format!("{ROLES}: {e}")])?;
+    let groups = findings(&read(DIFFERENCES)?);
+    let group = |script: &str, key: &str| {
+        groups
+            .iter()
+            .find(|g| g["script"] == script && g["slug"] == key)
+    };
+    let pending = |g: Option<&Value>| -> Vec<Value> {
+        g.and_then(|g| g["pending"].as_array())
+            .cloned()
+            .unwrap_or_default()
+    };
+    let text = |g: Option<&Value>, key: &str, fallback: &str| {
+        g.and_then(|g| g[key].as_str())
+            .unwrap_or(fallback)
+            .to_string()
+    };
+
+    let mut problems = Vec::new();
+    // (file the row owns, row without its rules)
+    let mut skeletons: Vec<(String, Row)> = Vec::new();
+    let skeleton = |id: String, kind, script: &str, g: Option<&Value>, fallback: &str| Row {
+        id,
+        kind,
+        script: script.to_string(),
+        en: text(g, "en", fallback),
+        zh: text(g, "zh", fallback),
+        step: Step::NotStarted,
+        waiting_on_owner: false,
+        pending_findings: pending(g),
+        rules: Vec::new(),
+    };
+
+    for (script, title) in SCRIPTS {
+        for role in &roles {
+            let (Some(id), Some(name)) = (role["id"].as_str(), role["name"].as_str()) else {
+                problems.push(format!("{ROLES}: a role has no id or name"));
+                continue;
+            };
+            let in_scope = role["edition"] == script
+                && !matches!(role["team"].as_str(), Some("traveller" | "fabled"));
+            if !in_scope {
+                continue;
+            }
+            let g = group(title, id);
+            if g.is_none() {
+                problems.push(format!("{DIFFERENCES}: no section for {id} under {title}"));
+            }
+            let file = format!("{RULES}/{script}/{id}.yaml");
+            skeletons.push((
+                file,
+                skeleton(id.to_string(), Kind::Character, script, g, name),
+            ));
+        }
+        let file = format!("{RULES}/{script}/jinxes.yaml");
+        let mut row = skeleton(format!("{script}-jinxes"), Kind::Jinxes, script, None, "");
+        (row.en, row.zh) = ("Jinxes".into(), "相克规则".into());
+        skeletons.push((file, row));
+    }
+    for g in groups.iter().filter(|g| g["script"] == "General rules") {
+        let heading = g["slug"].as_str().unwrap_or_default();
+        let id = slug(heading);
+        let file = format!("{RULES}/general/{id}.yaml");
+        skeletons.push((file, skeleton(id, Kind::Topic, "general", Some(g), heading)));
+    }
+
+    for (file, rule) in &suite.rules {
+        match skeletons.iter_mut().find(|(owned, _)| owned == file) {
+            Some((_, row)) => row.rules.push(rule.id.clone()),
+            None => problems.push(format!(
+                "{file}: not a row's file ({RULES}/<script>/<character>.yaml, general/<topic>.yaml or <script>/jinxes.yaml)"
+            )),
+        }
+    }
+
+    let independent = |rule: &str| {
+        report
+            .fixtures
+            .iter()
+            .any(|f| f.independent && f.rules.iter().any(|r| r == rule))
+    };
+    let mut out = Vec::new();
+    for (_, mut row) in skeletons {
+        let mut ledger = Vec::new();
+        for id in &row.rules {
+            match report.rows.iter().find(|r| &r.id == id) {
+                Some(found) => ledger.push(found),
+                None => problems.push(format!("{id}: a rule of {} has no ledger row", row.id)),
+            }
+        }
+        row.step = step_of(&ledger, &independent, row.pending_findings.len());
+        row.waiting_on_owner = !row.pending_findings.is_empty()
+            || ledger
+                .iter()
+                .any(|r| r.status == RuleStatus::UnresolvedRuling);
+        out.push(row);
+    }
+    if problems.is_empty() {
+        Ok(out)
+    } else {
+        Err(problems)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clocktower_harness::{Cites, SuiteLocation, load_suite, run_conformance};
+    use std::path::PathBuf;
+
+    fn ledger_row(status: RuleStatus, evidence: FixtureResult) -> LedgerRow {
+        LedgerRow {
+            id: "R-1".into(),
+            ruleset: "x".into(),
+            title: "t".into(),
+            status,
+            cites: Cites::English,
+            reviewed_by: None,
+            evidence,
+            fixtures: Vec::new(),
+        }
+    }
+
+    fn step(status: RuleStatus, evidence: FixtureResult, independent: bool) -> Step {
+        step_of(&[&ledger_row(status, evidence)], &|_| independent, 0)
+    }
+
+    fn root() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    fn real() -> (Suite, ConformanceReport) {
+        let location = SuiteLocation {
+            registry_dir: root().join("specs/ruleset-registry"),
+            fixtures_dir: root().join("tests/fixtures"),
+            root: root(),
+        };
+        (
+            load_suite(&location),
+            run_conformance(&location, &clocktower_rulesets::all()),
+        )
+    }
+
+    fn rule(file: &str, status: &str) -> (String, clocktower_harness::Rule) {
+        let json = serde_json::json!({"id": "R-1", "ruleset": "x", "title": "t",
+            "source": {"ref": "a", "locator": "b"}, "status": status});
+        (file.into(), serde_json::from_value(json).expect("a rule"))
+    }
+
+    #[test]
+    fn no_rules_and_pending_findings_is_not_started() {
+        assert_eq!(step_of(&[], &|_| false, 2), Step::NotStarted);
+    }
+
+    #[test]
+    fn no_rules_and_no_pending_findings_is_findings_ruled() {
+        assert_eq!(step_of(&[], &|_| false, 0), Step::FindingsRuled);
+    }
+
+    #[test]
+    fn an_unresolved_rule_keeps_the_row_waiting() {
+        let (_, report) = real();
+        let unresolved = ledger_row(RuleStatus::UnresolvedRuling, FixtureResult::Untested);
+        assert_eq!(step_of(&[&unresolved], &|_| false, 0), Step::FindingsRuled);
+        let mut suite = Suite::default();
+        suite.rules.push(rule(
+            "specs/ruleset-registry/rules/tb/chef.yaml",
+            "UNRESOLVED_RULING",
+        ));
+        let mut report = report;
+        report.rows = vec![unresolved];
+        let found = rows(&root(), &suite, &report).expect("rows");
+        let chef = found.iter().find(|r| r.id == "chef").expect("chef");
+        assert!(chef.waiting_on_owner);
+        assert_eq!(chef.step, Step::FindingsRuled);
+    }
+
+    #[test]
+    fn steps_follow_the_ledger() {
+        use FixtureResult::{Pass, Untested};
+        assert_eq!(
+            step(RuleStatus::Unimplemented, Untested, false),
+            Step::Registered
+        );
+        assert_eq!(
+            step(RuleStatus::Unimplemented, Untested, true),
+            Step::Fixtures
+        );
+        assert_eq!(
+            step(RuleStatus::ImplementedUnverified, Pass, true),
+            Step::Implemented
+        );
+        assert_eq!(
+            step(RuleStatus::VerifiedAgainstCases, Pass, true),
+            Step::Reviewed
+        );
+        let (a, b) = (
+            ledger_row(RuleStatus::VerifiedAgainstCases, Pass),
+            ledger_row(RuleStatus::Unimplemented, Untested),
+        );
+        assert_eq!(step_of(&[&a, &b], &|_| false, 0), Step::Registered);
+    }
+
+    #[test]
+    fn a_rule_outside_the_row_paths_is_a_problem() {
+        let mut suite = Suite::default();
+        suite.rules.push(rule(
+            "specs/ruleset-registry/rules/tb/misc.yaml",
+            "UNIMPLEMENTED",
+        ));
+        let (_, report) = real();
+        let problems = rows(&root(), &suite, &report).expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("rules/tb/misc.yaml")));
+    }
+
+    #[test]
+    fn the_three_scripts_have_72_characters() {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report).expect("rows");
+        assert_eq!(
+            found.iter().filter(|r| r.kind == Kind::Character).count(),
+            72
+        );
+    }
+}
