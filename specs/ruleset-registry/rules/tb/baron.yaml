@@ -1,0 +1,69 @@
+# The Baron (Trouble Brewing). The Baron's ability is all in [square brackets]:
+# it changes the setup and does nothing during the game. Kept apart (D52): the
+# setup counts themselves (GEN-SETUP-TYPE-COUNTS, from the table of D75), which
+# the Baron adjusts; that such adjustments happen only at setup
+# (GEN-SETUP-MODIFY-AT-SETUP-ONLY); and that a player who becomes the Baron
+# during the game changes nothing (GEN-ABILITY-SQUARE-BRACKETS). The Baron needs
+# no prompt or event of its own: the Storyteller's choice of Townsfolk and
+# Outsiders is the setup they enter, and a setup that breaks these rules is
+# refused as an invalid setup. Not registered: the Heretic and Plague Doctor
+# jinxes, whose characters are not in Trouble Brewing.
+
+- id: TB-BARON-PLUS-TWO-OUTSIDERS
+  ruleset: tb
+  title: With the Baron in play, the setup has two more Outsiders and two fewer Townsfolk than the setup sheet gives
+  source:
+    ref: en-wiki-baron
+    locator: How to Run
+    quote: "While setting up the game, remove any two Townsfolk character tokens and add any two Outsider character tokens."
+  sourceZh:
+    ref: zh-wiki-baron
+    locator: 运作方式
+    quote: "在游戏设置时，移除任意两个镇民角色标记，并添加任意两个外来者角色标记。"
+  timing: >-
+    At setup, when the Baron is among the characters chosen, after the counts
+    of GEN-SETUP-TYPE-COUNTS and before the tokens go in the bag
+    (GEN-SETUP-MODIFY-AT-SETUP-ONLY). The Baron's "[+2 Outsiders]" is the
+    adjustment of the D75 table that GEN-SETUP-TYPE-COUNTS leaves to [square
+    brackets].
+  required:
+    - "A setup with the Baron has, for its number of players, the D75 table's Townsfolk less two, its Outsiders plus two, and its Minions and Demons unchanged; for example seven players: 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon (en-wiki-baron, Examples, first example)."
+    - The two added Outsiders replace Townsfolk, never another type (en-wiki-baron, Summary, second bullet, "The added Outsiders always replace Townsfolk, not other character types."; zh-wiki-baron, 角色简介, second bullet, "增加的外来者角色总是会替换掉原本的镇民角色，而不是其他角色类型。").
+    - A player whose character is the Drunk counts as an Outsider, though they drew a Townsfolk token (en-wiki-baron, Examples, second example, "one player isn't a Townsfolk—they are an Outsider").
+  permitted:
+    - The Storyteller chooses which Townsfolk are left out and which Outsiders are added, from the script's characters ("any two").
+  forbidden:
+    - Accepting a setup with the Baron whose counts are not adjusted this way; the engine refuses it.
+    - Adding the two Outsiders in place of Minions or Demons, or changing the number of Minions or Demons.
+    - The engine choosing the Townsfolk or the Outsiders.
+  interactions:
+    - Adjusts GEN-SETUP-TYPE-COUNTS (D75); the total stays one token per player (GEN-SETUP-ONE-TOKEN-PER-PLAYER).
+    - If one of the added Outsiders is the Drunk, the Drunk's own setup applies as well (en-wiki-baron, How to Run, "If you add the Drunk, remember to follow its setup instructions as well."; TB-DRUNK-SETUP).
+    - The setup pages give the Baron as their example of an adjustment (en-wiki-setup, Add and Remove Characters, "The Baron adds two Outsider tokens to the game, but removes two Townsfolk tokens."; zh-wiki-rules-summary, 一、初始设置, 7, "男爵会让游戏中增加两个外来者角色标记，并移除两个镇民角色标记。").
+  status: UNIMPLEMENTED
+
+- id: TB-BARON-NOT-REVERTED
+  ruleset: tb
+  title: The Baron's change to the setup stays for the whole game, even if the Baron dies
+  source:
+    ref: en-wiki-baron
+    locator: Summary, first bullet
+    quote: "This change happens during setup, and it does not revert if the Baron dies."
+  sourceZh:
+    ref: zh-wiki-baron
+    locator: 角色简介, first bullet
+    quote: "外来者的数量变化会发生在初始设置时，且不会因为男爵死亡而恢复成原本的数量。"
+  timing: >-
+    For the whole game after setup, whatever happens to the Baron's player:
+    death, drunkenness or poisoning, or a change of character such as becoming
+    the Imp. The English bullet goes on that a setup change holds "regardless
+    of what happens during the game"; the Chinese says such an ability has no
+    effect during the game ("在游戏过程中不产生影响"). Both mean the change is
+    made once, at setup.
+  required:
+    - Nothing that happens to the Baron during the game changes any player's character or the number of Outsiders or Townsfolk in play.
+  forbidden:
+    - Removing an Outsider, adding a Townsfolk, or otherwise undoing the setup change when the Baron dies, becomes drunk or poisoned, or changes character.
+  interactions:
+    - A player who becomes the Baron during the game adds no Outsiders (GEN-ABILITY-SQUARE-BRACKETS).
+  status: UNIMPLEMENTED

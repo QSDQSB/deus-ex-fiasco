@@ -6,6 +6,7 @@
 //! `Event`, `Prompt` and `Answer` are assembled from them with the `Ruleset`.
 
 mod abilities;
+mod butler;
 mod character_types;
 mod chef;
 mod common;
@@ -25,6 +26,7 @@ mod phases;
 mod poisoner;
 mod ravenkeeper;
 mod recluse;
+mod saint;
 mod scarletwoman;
 mod slayer;
 mod spy;
@@ -34,6 +36,7 @@ mod voting;
 mod washerwoman;
 
 pub use abilities::*;
+pub use butler::*;
 pub use character_types::*;
 pub use chef::*;
 pub use common::*;
@@ -53,6 +56,7 @@ pub use phases::*;
 pub use poisoner::*;
 pub use ravenkeeper::*;
 pub use recluse::*;
+pub use saint::*;
 pub use scarletwoman::*;
 pub use slayer::*;
 pub use spy::*;
