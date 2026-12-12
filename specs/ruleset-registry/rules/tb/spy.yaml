@@ -39,6 +39,8 @@
     - Showing the Spy what the Storyteller recorded by means other than reminder tokens (en-inferred-spy, spy.11).
   interactions:
     - A drunk or poisoned Spy may be shown false content (TB-SPY-GRIMOIRE-MALFUNCTION).
+  # Implemented in crates/rulesets/src/tb.rs, but left UNIMPLEMENTED so its fixtures do not gate:
+  # three of them write GrimoireShown as YAML booleans (True, False) instead of the strings "True", "False".
   status: UNIMPLEMENTED
 
 - id: TB-SPY-GRIMOIRE-MALFUNCTION
@@ -66,6 +68,8 @@
     - The engine choosing between true and false content.
   interactions:
     - An exception to the content TB-SPY-SEES-GRIMOIRE requires.
+  # Implemented in crates/rulesets/src/tb.rs; held at UNIMPLEMENTED with TB-SPY-SEES-GRIMOIRE (its one
+  # fixture writes GrimoireShown as YAML booleans).
   status: UNIMPLEMENTED
 
 - id: TB-SPY-REGISTERS-GOOD
@@ -101,7 +105,9 @@
   interactions:
     - Alongside TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER when the ability also detects or affects Townsfolk or Outsiders.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
-  status: UNIMPLEMENTED
+    - Asked only when the ability's outcome depends on the Spy's alignment (TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS, house rule, D65).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
   ruleset: tb
@@ -159,4 +165,18 @@
     - Treating the Spy's death as ending the Spy's registering.
   interactions:
     - Both texts attach "even if dead" to registering only; whether a dead Spy is woken to see the Grimoire is the general rule of death (TB-SPY-SEES-GRIMOIRE, timing).
+  status: UNIMPLEMENTED
+
+- id: TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS
+  ruleset: tb
+  title: The Spy's registration is asked only when the ability's outcome depends on it
+  source:
+    houseRule: D65, the owner, 2026-12-12
+  timing: Whenever TB-SPY-REGISTERS-GOOD or TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER would apply.
+  required:
+    - The Storyteller is asked how the Spy registers only when the outcome of the ability depends on the Spy's alignment or character.
+  forbidden:
+    - Asking how the Spy registers to an ability whose effect is the same on every player, such as the Poisoner's choice (TB-POISONER-POISONS).
+  interactions:
+    - en-wiki-spy and zh-wiki-spy say the Spy registers to abilities that "detect or affect" players and do not say whether an ability whose effect is the same on every player counts; this local ruling settles it, and is not an official rule. The same ruling holds for the Recluse, whose rules are registered with the Recluse.
   status: UNIMPLEMENTED

@@ -80,4 +80,4 @@ steps:
       pending:
         - kind: StorytellerDecision
           rule: TB-SPY-SEES-GRIMOIRE
-          prompt: { type: ShowSpyGrimoire, spy: p2, options: [True] }
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] }

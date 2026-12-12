@@ -1,0 +1,133 @@
+# The Undertaker (Trouble Brewing). Left to the general rules (D52), not
+# restated here: what an execution is and that it normally causes death (the
+# general rule of executions), what a drunk or poisoned Undertaker may be shown
+# (false information), how the executed player may register as another
+# character (the Spy, the Recluse, the general rule of registration), and that
+# a dead player is not woken. Not registered: undertaker.4 (the Vortox) and
+# undertaker.6 (an Undertaker created mid-game), which concern effects outside
+# Trouble Brewing, and the Chambermaid part of undertaker.3.
+
+- id: TB-UNDERTAKER-LEARNS
+  ruleset: tb
+  title: Each night except the first, the Undertaker is shown the character of the player who died by execution today
+  source:
+    ref: en-wiki-undertaker
+    locator: How to Run, second paragraph
+    quote: "Each night except the first, if any player died by execution today, wake the Undertaker. Show the character token marked '''DIED TODAY''' to the Undertaker."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 运作方式, second paragraph
+    quote: "除首个夜晚以外的每个夜晚，如果当天有任何玩家死于处决，唤醒送葬者。向他展示被标记了“死于今日”的角色标记。"
+  timing: >-
+    Each night except the first ("Each night*", en-wiki-glossary), at the
+    Undertaker's place in the night order (zh-wiki-night-order, D26), for an
+    Undertaker who is alive, if a player died by execution during the day just
+    ended (TB-UNDERTAKER-EXECUTION-ONLY). Follows the ruling on undertaker.1:
+    "today" and "today during the day" (今天白天) name the same execution.
+  required:
+    - What is shown is the character the executed player registers as to the Undertaker; with no registration in question, that is their actual character, not the character they think they are (TB-UNDERTAKER-ACTUAL-CHARACTER).
+    - The engine proposes the character and waits for the Storyteller to confirm what was shown; it counts as delivered only once confirmed. A single legal character is still a pending decision (D4).
+  forbidden:
+    - Showing a character other than the true one while the Undertaker is sober and healthy and the executed player may not register otherwise.
+    - Showing the executed player's alignment as such; the Undertaker is shown a character token.
+  interactions:
+    - When the executed player may register as another character (en-wiki-undertaker, Examples, the Spy registering as the Butler), that is the general rule of registration or the registering character's own rule (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER), decided there.
+    - With no death by execution today, TB-UNDERTAKER-NOTHING-TO-LEARN applies instead.
+  status: UNIMPLEMENTED
+
+- id: TB-UNDERTAKER-ACTUAL-CHARACTER
+  ruleset: tb
+  title: An executed Drunk is shown to the Undertaker as the Drunk, not as the Townsfolk they thought they were
+  source:
+    ref: en-wiki-undertaker
+    locator: Summary, fourth bullet
+    quote: "If the Drunk is executed, the Undertaker is shown the Drunk character token, not the token for the Townsfolk that the Drunk player thought they were."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 角色简介, fourth bullet
+    quote: "如果酒鬼被处决，送葬者会被展示酒鬼标记，而非那名酒鬼玩家以为自己是的那个镇民标记。"
+  timing: Whenever TB-UNDERTAKER-LEARNS is resolved and the executed player is the Drunk.
+  required:
+    - The Undertaker is shown the Drunk, the executed player's actual character (en-wiki-undertaker, Examples, second example, "the Undertaker learns the actual character of the player, not the character that the player thinks they are").
+  forbidden:
+    - Showing the Townsfolk the Drunk thought they were, while the Undertaker is sober and healthy.
+  interactions:
+    - An application of TB-UNDERTAKER-LEARNS; the Drunk's identity is TB-DRUNK-IS-THE-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: TB-UNDERTAKER-EXECUTION-ONLY
+  ruleset: tb
+  title: Only a death by execution counts for the Undertaker, not other deaths that day or the exile of a Traveller
+  source:
+    ref: en-wiki-undertaker
+    locator: Summary, first bullet
+    quote: "The player must have died from execution for the Undertaker to learn who they are. Deaths during the day for other reasons, such as the Gunslinger choosing a player to kill, or the exile of a Traveller, do not count."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 角色简介, first bullet
+    quote: "只有死于处决的玩家才会被送葬者得知是哪一种角色。在白天因为其他原因造成的死亡，例如枪手杀死的玩家，或对旅行者的流放，不算在内。"
+  timing: Whenever TB-UNDERTAKER-LEARNS is resolved.
+  required:
+    - The player the Undertaker learns about was executed today and died by that execution.
+  forbidden:
+    - Counting a death during the day by any other cause, or the exile of a Traveller, which is not an execution (en-wiki-undertaker, Examples, third example, "the exiles are not executions").
+    - Counting an execution as a death, or a death as an execution; the two are separate facts and both must hold.
+  interactions:
+    - A death by execution at night is TB-UNDERTAKER-DAY-EXECUTION. What an execution is, and when it causes death, is the general rule of executions.
+  status: UNIMPLEMENTED
+
+- id: TB-UNDERTAKER-DAY-EXECUTION
+  ruleset: tb
+  title: A player who dies by execution at night is not learned by the Undertaker
+  source:
+    ref: en-inferred-undertaker
+    locator: undertaker.2
+    quote: "The character of a player who dies by execution at night is not learned by the Undertaker."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 规则细节, third bullet
+    quote: "在夜晚因处决而死亡的玩家其角色不会被[[送葬者]]得知。"
+  timing: Whenever TB-UNDERTAKER-LEARNS is resolved. Follows the ruling on undertaker.1, which leaves night executions to this finding.
+  required:
+    - Only a death by execution during the day counts as "died by execution today".
+  forbidden:
+    - Showing the Undertaker the character of a player who died by execution at night.
+  status: UNIMPLEMENTED
+
+- id: TB-UNDERTAKER-MARKED-WHEN-DRUNK
+  ruleset: tb
+  title: The death by execution counts for the Undertaker whether or not the Undertaker was drunk or poisoned when it happened
+  source:
+    ref: en-inferred-undertaker
+    locator: undertaker.5
+    quote: "Placement condition: place it by the character token of the player who died by execution, regardless of whether the Undertaker is drunk or poisoned at that time."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 提示标记, 死于今日
+    quote: "放置条件：在因处决而死亡的玩家的角色标记旁放置，而不论此时送葬者是否醉酒中毒。"
+  timing: When a player dies by execution during the day, with an Undertaker in play.
+  required:
+    - The player who died by execution is the one TB-UNDERTAKER-LEARNS shows that night, whatever the Undertaker's state at the time of the execution.
+  forbidden:
+    - Leaving out a death by execution because the Undertaker was drunk or poisoned when it happened.
+  interactions:
+    - Whether what the Undertaker is shown that night may be false depends on their state when shown, under the general rule of drunkenness and poisoning.
+  status: UNIMPLEMENTED
+
+- id: TB-UNDERTAKER-NOTHING-TO-LEARN
+  ruleset: tb
+  title: When nobody died by execution today, the Undertaker is woken and shown no token
+  source:
+    houseRule: the owner's ruling on undertaker.3, 2026-12-12
+  timing: Each night except the first, at the Undertaker's place in the night order, for an Undertaker who is alive, when no player died by execution during the day just ended.
+  required:
+    - The Undertaker is woken and shown no character token.
+    - The engine waits for the Storyteller to confirm that the Undertaker was woken and shown nothing.
+  forbidden:
+    - Leaving the Undertaker asleep on such a night.
+    - Showing a character token on such a night to an Undertaker who is sober and healthy.
+  interactions:
+    - Whether a drunk or poisoned Undertaker may be shown a token on such a night is the general rule of drunkenness and poisoning, decided there.
+    - en-wiki-undertaker (Summary, third bullet, "The Storyteller either does not wake the Undertaker at night, or wakes them but does not show a token.") and zh-wiki-undertaker (角色简介, third bullet) allow both; this local ruling fixes the second. That the Undertaker learns nothing is official in both texts; which of the two ways is used is not.
+    - What this means for the Chambermaid's count is left to the Chambermaid's findings.
+  status: UNIMPLEMENTED

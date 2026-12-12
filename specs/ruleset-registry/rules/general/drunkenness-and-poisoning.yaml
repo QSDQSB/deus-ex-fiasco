@@ -1,0 +1,263 @@
+# Drunkenness and poisoning: a general rule, for every character. Registered
+# under ruleset `tb` like the rules of death (D55); the ids carry no script.
+#
+# Kept apart (D52; CLAUDE.md, "An ability malfunctioning and an ability being
+# removed"): being drunk and being poisoned are two states of the player (the
+# ruling under drunkenness-and-poisoning.1), with the same effect: the player
+# has no ability while in either. That is not the loss of an ability at death
+# (GEN-DEATH-LOSES-ABILITY): a drunk or poisoned player is still woken and
+# asked, and regains the ability when sober and healthy.
+#
+# What makes a player drunk or poisoned, and when that ends, is the rule of the
+# character that does it (TB-POISONER-*, TB-DRUNK-*); its events are that
+# character's. These rules say what the state does.
+#
+# Not registered, because it puts nothing into play the engine can observe:
+# always giving correct information about the rules, even to drunk or poisoned
+# players (en-wiki-states).
+
+- id: GEN-DRUNK-POISON-STATES
+  ruleset: tb
+  title: A player is always sober or drunk, and healthy or poisoned; the two states are separate and alive and dead players alike can be in them
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "At any given time, a player is either sober or drunk, and either poisoned or healthy. Being drunk and being poisoned do the same thing. Alive and dead players alike can be drunk or poisoned."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "在任意时间点，一名玩家一定会处于清醒或醉酒两种状态之一，也一定会处于中毒或健康两种状态之一。醉酒状态与中毒状态实际上是相似的。无论玩家存活还是死亡，玩家都能醉酒或中毒。"
+  timing: >-
+    At all times. The ruling under drunkenness-and-poisoning.1 (2026-12-12,
+    under D52) aligns "do the same thing" with "实际上是相似的": two separate
+    states with the same effect.
+  required:
+    - Drunk and poisoned are two separate states; a player may be in either, both or neither.
+    - Being alive or dead does not change whether a player is drunk or poisoned.
+  forbidden:
+    - Merging the two states into one, or recording one as the other.
+  interactions:
+    - The effect of either state is GEN-DRUNK-POISON-NO-ABILITY.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER
+  ruleset: tb
+  title: The player is drunk or poisoned, not the character, and stays so through a change of character
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If a drunk player becomes a new character, they are still drunk. If a poisoned player swaps characters with another player, the player remains poisoned."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "如果一名醉酒的玩家改变了自己的角色，他仍然处于醉酒状态。如果一名中毒的玩家与其他玩家交换了角色，他仍然处于中毒状态。"
+  timing: Whenever a drunk or poisoned player's character changes.
+  required:
+    - Drunkenness and poisoning are held by the player and are kept when their character changes.
+  forbidden:
+    - Ending a player's drunkenness or poisoning because their character changed, or passing it to whoever takes their old character.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-NO-ABILITY
+  ruleset: tb
+  title: A drunk or poisoned player has no ability
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "A drunk or poisoned player has no ability."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "醉酒或中毒的玩家会失去能力。"
+  timing: From the moment the player becomes drunk or poisoned until they are sober and healthy again.
+  required:
+    - While drunk or poisoned, the player's ability has no effect on the game, whatever they choose or the Storyteller is asked.
+  forbidden:
+    - Any effect of the ability of a drunk or poisoned player, other than under GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE.
+  interactions:
+    - The player is still woken and asked as if they had their ability (GEN-DRUNK-POISON-NOT-TOLD).
+    - Information their ability gives may be false (GEN-DRUNK-POISON-FALSE-INFO).
+    - An ability that keeps working after death is still lost to drunkenness or poisoning (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."; GEN-DEATH-KEEPS-ABILITY).
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-NOT-TOLD
+  ruleset: tb
+  title: A drunk or poisoned player is not told, and is run as if sober and healthy
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "Do not tell them they are drunk or poisoned!"
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "不要告诉玩家他醉酒或是中毒了！"
+  timing: For as long as the player is drunk or poisoned.
+  required:
+    - The player is woken, asked and given what a sober and healthy player of their character would be, at the same places in the night order (en-wiki-states, "Instead, act just like they’re sober and healthy."; zh-wiki-important-details, "取而代之的是，让他们以清醒和健康的状态来执行行动。").
+    - Nothing delivered to the player says they are drunk or poisoned (en-wiki-glossary, Drunk, "Drunk players do not know they are drunk.").
+  forbidden:
+    - Skipping a drunk or poisoned player's wake or decision because their ability has no effect.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-FALSE-INFO
+  ruleset: tb
+  title: The Storyteller may, but need not, give false information from the ability of a drunk or poisoned player
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If their ability gives them information, you can give them incorrect information."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "因此如果他们的能力能够获取信息，你可以给出错误的信息。"
+  timing: >-
+    Whenever an ability that gives information belongs to a player who is
+    drunk or poisoned. The rulings under drunkenness-and-poisoning.2 and .4
+    (2026-12-12, under D52): may, not must; and it is the drunk or poisoned
+    character's ability that gives the information. Drunkenness and poisoning
+    are held by the player (GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER), so this
+    entry says the player.
+  required:
+    - The Storyteller is offered every answer the ability could give, true or false.
+  permitted:
+    - The Storyteller gives the true information or any false information the ability could give.
+  forbidden:
+    - Requiring false information, or choosing it for the Storyteller.
+    - Allowing false information because the player the ability looks at is drunk or poisoned; abilities used on a drunk or poisoned player work normally (GEN-DRUNK-POISON-TARGET-NORMAL).
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-TARGET-NORMAL
+  ruleset: tb
+  title: Abilities used on a drunk or poisoned player work normally
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "Abilities used on a drunk or poisoned player work normally."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "对醉酒或中毒的玩家所使用的能力仍然会正常生效。"
+  timing: Whenever an ability affects or looks at a drunk or poisoned player.
+  required:
+    - Such an ability works as it would on a sober and healthy player; for example an Empath correctly learns the alignment of a drunk neighbor.
+  forbidden:
+    - Weakening or falsifying an ability because the player it is used on is drunk or poisoned.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-NO-CANCEL
+  ruleset: tb
+  title: Drunkenness and poisoning do not cancel out
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "Drunkenness and poisoning do not cancel out."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "醉酒与中毒状态不会互相抵消。"
+  timing: Whenever a player is both drunk and poisoned.
+  required:
+    - A player who is drunk and becomes poisoned, or the reverse, is both.
+  forbidden:
+    - Making a player sober or healthy because they became the other.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-REGAIN
+  ruleset: tb
+  title: A player who becomes sober and healthy again regains their ability, and its persistent effects resume
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If a drunk player becomes sober again, or if a poisoned player becomes healthy again, they regain their ability."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "如果一名醉酒的玩家恢复清醒，或一名中毒的玩家恢复健康，那么他就能恢复自己的能力。"
+  timing: When a player stops being drunk or poisoned and is then both sober and healthy.
+  required:
+    - The ability works again from that moment.
+    - A persistent effect of the ability that was stopped by the drunkenness or poisoning works again, for as long as its own text says (en-wiki-states, "that ability resumes when they become sober and healthy again"; zh-wiki-important-details, "但会在恢复清醒和健康时继续执行这些能力的效果").
+  forbidden:
+    - Letting a persistent effect work while its owner is drunk or poisoned, other than under GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE.
+    - Restoring a use of a "once per game" ability that was spent (GEN-DRUNK-POISON-ONCE-PER-GAME).
+  interactions:
+    - A player who is still the other of drunk or poisoned stays without ability (GEN-DRUNK-POISON-NO-CANCEL).
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-WASTED
+  ruleset: tb
+  title: An ability used or triggered while drunk or poisoned is wasted, now and later
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If an ability is triggered or used when the player is drunk or poisoned, the ability is wasted. It has no effect now, and no effect later on, even if the player later becomes sober and healthy."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "当玩家在醉酒或中毒的状态下使用或触发了能力，他的能力就被浪费了。这时他的能力没有效果，即使之后他恢复了清醒和健康以后，这项能力也不会再次生效。"
+  timing: When an ability is used or triggered while its player is drunk or poisoned.
+  required:
+    - That use or trigger has no effect, and does not take effect when the player becomes sober and healthy.
+  forbidden:
+    - Applying the use or trigger later, at the regain (GEN-DRUNK-POISON-REGAIN).
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-ONCE-PER-GAME
+  ruleset: tb
+  title: A "once per game" ability used while drunk or poisoned is spent
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If a player tries to use their “once per game” ability while drunk or poisoned, they do not get to use it again."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "如果一名玩家在他醉酒或中毒期间尝试使用自己的“每局游戏限一次”的能力，他无法在之后再次使用这项能力。"
+  timing: When a drunk or poisoned player uses a "once per game" ability.
+  required:
+    - The use has no effect (GEN-DRUNK-POISON-WASTED) and counts as the one use.
+  forbidden:
+    - Letting the player use the ability again, even after becoming sober and healthy.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-PAST-CONDITION
+  ruleset: tb
+  title: An ability used while sober and healthy works, even if a condition it relies on was met while drunk or poisoned
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning
+    quote: "If an ability is triggered or used when the player is sober and healthy, the ability works normally, even if the ability relies on some condition being true in the past and the player was drunk or poisoned at that time in the past."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "如果一项能力在玩家清醒和健康时被触发或被使用，能力就会正常生效。即使这项能力需要依靠使用之前的某个条件来作为前提，在能力生效之前的醉酒或中毒状态也不会对这些前提条件产生影响。"
+  timing: When an ability is used or triggered while its player is sober and healthy.
+  required:
+    - Only the player's state at the use or trigger decides whether the ability works.
+  forbidden:
+    - Making the ability fail because the player was drunk or poisoned when a condition it relies on was met.
+  status: UNIMPLEMENTED
+
+- id: GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE
+  ruleset: tb
+  title: For a life-and-death interaction-interference ability, drunkenness or poisoning stops only its persistent part
+  source:
+    ref: en-inferred-important-details
+    locator: drunkenness-and-poisoning.3
+    quote: "Note: life-and-death interaction-interference abilities (生死类互动干扰能力) are the exception. They contain two parts, an instant effect and a persistent effect; being drunk or poisoned makes only the persistent-effect part stop working, but the instant-effect part, because it has already taken effect, does not afterwards become ineffective."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒
+    quote: "生死类互动干扰能力是例外，它包含了即时型效果和持续型效果两个部分，在醉酒中毒时只会让持续型效果部分失效，但即时型效果部分因为已经生效所以不会再变为无效。"
+  timing: >-
+    When the player of such an ability becomes drunk or poisoned after its
+    instant part has taken effect. The category is defined by zh-wiki-interference
+    (D30).
+  required:
+    - The persistent part stops while the player is drunk or poisoned, and resumes under GEN-DRUNK-POISON-REGAIN.
+    - The instant part that has already taken effect stays in effect.
+  forbidden:
+    - Undoing the instant part because the player became drunk or poisoned.
+  interactions:
+    - An exception to GEN-DRUNK-POISON-NO-ABILITY and GEN-DRUNK-POISON-REGAIN. Which abilities are of this kind is said in each such character's own entry.
+  status: UNIMPLEMENTED

@@ -31,7 +31,8 @@
     - Which players are the neighbors is TB-EMPATH-ALIVE-NEIGHBORS; what state of the game is counted is TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
     - A Traveller neighbor counts like any other player (en-wiki-empath, Examples, the evil Gunslinger neighbor makes the Empath learn "1").
     - A drunk or poisoned Empath is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-EMPATH-ALIVE-NEIGHBORS
   ruleset: tb
@@ -52,7 +53,10 @@
     - Counting a dead player who sits next to the Empath.
   interactions:
     - Part of TB-EMPATH-COUNT. Which players are alive is read at the time TB-EMPATH-AT-DAWN sets.
-  status: UNIMPLEMENTED
+    - Clockwise is the order of increasing seat number, the last seat followed by the first (D61, a convention of how the table is entered, not a rule).
+    - When the closest alive player is the same in both directions, TB-EMPATH-ONE-ALIVE-NEIGHBOR (house rule, D67).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-EMPATH-AT-DAWN
   ruleset: tb
@@ -114,3 +118,17 @@
     - en-wiki-empath and zh-wiki-empath (Summary, third bullet; "accurate at dawn, not at dusk") do not say what holds after the Empath acts; this local ruling settles it by the night order. Effects earlier that night are TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
   status: UNIMPLEMENTED
 
+
+- id: TB-EMPATH-ONE-ALIVE-NEIGHBOR
+  ruleset: tb
+  title: An Empath whose only alive neighbour is one player counts that player once
+  source:
+    houseRule: D67, the owner, 2026-12-12
+  timing: When TB-EMPATH-COUNT is resolved and the closest alive player clockwise and counterclockwise of the Empath (TB-EMPATH-ALIVE-NEIGHBORS) is the same player.
+  required:
+    - That player is counted once, so the true count is 0 or 1.
+  forbidden:
+    - Counting that player twice, or showing 2 to a sober and healthy Empath for them.
+  interactions:
+    - en-wiki-empath and zh-wiki-empath speak of two neighbours and do not say what holds when only one other player is alive; this local ruling settles it, and is not an official rule.
+  status: UNIMPLEMENTED
