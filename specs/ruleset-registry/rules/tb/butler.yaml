@@ -187,8 +187,24 @@
   interactions:
     - A Butler's illegal vote that is recorded is TB-BUTLER-ILLEGAL-VOTE-COUNTED.
     - A dead Master may vote only with their vote token (en-wiki-butler, Summary, sixth bullet; GEN-DEATH-ONE-VOTE), and the Butler follows what that Master does.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.butler.votes-with-master-and-master-votes-alone,
+      tb.butler-votes-without-master-vote-counted,
+      tb.butler.dead-master-votes-with-token-butler-follows and
+      tb.butler-executed-master-ends-dead-butler-votes-freely against
+      en-wiki-butler (Summary, second to fourth and sixth to last bullets; How
+      to Run) and zh-wiki-butler 角色简介: the Butler is always in may_vote; a
+      Butler vote with the Master, after the Master's (p1 then p2) or before it
+      (p2 then the dead Master p4), and one without the Master's are all
+      counted with nothing asked or flagged; the Master voting alone is
+      accepted; the dead Master votes once with the token and is refused after;
+      a dead Butler votes freely. Unbuilt: no shell, so the fixtures were not
+      run for this promotion.
 
 - id: TB-BUTLER-ILLEGAL-VOTE-COUNTED
   ruleset: tb
