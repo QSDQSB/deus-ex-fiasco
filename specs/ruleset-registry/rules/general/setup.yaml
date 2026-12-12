@@ -1,0 +1,203 @@
+# Setup: a general rule, for every script. Registered under ruleset `tb` like
+# the rules of death (D55); the ids carry no script, except where the pinned
+# text names one.
+#
+# The setup the engine receives (`Setup` in the vocabulary) is the outcome of
+# these steps at the table: the Storyteller chose the characters, adjusted them
+# for any [square brackets], put the tokens in the bag, and each player drew
+# one. The engine draws nothing; who drew which token is a recorded input.
+#
+# Kept apart (D52): a player's actual character (the setup's `characters`), the
+# token they drew, and the character they think they are (GEN-SETUP-DRUNK-TOKEN,
+# TB-DRUNK-SETUP).
+#
+# Not in the pinned text, and so not registered as numbers: how many Townsfolk,
+# Outsiders, Minions and Demons a game of each size has. Both languages point to
+# a printed sheet ("as listed on the setup sheet"; 参照旅行者列表), and neither
+# pinned page holds its table (language-differences.md, General rules, coverage
+# notes). GEN-SETUP-TYPE-COUNTS is UNRESOLVED_RULING for that reason.
+#
+# Not registered, because they put nothing into play the engine can observe:
+# arranging the chairs (the seat order is the game config's; clockwise is D61),
+# preparing the Grimoire and the Town Square, reading the rules, and adding
+# reminder tokens. The Traveller sheet shows the counts publicly; per the ruling
+# under setup.2 whether its definition also names the Demon changes no rule.
+
+- id: GEN-SETUP-TB-MIN-PLAYERS
+  ruleset: tb
+  title: A game of Trouble Brewing needs five or more players
+  source:
+    ref: en-wiki-setup
+    locator: Choose An Edition, second paragraph
+    quote: "You’ll need five or more players for [[Trouble Brewing]], and seven or more players for other editions."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 3.选择一套剧本套装
+    quote: "《暗流涌动》需要五名或更多的玩家。"
+  timing: At setup, before any character is assigned.
+  required:
+    - A Trouble Brewing setup with fewer than five players is refused.
+  forbidden:
+    - Starting a Trouble Brewing game with four or fewer players.
+  interactions:
+    - The seven-or-more of the same sentence is for the other editions, and the English text calls fewer than seven there "not recommended", not forbidden; it does not apply to Trouble Brewing.
+    - Minion and Demon info need seven or more players (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO).
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-OVER-FIFTEEN
+  ruleset: tb
+  title: Beyond fifteen players, every further player is a Traveller
+  source:
+    ref: en-wiki-setup
+    locator: Secretly Choose Characters, second paragraph
+    quote: "If there are more than fifteen players in this game, then any excess players must volunteer to be {{Traveler|Travellers}}."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 6.秘密选择角色, third paragraph
+    quote: "如果游戏中有超过15名玩家，那么超出这个数量的玩家必须自愿成为旅行者。"
+  timing: At setup.
+  required:
+    - At most fifteen players have a character that is not a Traveller.
+    - A setup that gives more than fifteen players characters from the bag is refused.
+  permitted:
+    - Which players volunteer to be the Travellers is the players' own choice, not the engine's.
+  interactions:
+    - Travellers have no vocabulary yet (see executions-and-exile.yaml); until they do, a game of more than fifteen players cannot be entered and stops.
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS
+  ruleset: tb
+  title: The Storyteller secretly chooses the characters in play, from the chosen script
+  source:
+    ref: en-wiki-setup
+    locator: Secretly Choose Characters, first paragraph
+    quote: "Do this secretly - the players do not know which characters are in the game."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 6.秘密选择角色, second paragraph
+    quote: "秘密进行这些操作，确保玩家们不知道本局你选择了哪些角色。"
+  timing: At setup, before the tokens go in the bag.
+  required:
+    - Every character in the setup is a character of the chosen script (en-wiki-setup, the tokens come "out of the chosen edition box"; zh-wiki-rules-summary, "从你选择的剧本盒中选取").
+    - The setup the Storyteller enters stands as their choice of characters.
+  permitted:
+    - The Storyteller chooses which characters are in play ("Choose what you think will be fun", en-wiki-setup, Choosing Characters).
+  forbidden:
+    - The engine choosing, suggesting as chosen, or completing the characters in play.
+    - Telling the players which characters are in play.
+  interactions:
+    - How many of each type is GEN-SETUP-TYPE-COUNTS.
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-TYPE-COUNTS
+  ruleset: tb
+  title: How many Townsfolk, Outsiders, Minions and Demons a game has follows the setup sheet for its number of players
+  source:
+    ref: en-wiki-setup
+    locator: Secretly Choose Characters, first paragraph
+    quote: "Take all of the Townsfolk '''character tokens''' out of the chosen edition box, and choose the appropriate number for the number of players, as listed on the setup sheet."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 6.秘密选择角色
+    quote: "根据游戏人数，参照旅行者列表设置本局出场角色。"
+  timing: At setup, before any character token is added or removed for [square brackets] (GEN-SETUP-MODIFY-AT-SETUP-ONLY).
+  required:
+    - The number of characters of each type, before any adjustment for [square brackets], is the one the setup sheet gives for the number of players.
+  forbidden:
+    - Checking, refusing or correcting a setup against counts that are not in the pinned text.
+  adjudication:
+    - Whether the counts the Storyteller entered are the ones the setup sheet gives is theirs to judge until the counts are pinned.
+  interactions:
+    - The English and Chinese both say the sheet lists the counts (en-wiki-glossary, Townsfolk, "The Traveller sheet lists the number of Townsfolk in the current game."; zh-wiki-glossary, 镇民, "旅行者列表中列举了不同游戏人数下的镇民数量。"), and the setup page names the Demon in the singular ("and the Demon"), but neither gives a number. The glossary's "usually one to three Minions per game" (en-wiki-glossary, Minion) is not a count.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    The number of Townsfolk, Outsiders, Minions and Demons for each player
+    count is on the printed setup sheet and Traveller sheet, and no pinned
+    source holds that table in either language (language-differences.md,
+    General rules, coverage notes). Pinning a source that holds it, or adopting
+    a house rule, is the owner's decision. Until then the engine cannot check a
+    setup's counts and takes the counts the Storyteller entered as theirs.
+
+- id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
+  ruleset: tb
+  title: Characters that change the setup do so only while the characters are chosen, never once the game is underway
+  source:
+    ref: en-wiki-setup
+    locator: Add and Remove Characters, first paragraph
+    quote: "This happens right now, and does not happen again once the game is underway."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 7.添加/移除角色, third paragraph
+    quote: "这种调整仅在选择角色时生效，不会在游戏进行过程中发生。"
+  timing: At setup, after the characters are chosen and before the tokens go in the bag.
+  required:
+    - The adjustments in [square brackets] of a chosen character (adding or removing character tokens) are made at setup, as that character's own entry describes (for example the Baron, "[+2 Outsiders]", and the Drunk, TB-DRUNK-SETUP).
+  forbidden:
+    - Adding or removing characters for [square brackets] after setup.
+  interactions:
+    - A player who becomes such a character during the game is the general rule of abilities (en-wiki-abilities, "Square brackets indicate a different game setup, and this is not changed mid-game.").
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-ONE-TOKEN-PER-PLAYER
+  ruleset: tb
+  title: After the adjustments, there is exactly one character token per player
+  source:
+    ref: en-wiki-setup
+    locator: Add and Remove Characters, second paragraph
+    quote: "After adding and removing character tokens, the number of character tokens will always equal the number of players."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 7.添加/移除角色, fourth paragraph
+    quote: "在你添加/移除完角色标记后，角色标记的数量应当与玩家数量相同。"
+  timing: At setup, when the tokens go in the bag.
+  required:
+    - Every player of the game has exactly one character in the setup, and the setup gives no character to anyone who is not a player.
+  forbidden:
+    - Accepting a setup in which a player has no character or two, or a character belongs to no player.
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-BAG
+  ruleset: tb
+  title: Each player draws one token from the bag and looks at it in secret
+  source:
+    ref: en-wiki-setup
+    locator: Pass Out Character Tokens
+    quote: "Then, each player takes one character token out of the bag, and then passes the bag to the next player."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 一、初始设置, 9.分发角色, second paragraph
+    quote: "让每名玩家抽取一枚角色标记，然后把盲抽袋交给下一位玩家。"
+  timing: At setup, after GEN-SETUP-ONE-TOKEN-PER-PLAYER; the Storyteller then places the tokens in the Grimoire by seat (en-wiki-setup, Add The Character Tokens To The Grimore).
+  required:
+    - Which player drew which token is recorded by the Storyteller in the setup; it is an input, not something the engine draws or shuffles.
+    - A player's character is the one on the token they drew, except where the token is not their character (GEN-SETUP-DRUNK-TOKEN).
+    - Each player sees only their own token ("Each player looks at their character token in secret, revealing it to no one else."; zh "所有玩家秘密查看自己的角色标记，不要让其他玩家看见。").
+  forbidden:
+    - The engine assigning characters to players, at random or otherwise.
+    - Revealing one player's token to another.
+  status: UNIMPLEMENTED
+
+- id: GEN-SETUP-DRUNK-TOKEN
+  ruleset: tb
+  title: The player who is the Drunk drew a Townsfolk token, not the Drunk's, and only the Storyteller knows they are the Drunk
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the Game Starts, last paragraph
+    quote: "For example, if you are the Drunk, you drew a different character token out of the bag and only I know that you are actually the Drunk."
+  sourceZh:
+    ref: zh-wiki-rules-explanation
+    locator: 在游戏开始之前, last paragraph
+    quote: "例如，如果你是酒鬼，你会从袋子里抽出一个镇民角色标记，只有说书人知道你实际上是酒鬼。"
+  timing: >-
+    At setup, when the tokens are drawn. Follows the ruling under setup.1
+    (2026-12-12, under D52): the "different character token" is a Townsfolk
+    token, as the English Drunk page says (en-wiki-drunk, Summary).
+  required:
+    - The Drunk's player draws a Townsfolk token; that Townsfolk is the character they think they are, and their character is the Drunk. The two are recorded separately.
+  forbidden:
+    - Recording the Townsfolk on the drawn token as the player's character.
+    - Telling the player that they are the Drunk.
+  interactions:
+    - The Drunk's own setup rules are TB-DRUNK-SETUP and TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY; this rule is the general statement they instance.
+    - "A player who thinks they are a different character receives a character token that does not match their true character in the Grimoire (en-wiki-glossary, Think)."
+  status: UNIMPLEMENTED
