@@ -34,8 +34,29 @@
   # Back to IMPLEMENTED_UNVERIFIED from VERIFIED_AGAINST_CASES (rule-reviewer):
   # D83 widened the options to the Spy, so the earlier review no longer covers
   # its meaning; to be reviewed again with tb.fortuneteller.spy-chosen-as-red-herring-shown-yes.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.spy-chosen-as-red-herring-shown-yes,
+      tb.fortuneteller.red-herring-setup-good-players-only,
+      tb.fortuneteller.chooses-self-and-red-herring-yes and
+      tb.fortuneteller.recluse-registers-as-imp-shown-yes, against
+      en-wiki-fortuneteller How to Run first paragraph ("by any good character
+      token") and Summary second bullet ("any good player, even the Fortune
+      Teller themself", "does not know which player it is"),
+      zh-wiki-fortuneteller 运作方式, D80 (asked alone before CloseEyes) and D83
+      (the actually good players plus the Spy). ChooseRedHerring is a pending
+      Storyteller decision with exactly those options in every case (the Spy
+      included, the Recluse included as good, the Fortune Teller included);
+      the Scarlet Woman, the Imp and an unknown name are refused; the Spy chosen
+      commits RedHerringChosen alone with no registration asked, and still gives
+      "yes" (only option, "no" refused); no event tells the Fortune Teller who
+      the Red Herring is. The Spy's night-1 place after the Fortune Teller was
+      checked in zh-wiki-night-order 首个夜晚. Promotion unbuilt: no shell, so the
+      fixtures were not run.
 
 - id: TB-FORTUNETELLER-CHOICE
   ruleset: tb

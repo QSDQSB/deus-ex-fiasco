@@ -127,8 +127,23 @@
     - The engine choosing between true and false information.
   interactions:
     - Showing "0" instead is TB-LIBRARIAN-MALFUNCTION-ZERO. That a drunk or poisoned player may get false information is the general rule (D52).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.librarian-poisoned-shown-false-outsider,
+      tb.librarian-poisoned-shown-true,
+      tb.librarian-poisoned-shown-off-script-outsider-refused and
+      tb.librarian-poisoned-shown-zero-outsider-in-play against
+      en-inferred-librarian librarian.2 with zh-wiki-librarian 规则细节 first
+      bullet, and D84: the poisoned Librarian is still asked; wrong players with
+      an Outsider not in play (the Saint) and the true answer are accepted; the
+      Chef, the Mayor, the Imp and the Goon (edition bmr in script-tool
+      roles.json) are refused; "0" is offered. Wrong players alone and a wrong
+      character alone are not separate cases. Promotion unbuilt: no shell, so
+      the fixtures were not run.
 
 - id: TB-LIBRARIAN-MALFUNCTION-ZERO
   ruleset: tb
@@ -150,5 +165,17 @@
     - The engine choosing to show "0" in the Storyteller's place.
   interactions:
     - An exception to TB-LIBRARIAN-ZERO's "forbidden"; with TB-LIBRARIAN-MALFUNCTION, the options of a drunk or poisoned Librarian.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.librarian-poisoned-shown-zero-outsider-in-play and
+      tb.librarian-poisoned-shown-false-outsider against en-inferred-librarian
+      librarian.3 with zh-wiki-librarian 规则细节 second bullet: with the Saint in
+      play, a poisoned Librarian is offered "0" (zero true) on a pending
+      Storyteller decision and LibrarianShownZero is accepted; with no Outsider
+      in play "0" is offered too, and the Storyteller picks another answer. The
+      same offer is asserted in the -shown-true and -off-script fixtures, also
+      read in full. Promotion unbuilt: no shell, so the fixtures were not run.
