@@ -115,6 +115,7 @@ dependencies = [
  "clocktower-engine",
  "clocktower-harness",
  "clocktower-runtime",
+ "serde",
 ]
 
 [[package]]
