@@ -1,0 +1,115 @@
+id: tb.executions-none-when-nobody-nominated
+title: When nominations close with nobody about to die, nobody is executed and the day waits for the players to close their eyes
+ruleset: tb
+rules: [GEN-EXEC-AT-CLOSE, GEN-EXEC-ONE-PER-DAY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. GEN-EXEC-AT-CLOSE (en-wiki-rules-explanation, Before the
+    First Nomination, "This player needs a vote tally of at least 50% of the
+    living players or no execution occurs."; zh-wiki-rules-summary, 三、3,
+    "在处决阶段，当前“即将被处决”的玩家会被处决。" and "如果玩家们不打算提名任何人……这个白天都会以无人被处决而结束")
+    says that when nominations close only the player about to die is executed,
+    and with nobody about to die there is no execution. GEN-EXEC-ONE-PER-DAY
+    (en-wiki-glossary, Execution, "There is a maximum of one execution per day,
+    but there may be none.") allows a day with none. Here nobody is nominated,
+    so nobody can be about to die (GEN-EXEC-ABOUT-TO-DIE needs a vote, which
+    needs a nomination, GEN-NOM-NOMINATION), and closing nominations commits
+    only the close: no Executed, no Died, no ExecutionAnnounced. GEN-EXEC-ENDS-DAY
+    (timing) says a day with no execution has no "after the execution" moment
+    and ends when the Storyteller signals the players have closed their eyes
+    (zh-wiki-rules-summary, 三、3, "宣布白天结束，并要求所有玩家闭上他们的眼睛"),
+    so after the close the only decision left is CloseEyes for night 2 and no
+    DayEnded is committed yet. Road to the day: GEN-PHASE-DUSK requires the
+    Storyteller's signal before every night, the first included, so the
+    opening advance waits for CloseEyes night 1. First-night order
+    (zh-wiki-night-order, 首个夜晚, D26): five players, so no Minion or Demon
+    info ("如果有七名或更多玩家"); of the Poisoner, Imp, Soldier, Ravenkeeper and
+    Undertaker only 投毒者 has a first-night entry, so the Poisoner is asked
+    (TB-POISONER-CHOICE; "any player" includes the chooser,
+    en-inferred-important-details), then 黎明 (GEN-PHASE-DAWN) and, as nobody
+    died, the nobody-died announcement (GEN-PHASE-DAWN-NOBODY-DIED). Day 1
+    then waits for the Storyteller to call for nominations (GEN-NOM-OPEN);
+    once called, a nomination by any alive player of any player may be
+    recorded (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE: all five are
+    alive) beside the Storyteller's close (GEN-NOM-CLOSE, "或者已经没有玩家再发起提名了").
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). Nothing here depends on direction."
+  - Five players with three Townsfolk, one Minion and one Demon is an accepted setup.
+  - The day procedure of zh-wiki-rules-summary 三 is sequential, so during day 1 no CloseEyes decision is pending before nominations close; after the close, CloseEyes for night 2 is the only pending decision.
+  - The nobody-died announcement is made at the dawn of the first night as of any night, and is committed after the Dawn event (the night sheet's 黎明 entry, "让所有玩家睁眼", precedes the announcement).
+  - After nominations open, the Nominate decision is listed before the CloseNominations decision (the vocabulary's order and its "pending beside Nominate"); options are listed in seat order.
+  - Each event cites exactly the rule its vocabulary doc comment names, as earlier fixtures assume. The Nominate decision's rule is not asserted, because the vocabulary's mention of GEN-NOM-ONE-AT-A-TIME may not be the rule it cites.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: ravenkeeper, p5: undertaker }
+steps:
+  - note: The first night starts only at the Storyteller's signal.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 1 }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-POISONER-CHOICE
+          prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] }
+  - note: Nothing else acts on the first night; nobody died, so dawn brings the nobody-died announcement and day 1.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-NOM-OPEN
+          prompt: { type: OpenNominations, day: 1 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - kind: PlayerAction
+          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
+        - kind: PhaseControl
+          rule: GEN-NOM-CLOSE
+          prompt: { type: CloseNominations, day: 1 }
+  - note: Nobody nominated, so nobody is about to die; closing nominations executes nobody and nobody dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - kind: PhaseControl
+          rule: GEN-PHASE-DUSK
+          prompt: { type: CloseEyes, night: 2 }
+  - note: Nominations are closed, so a nomination is not an answer to anything pending.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p3, nominee: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
