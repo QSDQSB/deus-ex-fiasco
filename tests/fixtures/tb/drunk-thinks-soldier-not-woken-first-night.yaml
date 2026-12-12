@@ -1,0 +1,37 @@
+id: tb.drunk.thinks-soldier-not-woken-first-night
+title: The Drunk who thinks they are the Soldier is not woken on the first night, because the Soldier is not
+ruleset: tb
+rules: [TB-DRUNK-ACTS-AS-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-drunk, How to Run, third paragraph: "act as if the Drunk is actually this
+    Townsfolk character. (If that character would wake to act at night, the Drunk wakes
+    to act.)"; zh-wiki-drunk, 运作方式, third paragraph, "以酒鬼的镇民角色来让酒鬼进行行动".
+    TB-DRUNK-ACTS-AS-TOWNSFOLK, required: the Drunk is woken and asked "exactly as the
+    Townsfolk they think they are would be". The Soldier does not act on the first night
+    (absent from zh-wiki-night-order, 首个夜晚; no firstNightReminder in script-tool-roles),
+    so alice, the Drunk who thinks she is the Soldier, is not woken. With six players
+    there is no Minion or Demon info, and the Imp, Slayer, Mayor and Virgin do not act on
+    the first night, so the first thing the night asks is the Spy seeing the Grimoire,
+    with no event before it.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+  - Decision kinds and cited rule ids are not asserted.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: slayer, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: dave, options: ["True"] }
