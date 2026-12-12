@@ -62,6 +62,9 @@ pub struct PlayerState {
     pub alignment: Alignment,
     pub life: Life,
     pub poisoned_by: Option<PlayerId>,
+    /// Whether a dead player still has their vote token (GEN-DEATH-DIES,
+    /// GEN-DEATH-ONE-VOTE). Meaningless while alive.
+    pub vote_token: bool,
 }
 
 impl PlayerState {
@@ -111,6 +114,21 @@ pub enum Nominations {
     Closed,
 }
 
+/// What has happened today, from dawn on (GEN-NOM-ONCE-EACH,
+/// GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-ONE-PER-DAY, GEN-EXEC-ENDS-DAY).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Today {
+    pub nominators: Vec<PlayerId>,
+    /// In the order nominated; while a vote is awaited, its nominee is last.
+    pub nominees: Vec<PlayerId>,
+    /// The highest vote count of any nominee today.
+    pub highest: Option<u32>,
+    /// The player about to die, with their vote count.
+    pub about_to_die: Option<(PlayerId, u32)>,
+    pub executed: bool,
+    pub ended: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct State {
     /// In seat order; each next player sits clockwise of the one before (D61).
@@ -131,6 +149,7 @@ pub struct State {
     /// For each Chef, whether the Storyteller stated the players were told
     /// beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND).
     pub told_beforehand: BTreeMap<PlayerId, bool>,
+    pub today: Today,
 }
 
 impl State {
@@ -164,6 +183,7 @@ impl State {
                 },
                 life: Life::Alive,
                 poisoned_by: None,
+                vote_token: false,
             });
         }
         for id in setup.characters.keys() {
@@ -204,6 +224,7 @@ impl State {
                 registrations: Vec::new(),
                 minion_registrations: Vec::new(),
                 told_beforehand: BTreeMap::new(),
+                today: Today::default(),
             })
         } else {
             Err(problems)

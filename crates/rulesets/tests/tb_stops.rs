@@ -110,15 +110,36 @@ fn an_empath_with_one_other_player_stops() {
 }
 
 #[test]
-fn a_nomination_stops_at_its_vote() {
+fn nominating_the_virgin_stops() {
     let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
     let day = dusk(&mut game);
     let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
     let report = answer(
         &mut game,
         &open,
-        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p0" }),
+        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p3" }),
     );
     assert!(report.accepted && stopped(&report), "{report:?}");
     assert!(report.pending.is_empty(), "{report:?}");
+}
+
+#[test]
+fn executing_the_demon_stops_before_the_execution() {
+    let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
+    let day = dusk(&mut game);
+    let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
+    let vote = answer(
+        &mut game,
+        &open,
+        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p1" }),
+    );
+    let tallied = answer(
+        &mut game,
+        &vote,
+        json!({ "type": "Voted", "voters": ["p0", "p2", "p4"] }),
+    );
+    assert_eq!(tallied.events[1]["event"]["type"], "AboutToDie");
+    let report = answer(&mut game, &tallied, json!({ "type": "CloseNominations" }));
+    assert!(report.accepted && stopped(&report), "{report:?}");
+    assert_eq!(report.events.len(), 1, "{report:?}");
 }
