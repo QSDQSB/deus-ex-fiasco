@@ -38,7 +38,8 @@
     - Merging the two states into one, or recording one as the other.
   interactions:
     - The effect of either state is GEN-DRUNK-POISON-NO-ABILITY.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER
   ruleset: tb
@@ -56,7 +57,8 @@
     - Drunkenness and poisoning are held by the player and are kept when their character changes.
   forbidden:
     - Ending a player's drunkenness or poisoning because their character changed, or passing it to whoever takes their old character.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-NO-ABILITY
   ruleset: tb
@@ -186,7 +188,8 @@
     - Restoring a use of a "once per game" ability that was spent (GEN-DRUNK-POISON-ONCE-PER-GAME).
   interactions:
     - A player who is still the other of drunk or poisoned stays without ability (GEN-DRUNK-POISON-NO-CANCEL).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-WASTED
   ruleset: tb
@@ -204,7 +207,8 @@
     - That use or trigger has no effect, and does not take effect when the player becomes sober and healthy.
   forbidden:
     - Applying the use or trigger later, at the regain (GEN-DRUNK-POISON-REGAIN).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-ONCE-PER-GAME
   ruleset: tb
@@ -222,7 +226,8 @@
     - The use has no effect (GEN-DRUNK-POISON-WASTED) and counts as the one use.
   forbidden:
     - Letting the player use the ability again, even after becoming sober and healthy.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-PAST-CONDITION
   ruleset: tb
@@ -240,7 +245,8 @@
     - Only the player's state at the use or trigger decides whether the ability works.
   forbidden:
     - Making the ability fail because the player was drunk or poisoned when a condition it relies on was met.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE
   ruleset: tb

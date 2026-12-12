@@ -62,7 +62,8 @@
   interactions:
     - TB-POISONER-ENDS applies this rule to the Poisoner.
     - Losing an ability to drunkenness or poisoning is the general rule of drunkenness and poisoning, not this one; a drunk or poisoned player is still woken (en-wiki-states, "a drunk Monk still wakes each night"), a dead one is not (GEN-DEATH-NOT-WOKEN).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-NOT-WOKEN
   ruleset: tb
@@ -109,7 +110,8 @@
     - An exception to GEN-DEATH-LOSES-ABILITY and GEN-DEATH-NOT-WOKEN.
     - Each such ability is registered with its character; this rule only says that death does not stop it.
     - The ability is still lost while the player is drunk or poisoned (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."); that is the general rule of drunkenness and poisoning.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-CANNOT-NOMINATE
   ruleset: tb
@@ -196,7 +198,8 @@
     - Leaving a player out of the winners or losers because they are dead.
   interactions:
     - When a team wins is the rule of how the game ends.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-CHARACTER-NOT-REVEALED
   ruleset: tb
@@ -216,7 +219,8 @@
     - Revealing the dead player's character to the players because they died.
   interactions:
     - What the public learns of the death is GEN-DEATH-ANNOUNCED-NOT-HOW.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-ANNOUNCED-NOT-HOW
   ruleset: tb

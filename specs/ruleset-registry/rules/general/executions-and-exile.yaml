@@ -205,7 +205,8 @@
     - Undoing or not counting an execution because the player did not die.
   interactions:
     - Which effects stop the death is the rule of each character that does so.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-DEAD-PLAYER
   ruleset: tb

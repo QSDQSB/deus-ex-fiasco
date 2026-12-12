@@ -41,7 +41,8 @@
     - Deferring an ability's effect to dawn or any later point that its text does not name.
   interactions:
     - An ability triggered by its character's death may be resolved at once or later; that is GEN-ABILITY-DEATH-TRIGGER-TIMING.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-OWN-INFORMATION
   ruleset: tb
@@ -66,7 +67,8 @@
     - Telling a protected player they were protected, or the players which ability killed whom (en-wiki-abilities, "they only learn which players died, not how").
   interactions:
     - The announcement of deaths is GEN-DEATH-ANNOUNCED-NOT-HOW.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-STORYTELLER-CHOOSES
   ruleset: tb
@@ -85,7 +87,8 @@
     - Where it does not, the Storyteller decides, and the engine waits for the Storyteller's decision, even if only one option is legal.
   forbidden:
     - The engine making either decision.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-INCORRECT-USE
   ruleset: tb
@@ -103,7 +106,8 @@
     - The choice is refused and the player chooses again (en-wiki-abilities, "motion for them to choose a different player"); the refused choice is not a use of the ability and has no effect.
   forbidden:
     - Recording a choice the ability does not allow, or treating it as the player's one choice.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-NEW-CHARACTER
   ruleset: tb
@@ -125,7 +129,8 @@
     - Keeping any effect of the old ability, or treating a used "once per game" ability of the new character as spent.
   interactions:
     - The change itself is each character's rule (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT
   ruleset: tb
@@ -211,7 +216,8 @@
     - Showing them the other evil players, or three characters not in play, because of the change.
   interactions:
     - What they are shown of their own new character is that character's rule (TB-IMP-NEW-IMP-LEARNS, TB-SCARLETWOMAN-TOLD-NEW-DEMON).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-SQUARE-BRACKETS
   ruleset: tb

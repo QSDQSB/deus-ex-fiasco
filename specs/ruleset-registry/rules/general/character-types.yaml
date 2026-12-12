@@ -62,7 +62,8 @@
   interactions:
     - The English edition page groups the same characters under the same headings (en-wiki-script-tb, Townsfolk, Outsiders, Minions, Demons).
     - How a player registers as a type to another ability is that character's registration rule (the Spy's, the Recluse's), not their type.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-TYPE-STARTING-ALIGNMENT
   ruleset: tb
@@ -91,7 +92,8 @@
   interactions:
     - The alignment of a Traveller is GEN-TYPE-TRAVELLER-CHOSEN; a Fabled is not a player's character (GEN-TYPE-FABLED).
     - After setup, alignment and character change independently (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs
 
 - id: GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
   ruleset: tb
@@ -187,4 +189,5 @@
     - Treating a Fabled as any player's character, or as good or evil.
   interactions:
     - No Fabled has vocabulary or rules yet; a game that needs one stops.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb/state.rs

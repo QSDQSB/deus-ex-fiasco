@@ -34,7 +34,7 @@
   interactions:
     - An exception to the general rule that a dead player is not woken to act; the ability itself says the dead Ravenkeeper is woken.
     - A drunk or poisoned Ravenkeeper, or the Drunk who thinks they are the Ravenkeeper, is woken too (TB-RAVENKEEPER-WHEN-DRUNK).
-    - Neither text says what happens if the Ravenkeeper dies that night after their place in the night order; the engine stops and asks rather than guess.
+    - If the Ravenkeeper dies that night after their place in the night order has passed, the ability is resolved at once, the Storyteller still confirming it (GEN-ABILITY-DEATH-TRIGGER-TIMING, third required line, under the owner's ruling on how-abilities-work-and-when-they-stop-working.1).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 

@@ -82,7 +82,8 @@
   interactions:
     - A player resurrected earlier that night is TB-EMPATH-RESURRECTED-NEIGHBOR.
     - A change after the Empath has been shown the number and before dawn is TB-EMPATH-CHANGE-AFTER-WAKING.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-EMPATH-RESURRECTED-NEIGHBOR
   ruleset: tb
