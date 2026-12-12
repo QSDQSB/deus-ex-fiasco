@@ -86,8 +86,22 @@
     - The reason the protection ended (dawn, the Monk's death, the Monk leaving play) is recorded.
   forbidden:
     - The protection lasting past dawn.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.monk.protects-attacked-player-nobody-dies (reason Dawn; the
+      same player killed the next night), tb.monk.protection-ends-when-monk-dies
+      (reason MonkDied right after the Monk's death, nothing left at dawn), and
+      the Dawn endings in tb.monk.protects-imp-self-attack-no-new-imp,
+      tb.monk.protected-mayor-survives-then-executed and
+      tb.monk.protected-minion-still-becomes-imp, with en-wiki-monk How to Run
+      ("At dawn, remove the SAFE reminder token") and zh-wiki-monk 提示标记 保护
+      移除时机, under the ruling on monk.3. Not exercisable in Trouble Brewing:
+      the Monk leaving play (no Trouble Brewing effect changes a Townsfolk's
+      character). Promotion unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-MONK-MALFUNCTION
   ruleset: tb
@@ -112,8 +126,22 @@
     - Revealing to the Monk that the choice had no effect (en-wiki-states, "Do not tell them they are drunk or poisoned!").
   interactions:
     - An exception to TB-MONK-PROTECTS.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.monk.poisoned-still-chooses-protects-nobody with en-wiki-states
+      (Drunkenness and Poisoning, "the ability is wasted. It has no effect now,
+      and no effect later on") and zh-wiki-monk 提示标记 保护 放置条件 ("若此时僧侣醉酒中毒，不放置该标记"),
+      under the ruling on monk.2: the poisoned Monk is woken with the usual
+      options, MonkChose is committed with no ProtectedByMonk and no event that
+      tells the Monk, the chosen player dies of the Imp's attack, and no
+      protection ends at dawn. Not exercisable in Trouble Brewing with an
+      observable difference: the Monk becoming sober later that night (only by
+      the Poisoner's death, which comes after the Imp's attack). Promotion
+      unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-MONK-NOT-PROTECTED
   ruleset: tb
@@ -132,5 +160,18 @@
     - A protected player can still be executed, even when the Demon's player nominated them (en-wiki-monk, Summary, third bullet, "The Monk does not protect against the Demon nominating and executing someone.").
   forbidden:
     - Treating the protection as covering anything but the Demon's ability.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.monk.protected-minion-still-becomes-imp with en-inferred-monk
+      monk.5 and zh-wiki-monk 规则细节 second bullet (a character change by a
+      Demon of the target's alignment is not protected): the protected Poisoner
+      is offered and becomes the Imp. Compared tb.monk.protected-mayor-survives-then-executed
+      with en-wiki-monk Summary third bullet and zh-wiki-monk 角色简介 ("僧侣无法保护被恶魔提名并处决的玩家"):
+      the Imp's player nominates the player protected the night before, who is
+      executed and dies. In Trouble Brewing the protection always ends at dawn
+      before any execution, so that is the only reachable form of the second
+      required line. Promotion unbuilt: no shell, so the fixtures were not run.

@@ -33,8 +33,23 @@
     - The effect of the choice is TB-POISONER-POISONS, or nothing under TB-POISONER-MALFUNCTION.
     - A Poisoner who chooses themself is TB-POISONER-CHOOSES-SELF (house rule, D66, following D68).
     - Choosing the Spy or the Recluse asks nothing about how they register, since the effect is the same on every player (TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS, house rule, D65).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.poisoner.first-night-choice-poisons, tb.poisoner.choice-rejects-illegal-input,
+      tb.empath-poisoned-still-woken, the four tb.drunkenness fixtures and the
+      two tb.investigator-poisoned fixtures with en-wiki-poisoner and
+      zh-wiki-poisoner, How to Run / 运作方式 ("They point at any player"): a
+      PlayerAction with every player as an option, the chooser included; none,
+      several or an unknown player refused; the choice its own event before the
+      poisoning; the Spy chosen with no registration asked (D65); the Poisoner
+      choosing themself (D66). Not exercisable in Trouble Brewing: a choice made
+      while the Poisoner is drunk or poisoned (no Drunk Poisoner exists, and a
+      self-poisoning ends at dusk, before the next choice). Promotion unbuilt:
+      no shell, so the fixtures were not run.
 
 - id: TB-POISONER-POISONS
   ruleset: tb
@@ -89,8 +104,21 @@
     - The poisoning lasting past dusk.
   interactions:
     - A player poisoned again by the next night's choice becomes poisoned again under TB-POISONER-POISONS; healthy at dusk and poisoned again later that night are two events.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.phases-day-then-dusk-ends-poison (reason Dusk, the poisoning
+      lasting through day 1 until the night-2 signal), tb.imp.self-kill-no-alive-minion-good-wins
+      (reason PoisonerDied, right after the Poisoner's death) and
+      tb.imp.self-kill-poisoner-becomes-imp (reason PoisonerLeftPlay on becoming
+      the Imp; the same player poisoned again after the dusk ending, as two
+      events) with en-wiki-poisoner How to Run ("Each dusk, the poisoned player
+      becomes healthy") and Examples (the Mayor no longer poisoned), and
+      zh-wiki-poisoner 提示标记 中毒 移除时机, under the owner's ruling on
+      poisoner.2. Promotion unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-POISONER-MALFUNCTION
   ruleset: tb

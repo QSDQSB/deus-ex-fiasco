@@ -73,8 +73,20 @@
     - Asking per pair, or using different alignments for one player in one reading, unless TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND applies.
   interactions:
     - The exception is TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.chef-recluse-between-evil-not-told-registers-evil and -good,
+      tb.chef-recluse-neighbor-registers-evil and tb.chef-spy-neighbor-registers-good
+      with en-inferred-chef chef.2 and zh-wiki-chef 规则细节 first bullet, under
+      the owner's ruling on chef.2: one registration question per misregistering
+      player per reading, one answer used for both pairs, 1 refused when the
+      players were not told. The told-beforehand branch of the exception is not
+      exercised by any fixture; it is TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND's gap.
+      Promotion unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND
   ruleset: tb

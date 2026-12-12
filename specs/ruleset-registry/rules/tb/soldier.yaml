@@ -31,8 +31,20 @@
     - An exception to TB-IMP-KILLS.
     - A Soldier whom the Storyteller chooses to die in the Mayor's place does not die (en-wiki-soldier, Examples, third example; TB-MAYOR-REDIRECT-CANNOT-DIE).
     - A Soldier without their ability is not safe (TB-SOLDIER-MALFUNCTION).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.imp.attack-on-soldier-kills-nobody with en-wiki-soldier
+      Summary first bullet and zh-wiki-soldier 角色简介 first bullet (the attack
+      recorded, no Died event, no second Imp choice, nobody died announced),
+      under the ruling on soldier.1. The Mayor interaction is exercised by
+      tb.mayor.redirect-to-soldier-nobody-dies, which lists the Mayor's rules
+      rather than this one; the malfunction interaction by
+      tb.soldier.poisoned-dies-to-imp. Promotion unbuilt: no shell, so the
+      fixtures were not run.
 
 - id: TB-SOLDIER-MALFUNCTION
   ruleset: tb
@@ -72,5 +84,17 @@
     - A character change made to the Soldier by a Demon of the Soldier's alignment is not stopped (en-inferred-soldier, soldier.4, with zh-wiki-soldier, 规则细节, second bullet).
   forbidden:
     - Treating the Soldier's safety as covering anything but the Demon's ability.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.soldier.executed-after-imp-nomination with en-wiki-soldier
+      Summary second bullet ("The Soldier can still die by execution, even if
+      the nominator was the Demon") and zh-wiki-soldier 角色简介 second bullet:
+      the Imp's player nominates the Soldier, who is executed and dies under the
+      general rules. Not exercisable in Trouble Brewing: a character change made
+      to the Soldier by a Demon of the Soldier's own alignment (no good Demon
+      and no alignment change in this script). Promotion unbuilt: no shell, so
+      the fixtures were not run.
