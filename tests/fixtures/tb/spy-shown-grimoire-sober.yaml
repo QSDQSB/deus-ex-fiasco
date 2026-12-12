@@ -1,0 +1,49 @@
+id: tb.spy-shown-grimoire-sober
+title: On the first night a sober and healthy Spy must be shown the Grimoire, and only as it stands
+ruleset: tb
+rules: [TB-SPY-SEES-GRIMOIRE, TB-SPY-GRIMOIRE-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    TB-SPY-SEES-GRIMOIRE cites en-wiki-spy, How to Run ("Each night, wake the
+    Spy and show them the Grimoire for as long as they need.") and zh-wiki-spy,
+    运作方式; the ruling on spy.1 (language-differences.md) says the Spy is
+    always shown it, and "each night" includes the first. The entry requires
+    the engine to wait for the Storyteller's confirmation, and forbids
+    skipping it. In the first-night order of zh-wiki-night-order (D26) the
+    only entries for this table are 爪牙信息 and 恶魔信息, both "如果有七名或更多玩家",
+    so with five players they do not happen, and 间谍 is the first thing to
+    act; the Imp, Soldier, Mayor and Virgin have no first-night entry. So the
+    opening advance commits nothing and leaves the Spy's viewing pending.
+    TB-SPY-GRIMOIRE-MALFUNCTION (en-inferred-spy spy.6 with zh-wiki-spy,
+    规则细节) allows false content only for a drunk or poisoned Spy and forbids
+    recording false content for a sober and healthy one; nothing in this game
+    can make the Spy drunk or poisoned, so the only legal answer is True
+    (the prompt's own doc: "False only for a drunk or poisoned Spy"), and
+    False is refused. A single legal option is still a pending decision (D4).
+assumptions:
+  - "`players` lists the player ids in seating order; its exact shape was not checked against the harness schema."
+  - Nothing registered commits an event at dusk or setup before the first night's first entry.
+  - The Spy's viewing is not answered here, because what the engine does at dawn, which follows the Spy on the first night, is not registered and so its events and pending decisions cannot be written from a source.
+players: [p1, p2, p3, p4, p5]
+setup:
+  characters: { p1: spy, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - note: Five players, so no Minion or Demon info; the Spy is the first to act and must be shown the Grimoire.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p1, options: [True] }
+  - note: The Spy is sober and healthy, so recording that false content was shown is refused.
+    input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: False }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A registration answer does not answer the Spy's viewing of the Grimoire.
+    input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
