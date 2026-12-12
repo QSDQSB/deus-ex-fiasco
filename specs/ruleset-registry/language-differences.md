@@ -440,6 +440,7 @@ Notes from the comparison:
 - Chinese: "则当晚不会有玩家死亡。（但这种情况不建议频繁发生）"
 - When the Storyteller redirects the Demon's attack to a dead player, the Soldier or a Monk-protected player, English says that chosen player does not die; Chinese says no player dies that night, and adds advice that this should not happen often.
 - 中文说明: 当说书人把恶魔的攻击转移到一名死亡玩家、士兵或受僧侣保护的玩家身上时，英文说这名被选中的玩家不会死亡；中文说当晚不会有玩家死亡，并补充建议这种情况不应频繁发生。
+- Ruling: 2026-12-12, the session under D52. Align: when the Storyteller redirects the Demon's attack to a player who cannot die from it, that attack kills nobody; the Chinese advice that this should not happen often is guidance, not a rule. / 对齐合并：当说书人把恶魔的攻击转移到一名不会因此死亡的玩家身上时，这次攻击不会杀死任何人；中文“不建议频繁发生”的建议是指导，不是规则。
 
 **mayor.2** · ability · could change play: unsure
 
@@ -447,6 +448,7 @@ Notes from the comparison:
 - Chinese: "如果你在夜晚即将死亡，可能会有一名其他玩家代替你死亡。"
 - The English ability text says "if you die"; the Chinese ability text says "if you are about to die" and that another player dies "in your place". (The English summary bullets do use "would die".)
 - 中文说明: 英文的能力说“如果你死亡”；中文的能力说“如果你即将死亡”，并说另一名玩家“代替你”死亡。（英文的概述要点确实用的是“将会死亡”。）
+- Ruling: 2026-12-12, the session under D52. Align: if the Mayor would die at night, another player might die in the Mayor's place, as the English summary also says ("would die"). / 对齐合并：如果镇长在夜晚将会死亡，可能会有另一名玩家代替镇长死亡，英文概述也是这样说的（“将会死亡”）。
 
 **mayor.3** · only in chinese · could change play: possibly
 
@@ -489,6 +491,7 @@ Notes from the comparison:
 - Chinese: "（即使镇长是邪恶阵营也是如此。）"
 - The Chinese Leviathan jinx adds that good wins even if the Mayor is evil; the English jinx does not address an evil Mayor.
 - 中文说明: 中文的利维坦相克规则补充说，即使镇长是邪恶阵营，善良阵营也获胜；英文的相克规则没有提到邪恶的镇长。
+- Ruling: 2026-12-12, the session under D52. Align: in the Leviathan jinx good wins, whatever the Mayor's alignment; the English "good wins" already sets no condition on it. The Leviathan is in none of the three base scripts. / 对齐合并：在利维坦的相克规则中，无论镇长是什么阵营，都是善良阵营获胜；英文的“善良阵营获胜”本来就没有对此设条件。利维坦不在三个基础剧本中。
 
 **mayor.9** · clarification · could change play: unsure
 
@@ -496,6 +499,7 @@ Notes from the comparison:
 - Chinese: "镇长可以停止暴乱的提名链。"
 - The English Riot jinx says the Mayor may stop "the riot"; the Chinese says the Mayor may stop the Riot's "nomination chain".
 - 中文说明: 英文的暴乱相克规则说镇长可以停止“暴乱”；中文说镇长可以停止暴乱的“提名链”。
+- Ruling: 2026-12-12, the session under D52. Align: the riot the Mayor may stop is the Riot's chain of nominations; both say the same. The Riot is in none of the three base scripts. / 对齐合并：镇长可以停止的暴乱就是暴乱的提名链；两边说的是同一件事。暴乱不在三个基础剧本中。
 
 **mayor.10** · only in english · could change play: unsure
 
@@ -1307,6 +1311,7 @@ No difference found.
 - Chinese: "[[沙巴洛斯]]当晚再次吞食了[[月之子]]，并在下一夜将其反刍。"
 - In Chinese the Shabaloth eats the Moonchild again that same night and regurgitates it the following night. English only says the Shabaloth regurgitates the Moonchild, with no second attack and no stated night.
 - 中文说明: 中文里沙巴洛斯在当晚再次吞食了月之子，并在下一夜将其反刍。英文只说沙巴洛斯反刍了月之子，没有第二次攻击，也没有说是哪一夜。
+- Ruling: 2026-12-12, the session under D52. Align: the two versions of the example differ only in how the Shabaloth acts; when and how the Shabaloth regurgitates is the Shabaloth's own rule, and the Moonchild's rule is the same in both. / 对齐合并：两个版本的例子只是沙巴洛斯的行动不同；沙巴洛斯何时、如何反刍是沙巴洛斯自己的规则，月之子的规则两边相同。
 
 **moonchild.2** · clarification · could change play: possibly
 
@@ -1314,6 +1319,7 @@ No difference found.
 - Chinese: "或者在夜晚行动轮到月之子的行动时月之子醉酒中毒，或月之子离场，则移除此标记。"
 - Chinese fixes the check at the moment the Moonchild's turn comes in the night order, and also cancels the kill (removes the DEAD reminder) if the Moonchild has left play. English only says "at night" and does not mention the Moonchild leaving play.
 - 中文说明: 中文把判断时刻定在夜晚行动顺序轮到月之子时，并且在月之子离场时也取消这次死亡（移除“死亡”提示标记）。英文只说“在夜晚”，没有提到月之子离场。
+- Ruling: 2026-12-12, the session under D52. Follow Chinese, consistent with the ruling on sweetheart.3 and the night order (D57): whether the Moonchild is drunk or poisoned is judged when the Moonchild's turn comes in the night order, and the kill is cancelled if the Moonchild has left play (not merely died). / 依照中文，与 sweetheart.3 的裁定及夜晚顺序（D57）一致：月之子是否醉酒中毒，在夜晚行动顺序轮到月之子时判断；如果月之子已离场（而不仅是死亡），则取消这次死亡。
 
 ### godfather (Godfather / 教父)
 
@@ -1897,6 +1903,7 @@ No difference found.
 - Chinese: "他必须宣布他是呆瓜，然后选择一名存活玩家"
 - The English "How to Run" says the Klutz points at any player. The Chinese "运作方式" says the Klutz chooses an alive player. (Both ability lines say "alive player"; the difference is in the how-to-run text only.)
 - 中文说明: 英文的“运作方式”说呆瓜指向任意一名玩家。中文的“运作方式”说呆瓜选择一名存活玩家。（两边的能力都说“存活玩家”；差异只在运行说明中。）
+- Ruling: 2026-12-12, the session under D52. Align: the Klutz chooses an alive player, as both ability lines say; "point at any player" in the English How to Run is the gesture of that choice. / 对齐合并：呆瓜选择一名存活玩家，两边的能力都是这样说的；英文运行说明中的“指向任意一名玩家”是做出这个选择的动作。
 
 ### barber (Barber / 理发师)
 

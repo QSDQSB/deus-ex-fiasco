@@ -249,7 +249,17 @@ pub fn next(
             match r.step {
                 Step::NotStarted | Step::Reviewed => {}
                 Step::FindingsRuled => add(Role::Implementer, "register_what", "register_why"),
-                Step::Registered => add(Role::FixtureAuthor, "fixtures_what", "fixtures_why"),
+                Step::Registered => {
+                    add(Role::FixtureAuthor, "fixtures_what", "fixtures_why");
+                    // Fixtures the vocabulary cannot yet express wait on the implementer (D59).
+                    if r.implementable {
+                        add(
+                            Role::Implementer,
+                            "implement_some_what",
+                            "implement_some_why",
+                        );
+                    }
+                }
                 Step::Fixtures => add(Role::Implementer, "implement_what", "implement_why"),
                 Step::Implemented => {
                     let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
@@ -366,6 +376,7 @@ mod tests {
                 .map(|f| json!({"id": f, "url": format!("https://x/{f}"), "choices": ["adopt", "reject", "open"]}))
                 .collect(),
             rules: vec![format!("{id}-1")],
+            implementable: false,
         }
     }
 
@@ -537,6 +548,17 @@ mod tests {
         assert_eq!(
             roles(&run(&rows, &stages, Some(true))),
             [(Role::FixtureAuthor, "a"), (Role::Implementer, "b")]
+        );
+    }
+
+    #[test]
+    fn a_row_with_some_fixtures_can_be_implemented() {
+        let mut a = row("a", Kind::Character, Step::Registered, &[]);
+        a.implementable = true;
+        let stages = [stage("S", false, &["a"], vec![])];
+        assert_eq!(
+            roles(&run(&[a], &stages, Some(true))),
+            [(Role::FixtureAuthor, "a"), (Role::Implementer, "a")]
         );
     }
 
