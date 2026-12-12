@@ -835,12 +835,14 @@ Notes from the comparison:
 - English: "If five or more players are alive when the Imp kills themself at night, the Scarlet Woman must become the new Imp."
 - Chinese: "（前提是，红唇女郎此时能力正常生效）"
 - Chinese adds the condition that this applies only if the Scarlet Woman's ability is working at that moment; the English sentence has no such condition.
+- 中文说明: 中文补充了一个条件：只有当红唇女郎此时能力正常生效时才适用；英文的这句话没有这个条件。
 
 **scarletwoman.2** · how to run · could change play: possibly
 
 - English: "mark the Scarlet Woman with the '''IS THE DEMON''' reminder"
 - Chinese: "交换恶魔与红唇女郎的角色，并用红唇女郎的“是恶魔”标记标记原恶魔"
 - English (and the Chinese How to Run) mark the Scarlet Woman with IS THE DEMON; the Chinese reminder-token section additionally recommends swapping the characters of the dead Demon and the Scarlet Woman and putting the IS THE DEMON reminder on the original Demon.
+- 中文说明: 英文（以及中文的运行说明）用“是恶魔”标记标记红唇女郎；中文的提示标记部分另外建议交换已死恶魔与红唇女郎的角色，并把“是恶魔”标记放在原恶魔旁。
 
 **scarletwoman.3** · only in chinese · could change play: unsure
 
@@ -861,18 +863,21 @@ Notes from the comparison:
 - English: "If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman becomes the Scarlet Woman again."
 - Chinese: "如果即将出现两名存活的恶魔，其中之一是由红唇女郎转变的，则红唇女郎变成的恶魔会变回红唇女郎。"
 - In the Al-Hadikhia jinx English says "two Demons"; Chinese says "two living Demons".
+- 中文说明: 在哈迪寂亚的相克规则中，英文说“两名恶魔”；中文说“两名存活的恶魔”。
 
 **scarletwoman.6** · clarification · could change play: unsure
 
 - English: "If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman remains the Scarlet Woman."
 - Chinese: "如果即将出现两名存活的恶魔，其中之一是由红唇女郎转变的，红唇女郎不会变成恶魔。"
 - In the Fang Gu jinx English says "two Demons"; Chinese says "two living Demons".
+- 中文说明: 在方古的相克规则中，英文说“两名恶魔”；中文说“两名存活的恶魔”。
 
 **scarletwoman.7** · clarification · could change play: unsure
 
 - English: "If Lil' Monsta dies with 5 or more players alive, the Scarlet Woman babysits Lil' Monsta for the rest of the game."
 - Chinese: "如果在五名及以上的玩家存活时照看小怪宝的玩家死亡，之后红唇女郎必须要一直照看小怪宝。"
 - English triggers when "Lil' Monsta dies"; Chinese triggers when "the player babysitting Lil' Monsta dies".
+- 中文说明: 英文的触发条件是“小怪宝死亡”；中文的触发条件是“照看小怪宝的玩家死亡”。
 
 **scarletwoman.8** · only in chinese · could change play: possibly
 
@@ -971,6 +976,7 @@ Notes from the comparison:
 - English: "If the Leviathan nominates and executes an Innkeeper-protected player, good wins."
 - Chinese: "如果利维坦提名并处决了旅店老板上个夜晚保护的其中一名玩家，善良阵营获胜。"
 - In the Leviathan jinx (and identically in the Riot jinx) the English says "an Innkeeper-protected player"; the Chinese says "one of the players the Innkeeper protected the previous night". The English does not say which night's protection counts, while both pages say the protection marker is removed at dawn.
+- 中文说明: 在利维坦的相克规则中（暴乱的相克规则也相同），英文说“受旅店老板保护的玩家”；中文说“旅店老板上个夜晚保护的其中一名玩家”。英文没有说明哪一晚的保护算数，而两边的页面都说保护标记在黎明时移除。
 
 **innkeeper.2** · only in chinese · could change play: possibly
 
@@ -991,12 +997,14 @@ Notes from the comparison:
 - English: "At dawn, remove the '''SAFE''' reminders."
 - Chinese: "移除时机：在黎明时，或旅店老板死亡或离场时。"
 - The Chinese says the "cannot die" reminders are removed at dawn or when the Innkeeper dies or leaves play, and likewise the DRUNK reminder at dusk or when the Innkeeper dies or leaves ("移除时机：在黄昏时，或旅店老板死亡或离场时。"). The English gives only dawn and dusk.
+- 中文说明: 中文说“不会死亡”提示标记在黎明时、或旅店老板死亡或离场时移除，“醉酒”提示标记同样在黄昏时、或旅店老板死亡或离场时移除。英文只给出黎明和黄昏。
 
 **innkeeper.5** · clarification · could change play: unsure
 
 - English: "They are also safe from death caused by Outsiders, Minions, Townsfolk, and Travellers."
 - Chinese: "受保护的玩家也不会因为外来者、爪牙、镇民和旅行者的能力而死亡。"
 - The English says protected players are safe from death "caused by" those character types; the Chinese says they do not die "because of the abilities of" those character types. The Chinese wording is narrower if a death can be caused by such a character other than through an ability.
+- 中文说明: 英文说受保护的玩家不会因这些类型的角色“造成”的死亡而死亡；中文说他们不会因这些类型角色的“能力”而死亡。如果这类角色能以能力之外的方式造成死亡，中文的说法范围更窄。
 
 ### gambler (Gambler / 赌徒)
 
@@ -1390,18 +1398,21 @@ No difference found.
 - English: "But when the Pukka sobers up, the poison resumes and kills the player at night."
 - Chinese: "在普卡醉酒期间，虽然造谣者不再中毒，但不会因此移除造谣者的中毒标记，并在普卡恢复清醒的时候立刻让原本选择的造谣者重新中毒。"
 - Chinese adds, in a note to the second example, that the earlier victim is not poisoned while the Pukka is drunk, is poisoned again the moment the Pukka sobers up, and that the player chosen while drunk is skipped because the kill only looks at the last successfully poisoned player. English only says the poison "resumes".
+- 中文说明: 中文在第二个例子的注释中补充：普卡醉酒期间，之前的目标不再中毒；普卡恢复清醒的那一刻，该玩家立刻重新中毒；普卡醉酒时选择的玩家会被跳过，因为致死只看最后一个成功中毒的玩家。英文只说中毒“恢复”。
 
 **pukka.4** · how to run · could change play: unsure
 
 - English: "Each night except the first, the other player marked '''POISONED dies'''"
 - Chinese: "除了首个夜晚以外的每个夜晚，其他标有普卡的“中毒”提示标记的玩家死亡——将“死亡”提示标记放置到这些玩家的角色标记旁"
 - English speaks of "the other player" (singular); Chinese says "these players" (这些玩家, plural) and specifies the Pukka's own POISONED reminder.
+- 中文说明: 英文说“另一名玩家”（单数）；中文说“这些玩家”（复数），并指明是普卡自己的“中毒”提示标记。
 
 **pukka.5** · ability · could change play: unsure
 
 - English: "The previously poisoned player dies then becomes healthy."
 - Chinese: "'''上个因你的能力中毒的玩家会死亡并恢复健康。'''"
 - Chinese specifies the previous player poisoned "by your ability"; English says "the previously poisoned player" without that qualifier.
+- 中文说明: 中文指明是上一个“因你的能力”中毒的玩家；英文说“之前中毒的玩家”，没有这个限定。
 
 **pukka.6** · only in chinese · could change play: possibly
 
