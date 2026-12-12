@@ -152,7 +152,7 @@ An owner's decision. The project runs only when the owner opens a session; nothi
 An owner's decision. A pull request exists for version control and for parallel work, not for each change. A session pushes to the open pull request of an earlier session if there is one, and otherwise opens one. Merging stays the owner's.
 
 **D44. Language findings are queued ahead of the work. / 语言差异提前排队等待裁定。**
-An owner's decision that changes D27. The unruled findings of the current stage and of the next three characters in roadmap order are put on the dashboard and asked as multiple choice, so that work does not stop for a ruling. A ruling is recorded on its finding, as D17 asks; it becomes a numbered decision only when it sets a rule beyond that finding.
+An owner's decision that changes D27. The unruled findings of the current stage and of the next three characters in roadmap order are put on the dashboard and asked as multiple choice, so that work does not stop for a ruling. A ruling is recorded on its finding, as D17 asks; it becomes a numbered decision only when it sets a rule beyond that finding. "The next three characters" are the next three, in roadmap order after the current stage, that still have unruled findings (a session's reading under D51, 2026-12-12).
 
 **D45. After the first slice, characters are batched by mechanism across the three scripts. / 第一个切片之后，角色按机制跨三个剧本分批。**
 An owner's decision. The stress-test groups of `architecture.md` §6 come first; the batch list is in `specs/roadmap.yaml`.
