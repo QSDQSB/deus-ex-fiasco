@@ -95,8 +95,21 @@
   forbidden:
     - A second use of the ability by the same player.
     - Restoring the ability when the Slayer becomes sober or healthy.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.slayer.claims-and-miss-then-spent, poisoned-shot-spent-and-not-restored,
+      shoots-recluse-registering-as-imp and tb.scarletwoman.told-new-demon-after-slayer-kill
+      with en-wiki-slayer (How to Run, "Either way, the Slayer loses their ability";
+      Summary, third bullet) and zh-wiki-slayer (提示标记, "不论猎手是否醉酒中毒，都要放置该标记"):
+      spent on a miss, a hit and a poisoned shot; a later shot is only a claim,
+      also once sober; the character stays the Slayer. D77 restates and does not
+      change this rule; every shot in these fixtures is made while nominations
+      are open, so shots at the other times D77 allows are not covered here.
+      Unbuilt: the build has not run this promotion.
 
 - id: TB-SLAYER-CLAIM-WITHOUT-ABILITY
   ruleset: tb

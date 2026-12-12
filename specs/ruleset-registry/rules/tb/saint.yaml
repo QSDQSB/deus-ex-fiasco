@@ -33,8 +33,20 @@
   interactions:
     - Any execution counts, whether after a vote (GEN-EXEC-AT-CLOSE) or caused by an ability.
     - The win it causes is GEN-END-TEAM-WINS; the death and its announcement are the general rules' (GEN-EXEC-ANNOUNCED).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.saint-executed-dies-evil-wins, saint-poisoned-executed-game-continues
+      and saint-dead-when-executed-no-loss with en-wiki-saint (How to Run; the
+      TROUBLE BREWING box; Examples, third example) and zh-wiki-saint, 运作方式, and
+      the ruling on saint.1. An executed Saint who dies makes evil win at once, as
+      its own event; a poisoned Saint or an already-dead Saint does not. Not
+      reachable in Trouble Brewing, so not covered: an alive Saint executed
+      without dying, and an execution caused by an ability. Unbuilt: the build
+      has not run this promotion.
 
 - id: TB-SAINT-OTHER-DEATH-CONTINUES
   ruleset: tb
@@ -54,5 +66,14 @@
     - Ending the game, or making a team lose, because of the Saint's death other than by execution.
   interactions:
     - The game may still end by the general rules (GEN-END-GOOD-WINS, GEN-END-EVIL-WINS); this rule only says the Saint's ability does not end it.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.saint-killed-by-imp-game-continues and
+      tb.saint-dead-when-executed-no-loss with en-wiki-saint, Summary, second
+      bullet, and zh-wiki-saint, 角色简介: the Imp's kill of the Saint is an ordinary
+      death, announced at dawn, and the game goes on. Unbuilt: the build has not
+      run this promotion.
