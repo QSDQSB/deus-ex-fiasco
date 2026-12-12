@@ -1,0 +1,123 @@
+id: tb.washerwoman-spy-registers-as-itself
+title: The Spy's registration to the Washerwoman is asked first; registered as the Spy, its actual character, the Spy cannot be marked TOWNSFOLK
+ruleset: tb
+rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code. TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER,
+    permitted: "The Storyteller chooses one specific Townsfolk or Outsider
+    character of the script, or the Spy's actual character"; en-wiki-spy,
+    Summary, first bullet: the Spy "might register as a specific Townsfolk or
+    Outsider" (zh-wiki-spy, 角色简介, "可能会被...当作"), so it may also not;
+    D76: "for the Spy, a Townsfolk, an Outsider, or itself ... Registering as
+    the actual character is committed like any other registration." Five
+    players (D75, 3/0/1/1), seats 1 to 5: p1 Washerwoman, p2 Soldier, p3 Mayor,
+    p4 Spy, p5 Imp, as in tb.washerwoman-spy-registers-as-townsfolk. CloseEyes
+    and Dusk (D70), no Minion or Demon info with five players; the Washerwoman
+    (洗衣妇) acts before the Spy (间谍) (zh-wiki-night-order, 首个夜晚, D26).
+    Whether the Spy registers as a Townsfolk changes the Washerwoman's options,
+    so by D76 and D65 the Storyteller is first asked the Spy's character
+    registration for p1's ability as the Washerwoman, as its own
+    StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER. Another
+    Minion (the Poisoner, on the script) is refused (forbidden, "Registering as
+    a Minion or Demon other than the Spy's actual character"). The answer
+    `spy` is accepted and committed as SpyRegisteredCharacter with character
+    spy, citing that rule, before the Washerwoman's decision (D68, D76). The
+    ability then resolves with the registered character (required, "The
+    ability resolves with the registered character"): for this determination
+    p4 is the Spy, not a Townsfolk, so under TB-WASHERWOMAN-LEARNS (required,
+    "a player whose character is a Townsfolk or who registers as one";
+    forbidden, a character the marked player "neither has nor registers as")
+    the sober Washerwoman's options are p1, p2, p3 as their own characters and
+    not p4. Refused: p4 marked as the Ravenkeeper (the answer of the other
+    fixture, not this registration) and p4 marked as the Spy (not a
+    Townsfolk). Accepted: p3 marked as the Mayor with p4 WRONG ("any other
+    character token"). Then the Spy, sober, is shown the Grimoire
+    (TB-SPY-SEES-GRIMOIRE), only "True".
+assumptions:
+  - "The options of SpyCharacterRegistration are not asserted, as in tb.washerwoman-spy-registers-as-townsfolk: D84 limits them to the script, but their order is not settled by any source; that `spy` is among them is asserted by its being accepted."
+  - "The Spy's alignment registration is not asked; the Washerwoman's ability shows characters, not alignments."
+  - "The registration decision is a StorytellerDecision citing TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER and its event cites that rule alone; the Washerwoman's decision is a StorytellerDecision citing TB-WASHERWOMAN-LEARNS, its options in seat order, as in tb.washerwoman-spy-registers-as-townsfolk."
+  - "A registration answered with a character outside the options is refused as INVALID_INPUT."
+  - "The Spy's Grimoire prompt is asserted as in tb.washerwoman-spy-registers-as-townsfolk."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: soldier, p3: mayor, p4: spy, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Washerwoman's options depend on whether the Spy registers as a Townsfolk, so that is asked first (D76).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+          prompt:
+            type: SpyCharacterRegistration
+            spy: p4
+            context: { ability_of: p1, character: washerwoman }
+  - note: The Spy registers as no Minion but itself.
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: poisoner }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller registers the Spy as itself; this is committed like any other registration (D76).
+    input:
+      decision: { rule: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER }
+      answer: { type: SpyRegisteredCharacter, character: spy }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredCharacter
+            spy: p4
+            context: { ability_of: p1, character: washerwoman }
+            character: spy
+          rules: [TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options:
+              - { marked: p1, characters: [washerwoman] }
+              - { marked: p2, characters: [soldier] }
+              - { marked: p3, characters: [mayor] }
+  - note: Registered as the Spy for this determination, p4 is not a Townsfolk and cannot be shown as the Ravenkeeper.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p5, character: ravenkeeper } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Spy is not a Townsfolk, so it cannot be the character shown.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p3, character: spy } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Mayor is marked TOWNSFOLK and the Spy WRONG; then the Spy sees the Grimoire.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p4, character: mayor } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p3, wrong: p4, character: mayor } }
+          rules: [TB-WASHERWOMAN-LEARNS]
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p4, options: ["True"] }
