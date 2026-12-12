@@ -60,7 +60,7 @@
     sentence), so this is the Spy's case of false information for a drunk or
     poisoned player.
   required:
-    - The Spy is shown the Grimoire as usual; whether what was shown was true or false is recorded.
+    - The Spy is shown the Grimoire as usual.
   permitted:
     - The Storyteller shows the Grimoire as it stands, or shows false content.
   forbidden:
