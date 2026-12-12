@@ -39,7 +39,8 @@
     - Treating the death and its public announcement as one fact (GEN-DEATH-ANNOUNCED-NOT-HOW).
   interactions:
     - A player already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-LOSES-ABILITY
   ruleset: tb
@@ -125,7 +126,8 @@
     - A nomination by a dead player is refused.
   interactions:
     - Who may be nominated, and how often, is the rule of nominations. en-wiki-glossary (Nomination) says the same in "Only alive players may nominate."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-ONE-VOTE
   ruleset: tb
@@ -150,7 +152,8 @@
   interactions:
     - The token is gained at the death (GEN-DEATH-DIES).
     - How votes are counted, and who may support an exile (en-wiki-glossary, Exile, "even dead players without a vote token"), are the rules of voting and of exile.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DEATH-CANNOT-DIE-AGAIN
   ruleset: tb

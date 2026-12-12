@@ -1,7 +1,7 @@
 //! Trouble Brewing: nights and days in turn, as far as the Poisoner, the
 //! Washerwoman, the Librarian, the Chef, the Investigator, the Empath, the
-//! Drunk, the Spy and the Recluse's registrations reach at night and
-//! nominations reach by day
+//! Drunk, the Spy and the Recluse's registrations reach at night, and
+//! nominations, the vote, the execution and the death it causes reach by day
 //! (M1b, M1c). Everything else stops with [`Step::Unsupported`] at its place in
 //! the night order or the day.
 //!
@@ -22,7 +22,7 @@ use clocktower_domain::{
 };
 use clocktower_engine::{Ruleset, Step};
 use serde::{Deserialize, Serialize};
-use state::{Choice, Nominations, Phase, PlayerState, State, is_outsider, is_townsfolk};
+use state::{Choice, Nominations, Phase, PlayerState, State, Today, is_outsider, is_townsfolk};
 use vocabulary::*;
 
 pub struct Tb;
@@ -32,7 +32,9 @@ pub struct Tb;
 pub enum Event {
     Phase(PhaseEvent),
     Nomination(NominationEvent),
+    Vote(VoteEvent),
     Execution(ExecutionEvent),
+    Death(DeathEvent),
     Poisoner(PoisonerEvent),
     Empath(EmpathEvent),
     Spy(SpyEvent),
@@ -48,6 +50,7 @@ pub enum Event {
 pub enum Prompt {
     Phase(PhasePrompt),
     Nomination(NominationPrompt),
+    Vote(VotePrompt),
     Poisoner(PoisonerPrompt),
     Empath(EmpathPrompt),
     Spy(SpyPrompt),
@@ -63,6 +66,7 @@ pub enum Prompt {
 pub enum Answer {
     Phase(PhaseAnswer),
     Nomination(NominationAnswer),
+    Vote(VoteAnswer),
     Poisoner(PoisonerAnswer),
     Empath(EmpathAnswer),
     Spy(SpyAnswer),
@@ -760,6 +764,7 @@ fn close_eyes(night: u32) -> TbStep {
 }
 
 fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
+    let today = &state.today;
     match nominations {
         Nominations::NotOpened => phase_control(
             "GEN-NOM-OPEN",
@@ -771,26 +776,241 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
                 "GEN-NOM-CLOSE",
                 Prompt::Nomination(NominationPrompt::NominationsOpen {
                     day,
-                    // Only the alive may nominate (GEN-DEATH-CANNOT-NOMINATE);
-                    // anyone may be nominated (GEN-NOM-ONCE-EACH). Nobody
-                    // has nominated today: a nomination stops at its vote.
+                    // Only the alive may nominate (GEN-DEATH-CANNOT-NOMINATE),
+                    // the player about to die included
+                    // (GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE); anyone may be
+                    // nominated; each once a day (GEN-NOM-ONCE-EACH).
                     nominators: all()
-                        .filter(|p| p.life == Life::Alive)
+                        .filter(|p| p.life == Life::Alive && !today.nominators.contains(&p.id))
                         .map(|p| p.id.clone())
                         .collect(),
-                    nominees: all().map(|p| p.id.clone()).collect(),
+                    nominees: all()
+                        .filter(|p| !today.nominees.contains(&p.id))
+                        .map(|p| p.id.clone())
+                        .collect(),
                 }),
             )
         }
-        Nominations::AwaitingVote => unsupported(
-            Some("GEN-NOM-NOMINATION"),
-            "The vote on a nomination is not implemented. Storyteller, decide. / 对提名的投票尚未实现。请说书人裁定。",
-        ),
-        // Nobody can be about to die without a vote, so nobody is executed
-        // (GEN-EXEC-AT-CLOSE) and the day ends at the next dusk signal
-        // (GEN-EXEC-ENDS-DAY).
-        Nominations::Closed => close_eyes(day + 1),
+        Nominations::AwaitingVote => vote_step(state),
+        Nominations::Closed => close_step(state, day),
     }
+}
+
+/// The vote on the nomination just made (GEN-VOTE-COUNT).
+fn vote_step(state: &State) -> TbStep {
+    let Some(nominee) = state.today.nominees.last().and_then(|id| state.player(id)) else {
+        return unsupported(
+            Some("GEN-VOTE-COUNT"),
+            "The nominee is not in the game. / 被提名的玩家不在游戏中。",
+        );
+    };
+    if nominee.is("virgin") || nominee.wakes_as() == "virgin" {
+        return unsupported(
+            Some("TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR"),
+            "The Virgin was nominated; her ability is not implemented. Storyteller, decide. / 贞洁者被提名；其能力尚未实现。请说书人裁定。",
+        );
+    }
+    if state
+        .players
+        .iter()
+        .any(|p| p.is("butler") && p.life == Life::Alive)
+    {
+        return unsupported(
+            None,
+            "The Butler's limit on voting is not implemented. Storyteller, decide. / 管家的投票限制尚未实现。请说书人裁定。",
+        );
+    }
+    ask(
+        DecisionKind::PlayerAction,
+        Owner::Storyteller,
+        "GEN-VOTE-COUNT",
+        Prompt::Vote(VotePrompt::RecordVote {
+            nominee: nominee.id.clone(),
+            // Every alive player (GEN-VOTE-ALIVE-ANY-NUMBER), the nominee
+            // included (GEN-VOTE-NOMINEE-MAY-VOTE), and every dead player
+            // with their vote token (GEN-DEATH-ONE-VOTE), in seat order.
+            may_vote: state
+                .players
+                .iter()
+                .filter(|p| p.life == Life::Alive || p.vote_token)
+                .map(|p| p.id.clone())
+                .collect(),
+        }),
+    )
+}
+
+fn alive(state: &State) -> usize {
+    state
+        .players
+        .iter()
+        .filter(|p| p.life == Life::Alive)
+        .count()
+}
+
+/// After nominations close: the execution of the player about to die
+/// (GEN-EXEC-AT-CLOSE), or, with none, the signal for the next night.
+fn close_step(state: &State, day: u32) -> TbStep {
+    let today = &state.today;
+    if today.ended || today.executed {
+        return close_eyes(day + 1);
+    }
+    let Some((player, _)) = &today.about_to_die else {
+        // Nobody is executed; the day ends at the next dusk signal
+        // (GEN-EXEC-ENDS-DAY), which is where the Mayor's win is checked.
+        if alive(state) == 3
+            && state
+                .players
+                .iter()
+                .any(|p| p.is("mayor") && p.life == Life::Alive)
+        {
+            return unsupported(
+                Some("TB-MAYOR-WIN"),
+                "Three players are alive with the Mayor and nobody was executed; the Mayor's win is not implemented. Storyteller, decide. / 市长存活、三名玩家存活且今天无人被处决；市长的获胜尚未实现。请说书人裁定。",
+            );
+        }
+        return close_eyes(day + 1);
+    };
+    let Some(target) = state.player(player) else {
+        return unsupported(
+            Some("GEN-EXEC-AT-CLOSE"),
+            "The player about to die is not in the game. / 即将被处决的玩家不在游戏中。",
+        );
+    };
+    let mut executed = EventDraft::new(
+        Event::Execution(ExecutionEvent::Executed {
+            player: target.id.clone(),
+        }),
+        "GEN-EXEC-AT-CLOSE",
+    );
+    let dies = target.life == Life::Alive;
+    let mut events = Vec::new();
+    if dies {
+        // The game ends as soon as a win condition is met (D72), and a death
+        // ends the dying player's persistent effects (GEN-DEATH-LOSES-ABILITY):
+        // where either would follow, the engine stops before the execution.
+        if state.demons().contains(&target.id) {
+            return unsupported(
+                Some("GEN-END-GOOD-WINS"),
+                "Executing the Demon: how the game ends, or who becomes the Demon, is not implemented. Storyteller, decide. / 处决恶魔：游戏如何结束或谁成为恶魔尚未实现。请说书人裁定。",
+            );
+        }
+        if alive(state) <= 3 {
+            return unsupported(
+                Some("GEN-END-EVIL-WINS"),
+                "This execution would leave two or fewer players alive; how the game ends is not implemented. Storyteller, decide. / 此次处决后存活玩家将不多于两名；游戏结束尚未实现。请说书人裁定。",
+            );
+        }
+        if target.is("saint") {
+            return unsupported(
+                None,
+                "Executing the Saint: the Saint's ability is not implemented. Storyteller, decide. / 处决圣徒：圣徒的能力尚未实现。请说书人裁定。",
+            );
+        }
+        if state
+            .players
+            .iter()
+            .any(|p| p.poisoned_by.as_ref() == Some(&target.id))
+        {
+            return unsupported(
+                Some("TB-POISONER-ENDS"),
+                "Executing a Poisoner whose poison is in effect: its end at the death is not implemented. Storyteller, decide. / 处决一名毒效仍在的投毒者：其死亡时毒效终止尚未实现。请说书人裁定。",
+            );
+        }
+        events.push(executed);
+        let mut died = EventDraft::new(
+            Event::Death(DeathEvent::Died {
+                player: target.id.clone(),
+            }),
+            "GEN-EXEC-KILLS",
+        );
+        died.rules.push(RuleId::new("GEN-DEATH-DIES"));
+        events.push(died);
+    } else {
+        // A dead player is executed and does not die again.
+        executed.rules.push(RuleId::new("GEN-EXEC-DEAD-PLAYER"));
+        events.push(executed);
+    }
+    events.push(EventDraft::new(
+        Event::Execution(ExecutionEvent::ExecutionAnnounced {
+            player: target.id.clone(),
+            died: dies,
+        }),
+        "GEN-EXEC-ANNOUNCED",
+    ));
+    events.push(EventDraft::new(
+        Event::Execution(ExecutionEvent::DayEnded { day }),
+        "GEN-EXEC-ENDS-DAY",
+    ));
+    Step::Commit(events)
+}
+
+/// The events of a count (GEN-VOTE-COUNT): the tally, the dead voters' spent
+/// tokens, then who is about to die (GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-TIE).
+fn tally(
+    state: &State,
+    nominee: &PlayerId,
+    may_vote: &[PlayerId],
+    voters: &[PlayerId],
+) -> Result<Vec<EventDraft<Event>>, String> {
+    for (at, voter) in voters.iter().enumerate() {
+        offered(may_vote, voter)?;
+        if voters.iter().skip(at + 1).any(|other| other == voter) {
+            return Err(String::from(
+                "A player is counted twice. / 同一玩家被计票两次。",
+            ));
+        }
+    }
+    let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+    let votes = count(voters.len());
+    // Half the alive players, rounded up; dead players' votes count toward
+    // the total (GEN-EXEC-ABOUT-TO-DIE).
+    let needed = count(alive(state)).div_ceil(2);
+    let mut events = vec![EventDraft::new(
+        Event::Vote(VoteEvent::VoteTallied {
+            nominee: nominee.clone(),
+            voters: voters.to_vec(),
+            votes,
+            needed,
+        }),
+        "GEN-VOTE-COUNT",
+    )];
+    // The token is removed after the count (GEN-DEATH-ONE-VOTE).
+    for voter in voters {
+        if state.player(voter).is_some_and(|p| p.life == Life::Dead) {
+            events.push(EventDraft::new(
+                Event::Death(DeathEvent::VoteTokenRemoved {
+                    player: voter.clone(),
+                }),
+                "GEN-DEATH-ONE-VOTE",
+            ));
+        }
+    }
+    let today = &state.today;
+    let no_longer = |player: &PlayerId, rule: &str| {
+        EventDraft::new(
+            Event::Execution(ExecutionEvent::NoLongerAboutToDie {
+                player: player.clone(),
+            }),
+            rule,
+        )
+    };
+    if votes >= needed && today.highest.is_none_or(|highest| votes > highest) {
+        events.push(EventDraft::new(
+            Event::Execution(ExecutionEvent::AboutToDie {
+                player: nominee.clone(),
+                votes,
+            }),
+            "GEN-EXEC-ABOUT-TO-DIE",
+        ));
+        if let Some((before, _)) = &today.about_to_die {
+            events.push(no_longer(before, "GEN-EXEC-ABOUT-TO-DIE"));
+        }
+    } else if let Some((before, tied)) = &today.about_to_die
+        && votes == *tied
+    {
+        events.push(no_longer(before, "GEN-EXEC-TIE"));
+    }
+    Ok(events)
 }
 
 fn offered<T: PartialEq>(options: &[T], chosen: &T) -> Result<(), String> {
@@ -820,7 +1040,8 @@ fn mismatched() -> Result<Vec<EventDraft<Event>>, String> {
 /// ending (TB-POISONER-ENDS), in that order (D68).
 fn dusk(state: &State, night: u32) -> Vec<EventDraft<Event>> {
     let mut events = Vec::new();
-    if night > 1 {
+    // After an execution the day has already ended (GEN-EXEC-ENDS-DAY).
+    if night > 1 && !state.today.ended {
         events.push(EventDraft::new(
             Event::Execution(ExecutionEvent::DayEnded { day: night - 1 }),
             "GEN-EXEC-ENDS-DAY",
@@ -916,19 +1137,24 @@ fn answer_nomination(
             Answer::Nomination(NominationAnswer::Nominated { nominator, nominee }) => {
                 offered(nominators, nominator)?;
                 offered(nominees, nominee)?;
-                Ok(vec![EventDraft::new(
+                let mut draft = EventDraft::new(
                     Event::Nomination(NominationEvent::Nominated {
                         nominator: nominator.clone(),
                         nominee: nominee.clone(),
                     }),
                     "GEN-NOM-NOMINATION",
-                )])
+                );
+                if nominator == nominee {
+                    draft.rules.push(RuleId::new("GEN-NOM-SELF"));
+                }
+                Ok(vec![draft])
             }
             Answer::Nomination(NominationAnswer::CloseNominations) => {
                 one(NominationEvent::NominationsClosed { day: *day })
             }
             Answer::Nomination(NominationAnswer::OpenNominations)
             | Answer::Phase(_)
+            | Answer::Vote(_)
             | Answer::Poisoner(_)
             | Answer::Empath(_)
             | Answer::Spy(_)
@@ -970,6 +1196,7 @@ impl Ruleset for Tb {
             }
             Event::Phase(PhaseEvent::Dawn { night }) => {
                 state.phase = Phase::Day(*night, Nominations::NotOpened);
+                state.today = Today::default();
             }
             Event::Phase(PhaseEvent::MinionInfoShown { .. }) => state.minion_info_shown = true,
             Event::Phase(PhaseEvent::DemonInfoShown { .. }) => state.demon_info_shown = true,
@@ -978,23 +1205,51 @@ impl Ruleset for Tb {
             Event::Nomination(NominationEvent::NominationsOpened { day }) => {
                 state.phase = Phase::Day(*day, Nominations::Open);
             }
-            Event::Nomination(NominationEvent::Nominated { .. }) => {
+            Event::Nomination(NominationEvent::Nominated { nominator, nominee }) => {
                 if let Phase::Day(day, _) = state.phase {
                     state.phase = Phase::Day(day, Nominations::AwaitingVote);
                 }
+                state.today.nominators.push(nominator.clone());
+                state.today.nominees.push(nominee.clone());
+            }
+            Event::Vote(VoteEvent::VoteTallied { votes, .. }) => {
+                if let Phase::Day(day, _) = state.phase {
+                    state.phase = Phase::Day(day, Nominations::Open);
+                }
+                state.today.highest = Some(state.today.highest.map_or(*votes, |h| h.max(*votes)));
             }
             Event::Nomination(NominationEvent::NominationsClosed { day }) => {
                 state.phase = Phase::Day(*day, Nominations::Closed);
             }
-            // The day's end is followed at once by dusk, which moves the phase.
-            Event::Execution(ExecutionEvent::DayEnded { .. }) => {}
-            // Never committed: no vote or execution is implemented.
-            Event::Execution(
-                ExecutionEvent::AboutToDie { .. }
-                | ExecutionEvent::NoLongerAboutToDie { .. }
-                | ExecutionEvent::Executed { .. }
-                | ExecutionEvent::ExecutionAnnounced { .. },
-            ) => {}
+            Event::Execution(ExecutionEvent::DayEnded { .. }) => state.today.ended = true,
+            Event::Execution(ExecutionEvent::AboutToDie { player, votes }) => {
+                state.today.about_to_die = Some((player.clone(), *votes));
+            }
+            Event::Execution(ExecutionEvent::NoLongerAboutToDie { player }) => {
+                if state
+                    .today
+                    .about_to_die
+                    .as_ref()
+                    .is_some_and(|(about, _)| about == player)
+                {
+                    state.today.about_to_die = None;
+                }
+            }
+            Event::Execution(ExecutionEvent::Executed { .. }) => state.today.executed = true,
+            Event::Death(DeathEvent::Died { player }) => {
+                if let Some(dead) = state.player_mut(player) {
+                    dead.life = Life::Dead;
+                    dead.vote_token = true;
+                }
+            }
+            Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
+                if let Some(dead) = state.player_mut(player) {
+                    dead.vote_token = false;
+                }
+            }
+            // Announcements change nothing the engine tracks.
+            Event::Execution(ExecutionEvent::ExecutionAnnounced { .. })
+            | Event::Death(DeathEvent::DeathAnnounced { .. }) => {}
             Event::Poisoner(PoisonerEvent::PoisonerChose { poisoner, target }) => {
                 state.choices.push(Choice {
                     poisoner: poisoner.clone(),
@@ -1105,6 +1360,12 @@ impl Ruleset for Tb {
         match &decision.prompt {
             Prompt::Phase(prompt) => answer_phase(state, prompt, answer, rule),
             Prompt::Nomination(prompt) => answer_nomination(prompt, answer, rule),
+            Prompt::Vote(VotePrompt::RecordVote { nominee, may_vote }) => {
+                let Answer::Vote(VoteAnswer::Voted { voters }) = answer else {
+                    return mismatched();
+                };
+                tally(state, nominee, may_vote, voters)
+            }
             Prompt::Poisoner(PoisonerPrompt::PoisonerChooses { poisoner, options }) => {
                 let Answer::Poisoner(PoisonerAnswer::PoisonerChose { target }) = answer else {
                     return mismatched();
@@ -1315,6 +1576,7 @@ impl Ruleset for Tb {
                     | Answer::Chef(_)
                     | Answer::Investigator(_)
                     | Answer::Recluse(_)
+                    | Answer::Vote(_)
                     | Answer::Washerwoman(_) => mismatched(),
                 }
             }
@@ -1384,6 +1646,7 @@ impl Ruleset for Tb {
                     Answer::Investigator(InvestigatorAnswer::SpyRegisteredMinion { .. })
                     | Answer::Phase(_)
                     | Answer::Nomination(_)
+                    | Answer::Vote(_)
                     | Answer::Poisoner(_)
                     | Answer::Empath(_)
                     | Answer::Spy(_)

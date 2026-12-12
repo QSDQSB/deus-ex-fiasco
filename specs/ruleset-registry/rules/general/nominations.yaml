@@ -76,7 +76,8 @@
     - Accepting a second nomination by the same nominator, or of the same nominee, on the same day.
   interactions:
     - Only alive players may nominate (GEN-DEATH-CANNOT-NOMINATE).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-SELF
   ruleset: tb
@@ -94,7 +95,8 @@
     - A nomination whose nominator and nominee are the same player is accepted, under the same limits as any other.
   forbidden:
     - Refusing a nomination because the nominator named themself.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-ONE-AT-A-TIME
   ruleset: tb
@@ -131,7 +133,8 @@
     - Being about to die does not by itself stop a player from nominating; GEN-NOM-ONCE-EACH and GEN-DEATH-CANNOT-NOMINATE still apply.
   forbidden:
     - Refusing a nomination because the nominator is about to die.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-CLOSE
   ruleset: tb
