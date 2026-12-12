@@ -480,7 +480,7 @@ Notes from the comparison:
 - Chinese: "[[洗衣妇]]被处决，并且投票终止。"
 - In the same example English says the Washerwoman "dies"; Chinese says the Washerwoman "is executed".
 - 中文说明: 在同一个例子中，英文说洗衣妇“死亡”；中文说洗衣妇“被处决”。
-- Ruling: 2026-12-12, the owner, in chat. Align: the Washerwoman is executed, and dies as a result; the execution and the death stay separate events. / 对齐合并：洗衣妇被处决，并因此死亡；处决与死亡仍是两个不同的事件。
+- Ruling: 2026-12-12, the owner, in chat. Align: what the Virgin's ability causes is an execution; the death in the English example is what an execution normally leads to under the general rules, not a further effect of the Virgin. Owner's note: "the Virgin's ability should be an execution; the game's normal logic is that under normal circumstances an execution causes death. Being on the block, execution and death are three concepts." / 对齐合并：贞洁者的能力造成的是处决；英文例子中的死亡是一般规则下处决通常带来的结果，而不是贞洁者的额外效果。所有者的说明：“贞洁者带来的能力应该是‘处决’，游戏正常衍生的逻辑是‘在正常情况下处决会死亡’。‘站上处决台’、‘处决’和‘死亡’是三个概念。”
 
 **virgin.2** · only in chinese · could change play: yes
 

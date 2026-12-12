@@ -32,6 +32,7 @@ Only you write `decisions.md`, `tracker.yaml`, `roadmap.yaml`, the `- Ruling:` l
 Run `cargo next --json`. Each item has a `kind`:
 
 - `question` (an open tracker question) and `finding` (a language difference) are the owner's: ask each as an AskUserQuestion multiple-choice question, recommended option first, up to four at a time, most blocking first. A finding offers its `choices` (D48, D50: `open` is "Not yet").
+- A `finding` is first yours to triage (D52). If its two readings put no different concept or mechanical outcome into the rules (the same thing in other words, or only what normally follows under the general rules), rule it yourself as Align, or as the reading consistent with earlier rulings, after a subagent check: `- Ruling: <date>, the session under D52. Align: … / 对齐合并：…`. Ask the owner only the findings that differ in concept or outcome.
 - `info` and `unresolved` are shown to the owner as information, not asked as a choice.
 - `work` items are for step 4.
 
