@@ -1,0 +1,155 @@
+id: tb.scarletwoman.becomes-demon-not-other-minion
+title: The Imp is executed by day with ten alive and the Poisoner also in play; only the Scarlet Woman becomes the Imp, and nothing is asked about the Poisoner
+ruleset: tb
+rules: [TB-SCARLETWOMAN-BECOMES-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-SCARLETWOMAN-BECOMES-DEMON
+    (en-wiki-scarletwoman, Summary, first bullet, "If there are five or more
+    players just before the Demon dies ... then the Scarlet Woman immediately
+    becomes the Demon, and the game continues as if nothing happened";
+    zh-wiki-scarletwoman, 角色简介): required, her character changes at once to
+    the Demon that died, the Imp, and good does not win; forbidden, "Any other
+    player becoming the Demon in her place under this rule". The game of
+    tb.scarletwoman.poisoned-imp-executed-good-wins, ten players (7/0/2/1,
+    D75): p01 Soldier, p02 Scarlet Woman, p03 Mayor, p04 Poisoner, p05 Virgin,
+    p06 Monk, p07 Ravenkeeper, p08 Undertaker, p09 Slayer, p10 Imp; but on
+    night 1 the Poisoner chooses p01, so the Scarlet Woman is sober and
+    healthy. Day 1: p10 is executed and dies with ten alive. The Scarlet Woman
+    becomes the Imp at once, committed as ScarletWomanBecameDemon (vocabulary,
+    "The Demon died with five or more players alive"); the Poisoner stays the
+    Poisoner; no new-Imp choice is asked (the Imp's choice of an alive Minion
+    is only for an Imp who killed themself at night, TB-IMP-SELF-KILL); no
+    team wins; the execution is announced and the day ends (as in
+    tb.alignment-scarlet-woman-keeps-alignment-learns-at-night).
+assumptions:
+  - "`players` is the seat order; ids are zero-padded. The Imp sits last, so seat order and the order of the count coincide for the voters."
+  - "Night 1 and the day-1 vote are asserted as in tb.scarletwoman.poisoned-imp-executed-good-wins."
+  - "Events after the execution follow tb.alignment-scarlet-woman-keeps-alignment-learns-at-night: Executed, Died, ScarletWomanBecameDemon, ExecutionAnnounced, DayEnded; Died is matched without its rules."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    p01: soldier
+    p02: scarletwoman
+    p03: mayor
+    p04: poisoner
+    p05: virgin
+    p06: monk
+    p07: ravenkeeper
+    p08: undertaker
+    p09: slayer
+    p10: imp
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p02, p04], demon: p10 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p02, p04], demon: p10 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - { kind: StorytellerDecision, rule: GEN-PHASE-DEMON-INFO, prompt: { type: ShowDemonInfo, demon: p10, minions: [p02, p04] } }
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, saint] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p10, minions: [p02, p04], bluffs: [chef, empath, saint] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p04 }
+  - note: The Poisoner poisons the Soldier, not the Scarlet Woman.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p04 } }
+      answer: { type: PoisonerChose, target: p01 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p04, target: p01 }
+        - event: { type: PoisonedByPoisoner, player: p01, poisoner: p04 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p03, nominee: p10 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p03, nominee: p10 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p10 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p01, p03, p05, p06, p07] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p10, voters: [p01, p03, p05, p06, p07], votes: 5, needed: 5 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p10, votes: 5 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: Only the Scarlet Woman becomes the Imp; the Poisoner is unchanged and nothing is asked.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p10 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p10 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p02, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: ExecutionAnnounced, player: p10, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p01 }
+          - { player: p02, character: imp, alignment: Evil, life: Alive }
+          - { player: p03 }
+          - { player: p04, character: poisoner, alignment: Evil, life: Alive }
+          - { player: p05 }
+          - { player: p06 }
+          - { player: p07 }
+          - { player: p08 }
+          - { player: p09 }
+          - { player: p10, character: imp, alignment: Evil, life: Dead }

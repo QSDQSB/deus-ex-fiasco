@@ -1,0 +1,88 @@
+id: tb.chef-poisoned-recluse-between-evil-no-question-any-number
+title: A poisoned Chef with the Recluse between two evil players is asked neither whether the players were told nor the Recluse's registration, and may be shown 1
+ruleset: tb
+rules: [TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, TB-CHEF-PAIRS, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND,
+    interactions: "Applies only to a sober and healthy Chef; a drunk or
+    poisoned Chef is offered every number as false information (TB-CHEF-PAIRS,
+    GEN-DRUNK-POISON-FALSE-INFO)". D86 governs only the told case for a sober
+    Chef. D76: a registration is "not asked when no possible answer changes
+    the options (D65): when the information may be false anyway because the
+    ability's owner is drunk or poisoned". Six players (3/1/1/1, D75), seats 1
+    to 6: p1 Chef, p2 Imp, p3 Recluse, p4 Poisoner, p5 Empath, p6 Soldier; the
+    Recluse sits between two evil players, the case of en-wiki-chef, Examples,
+    fourth example. Six players, no Minion or Demon info; first-night order
+    投毒者, 厨师, 共情者 (zh-wiki-night-order, D26). The Poisoner chooses the
+    Chef. The poisoned Chef is woken with ChefLearns as usual and nothing else
+    is pending: no ChefToldBeforehand (the exception applies only to a sober
+    and healthy Chef, and its answer could not change a list that already
+    holds every number) and no RecluseAlignmentRegistration (D76). Answers to
+    those questions are refused. The Storyteller shows 1, which a sober Chef
+    not told beforehand could never be shown here (only 0 or 2); it is
+    accepted. Then the sober Empath p5: alive neighbours p6 Soldier (clockwise,
+    D61) and p4 Poisoner, 1 only.
+assumptions:
+  - "ChefLearns options are not asserted: 'every number' is unbounded in the Chef pages ('0, 1, 2, etc.'), as tb.chef-poisoned-chef-shown-false-number notes. That the pending list holds ChefLearns alone is asserted."
+  - "That ChefToldBeforehand is not asked of a poisoned Chef is read from the entry's interaction ('Applies only to a sober and healthy Chef') together with D65/D76; neither says in so many words that the adjudication question is skipped. A reviewer should check this reading."
+  - "A ChefToldBeforehand or RecluseRegisteredAlignment answer sent to the ChefLearns decision is refused with INVALID_INPUT, as a SpyRegisteredAlignment answer is in tb.spy.poisoned-registers-evil-to-chef."
+  - "Kinds and cited rules of the Poisoner's, Chef's and Empath's decisions and events are not asserted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: poisoner, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - note: The Chef is poisoned; neither the told-beforehand question nor the Recluse's registration is asked.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1 }
+  - note: Nothing asks whether the players were told.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing asks the Recluse's registration.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 1 is allowed as false information to the poisoned Chef.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }
