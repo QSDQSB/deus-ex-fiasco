@@ -6,67 +6,67 @@ Each entry says what was decided and why. To change one, add a new entry that su
 
 ## 2026-12-11
 
-**D1. The engine is written in Rust.**
+**D1. The engine is written in Rust. / 引擎用 Rust 编写。**
 The specification left the language open (§14). Rust was chosen over TypeScript and Python: exhaustive matching, ownership and `no_std` give by construction what the project's principles ask for (no silent default branch, state changed in one place, no I/O in the core). The accepted costs are more code per character and that a browser interface will need WebAssembly or generated types.
 
-**D2. The workspace layout is `crates/` plus `apps/cli`.**
+**D2. The workspace layout is `crates/` plus `apps/cli`. / 工作区布局为 `crates/` 加 `apps/cli`。**
 Supersedes the illustrative `packages/` layout of §14. The crates and what each may depend on are listed in `CLAUDE.md`. `crates/runtime` is the Runtime API box of the §3 diagram.
 
-**D3. A separate agent may promote a rule to `VERIFIED_AGAINST_CASES`.**
+**D3. A separate agent may promote a rule to `VERIFIED_AGAINST_CASES`. / 可由另一个智能体将规则提升为 `VERIFIED_AGAINST_CASES`。**
 The specification asks for human review before release (§12) but does not say who verifies a rule. Promotion may be done by a human or by the `rule-reviewer` agent, never by whoever implemented the rule or wrote its fixtures. The entry records who reviewed it, and the ledger shows it, so a release decision can tell agent-reviewed rules from human-reviewed ones.
 
-**D4. A forced Storyteller choice is still a pending decision.**
+**D4. A forced Storyteller choice is still a pending decision. / 说书人只有一个合法选项时，仍是待决决定。**
 When a rule gives the Storyteller a choice and only one option is legal, the engine still stops and asks. Behaviour stays uniform, and the Storyteller has to carry the choice out at the table anyway.
 
-**D5. Corrections and overrides are designed first thing in M1.**
+**D5. Corrections and overrides are designed first thing in M1. / 更正与覆盖在 M1 一开始设计。**
 Until then a game the engine cannot continue has no way forward. The design should come from real stuck cases, alongside the first real characters.
 
-**D6. The official sources are pages of the official wiki, pinned by revision.**
+**D6. The official sources are pages of the official wiki, pinned by revision. / 官方来源是官方百科的页面，按修订版本固定。**
 The wiki refuses ordinary page requests but serves its MediaWiki API to a client that identifies itself, and every page revision has a permanent id. A source is pinned by page, revision id and content hash, and the text of the pinned revision is committed under `specs/sources/` so that every reader, including agents with no network access, reads exactly the same words.
 The wiki declares no content licence, so that text is all rights reserved. This repository is private. Making it public would publish the committed text and needs this decision revisited first.
 
-**D7. What is pinned, and with what authority.**
+**D7. What is pinned, and with what authority. / 固定哪些来源，各自的权威等级。**
 Character pages of the three base scripts, the core rules and glossary, and each script's night order are `official`: rules cite them. Storyteller advice is pinned as `guidance`: it is context for later decision assistance and can never justify a rule.
 
-**D8. Each ruleset has a vocabulary file.**
+**D8. Each ruleset has a vocabulary file. / 每个规则集有一个词汇文件。**
 The types a fixture is written in (events, prompts, answers, setup, outcome, view) live in one file per script with no logic. It is the only part of a ruleset a fixture author may read, which lets fixtures use the real names without their author seeing how a rule is implemented.
 
-**D9. The community projects are surveyed, not adopted.**
+**D9. The community projects are surveyed, not adopted. / 社区项目只做调研，不采用。**
 Supersedes the executable comparison of M0 (§13). They are in other languages; they are read for modelling ideas, known hard interactions and cases worth checking against the official source. None of them is a source for a rule.
 
-**D10. The specification's count of 75 characters is left as written.**
+**D10. The specification's count of 75 characters is left as written. / 规格书中 75 个角色的数字保留原文。**
 It is to be checked against the pinned sources. Nothing in the code or the other documents states a count.
 
-**D11. The Rust toolchain tracks stable.**
+**D11. The Rust toolchain tracks stable. / Rust 工具链跟随 stable。**
 No exact version is pinned. A new compiler release may add a lint that fails the build until it is fixed.
 
-**D12. `.claude/settings.json` pre-approves the project's own commands.**
+**D12. `.claude/settings.json` pre-approves the project's own commands. / `.claude/settings.json` 预先批准项目自身的命令。**
 `scripts/check` and the `cargo` build, test, lint, format, ledger and play commands run without a permission prompt. Nothing else is pre-approved.
 
-**D13. Release needs targeted human review of agent-verified rules.**
+**D13. Release needs targeted human review of agent-verified rules. / 发布前需由人有针对性地审查经智能体验证的规则。**
 Refines D3 for Phase 1 acceptance (§12). A human reviews every rule that involves an interaction between characters, every unresolved ruling and house rule, and a sample of the remaining rules. Agent review stands for simple single-character rules outside the sample.
 
-**D14. The first M1 slice is the first three stress-test groups.**
+**D14. The first M1 slice is the first three stress-test groups. / M1 第一个切片是前三组压力测试。**
 Of the table in §6: Poisoner, Empath, Drunk; Spy, Recluse; Virgin, Scarlet Woman. That exercises scheduling, malfunction, perceived identity, contextual registration and triggered consequences before anything is generalised.
 
-**D15. English rules are pinned from the wiki text and from the script tool's data.**
+**D15. English rules are pinned from the wiki text and from the script tool's data. / 英文规则取自百科正文和剧本工具的数据。**
 Refines D6. The official script tool (`script.bloodontheclocktower.com`) ships data files for every character: its id, ability line and night reminders, the jinxes and the night sheet. They are pinned as a second `official` source, for ids, ability lines, night order and jinxes; the wiki remains the source of the full rule text. The tool is an application without revision ids, so it is pinned by retrieval date and content hash, with the extracted data committed like the wiki text. No icons or artwork are taken. Nothing is pinned from the shop site `bloodontheclocktower.com`.
 
-**D16. Chinese rules are cited from 钟楼百科, and ran.dogyupi.com is pinned as a cross-check.**
+**D16. Chinese rules are cited from 钟楼百科, and ran.dogyupi.com is pinned as a cross-check. / 中文规则引用钟楼百科，ran.dogyupi.com 作为交叉核对固定。**
 Extends D6 and D7, which named only the English wiki. 钟楼百科 (`clocktower-wiki.gstonegames.com`) describes itself as the official Chinese reference site, run by 集石. It is a MediaWiki and is pinned by revision in the same way, as `official`. 鱼皮血染钟楼助手 (`ran.dogyupi.com`) describes itself as an unofficial tool whose character text is compiled from 钟楼百科, with the original page prevailing. It is where the Chinese version of a character or script is looked up, and its text is pinned as `crosscheck`: compared with 钟楼百科, any difference recorded, and never cited by a rule.
 Neither site declares a licence, so the caveat of D6 about a private repository covers their text too.
 
-**D17. A difference between the Chinese and the English text is a conflict for the project owner.**
+**D17. A difference between the Chinese and the English text is a conflict for the project owner. / 中英文本的差异是交给项目所有者的冲突。**
 It should not happen. When it does, neither language wins by default and nobody picks the more plausible reading. The rule is recorded as `UNRESOLVED_RULING` naming both passages, so the engine asks the Storyteller in the meantime, and the conflict is raised with the project owner at once. The owner's ruling is recorded on the entry.
 A difference between ran.dogyupi.com and 钟楼百科 is recorded and reported in the same way; the cited text is 钟楼百科.
 
-**D18. Phase 1 stays the three base scripts, in both languages.**
+**D18. Phase 1 stays the three base scripts, in both languages. / 第一阶段仍是三个基础剧本，中英双语。**
 Trouble Brewing, Bad Moon Rising and Sects & Violets, as in the specification. Chinese text is pinned for those characters only. The Chinese-original sets (华灯初上, 山雨欲来), the other character sets and community homebrew listed on the Chinese sites are out of scope until a later phase is decided.
 
-**D19. The hosts the cloud environment allows.**
+**D19. The hosts the cloud environment allows. / 云环境允许访问的主机。**
 `wiki.bloodontheclocktower.com`, `script.bloodontheclocktower.com`, `bloodontheclocktower.com` and `www.bloodontheclocktower.com` for English; `clocktower-wiki.gstonegames.com` and `ran.dogyupi.com` for Chinese. Both wikis are read through their MediaWiki API by a client that identifies itself.
 
-**D20. What is pinned.**
+**D20. What is pinned. / 固定了哪些来源。**
 The list is `specs/ruleset-registry/pin-plan.yaml`, and `cargo pin` pins exactly that: 240 sources on 2026-12-11 (241 since D30).
 - The script tool's character data, jinxes and night order.
 - From the English wiki: the 72 character pages, Rules Explanation, Setup, Abilities, States, Alignment, Character Types, Glossary, the three script pages, and Storyteller Advice as guidance.
@@ -75,37 +75,90 @@ The list is `specs/ruleset-registry/pin-plan.yaml`, and `cargo pin` pins exactly
 
 Which characters belong to a script is read from the script tool's data, not from a wiki category. Travellers are left out, as the specification excludes them. So is "Qutler", a page created on 1 April 2026 in the English wiki's Trouble Brewing category that the script tool's data does not contain.
 
-**D21. The three base scripts have 72 characters.**
+**D21. The three base scripts have 72 characters. / 三个基础剧本共有 72 个角色。**
 Closes D10. The script tool's data gives 22 for Trouble Brewing, 25 for Bad Moon Rising and 25 for Sects & Violets, Travellers aside, and both wikis have a page for each. The specification's 75 (§2 and §12) is superseded.
 
-**D22. A rule cites its English passage, and its Chinese passage once the two have been compared.**
+**D22. A rule cites its English passage, and its Chinese passage once the two have been compared. / 规则引用英文段落，比对之后再引用中文段落。**
 `source` must be an official English text or a house rule. `sourceZh` is added when someone has compared the Chinese passage with the English one, and must be an official Chinese text. The build refuses either in the wrong language, and the ledger shows which rules are still `en only`.
 
-**D23. Every English and Chinese pair is compared right after pinning.**
+**D23. Every English and Chinese pair is compared right after pinning. / 每对中英文本在固定后立即比对。**
 Before any rule is registered, an agent compares each character and rules page in the two languages, and each ran.dogyupi.com copy with 钟楼百科, and reports candidate differences in `specs/ruleset-registry/language-differences.md`. The agent flags and decides nothing; each difference is a conflict for the project owner under D17.
 
-**D24. How the text is fetched and kept.**
+**D24. How the text is fetched and kept. / 文本如何获取和保存。**
 `cargo pin` (`apps/pin`) fetches every source in the plan at its current version, checks it, and only then replaces `specs/sources/` and writes `sources.yaml`; a moved pin shows up as a diff to read. A wiki page is kept as the wikitext of its revision, checked against the hash the wiki gives. The helper site's pages are kept as their visible text. The night order is decoded from the script tool's application bundle, which carries it embedded. The title of a character's 钟楼百科 page comes from the helper site's link and is accepted only if that page names the character in English. The build recomputes the hash of every committed text, so an edited source fails it. `cargo pin` uses the network and is not among the pre-approved commands of D12.
 
-**D25. Where the English text is silent, the rule cites English inferred from the Chinese passage.**
+**D25. Where the English text is silent, the rule cites English inferred from the Chinese passage. / 英文未提及之处，规则引用从中文段落推断的英文。**
 Refines D22. The comparison of D23 found 347 candidate differences; in 170 of them only 钟楼百科 says anything, mostly in its rule-detail and reminder-token sections. The rules keep one English version all the same. Each such finding was checked again by a subagent against both pages, and where the Chinese passage is sound and nothing in the English contradicts it, the subagent wrote an English rendering of exactly that passage. The renderings are committed under `specs/sources/en-inferred/`, one file per Chinese page, each quoting its Chinese passage exactly and labelled as inferred, not official. `cargo pin inferred` checks every quote and the hash of the Chinese text each file was read from, and records the files in `sources.yaml` with authority `inferred` and the Chinese source they come from (`inferredFrom`). A rule may cite an inferred passage as `source` only together with the Chinese passage it renders as `sourceZh`; the build refuses anything else, and the ledger shows such a rule as `zh (en inferred)`. Every rule cites English, so a rule resting on Chinese text alone is refused. A finding the second reading judged a conflict or unclear gets no English; it is brought to the owner under D17. If a Chinese page is pinned again at another revision, the English inferred from it is inferred again before `cargo pin` accepts it.
 (The owner first ruled that the Chinese text could justify a rule alone, then replaced that ruling with this one on the same day.)
 
-**D26. The night order follows 钟楼百科.**
+**D26. The night order follows 钟楼百科. / 夜晚行动顺序以钟楼百科为准。**
 An owner's ruling on a conflict under D17. On other nights the script tool and the 钟楼百科 page 夜晚行动顺序一览 order six characters differently: Butler and Undertaker in Trouble Brewing, Courtier, Innkeeper and Professor in Bad Moon Rising, Pit-Hag in Sects & Violets. The Chinese page says it moved them on purpose. The engine uses the Chinese page's recommended order, and rules about night order cite `zh-wiki-night-order`. The first night is the same in both.
 
-**D27. Two-sided differences are ruled on per character, when its rules are registered.**
+**D27. Two-sided differences are ruled on per character, when its rules are registered. / 双方都有文本的差异，在登记各角色规则时逐个裁定。**
 The 165 findings of `language-differences.md` that quote both texts, 30 of them about an ability line, are brought to the project owner character by character as that character's rules are written, starting with the first M1 slice (D14). Nothing is ruled on before it is needed.
 
-**D28. Talking at night follows 钟楼百科.**
+**D28. Talking at night follows 钟楼百科. / 夜间交谈以钟楼百科为准。**
 An owner's ruling on a conflict under D17 (finding `phases-of-a-day-and-a-night.1`). The Chinese rules summary says players may still talk at night but the Storyteller should forbid any talk about that night; the English rules say "You may say whatever you want at any time." The Chinese text applies. Rules about it cite the passage in `zh-wiki-rules-summary` and the English inferred from it, which is marked as following this ruling. The engine cannot observe talk, so any consequence reaches it as an adjudication.
 
-**D29. Information is resolved after the effects that cause death, as 钟楼百科 says.**
+**D29. Information is resolved after the effects that cause death, as 钟楼百科 says. / 按钟楼百科，信息在致死效果之后结算。**
 An owner's ruling on a conflict under D17 (finding `how-abilities-work-and-when-they-stop-working.2`). The Chinese 重要细节 page says most information abilities should be resolved after every effect that causes death; the English glossary says a "start knowing" character created mid-game gains its knowledge at the moment it is created. The Chinese text applies. Rules about it cite the passage in `zh-wiki-important-details` and the English inferred from it, marked as following this ruling. "Most" leaves exceptions; each is a rule of its own with its own source.
 
-**D30. The 互动干扰 page is pinned.**
+**D30. The 互动干扰 page is pinned. / 固定“互动干扰”页面。**
 The 重要细节 page makes an exception for "生死类互动干扰能力" and refers to the page 互动干扰 for what that is; no pinned page defined it (finding `drunkenness-and-poisoning.3`). The owner added that page to the pin plan as `zh-wiki-interference`, which makes 241 pinned sources. Its English, where the English text lacks it, is inferred as under D25.
+
+**D31. The final product is bilingual, held to the same logic as the rules. / 最终产品中英双语，遵循与规则相同的逻辑。**
+An owner's decision. Every text the product shows the Storyteller (prompts, decisions, diagnostics, the ledger, any interface, the dashboard of D32) exists in English and in Chinese from the start, in a catalogue keyed by id; neither language is primary and neither is a translation to be added later. The build fails if an entry lacks either language. Each new or changed pair is compared by a Sonnet or Opus subagent before it is committed, and a difference in meaning is raised with the owner like a conflict under D17. The text of the rules themselves stays governed by D17, D22 and D25.
+
+**D32. Progress is tracked on a dashboard generated from the repository. / 项目进度由仓库生成的看板跟踪。**
+An owner's decision. A bilingual page shows the milestones, the ledger, the open decision points and the language findings still to be ruled on. `cargo dashboard` generates it from the files that are the record (this file, the registry and ledger, `language-differences.md` and `specs/tracker.yaml`), and it is published as a private Claude artifact after each change; it is never edited by hand. The owner may answer an open decision in chat or on the dashboard. An answer given on the dashboard is stored by the artifact until it is recorded here or on the registry entry, after which the dashboard is regenerated, so the page and the repository say the same. The dashboard quotes no pinned source text (D6, D16); it links to the passage in the repository instead.
+
+**D33. Every decision has an English and a Chinese title. / 每条决定都有中英文标题。**
+An owner's decision, for D32. The body of an entry stays in English. The titles of D1 to D30 were added on 2026-12-11.
+
+**D34. A wrong entry is repaired by replay when that is safe, otherwise forward. / 录入有误时，能安全重放就重放，否则向前修正。**
+An owner's ruling on question OV-1 of the overrides design (D5). A correction names an accepted input and its replacement. If replaying from that input would change nothing already told to a player or announced, the engine replays, and the history replaced is kept, marked superseded, never deleted. If something already told would change, the engine refuses to replay, lists what would change, and the Storyteller repairs forward with overrides (D35). Undoing the last input is the same correction.
+(Superseded by D40 on the same day.)
+
+**D35. Past a gap the Storyteller continues with overrides, and as a last resort a free edit. / 规则空缺处，说书人以覆盖继续，最后手段为自由修改。**
+An owner's ruling on question OV-2. When no registered rule covers the situation, the Storyteller chooses from a closed set of override events: a death, a revival, poisoning or ending it, a change of character or alignment, a registration, information given, skipping a step. As a last resort the Storyteller may edit the state freely. Every override and every free edit needs a reason, and the log and the ledger show it as such, never as a rule's outcome; a free edit is marked separately from the closed set, so the gaps it covers can be registered as rules.
+
+**D36. A deterministic outcome the rules require is not overridden at the table, for now. / 规则要求的确定结果暂不在牌桌上覆盖。**
+An owner's ruling on question OV-3: deterministic outcomes are based on the rules first. The overrides of D35 serve gaps, and the correction of D34 serves wrong entries; neither is a way to replace an outcome a registered rule requires. A Storyteller who disagrees with such an outcome records the disagreement as a house rule. To be revisited if real games show the need.
+(Superseded by D38 on the same day.)
+
+**D37. A free edit changes only what the grimoire shows. / 自由修改只改变魔典所显示的内容。**
+An owner's ruling on question OV-5. The free edit of D35 may change each player's character, alignment, life or death, and reminders, and nothing else. The engine's internal bookkeeping is out of its reach, so a recorded edit means the same thing after the code changes and replay stays deterministic.
+
+**D38. The Storyteller may explicitly override any status in the grimoire, and the log says so. / 说书人可以明确地手动覆盖魔典中的任何状态，日志如实记录。**
+An owner's ruling that supersedes D36 and answers OV-3 and OV-4. The engine applies the rules first and never overrides anything by itself. The Storyteller may, at any point and only by an explicit act, change a status the grimoire shows (D37: a player's character, alignment, life or death, reminders), including one a rule required. The change takes effect in the actual state of the game, not only in what is displayed. The log records an entry saying that at this point a manual override was made and what happened: each status changed, from what to what, and the reason (D35); the trace and the ledger name any rule whose outcome it replaced. In the engine such an event cites the accepted manual override in place of a rule, and an event that cites neither is still refused.
+
+**D39. The dashboard follows the design language of the owner's website. / 看板遵循所有者网站的设计语言。**
+An owner's decision. The dashboard of D32 takes its look from `_plan/DESIGN-LANGUAGE.md` in the owner's repository `qsdqsb.github.io`, and from the tokens of that site's command centre: a near-black ground (a warm paper ground in the light theme), three inks and a line, brass as the one accent and no block of colour; Playfair Display bold titles, Barlow for the interface, Didot for figures, Songti or Noto Serif SC for Chinese beside a serif; 10 px corners on cards and controls, 6 px on small marks, one short shadow; a brass hairline for what is chosen and a brass ring for focus. Its clock face is the dashboard's one signature. Whether the Storyteller's own interface, in a later phase, follows the same language is left until that interface is designed.
+
+**D40. The grimoire keeps one strictly ordered timeline, and the Storyteller can branch from any point in it. / 魔典遵循严格有序的时间线，说书人可以从其中任一时刻分支。**
+An owner's ruling that supersedes D34 and answers OV-1 again. Everything that happens in a game is one timeline of events in strict order. The Storyteller can go back to any point in that history and continue from there: the new branch shares every entry up to that point, and what came after it on the old branch is kept, marked as left, never deleted or rewritten. A wrong entry is repaired this way, and so is an undo. What the engine does about information that was already told to players on the branch that was left is still open.
+
+**D41. The roadmap runs to a bilingual Storyteller interface. / 路线图的终点是双语说书人界面。**
+An owner's decision. The finish line is a bilingual interface for running a live game, built on the Phase 1 engine. Phase 2, the advice of Phase 3 and Phase 4 are listed and not planned. The stages and their exits are in `specs/roadmap.yaml`; the design is `specs/designs/2026-12-11-coordination.md`.
+
+**D42. The repository decides what a session works on next. / 由仓库决定会话下一步做什么。**
+An owner's decision. The project runs only when the owner opens a session; nothing is scheduled. `cargo next` lists the work that is ready and the role that may do it, read from the repository; a session chooses among it in roadmap order, as `/next` describes. The choosing step is kept apart so that a lead agent can take it over later if the owner wants. The calls of that design (a rule's row is its file; the roles kept apart by the pipeline's order and by review only after a merge; kernel items done by the session itself) are listed in it.
+
+**D43. One pull request per session, continued while it is open. / 每个会话一个拉取请求，未关闭时继续沿用。**
+An owner's decision. A pull request exists for version control and for parallel work, not for each change. A session pushes to the open pull request of an earlier session if there is one, and otherwise opens one. Merging stays the owner's.
+
+**D44. Language findings are queued ahead of the work. / 语言差异提前排队等待裁定。**
+An owner's decision that changes D27. The unruled findings of the current stage and of the next three characters in roadmap order are put on the dashboard and asked as multiple choice, so that work does not stop for a ruling. A ruling is recorded on its finding, as D17 asks; it becomes a numbered decision only when it sets a rule beyond that finding.
+
+**D45. After the first slice, characters are batched by mechanism across the three scripts. / 第一个切片之后，角色按机制跨三个剧本分批。**
+An owner's decision. The stress-test groups of `architecture.md` §6 come first; the batch list is in `specs/roadmap.yaml`.
+
+**D46. Vocabulary is one file per character. / 词汇按角色各成一个文件。**
+An owner's decision that refines D8. A script's vocabulary is one file per character, with its shared types in one more file, all re-exported by the script's `vocabulary.rs`, so that parallel work on two characters does not collide. A fixture author may read every vocabulary file.
+
+**D47. A stage exit the repository cannot show is judged by the session. / 仓库无法体现的阶段出口由会话判断。**
+An owner's decision. Exits that can be read from the repository are computed. The session judges the others, gives its reasons in the pull request and marks the stage done there; the owner's merge confirms it.
 
 ## Sequencing
 
-The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). Next come the survey of community projects, then the M1 vertical slice.
+The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). Next is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order, each character's two-sided language findings ruled on as its rules are registered (D27).

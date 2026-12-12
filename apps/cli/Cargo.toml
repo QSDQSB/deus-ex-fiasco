@@ -14,6 +14,7 @@ clocktower-rulesets = { workspace = true }
 clocktower-synthetic = { workspace = true }
 clocktower-harness = { workspace = true }
 serde_json = { workspace = true }
+serde-saphyr = { workspace = true }
 
 [[bin]]
 name = "clocktower"

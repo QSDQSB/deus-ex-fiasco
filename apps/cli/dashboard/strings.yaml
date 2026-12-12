@@ -1,0 +1,64 @@
+# The dashboard's own text, in both languages (decisions.md D31). `cargo dashboard`
+# refuses an entry that lacks either.
+ui:
+  title: {en: Clocktower progress, zh: 钟楼项目进度}
+  waiting: {en: "{n} decisions wait for you.", zh: "{n} 项决定等你裁定。"}
+  waitingOne: {en: "{n} decision waits for you.", zh: "{n} 项决定等你裁定。"}
+  waitingNone: {en: No decision waits for you., zh: 没有等你裁定的决定。}
+  sliceWaiting: {en: "{n} language findings in the first slice wait for a ruling.", zh: "第一个切片有 {n} 项语言差异待裁定。"}
+  now: {en: Now, zh: 当前}
+  milestones: {en: Milestones, zh: 里程碑}
+  done: {en: Done, zh: 已完成}
+  active: {en: In progress, zh: 进行中}
+  next: {en: Next, zh: 下一步}
+  later: {en: Later, zh: 之后}
+  questions: {en: Decision points, zh: 待决事项}
+  recommended: {en: Recommended, zh: 推荐}
+  note: {en: "Note, or your own answer", zh: 备注，或你自己的答案}
+  answer: {en: Save answer, zh: 保存答案}
+  saved: {en: "Answered here; waiting to be recorded in the repository", zh: 已在此作答，等待记入仓库}
+  recordedAs: {en: Recorded as, zh: 已记录为}
+  recorded: {en: Recorded, zh: 已记录}
+  noDb: {en: "Answers cannot be saved in this view; answer in chat instead.", zh: 此视图无法保存答案，请在对话中作答。}
+  saveFailed: {en: "Could not save. Try again, or answer in chat.", zh: 保存失败。请重试，或在对话中作答。}
+  findings: {en: Language findings for the owner, zh: 待所有者裁定的语言差异}
+  findingsNote: {en: "Findings where both texts speak, or that were judged a conflict, and that have no ruling yet. Each links to its passage in the private repository; the pinned text is not copied here.", zh: 两种文本都有表述、或被判定为冲突、且尚未裁定的差异。每项链接到私有仓库中的原文位置；固定来源的文本不在此转载。}
+  ruled: {en: ruled, zh: 已裁定}
+  nothingWaiting: {en: No finding waits for a ruling, zh: 没有待裁定的差异}
+  waitingShort: {en: waiting, zh: 待裁定}
+  firstSlice: {en: First slice, zh: 第一个切片}
+  otherCharacters: {en: Other characters, zh: 其他角色}
+  generalRules: {en: General rules, zh: 通用规则}
+  ledger: {en: Rule ledger, zh: 规则账本}
+  ledgerEmpty: {en: No rule is registered yet. The first will come with the first slice., zh: 尚未登记任何规则。第一条规则将随第一个切片登记。}
+  decisions: {en: Decisions, zh: 决定}
+  generated: {en: Generated from commit, zh: 生成自提交}
+  uncommitted: {en: with uncommitted changes, zh: 含未提交的改动}
+  rulesetVersion: {en: Ruleset version, zh: 规则集版本}
+  language: {en: 中文, zh: English}
+impact:
+  "yes": {en: changes play, zh: 会影响游戏}
+  possibly: {en: possibly changes play, zh: 也许影响游戏}
+  unsure: {en: effect unsure, zh: 影响不确定}
+scripts:
+  Trouble Brewing: {en: Trouble Brewing, zh: 暗流涌动}
+  Bad Moon Rising: {en: Bad Moon Rising, zh: 黯月初升}
+  Sects & Violets: {en: Sects & Violets, zh: 梦殒春宵}
+  General rules: {en: General rules, zh: 通用规则}
+topics:
+  Setup: {en: Setup, zh: 游戏设置}
+  Phases of a day and a night: {en: Phases of a day and a night, zh: 白天与夜晚的阶段}
+  Nominations: {en: Nominations, zh: 提名}
+  Voting: {en: Voting, zh: 投票}
+  Executions and exile: {en: Executions and exile, zh: 处决与流放}
+  Death and what a dead player can and cannot do: {en: Death and what a dead player can and cannot do, zh: 死亡，以及死亡玩家能做与不能做的事}
+  Drunkenness and poisoning: {en: Drunkenness and poisoning, zh: 醉酒与中毒}
+  Madness: {en: Madness, zh: 疯狂}
+  Alignment, and changing alignment or character: {en: "Alignment, and changing alignment or character", zh: 阵营，以及阵营或角色的改变}
+  Character types: {en: Character types, zh: 角色类型}
+  How abilities work and when they stop working: {en: How abilities work and when they stop working, zh: 能力如何生效及何时失效}
+  How the game ends and who wins: {en: How the game ends and who wins, zh: 游戏如何结束及谁获胜}
+  Storyteller authority and general principles: {en: Storyteller authority and general principles, zh: 说书人的权威与一般原则}
+  Other glossary definitions that differ: {en: Other glossary definitions that differ, zh: 其他有差异的术语定义}
+  Glossary terms: {en: Glossary terms, zh: 术语}
+slice: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman]

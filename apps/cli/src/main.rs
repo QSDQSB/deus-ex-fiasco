@@ -10,8 +10,11 @@ use std::io::BufRead;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+mod dashboard;
+
 const USAGE: &str = "Usage:
   cargo ledger [--synthetic]          Coverage ledger: every rule with its status and evidence.
+  cargo dashboard [<out dir>]         Write the bilingual progress page (default target/dashboard).
   cargo play <ruleset> <setup>        Play a game. <setup> is JSON; answers are read from stdin,
                                       one per line: [decision number] <answer JSON>";
 
@@ -25,6 +28,48 @@ fn playables() -> Vec<Box<dyn Playable>> {
     all
 }
 
+fn real_report(root: PathBuf) -> clocktower_harness::ConformanceReport {
+    let location = SuiteLocation {
+        registry_dir: root.join("specs/ruleset-registry"),
+        fixtures_dir: root.join("tests/fixtures"),
+        root,
+    };
+    run_conformance(&location, &clocktower_rulesets::all())
+}
+
+fn dashboard(args: &[String]) -> ExitCode {
+    let root = root();
+    let out = args
+        .first()
+        .map_or_else(|| root.join("target/dashboard"), PathBuf::from);
+    let report = real_report(root.clone());
+    if !report.violations.is_empty() {
+        eprintln!("! the ledger has violations; run cargo ledger");
+        return ExitCode::FAILURE;
+    }
+    match dashboard::build(&root, &report) {
+        Ok(page) => {
+            let file = out.join("index.html");
+            match std::fs::create_dir_all(&out).and_then(|()| std::fs::write(&file, page)) {
+                Ok(()) => {
+                    println!("{}", file.display());
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("! {}: {error}", file.display());
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        Err(problems) => {
+            for problem in problems {
+                eprintln!("! {problem}");
+            }
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn ledger(args: &[String]) -> ExitCode {
     let root = root();
     let report = if args.iter().any(|arg| arg == "--synthetic") {
@@ -35,12 +80,7 @@ fn ledger(args: &[String]) -> ExitCode {
         };
         run_conformance(&location, &[playable::<Synthetic>()])
     } else {
-        let location = SuiteLocation {
-            registry_dir: root.join("specs/ruleset-registry"),
-            fixtures_dir: root.join("tests/fixtures"),
-            root,
-        };
-        run_conformance(&location, &clocktower_rulesets::all())
+        real_report(root)
     };
     println!("{}", format_ledger(&report));
     if report.violations.is_empty() {
@@ -158,6 +198,7 @@ fn main() -> ExitCode {
     match args.split_first() {
         Some((command, rest)) if command == "ledger" => ledger(rest),
         Some((command, rest)) if command == "play" => play(rest),
+        Some((command, rest)) if command == "dashboard" => dashboard(rest),
         _ => {
             eprintln!("{USAGE}");
             ExitCode::from(2)

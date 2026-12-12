@@ -1,5 +1,6 @@
 [alias]
 lint = "clippy --workspace --all-targets -- -D warnings"
+dashboard = "run --quiet --package clocktower-cli -- dashboard"
 ledger = "run --quiet --package clocktower-cli -- ledger"
 pin = "run --quiet --package clocktower-pin --"
 play = "run --quiet --package clocktower-cli -- play"

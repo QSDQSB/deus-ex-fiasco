@@ -57,7 +57,12 @@ Determinism is structural. The core crates are `no_std`, and clippy forbids the 
 
 ## Not designed yet
 
-- **Corrections and overrides.** There is no input for them, so a `BLOCKED` game has no way forward. Designing this is the first item of M1, alongside the first real characters.
+- **Corrections and overrides.** Decided (`decisions.md` D34 to D38) and not built; until they are, a `BLOCKED` game has no way forward. The design, to be tested against the first slice:
+  - *Two kinds of cause.* An event cites rule ids, or the accepted manual override that caused it (D38). The kernel refuses an event with neither, as now.
+  - *Manual override* (D35, D37, D38). An input the Storyteller may give at any time, not only in answer to a pending decision, so the kernel accepts it with nothing pending. It carries a reason and a list of changes to what the grimoire shows: a player's character, alignment, life or death, reminders. The ruleset turns it into events that change the actual state; each records the status before and after, and names any rule whose outcome it replaced. The log reads "at this point a manual override was made, and this is what changed". The ledger counts overrides per rule, so a gap covered by hand shows up as a rule to register.
+  - *Closed set past a gap* (D35). When the engine is `BLOCKED`, the Storyteller may also record information given, a registration, or skip the step, each with a reason, as ruleset-defined override events with the same cause.
+  - *Branching* (D40, superseding D34). The log is one strictly ordered timeline. The Storyteller may return to any entry and continue from there: the new branch shares the log up to that entry and replays the inputs it keeps; the entries after it on the old branch stay in the log, marked as left, and can be returned to. This is the existing idea of a fork, made an input. A wrong entry and an undo are both repaired this way.
+  - *Open.* What the engine does about information already told to players on the branch that was left. That needs the record of delivered information, which does not exist yet.
 - **Forking.** A fork is a replay of a prefix of the inputs; there is no function for it yet.
 - **Player views and observations.** Decisions carry a visibility field, but nothing filters by recipient, and delivered information is not yet modelled apart from the `DeliveryConfirmation` decision kind.
 - **Player state, abilities and effects.** `architecture.md` §4 lists them. Their types are to come out of the vertical slice.
