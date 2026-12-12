@@ -550,7 +550,6 @@ impl<R: Ruleset> Work<R> {
                 event: draft.event,
             };
             R::apply(&mut self.state, &entry);
-            self.pending.retain(|d| !R::withdrawn(&self.state, d));
             self.events.push(entry.clone());
             self.push(LogEntry::Event(entry));
         }
@@ -612,8 +611,7 @@ fn rested_at<E, P, A, C>(log: &[LogEntry<E, P, A, C>], to: Seq) -> bool {
 }
 
 /// The state and pending decisions at the end of the active branch of `log`:
-/// the fold of its events, and its decisions that no input on it answers and
-/// no later state withdraws.
+/// the fold of its events, and its decisions that no input on it answers.
 fn resting<R: Ruleset>(
     config: &GameConfig,
     setup: &R::Setup,
@@ -628,10 +626,7 @@ fn resting<R: Ruleset>(
     let mut pending: Vec<Decision<R::Prompt>> = Vec::new();
     for seq in active_path(log) {
         match usize::try_from(seq).ok().and_then(|i| log.get(i)) {
-            Some(LogEntry::Event(event)) => {
-                R::apply(&mut state, event);
-                pending.retain(|d| !R::withdrawn(&state, d));
-            }
+            Some(LogEntry::Event(event)) => R::apply(&mut state, event),
             Some(LogEntry::Decision { decision, .. }) => pending.push(decision.clone()),
             Some(LogEntry::Input { input, .. }) => {
                 pending.retain(|candidate| candidate.id != input.decision);

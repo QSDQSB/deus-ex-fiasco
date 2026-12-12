@@ -72,16 +72,15 @@ fn an_empath_with_one_other_player_stops() {
 }
 
 #[test]
-fn a_nomination_stops_at_its_vote_and_withdraws_the_close() {
+fn a_nomination_stops_at_its_vote() {
     let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
     let day = dusk(&mut game);
     let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
-    assert_eq!(open.pending.len(), 2, "{open:?}");
-    let report = game.advance(Some(Input {
-        decision: serde_json::from_value(open.pending[0]["id"].clone()).unwrap(),
-        state_version: game.state_version(),
-        answer: json!({ "type": "Nominated", "nominator": "p0", "nominee": "p0" }),
-    }));
+    let report = answer(
+        &mut game,
+        &open,
+        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p0" }),
+    );
     assert!(report.accepted && stopped(&report), "{report:?}");
     assert!(report.pending.is_empty(), "{report:?}");
 }

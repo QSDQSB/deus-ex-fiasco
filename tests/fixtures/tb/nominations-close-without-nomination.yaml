@@ -17,15 +17,24 @@ provenance:
     (GEN-EXEC-AT-CLOSE), and nothing is committed for it. A day without an
     execution ends only at the Storyteller's signal that the players have
     closed their eyes (GEN-EXEC-ENDS-DAY timing, GEN-PHASE-DUSK), so that signal
-    for night 2 is what is pending after the close; the Nominate action is
-    no longer pending. The night that follows is not played, because the Imp
-    acts on night 2 and has no registered rule.
+    for night 2 is what is pending after the close; the decision of open
+    nominations is no longer pending. The night that follows is not played,
+    because the Imp acts on night 2 and has no registered rule.
+    Revised under D71 by a fixture author, who read only the registry, the
+    pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code: the separate Nominate and CloseNominations decisions
+    became the one NominationsOpen decision, whose answers are a nomination or
+    the close. The step that sent a nomination to the close decision and
+    expected it refused was removed, because under D71 a nomination is a legal
+    answer to that decision and would lead to a vote, contradicting the title's
+    "nobody nominates"; that no nomination is taken after the close is still
+    tested by the later steps. Nothing else was changed.
 assumptions:
   - "`players` is the seat order; seat numbers increase clockwise (D61)."
   - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
   - The way to day 1 (CloseEyes citing GEN-PHASE-DUSK; Dusk, Dawn and NobodyDiedAnnounced each citing the rule its vocabulary doc comment names, in that order; OpenNominations alone pending on day 1) is as assumed in tb.nominations-open-on-day-one.
-  - The Nominate prompt lists players in seat order and is listed before CloseNominations. The rule the Nominate decision cites is not asserted.
-  - The vocabulary has no separate word for the last call; CloseNominations stands for the last call and the close together.
+  - The NominationsOpen prompt lists players in seat order. It is a PhaseControl decision citing GEN-NOM-CLOSE, the rule its vocabulary doc comment names (D71).
+  - The vocabulary has no separate word for the last call; the CloseNominations answer stands for the last call and the close together.
   - When nominations close with nobody about to die, no event is committed for the absence of an execution, DayEnded is not committed until the dusk signal, and the dusk signal for night 2 is the only pending decision.
   - An answer sent to a decision it does not answer is refused as INVALID_INPUT.
 players:
@@ -65,16 +74,9 @@ steps:
       events:
         - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
       pending:
-        - kind: PlayerAction
-          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
         - kind: PhaseControl
           rule: GEN-NOM-CLOSE
-          prompt: { type: CloseNominations, day: 1 }
-  - note: A nomination does not answer the Storyteller's close.
-    input:
-      decision: { rule: GEN-NOM-CLOSE }
-      answer: { type: Nominated, nominator: p1, nominee: p5 }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
   - note: Nobody nominates; the Storyteller closes nominations for day 1.
     input:
       decision: { rule: GEN-NOM-CLOSE }

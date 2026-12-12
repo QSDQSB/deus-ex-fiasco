@@ -21,13 +21,19 @@ provenance:
     to do here is the Poisoner (投毒者, before 小恶魔); the Ravenkeeper did not die.
     So after dusk of night 2 the Poisoner is asked directly, and the Virgin's
     poisoning has ended at that dusk (TB-POISONER-ENDS).
+    Revised under D71 by a fixture author, who read only the registry, the
+    pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code: the separate Nominate and CloseNominations decisions
+    pending after the call became the one NominationsOpen decision, and the
+    close is now that decision's CloseNominations answer; nothing else was
+    changed.
 assumptions:
   - Seven players of five Townsfolk, one Minion and one Demon are an accepted setup; the setup counts are not pinned as text.
   - Player lists are in seat order, which is also the order of the player ids; the `minions` lists name every Minion.
   - The options of ShowDemonInfo are listed in alphabetical order of the character id; the source fixes the set, not the order.
   - At dawn the Dawn event is committed before the announcement that nobody died.
   - "The only decision pending at the start of day 1 is the call for nominations, and the next night's CloseEyes is pending only after nominations close (zh-wiki-rules-summary 三、2 and 三、3)."
-  - Once nominations are open, Nominate and CloseNominations are both pending, in that order; Nominate is matched only by its prompt type and day.
+  - Once nominations are open, the one pending decision is NominationsOpen, a PhaseControl decision citing GEN-NOM-CLOSE, the rule its vocabulary doc comment names (D71); its prompt is matched only by type and day.
   - "At the night 2 signal the events are, in order: DayEnded for day 1, Dusk for night 2, then the poisoning's end (D68)."
   - Events of nominations and of the end of the day are matched without their cited rules; phase and character events cite the rule their vocabulary file names.
 players:
@@ -114,8 +120,7 @@ steps:
       events:
         - event: { type: NominationsOpened, day: 1 }
       pending:
-        - prompt: { type: Nominate, day: 1 }
-        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: CloseNominations, day: 1 } }
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
   - input:
       decision: { rule: GEN-NOM-CLOSE }
       answer: { type: CloseNominations }

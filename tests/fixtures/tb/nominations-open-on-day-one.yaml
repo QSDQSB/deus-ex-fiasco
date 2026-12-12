@@ -21,18 +21,24 @@ provenance:
     (GEN-PHASE-DAWN-NOBODY-DIED; zh-wiki-rules-summary 二、2 states it for
     every night, without excepting the first). Day 1 then waits for the
     Storyteller's call. Once called, NominationsOpened names day 1, and the
-    pending decisions are the Nominate action and the Storyteller's close
-    (GEN-NOM-CLOSE), which does not happen by itself. Nobody has nominated or
-    been nominated today and all five are alive, so every player may nominate
-    and be nominated (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE).
+    pending decision is the one question of open nominations, answered by a
+    nomination or by the Storyteller's close (GEN-NOM-CLOSE, D71), which does
+    not happen by itself. Nobody has nominated or been nominated today and all
+    five are alive, so every player may nominate and be nominated
+    (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE).
+    Revised under D71 by a fixture author, who read only the registry, the
+    pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code: the separate Nominate and CloseNominations decisions
+    pending after the call became the one NominationsOpen decision; nothing
+    else was changed.
 assumptions:
   - "`players` is the seat order; seat numbers increase clockwise (D61)."
   - The setup is accepted although the Soldier, Scarlet Woman and Imp have no registered rules; none of them acts on the first night.
   - The opening advance commits nothing and asks only for the dusk signal of night 1 (CloseEyes, PhaseControl, citing GEN-PHASE-DUSK as its vocabulary doc comment does).
   - Phase events cite the one rule their vocabulary doc comment names (Dusk GEN-PHASE-DUSK, Dawn GEN-PHASE-DAWN, NobodyDiedAnnounced GEN-PHASE-DAWN-NOBODY-DIED), and NobodyDiedAnnounced follows Dawn.
   - At the start of day 1 the call for nominations is the only pending decision; the day cannot end, and nothing else is asked, before nominations have been opened and closed. The sources describe every day as having a nomination phase (zh-wiki-rules-summary 三、2 and 3) but do not say this outright.
-  - The Nominate prompt lists players in seat order, and is listed before CloseNominations. The rule the Nominate decision cites is not asserted.
-  - A Nominated answer sent to a decision that is not the Nominate action is refused as INVALID_INPUT.
+  - The NominationsOpen prompt lists players in seat order. It is a PhaseControl decision citing GEN-NOM-CLOSE, the rule its vocabulary doc comment names (D71).
+  - A Nominated answer sent to a decision that is not NominationsOpen is refused as INVALID_INPUT.
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -88,8 +94,6 @@ steps:
       events:
         - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
       pending:
-        - kind: PlayerAction
-          prompt: { type: Nominate, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
         - kind: PhaseControl
           rule: GEN-NOM-CLOSE
-          prompt: { type: CloseNominations, day: 1 }
+          prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] }
