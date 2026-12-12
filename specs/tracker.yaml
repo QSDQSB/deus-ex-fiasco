@@ -1,0 +1,86 @@
+# The hand-kept part of the dashboard (decisions.md D32). Everything else on
+# the dashboard is read from the record: decisions.md, the registry and ledger,
+# and language-differences.md. Every text here is in English and in Chinese
+# (D31); `cargo dashboard` refuses an entry that lacks either. The page is the
+# private artifact https://claude.ai/artifact/3rRJjKiZnTJMDmGpa7kPNT.
+#
+# The roadmap of stages is specs/roadmap.yaml.
+# questions: open decision points for the owner. status is open or recorded;
+#   a recorded question names where its answer was recorded (a decision or a
+#   registry entry). An answer given on the dashboard stays there until it is
+#   recorded here. A question asked about one language finding (D44) names it
+#   as `finding: <id>`, an id of language-differences.md; `cargo dashboard`
+#   refuses an id it cannot find there.
+
+questions:
+  - id: OV-1
+    status: recorded
+    record: D40
+    en: The Storyteller finds that an earlier entry was wrong, for example the wrong Poisoner target. How does the engine repair it?
+    zh: 说书人发现先前的录入有误，例如录错了投毒者的目标。引擎如何修正？
+    options:
+      - id: a
+        recommended: true
+        en: Replay when safe, otherwise repair forward. The correction names the entry and its replacement. If nothing already told to a player or announced would change, the engine replays from there and keeps the old branch, marked superseded. If something told would change, it refuses to replay, lists what would change, and the Storyteller repairs forward with overrides. Undoing the last entry is the same correction.
+        zh: 能安全重放就重放，否则向前修正。更正指明原录入及替换内容。若已告知玩家或已宣布的内容都不会改变，引擎从该处重放，旧分支保留并标为已被取代；若有已告知的内容会改变，引擎拒绝重放，列出会改变的内容，由说书人用覆盖向前修正。撤销上一条录入也是同样的更正。
+      - id: b
+        en: Always replay. Whatever already told would change is listed, and the Storyteller decides each item.
+        zh: 总是重放。会改变的已告知内容逐条列出，由说书人逐条决定。
+      - id: c
+        en: Never replay. Every repair is a forward override; earlier entries are never run again.
+        zh: 从不重放。所有修正都是向前的覆盖；先前的录入不再重新执行。
+  - id: OV-2
+    status: recorded
+    record: D35
+    en: The engine stops because no registered rule covers the situation. How may the Storyteller continue?
+    zh: 没有已登记的规则覆盖当前情况，引擎停下。说书人如何继续？
+    options:
+      - id: a
+        recommended: true
+        en: "By choosing from a closed set of override events: a death, a revival, poisoning or ending it, a change of character or alignment, a registration, information given, skipping a step. Each needs a reason, and the log and the ledger show it as an override, not a rule's outcome."
+        zh: 从封闭的覆盖事件中选择：死亡、复活、中毒或解除中毒、改变角色或阵营、被当作何种角色或阵营、给出的信息、跳过一步。每次都须写明理由，日志和账本将其显示为覆盖，而非规则的结果。
+      - id: b
+        en: The same, and a free-form edit of the state as a last resort.
+        zh: 同上，另允许自由修改状态作为最后手段。
+      - id: c
+        en: Not at all. From that point the game continues without the engine.
+        zh: 不允许。从此处起脱离引擎继续游戏。
+  - id: OV-3
+    status: recorded
+    record: D38
+    en: The engine computed an outcome the rules require, and the Storyteller wants a different one, for example that the Virgin does not trigger. Is that allowed?
+    zh: 引擎按规则算出了结果，说书人想要不同的结果，例如贞洁者不触发。允许吗？
+    options:
+      - id: a
+        recommended: true
+        en: Yes, with the same override events and a reason. The trace names the rule the override contradicts, and the ledger counts it.
+        zh: 允许，使用同样的覆盖事件并写明理由。追溯记录写明该覆盖违背了哪条规则，账本予以计数。
+      - id: b
+        en: No. Only a gap or a wrong entry can be overridden; a disagreement with a rule is first recorded as a house rule.
+        zh: 不允许。只有规则空缺和录入错误可以覆盖；与规则的分歧须先登记为房规。
+  - id: OV-4
+    status: recorded
+    record: D38
+    en: The kernel refuses any event that cites no registered rule. What does an override event cite?
+    zh: 内核拒绝任何不引用已登记规则的事件。覆盖事件引用什么？
+    options:
+      - id: a
+        recommended: true
+        en: A second kind of cause. The event cites the accepted override and its reason instead of rules; the kernel still refuses an event that cites neither.
+        zh: 第二种依据。事件引用被接受的覆盖及其理由，而不是规则；两者都不引用的事件，内核仍然拒绝。
+      - id: b
+        en: A pseudo-rule, OVERRIDE, registered as a house rule, which every override event cites.
+        zh: 登记一条伪规则 OVERRIDE 作为房规，所有覆盖事件都引用它。
+  - id: OV-5
+    status: recorded
+    record: D37
+    en: The Storyteller may edit the state freely as a last resort (D35). What may such an edit change?
+    zh: 说书人可以自由修改状态作为最后手段（D35）。这种修改可以改变什么？
+    options:
+      - id: a
+        recommended: true
+        en: What the Storyteller's grimoire shows, and nothing else - each player's character, alignment, life or death, and reminders. The engine's internal bookkeeping stays out of reach, so a recorded edit still means the same thing after the code changes, and replay stays deterministic.
+        zh: 只限说书人魔典所显示的内容：每名玩家的角色、阵营、生死和提示标记。引擎内部的记录不可触及，因此代码更改后，已记录的修改含义不变，重放仍然确定。
+      - id: b
+        en: Any part of the engine's state, as a patch to its data.
+        zh: 引擎状态的任何部分，以对其数据的补丁形式进行。

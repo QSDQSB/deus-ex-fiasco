@@ -1,0 +1,181 @@
+# The dashboard's own text, in both languages (decisions.md D31). `cargo dashboard`
+# refuses an entry that lacks either.
+ui:
+  title: {en: Clocktower progress, zh: 钟楼项目进度}
+  waiting: {en: "{n} decisions wait for you.", zh: "{n} 项决定等你裁定。"}
+  waitingOne: {en: "{n} decision waits for you.", zh: "{n} 项决定等你裁定。"}
+  waitingNone: {en: No decision waits for you., zh: 没有等你裁定的决定。}
+  queueFindings: {en: "{n} language findings wait for your ruling.", zh: "{n} 项语言差异等你裁定。"}
+  queueFindingsOne: {en: "{n} language finding waits for your ruling.", zh: "{n} 项语言差异等你裁定。"}
+  now: {en: Now, zh: 当前}
+  stages: {en: Stages, zh: 阶段}
+  m2: {en: "M2: the characters, in batches", zh: "M2：角色，分批进行"}
+  done: {en: Done, zh: 已完成}
+  active: {en: In progress, zh: 进行中}
+  next: {en: Next, zh: 下一步}
+  later: {en: Later, zh: 之后}
+  queue: {en: Waiting for you, zh: 等你处理}
+  recommended: {en: Recommended, zh: 推荐}
+  note: {en: "Note, or your own answer", zh: 备注，或你自己的答案}
+  answer: {en: Save answer, zh: 保存答案}
+  saved: {en: "Answered here; waiting to be recorded in the repository", zh: 已在此作答，等待记入仓库}
+  noDb: {en: "Answers cannot be saved in this view; answer in chat instead.", zh: 此视图无法保存答案，请在对话中作答。}
+  saveFailed: {en: "Could not save. Try again, or answer in chat.", zh: 保存失败。请重试，或在对话中作答。}
+  differences: {en: Language differences, zh: 语言差异}
+  countOf: {en: "{n} of {m}", zh: "第 {n} 项，共 {m} 项"}
+  previous: {en: Previous finding, zh: 上一项差异}
+  nextFinding: {en: Next finding, zh: 下一项差异}
+  textEn: {en: English, zh: 英文}
+  textZh: {en: Chinese, zh: 中文}
+  absentEn: {en: Not in the English text, zh: 英文文本中没有}
+  absentZh: {en: Not in the Chinese text, zh: 中文文本中没有}
+  openLine: {en: Open the full entry in the repository, zh: 在仓库中打开完整条目}
+  keys: {en: "Left and right arrow keys move between findings.", zh: 左右方向键可在差异之间切换。}
+  yourRuling: {en: Your ruling, zh: 你的裁定}
+  yourRulings: {en: Your rulings, zh: 你的裁定}
+  rulingNote: {en: "Note (optional), before or after choosing", zh: 备注（可选），选择前后都可填写}
+  submit: {en: "Submit {n} rulings", zh: "提交 {n} 项裁定"}
+  submitOne: {en: "Submit {n} ruling", zh: "提交 {n} 项裁定"}
+  submitted: {en: "Submitted {n} rulings. The next session records them in the repository.", zh: "已提交 {n} 项裁定。下一个会话会把它们记录到仓库。"}
+  submittedOne: {en: "Submitted {n} ruling. The next session records it in the repository.", zh: "已提交 {n} 项裁定。下一个会话会把它记录到仓库。"}
+  submitFailed: {en: "Could not submit {ids}; their drafts are kept. Try again, or answer in chat.", zh: "未能提交 {ids}；草稿已保留。请重试，或在对话中作答。"}
+  submittedMark: {en: Submitted, zh: 已提交}
+  notYetOn: {en: "You said not yet on {date}", zh: "你在 {date} 选择了暂不裁定"}
+  summaryNote: {en: "Every difference has a ruling. Check them, then submit. Choose a row to change it.", zh: 每项差异都已有裁定。请核对后提交；点击一行可修改。}
+  grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
+  gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
+  near: {en: In the current and next stages, zh: 当前与下一阶段}
+  notStarted: {en: Findings not yet ruled, zh: 差异尚未裁定}
+  stepOf: {en: "{step}, step {n} of 5", zh: "{step}，第 {n} 步，共 5 步"}
+  ledger: {en: Rule ledger, zh: 规则账本}
+  ledgerEmpty: {en: No rule is registered yet. The first will come with the first slice., zh: 尚未登记任何规则。第一条规则将随第一个切片登记。}
+  generated: {en: Generated from commit, zh: 生成自提交}
+  uncommitted: {en: with uncommitted changes, zh: 含未提交的改动}
+  stateUnknown: {en: "git could not say whether there are uncommitted changes", zh: git 无法确认是否有未提交的改动}
+  unknown: {en: unknown, zh: 未知}
+  rulesetVersion: {en: Ruleset version, zh: 规则集版本}
+  language: {en: 中文, zh: English}
+impact:
+  "yes": {en: changes play, zh: 会影响游戏}
+  possibly: {en: possibly changes play, zh: 也许影响游戏}
+  unsure: {en: effect unsure, zh: 影响不确定}
+# The kinds of finding in language-differences.md; `cargo dashboard` refuses a queued finding of another kind.
+kind:
+  only in chinese: {en: Only in the Chinese text, zh: 仅见于中文文本}
+  only in english: {en: Only in the English text, zh: 仅见于英文文本}
+  clarification: {en: Clarification, zh: 澄清}
+  how to run: {en: How to run, zh: 运作方式}
+  ability: {en: Ability, zh: 能力}
+  example: {en: Example, zh: 示例}
+  rule: {en: Rule, zh: 规则}
+  glossary term: {en: Glossary term, zh: 术语}
+# The owner's choices on a finding (D48), with one line on what each means.
+choice:
+  follow-en: {en: Follow English, zh: 依从英文}
+  follow-zh: {en: Follow Chinese, zh: 依从中文}
+  align: {en: Align, zh: 对齐合并}
+  open: {en: Not yet, zh: 暂不裁定}
+  adopt: {en: Adopt, zh: 采纳}
+  reject: {en: Do not adopt, zh: 不采纳}
+choiceHelp:
+  follow-en: {en: The English text applies, zh: 以英文文本为准}
+  follow-zh: {en: The Chinese text applies, zh: 以中文文本为准}
+  align: {en: "Both apply, combined into one rule", zh: 两者都适用，合并为一条规则}
+  open: {en: "Stays in your queue; the character waits", zh: 留在你的待办中，该角色等待}
+  adopt: {en: "It applies, though only one text says it", zh: 虽然只有一种文本写明，仍然适用}
+  reject: {en: It does not apply, zh: 不适用}
+# The rule ledger's table: its columns, and each status, citation and evidence a rule can have.
+ledger:
+  columns:
+    id: {en: Rule, zh: 规则}
+    status: {en: Status, zh: 状态}
+    cites: {en: Cites, zh: 引用}
+    evidence: {en: Evidence, zh: 证据}
+  status:
+    UNIMPLEMENTED: {en: Not implemented, zh: 未实现}
+    IMPLEMENTED_UNVERIFIED: {en: "Implemented, not yet verified", zh: 已实现，尚未验证}
+    VERIFIED_AGAINST_CASES: {en: Verified against cases, zh: 已用用例验证}
+    UNRESOLVED_RULING: {en: Unresolved ruling, zh: 未决裁定}
+  cites:
+    english: {en: English only, zh: 仅英文}
+    english_and_chinese: {en: English and Chinese, zh: 中英文}
+    inferred_english: {en: "Chinese, with English inferred", zh: 中文，附推断的英文}
+    house_rule: {en: House rule, zh: 房规}
+  evidence:
+    PASS: {en: Pass, zh: 通过}
+    FAIL: {en: Fail, zh: 失败}
+    UNSUPPORTED: {en: Unsupported, zh: 不支持}
+    UNTESTED: {en: Untested, zh: 未测试}
+steps:
+  findings_ruled: {en: Findings ruled, zh: 差异已裁定}
+  registered: {en: Rules registered, zh: 规则已登记}
+  fixtures: {en: Fixtures written, zh: 用例已编写}
+  implemented: {en: Implemented, zh: 已实现}
+  reviewed: {en: Reviewed, zh: 已复核}
+# The grid's groups, in this order; `cargo dashboard` refuses a row whose script is not here.
+scripts:
+  - {id: tb, en: Trouble Brewing, zh: 暗流涌动}
+  - {id: bmr, en: Bad Moon Rising, zh: 黯月初升}
+  - {id: snv, en: Sects & Violets, zh: 梦殒春宵}
+  - {id: general, en: General rules, zh: 通用规则}
+# The clock's mark for each stage, short enough for the dial; the M2 batches share M2.
+clock:
+  M0: {en: M0, zh: M0}
+  Survey: {en: Survey, zh: 调研}
+  Tracking: {en: Tracking, zh: 跟踪}
+  M1a: {en: M1a, zh: M1a}
+  M1b: {en: M1b, zh: M1b}
+  M2: {en: M2, zh: M2}
+  M3: {en: M3, zh: M3}
+  UI: {en: Interface, zh: 界面}
+  Later: {en: Later, zh: 后续}
+rows:
+  jinxes: {en: Jinxes, zh: 相克规则}
+topics:
+  Setup: {en: Setup, zh: 游戏设置}
+  Phases of a day and a night: {en: Phases of a day and a night, zh: 白天与夜晚的阶段}
+  Nominations: {en: Nominations, zh: 提名}
+  Voting: {en: Voting, zh: 投票}
+  Executions and exile: {en: Executions and exile, zh: 处决与流放}
+  Death and what a dead player can and cannot do: {en: Death and what a dead player can and cannot do, zh: 死亡，以及死亡玩家能做与不能做的事}
+  Drunkenness and poisoning: {en: Drunkenness and poisoning, zh: 醉酒与中毒}
+  Madness: {en: Madness, zh: 疯狂}
+  Alignment, and changing alignment or character: {en: "Alignment, and changing alignment or character", zh: 阵营，以及阵营或角色的改变}
+  Character types: {en: Character types, zh: 角色类型}
+  How abilities work and when they stop working: {en: How abilities work and when they stop working, zh: 能力如何生效及何时失效}
+  How the game ends and who wins: {en: How the game ends and who wins, zh: 游戏如何结束及谁获胜}
+  Storyteller authority and general principles: {en: Storyteller authority and general principles, zh: 说书人的权威与一般原则}
+  Other glossary definitions that differ: {en: Other glossary definitions that differ, zh: 其他有差异的术语定义}
+  Glossary terms: {en: Glossary terms, zh: 术语}
+# `cargo next`: role names and item phrases. {x} marks a value filled in by the code.
+next:
+  role_owner: {en: owner, zh: 所有者}
+  role_implementer: {en: implementer, zh: 实现者}
+  role_fixture_author: {en: fixture-author, zh: 用例作者}
+  role_reviewer: {en: reviewer, zh: 复核者}
+  role_kernel: {en: kernel, zh: 内核}
+  column_role: {en: role, zh: 职责}
+  column_subject: {en: subject, zh: 对象}
+  column_what: {en: what, zh: 事项}
+  column_why: {en: why, zh: 原因}
+  question_what: {en: "Answer the open question: {text}", zh: "回答待决问题：{text}"}
+  question_why: {en: It is open in specs/tracker.yaml., zh: 它在 specs/tracker.yaml 中仍为待决。}
+  finding_what: {en: "Rule on finding {finding} ({url})", zh: "裁定差异 {finding}（{url}）"}
+  finding_why_now: {en: "{row} is in the current stage {stage}.", zh: "{row} 属于当前阶段 {stage}。"}
+  finding_why_ahead: {en: "{row} is among the next characters queued ahead (stage {stage}).", zh: "{row} 是提前排队的后续角色之一（阶段 {stage}）。"}
+  unresolved_what: {en: "Rule on the unresolved ruling of {row}", zh: "对 {row} 的未决裁定作出裁定"}
+  unresolved_why: {en: A rule of the row is UNRESOLVED_RULING., zh: 该行有规则为 UNRESOLVED_RULING。}
+  main_what: {en: "Make origin/main readable (git fetch origin), so {row} can be reviewed", zh: "让 origin/main 可读（git fetch origin），以便复核 {row}"}
+  main_why: {en: "git could not read origin/main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 origin/main，因此不知道实现是否已合并。"}
+  register_what: {en: "Register the rules of {row}", zh: "登记 {row} 的规则"}
+  register_why: {en: Its findings are ruled., zh: 它的差异已裁定。}
+  fixtures_what: {en: "Write fixtures for the rules of {row} that have none", zh: "为 {row} 中尚无用例的规则编写用例"}
+  fixtures_why: {en: Its rules are registered and some have no independent fixture., zh: 规则已登记，部分尚无独立用例。}
+  implement_what: {en: "Implement the rules of {row}", zh: "实现 {row} 的规则"}
+  implement_why: {en: Its rules have fixtures., zh: 规则已有用例。}
+  review_what: {en: "Review the rules of {row}", zh: "复核 {row} 的规则"}
+  review_why: {en: "Implemented with passing fixtures, and merged into origin/main.", zh: 已实现、用例通过，且已合并入 origin/main。}
+  kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
+  waits: {en: "Nothing else is ready: the rest waits on the owner.", zh: "没有其他可做的事：其余都在等所有者。"}
+  all_done: {en: "Nothing is left to do: every stage is done.", zh: "没有待办：所有阶段均已完成。"}
+  nothing_ready: {en: "Nothing is ready yet. The current stage is {stage}.", zh: "目前没有可开始的工作。当前阶段是 {stage}。"}

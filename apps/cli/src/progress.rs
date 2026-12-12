@@ -1,0 +1,590 @@
+//! Where each character, topic and jinx list stands, read from the repository
+//! (the plan of 2026-12-11, D21): one row per rule file.
+
+use crate::dashboard::{STRINGS, findings, missing_language};
+use clocktower_domain::{FixtureResult, RuleStatus};
+use clocktower_harness::{ConformanceReport, LedgerRow, Suite};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::path::Path;
+
+const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
+const ROADMAP: &str = "specs/roadmap.yaml";
+const ROLES: &str = "specs/sources/script-tool/roles.json";
+const RULES: &str = "specs/ruleset-registry/rules";
+/// Script id, the heading of its section in language-differences.md.
+const SCRIPTS: [(&str, &str); 3] = [
+    ("tb", "Trouble Brewing"),
+    ("bmr", "Bad Moon Rising"),
+    ("snv", "Sects & Violets"),
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Character,
+    Topic,
+    Jinxes,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Step {
+    NotStarted,
+    FindingsRuled,
+    Registered,
+    Fixtures,
+    Implemented,
+    Reviewed,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Row {
+    pub id: String,
+    pub kind: Kind,
+    /// `tb`, `bmr`, `snv`, or `general` for topics.
+    pub script: String,
+    pub en: String,
+    pub zh: String,
+    pub step: Step,
+    pub waiting_on_owner: bool,
+    pub pending_findings: Vec<Value>,
+    pub rules: Vec<String>,
+}
+
+/// The lowest step any rule has reached; a row with no rules waits on its findings.
+pub(crate) fn step_of(
+    rules: &[&LedgerRow],
+    independent_fixture: &dyn Fn(&str) -> bool,
+    pending_findings: usize,
+) -> Step {
+    let one = |rule: &&LedgerRow| match rule.status {
+        RuleStatus::UnresolvedRuling => Step::FindingsRuled,
+        RuleStatus::VerifiedAgainstCases => Step::Reviewed,
+        RuleStatus::ImplementedUnverified if rule.evidence == FixtureResult::Pass => {
+            Step::Implemented
+        }
+        RuleStatus::ImplementedUnverified | RuleStatus::Unimplemented => {
+            if independent_fixture(&rule.id) {
+                Step::Fixtures
+            } else {
+                Step::Registered
+            }
+        }
+    };
+    rules
+        .iter()
+        .map(one)
+        .min()
+        .unwrap_or(if pending_findings > 0 {
+            Step::NotStarted
+        } else {
+            Step::FindingsRuled
+        })
+}
+
+fn slug(text: &str) -> String {
+    text.to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
+/// The rows; a finding links to its line under `blob` (`dashboard::blob`).
+pub fn rows(
+    root: &Path,
+    suite: &Suite,
+    report: &ConformanceReport,
+    blob: &str,
+) -> Result<Vec<Row>, Vec<String>> {
+    let read = |path: &str| {
+        std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
+    };
+    let roles: Vec<Value> =
+        serde_json::from_str(&read(ROLES)?).map_err(|e| vec![format!("{ROLES}: {e}")])?;
+    let groups = findings(&read(DIFFERENCES)?, blob);
+    let strings: Value = serde_saphyr::from_str(STRINGS)
+        .map_err(|e| vec![format!("apps/cli/dashboard/strings.yaml: {e}")])?;
+    // Both languages of a catalogue entry, or why it has none (D31).
+    let name = |section: &str, key: &str, problems: &mut Vec<String>| {
+        let entry = &strings[section][key];
+        match (entry["en"].as_str(), entry["zh"].as_str()) {
+            (Some(en), Some(zh)) if !en.is_empty() && !zh.is_empty() => {
+                (en.to_string(), zh.to_string())
+            }
+            _ => {
+                problems.push(format!(
+                    "strings.yaml {section}.{key}: needs non-empty en and zh"
+                ));
+                (key.to_string(), key.to_string())
+            }
+        }
+    };
+    let group = |script: &str, key: &str| {
+        groups
+            .iter()
+            .find(|g| g["script"] == script && g["slug"] == key)
+    };
+    let pending = |g: Option<&Value>| -> Vec<Value> {
+        g.and_then(|g| g["pending"].as_array())
+            .cloned()
+            .unwrap_or_default()
+    };
+    let text = |g: Option<&Value>, key: &str, fallback: &str| {
+        g.and_then(|g| g[key].as_str())
+            .unwrap_or(fallback)
+            .to_string()
+    };
+
+    let mut problems = Vec::new();
+    // (file the row owns, row without its rules)
+    let mut skeletons: Vec<(String, Row)> = Vec::new();
+    let skeleton = |id: String, kind, script: &str, g: Option<&Value>, fallback: &str| Row {
+        id,
+        kind,
+        script: script.to_string(),
+        en: text(g, "en", fallback),
+        zh: text(g, "zh", fallback),
+        step: Step::NotStarted,
+        waiting_on_owner: false,
+        pending_findings: pending(g),
+        rules: Vec::new(),
+    };
+
+    for (script, title) in SCRIPTS {
+        for role in &roles {
+            let (Some(id), Some(name)) = (role["id"].as_str(), role["name"].as_str()) else {
+                problems.push(format!("{ROLES}: a role has no id or name"));
+                continue;
+            };
+            let in_scope = role["edition"] == script
+                && !matches!(role["team"].as_str(), Some("traveller" | "fabled"));
+            if !in_scope {
+                continue;
+            }
+            let g = group(title, id);
+            if g.is_none() {
+                problems.push(format!("{DIFFERENCES}: no section for {id} under {title}"));
+            }
+            let file = format!("{RULES}/{script}/{id}.yaml");
+            skeletons.push((
+                file,
+                skeleton(id.to_string(), Kind::Character, script, g, name),
+            ));
+        }
+        let file = format!("{RULES}/{script}/jinxes.yaml");
+        let mut row = skeleton(format!("{script}-jinxes"), Kind::Jinxes, script, None, "");
+        (row.en, row.zh) = name("rows", "jinxes", &mut problems);
+        skeletons.push((file, row));
+    }
+    for g in groups.iter().filter(|g| g["script"] == "General rules") {
+        let Some(heading) = g["slug"].as_str().filter(|h| !h.is_empty()) else {
+            problems.push(format!(
+                "{DIFFERENCES}: a general-rules section has no heading"
+            ));
+            continue;
+        };
+        let id = slug(heading);
+        let file = format!("{RULES}/general/{id}.yaml");
+        let mut row = skeleton(id, Kind::Topic, "general", Some(g), heading);
+        (row.en, row.zh) = name("topics", heading, &mut problems);
+        skeletons.push((file, row));
+    }
+
+    for (file, rule) in &suite.rules {
+        match skeletons.iter_mut().find(|(owned, _)| owned == file) {
+            Some((_, row)) => row.rules.push(rule.id.clone()),
+            None => problems.push(format!(
+                "{file}: not a row's file ({RULES}/<script>/<character>.yaml, general/<topic>.yaml or <script>/jinxes.yaml)"
+            )),
+        }
+    }
+
+    let independent = |rule: &str| {
+        report
+            .fixtures
+            .iter()
+            .any(|f| f.independent && f.rules.iter().any(|r| r == rule))
+    };
+    let mut out = Vec::new();
+    for (_, mut row) in skeletons {
+        let mut ledger = Vec::new();
+        for id in &row.rules {
+            match report.rows.iter().find(|r| &r.id == id) {
+                Some(found) => ledger.push(found),
+                None => problems.push(format!("{id}: a rule of {} has no ledger row", row.id)),
+            }
+        }
+        row.step = step_of(&ledger, &independent, row.pending_findings.len());
+        row.waiting_on_owner = !row.pending_findings.is_empty()
+            || ledger
+                .iter()
+                .any(|r| r.status == RuleStatus::UnresolvedRuling);
+        out.push(row);
+    }
+    if problems.is_empty() {
+        Ok(out)
+    } else {
+        Err(problems)
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Text {
+    pub en: String,
+    pub zh: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Item {
+    pub id: String,
+    pub en: String,
+    pub zh: String,
+    #[serde(default)]
+    pub done: bool,
+    #[serde(default)]
+    pub needs: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stage {
+    pub id: String,
+    pub en: String,
+    pub zh: String,
+    pub delivers: Text,
+    pub exit: Text,
+    #[serde(default)]
+    pub done: bool,
+    #[serde(default)]
+    pub rows: Vec<String>,
+    #[serde(default)]
+    pub items: Vec<Item>,
+}
+
+#[derive(Deserialize)]
+struct Roadmap {
+    stages: Vec<Stage>,
+}
+
+/// The stages of `specs/roadmap.yaml`, in order, with every text in both
+/// languages and every row named in at most one stage (D47).
+pub fn roadmap(root: &Path, rows: &[Row]) -> Result<Vec<Stage>, Vec<String>> {
+    let text =
+        std::fs::read_to_string(root.join(ROADMAP)).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let value: Value =
+        serde_saphyr::from_str(&text).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let mut problems = Vec::new();
+    missing_language(&value, "roadmap", &mut problems);
+    let Roadmap { stages } =
+        serde_json::from_value(value).map_err(|e| vec![format!("{ROADMAP}: {e}")])?;
+    let mut placed: Vec<(&str, &str)> = Vec::new();
+    for (i, stage) in stages.iter().enumerate() {
+        if stages[..i].iter().any(|s| s.id == stage.id) {
+            problems.push(format!("{ROADMAP}: stage id {} is used twice", stage.id));
+        }
+        for item in &stage.items {
+            if stages
+                .iter()
+                .flat_map(|s| &s.items)
+                .take_while(|other| !std::ptr::eq(*other, item))
+                .any(|other| other.id == item.id)
+            {
+                problems.push(format!("{ROADMAP}: item id {} is used twice", item.id));
+            }
+            for need in &item.needs {
+                if !stages.iter().flat_map(|s| &s.items).any(|o| &o.id == need) {
+                    problems.push(format!(
+                        "{ROADMAP}: item {} needs unknown item {need}",
+                        item.id
+                    ));
+                }
+            }
+        }
+        for id in &stage.rows {
+            if !rows.iter().any(|row| &row.id == id) {
+                problems.push(format!(
+                    "{ROADMAP}: stage {} names unknown row {id}",
+                    stage.id
+                ));
+            }
+            match placed.iter().find(|(row, _)| row == id) {
+                Some((_, first)) => problems.push(format!(
+                    "{ROADMAP}: row {id} is in stages {first} and {}",
+                    stage.id
+                )),
+                None => placed.push((id, &stage.id)),
+            }
+        }
+    }
+    if problems.is_empty() {
+        Ok(stages)
+    } else {
+        Err(problems)
+    }
+}
+
+/// The current stage is the first one not done (D47).
+pub fn current(stages: &[Stage]) -> Option<&Stage> {
+    stages.iter().find(|stage| !stage.done)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clocktower_harness::{Cites, SuiteLocation, load_suite, run_conformance};
+    use std::path::PathBuf;
+
+    fn ledger_row(status: RuleStatus, evidence: FixtureResult) -> LedgerRow {
+        LedgerRow {
+            id: "R-1".into(),
+            ruleset: "x".into(),
+            title: "t".into(),
+            status,
+            cites: Cites::English,
+            reviewed_by: None,
+            evidence,
+            fixtures: Vec::new(),
+        }
+    }
+
+    fn step(status: RuleStatus, evidence: FixtureResult, independent: bool) -> Step {
+        step_of(&[&ledger_row(status, evidence)], &|_| independent, 0)
+    }
+
+    fn root() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    fn real() -> (Suite, ConformanceReport) {
+        let location = SuiteLocation {
+            registry_dir: root().join("specs/ruleset-registry"),
+            fixtures_dir: root().join("tests/fixtures"),
+            root: root(),
+        };
+        (
+            load_suite(&location),
+            run_conformance(&location, &clocktower_rulesets::all()),
+        )
+    }
+
+    fn rule(file: &str, status: &str) -> (String, clocktower_harness::Rule) {
+        let json = serde_json::json!({"id": "R-1", "ruleset": "x", "title": "t",
+            "source": {"ref": "a", "locator": "b"}, "status": status});
+        (file.into(), serde_json::from_value(json).expect("a rule"))
+    }
+
+    #[test]
+    fn no_rules_and_pending_findings_is_not_started() {
+        assert_eq!(step_of(&[], &|_| false, 2), Step::NotStarted);
+    }
+
+    #[test]
+    fn no_rules_and_no_pending_findings_is_findings_ruled() {
+        assert_eq!(step_of(&[], &|_| false, 0), Step::FindingsRuled);
+    }
+
+    #[test]
+    fn an_unresolved_rule_keeps_the_row_waiting() {
+        let (_, report) = real();
+        let unresolved = ledger_row(RuleStatus::UnresolvedRuling, FixtureResult::Untested);
+        assert_eq!(step_of(&[&unresolved], &|_| false, 0), Step::FindingsRuled);
+        let mut suite = Suite::default();
+        suite.rules.push(rule(
+            "specs/ruleset-registry/rules/tb/chef.yaml",
+            "UNRESOLVED_RULING",
+        ));
+        let mut report = report;
+        report.rows = vec![unresolved];
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let chef = found.iter().find(|r| r.id == "chef").expect("chef");
+        assert!(chef.waiting_on_owner);
+        assert_eq!(chef.step, Step::FindingsRuled);
+    }
+
+    #[test]
+    fn steps_follow_the_ledger() {
+        use FixtureResult::{Pass, Untested};
+        assert_eq!(
+            step(RuleStatus::Unimplemented, Untested, false),
+            Step::Registered
+        );
+        assert_eq!(
+            step(RuleStatus::Unimplemented, Untested, true),
+            Step::Fixtures
+        );
+        assert_eq!(
+            step(RuleStatus::ImplementedUnverified, Pass, true),
+            Step::Implemented
+        );
+        assert_eq!(
+            step(RuleStatus::VerifiedAgainstCases, Pass, true),
+            Step::Reviewed
+        );
+        let (a, b) = (
+            ledger_row(RuleStatus::VerifiedAgainstCases, Pass),
+            ledger_row(RuleStatus::Unimplemented, Untested),
+        );
+        assert_eq!(step_of(&[&a, &b], &|_| false, 0), Step::Registered);
+    }
+
+    #[test]
+    fn a_rule_outside_the_row_paths_is_a_problem() {
+        let mut suite = Suite::default();
+        suite.rules.push(rule(
+            "specs/ruleset-registry/rules/tb/misc.yaml",
+            "UNIMPLEMENTED",
+        ));
+        let (_, report) = real();
+        let problems = rows(&root(), &suite, &report, "B/").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("rules/tb/misc.yaml")));
+    }
+
+    #[test]
+    fn the_three_scripts_have_72_characters() {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        assert_eq!(
+            found.iter().filter(|r| r.kind == Kind::Character).count(),
+            72
+        );
+    }
+
+    /// The problems of the real record with `extra` appended to its last
+    /// section, General rules.
+    fn problems_with(name: &str, extra: &str) -> Vec<String> {
+        let (suite, report) = real();
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-progress-{name}-{}", std::process::id()));
+        let registry = dir.join("specs/ruleset-registry");
+        std::fs::create_dir_all(&registry).expect("dir");
+        let text = std::fs::read_to_string(root().join(DIFFERENCES)).expect("read");
+        std::fs::write(dir.join(DIFFERENCES), format!("{text}{extra}")).expect("write");
+        std::fs::create_dir_all(dir.join("specs/sources/script-tool")).expect("dir");
+        std::fs::copy(root().join(ROLES), dir.join(ROLES)).expect("copy");
+        let problems = rows(&dir, &suite, &report, "B/").expect_err("a problem");
+        std::fs::remove_dir_all(&dir).ok();
+        problems
+    }
+
+    #[test]
+    fn a_topic_without_a_catalogue_entry_is_a_problem() {
+        let problems = problems_with("unlisted", "\n### Unlisted topic\n");
+        assert!(problems.iter().any(|p| p.contains("Unlisted topic")));
+    }
+
+    #[test]
+    fn a_topic_without_a_heading_is_a_problem_not_a_blank_row() {
+        let problems = problems_with("blank", "\n### \n");
+        assert!(
+            problems.iter().any(|p| p.contains("has no heading")),
+            "{problems:?}"
+        );
+    }
+
+    fn roadmap_of(yaml: &str, name: &str) -> Result<Vec<Stage>, Vec<String>> {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let dir =
+            std::env::temp_dir().join(format!("clocktower-roadmap-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("specs")).expect("dir");
+        std::fs::write(dir.join(ROADMAP), yaml).expect("write");
+        let result = roadmap(&dir, &found);
+        std::fs::remove_dir_all(&dir).ok();
+        result
+    }
+
+    fn stage(id: &str, done: bool) -> Stage {
+        let text = || Text {
+            en: "x".into(),
+            zh: "x".into(),
+        };
+        Stage {
+            id: id.into(),
+            en: "x".into(),
+            zh: "x".into(),
+            delivers: text(),
+            exit: text(),
+            done,
+            rows: Vec::new(),
+            items: Vec::new(),
+        }
+    }
+
+    const STAGE: &str =
+        "  - id: A\n    en: a\n    zh: a\n    delivers: {en: a, zh: a}\n    exit: {en: a, zh: a}\n";
+
+    #[test]
+    fn an_unknown_row_in_the_roadmap_is_refused() {
+        let yaml = format!("stages:\n{STAGE}    rows: [nosuch]\n");
+        let problems = roadmap_of(&yaml, "unknown").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("nosuch")));
+    }
+
+    #[test]
+    fn a_row_in_two_stages_is_refused() {
+        let yaml = format!(
+            "stages:\n{STAGE}    rows: [chef]\n{}    rows: [chef]\n",
+            STAGE.replace("id: A", "id: B")
+        );
+        let problems = roadmap_of(&yaml, "twice").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("chef")));
+    }
+
+    #[test]
+    fn a_stage_text_missing_a_language_is_refused() {
+        let yaml = format!(
+            "stages:\n{}",
+            STAGE.replace("zh: a\n    delivers", "zh: ''\n    delivers")
+        );
+        let problems = roadmap_of(&yaml, "language").expect_err("a problem");
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.contains("needs non-empty en and zh"))
+        );
+    }
+
+    #[test]
+    fn every_row_is_in_some_stage() {
+        let (suite, report) = real();
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let stages = roadmap(&root(), &found).expect("the real roadmap");
+        for row in &found {
+            let places = stages.iter().filter(|s| s.rows.contains(&row.id)).count();
+            assert_eq!(places, 1, "{} is in {places} stages", row.id);
+        }
+    }
+
+    #[test]
+    fn current_is_the_first_stage_not_done() {
+        let stages = [stage("a", true), stage("b", false), stage("c", false)];
+        assert_eq!(current(&stages).map(|s| s.id.as_str()), Some("b"));
+        assert!(current(&[stage("a", true)]).is_none());
+    }
+
+    #[test]
+    fn a_duplicate_stage_id_is_refused() {
+        let yaml = format!("stages:\n{STAGE}{STAGE}");
+        let problems = roadmap_of(&yaml, "dupstage").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("stage id A")));
+    }
+
+    #[test]
+    fn a_duplicate_item_id_is_refused() {
+        let item = "    items:\n      - {id: i, en: a, zh: a}\n      - {id: i, en: a, zh: a}\n";
+        let yaml = format!("stages:\n{STAGE}{item}");
+        let problems = roadmap_of(&yaml, "dupitem").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("item id i")));
+    }
+
+    #[test]
+    fn an_unknown_need_is_refused() {
+        let item = "    items:\n      - {id: i, en: a, zh: a, needs: [ghost]}\n";
+        let yaml = format!("stages:\n{STAGE}{item}");
+        let problems = roadmap_of(&yaml, "need").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("ghost")));
+    }
+}

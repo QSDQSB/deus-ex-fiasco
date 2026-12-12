@@ -6,9 +6,9 @@ The findings themselves are not rulings. Where both texts speak and differ, the 
 
 ## Rulings so far
 
-- **Text only in Chinese** is cited through English inferred from it (D25). Each finding whose English side is "absent" was read again; its entry below says what came of it: the inferred English in `specs/sources/en-inferred/`, or a conflict or an unclear passage for the owner. Of the 170: 159 have inferred English in 62 files (7 of them recommendations to the Storyteller), 2 turned out to be in the English text already (poisoner.3, ravenkeeper.3), 8 are conflicts for the owner (investigator.2, investigator.3, savant.1, snakecharmer.3, pithag.2, pithag.5, phases-of-a-day-and-a-night.1, how-abilities-work-and-when-they-stop-working.2) and 1 is unclear (drunkenness-and-poisoning.3). The owner has since ruled for the Chinese text on the two general-rules conflicts (D28, D29), and the unclear passage was rendered once the page defining its category was pinned (D30); those three now have inferred English too, making 162. The six character conflicts wait for their characters (D27). The second reading was done by subagents, one per batch, and its quotes were checked by script; the English renderings have not been reviewed by a person.
+- **Text only in Chinese** is cited through English inferred from it (D25). Each finding whose English side is "absent" was read again; its entry below says what came of it: the inferred English in `specs/sources/en-inferred/`, or a conflict or an unclear passage for the owner. Of the 170: 159 have inferred English in 62 files (7 of them recommendations to the Storyteller), 2 turned out to be in the English text already (poisoner.3, ravenkeeper.3), 8 are conflicts for the owner (investigator.2, investigator.3, savant.1, snakecharmer.3, pithag.2, pithag.5, phases-of-a-day-and-a-night.1, how-abilities-work-and-when-they-stop-working.2) and 1 is unclear (drunkenness-and-poisoning.3). The owner has since ruled for the Chinese text on the two general-rules conflicts (D28, D29), and the unclear passage was rendered once the page defining its category was pinned (D30); those three now have inferred English too, making 162. The six character conflicts are queued for the owner with their characters (D44). The second reading was done by subagents, one per batch, and its quotes were checked by script; the English renderings have not been reviewed by a person.
 - **Night order:** the engine follows 钟楼百科's recommended order (D26).
-- **Findings that quote both texts** are ruled on per character when its rules are registered (D27). None has been ruled on yet.
+- **Findings that quote both texts** are queued for the owner ahead of their characters' work (D44) and ruled in the dashboard's window (D48). Each ruling is recorded under its finding as a `- Ruling:` line; a finding left for later keeps any note as an `- Owner note:` line, which is not a ruling (D50).
 
 ## How it was made
 
@@ -479,6 +479,7 @@ Notes from the comparison:
 - English: "The {{Good|Washerwoman}} nominates the Virgin. The {{Good|Washerwoman}} dies, and voting ends."
 - Chinese: "[[洗衣妇]]被处决，并且投票终止。"
 - In the same example English says the Washerwoman "dies"; Chinese says the Washerwoman "is executed".
+- 中文说明: 在同一个例子中，英文说洗衣妇“死亡”；中文说洗衣妇“被处决”。
 
 **virgin.2** · only in chinese · could change play: yes
 
@@ -506,6 +507,7 @@ Notes from the comparison:
 - English: "since it registers as a Townsfolk"
 - Chinese: "因为他可能会被当作镇民"
 - About the Spy triggering the Virgin, English says the Spy "registers" as a Townsfolk; Chinese says the Spy "might be" registered as a Townsfolk.
+- 中文说明: 关于间谍触发贞洁者，英文说间谍“被当作”镇民；中文说间谍“可能会”被当作镇民。
 
 **virgin.6** · only in english · could change play: unsure
 
@@ -568,6 +570,8 @@ Notes from the comparison:
 - English: "put the Drunk's '''IS THE DRUNK''' reminder token by any Townsfolk character token, changing that player's character to the '''Drunk'''."
 - Chinese: "将酒鬼的“是酒鬼”提示标记放置在用于替换的那名镇民角色标记旁，用于提醒那名玩家的角色实际上是酒鬼。"
 - English How to Run says the reminder goes by "any" Townsfolk token and that this changes that player into the Drunk; Chinese How to Run says it goes by the Townsfolk token that was added as the replacement, as a reminder that this player is the Drunk. (The Chinese reminder-token section separately says "one of the Townsfolk tokens".)
+- 中文说明: 英文的“运作方式”说，提示标记放在“任意”一个镇民角色标记旁，并且这会把那名玩家的角色变为酒鬼；中文的“运作方式”说，提示标记放在作为替换加入的那个镇民角色标记旁，用于提醒这名玩家是酒鬼。（中文的提示标记一节另外说的是“其中一个镇民角色标记”。）
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the IS THE DRUNK reminder goes by the Townsfolk token that was added as the replacement, as a reminder that this player is the Drunk. Owner's note: "It is describing the off-line face-to-face character drawing process. So either is fine. We can follow the zh text." / 依照中文：“是酒鬼”提示标记放在作为替换加入的那个镇民角色标记旁，用于提醒这名玩家是酒鬼。
 
 **drunk.2** · only in chinese · could change play: possibly
 
@@ -604,12 +608,14 @@ Notes from the comparison:
 - English: "You might register as evil & as a Minion or Demon, even if dead."
 - Chinese: "你可能会被当作邪恶阵营、爪牙角色或恶魔角色，即使你已死亡。"
 - English joins the two parts with "&" (evil and as a Minion or Demon); Chinese lists three alternatives separated by commas and "or" (evil alignment, Minion character, or Demon character).
+- 中文说明: 英文用“&”连接两部分（邪恶阵营，以及爪牙或恶魔角色）；中文列出三个并列的选项，用逗号和“或”分隔（邪恶阵营、爪牙角色或恶魔角色）。
 
 **recluse.2** · how to run · could change play: possibly
 
 - English: "Each time the Recluse is targeted by an ability that detects or affects evil characters, choose which character and alignment the Recluse registers as."
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且陌客因此被选中为目标时，由你决定陌客被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "evil characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Recluse is the target.
+- 中文说明: 英文把说书人的选择限定在探查或影响“邪恶角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且陌客是目标时都适用。
 
 **recluse.3** · only in chinese · could change play: possibly
 
@@ -630,12 +636,14 @@ Notes from the comparison:
 - English: "The Recluse might register as the Demon to the Sage."
 - Chinese: "陌客可能会被贤者当作杀死他的恶魔。"
 - The Chinese Sage jinx specifies the Recluse may register as "the Demon that killed" the Sage; English says only "the Demon".
+- 中文说明: 中文的贤者相克规则指明陌客可能被当作“杀死他的恶魔”；英文只说“恶魔”。
 
 **recluse.6** · clarification · could change play: unsure
 
 - English: "If the Recluse registers as evil to the Ogre, the Ogre learns that they are evil."
 - Chinese: "如果陌客被食人魔当作邪恶阵营，食人魔会得知自己转变为邪恶。"
 - English says the Ogre "learns that they are evil" (who "they" is is not explicit); Chinese says the Ogre learns that the Ogre itself has turned evil.
+- 中文说明: 英文说食人魔得知“they are evil”（英文代词“they”指谁并不明确）；中文说食人魔得知自己已转变为邪恶。
 
 **recluse.7** · only in english · could change play: unsure
 
@@ -678,6 +686,8 @@ Notes from the comparison:
 - English: "Each dusk, the poisoned player becomes '''healthy'''—remove their '''POISONED''' reminder."
 - Chinese: "移除时机：白天阶段结束时，或投毒者死亡或离场时。"
 - English removes the poison at each dusk (and has one example where the Poisoner becomes the Imp); Chinese additionally says the reminder is removed when the Poisoner dies or leaves play, and words the regular removal as "when the day phase ends".
+- 中文说明: 英文在每个黄昏移除中毒（并有一个投毒者成为小恶魔的例子）；中文另外说，投毒者死亡或离场时也移除该提示标记，并把常规的移除表述为“白天阶段结束时”。
+- Ruling: 2026-12-12, the owner, in chat. Align: both apply, combined into one rule. The poisoned player becomes healthy at each dusk (English), worded in Chinese as when the day phase ends, and also when the Poisoner dies or leaves play (Chinese). / 对齐合并：两者都适用，合并为一条规则。中毒的玩家在每个黄昏恢复健康（英文；中文表述为白天阶段结束时），投毒者死亡或离场时也恢复健康（中文）。
 
 **poisoner.3** · only in chinese · could change play: possibly
 
@@ -691,12 +701,16 @@ Notes from the comparison:
 - English: "Each night, the Poisoner chooses someone to poison for that night and the entire next day."
 - Chinese: "每个夜晚，投毒者会选择一名玩家在当晚的剩余时间和接下来的一整个白天阶段里中毒。"
 - English says poisoned "for that night"; Chinese says "for the rest of that night".
+- 中文说明: 英文说中毒“在当晚”；中文说中毒“在当晚的剩余时间”。
+- Ruling: 2026-12-12, the owner, on the dashboard. Align: both texts mean the same thing, so they are combined into one rule: the chosen player is poisoned for the rest of that night and the whole next day. Owner's note: "the chinese text actually means exactly the same." / 对齐合并：两种文本意思相同，合并为一条规则：被选中的玩家在当晚的剩余时间和接下来的一整个白天里中毒。
 
 **poisoner.5** · clarification · could change play: unsure
 
 - English: "(e.g. {{Good|Butler}}, {{Good|Chef}} who has gotten their info)"
 - Chinese: "（比如你是[[陌客]]，或者已经给出过信息的[[厨师]]）"
 - As an example of a character "unaffected by poison", English names the Butler; Chinese names the Recluse.
+- 中文说明: 作为“不受中毒影响”的角色的例子，英文举的是管家，中文举的是陌客。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow English: the example of a character unaffected by poison is the Butler. / 依照英文：不受中毒影响的角色的例子是管家。
 
 **poisoner.6** · only in english · could change play: possibly
 
@@ -711,24 +725,28 @@ Notes from the comparison:
 - English: "Each night, you see the Grimoire."
 - Chinese: "每个夜晚，你能查看魔典。"
 - English says "you see the Grimoire"; Chinese says "you can look at the Grimoire".
+- 中文说明: 英文说“你看到魔典”；中文说“你能查看魔典”。
 
 **spy.2** · ability · could change play: unsure
 
 - English: "You might register as good & as a Townsfolk or Outsider, even if dead."
 - Chinese: "你可能会被当作善良阵营、镇民角色或外来者角色，即使你已死亡。"
 - English joins the two parts with "&" (good and as a Townsfolk or Outsider); Chinese lists three alternatives (good alignment, Townsfolk character, or Outsider character).
+- 中文说明: 英文用“&”连接两部分（善良阵营，以及镇民或外来者角色）；中文列出三个并列的选项（善良阵营、镇民角色或外来者角色）。
 
 **spy.3** · clarification · could change play: possibly
 
 - English: "If any character has an ability that detects Townsfolk or Outsiders, then the Spy might register as a specific Townsfolk or Outsider to that player."
 - Chinese: "如果任何角色的能力会探查或影响镇民角色或外来者角色，间谍可能会被那名角色当作是一个特定的镇民或外来者角色。"
 - English covers abilities that "detect" Townsfolk or Outsiders; Chinese covers abilities that "detect or affect" them.
+- 中文说明: 英文涵盖“探查”镇民或外来者的能力；中文涵盖“探查或影响”它们的能力。
 
 **spy.4** · how to run · could change play: possibly
 
 - English: "Each time the Spy is targeted by an ability that detects or affects good characters, choose what character and alignment the Spy registers as."
 - Chinese: "每当因游戏规则或角色能力的效果要探查或影响玩家的阵营或角色，且间谍因此被选中为目标时，由你决定间谍被当作哪种角色和哪种阵营。"
 - English limits the Storyteller's choice to abilities that detect or affect "good characters"; Chinese applies it whenever a game rule or an ability detects or affects a player's alignment or character and the Spy is the target.
+- 中文说明: 英文把说书人的选择限定在探查或影响“善良角色”的能力；中文则在任何游戏规则或能力探查或影响玩家的阵营或角色、且间谍是目标时都适用。
 
 **spy.5** · only in chinese · could change play: yes
 

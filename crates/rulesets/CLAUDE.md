@@ -6,13 +6,13 @@ Rules for the real scripts live here, one module per script. Work in this order.
 
 2. **Write the registry entry**, with status `UNIMPLEMENTED`. Split a character into rules small enough that each can be tested on its own: usually one for the normal ability, and one for each exception, timing condition or interaction the source describes. Record what is required, what the Storyteller is permitted to choose, what is forbidden, and what needs a human judgement. If the source does not settle something, the status is `UNRESOLVED_RULING` and the `unresolved` field says what is open. `specs/ruleset-registry/README.md` has the format.
 
-3. **Write the vocabulary** the entry needs in the script's `vocabulary.rs`: the event, prompt and answer types, with no logic. Name them after what the source describes, not after how you plan to implement it. Fixtures are written in these names, so this file is a contract; `crates/synthetic/src/vocabulary.rs` shows the shape.
+3. **Write the vocabulary** the entry needs in `src/<script>/vocabulary/<character>.rs` (shared types in `common.rs`, all re-exported by the script's `vocabulary.rs`): the event, prompt and answer types, with no logic. Name them after what the source describes, not after how you plan to implement it. Fixtures are written in these names, so this file is a contract; `crates/synthetic/src/vocabulary.rs` shows the shape.
 
 4. **Get fixtures written from the entry, the source and the vocabulary**, before the implementation exists. Use the `fixture-author` agent or ask the user; do not write the independent fixtures for your own implementation. They will report `UNSUPPORTED` until the rule exists. That is the expected state.
 
 5. **Implement against the `Ruleset` trait** (`specs/execution-semantics.md`; `crates/synthetic/src/lib.rs` is a complete small example).
    - Match on events, prompts and answers exhaustively; a `_ =>` arm does not compile here.
-   - Keep logic and internal state out of `vocabulary.rs`. A fixture author reads that file, and must learn nothing from it about how a rule is implemented.
+   - Keep logic and internal state out of the vocabulary files. A fixture author reads them, and must learn nothing from it about how a rule is implemented.
    - State changes only in `apply`. `step` and `answer` receive the state by shared reference and return events.
    - Every event and decision cites the ids of the rules that justify it.
    - Where the Storyteller has a choice, or a human must judge, suspend with a decision whose prompt states the legal answers. Do not pick, even if only one answer is legal.

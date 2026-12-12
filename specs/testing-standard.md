@@ -49,7 +49,7 @@ steps:
       pending: []
 ```
 
-Events, prompts, answers and views are written as the ruleset's own types serialise to JSON. Each script keeps those types in a `vocabulary.rs` with no logic, which is the one part of a ruleset a fixture author may read.
+Events, prompts, answers and views are written as the ruleset's own types serialise to JSON. Each script keeps those types, with no logic, in one file per character under `vocabulary/`, its shared types in `vocabulary/common.rs`, all re-exported by the script's `vocabulary.rs` (D46). These files are the one part of a ruleset a fixture author may read.
 
 An accepted step must list all of its `events` and all decisions `pending` afterwards, in order. A rejected step is written `expect: { accepted: false, diagnostics: [INVALID_INPUT] }` and may expect nothing else, because it changes nothing. If setup itself must be refused, the first step expects the rejection.
 

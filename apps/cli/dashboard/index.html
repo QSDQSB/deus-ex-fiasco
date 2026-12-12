@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clocktower progress</title>
+<meta name="claude:search" content="A bilingual English and Chinese progress dashboard for a rule engine project. It shows the roadmap stages around a clock face, the owner's queue of open decision points and language findings, a grid of every character, topic and jinx list with its five steps, and the rule ledger. Also known as a project tracker or status board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Playfair+Display:wght@700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+/* House design language of qsdqsb.github.io (_plan/DESIGN-LANGUAGE.md): near-black ground, three inks and a line, brass the one accent, no block of colour. */
+:root{color-scheme:light dark;--ground:light-dark(#f3f1ec,#131313);--ground-2:light-dark(#eae7e0,#1b1b1c);--ink:light-dark(#1d1c1a,#e6e3dc);--ink-2:light-dark(#4a4843,#b3b0a8);--ink-3:light-dark(#74716a,#85827b);--line:light-dark(#cbc6ba,#343436);--brass:light-dark(#7d6126,#c9a86a);--shadow:light-dark(0 6px 18px rgba(60,50,30,.12),0 6px 18px rgba(0,0,0,.45));--display:"Playfair Display","Songti SC","Noto Serif SC",Georgia,serif;--ui:Barlow,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;--figure:Didot,"Bodoni 72","Noto Serif SC",Georgia,serif;--quote:"CMU Serif",Georgia,"Songti SC","Noto Serif SC",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.55 var(--ui);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:18px}
+h3{font-size:18px;line-height:1.3}
+a{color:var(--brass);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:clamp(16px,3vw,38px);border-top:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font:500 12px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.fig{font-family:var(--figure);font-weight:400;font-variant-numeric:lining-nums}
+button{font:500 15px/1.3 var(--ui);cursor:pointer;min-height:44px;border-radius:10px;padding:10px 16px;transition:color .3s,border-color .3s,background-color .15s}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.top{border-top:0;padding-top:clamp(18px,3vw,32px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(16px,3vw,32px)}
+#lang{background:none;color:var(--ink-2);border:1px solid var(--line)}
+#lang:hover{color:var(--ink);border-color:var(--ink-3)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero svg{width:100%;max-width:440px;display:block;margin:0 auto}
+#finding{margin:10px 0 26px;color:var(--ink-2);font-size:17px}
+#finding .fig{font-size:30px;color:var(--ink);margin-right:4px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:baseline;color:var(--ink-2)}
+.steps .done{color:var(--ink-3)}
+.steps details{margin:0;grid-column:2/-1}.steps summary{min-height:0;color:inherit;font-weight:400;align-items:baseline}.steps summary .eyebrow{margin-inline-start:auto}
+.steps .sub{margin-top:10px}
+.steps i{width:9px;height:9px;transform:rotate(45deg) translateY(-1px);border:1px solid var(--ink-3);display:inline-block}
+.steps .done>i{background:var(--ink-3);opacity:.6}
+.steps .active{color:var(--ink)}
+.steps .active>i{border-color:var(--brass);background:var(--brass)}
+.steps .active>.eyebrow,.steps .active>details>summary>.eyebrow{color:var(--brass)}
+.q{background:var(--ground-2);border-radius:10px;box-shadow:var(--shadow);padding:clamp(16px,2.5vw,24px);margin-bottom:18px}
+.q h3{margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:2px 8px;text-align:start;width:100%;background:none;color:var(--ink-2);border:1px solid var(--line);font-weight:400;line-height:1.5}
+.opt:hover:not(:disabled){color:var(--ink);border-color:var(--ink-3)}
+.opt[aria-pressed=true]{color:var(--ink);border-color:var(--brass)}
+.opt:disabled{cursor:default}
+.opt b{font-family:var(--figure);font-weight:400;color:var(--ink-3)}
+.opt em{grid-column:2;font-style:normal}
+.opt em .eyebrow{color:var(--brass)}
+textarea{width:100%;font:16px/1.5 var(--ui);border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);padding:10px 12px;margin-top:12px;min-height:64px}
+.save{background:var(--ink);color:var(--ground);border:1px solid var(--ink);margin-top:10px}
+.save:disabled{opacity:.4;cursor:default}
+.status{font-size:14px;color:var(--ink-3);margin:12px 0 0}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.win{outline:0;background:var(--ground-2);border-radius:10px;box-shadow:var(--shadow);padding:clamp(16px,2.5vw,28px);margin-bottom:28px}
+.win-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.win-top h3{display:flex;align-items:baseline;gap:12px;margin:0;font-size:22px}
+.win h3:focus{outline:0}.win h3:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.win-top h3 span{font:400 14px/1 var(--ui);color:var(--ink-3)}
+.nav{display:flex;align-items:center;gap:4px}
+.nav button{background:none;color:var(--ink-2);border:1px solid var(--line);min-width:44px;padding:10px;font-size:18px;line-height:1}
+.nav button:hover{color:var(--ink);border-color:var(--ink-3)}
+.nav output{font-size:14px;color:var(--ink-3);padding:0 8px;white-space:nowrap}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;font-size:14px;color:var(--ink-3)}
+.facts b{display:inline-block;font-weight:500;color:var(--ink-2)}.facts b::first-letter{text-transform:uppercase}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:24px 0 20px}
+.pair figure{margin:0;padding:2px clamp(16px,3vw,36px)}
+.pair figure:first-child{padding-inline-start:0}
+.pair figure+figure{border-inline-start:1px solid var(--line);padding-inline-end:0}
+.pair figcaption{font-size:13px;color:var(--ink-3);margin-bottom:10px}
+.pair blockquote{margin:0;max-width:34em;font:400 19px/1.75 var(--quote);color:var(--ink)}
+.pair blockquote[lang=zh]{line-height:1.9;letter-spacing:.02em}
+.pair .absent{margin:0;color:var(--ink-3)}
+.says{margin:0 0 6px;color:var(--ink-2);max-width:68ch}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:18px}
+.opt.c{grid-template-columns:minmax(0,1fr);gap:2px}
+.opt.c small{font-size:13px;color:var(--ink-3);line-height:1.4}
+.keys{font-size:13px;color:var(--ink-3);margin:10px 0 0}
+.submit{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.submit .save{margin-top:0}
+.win>h3{margin:0 0 6px;font-size:22px}
+.sum{list-style:none;margin:14px 0 0;padding:0}
+.sum button{width:100%;display:grid;grid-template-columns:8rem minmax(0,12rem) minmax(0,1fr);gap:2px 16px;align-items:baseline;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink-2);font-weight:400;padding:10px 0}
+.sum button:hover{color:var(--ink)}
+.sum b{font-weight:500;color:var(--ink)}
+.sum li:last-child button{border-bottom:0}
+.rows{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
+.row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .chips,.row .quiet{grid-column:1/-1}
+.lz{display:inline-flex;gap:9px;padding:0 1px}
+.lz i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--ink-3);background:var(--ground)}
+.lz i.r{background:var(--ink);border-color:var(--ink)}
+.lz i.c{background:var(--brass);border-color:var(--brass)}
+.key{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-3);font-size:14px}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--ink-3)}
+h3.sec{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{font:400 13px/1 var(--ui);padding:7px 9px;border-radius:6px;border:1px solid var(--line);color:var(--ink-2);text-decoration:none;transition:color .3s,border-color .3s}
+.chips a:hover{color:var(--ink);border-color:var(--ink-3)}
+.quiet{color:var(--ink-3);font-size:14px}
+.note{color:var(--ink-3);font-size:14px;max-width:68ch;margin:-8px 0 20px}
+details{margin-top:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;color:var(--brass);font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg);transition:transform .3s}
+details[open]>summary::before{transform:rotate(45deg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}
+footer{color:var(--ink-3);font-size:13px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:300px}}
+@media(max-width:600px){.sum button{grid-template-columns:minmax(0,1fr) auto}.sum button>.quiet{grid-column:1/-1}.pair{grid-template-columns:minmax(0,1fr)}.pair figure,.pair figure+figure{padding:0}.pair figure+figure{border-inline-start:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.keys{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="bar"><span id="meta" class="eyebrow"></span><button id="lang" type="button"></button></div>
+  <div class="hero">
+    <svg id="clock" viewBox="-175 -128 350 256" role="img"></svg>
+    <div><h1 id="h1">Clocktower progress</h1><p id="finding"></p><ol class="steps" id="steps"></ol></div>
+  </div>
+</div></header>
+<main>
+  <section class="band"><div class="wrap"><h2 id="qh"></h2><p class="sr" id="live-count" aria-live="polite"></p><p class="sr" id="live-result" role="status"></p><div id="qs"></div></div></section>
+  <section class="band"><div class="wrap"><h2 id="gh"></h2><p class="note" id="gn"></p><div id="gs"></div></div></section>
+  <section class="band"><div class="wrap"><h2 id="lh"></h2><div id="ls"></div></div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+<script id="data" type="application/json">"__DATA__"</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let lang = 'en';
+try { lang = localStorage.getItem('lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch (e) {}
+const t = o => (o && o[lang]) || '';
+const S = k => t(D.strings.ui[k]);
+let answers = {}, db = null, dbState = 'wait', chosen = {}, win = 0;
+// The window's drafts: {option, note, at} per finding id, kept across reloads until submitted (D48).
+const DRAFTS = 'clocktower-finding-drafts';
+let view = 'finding', sent = null, advance = 0, submitting = false;
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// Only well-formed drafts of queued findings are kept; option '' is a note typed before a choice.
+const load = () => {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(DRAFTS) || '{}'); } catch (e) {}
+  const out = {};
+  if (!isObject(raw)) return out;
+  for (const f of D.findings) {
+    const d = Object.hasOwn(raw, f.id) ? raw[f.id] : null;
+    if (isObject(d) && (d.option === '' || f.choices.includes(d.option)) && typeof d.note === 'string' && typeof d.at === 'number') out[f.id] = { option: d.option, note: d.note, at: d.at };
+  }
+  return out;
+};
+let drafts = load();
+const keep = () => { try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (e) {} };
+const same = (d, s) => !!d && !!s && d.option === s.option && (d.note || '').trim() === (s.note || '').trim();
+const draft = id => drafts[id] || (drafts[id] = { option: '', note: '', at: 0 });
+// An answer or draft with option `open` or none is not a ruling (D50).
+const notYet = x => !!x && (!x.option || x.option === 'open');
+// A draft is submitted when it holds a choice or a note.
+const ready = id => !!(drafts[id]?.option || drafts[id]?.note.trim());
+// Undecided: no choice drafted here, and no stored answer that is a ruling.
+const undecided = f => !drafts[f.id]?.option && (!answers[f.id] || notYet(answers[f.id]));
+const choiceName = o => t(D.strings.choice[o || 'open']) || o;
+const day = at => typeof at === 'number' ? new Date(at).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { dateStyle: 'medium' }) : S('unknown');
+
+const STEPS = ['findings_ruled', 'registered', 'fixtures', 'implemented', 'reviewed'];
+const at = D.stages.findIndex(s => s.id === D.current);
+const status = i => D.stages[i].done ? 'done' : i === at ? 'active' : i === at + 1 ? 'next' : 'later';
+// One mark per group: the M2 batches share one.
+const groups = [];
+D.stages.forEach((st, i) => {
+  const id = st.id.startsWith('M2-') ? 'M2' : st.id, last = groups[groups.length - 1];
+  if (last && last.id === id) last.stages.push(i); else groups.push({ id, stages: [i] });
+});
+for (const g of groups) {
+  const ss = g.stages.map(status);
+  g.status = ss.every(x => x === 'done') ? 'done' : ['active', 'next'].find(x => ss.includes(x)) || 'later';
+  g.done = ss.filter(x => x === 'done').length;
+  g.many = g.stages.length > 1;
+}
+const title = g => g.many ? S('m2') : t(D.stages[g.stages[0]]);
+const rowById = id => D.rows.find(r => r.id === id);
+const script = id => D.strings.scripts.find(x => x.id === id);
+const rowName = r => r.kind === 'jinxes' ? t(script(r.script)) + (lang === 'zh' ? '：' : ': ') + t(r) : t(r);
+const isQuestion = item => item.kind === 'question';
+const isFinding = item => item.kind === 'finding';
+
+function clock() {
+  const n = groups.length;
+  const angle = i => -Math.PI / 2 + (i / n) * 2 * Math.PI;
+  // With every stage done nothing is current, and the hand rests on the last mark.
+  const current = groups.findIndex(g => g.status === 'active'), active = current < 0 ? n - 1 : current;
+  let s = '<circle r="100" fill="none" stroke="var(--brass)" stroke-width="1"/><circle r="84" fill="none" stroke="var(--line)" stroke-width="1"/>';
+  for (let k = 0; k < 60; k++) { const a = k / 60 * 2 * Math.PI, r1 = k % 5 ? 96 : 91; s += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 100).toFixed(1)}" y2="${(Math.sin(a) * 100).toFixed(1)}" stroke="var(--ink-3)" stroke-width="1"/>`; }
+  groups.forEach((g, i) => {
+    const a = angle(i), x = Math.cos(a) * 84, y = Math.sin(a) * 84;
+    const fill = g.status === 'done' ? 'var(--ink-3)' : g.status === 'active' ? 'var(--brass)' : 'var(--ground)';
+    const edge = g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)';
+    s += `<rect x="${(x - 5.5).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="11" height="11" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" stroke="${edge}" stroke-width="1"/>`;
+    const c = Math.cos(a), anchor = c > 0.2 ? 'start' : c < -0.2 ? 'end' : 'middle';
+    const label = t(D.strings.clock[g.id]) + (g.many ? ` ${g.done}/${g.stages.length}` : '');
+    s += `<text x="${(c * 112).toFixed(1)}" y="${(Math.sin(a) * 114 + 4).toFixed(1)}" fill="${g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)'}" font-family="Barlow, sans-serif" font-size="12" letter-spacing="1" text-anchor="${anchor}">${esc(label)}</text>`;
+  });
+  const a = angle(active);
+  s += `<line x1="0" y1="0" x2="${(Math.cos(a) * 66).toFixed(1)}" y2="${(Math.sin(a) * 66).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/>`;
+  s += `<line x1="0" y1="0" x2="${(Math.cos(a + Math.PI) * 16).toFixed(1)}" y2="${(Math.sin(a + Math.PI) * 16).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/><circle r="4" fill="var(--brass)"/>`;
+  $('clock').innerHTML = s;
+  $('clock').setAttribute('aria-label', S('stages') + (current < 0 ? '' : ': ' + title(groups[current])));
+}
+
+function header() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = S('title');
+  $('h1').textContent = S('title');
+  $('lang').textContent = S('language');
+  $('meta').textContent = `${S('rulesetVersion')} ${D.rulesetVersion || '—'}`;
+  const open = D.queue.filter(isQuestion).length, pending = D.queue.filter(isFinding).length;
+  const fill = (k, n) => esc(S(k)).replace('{n}', `<span class="fig">${n}</span>`);
+  $('finding').innerHTML = [open && fill(open === 1 ? 'waitingOne' : 'waiting', open), pending && fill(pending === 1 ? 'queueFindingsOne' : 'queueFindings', pending)].filter(Boolean).join(lang === 'zh' ? '' : ' ') || esc(S('waitingNone'));
+  const eyebrow = st => `<span class="eyebrow">${esc(S(st))}</span>`;
+  const line = (st, label) => `<li class="${st}"><i></i><span>${esc(label)}</span>${eyebrow(st)}</li>`;
+  // The M2 batches fold under one line, open while one of them is current.
+  $('steps').innerHTML = groups.map(g => !g.many ? line(g.status, title(g)) :
+    `<li class="${g.status}"><i></i><details${g.status === 'active' ? ' open' : ''}><summary><span>${esc(title(g))} <span class="fig">${g.done}/${g.stages.length}</span></span>${eyebrow(g.status)}</summary><ol class="steps sub">${g.stages.map(i => line(status(i), t(D.stages[i]))).join('')}</ol></details></li>`).join('');
+  clock();
+}
+
+// The submit button's label and whether it is off, from the drafts that would be sent.
+const submitState = () => {
+  const k = D.findings.filter(f => ready(f.id)).length;
+  return [esc(S(k === 1 ? 'submitOne' : 'submit')).replace('{n}', `<span class="fig">${k}</span>`), !db || !k || submitting];
+};
+// The language-difference window: one queued finding at a time, then a summary, submitted together (D48).
+function windowHtml() {
+  const n = D.findings.length;
+  if (!n) return '';
+  win = (win + n) % n;
+  const fill = (key, v) => esc(S(key)).replace('{n}', `<span class="fig">${v}</span>`);
+  let result = '';
+  for (const line of sentLines()) result += `<p class="status">${esc(line)}</p>`;
+  const [label, off] = submitState();
+  const submit = `<div class="submit"><button type="button" class="save" id="submit" data-submit="1" ${off ? 'disabled' : ''}>${label}</button>` +
+    `${dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` : ''}<div id="result">${result}</div></div>`;
+  const open = `<section class="win" id="win" tabindex="-1" aria-label="${esc(S('differences'))}">`;
+  if (view === 'summary') {
+    const rows = D.findings.map((f, i) => {
+      const d = ready(f.id) ? drafts[f.id] : notYet(answers[f.id]) ? null : answers[f.id];
+      if (!d) return '';
+      return `<li><button type="button" id="jump-${esc(f.id)}" data-jump="${i}"><b>${esc(f.id)}</b><span>${esc(choiceName(d.option))}${ready(f.id) ? '' : ` <span class="quiet">${esc(S('submittedMark'))}</span>`}</span><span class="quiet">${esc(d.note || '')}</span></button></li>`;
+    }).join('');
+    return `${open}<h3 id="win-h" tabindex="-1">${esc(S('yourRulings'))}</h3><p class="says">${esc(S('summaryNote'))}</p><ul class="sum">${rows}</ul>${submit}</section>`;
+  }
+  const f = D.findings[win], a = answers[f.id], d = drafts[f.id], pick = d?.option || (notYet(a) ? '' : a?.option);
+  const side = (key, l, absent) => `<figure><figcaption>${esc(S(key))}</figcaption>${f[l === 'en' ? 'english' : 'chinese'] == null ? `<p class="absent">${esc(S(absent))}</p>` : `<blockquote lang="${l}">${esc(f[l === 'en' ? 'english' : 'chinese'])}</blockquote>`}</figure>`;
+  const opts = f.choices.map(c => `<button type="button" class="opt c" id="c-${esc(f.id)}-${esc(c)}" data-f="${esc(f.id)}" data-o="${esc(c)}" aria-pressed="${pick === c}"><span>${esc(t(D.strings.choice[c]))}</span><small>${esc(t(D.strings.choiceHelp[c]))}</small></button>`).join('');
+  const status = !a || ready(f.id) ? '' : notYet(a) ? `<p class="status">${esc(S('notYetOn').replace('{date}', day(a.at)))}${a.note ? ' · ' + esc(a.note) : ''}</p>` : `<p class="status">${esc(S('saved'))}${lang === 'zh' ? '：' : ': '}${esc(choiceName(a.option))}${a.note ? ' · ' + esc(a.note) : ''}</p>`;
+  const note = `<textarea id="fnote-${esc(f.id)}" placeholder="${esc(S('rulingNote'))}" aria-label="${esc(S('rulingNote'))}">${esc(d?.note || (d || notYet(a) ? '' : a?.note) || '')}</textarea>`;
+  const count = esc(S('countOf')).replace('{n}', `<span class="fig">${win + 1}</span>`).replace('{m}', `<span class="fig">${n}</span>`);
+  return `${open}<div class="win-top"><h3 id="win-h" tabindex="-1">${esc(rowName(rowById(f.row)))} <span>${esc(f.id)}</span></h3>` +
+    (n > 1 ? `<div class="nav"><button type="button" id="nav-prev" data-nav="-1" aria-label="${esc(S('previous'))}">‹</button><output>${count}</output><button type="button" id="nav-next" data-nav="1" aria-label="${esc(S('nextFinding'))}">›</button></div>` : '') +
+    `</div><p class="facts"><span>${esc(t(D.strings.kind[f.kind]))}</span><b>${esc(t(D.strings.impact[f.impact]))}</b></p>` +
+    `<div class="pair">${side('textEn', 'en', 'absentEn')}${side('textZh', 'zh', 'absentZh')}</div>` +
+    `<p class="says">${esc(f.says[lang])}</p><a href="${esc(f.url)}">${esc(S('openLine'))}</a>` +
+    `${note}<div class="choices" role="group" aria-label="${esc(S('yourRuling'))}">${opts}</div>${status}${submit}${n > 1 ? `<p class="keys">${esc(S('keys'))}</p>` : ''}</section>`;
+}
+// The submit result, as shown in the window and told to a screen reader.
+const sentLines = () => [
+  sent?.n ? S(sent.n === 1 ? 'submittedOne' : 'submitted').replace('{n}', sent.n) : '',
+  sent?.failed.length ? S('submitFailed').replace('{ids}', sent.failed.join(', ')) : '',
+].filter(Boolean);
+// Navigation and edits clear the result of the last submit.
+const unsend = () => { sent = null; $('result')?.replaceChildren(); $('live-result').textContent = ''; };
+const move = d => { clearTimeout(advance); unsend(); if (view === 'summary') view = 'finding'; else win += d; questions(); };
+// After a choice: the next finding with no ruling yet, or the summary when none is left; focus goes to its heading.
+const onward = () => {
+  const n = D.findings.length;
+  view = 'summary';
+  for (let s = 1; s <= n; s++) if (undecided(D.findings[(win + s) % n])) { win = (win + s) % n; view = 'finding'; break; }
+  questions();
+  $('win-h')?.focus();
+};
+// A write that throws, rejects or does not settle within 15 s has failed.
+const write = (id, value) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('timeout')), 15000);
+  Promise.resolve().then(() => db.doc('answers/' + id).set(value)).then(resolve, reject).finally(() => clearTimeout(timer));
+});
+async function submit() {
+  const ids = D.findings.map(f => f.id).filter(ready);
+  if (submitting || !db || !ids.length) return;
+  submitting = true; unsend(); questions();
+  // What is written; a draft changed while the writes run is kept.
+  const snap = Object.fromEntries(ids.map(id => [id, { option: drafts[id].option, note: drafts[id].note || '' }]));
+  let failed = ids;
+  try {
+    const at = Date.now();
+    const results = await Promise.allSettled(ids.map(id => write(id, { question: id, option: snap[id].option, note: snap[id].note.trim(), at })));
+    failed = ids.filter((_, i) => results[i].status === 'rejected');
+    for (const id of ids) if (!failed.includes(id) && drafts[id]?.option === snap[id].option && (drafts[id].note || '') === snap[id].note) delete drafts[id];
+    keep();
+  } finally {
+    submitting = false;
+    sent = { n: ids.length - failed.length, failed };
+    questions();
+    $('live-result').textContent = sentLines().join(' ');
+  }
+}
+
+const chips = r => r.pending_findings.map(p => `<a href="${esc(p.url)}" title="${esc(t(D.strings.impact[p.impact]))}">${esc(p.id)}</a>`).join('');
+
+function questions() {
+  $('qh').textContent = S('queue');
+  const card = q => {
+    const a = answers[q.id], pick = chosen[q.id] ?? a?.option;
+    const opts = q.options.map(o => `<button type="button" class="opt" id="o-${esc(q.id)}-${esc(o.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${pick === o.id}"><b>${esc(o.id)}</b><span>${esc(t(o))}</span>${o.recommended ? `<em><span class="eyebrow">${esc(S('recommended'))}</span></em>` : ''}</button>`).join('');
+    const status = a ? `<p class="status">${esc(S('saved'))}: ${esc(a.option)}${a.note ? ' · ' + esc(a.note) : ''}</p>` : '';
+    const form = dbState === 'none' ? `<p class="status">${esc(S('noDb'))}</p>` :
+      `<textarea id="note-${esc(q.id)}" placeholder="${esc(S('note'))}" aria-label="${esc(S('note'))}">${esc(chosen['n' + q.id] ?? a?.note ?? '')}</textarea><button type="button" class="save" data-save="${esc(q.id)}" ${db ? '' : 'disabled'}>${esc(S('answer'))}</button>`;
+    return `<article class="q" id="${esc(q.id)}"><span class="eyebrow">${esc(q.id)}</span><h3>${esc(t(q))}</h3><div class="opts">${opts}</div>${form}${status}</article>`;
+  };
+  // The owner items of `cargo next`, in its order: findings in the window, then questions as cards, the rest as lines.
+  const lines = [];
+  let html = windowHtml();
+  for (const item of D.queue) {
+    if (isQuestion(item)) { html += card(D.questions.find(q => q.id === item.subject)); continue; }
+    if (isFinding(item)) continue;
+    lines.push(`<li class="row"><span>${esc(t(item.what))}</span><span class="quiet">${esc(t(item.why))}</span></li>`);
+  }
+  if (lines.length) html += `<ul class="rows">${lines.join('')}</ul>`;
+  // Re-rendering replaces the buttons, so focus returns to the one that had it.
+  const focus = document.activeElement?.id, inWin = !!document.activeElement?.closest('#win');
+  $('qs').innerHTML = html || `<p>${esc(S('waitingNone'))}</p>`;
+  (focus && $(focus) || (inWin ? $('win') : null))?.focus();
+  // The window's position, told to a screen reader when it changes.
+  const f = D.findings[win], said = !D.findings.length ? '' : view === 'summary' ? S('yourRulings') :
+    `${S('countOf').replace('{n}', win + 1).replace('{m}', D.findings.length)}: ${rowName(rowById(f.row))} ${f.id}`;
+  if ($('live-count').textContent !== said) $('live-count').textContent = said;
+}
+
+function grid() {
+  $('gh').textContent = S('grid');
+  $('gn').textContent = S('gridNote');
+  const lozenges = r => {
+    const k = STEPS.indexOf(r.step);
+    const label = k < 0 ? S('notStarted') : S('stepOf').replace('{step}', t(D.strings.steps[r.step])).replace('{n}', k + 1);
+    return `<span class="lz" role="img" aria-label="${esc(label)}" title="${esc(label)}">${STEPS.map((_, i) => `<i class="${i < k ? 'r' : i === k ? 'c' : ''}"></i>`).join('')}</span>`;
+  };
+  const line = r => `<li class="row"><span>${esc(rowName(r))}</span>${lozenges(r)}${r.pending_findings.length ? `<span class="chips">${chips(r)}</span>` : ''}</li>`;
+  // The rows of the first two stages, from the current one, that name rows.
+  const near = at < 0 ? [] : D.stages.slice(at).filter(s => s.rows.length).slice(0, 2).flatMap(s => s.rows);
+  const key = `<ol class="key">${STEPS.map(k => `<li><i></i>${esc(t(D.strings.steps[k]))}</li>`).join('')}</ol>`;
+  const group = r => r.kind === 'jinxes' ? 'jinxes' : r.script;
+  const names = { jinxes: t(D.strings.rows.jinxes) };
+  const rest = [...D.strings.scripts.map(x => x.id), 'jinxes'].map(g => [g, D.rows.filter(r => group(r) === g && !near.includes(r.id))]).filter(([, rs]) => rs.length);
+  $('gs').innerHTML = key + (near.length ? `<h3 class="sec">${esc(S('near'))}</h3><ul class="rows">${near.map(rowById).filter(Boolean).map(line).join('')}</ul>` : '') +
+    rest.map(([g, rs]) => `<details><summary>${esc(names[g] || t(script(g)))} <span class="fig">${rs.length}</span></summary><ul class="rows">${rs.map(line).join('')}</ul></details>`).join('');
+}
+
+function ledger() {
+  $('lh').textContent = S('ledger');
+  const L = D.strings.ledger, th = k => `<th>${esc(t(L.columns[k]))}</th>`;
+  $('ls').innerHTML = D.ledger.length ? `<div class="scroll"><table class="stack"><thead><tr>${['id', 'status', 'cites', 'evidence'].map(th).join('')}</tr></thead><tbody>${D.ledger.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(t(L.status[r.status]))}</td><td>${esc(t(L.cites[r.cites]))}</td><td>${esc(t(L.evidence[r.evidence]))} (${r.fixtures})</td></tr>`).join('')}</tbody></table></div>` : `<p>${esc(S('ledgerEmpty'))}</p>`;
+}
+
+// dirty is null when git could not say: then the state is unknown, never clean.
+function footer() {
+  const state = D.dirty === null ? S('stateUnknown') : D.dirty ? S('uncommitted') : '';
+  $('foot').textContent = `${S('generated')} ${D.commit || S('unknown')}${state ? ' (' + state + ')' : ''} · ${D.date || S('unknown')}`;
+}
+
+function render() { header(); questions(); grid(); ledger(); footer(); }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'lang') { lang = lang === 'en' ? 'zh' : 'en'; try { localStorage.setItem('lang', lang); } catch (x) {} render(); return; }
+  if (b.dataset.nav) { move(Number(b.dataset.nav)); return; }
+  if (b.dataset.jump) { clearTimeout(advance); unsend(); view = 'finding'; win = Number(b.dataset.jump); questions(); $('win-h')?.focus(); return; }
+  if (b.dataset.submit) { await submit(); return; }
+  if (b.dataset.f) {
+    const d = draft(b.dataset.f);
+    d.option = b.dataset.o; d.at = Date.now(); keep(); unsend();
+    questions();
+    clearTimeout(advance);
+    advance = setTimeout(onward, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400);
+    return;
+  }
+  if (b.dataset.o) { chosen[b.dataset.q] = b.dataset.o; const n = $('note-' + b.dataset.q); if (n) chosen['n' + b.dataset.q] = n.value; questions(); return; }
+  if (b.dataset.save && db) {
+    const id = b.dataset.save, option = chosen[id] ?? answers[id]?.option ?? '', note = ($('note-' + id)?.value || '').trim();
+    if (!option && !note) return;
+    b.disabled = true;
+    try { await db.doc('answers/' + id).set({ question: id, option, note, at: Date.now() }); }
+    catch (x) { b.disabled = false; b.insertAdjacentHTML('afterend', `<p class="status">${esc(S('saveFailed'))}</p>`); }
+  }
+});
+
+// The arrow keys move between findings, except while typing a note.
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (D.findings.length < 2 || e.target.closest?.('textarea, input, select, [contenteditable]')) return;
+  e.preventDefault();
+  move(e.key === 'ArrowLeft' ? -1 : 1);
+});
+// A note being typed survives a re-render (a language switch, a saved answer).
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  if (id.startsWith('note-')) chosen['n' + id.slice(5)] = e.target.value;
+  // Typing a note stops a pending move to the next finding.
+  if (id.startsWith('fnote-')) {
+    clearTimeout(advance); unsend(); const d = draft(id.slice(6)); d.note = e.target.value; d.at = Date.now(); keep();
+    // A note alone makes a draft to submit; the button follows without a re-render that would move the caret.
+    const b = $('submit'); if (b) { const [label, off] = submitState(); b.innerHTML = label; b.disabled = off; }
+  }
+});
+// Drafts changed in another tab are read again.
+addEventListener('storage', e => { if (e.key === DRAFTS || e.key === null) { drafts = load(); questions(); } });
+
+// Open on the first finding still without a ruling, or on the summary when every one has a draft.
+{ const first = D.findings.findIndex(undecided); if (first >= 0) win = first; else if (D.findings.some(f => ready(f.id))) view = 'summary'; }
+
+render();
+const timer = setTimeout(() => { if (dbState === 'wait') { dbState = 'none'; questions(); } }, 10000);
+(async () => {
+  try {
+    db = await window.claude?.use?.('db');
+    if (!db) { dbState = 'none'; clearTimeout(timer); questions(); return; }
+    db.collection('answers').onSnapshot(snap => {
+      clearTimeout(timer); dbState = 'ok'; answers = {};
+      for (const d of snap.docs) answers[d.id] = d.data();
+      // A stored answer replaces a draft only when it says the same; a different draft is unsubmitted work.
+      for (const id of Object.keys(drafts)) if (same(drafts[id], answers[id])) delete drafts[id];
+      keep();
+      questions();
+    }, () => { dbState = 'none'; questions(); });
+    questions();
+  } catch (x) { dbState = 'none'; questions(); }
+})();
+}
+</script>
+</body>
+</html>
