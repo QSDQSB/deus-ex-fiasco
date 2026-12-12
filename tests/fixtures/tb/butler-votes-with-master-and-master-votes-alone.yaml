@@ -1,0 +1,112 @@
+id: tb.butler.votes-with-master-and-master-votes-alone
+title: The Butler and the Master both vote and both votes count; on the next nomination the Master votes and the Butler does not, and nothing is asked or flagged either way
+ruleset: tb
+rules: [TB-BUTLER-VOTES-WITH-MASTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1
+    Soldier, p2 Butler, p3 Ravenkeeper, p4 Virgin, p5 Scarlet Woman, p6 Imp.
+    Night 1: the Butler chooses p1, who becomes the Master. Day 1: p3 nominates
+    p6. TB-BUTLER-VOTES-WITH-MASTER required, "The Butler is offered as a voter
+    like any other player (GEN-VOTE-COUNT); the engine does not narrow the
+    voters by the Master's vote" (en-wiki-butler, Summary, fourth bullet, "It
+    is not the Storyteller's responsibility to monitor the Butler.";
+    zh-wiki-butler, 角色简介). The Master p1 and the Butler p2 both vote, with
+    p3: the Butler votes while the Master votes, as the restriction allows
+    (en-wiki-butler, Summary, second and third bullets), and both count; three
+    of six alive, so p6 is about to die. p4 nominates p5; the Master p1 votes
+    and the Butler does not (permitted, "The Butler does not vote even when the
+    Master does"; "The Butler is never forced to vote."), so the tally is one,
+    with nothing else committed or asked: the engine neither requires nor
+    supplies a Butler vote. p6 stays about to die.
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "Night 1 as in tb.butler-votes-without-master-vote-counted; RecordVote's may_vote is asserted only where the nominee sits last."
+  - "A vote that changes nothing about who is about to die commits only VoteTallied, as in tb.executions-fewer-votes-leave-about-to-die-unchanged."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: virgin, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-BUTLER-CHOICE, prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p1 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p1, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5, p6], nominees: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p6 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p6, may_vote: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Master and the Butler both vote; both votes count.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p6, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p6, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5, p6], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5 } }
+  - note: The Master votes and the Butler does not; one vote, and nothing else.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1], votes: 1, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p5, p6], nominees: [p1, p2, p3, p4] } }

@@ -1,0 +1,105 @@
+id: tb.soldier.drunk-thinks-soldier-dies-to-imp
+title: The Imp attacks the Drunk who thinks they are the Soldier; with no Soldier ability, the Drunk dies
+ruleset: tb
+rules: [TB-SOLDIER-MALFUNCTION, TB-IMP-KILLS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75): p1 the
+    Drunk who thinks they are the Soldier, p2 Virgin, p3 Slayer, p4 Mayor, p5
+    Scarlet Woman, p6 Imp. The Drunk is the Outsider. Night 1: the Soldier does
+    not wake, so neither does the Drunk (as in
+    tb.drunk.thinks-soldier-not-woken-first-night), and nobody else here has a
+    first-night entry; six players get no Minion or Demon info. Day 1: no
+    nominations. Night 2: the Imp attacks p1. TB-SOLDIER-MALFUNCTION
+    interactions: "The Drunk who thinks they are the Soldier has no Soldier
+    ability at all (TB-DRUNK-IS-THE-DRUNK)", and its forbidden, "Applying
+    TB-SOLDIER-SAFE to a Soldier who is drunk or poisoned at the moment of the
+    attack"; its required, "The attack resolves under TB-IMP-KILLS as for any
+    other player" (en-wiki-soldier, Examples, second example, "The Soldier dies,
+    because they have no ability while poisoned."; zh-wiki-soldier, 范例). So p1,
+    alive and unprotected, dies of the attack (TB-IMP-KILLS), as its own event;
+    their character stays the Drunk and what they think they are stays the
+    Soldier. Dawn announces the death.
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75), the Drunk counting as the Outsider; `players` is the seating; nothing here depends on direction."
+  - "The view's `thinks` serialises as the bare character id, so the Drunk's shows as soldier."
+  - "Died and DeathAnnounced are matched without their rules; the death is announced after Dawn."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: slayer, p4: mayor, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk has no Soldier ability, so the attack kills them.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: soldier, alignment: Good, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }

@@ -1,0 +1,118 @@
+id: tb.poisoner.self-poisoned-until-next-dusk
+title: A Poisoner who chooses themself is poisoned through day 1, the poisoning ends at the next dusk with reason Dusk, and the healthy Poisoner chooses again
+ruleset: tb
+rules: [TB-POISONER-CHOOSES-SELF, TB-POISONER-POISONS, TB-POISONER-ENDS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Poisoner, p2 Soldier, p3 Virgin, p4 Slayer, p5 Imp. Night 1: the Poisoner is
+    the only first-night entry (zh-wiki-night-order, 首个夜晚). "any player"
+    includes the Poisoner (TB-POISONER-CHOICE permitted; D66), so p1 is an
+    option. p1 chooses themself: the choice, then the poisoning, as two events
+    in that order (TB-POISONER-POISONS forbidden, "Treating the choice and the
+    poisoning as one fact"; D68). TB-POISONER-CHOOSES-SELF (house rule D66 with
+    D68): the Poisoner is poisoned like any chosen player, and the loss of the
+    ability that follows does not end that poisoning (forbidden), so no
+    PoisonEnded follows the poisoning and the view shows p1 poisoned by p1
+    through dawn and day 1 ("for that night and the entire next day",
+    en-wiki-poisoner, Summary; zh-wiki-poisoner, 角色简介). TB-POISONER-ENDS
+    (en-wiki-poisoner, How to Run, "Each dusk, the poisoned player becomes
+    healthy"; zh-wiki-poisoner, 移除时机, "白天阶段结束时"): at the dusk of night 2
+    the poisoning ends with reason Dusk, and the Poisoner, now healthy and
+    alive, is asked to choose again (TB-POISONER-CHOICE, "Each night").
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating and clockwise is increasing seat (D61); nothing here depends on direction."
+  - "PoisonerChooses is a PlayerAction citing TB-POISONER-CHOICE with every player as an option in seat order; PoisonerChose, PoisonedByPoisoner and PoisonEnded cite the rule their doc comments name, as tb.imp.self-kill-poisoner-becomes-imp assumes."
+  - "The self-poisoning's events cite TB-POISONER-POISONS, the rule PoisonedByPoisoner's doc comment names; whether the engine also cites TB-POISONER-CHOOSES-SELF there is not asserted, so the rules of that event are not matched."
+  - "At the signal for night 2, DayEnded, Dusk and PoisonEnded come in that order, as in tb.imp.self-kill-poisoner-becomes-imp."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: soldier, p3: virgin, p4: slayer, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner chooses themself and is poisoned; losing the ability does not end it.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p1 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: poisoner, alignment: Evil, life: Alive, poisoned_by: p1 }
+          - { player: p2, poisoned_by: null }
+          - { player: p3, poisoned_by: null }
+          - { player: p4, poisoned_by: null }
+          - { player: p5, poisoned_by: null }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Poisoner is still poisoned at the end of day 1.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive, poisoned_by: p1 }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+  - note: At dusk the self-poisoning ends with reason Dusk, and the healthy Poisoner chooses again.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p1, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, life: Alive, poisoned_by: null }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }

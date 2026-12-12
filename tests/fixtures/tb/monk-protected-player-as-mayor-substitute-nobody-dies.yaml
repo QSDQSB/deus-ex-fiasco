@@ -1,0 +1,121 @@
+id: tb.monk.protected-player-as-mayor-substitute-nobody-dies
+title: The Imp attacks the Mayor and the Storyteller chooses the Monk-protected player to die instead; the protected player does not die and nobody dies that night
+ruleset: tb
+rules: [TB-MONK-PROTECTS, TB-MAYOR-REDIRECT-CANNOT-DIE, TB-MAYOR-SUBSTITUTE, TB-MAYOR-REDIRECT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Monk, p2 Mayor, p3 Virgin, p4 Scarlet Woman, p5 Imp. Night 1 has no
+    first-night entry here; day 1 has no nominations. Night 2 (zh-wiki-night-order,
+    其他夜晚): the Monk chooses p3, who is protected (TB-MONK-PROTECTS). The Imp
+    attacks the unprotected, sober Mayor, who would die, so the Storyteller is
+    asked (TB-MAYOR-REDIRECT) with every other player as an option. The
+    Storyteller chooses p3. TB-MAYOR-REDIRECT-CANNOT-DIE (en-wiki-mayor, Summary,
+    sixth bullet, "If the Demon attacks the Mayor, and the Storyteller instead
+    chooses a dead player, the Soldier, or a player protected by the Monk, that
+    player does not die tonight."; zh-wiki-mayor, 角色简介): p3 is treated as the
+    target of the Imp's attack (TB-MAYOR-SUBSTITUTE), is safe from the Demon
+    (TB-MONK-PROTECTS interaction, "A protected player whom the Storyteller
+    chooses to die in the Mayor's place does not die"), and the Mayor does not
+    die after all (forbidden). The redirection is still recorded. At dawn the
+    protection ends and nobody died is announced; all five are alive.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating; nothing here depends on direction."
+  - "MayorWouldDie cites TB-MAYOR-REDIRECT, its kind not asserted, its options in seat order, as in tb.mayor.redirect-substitute-dies."
+  - "After SubstituteDies, MayorDeathRedirected is committed and no Died follows, as in tb.mayor.redirect-to-soldier-nobody-dies; then Dawn, ProtectionEnded and NobodyDiedAnnounced, in the order of tb.monk.protects-attacked-player-nobody-dies."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: mayor, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p3 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p3, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The unprotected Mayor would die; the Storyteller is asked.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p2, options: [p1, p3, p4, p5] } }
+  - note: The protected p3 is chosen in the Mayor's place; p3 does not die and neither does the Mayor.
+    input:
+      decision: { rule: TB-MAYOR-REDIRECT }
+      answer: { type: SubstituteDies, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p2, substitute: p3 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p3, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: mayor, life: Alive }
+          - { player: p3, character: virgin, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
