@@ -116,6 +116,7 @@ dependencies = [
  "clocktower-harness",
  "clocktower-runtime",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

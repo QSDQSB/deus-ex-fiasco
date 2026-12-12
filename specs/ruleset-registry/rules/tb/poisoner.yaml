@@ -31,7 +31,8 @@
     - Recording no player, or more than one.
   interactions:
     - The effect of the choice is TB-POISONER-POISONS, or nothing under TB-POISONER-MALFUNCTION.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-POISONS
   ruleset: tb
@@ -58,7 +59,8 @@
   interactions:
     - Ends under TB-POISONER-ENDS.
     - If the Poisoner loses their ability before dusk by becoming drunk or poisoned, the chosen player is no longer poisoned (en-wiki-abilities, "Or if Julian poisons Amy, and then Evin poisons Julian, then Amy is no longer poisoned."). That is the general rule of abilities and is registered there, not here; whether the poisoning resumes if the Poisoner becomes sober and healthy again before dusk is also for that general rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-ENDS
   ruleset: tb

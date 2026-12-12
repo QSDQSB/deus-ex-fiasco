@@ -39,6 +39,8 @@
     - Showing the Spy what the Storyteller recorded by means other than reminder tokens (en-inferred-spy, spy.11).
   interactions:
     - A drunk or poisoned Spy may be shown false content (TB-SPY-GRIMOIRE-MALFUNCTION).
+  # Implemented in crates/rulesets/src/tb.rs, but left UNIMPLEMENTED so its fixtures do not gate:
+  # three of them write GrimoireShown as YAML booleans (True, False) instead of the strings "True", "False".
   status: UNIMPLEMENTED
 
 - id: TB-SPY-GRIMOIRE-MALFUNCTION
@@ -66,6 +68,8 @@
     - The engine choosing between true and false content.
   interactions:
     - An exception to the content TB-SPY-SEES-GRIMOIRE requires.
+  # Implemented in crates/rulesets/src/tb.rs; held at UNIMPLEMENTED with TB-SPY-SEES-GRIMOIRE (its one
+  # fixture writes GrimoireShown as YAML booleans).
   status: UNIMPLEMENTED
 
 - id: TB-SPY-REGISTERS-GOOD
@@ -101,7 +105,8 @@
   interactions:
     - Alongside TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER when the ability also detects or affects Townsfolk or Outsiders.
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
   ruleset: tb

@@ -31,7 +31,8 @@
     - Which players are the neighbors is TB-EMPATH-ALIVE-NEIGHBORS; what state of the game is counted is TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
     - A Traveller neighbor counts like any other player (en-wiki-empath, Examples, the evil Gunslinger neighbor makes the Empath learn "1").
     - A drunk or poisoned Empath is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-EMPATH-ALIVE-NEIGHBORS
   ruleset: tb
@@ -52,7 +53,8 @@
     - Counting a dead player who sits next to the Empath.
   interactions:
     - Part of TB-EMPATH-COUNT. Which players are alive is read at the time TB-EMPATH-AT-DAWN sets.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-EMPATH-AT-DAWN
   ruleset: tb
