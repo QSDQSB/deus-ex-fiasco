@@ -1,0 +1,103 @@
+id: tb.drunkenness.poisoned-empath-shown-false-number
+title: A poisoned Empath is still woken, not told, offered every number, and may be shown a false one
+ruleset: tb
+rules:
+  - GEN-DRUNK-POISON-NO-ABILITY
+  - GEN-DRUNK-POISON-NOT-TOLD
+  - GEN-DRUNK-POISON-FALSE-INFO
+  - GEN-PHASE-DUSK
+  - TB-POISONER-CHOICE
+  - TB-POISONER-POISONS
+  - TB-EMPATH-COUNT
+  - TB-EMPATH-ALIVE-NEIGHBORS
+  - TB-DRUNK-ACTS-AS-TOWNSFOLK
+  - TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats 1 to 6: p1 Empath, p2 Mayor, p3 the Drunk who thinks
+    they are the Fortune Teller, p4 Poisoner, p5 Soldier, p6 Imp. Clockwise is
+    increasing seat (D61), so the Empath's alive neighbors are p2 clockwise and
+    p6 counterclockwise (TB-EMPATH-ALIVE-NEIGHBORS); the Mayor is good and the
+    Imp evil, so the true count is 1. The night starts only on the
+    Storyteller's signal that eyes are closed, the first night included
+    (GEN-PHASE-DUSK; zh-wiki-night-order, 首个夜晚, 黄昏 "检查所有玩家是否闭上眼睛"),
+    so the opening advance asks CloseEyes for night 1 and commits nothing; the
+    answer commits Dusk for night 1. Six players, so no Minion or Demon info;
+    the first-night order (zh-wiki-night-order, D26) then wakes the Poisoner
+    (投毒者), the Empath (共情者) and the Fortune Teller (占卜师). The Poisoner's
+    player chooses p1, who becomes poisoned (TB-POISONER-CHOICE,
+    TB-POISONER-POISONS; two events). en-wiki-states, Drunkenness and Poisoning:
+    "A drunk or poisoned player has no ability." and "Do not tell them they are
+    drunk or poisoned! Instead, act just like they're sober and healthy." (zh-wiki-important-details,
+    三、3, "不要告诉玩家他醉酒或是中毒了！取而代之的是，让他们以清醒和健康的状态来执行行动。"),
+    so p1 is woken at the Empath's place with the Empath's prompt, about the
+    same neighbors, and no event tells p1 of the poisoning. "If their ability
+    gives them information, you can give them incorrect information. For
+    example, a drunk Empath still wakes each night and gets shown a finger
+    signal, but you can show the wrong number of fingers." (zh, "你可以给出错误的信息"),
+    with the ruling under drunkenness-and-poisoning.2 (may, not must), so the
+    Storyteller is offered every number the Empath's ability can give, 0, 1 and
+    2 (TB-EMPATH-COUNT, "0, 1, or 2"), and the false 0 is accepted and recorded
+    as shown. 3 is not a number the ability can give and is refused. The night
+    then goes on to the Drunk who thinks they are the Fortune Teller, woken as
+    the Fortune Teller (TB-DRUNK-ACTS-AS-TOWNSFOLK), who has no Red Herring, so
+    none was asked at setup (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal setup; the distribution table is not in the pinned text consulted.
+  - "`players` is the seat order, seats numbered 1 to 6."
+  - The opening advance asks CloseEyes for night 1 before anything else, as GEN-PHASE-DUSK requires for every night; no Red Herring is asked because the only Fortune Teller is the Drunk. Earlier tb fixtures, written before the phase vocabulary existed, expect the first night's first act on the opening advance instead; one of the two is wrong and GEN-PHASE-DUSK says which.
+  - The options of EmpathLearns are listed in ascending order.
+  - Decision kinds are asserted only where the vocabulary states them (CloseEyes is a PhaseControl decision); the rule ids cited by events and decisions are not asserted. The Poisoner's legal targets are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: mayor, p3: drunk, p4: poisoner, p5: soldier, p6: imp }
+  drunk: [{ player: p3, townsfolk: fortuneteller }]
+steps:
+  - note: The first night starts only when the Storyteller says eyes are closed.
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { prompt: { type: CloseEyes, night: 1 } }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: Dusk, night: 1 }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - note: The Poisoner poisons the Empath. Nothing tells the Empath; they are woken as usual and every number is offered.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [0, 1, 2] }
+  - note: False information is still information of the ability's form; 3 is not.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true count is 1; the Storyteller shows 0.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 0 }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p3 }

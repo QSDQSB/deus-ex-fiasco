@@ -1,0 +1,99 @@
+id: tb.drunkenness.poisoned-spy-no-registration
+title: A poisoned Spy has no ability, so it registers as nothing but evil to the Empath, and may be shown a false Grimoire
+ruleset: tb
+rules:
+  - GEN-DRUNK-POISON-NO-ABILITY
+  - GEN-DRUNK-POISON-TARGET-NORMAL
+  - GEN-DRUNK-POISON-NOT-TOLD
+  - GEN-DRUNK-POISON-FALSE-INFO
+  - GEN-PHASE-DUSK
+  - TB-POISONER-CHOICE
+  - TB-POISONER-POISONS
+  - TB-EMPATH-COUNT
+  - TB-EMPATH-ALIVE-NEIGHBORS
+  - TB-SPY-REGISTERS-GOOD
+  - TB-SPY-SEES-GRIMOIRE
+  - TB-SPY-GRIMOIRE-MALFUNCTION
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats 1 to 6: p1 Empath, p2 Spy, p3 Imp, p4 Poisoner, p5
+    Soldier, p6 Mayor. Clockwise is increasing seat (D61): the Empath's alive
+    neighbors are p2 (clockwise) and p6 (counterclockwise). First night
+    (zh-wiki-night-order, 首个夜晚, D26): 黄昏 (CloseEyes and Dusk,
+    GEN-PHASE-DUSK), no Minion or Demon info with six players, then 投毒者,
+    共情者, 间谍. The Poisoner's player chooses the Spy, who becomes poisoned; no
+    registration is asked for the Poisoner's choice, whose effect is the same
+    on every player (D65). The Spy's registering as good is part of the Spy's
+    ability: it is the Spy's ability line (en-wiki-spy, "You might register as
+    good & as a Townsfolk or Outsider, even if dead."; zh-wiki-spy, 角色能力),
+    as TB-SPY-REGISTERS-WHEN-DEAD's timing also reads it;
+    and "A drunk or poisoned player has no ability" (en-wiki-states;
+    zh-wiki-important-details, 三、3, "醉酒或中毒的玩家会失去能力。"). So the
+    poisoned Spy cannot register as good: the Empath, whose own ability works
+    normally on a poisoned player (GEN-DRUNK-POISON-TARGET-NORMAL), detects the
+    Spy's actual alignment, evil, and nothing about the Spy's registration is
+    left to decide, so nothing is asked (D65: registration is asked only when
+    the outcome depends on it). The Mayor is good, so the count is 1, the only
+    legal number for the sober Empath (D4); 0, which would count the Spy as
+    good, is refused. Then the poisoned Spy is still woken and shown the
+    Grimoire (GEN-DRUNK-POISON-NOT-TOLD; TB-SPY-SEES-GRIMOIRE), and because it
+    is poisoned the Storyteller may show it as it stands or false content
+    (TB-SPY-GRIMOIRE-MALFUNCTION, en-inferred-spy spy.6 with zh-wiki-spy 规则细节;
+    GEN-DRUNK-POISON-FALSE-INFO), so both True and False are offered.
+assumptions:
+  - A six-player game with two Minions (the Spy and the Poisoner), one Demon and three Townsfolk is accepted as a setup. The distribution table is not in the pinned text consulted and no registered rule checks it; if the engine refuses this setup, that refusal cites no registered rule and is the point to check first.
+  - "`players` is the seat order, seats numbered 1 to 6."
+  - CloseEyes is asked first on the first night (GEN-PHASE-DUSK; see tb.drunkenness.poisoned-empath-shown-false-number).
+  - With no ability to register otherwise, the Spy's alignment registration is not asked at all, rather than asked with Evil as its only option. D4 makes a forced choice a pending decision only where a rule gives the Storyteller a choice; here the rule that gives it (TB-SPY-REGISTERS-GOOD) belongs to an ability the poisoned Spy does not have.
+  - The options of ShowSpyGrimoire are listed True, then False, the order the vocabulary declares them.
+  - Kinds and rule ids are not asserted, except that CloseEyes is a PhaseControl decision.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: spy, p3: imp, p4: poisoner, p5: soldier, p6: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { prompt: { type: CloseEyes, night: 1 } }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: Dusk, night: 1 }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - note: The Poisoner poisons the Spy, the Empath's clockwise neighbor. No registration is asked, and none before the Empath's number.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p2 }
+        - event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [1] }
+  - note: 0 would count the poisoned Spy as good, which needs the ability it has lost.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 1 }
+      pending:
+        - prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True", "False"] }

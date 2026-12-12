@@ -1,0 +1,90 @@
+id: tb.drunkenness.sober-empath-poisoned-neighbor-true-count
+title: A sober Empath next to a poisoned Imp learns the true count; the neighbor's poisoning allows no false number
+ruleset: tb
+rules:
+  - GEN-DRUNK-POISON-TARGET-NORMAL
+  - GEN-DRUNK-POISON-FALSE-INFO
+  - GEN-PHASE-DUSK
+  - TB-POISONER-CHOICE
+  - TB-POISONER-POISONS
+  - TB-EMPATH-COUNT
+  - TB-EMPATH-ALIVE-NEIGHBORS
+  - TB-DRUNK-ACTS-AS-TOWNSFOLK
+  - TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+provenance:
+  independent: true
+  basis: >-
+    The game of tb.drunkenness.poisoned-empath-shown-false-number, but the
+    Poisoner's player chooses p6, the Imp, who is the Empath's counterclockwise
+    neighbor (D61). en-wiki-states, Drunkenness and Poisoning: "Abilities used
+    on a drunk or poisoned player work normally. For example, an Empath
+    correctly learns the alignment of their drunk neighbors."
+    (zh-wiki-important-details, 三、3, "对醉酒或中毒的玩家所使用的能力仍然会正常生效。例如，共情者会正确地得知与他邻近的醉酒玩家的阵营。").
+    The Empath p1 is sober and healthy, so the false-information allowance does
+    not apply (GEN-DRUNK-POISON-FALSE-INFO, forbidden: allowing false
+    information because the player the ability looks at is drunk or poisoned;
+    the ruling under drunkenness-and-poisoning.4 ties it to the ability's own
+    owner). Poisoning is not an alignment, so the poisoned Imp is still evil and
+    the Mayor good: the only legal number is the true count 1 (TB-EMPATH-COUNT,
+    forbidden: another number while the Empath is sober and healthy and no
+    neighbor may register otherwise), still a pending decision (D4). 0 and 2
+    are refused; 1 is accepted and the night goes on to the Drunk who thinks
+    they are the Fortune Teller.
+assumptions:
+  - The assumptions of tb.drunkenness.poisoned-empath-shown-false-number (legal six-player setup, seat order, CloseEyes asked first on the first night, kinds and rule ids not asserted).
+  - Neither the Mayor nor the Imp may register as another alignment; no registration rule for either is registered.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: mayor, p3: drunk, p4: poisoner, p5: soldier, p6: imp }
+  drunk: [{ player: p3, townsfolk: fortuneteller }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { prompt: { type: CloseEyes, night: 1 } }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: Dusk, night: 1 }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - note: The Poisoner poisons the Imp, the Empath's neighbor.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p6 }
+        - event: { type: PoisonedByPoisoner, player: p6, poisoner: p4 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [1] }
+  - note: The poisoned Imp is still evil to the Empath.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The neighbor's poisoning does not let the Storyteller give a sober Empath a false number.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 1 }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p3 }

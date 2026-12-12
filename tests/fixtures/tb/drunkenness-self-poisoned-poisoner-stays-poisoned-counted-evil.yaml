@@ -1,0 +1,89 @@
+id: tb.drunkenness.self-poisoned-poisoner-stays-poisoned-counted-evil
+title: A Poisoner who poisons themself stays poisoned on losing the ability, and a sober Empath still counts them as evil
+ruleset: tb
+rules:
+  - GEN-DRUNK-POISON-NO-ABILITY
+  - GEN-DRUNK-POISON-TARGET-NORMAL
+  - GEN-PHASE-DUSK
+  - TB-POISONER-CHOICE
+  - TB-POISONER-POISONS
+  - TB-EMPATH-COUNT
+  - TB-EMPATH-ALIVE-NEIGHBORS
+  - TB-DRUNK-ACTS-AS-TOWNSFOLK
+  - TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand. Seats 1 to 6: p1 Empath, p2 Poisoner, p3 the Drunk who
+    thinks they are the Fortune Teller, p4 Mayor, p5 Soldier, p6 Imp. Clockwise
+    is increasing seat (D61), so the Empath's alive neighbors are p2 and p6,
+    both evil: the true count is 2. First night as in
+    tb.drunkenness.poisoned-empath-shown-false-number: CloseEyes, Dusk, then the
+    Poisoner, the Empath and the Fortune Teller (zh-wiki-night-order, D26). The
+    Poisoner's player chooses themself; "any player" includes the Poisoner
+    (D66). The choice and the poisoning are two events in that order
+    (TB-POISONER-POISONS; D68). Once poisoned, p2 has no ability
+    (GEN-DRUNK-POISON-NO-ABILITY, en-wiki-states, "A drunk or poisoned player
+    has no ability."), but by D66 and D68 losing the ability does not reach back
+    and undo the poisoning that caused it: p2 is poisoned until dusk, so no
+    PoisonEnded event follows. The Empath is sober and healthy, and abilities
+    used on a poisoned player work normally (GEN-DRUNK-POISON-TARGET-NORMAL;
+    en-wiki-states, "an Empath correctly learns the alignment of their drunk
+    neighbors"; zh-wiki-important-details, 三、3, "对醉酒或中毒的玩家所使用的能力仍然会正常生效"):
+    the poisoned Poisoner is still evil, so the only legal number is 2 (D4).
+    1, which would count the poisoned Minion as not evil, is refused.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal setup; seats numbered 1 to 6 in `players` order.
+  - CloseEyes is asked first on the first night (GEN-PHASE-DUSK; see tb.drunkenness.poisoned-empath-shown-false-number).
+  - D66 is applied as decided in specs/decisions.md; this worktree's poisoner.yaml does not yet carry it as a house rule entry, so no rule id for it is cited.
+  - Kinds and rule ids are not asserted, except that CloseEyes is a PhaseControl decision.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: poisoner, p3: drunk, p4: mayor, p5: soldier, p6: imp }
+  drunk: [{ player: p3, townsfolk: fortuneteller }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { prompt: { type: CloseEyes, night: 1 } }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: Dusk, night: 1 }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p2 }
+  - note: The Poisoner chooses themself. They are poisoned, and the poisoning does not end because they lost the ability.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p2 } }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p2, target: p2 }
+        - event: { type: PoisonedByPoisoner, player: p2, poisoner: p2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [2] }
+  - note: The poisoned Poisoner is still evil to the sober Empath.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 2 }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p3 }

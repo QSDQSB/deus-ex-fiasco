@@ -1,0 +1,73 @@
+id: tb.drunkenness.poisoned-empath-shown-true-number
+title: The Storyteller need not give a poisoned Empath false information; the true number is accepted
+ruleset: tb
+rules:
+  - GEN-DRUNK-POISON-FALSE-INFO
+  - GEN-DRUNK-POISON-NOT-TOLD
+  - GEN-PHASE-DUSK
+  - TB-POISONER-CHOICE
+  - TB-POISONER-POISONS
+  - TB-EMPATH-COUNT
+  - TB-EMPATH-ALIVE-NEIGHBORS
+  - TB-DRUNK-ACTS-AS-TOWNSFOLK
+  - TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+provenance:
+  independent: true
+  basis: >-
+    The game and the first three steps of
+    tb.drunkenness.poisoned-empath-shown-false-number. en-wiki-states,
+    Drunkenness and Poisoning: "You're not required to give incorrect info, but
+    you can" (zh-wiki-important-details, 三、3, "你并非一定要给出错误信息，但你可以这么做"),
+    and the ruling under drunkenness-and-poisoning.2: the Storyteller may, but
+    need not, give a drunk or poisoned player false information.
+    GEN-DRUNK-POISON-FALSE-INFO forbids requiring false information. So the
+    true count, 1 (p2 the Mayor is good, p6 the Imp evil), is accepted for the
+    poisoned Empath, recorded as shown, and the night goes on exactly as after
+    a false number, to the Drunk who thinks they are the Fortune Teller.
+assumptions:
+  - The assumptions of tb.drunkenness.poisoned-empath-shown-false-number (legal six-player setup, seat order, CloseEyes asked first on the first night, ascending options, kinds and rule ids not asserted).
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: mayor, p3: drunk, p4: poisoner, p5: soldier, p6: imp }
+  drunk: [{ player: p3, townsfolk: fortuneteller }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { prompt: { type: CloseEyes, night: 1 } }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: Dusk, night: 1 }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p4 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p4 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p4, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [0, 1, 2] }
+  - note: The true count is shown to the poisoned Empath.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 1 }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p3 }
