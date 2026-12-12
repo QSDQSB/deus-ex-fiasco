@@ -50,6 +50,9 @@ pub struct Row {
     pub waiting_on_owner: bool,
     pub pending_findings: Vec<Value>,
     pub rules: Vec<String>,
+    /// Some rule has an independent fixture and is not yet implemented to pass it, so
+    /// an implementer can start before every rule has a fixture (D59).
+    pub implementable: bool,
 }
 
 /// The lowest step any rule has reached; a row with no rules waits on its findings.
@@ -150,6 +153,7 @@ pub fn rows(
         waiting_on_owner: false,
         pending_findings: pending(g),
         rules: Vec::new(),
+        implementable: false,
     };
 
     for (script, title) in SCRIPTS {
@@ -217,6 +221,9 @@ pub fn rows(
             }
         }
         row.step = step_of(&ledger, &independent, row.pending_findings.len());
+        row.implementable = ledger
+            .iter()
+            .any(|r| step_of(&[r], &independent, 0) == Step::Fixtures);
         row.waiting_on_owner = !row.pending_findings.is_empty()
             || ledger
                 .iter()

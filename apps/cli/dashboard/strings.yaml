@@ -173,6 +173,8 @@ next:
   fixtures_why: {en: Its rules are registered and some have no independent fixture., zh: 规则已登记，部分尚无独立用例。}
   implement_what: {en: "Implement the rules of {row}", zh: "实现 {row} 的规则"}
   implement_why: {en: Its rules have fixtures., zh: 规则已有用例。}
+  implement_some_what: {en: "Implement the rules of {row} that have fixtures, and add the vocabulary its other rules need", zh: "实现 {row} 中已有用例的规则，并补充其余规则所需的词汇"}
+  implement_some_why: {en: "Some of its rules have fixtures; fixtures for the rest wait on vocabulary, the implementer's step.", zh: "部分规则已有用例；其余规则的用例需要先补充词汇，这是实现者的步骤。"}
   review_what: {en: "Review the rules of {row}", zh: "复核 {row} 的规则"}
   review_why: {en: "Implemented with passing fixtures, and merged into origin/main.", zh: 已实现、用例通过，且已合并入 origin/main。}
   kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
