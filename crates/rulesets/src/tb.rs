@@ -132,8 +132,9 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     }
     if choice.target == poisoner.id {
         return Some(unsupported(
-            Some("TB-POISONER-POISONS"),
-            "The Poisoner chose themself; the rules do not settle what follows. Storyteller, decide. / 投毒者选择了自己；规则未明确其后果。请说书人裁定。",
+            // shortcut: D66 (with D68) settles this; resolve it once an independent fixture covers it.
+            Some("TB-POISONER-CHOOSES-SELF"),
+            "The Poisoner chose themself (house rule D66): not implemented until a fixture covers it. Storyteller, decide. / 投毒者选择了自己（房规 D66）：在有测试用例覆盖之前尚未实现。请说书人裁定。",
         ));
     }
     let Some(target) = state.player(&choice.target) else {
@@ -144,8 +145,9 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     };
     if target.is("spy") || target.is("recluse") {
         return Some(unsupported(
-            Some("TB-POISONER-POISONS"),
-            "The Poisoner chose a player who may register otherwise; whether that is asked is not settled. Storyteller, decide. / 投毒者选择了一名可能以不同方式登记的玩家；是否需要就此询问尚无定论。请说书人裁定。",
+            // shortcut: D65 settles this (nothing is asked); resolve it once an independent fixture covers it.
+            Some("TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS"),
+            "The Poisoner chose the Spy or the Recluse, so no registration is asked (house rule D65), but this is not implemented until a fixture covers it. Storyteller, decide. / 投毒者选择了间谍或陌客，因此不询问登记（房规 D65）；但在有测试用例覆盖之前尚未实现。请说书人裁定。",
         ));
     }
     Some(commit(
@@ -160,8 +162,9 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
 fn empath_turn(state: &State, empath: &PlayerState) -> TbStep {
     let Some((clockwise, counterclockwise)) = state.alive_neighbors(&empath.id) else {
         return unsupported(
-            Some("TB-EMPATH-ALIVE-NEIGHBORS"),
-            "The Empath does not have two different alive neighbors; the rules do not settle the count. Storyteller, decide. / 共情者没有两名不同的存活邻座；规则未明确此时的计数。请说书人裁定。",
+            // shortcut: D67 settles the one-neighbour case; resolve it once an independent fixture covers it.
+            Some("TB-EMPATH-ONE-ALIVE-NEIGHBOR"),
+            "The Empath's closest alive player is the same in both directions, or there is none (house rule D67): not implemented until a fixture covers it. Storyteller, decide. / 共情者两侧最近的存活玩家为同一人或不存在（房规 D67）：在有测试用例覆盖之前尚未实现。请说书人裁定。",
         );
     };
     let prompt = |options: Vec<u8>| {
@@ -201,7 +204,7 @@ fn registered_to_empath(
     if neighbor.is("recluse") {
         return Err(unsupported(
             None,
-            "The Recluse's registration is not implemented. / 隐士的登记方式尚未实现。",
+            "The Recluse's registration is not implemented. / 陌客的登记方式尚未实现。",
         ));
     }
     if !neighbor.is("spy") {

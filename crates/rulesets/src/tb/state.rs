@@ -91,7 +91,7 @@ pub struct Choice {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct State {
-    /// In seat order; each next player sits clockwise of the one before.
+    /// In seat order; each next player sits clockwise of the one before (D61).
     pub players: Vec<PlayerState>,
     pub choices: Vec<Choice>,
     /// Players whose night action is done this night.
