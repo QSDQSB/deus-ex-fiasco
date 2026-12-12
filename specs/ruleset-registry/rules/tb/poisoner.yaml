@@ -131,4 +131,5 @@
   interactions:
     - A later, separate act can still end it, as for any poisoning by the Poisoner (TB-POISONER-POISONS, interactions; TB-POISONER-ENDS).
     - "\"Any player\" at night includes the chooser (en-inferred-important-details, how-abilities-work-and-when-they-stop-working.5), and a poisoned Poisoner loses their ability, which would end the poisoning (TB-POISONER-POISONS, interactions); the pinned texts go round in a circle there. This local ruling breaks it, and is not an official rule."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

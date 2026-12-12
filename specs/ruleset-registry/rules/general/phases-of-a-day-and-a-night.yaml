@@ -32,7 +32,8 @@
     - Two nights or two days in a row, or a game that begins with a day.
   interactions:
     - A night begins at dusk (GEN-PHASE-DUSK) and ends at dawn (GEN-PHASE-DAWN); a day begins just after that dawn and ends after its execution, or at the next dusk if it has none (GEN-EXEC-ENDS-DAY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-DUSK
   ruleset: tb
@@ -57,7 +58,8 @@
   interactions:
     - TB-POISONER-ENDS ends the Poisoner's poisoning at dusk.
     - Dusk follows the end of the day (GEN-EXEC-ENDS-DAY); the two are separate events.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-NIGHT-ORDER
   ruleset: tb
@@ -83,7 +85,8 @@
   interactions:
     - A dead player is not woken (GEN-DEATH-NOT-WOKEN); a drunk or poisoned one is (GEN-DRUNK-POISON-NOT-TOLD).
     - Each character's own entry says when in the night order it acts.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-MINION-INFO
   ruleset: tb
@@ -108,7 +111,8 @@
     - Giving Minion info with fewer than seven players, or on any night but the first.
   interactions:
     - How a player registers to this information (for example the Spy or the Recluse) is the rule of that character.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-DEMON-INFO
   ruleset: tb
@@ -131,7 +135,8 @@
   forbidden:
     - Showing a character that is in play, an evil character, or other than three characters.
     - Giving Demon info with fewer than seven players, or on any night but the first.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-DAWN
   ruleset: tb
@@ -152,7 +157,8 @@
     - Reaching dawn while an entry of the night order before it is unresolved.
   interactions:
     - The announcements at dawn are GEN-PHASE-DAWN-ANNOUNCE and GEN-PHASE-DAWN-NOBODY-DIED.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-PHASE-DAWN-ANNOUNCE
   ruleset: tb
@@ -200,4 +206,5 @@
     - The players are told that nobody died, as its own event naming the night.
   forbidden:
     - Saying why nobody died.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

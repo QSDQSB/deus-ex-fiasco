@@ -78,7 +78,8 @@
     - The player is still woken and asked as if they had their ability (GEN-DRUNK-POISON-NOT-TOLD).
     - Information their ability gives may be false (GEN-DRUNK-POISON-FALSE-INFO).
     - An ability that keeps working after death is still lost to drunkenness or poisoning (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."; GEN-DEATH-KEEPS-ABILITY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-NOT-TOLD
   ruleset: tb
@@ -97,7 +98,8 @@
     - Nothing delivered to the player says they are drunk or poisoned (en-wiki-glossary, Drunk, "Drunk players do not know they are drunk.").
   forbidden:
     - Skipping a drunk or poisoned player's wake or decision because their ability has no effect.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-FALSE-INFO
   ruleset: tb
@@ -124,7 +126,8 @@
   forbidden:
     - Requiring false information, or choosing it for the Storyteller.
     - Allowing false information because the player the ability looks at is drunk or poisoned; abilities used on a drunk or poisoned player work normally (GEN-DRUNK-POISON-TARGET-NORMAL).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-TARGET-NORMAL
   ruleset: tb
@@ -142,7 +145,8 @@
     - Such an ability works as it would on a sober and healthy player; for example an Empath correctly learns the alignment of a drunk neighbor.
   forbidden:
     - Weakening or falsifying an ability because the player it is used on is drunk or poisoned.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-NO-CANCEL
   ruleset: tb

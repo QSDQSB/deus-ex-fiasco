@@ -31,7 +31,8 @@
     - The Storyteller chooses when to call for nominations.
   forbidden:
     - Accepting a nomination at night, or during the day before nominations are opened, or after they close (GEN-NOM-CLOSE) or the day ends (GEN-EXEC-ENDS-DAY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-NOMINATION
   ruleset: tb
@@ -52,7 +53,8 @@
     - Treating a nomination as an execution or as making the nominee about to die; that takes the vote (GEN-EXEC-ABOUT-TO-DIE).
   interactions:
     - Some characters react to being nominated (the Virgin); that is their own rule, triggered by this event.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-ONCE-EACH
   ruleset: tb
@@ -110,7 +112,8 @@
     - No nomination is accepted while the vote on an earlier nomination has not ended.
   forbidden:
     - Two nominations open at once.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE
   ruleset: tb
@@ -153,4 +156,5 @@
     - Closing nominations without the Storyteller's decision.
   interactions:
     - What follows the close (the execution, or the end of the day without one) is GEN-EXEC-AT-CLOSE.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

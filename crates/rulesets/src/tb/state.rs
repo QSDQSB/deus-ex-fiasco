@@ -89,10 +89,36 @@ pub struct Choice {
     pub resolved: bool,
 }
 
+/// Where the game stands between nights and days (GEN-PHASE-ALTERNATE).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Phase {
+    /// Before the dusk of night 1.
+    Start,
+    /// From the dusk of this night to its dawn.
+    Night(u32),
+    /// From the dawn of the night of the same number.
+    Day(u32, Nominations),
+}
+
+/// Where a day's nominations stand (GEN-NOM-OPEN, GEN-NOM-CLOSE).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Nominations {
+    NotOpened,
+    Open,
+    /// A nomination was made and the vote on it has not ended
+    /// (GEN-NOM-ONE-AT-A-TIME).
+    AwaitingVote,
+    Closed,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct State {
     /// In seat order; each next player sits clockwise of the one before (D61).
     pub players: Vec<PlayerState>,
+    pub phase: Phase,
+    /// Whether Minion info and Demon info were shown on night 1.
+    pub minion_info_shown: bool,
+    pub demon_info_shown: bool,
     pub choices: Vec<Choice>,
     /// Players whose night action is done this night.
     pub acted: BTreeSet<PlayerId>,
@@ -163,6 +189,9 @@ impl State {
         if problems.is_empty() {
             Ok(State {
                 players,
+                phase: Phase::Start,
+                minion_info_shown: false,
+                demon_info_shown: false,
                 choices: Vec::new(),
                 acted: BTreeSet::new(),
                 registrations: Vec::new(),
@@ -170,6 +199,36 @@ impl State {
         } else {
             Err(problems)
         }
+    }
+
+    /// The players whose character is of `team`, in seat order.
+    fn of_team(&self, wanted: Team) -> Vec<PlayerId> {
+        self.players
+            .iter()
+            .filter(|player| team(&player.character) == Some(wanted))
+            .map(|player| player.id.clone())
+            .collect()
+    }
+
+    pub fn minions(&self) -> Vec<PlayerId> {
+        self.of_team(Team::Minion)
+    }
+
+    pub fn demons(&self) -> Vec<PlayerId> {
+        self.of_team(Team::Demon)
+    }
+
+    /// The script's good characters that are not in play, by id
+    /// (GEN-PHASE-DEMON-INFO).
+    pub fn good_characters_not_in_play(&self) -> Vec<CharacterId> {
+        let mut options: Vec<CharacterId> = SCRIPT
+            .iter()
+            .filter(|(_, team)| matches!(team, Team::Townsfolk | Team::Outsider))
+            .map(|(id, _)| CharacterId(String::from(*id)))
+            .filter(|id| self.players.iter().all(|player| &player.character != id))
+            .collect();
+        options.sort();
+        options
     }
 
     pub fn player(&self, id: &PlayerId) -> Option<&PlayerState> {

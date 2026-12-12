@@ -81,7 +81,8 @@
     - Treating the execution as a death; whether it causes one is GEN-EXEC-KILLS.
   interactions:
     - A character's ability may cause an execution at another time (the Virgin); that execution still counts as the day's one (GEN-EXEC-ONE-PER-DAY) and still ends the day (GEN-EXEC-ENDS-DAY).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-ONE-PER-DAY
   ruleset: tb
@@ -101,7 +102,8 @@
     - A second execution on the same day.
   interactions:
     - Executing a dead player also counts (GEN-EXEC-DEAD-PLAYER).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXEC-KILLS
   ruleset: tb
@@ -207,7 +209,8 @@
     - Accepting a nomination, or any other daytime act, after the day has ended.
   interactions:
     - The next night begins only at dusk (GEN-PHASE-DUSK); the end of the day is not dusk.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXILE-NOT-EXECUTION
   ruleset: tb
