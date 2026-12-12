@@ -568,6 +568,7 @@ Notes from the comparison:
 - English: "put the Drunk's '''IS THE DRUNK''' reminder token by any Townsfolk character token, changing that player's character to the '''Drunk'''."
 - Chinese: "将酒鬼的“是酒鬼”提示标记放置在用于替换的那名镇民角色标记旁，用于提醒那名玩家的角色实际上是酒鬼。"
 - English How to Run says the reminder goes by "any" Townsfolk token and that this changes that player into the Drunk; Chinese How to Run says it goes by the Townsfolk token that was added as the replacement, as a reminder that this player is the Drunk. (The Chinese reminder-token section separately says "one of the Townsfolk tokens".)
+- 中文说明: 英文的“运作方式”说，提示标记放在“任意”一个镇民角色标记旁，并且这会把那名玩家的角色变为酒鬼；中文的“运作方式”说，提示标记放在作为替换加入的那个镇民角色标记旁，用于提醒这名玩家是酒鬼。（中文的提示标记一节另外说的是“其中一个镇民角色标记”。）
 
 **drunk.2** · only in chinese · could change play: possibly
 
@@ -678,6 +679,7 @@ Notes from the comparison:
 - English: "Each dusk, the poisoned player becomes '''healthy'''—remove their '''POISONED''' reminder."
 - Chinese: "移除时机：白天阶段结束时，或投毒者死亡或离场时。"
 - English removes the poison at each dusk (and has one example where the Poisoner becomes the Imp); Chinese additionally says the reminder is removed when the Poisoner dies or leaves play, and words the regular removal as "when the day phase ends".
+- 中文说明: 英文在每个黄昏移除中毒（并有一个投毒者成为小恶魔的例子）；中文另外说，投毒者死亡或离场时也移除该提示标记，并把常规的移除表述为“白天阶段结束时”。
 
 **poisoner.3** · only in chinese · could change play: possibly
 
@@ -691,12 +693,14 @@ Notes from the comparison:
 - English: "Each night, the Poisoner chooses someone to poison for that night and the entire next day."
 - Chinese: "每个夜晚，投毒者会选择一名玩家在当晚的剩余时间和接下来的一整个白天阶段里中毒。"
 - English says poisoned "for that night"; Chinese says "for the rest of that night".
+- 中文说明: 英文说中毒“在当晚”；中文说中毒“在当晚的剩余时间”。
 
 **poisoner.5** · clarification · could change play: unsure
 
 - English: "(e.g. {{Good|Butler}}, {{Good|Chef}} who has gotten their info)"
 - Chinese: "（比如你是[[陌客]]，或者已经给出过信息的[[厨师]]）"
 - As an example of a character "unaffected by poison", English names the Butler; Chinese names the Recluse.
+- 中文说明: 作为“不受中毒影响”的角色的例子，英文举的是管家，中文举的是陌客。
 
 **poisoner.6** · only in english · could change play: possibly
 

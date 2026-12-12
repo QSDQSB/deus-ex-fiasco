@@ -23,7 +23,17 @@ ui:
   recorded: {en: Recorded, zh: 已记录}
   noDb: {en: "Answers cannot be saved in this view; answer in chat instead.", zh: 此视图无法保存答案，请在对话中作答。}
   saveFailed: {en: "Could not save. Try again, or answer in chat.", zh: 保存失败。请重试，或在对话中作答。}
-  queueNote: {en: "Each finding opens its passage in the private repository; the pinned text is not copied here.", zh: 每项差异链接到私有仓库中的原文位置；固定来源的文本不在此转载。}
+  differences: {en: Language differences, zh: 语言差异}
+  countOf: {en: "{n} of {m}", zh: "第 {n} 项，共 {m} 项"}
+  previous: {en: Previous finding, zh: 上一项差异}
+  nextFinding: {en: Next finding, zh: 下一项差异}
+  textEn: {en: English, zh: 英文}
+  textZh: {en: Chinese, zh: 中文}
+  absentEn: {en: Not in the English text, zh: 英文文本中没有}
+  absentZh: {en: Not in the Chinese text, zh: 中文文本中没有}
+  openLine: {en: Open the full entry in the repository, zh: 在仓库中打开完整条目}
+  keys: {en: "Left and right arrow keys move between findings.", zh: 左右方向键可在差异之间切换。}
+  ruling: {en: Save ruling, zh: 保存裁定}
   grid: {en: "Characters, topics and jinxes", zh: 角色、主题与相克规则}
   gridNote: {en: "Each row shows how far its rules have come, step by step. Its open findings follow as links.", zh: 每行逐步显示其规则的进展，其后是尚未裁定的差异链接。}
   near: {en: In the current and next stages, zh: 当前与下一阶段}
@@ -40,6 +50,31 @@ impact:
   "yes": {en: changes play, zh: 会影响游戏}
   possibly: {en: possibly changes play, zh: 也许影响游戏}
   unsure: {en: effect unsure, zh: 影响不确定}
+# The kinds of finding in language-differences.md; `cargo dashboard` refuses a queued finding of another kind.
+kind:
+  only in chinese: {en: Only in the Chinese text, zh: 仅见于中文文本}
+  only in english: {en: Only in the English text, zh: 仅见于英文文本}
+  clarification: {en: Clarification, zh: 澄清}
+  how to run: {en: How to run, zh: 运作方式}
+  ability: {en: Ability, zh: 能力}
+  example: {en: Example, zh: 示例}
+  rule: {en: Rule, zh: 规则}
+  glossary term: {en: Glossary term, zh: 术语}
+# The owner's choices on a finding (D48), with one line on what each means.
+choice:
+  follow-en: {en: Follow English, zh: 依从英文}
+  follow-zh: {en: Follow Chinese, zh: 依从中文}
+  align: {en: Align, zh: 合并}
+  open: {en: Leave open, zh: 暂不裁定}
+  adopt: {en: Adopt, zh: 采纳}
+  reject: {en: Do not adopt, zh: 不采纳}
+choiceHelp:
+  follow-en: {en: The English text applies, zh: 以英文文本为准}
+  follow-zh: {en: The Chinese text applies, zh: 以中文文本为准}
+  align: {en: "Both apply, combined into one rule", zh: 两者都适用，合并为一条规则}
+  open: {en: "The engine asks the Storyteller each time (UNRESOLVED_RULING)", zh: 引擎每次询问说书人（UNRESOLVED_RULING）}
+  adopt: {en: "It applies, though only one text says it", zh: 虽然只有一种文本写明，仍然适用}
+  reject: {en: It does not apply, zh: 不适用}
 steps:
   findings_ruled: {en: Findings ruled, zh: 差异已裁定}
   registered: {en: Rules registered, zh: 规则已登记}

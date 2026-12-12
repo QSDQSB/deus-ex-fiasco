@@ -58,28 +58,64 @@ fn decisions(text: &str, problems: &mut Vec<String>) -> Vec<Value> {
     out
 }
 
+/// A quoted excerpt as plain text: the quotes and a trailing `(file.wiki)` dropped,
+/// and wiki markup reduced to the word it shows (`{{Good|Butler}}` is Butler).
+fn plain(excerpt: &str) -> String {
+    let inner = excerpt
+        .strip_prefix('"')
+        .and_then(|rest| rest.rsplit_once('"'))
+        .map_or(excerpt, |(inner, _)| inner);
+    let mut rest = inner.replace("'''", "").replace("''", "");
+    let mut out = String::new();
+    while let Some(start) = rest.find(['{', '[']) {
+        let close = if rest[start..].starts_with("{{") {
+            "}}"
+        } else if rest[start..].starts_with("[[") {
+            "]]"
+        } else {
+            out.push_str(&rest[..=start]);
+            rest = rest[start + 1..].to_string();
+            continue;
+        };
+        let Some(end) = rest[start..].find(close).map(|end| start + end) else {
+            break;
+        };
+        out.push_str(&rest[..start]);
+        out.push_str(rest[start + 2..end].rsplit('|').next().unwrap_or(""));
+        rest = rest[end + 2..].to_string();
+    }
+    out.push_str(&rest);
+    out
+}
+
 /// Per character or topic of language-differences.md: the findings still waiting
-/// for the owner, linked by line, without quoting the pinned text (D6, D16).
+/// for the owner, linked by line, with the short excerpts the entry already quotes
+/// and its description, for the owner's window (D48).
 pub(crate) fn findings(text: &str) -> Vec<Value> {
     let mut groups: Vec<Value> = Vec::new();
     let mut script = String::new();
-    // (id, line, kind, impact, two-sided, owner conflict, ruled)
-    let mut current: Option<(String, usize, String, String, bool, bool, bool)> = None;
+    // (the finding, two-sided, owner conflict, ruled)
+    let mut current: Option<(Value, bool, bool, bool)> = None;
     let mut pending: Vec<Value> = Vec::new();
     let mut counts = (0_u32, 0_u32);
 
-    let close = |current: &mut Option<(String, usize, String, String, bool, bool, bool)>,
+    let close = |current: &mut Option<(Value, bool, bool, bool)>,
                  pending: &mut Vec<Value>,
                  counts: &mut (u32, u32)| {
-        if let Some((id, line, kind, impact, two_sided, conflict, ruled)) = current.take()
+        if let Some((mut finding, two_sided, conflict, ruled)) = current.take()
             && (two_sided || conflict)
         {
             counts.0 += 1;
             if ruled {
                 counts.1 += 1;
             } else {
-                pending.push(json!({"id": id, "kind": kind, "impact": impact,
-                        "url": format!("{REPO}{DIFFERENCES}#L{line}")}));
+                // D48: a one-sided finding is adopted or not; a two-sided one is ruled between.
+                finding["choices"] = if two_sided {
+                    json!(["follow-en", "follow-zh", "align", "open"])
+                } else {
+                    json!(["adopt", "reject", "open"])
+                };
+                pending.push(finding);
             }
         }
     };
@@ -120,16 +156,32 @@ pub(crate) fn findings(text: &str) -> Vec<Value> {
                 .unwrap_or("")
                 .trim_start_matches("could change play: ")
                 .to_string();
-            current = Some((id, index + 1, kind, impact, true, false, false));
+            let finding = json!({"id": id, "kind": kind, "impact": impact,
+                "url": format!("{REPO}{DIFFERENCES}#L{}", index + 1),
+                "english": null, "chinese": null, "says": {}});
+            current = Some((finding, true, false, false));
         } else if let Some(finding) = current.as_mut() {
             if line == "- English: absent" || line == "- Chinese: absent" {
-                finding.4 = false;
+                finding.1 = false;
+            } else if let Some(excerpt) = line.strip_prefix("- English: ") {
+                finding.0["english"] = json!(plain(excerpt));
+            } else if let Some(excerpt) = line.strip_prefix("- Chinese: ") {
+                finding.0["chinese"] = json!(plain(excerpt));
+            } else if let Some(zh) = line.strip_prefix("- 中文说明: ") {
+                finding.0["says"]["zh"] = json!(zh);
+            } else if let Some(en) = line.strip_prefix("- ").filter(|_| {
+                finding.0["says"].get("en").is_none()
+                    && !line.starts_with("- Second reading")
+                    && !line.starts_with("- Ruling:")
+            }) {
+                // The first other bullet says what differs, in plain words.
+                finding.0["says"]["en"] = json!(en);
             }
             if line.contains("**a conflict for the owner**") || line.contains("**unclear**") {
-                finding.5 = true;
+                finding.2 = true;
             }
             if line.starts_with("- Ruling:") || line.contains("ruled on it (D") {
-                finding.6 = true;
+                finding.3 = true;
             }
         }
     }
@@ -137,6 +189,37 @@ pub(crate) fn findings(text: &str) -> Vec<Value> {
     flush(&mut groups, &mut pending, &mut counts);
     groups.retain(|group| group.get("slug").is_some());
     groups
+}
+
+/// The window names each queued finding's kind, impact and difference in both
+/// languages, so one it cannot name is refused rather than shown half (D31, D48).
+fn window(queued: &[Value], strings: &Value, problems: &mut Vec<String>) {
+    for finding in queued {
+        let id = finding["id"].as_str().unwrap_or("?");
+        let has = |key: &str| {
+            finding["says"][key]
+                .as_str()
+                .is_some_and(|s| !s.trim().is_empty())
+        };
+        if !has("en") {
+            problems.push(format!(
+                "{DIFFERENCES} {id}: a queued finding needs a description"
+            ));
+        }
+        if !has("zh") {
+            problems.push(format!(
+                "{DIFFERENCES} {id}: a queued finding needs a `- 中文说明:` line"
+            ));
+        }
+        for section in ["kind", "impact"] {
+            let value = finding[section].as_str().unwrap_or("");
+            if strings[section].get(value).is_none() {
+                problems.push(format!(
+                    "{DIFFERENCES} {id}: {section} {value} has no entry in strings.yaml {section}"
+                ));
+            }
+        }
+    }
 }
 
 /// The page names a row's script and a stage's clock mark only from the
@@ -226,6 +309,30 @@ pub fn build(
     let scripts: Vec<&str> = rows.iter().map(|r| r.script.as_str()).collect();
     let ids: Vec<&str> = stages.iter().map(|s| s.id.as_str()).collect();
     catalogued(&strings, &scripts, &ids, &mut problems);
+    // The queued findings, in queue order, as the page tells them apart (D48).
+    let mut queued: Vec<Value> = Vec::new();
+    for item in &queue {
+        let question = tracker["questions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|q| q["id"] == item.subject.as_str());
+        let Some(row) = rows
+            .iter()
+            .find(|r| r.id == item.subject)
+            .filter(|_| !question)
+        else {
+            continue;
+        };
+        for finding in &row.pending_findings {
+            if !queued.iter().any(|q| q["id"] == finding["id"]) {
+                let mut finding = finding.clone();
+                finding["row"] = json!(row.id);
+                queued.push(finding);
+            }
+        }
+    }
+    window(&queued, &strings, &mut problems);
     let differences = read(DIFFERENCES)?;
     for question in tracker["questions"].as_array().into_iter().flatten() {
         let id = question["id"].as_str().unwrap_or("?");
@@ -256,7 +363,19 @@ pub fn build(
 
     let mut data = Map::new();
     data.insert("strings".into(), strings);
-    data.insert("rows".into(), json!(rows));
+    // Only queued findings carry their excerpts into the page (D48).
+    let mut rows = json!(rows);
+    for row in rows.as_array_mut().into_iter().flatten() {
+        for finding in row["pending_findings"].as_array_mut().into_iter().flatten() {
+            if let Some(finding) = finding.as_object_mut() {
+                for key in ["english", "chinese", "says", "choices"] {
+                    finding.remove(key);
+                }
+            }
+        }
+    }
+    data.insert("rows".into(), rows);
+    data.insert("findings".into(), Value::Array(queued));
     data.insert("stages".into(), json!(stages));
     data.insert(
         "current".into(),
@@ -327,6 +446,63 @@ mod tests {
         assert_eq!(groups[0]["owner"], 3);
         assert_eq!(groups[0]["ruled"], 1);
         assert_eq!(groups[0]["zh"], "间谍");
+    }
+
+    #[test]
+    fn a_queued_finding_without_a_chinese_description_is_refused() {
+        let text = "## Trouble Brewing\n\n### spy (Spy / 间谍)\n\n\
+            **spy.1** · rule · could change play: yes\n\n- English: \"a\"\n- Chinese: \"b\"\n\
+            - They differ.\n- 中文说明: 两者不同。\n\n\
+            **spy.2** · rule · could change play: yes\n\n- English: \"c\"\n- Chinese: \"d\"\n\
+            - They differ again.\n";
+        let groups = findings(text);
+        let queued = groups[0]["pending"].as_array().cloned().unwrap_or_default();
+        let strings: Value = serde_saphyr::from_str(STRINGS).expect("strings");
+        let mut problems = Vec::new();
+        window(&queued, &strings, &mut problems);
+        assert_eq!(
+            problems,
+            [format!(
+                "{DIFFERENCES} spy.2: a queued finding needs a `- 中文说明:` line"
+            )]
+        );
+    }
+
+    #[test]
+    fn a_finding_carries_both_excerpts_and_its_kind() {
+        let text = "## Trouble Brewing\n\n### poisoner (Poisoner / 投毒者)\n\n\
+            **poisoner.5** · clarification · could change play: unsure\n\n\
+            - English: \"(e.g. {{Good|Butler}}, '''POISONED''' [[Chef|chef]])\" (x.wiki)\n\
+            - Chinese: \"（比如你是[[陌客]]）\"\n\
+            - English names the Butler; Chinese names the Recluse.\n\
+            - 中文说明: 英文举的是管家；中文举的是陌客。\n\
+            - Second reading (D25): nothing.\n";
+        let finding = &findings(text)[0]["pending"][0];
+        assert_eq!(finding["kind"], "clarification");
+        assert_eq!(finding["impact"], "unsure");
+        assert_eq!(finding["english"], "(e.g. Butler, POISONED chef)");
+        assert_eq!(finding["chinese"], "（比如你是陌客）");
+        assert_eq!(
+            finding["says"],
+            json!({"en": "English names the Butler; Chinese names the Recluse.",
+                "zh": "英文举的是管家；中文举的是陌客。"})
+        );
+        assert_eq!(
+            finding["choices"],
+            json!(["follow-en", "follow-zh", "align", "open"])
+        );
+    }
+
+    #[test]
+    fn a_one_sided_finding_offers_adopt_reject_open() {
+        let text = "## Trouble Brewing\n\n### spy (Spy / 间谍)\n\n\
+            **spy.3** · only in chinese · could change play: yes\n\n- English: absent\n\
+            - Chinese: \"c\"\n- Chinese says more.\n\
+            - Second reading (D25): **a conflict for the owner** (D17)\n";
+        let finding = &findings(text)[0]["pending"][0];
+        assert_eq!(finding["english"], Value::Null);
+        assert_eq!(finding["chinese"], "c");
+        assert_eq!(finding["choices"], json!(["adopt", "reject", "open"]));
     }
 
     #[cfg(unix)]
