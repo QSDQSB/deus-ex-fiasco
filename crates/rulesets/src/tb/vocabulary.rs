@@ -7,6 +7,8 @@
 
 mod common;
 mod poisoner;
+mod spy;
 
 pub use common::*;
 pub use poisoner::*;
+pub use spy::*;
