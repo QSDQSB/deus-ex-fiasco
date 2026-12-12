@@ -1,0 +1,126 @@
+id: tb.death-poisoner-executed-poison-ends-at-once
+title: The Poisoner is executed on day 1; their poisoning of the Mayor ends at once, before dusk, and the dead Poisoner is not woken on night 2
+ruleset: tb
+rules: [GEN-DEATH-LOSES-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-DEATH-LOSES-ABILITY
+    (en-wiki-abilities, "If a character dies, they lose their ability
+    immediately and any of its persistent effects end"; zh-wiki-important-details,
+    二、角色能力, 3), required, "Every persistent effect of their ability ends at
+    once, even one whose ability says it lasts longer" with the source's own
+    example, "Even though the Poisoner's ability says that it lasts 'until
+    dusk', once the Poisoner dies, they lose their ability and its persistent
+    effect ends." TB-POISONER-ENDS records that end with the reason the
+    Poisoner died. Five players (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3
+    Soldier, p4 Mayor, p5 Virgin. Night 1: the Poisoner poisons p4, dawn,
+    nobody died. Day 1: p3 nominates p1, three of five vote, p1 is about to
+    die, is executed at the close and dies (GEN-EXEC-KILLS). The Mayor's
+    poisoning ends at once, during the day, and the view shows p4 no longer
+    poisoned. At dusk of night 2 there is therefore no poisoning left to end,
+    and the dead Poisoner is not woken (GEN-DEATH-NOT-WOKEN): the Imp is the
+    first and only entry.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1 and the vote as in tb.imp.kills-alive-player-on-night-two and tb.game-end-good-wins-imp-executed; Died is matched without its rules.
+  - "PoisonEnded with reason PoisonerDied cites TB-POISONER-ENDS, as in tb.imp.self-kill-no-alive-minion-good-wins, and is committed directly after the Poisoner's Died event and before the execution's announcement (D68, a consequence follows the step that caused it; tb.monk.protection-ends-when-monk-dies puts the Monk's ProtectionEnded directly after the Monk's death). Neither text fixes the order against the announcement."
+  - "RecordVote's may_vote is not asserted: the nominee p1 is in the first seat, where counting order and seat order differ."
+  - DayEnded is not committed again at the dusk of night 2, since the execution already ended day 1.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p2, p3, p4, p5] } }
+  - note: The Poisoner dies by execution; the poisoning of p4 ends at once, not at dusk.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, character: poisoner, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: mayor, life: Alive, poisoned_by: null }
+          - { player: p5, life: Alive }
+  - note: Nothing is left to end at dusk, and the dead Poisoner is not woken.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
