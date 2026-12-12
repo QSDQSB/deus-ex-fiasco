@@ -43,8 +43,30 @@
     - What counts as one determination is the detecting ability's own rule; a Chef reading is one, in which the Recluse registers as one alignment for every pair (ruling on chef.2), with chef.1's ruling on the number shown.
     - Alongside TB-RECLUSE-REGISTERS-MINION-OR-DEMON when the ability also detects or affects characters.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-recluse-between-evil-not-told-registers-evil,
+      tb.chef-recluse-between-evil-not-told-registers-good,
+      tb.chef-recluse-neighbor-registers-evil and
+      tb.recluse.registers-differently-to-chef-then-empath against
+      en-wiki-recluse (Summary, first and third bullets; How to Run; Examples,
+      second and fifth) and zh-wiki-recluse 角色简介, with D65 and the ruling on
+      chef.2: the registration is asked before the Chef's or Empath's number,
+      recorded with the ability's context; evil and the actual alignment, good,
+      are both accepted and the number follows; asked again for the Empath
+      after the Chef in one night, the Chef's answer is not reused; the actual
+      alignment stays Good. The D65 interaction is exercised by the
+      TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS fixtures. Not reachable in Trouble
+      Brewing, so not covered: an ability whose effect applies only to evil
+      players, one detecting alignment and character together (recluse.3's
+      independence, and the interaction alongside the character
+      registration; D87 also removes the good-Demon path), and a dead
+      Recluse's alignment registration. Unbuilt: no shell, so the fixtures
+      were not run for this promotion.
 
 - id: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
   ruleset: tb
@@ -83,8 +105,34 @@
     - The alignment is chosen separately under TB-RECLUSE-REGISTERS-EVIL.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD), as when the executed Recluse registers as the Imp to the Undertaker.
   # Implemented for the Librarian, the Investigator, the Undertaker, the Ravenkeeper and the Slayer; all but the Ravenkeeper have fixtures.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.recluse-registers-as-imp-shown-yes,
+      tb.fortuneteller.recluse-registers-as-itself-shown-no,
+      tb.investigator.recluse-registers-as-minion-shown-as-it,
+      tb.librarian-recluse-only-outsider-zero-allowed,
+      tb.librarian-recluse-registers-as-minion-learns-zero,
+      tb.ravenkeeper.chooses-recluse-registration-asked-first,
+      tb.recluse.dead-registers-as-imp-to-undertaker,
+      tb.recluse.registers-differently-to-librarian-then-investigator,
+      tb.recluse-registration-off-script-character-refused and
+      tb.slayer.shoots-recluse-registering-as-imp against en-wiki-recluse
+      (Summary, second and third bullets; How to Run; Examples, first, third
+      and fourth) and zh-wiki-recluse 角色简介, with D64, D65, D76 and D84: the
+      registration is asked first with the ability's context; the Imp, the
+      Poisoner, the Scarlet Woman and the Recluse itself are accepted and the
+      detecting ability (Fortune Teller, Investigator, Librarian, Ravenkeeper,
+      Undertaker) or the Slayer's shot follows the registered character; a
+      Townsfolk, another Outsider and the off-script Godfather and Pukka are
+      refused; asked again for the Investigator after the Librarian, the first
+      answer is not reused; the actual character stays the Recluse. The
+      comment above (no Ravenkeeper fixture) and the Investigator fixture's
+      assumption that it reports UNSUPPORTED are stale and decide nothing.
+      Unbuilt: no shell, so the fixtures were not run for this promotion.
 
 - id: TB-RECLUSE-REGISTERS-WHEN-DEAD
   ruleset: tb
@@ -168,5 +216,20 @@
     - Asking how the Recluse registers for an ability whose effect is the same on every player, such as the Poisoner choosing the Recluse.
   interactions:
     - en-wiki-recluse and zh-wiki-recluse (How to Run, 运作方式) do not say whether such an ability "detects or affects" the Recluse; this local ruling settles it. It is not an official rule.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-recluse-not-asked-without-evil-neighbor,
+      tb.fortuneteller.poisoned-recluse-not-asked,
+      tb.fortuneteller.recluse-with-imp-not-asked and
+      tb.recluse.not-asked-when-poisoner-chooses-it against house rule D65 and
+      D76: no registration is asked when the Chef's count is 0 whatever the
+      Recluse registers as, when the Imp is among the Fortune Teller's choices,
+      when the Fortune Teller is poisoned, or when the Poisoner chooses the
+      Recluse; the information decision follows at once with the options the
+      outcome allows. That it is asked when the outcome depends on it is shown
+      by the TB-RECLUSE-REGISTERS-EVIL and -MINION-OR-DEMON fixtures. Unbuilt:
+      no shell, so the fixtures were not run for this promotion.

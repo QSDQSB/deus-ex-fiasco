@@ -75,8 +75,22 @@
     - The engine choosing between true and false content.
   interactions:
     - An exception to the content TB-SPY-SEES-GRIMOIRE requires.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.spy.poisoned-shown-false-grimoire,
+      tb.spy-shown-grimoire-sober, tb.drunkenness.poisoned-spy-no-registration,
+      tb.spy.poisoned-not-marked-townsfolk-to-washerwoman,
+      tb.spy.poisoned-registers-as-itself-to-investigator and
+      tb.spy.poisoned-registers-evil-to-chef against en-inferred-spy spy.6 with
+      zh-wiki-spy 规则细节: a poisoned Spy is still shown the Grimoire, offered
+      True and False, and False is accepted and recorded; a sober Spy is
+      offered True only and False is refused. A drunk Spy is not reachable in
+      Trouble Brewing (only the Poisoner causes it here). Unbuilt: no shell, so
+      the fixtures were not run for this promotion.
 
 - id: TB-SPY-REGISTERS-GOOD
   ruleset: tb
@@ -113,8 +127,31 @@
     - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
     - Asked only when the ability's outcome depends on the Spy's alignment (TB-SPY-REGISTERS-ONLY-WHEN-OUTCOME-DEPENDS, house rule, D65).
     - While the Spy is drunk or poisoned its ability does nothing, so it registers as what it is, an evil Minion, the Spy, to every ability, and no registration is asked (D78, the owner, 2026-12-12; GEN-DRUNK-POISON-NO-ABILITY).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-spy-neighbor-registers-good,
+      tb.drunkenness.poisoned-spy-no-registration,
+      tb.empath-spy-neighbor-registers-evil, tb.empath-spy-neighbor-registers-good,
+      tb.spy-not-asked-when-not-detected, tb.spy.poisoned-registers-evil-to-chef,
+      tb.spy.registers-differently-to-chef-then-empath,
+      tb.spy-registers-evil-to-empath and tb.spy-registers-good-to-empath
+      against en-wiki-spy (Summary, How to Run, Examples, second example) and
+      zh-wiki-spy 角色简介, with D65, D76 and D78: the registration is asked
+      first, offering Good and Evil, recorded with the ability's context; the
+      Chef's and the Empath's numbers follow the registered alignment; the Spy
+      is asked again for the Empath after the Chef in one night and the Chef's
+      answer is not reused; the actual alignment stays Evil; nothing is asked
+      when the Spy is not detected or is poisoned. Not reachable in Trouble
+      Brewing, so not covered: an ability whose effect applies only to good
+      players, one detecting alignment and character together (spy.10's
+      independence, and the interaction alongside the character registration),
+      and a dead Spy's alignment registration (no Trouble Brewing ability
+      detects a dead player's alignment). Unbuilt: no shell, so the fixtures
+      were not run for this promotion.
 
 - id: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
   ruleset: tb

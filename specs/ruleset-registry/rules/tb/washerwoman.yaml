@@ -98,5 +98,26 @@
     - The engine choosing between true and false information.
   interactions:
     - An exception to what TB-WASHERWOMAN-LEARNS requires of a sober and healthy Washerwoman; that a drunk or poisoned player may get false information is the general rule (D52).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.washerwoman-poisoned-shown-wrong-players-and-character,
+      tb.washerwoman-poisoned-shown-true and
+      tb.washerwoman-poisoned-shown-off-script-townsfolk-refused against
+      en-inferred-washerwoman washerwoman.2 with zh-wiki-washerwoman 规则细节,
+      second bullet, and D84: the poisoned Washerwoman is still woken with her
+      own prompt and shown two different players; wrong players with a wrong
+      Townsfolk (the Chef) and the true answer are both accepted; the Imp, the
+      Saint, the Poisoner and the off-script Grandmother and Clockmaker are
+      refused. Not exercised separately: wrong players with the right
+      character, and the right players with a wrong character (the "both" and
+      "true" cases are). A drunk (not poisoned) Washerwoman is not reachable in
+      Trouble Brewing except as the Drunk, which
+      tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players covers under
+      the Drunk's rules. The first
+      fixture's assumption that the script limit is unsettled is stale since
+      D84 and does not affect its outcome. Unbuilt: no shell, so the fixtures
+      were not run for this promotion.

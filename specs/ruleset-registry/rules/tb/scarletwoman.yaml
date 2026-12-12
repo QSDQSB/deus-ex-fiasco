@@ -41,8 +41,28 @@
     - Checked before the general rule that good wins when the Demon dies.
     - When the Imp kills themself at night, see TB-SCARLETWOMAN-IMP-KILLS-SELF.
     - She is told of the change under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.game-end-no-win-scarlet-woman-becomes-imp,
+      tb.scarletwoman.becomes-demon-not-other-minion,
+      tb.scarletwoman.four-alive-imp-executed-good-wins,
+      tb.scarletwoman.poisoned-imp-executed-good-wins and
+      tb.scarletwoman.told-new-demon-after-slayer-kill against
+      en-wiki-scarletwoman (Summary, first bullet; How to Run) and
+      zh-wiki-scarletwoman 角色简介, with the ruling on scarletwoman.1: with five
+      or more alive just before the Imp dies, by execution or by the Slayer,
+      ScarletWomanBecameDemon follows the death at once, her character becomes
+      the Imp, the other Minion is unchanged, nothing is asked and good does
+      not win; she is told at her place that night and then acts as the Imp;
+      with four alive, or with her poisoned, she stays the Scarlet Woman and
+      good wins. Not reachable now, so not covered: Travellers (outside Phase
+      1, no setup word for them). Her registering as the Imp is shown only
+      through her actual character and her acting as the Imp. Unbuilt: no
+      shell, so the fixtures were not run for this promotion.
 
 - id: TB-SCARLETWOMAN-IMP-KILLS-SELF
   ruleset: tb
@@ -68,8 +88,28 @@
   interactions:
     - With fewer than five counted, or her ability not working, the Imp's own rule applies without this constraint.
     - She is woken and shown she is the Imp under the Imp's rule, at the Imp's place in the night order (en-wiki-imp, How to Run, second paragraph), not under TB-SCARLETWOMAN-TOLD-NEW-DEMON.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.imp.self-kill-scarlet-woman-only-choice,
+      tb.mayor.substitute-is-the-imp-self-kill,
+      tb.scarletwoman.imp-self-kill-becomes-imp-shown-new-imp and
+      tb.scarletwoman.imp-self-kill-four-alive-imp-rule-applies against
+      en-wiki-scarletwoman and zh-wiki-scarletwoman 角色简介, fourth bullet
+      (with its "前提是，红唇女郎此时能力正常生效"), and D82, D88: with five or more
+      alive when the Imp kills themself, ChooseNewImp offers only the Scarlet
+      Woman and is still asked, the alive Poisoner and a good player are
+      refused, her change is ScarletWomanBecameDemon, she is shown it with
+      ShowNewImp (not ShowScarletWomanDemon, on that night or the next) and does
+      not attack that night; with four alive the Imp's own rule offers her and
+      the game goes on. The four-alive fixture leaves the change event
+      unasserted (D88 since settles it as BecameTheImp). Her ability not
+      working (the other half of the first interaction) is not exercised by
+      these fixtures. Unbuilt: no shell, so the fixtures were not run for this
+      promotion.
 
 - id: TB-SCARLETWOMAN-TOLD-NEW-DEMON
   ruleset: tb

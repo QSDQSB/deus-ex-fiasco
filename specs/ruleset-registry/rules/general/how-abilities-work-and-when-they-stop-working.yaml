@@ -369,8 +369,25 @@
   interactions:
     - Project policy (CLAUDE.md), not this source, adds that an act is allowed does not mean the engine can resolve it; a situation no implemented rule covers still stops the engine and is surfaced to the Storyteller.
     - The engine's earlier script-only and Red Herring limits, which no registered rule stated, are now rules (D84 on the registration and false-information rules and GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS; D83 on TB-FORTUNETELLER-RED-HERRING-SETUP); no `shortcut:` in the ruleset refuses an act.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.poisoner.chooses-self-poisoned-until-dusk and
+      tb.drunkenness.dead-player-stays-and-becomes-poisoned against
+      en-inferred-important-details how-abilities-work-and-when-they-stop-working.4
+      with zh-wiki-important-details 一、规则特例, 1: acts no registered rule
+      forbids (the Poisoner choosing themself, and choosing a dead player) are
+      offered and accepted. Not expressible in a passing fixture, so not
+      covered: "treating a gap in what the engine implements as a rule that
+      forbids" and the first interaction (an unimplemented situation stops the
+      engine, which the harness reports as UNSUPPORTED, not as a pass). The
+      second interaction's claim about `shortcut:` comments is about the code,
+      which a reviewer does not read; its D84 and D83 limits are evidenced on
+      their own rules. Unbuilt: no shell, so the fixtures were not run for this
+      promotion.
 
 - id: GEN-ABILITY-ANY-PLAYER
   ruleset: tb
