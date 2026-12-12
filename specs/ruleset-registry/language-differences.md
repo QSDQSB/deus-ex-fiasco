@@ -439,12 +439,14 @@ Notes from the comparison:
 - English: "that player does not die tonight."
 - Chinese: "则当晚不会有玩家死亡。（但这种情况不建议频繁发生）"
 - When the Storyteller redirects the Demon's attack to a dead player, the Soldier or a Monk-protected player, English says that chosen player does not die; Chinese says no player dies that night, and adds advice that this should not happen often.
+- 中文说明: 当说书人把恶魔的攻击转移到一名死亡玩家、士兵或受僧侣保护的玩家身上时，英文说这名被选中的玩家不会死亡；中文说当晚不会有玩家死亡，并补充建议这种情况不应频繁发生。
 
 **mayor.2** · ability · could change play: unsure
 
 - English: "If you die at night, another player might die instead."
 - Chinese: "如果你在夜晚即将死亡，可能会有一名其他玩家代替你死亡。"
 - The English ability text says "if you die"; the Chinese ability text says "if you are about to die" and that another player dies "in your place". (The English summary bullets do use "would die".)
+- 中文说明: 英文的能力说“如果你死亡”；中文的能力说“如果你即将死亡”，并说另一名玩家“代替你”死亡。（英文的概述要点确实用的是“将会死亡”。）
 
 **mayor.3** · only in chinese · could change play: possibly
 
@@ -486,12 +488,14 @@ Notes from the comparison:
 - English: "If the Leviathan and the Mayor are alive on day 5 & no execution occurs, good wins."
 - Chinese: "（即使镇长是邪恶阵营也是如此。）"
 - The Chinese Leviathan jinx adds that good wins even if the Mayor is evil; the English jinx does not address an evil Mayor.
+- 中文说明: 中文的利维坦相克规则补充说，即使镇长是邪恶阵营，善良阵营也获胜；英文的相克规则没有提到邪恶的镇长。
 
 **mayor.9** · clarification · could change play: unsure
 
 - English: "The Mayor may choose to stop the riot."
 - Chinese: "镇长可以停止暴乱的提名链。"
 - The English Riot jinx says the Mayor may stop "the riot"; the Chinese says the Mayor may stop the Riot's "nomination chain".
+- 中文说明: 英文的暴乱相克规则说镇长可以停止“暴乱”；中文说镇长可以停止暴乱的“提名链”。
 
 **mayor.10** · only in english · could change play: unsure
 
@@ -1302,12 +1306,14 @@ No difference found.
 - English: "The {{Evil|Shabaloth}} regurgitates the Moonchild."
 - Chinese: "[[沙巴洛斯]]当晚再次吞食了[[月之子]]，并在下一夜将其反刍。"
 - In Chinese the Shabaloth eats the Moonchild again that same night and regurgitates it the following night. English only says the Shabaloth regurgitates the Moonchild, with no second attack and no stated night.
+- 中文说明: 中文里沙巴洛斯在当晚再次吞食了月之子，并在下一夜将其反刍。英文只说沙巴洛斯反刍了月之子，没有第二次攻击，也没有说是哪一夜。
 
 **moonchild.2** · clarification · could change play: possibly
 
 - English: "If the Moonchild is drunk or poisoned at night but was sober and healthy when they chose a player today, that player doesn't die."
 - Chinese: "或者在夜晚行动轮到月之子的行动时月之子醉酒中毒，或月之子离场，则移除此标记。"
 - Chinese fixes the check at the moment the Moonchild's turn comes in the night order, and also cancels the kill (removes the DEAD reminder) if the Moonchild has left play. English only says "at night" and does not mention the Moonchild leaving play.
+- 中文说明: 中文把判断时刻定在夜晚行动顺序轮到月之子时，并且在月之子离场时也取消这次死亡（移除“死亡”提示标记）。英文只说“在夜晚”，没有提到月之子离场。
 
 ### godfather (Godfather / 教父)
 
@@ -1890,6 +1896,7 @@ No difference found.
 - English: "they must declare that they are the Klutz and then point at any player"
 - Chinese: "他必须宣布他是呆瓜，然后选择一名存活玩家"
 - The English "How to Run" says the Klutz points at any player. The Chinese "运作方式" says the Klutz chooses an alive player. (Both ability lines say "alive player"; the difference is in the how-to-run text only.)
+- 中文说明: 英文的“运作方式”说呆瓜指向任意一名玩家。中文的“运作方式”说呆瓜选择一名存活玩家。（两边的能力都说“存活玩家”；差异只在运行说明中。）
 
 ### barber (Barber / 理发师)
 
