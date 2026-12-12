@@ -1,0 +1,57 @@
+id: tb.investigator.wrong-may-be-the-investigator
+title: The WRONG reminder may go by the Investigator's own character token
+ruleset: tb
+rules: [TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. The game of
+    tb.investigator.learns-the-minion: p1 Investigator, p2 Soldier, p3 Scarlet
+    Woman, p4 Imp, p5 Empath, five players, so no Minion or Demon info.
+    en-wiki-investigator, How to Run: "put the Investigator's WRONG reminder
+    token by any other character token"; zh-wiki-investigator, 提示标记, 错误,
+    "放置在未放置“爪牙”提示标记的其他任意一个角色标记旁边"; TB-INVESTIGATOR-LEARNS,
+    permitted, "any other player as WRONG". Neither text excludes the
+    Investigator's own token, so p3 marked MINION with p1 WRONG is accepted
+    and recorded; the Empath then wakes (alive neighbours p1 and p4, so 1).
+assumptions:
+  - The literal "any other character token" includes the Investigator's own. A reviewer should check this reading; if the engine refuses it, that refusal needs a source, and the question may be one to record as open rather than settled either way.
+  - Setup, seat order and prompt shapes as in tb.investigator.learns-the-minion.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: scarletwoman, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options: [{ marked: p3, characters: [scarletwoman] }]
+            no_minions: false
+  - input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p1, character: scarletwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }

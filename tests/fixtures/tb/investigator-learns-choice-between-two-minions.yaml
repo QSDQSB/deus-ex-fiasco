@@ -1,0 +1,121 @@
+id: tb.investigator.learns-choice-between-two-minions
+title: With two Minions the Storyteller chooses which is marked, each shown only as their own character
+ruleset: tb
+rules: [TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. Ten players, seats 1 to 10: p1
+    Investigator, p2 Soldier, p3 Poisoner, p4 Mayor, p5 Virgin, p6 Imp, p7
+    Slayer, p8 Scarlet Woman, p9 Monk, p10 Empath. The opening, Minion info and
+    Demon info follow tb.phases-minion-and-demon-info-seven-players
+    (GEN-PHASE-DUSK, GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, D70, D73): the
+    Minions are p3 and p8 and the Demon p6; the Demon's options are the good
+    Trouble Brewing characters not in play (seventeen less investigator,
+    soldier, mayor, virgin, slayer, monk, empath), ten. First-night order
+    (zh-wiki-night-order, 首个夜晚, D26): 投毒者, then 调查员, then 共情者; the others
+    have no first-night entry. The Poisoner chooses p2, which changes nothing
+    for the Investigator. TB-INVESTIGATOR-LEARNS, permitted: "The Storyteller
+    chooses which player is marked MINION among those allowed" and the MINION
+    token goes "by any Minion character token" (en-wiki-investigator, How to
+    Run; zh-wiki-investigator, 运作方式, "任意一个爪牙角色标记"), so both p3 and
+    p8 are options, each with their own character only (the shown token is
+    "the character token marked MINION"; forbidden: a character the marked
+    player neither has nor registers as), and no_minions is false. Showing p8
+    as the Poisoner is refused; p8 marked as the Scarlet Woman, with p5 WRONG,
+    is accepted. The Empath p10 then wakes: alive neighbours p1
+    (clockwise, D61, the last seat followed by the first) and p9, both good, so 0.
+assumptions:
+  - A ten-player game of seven Townsfolk, two Minions and one Demon is accepted as a setup; the distribution table is not pinned text.
+  - "`players` is the seat order; clockwise is increasing seat (D61)."
+  - The options of InvestigatorLearns are listed in seat order of the marked player. The source fixes the set, not the order; a failure that is only an order difference is a format question.
+  - The Demon info options are in alphabetical order, as in tb.phases-minion-and-demon-info-seven-players.
+  - The Poisoner's options, decision kinds and cited rules after the opening are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters:
+    { p1: investigator, p2: soldier, p3: poisoner, p4: mayor, p5: virgin, p6: imp, p7: slayer, p8: scarletwoman, p9: monk, p10: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, minions: [p3, p8], demon: p6 }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p3, p8], demon: p6 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p6
+            minions: [p3, p8]
+            options: [butler, chef, drunk, fortuneteller, librarian, ravenkeeper, recluse, saint, undertaker, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, saint, butler] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p6, minions: [p3, p8], bluffs: [chef, saint, butler] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p2 }
+        - event: { type: PoisonedByPoisoner, player: p2, poisoner: p3 }
+      pending:
+        - prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p3, characters: [poisoner] }
+              - { marked: p8, characters: [scarletwoman] }
+            no_minions: false
+  - note: Each Minion is shown as their own character; p8 is the Scarlet Woman.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p8, wrong: p3, character: poisoner } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller marks the Scarlet Woman rather than the Poisoner.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p8, wrong: p5, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p8, wrong: p5, character: scarletwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p10, clockwise: p1, counterclockwise: p9, options: [0] }

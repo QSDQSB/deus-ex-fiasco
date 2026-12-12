@@ -1,0 +1,94 @@
+id: tb.investigator.poisoned-shown-wrong-players-and-minion
+title: A poisoned Investigator is still woken and may be shown wrong players and a wrong Minion, but never a non-Minion
+ruleset: tb
+rules: [TB-INVESTIGATOR-MALFUNCTION, TB-POISONER-CHOICE, TB-POISONER-POISONS, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. Seats 1 to 5: p1 Investigator,
+    p2 Soldier, p3 Poisoner, p4 Imp, p5 Empath. Opening CloseEyes and Dusk
+    (GEN-PHASE-DUSK, D70); five players, so no Minion or Demon info.
+    First-night order (zh-wiki-night-order, 首个夜晚, D26): 投毒者, 调查员, 共情者.
+    The Poisoner chooses p1, who is poisoned (TB-POISONER-CHOICE,
+    TB-POISONER-POISONS). The poisoned Investigator is woken as usual and asked
+    as usual (TB-INVESTIGATOR-MALFUNCTION, required; GEN-DRUNK-POISON-NOT-TOLD).
+    en-inferred-investigator investigator.4 with zh-wiki-investigator, 规则细节,
+    third bullet: "may learn the wrong players (players who do not have the
+    Investigator's reminder tokens), or learn the wrong character, or both. But
+    even so, the Storyteller should have the Investigator learn a Minion
+    character". So showing p2 and p5, neither of them a Minion, with the Baron,
+    a Minion character not in play, is accepted and recorded as shown. Showing
+    the Imp (a Demon) or the Chef (a Townsfolk) is refused (forbidden: "Showing
+    a character that is not a Minion"). Two players are still shown
+    (required: "two players and a character as usual"), so the same player as
+    both is refused. Saying "no Minions" is allowed too (D63,
+    TB-INVESTIGATOR-MALFUNCTION-ZERO), so no_minions is true. The Empath then
+    wakes, sober: alive neighbours p1 (clockwise, D61) and p4, so 1.
+assumptions:
+  - A five-player game of three Townsfolk, one Minion and one Demon is accepted as a setup.
+  - "`players` is the seat order, seats 1 to 5."
+  - The options of the poisoned Investigator's prompt are not asserted. Which players may be marked (every player, or every player but the Investigator) and which Minion characters may be shown (Trouble Brewing's four, or any Minion) are not settled by the source; see the author's report.
+  - The Baron, a Trouble Brewing Minion not in play, is a "wrong character" the Storyteller may show.
+  - That marked and wrong must still be two different players is read from "two players" and "as usual"; the source does not say it for the drunk or poisoned case in so many words.
+  - Kinds and cited rules after the opening are not asserted; the Poisoner's options are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: poisoner, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Investigator; nothing tells the Investigator.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - note: The Imp is a Demon; even a poisoned Investigator is shown a Minion character.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p5, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Chef is a Townsfolk.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p5, character: chef } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Two players are shown, as usual.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p2, character: baron } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Wrong players and a wrong Minion, both.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p5, character: baron } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p2, wrong: p5, character: baron } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }

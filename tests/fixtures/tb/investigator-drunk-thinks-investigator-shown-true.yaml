@@ -1,0 +1,71 @@
+id: tb.investigator.drunk-thinks-investigator-shown-true
+title: The Drunk who thinks they are the Investigator is woken as the Investigator, offered false answers too, and may be shown the truth
+ruleset: tb
+rules: [TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by a fixture author who read only the registry, the pinned
+    sources, specs/decisions.md, language-differences.md, the vocabulary and
+    other fixtures, never implementation code. Seats 1 to 6: p1 the Drunk, who
+    thinks they are the Investigator, p2 Soldier, p3 Scarlet Woman, p4 Imp, p5
+    Empath, p6 Mayor. Opening CloseEyes and Dusk (GEN-PHASE-DUSK, D70); six
+    players, so no Minion or Demon info. First-night order
+    (zh-wiki-night-order, 首个夜晚, D26): 调查员, then 共情者. The Drunk is woken
+    at the Investigator's place with the Investigator's prompt
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK; en-wiki-drunk, How to Run, "If that character
+    would wake to act at night, the Drunk wakes to act."), and offered every
+    answer of the form the Investigator's ability gives, true or false
+    (TB-DRUNK-FALSE-INFO). That form, under the ruling on investigator.1
+    (zh-wiki-investigator, 角色能力), is two players and a Minion character, or
+    "no Minions are in play", so no_minions is true although a Minion is in
+    play. The Imp is not a Minion character and is outside the form, so it is
+    refused (TB-DRUNK-FALSE-INFO, forbidden, "Information outside the form").
+    The Storyteller "may" give false information, so the true answer, p3 and
+    p2 with the Scarlet Woman, is accepted and recorded as shown to p1. The
+    Empath then wakes: alive neighbours p6 (clockwise, D61) and p4, so 1.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is accepted as a setup.
+  - "`players` is the seat order, seats 1 to 6."
+  - The Drunk's prompt and event name the Drunk's player in the `investigator` field, as the Drunk has no prompt of its own (vocabulary/drunk.rs).
+  - The options of the Drunk's prompt are not asserted, for the reasons given in tb.investigator.poisoned-shown-wrong-players-and-minion.
+  - Kinds and cited rules after the opening are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: soldier, p3: scarletwoman, p4: imp, p5: empath, p6: mayor }
+  drunk: [{ player: p1, townsfolk: investigator }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - note: The Imp is a Demon, outside the form of the Investigator's information.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p2, character: imp } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }
