@@ -137,14 +137,16 @@ for (const g of groups) {
 }
 const title = g => g.many ? S('m2') : t(D.stages[g.stages[0]]);
 const rowById = id => D.rows.find(r => r.id === id);
-const rowName = r => r.kind === 'jinxes' ? t(D.strings.scripts[r.script]) + (lang === 'zh' ? '：' : ': ') + t(r) : t(r);
+const script = id => D.strings.scripts.find(x => x.id === id);
+const rowName = r => r.kind === 'jinxes' ? t(script(r.script)) + (lang === 'zh' ? '：' : ': ') + t(r) : t(r);
 const isQuestion = item => D.questions.some(q => q.id === item.subject && q.status === 'open');
 const isFinding = item => !isQuestion(item) && (rowById(item.subject)?.pending_findings.length > 0);
 
 function clock() {
   const n = groups.length;
   const angle = i => -Math.PI / 2 + (i / n) * 2 * Math.PI;
-  const active = Math.max(0, groups.findIndex(g => g.status === 'active'));
+  // With every stage done nothing is current, and the hand rests on the last mark.
+  const current = groups.findIndex(g => g.status === 'active'), active = current < 0 ? n - 1 : current;
   let s = '<circle r="100" fill="none" stroke="var(--brass)" stroke-width="1"/><circle r="84" fill="none" stroke="var(--line)" stroke-width="1"/>';
   for (let k = 0; k < 60; k++) { const a = k / 60 * 2 * Math.PI, r1 = k % 5 ? 96 : 91; s += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 100).toFixed(1)}" y2="${(Math.sin(a) * 100).toFixed(1)}" stroke="var(--ink-3)" stroke-width="1"/>`; }
   groups.forEach((g, i) => {
@@ -153,14 +155,14 @@ function clock() {
     const edge = g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)';
     s += `<rect x="${(x - 5.5).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="11" height="11" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${fill}" stroke="${edge}" stroke-width="1"/>`;
     const c = Math.cos(a), anchor = c > 0.2 ? 'start' : c < -0.2 ? 'end' : 'middle';
-    const label = g.many ? `${g.id} ${g.done}/${g.stages.length}` : g.id;
+    const label = t(D.strings.clock[g.id]) + (g.many ? ` ${g.done}/${g.stages.length}` : '');
     s += `<text x="${(c * 112).toFixed(1)}" y="${(Math.sin(a) * 114 + 4).toFixed(1)}" fill="${g.status === 'active' ? 'var(--brass)' : 'var(--ink-3)'}" font-family="Barlow, sans-serif" font-size="12" letter-spacing="1" text-anchor="${anchor}">${esc(label)}</text>`;
   });
   const a = angle(active);
   s += `<line x1="0" y1="0" x2="${(Math.cos(a) * 66).toFixed(1)}" y2="${(Math.sin(a) * 66).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/>`;
   s += `<line x1="0" y1="0" x2="${(Math.cos(a + Math.PI) * 16).toFixed(1)}" y2="${(Math.sin(a + Math.PI) * 16).toFixed(1)}" stroke="var(--brass)" stroke-width="2" stroke-linecap="round"/><circle r="4" fill="var(--brass)"/>`;
   $('clock').innerHTML = s;
-  $('clock').setAttribute('aria-label', S('stages') + ': ' + (groups[active] ? title(groups[active]) : ''));
+  $('clock').setAttribute('aria-label', S('stages') + (current < 0 ? '' : ': ' + title(groups[current])));
 }
 
 function header() {
@@ -225,13 +227,13 @@ function grid() {
   };
   const line = r => `<li class="row"><span>${esc(rowName(r))}</span>${lozenges(r)}${r.pending_findings.length ? `<span class="chips">${chips(r)}</span>` : ''}</li>`;
   // The rows of the first two stages, from the current one, that name rows.
-  const near = D.stages.slice(Math.max(at, 0)).filter(s => s.rows.length).slice(0, 2).flatMap(s => s.rows);
+  const near = at < 0 ? [] : D.stages.slice(at).filter(s => s.rows.length).slice(0, 2).flatMap(s => s.rows);
   const key = `<ol class="key">${STEPS.map(k => `<li><i></i>${esc(t(D.strings.steps[k]))}</li>`).join('')}</ol>`;
   const group = r => r.kind === 'jinxes' ? 'jinxes' : r.script;
   const names = { jinxes: t(D.strings.rows.jinxes) };
-  const rest = ['tb', 'bmr', 'snv', 'general', 'jinxes'].map(g => [g, D.rows.filter(r => group(r) === g && !near.includes(r.id))]).filter(([, rs]) => rs.length);
+  const rest = [...D.strings.scripts.map(x => x.id), 'jinxes'].map(g => [g, D.rows.filter(r => group(r) === g && !near.includes(r.id))]).filter(([, rs]) => rs.length);
   $('gs').innerHTML = key + (near.length ? `<h3 class="sec">${esc(S('near'))}</h3><ul class="rows">${near.map(rowById).filter(Boolean).map(line).join('')}</ul>` : '') +
-    rest.map(([g, rs]) => `<details><summary>${esc(names[g] || t(D.strings.scripts[g]))} <span class="fig">${rs.length}</span></summary><ul class="rows">${rs.map(line).join('')}</ul></details>`).join('');
+    rest.map(([g, rs]) => `<details><summary>${esc(names[g] || t(script(g)))} <span class="fig">${rs.length}</span></summary><ul class="rows">${rs.map(line).join('')}</ul></details>`).join('');
 }
 
 function ledger() {

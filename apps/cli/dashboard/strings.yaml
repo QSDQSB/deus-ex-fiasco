@@ -9,12 +9,12 @@ ui:
   queueFindingsOne: {en: "{n} language finding waits for your ruling.", zh: "{n} 项语言差异等你裁定。"}
   now: {en: Now, zh: 当前}
   stages: {en: Stages, zh: 阶段}
-  m2: {en: "M2: the characters, in batches", zh: "M2：分批实现角色"}
+  m2: {en: "M2: the characters, in batches", zh: "M2：角色，分批进行"}
   done: {en: Done, zh: 已完成}
   active: {en: In progress, zh: 进行中}
   next: {en: Next, zh: 下一步}
   later: {en: Later, zh: 之后}
-  queue: {en: Waiting for you, zh: 等你裁定}
+  queue: {en: Waiting for you, zh: 等你处理}
   recommended: {en: Recommended, zh: 推荐}
   note: {en: "Note, or your own answer", zh: 备注，或你自己的答案}
   answer: {en: Save answer, zh: 保存答案}
@@ -46,11 +46,23 @@ steps:
   fixtures: {en: Fixtures written, zh: 用例已编写}
   implemented: {en: Implemented, zh: 已实现}
   reviewed: {en: Reviewed, zh: 已复核}
+# The grid's groups, in this order; `cargo dashboard` refuses a row whose script is not here.
 scripts:
-  tb: {en: Trouble Brewing, zh: 暗流涌动}
-  bmr: {en: Bad Moon Rising, zh: 黯月初升}
-  snv: {en: Sects & Violets, zh: 梦殒春宵}
-  general: {en: General rules, zh: 通用规则}
+  - {id: tb, en: Trouble Brewing, zh: 暗流涌动}
+  - {id: bmr, en: Bad Moon Rising, zh: 黯月初升}
+  - {id: snv, en: Sects & Violets, zh: 梦殒春宵}
+  - {id: general, en: General rules, zh: 通用规则}
+# The clock's mark for each stage, short enough for the dial; the M2 batches share M2.
+clock:
+  M0: {en: M0, zh: M0}
+  Survey: {en: Survey, zh: 调研}
+  Tracking: {en: Tracking, zh: 跟踪}
+  M1a: {en: M1a, zh: M1a}
+  M1b: {en: M1b, zh: M1b}
+  M2: {en: M2, zh: M2}
+  M3: {en: M3, zh: M3}
+  UI: {en: Interface, zh: 界面}
+  Later: {en: Later, zh: 后续}
 rows:
   jinxes: {en: Jinxes, zh: 相克规则}
 topics:

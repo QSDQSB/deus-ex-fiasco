@@ -139,6 +139,34 @@ pub(crate) fn findings(text: &str) -> Vec<Value> {
     groups
 }
 
+/// The page names a row's script and a stage's clock mark only from the
+/// catalogue, so a value it lacks is refused rather than dropped or shown raw.
+fn catalogued(strings: &Value, scripts: &[&str], stages: &[&str], problems: &mut Vec<String>) {
+    for script in scripts {
+        let known = strings["scripts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|s| s["id"] == *script);
+        if !known {
+            problems.push(format!(
+                "row script {script} has no entry in strings.yaml scripts"
+            ));
+        }
+    }
+    for stage in stages {
+        // The M2 batches share one mark on the clock, as the page draws it.
+        let group = if stage.starts_with("M2-") {
+            "M2"
+        } else {
+            stage
+        };
+        if strings["clock"].get(group).is_none() {
+            problems.push(format!("stage {stage} has no label in strings.yaml clock"));
+        }
+    }
+}
+
 fn ledger(report: &ConformanceReport) -> Vec<Value> {
     let row = |row: &LedgerRow| {
         let cites = match row.cites {
@@ -195,6 +223,9 @@ pub fn build(
         .into_iter()
         .filter(|item| item.role == next::Role::Owner)
         .collect();
+    let scripts: Vec<&str> = rows.iter().map(|r| r.script.as_str()).collect();
+    let ids: Vec<&str> = stages.iter().map(|s| s.id.as_str()).collect();
+    catalogued(&strings, &scripts, &ids, &mut problems);
     let differences = read(DIFFERENCES)?;
     for question in tracker["questions"].as_array().into_iter().flatten() {
         let id = question["id"].as_str().unwrap_or("?");
@@ -330,6 +361,26 @@ mod tests {
         assert!(
             problems.iter().any(|p| p.contains("nosuch.1")),
             "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn a_row_of_an_unknown_script_or_a_stage_without_a_clock_label_is_refused() {
+        let strings = json!({"scripts": [{"id": "tb", "en": "x", "zh": "x"}],
+            "clock": {"M0": {"en": "M0", "zh": "M0"}, "M2": {"en": "M2", "zh": "M2"}}});
+        let mut problems = Vec::new();
+        catalogued(
+            &strings,
+            &["tb", "xyz"],
+            &["M0", "M2-1", "Later"],
+            &mut problems,
+        );
+        assert_eq!(
+            problems,
+            [
+                "row script xyz has no entry in strings.yaml scripts",
+                "stage Later has no label in strings.yaml clock"
+            ]
         );
     }
 
