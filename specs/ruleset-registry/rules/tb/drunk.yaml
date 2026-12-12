@@ -1,0 +1,185 @@
+# The Drunk (Trouble Brewing). The Drunk's player has a character, the Drunk,
+# and a Townsfolk they think they are; the two are kept apart throughout. The
+# Drunk (a character) is not the same as being drunk (a state of a player,
+# en-wiki-states); what that state does is the general rule of drunkenness and
+# poisoning, not part of the Drunk (D52). How the Drunk registers to other
+# abilities follows from their character being the Drunk and is the general
+# rule of registration.
+#
+# Not registered here: drunk.4 (the Barista, an S&V Traveller, per
+# script-tool-roles) and the Drunk's jinxes with the Mathematician (S&V) and the
+# Boffin, none of which is a Trouble Brewing character.
+
+- id: TB-DRUNK-SETUP
+  ruleset: tb
+  title: A Townsfolk token goes in the bag in place of the Drunk's, and the player who draws it is the Drunk
+  source:
+    ref: en-wiki-drunk
+    locator: Summary, first bullet
+    quote: "Instead, a Townsfolk character token goes in the bag, and the player who draws that token is secretly the Drunk for the whole game."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 角色简介, first bullet
+    quote: "作为替代，会有一个镇民的角色标记放进盲抽袋中，且抽到该角色标记的玩家会在整场游戏中秘密地成为酒鬼。"
+  timing: >-
+    During setup, when the Drunk is among the characters selected for the game,
+    before the character tokens go in the bag (en-wiki-drunk, How to Run, first
+    paragraph). Follows the ruling on drunk.1: the player who is the Drunk is the
+    one who drew the Townsfolk token added as the replacement (zh-wiki-drunk,
+    运作方式, second paragraph), as the English Summary also says.
+  required:
+    - The Drunk's own token does not go in the bag, so no player draws it ("the Drunk's token does not go in the bag").
+    - The setup records which Townsfolk token went in the bag in the Drunk's place and which player drew it.
+    - That player's character is the Drunk (TB-DRUNK-IS-THE-DRUNK); the Townsfolk on the token is only the character they think they are. The two are recorded separately.
+  permitted:
+    - The Storyteller picks which Townsfolk token goes in the bag in the Drunk's place, from the Townsfolk characters of the script (en-wiki-glossary, "Character", as listed on the character sheet for the chosen edition). Whether it may be a Townsfolk that is also in play is open (TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY).
+  forbidden:
+    - The engine picking the replacement Townsfolk, or which player is the Drunk.
+    - Recording as the Drunk a player whose drawn token is not a Townsfolk.
+  interactions:
+    - The player's identity from then on is TB-DRUNK-IS-THE-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY
+  ruleset: tb
+  title: Whether the Townsfolk the Drunk thinks they are may also be another player's character
+  source:
+    ref: en-wiki-drunk
+    locator: How to Run, first paragraph
+    quote: "remove the Drunk token and add a Townsfolk character token."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 运作方式, first paragraph
+    quote: "移除酒鬼标记并添加一枚额外的镇民角色标记。"
+  timing: During setup, when the Storyteller picks the Townsfolk token that replaces the Drunk's (TB-DRUNK-SETUP).
+  forbidden:
+    - The engine accepting or refusing such a setup on its own judgement while this is open.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    Neither text says whether the Townsfolk token added in the Drunk's place may
+    be of a Townsfolk that another player also draws, or must be one that is not
+    otherwise in play. The Drunk pages, the setup pages and the glossaries were
+    searched; none says that a character can be in play at most once. Until this
+    is ruled, a setup in which the Townsfolk the Drunk thinks they are is also
+    another player's character stops the engine for the Storyteller.
+
+- id: TB-DRUNK-IS-THE-DRUNK
+  ruleset: tb
+  title: The player is the Drunk, an Outsider, without the ability of the Townsfolk they think they are
+  source:
+    ref: en-wiki-drunk
+    locator: How to Run, second paragraph
+    quote: "They are now an Outsider, and do not have the ability of this Townsfolk character."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 运作方式, second paragraph
+    quote: "这名玩家现在是一名外来者，并且不再具有这个镇民的能力。"
+  timing: >-
+    From setup (TB-DRUNK-SETUP) for the whole game, alive or dead ("secretly the
+    Drunk for the whole game", en-wiki-drunk, Summary). The IS THE DRUNK reminder
+    is placed while preparing the first night and removed when the Drunk leaves
+    play (en-inferred-drunk, drunk.5, rendering zh-wiki-drunk, 提示标记); a change
+    of character is the general rule's.
+  required:
+    - The player's character is the Drunk and their character type is Outsider. The Townsfolk they think they are is not their character.
+    - Whenever the ability of the Townsfolk they think they are would affect the game, it does not (en-wiki-drunk, Summary, "Whenever their Townsfolk ability would affect the game in some way, it doesn't."). For example, the Drunk who thinks they are the Soldier dies when attacked by the Imp (en-wiki-drunk, Examples).
+  forbidden:
+    - Telling the player they are the Drunk (en-wiki-drunk, Summary, "The Storyteller knows. The player does not.").
+    - Treating the Townsfolk the Drunk thinks they are as their character, or giving the Drunk that Townsfolk's ability.
+  interactions:
+    - How the Storyteller runs the Drunk is TB-DRUNK-ACTS-AS-TOWNSFOLK and TB-DRUNK-FALSE-INFO.
+    - The Drunk may also become drunk or poisoned, which is a separate state (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
+  status: UNIMPLEMENTED
+
+- id: TB-DRUNK-ACTS-AS-TOWNSFOLK
+  ruleset: tb
+  title: The Drunk wakes and acts as the Townsfolk they think they are would, to no effect
+  source:
+    ref: en-wiki-drunk
+    locator: How to Run, third paragraph
+    quote: "If that character would wake to act at night, the Drunk wakes to act."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 运作方式, third paragraph
+    quote: "如果那个角色会在夜里行动，唤醒酒鬼让他进行行动。"
+  timing: >-
+    Whenever the Townsfolk the Drunk thinks they are would wake or act: at night
+    at that Townsfolk's place in the night order (zh-wiki-night-order, D26), and
+    at any other time that Townsfolk's ability would let them act. "Act as if the
+    Drunk is actually this Townsfolk character" (en-wiki-drunk, How to Run, third
+    paragraph).
+  required:
+    - The Drunk is woken and asked exactly as the Townsfolk they think they are would be, with that Townsfolk's prompt.
+    - What the Drunk chooses is recorded as their choice. It has no effect (TB-DRUNK-IS-THE-DRUNK).
+  forbidden:
+    - Not waking the Drunk when that Townsfolk would wake.
+    - The Storyteller or the engine choosing in the Drunk's place where that Townsfolk's ability says "choose" (en-wiki-abilities, "If an ability does not say “choose” the Storyteller makes the decision.").
+    - Committing any effect of the Drunk's choice.
+  interactions:
+    - What the Drunk learns when that Townsfolk would learn something is TB-DRUNK-FALSE-INFO.
+  status: UNIMPLEMENTED
+
+- id: TB-DRUNK-FALSE-INFO
+  ruleset: tb
+  title: Where the Townsfolk the Drunk thinks they are would learn something, the Storyteller may give false information
+  source:
+    ref: en-wiki-drunk
+    locator: Summary, second bullet
+    quote: "If that Townsfolk would gain information, the Storyteller may give them false information instead—and the Storyteller is encouraged to do so."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 角色简介, second bullet
+    quote: "如果那个镇民能够获取信息，说书人可以对酒鬼给出错误的信息作为替代——我们也建议说书人这样去做。"
+  timing: Whenever the ability of the Townsfolk the Drunk thinks they are would give them information.
+  required:
+    - The engine waits for the Storyteller to choose what the Drunk learns, offering every answer of the form that Townsfolk's ability gives, true or false.
+  permitted:
+    - False information, which the source encourages; true information too, since the Storyteller "may" give false information and is not required to.
+  forbidden:
+    - The engine choosing what the Drunk learns, even where only one answer would keep the Drunk's belief.
+    - Information outside the form that Townsfolk's ability gives, or outside the Drunk's belief (TB-DRUNK-BELIEF-SCOPE).
+  interactions:
+    - A drunk or poisoned Drunk is treated the same way (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
+  status: UNIMPLEMENTED
+
+- id: TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED
+  ruleset: tb
+  title: A Drunk who is drunk or poisoned is unchanged and still thinks they are the same Townsfolk
+  source:
+    ref: en-inferred-drunk
+    locator: drunk.2
+    quote: "If the Drunk is drunk or poisoned, nothing about them changes."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 规则细节, first bullet
+    quote: "如果[[酒鬼]]醉酒或中毒，他不会有任何变化。"
+  timing: While the Drunk is drunk or poisoned.
+  required:
+    - The player is still the Drunk, still thinks they are the same Townsfolk, and is still run under TB-DRUNK-ACTS-AS-TOWNSFOLK and TB-DRUNK-FALSE-INFO.
+    - Being drunk or poisoned is still recorded as a state of the player; what else that state does is the general rule's.
+  forbidden:
+    - Ending or changing what the Drunk thinks they are because they are drunk or poisoned.
+  status: UNIMPLEMENTED
+
+- id: TB-DRUNK-BELIEF-SCOPE
+  ruleset: tb
+  title: The Storyteller may deceive the Drunk only within their belief that they are a Townsfolk
+  source:
+    ref: en-inferred-drunk
+    locator: drunk.3
+    quote: "For example, the Storyteller cannot deceive a Drunk whose alignment has not changed by saying their alignment has changed."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 规则细节, second bullet
+    quote: "例如，说书人无法欺骗一个未转变阵营的[[酒鬼]]说他的阵营发生了变化。"
+  timing: While the player is the Drunk, whenever the Storyteller tells them something.
+  required:
+    - The Drunk keeps thinking they are a Townsfolk character while they are the Drunk.
+  permitted:
+    - Telling the Drunk they have become another Townsfolk character (en-inferred-drunk, drunk.3, the example of the 农夫). This changes the Townsfolk they think they are, not their character, which is still the Drunk.
+  forbidden:
+    - Telling a Drunk whose alignment has not changed that it has.
+    - Telling the Drunk anything that would have them think they are not a Townsfolk character.
+  interactions:
+    - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
+  status: UNIMPLEMENTED
