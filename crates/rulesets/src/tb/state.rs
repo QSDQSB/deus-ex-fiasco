@@ -4,7 +4,7 @@
 //! through [`View`].
 
 use super::vocabulary::*;
-use alloc::collections::BTreeSet;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -122,8 +122,15 @@ pub struct State {
     pub choices: Vec<Choice>,
     /// Players whose night action is done this night.
     pub acted: BTreeSet<PlayerId>,
-    /// Each Spy registration this night, with the determination it was for.
+    /// Each Spy or Recluse alignment registration this night, with the
+    /// determination it was for.
     pub registrations: Vec<(PlayerId, RegistrationContext, RegisteredAlignment)>,
+    /// Each Spy registration as a Minion or not this night
+    /// (TB-INVESTIGATOR-SPY-AS-NON-MINION).
+    pub minion_registrations: Vec<(PlayerId, RegistrationContext, MinionRegistration)>,
+    /// For each Chef, whether the Storyteller stated the players were told
+    /// beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND).
+    pub told_beforehand: BTreeMap<PlayerId, bool>,
 }
 
 impl State {
@@ -195,6 +202,8 @@ impl State {
                 choices: Vec::new(),
                 acted: BTreeSet::new(),
                 registrations: Vec::new(),
+                minion_registrations: Vec::new(),
+                told_beforehand: BTreeMap::new(),
             })
         } else {
             Err(problems)
@@ -216,6 +225,17 @@ impl State {
 
     pub fn demons(&self) -> Vec<PlayerId> {
         self.of_team(Team::Demon)
+    }
+
+    /// The script's Minion characters, by id.
+    pub fn minion_characters() -> Vec<CharacterId> {
+        let mut minions: Vec<CharacterId> = SCRIPT
+            .iter()
+            .filter(|(_, team)| *team == Team::Minion)
+            .map(|(id, _)| CharacterId(String::from(*id)))
+            .collect();
+        minions.sort();
+        minions
     }
 
     /// The script's good characters that are not in play, by id
@@ -247,13 +267,24 @@ impl State {
 
     pub fn registered_alignment(
         &self,
-        spy: &PlayerId,
+        player: &PlayerId,
         context: &RegistrationContext,
     ) -> Option<RegisteredAlignment> {
         self.registrations
             .iter()
-            .find(|(who, about, _)| who == spy && about == context)
+            .find(|(who, about, _)| who == player && about == context)
             .map(|(_, _, alignment)| *alignment)
+    }
+
+    pub fn registered_minion(
+        &self,
+        spy: &PlayerId,
+        context: &RegistrationContext,
+    ) -> Option<MinionRegistration> {
+        self.minion_registrations
+            .iter()
+            .find(|(who, about, _)| who == spy && about == context)
+            .map(|(_, _, registered)| *registered)
     }
 
     /// The closest alive player clockwise and counterclockwise of `of`, not

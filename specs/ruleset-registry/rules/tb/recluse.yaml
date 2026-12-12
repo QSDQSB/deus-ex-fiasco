@@ -43,7 +43,8 @@
     - What counts as one determination is the detecting ability's own rule; a Chef reading is one, in which the Recluse registers as one alignment for every pair (ruling on chef.2), with chef.1's ruling on the number shown.
     - Alongside TB-RECLUSE-REGISTERS-MINION-OR-DEMON when the ability also detects or affects characters.
     - Also while the Recluse is dead (TB-RECLUSE-REGISTERS-WHEN-DEAD).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
   ruleset: tb
@@ -130,4 +131,5 @@
     - Asking how the Recluse registers for an ability whose effect is the same on every player, such as the Poisoner choosing the Recluse.
   interactions:
     - en-wiki-recluse and zh-wiki-recluse (How to Run, 运作方式) do not say whether such an ability "detects or affects" the Recluse; this local ruling settles it. It is not an official rule.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
