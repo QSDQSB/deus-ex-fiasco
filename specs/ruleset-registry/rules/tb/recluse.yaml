@@ -69,13 +69,14 @@
     - The ability resolves with the registered character, both for what it detects and for whether its effect applies to the Recluse, as when the Slayer's shot kills a Recluse registering as the Imp (en-wiki-recluse, Examples, first example).
     - The registration holds for that determination only, and is recorded with the ability it was for.
   permitted:
-    - The Storyteller chooses one specific Minion or Demon character (the ability line), or the Recluse's actual character. The Recluse's pages do not limit the choice to characters in play; a limit the detecting ability's own rule sets applies to what that ability can show.
+    - The Storyteller chooses one specific Minion or Demon character of the script (the ability line), or the Recluse's actual character. The Recluse's pages do not limit the choice to characters in play; a limit the detecting ability's own rule sets applies to what that ability can show.
     - A different character for each determination, even within one night (en-wiki-recluse, Summary, third bullet).
   forbidden:
     - The engine choosing in the Storyteller's place, even when one answer looks obvious.
     - Reusing the answer of another determination without asking.
     - Registering as a Townsfolk; neither the ability line nor the Summary names one.
     - Registering as an Outsider other than the Recluse (TB-RECLUSE-NO-OTHER-OUTSIDER, house rule D64).
+    - Registering as a character that is not on the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12), and the Recluse's pages, which do not say so, are read within it.
     - Changing the Recluse's actual character.
   interactions:
     - Asked only when the outcome of the ability depends on what the Recluse registers as (TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS, house rule D65).

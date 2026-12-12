@@ -20,33 +20,22 @@
   timing: While preparing the first night, for a Fortune Teller in play who has the Fortune Teller's ability (not a Drunk who thinks they are the Fortune Teller, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
   required:
     - The engine asks the Storyteller which player is the Red Herring, and waits.
-    - Exactly one player is the Red Herring, and that player is good.
+    - Exactly one player is the Red Herring, and that player is actually good or is the Spy (D83, the owner, 2026-12-12).
   permitted:
     - The Storyteller chooses any good player, the Fortune Teller themself included (en-wiki-fortuneteller, Summary, second bullet, "This player may be any good player, even the Fortune Teller themself").
+    - The Storyteller may choose the Spy, who may register as good (TB-SPY-REGISTERS-GOOD); no registration is asked for it (D83).
   forbidden:
     - The engine choosing the Red Herring, even when only one player is legal.
     - Telling the Fortune Teller which player is the Red Herring (en-wiki-fortuneteller, Summary, second bullet, "the Fortune Teller does not know which player it is").
   interactions:
-    - '"Good" is the player''s alignment. Whether a player who may register as good (the Spy) may be chosen is the general rule of registration, decided there.'
+    - '"Good" is the player''s actual alignment, and the Spy may also be chosen because it may register as good (D83). The Recluse is actually good and is an option as any good player is.'
+    - The Spy as Red Herring registers as a Demon to the Fortune Teller as any Red Herring does (TB-FORTUNETELLER-LEARNS); the Spy's actual alignment does not change, so it stays the Red Herring.
     - The Red Herring stays the same player (TB-FORTUNETELLER-RED-HERRING-STAYS) unless they turn evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), and ends with the Fortune Teller (TB-FORTUNETELLER-RED-HERRING-ENDS).
-  status: VERIFIED_AGAINST_CASES
+  # Back to IMPLEMENTED_UNVERIFIED from VERIFIED_AGAINST_CASES (rule-reviewer):
+  # D83 widened the options to the Spy, so the earlier review no longer covers
+  # its meaning; to be reviewed again with tb.fortuneteller.spy-chosen-as-red-herring-shown-yes.
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Compared tb.fortuneteller.red-herring-setup-good-players-only,
-      tb.fortuneteller.chooses-self-and-red-herring-yes and
-      tb.fortuneteller.recluse-registers-as-imp-shown-yes with
-      en-wiki-fortuneteller How to Run first paragraph and Summary second bullet,
-      and zh-wiki-fortuneteller 运作方式 and 角色简介: before CloseEyes of night 1
-      (D80) the Storyteller is asked among the good players by alignment, the
-      Fortune Teller and the Recluse included, evil players and unknown names
-      refused, and no event tells the Fortune Teller. The fixtures' assumption
-      on placing the decision before dusk is now D80. Not exercisable in
-      Trouble Brewing: a single legal player (every legal setup has at least
-      three good players). Promotion unbuilt: no shell, so the fixtures were not
-      run.
 
 - id: TB-FORTUNETELLER-CHOICE
   ruleset: tb

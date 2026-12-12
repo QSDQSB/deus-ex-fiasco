@@ -400,26 +400,14 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
             .get(i % count)
             .is_some_and(|p| p.alignment == Alignment::Evil || may_register_otherwise(p))
     };
-    let context = registration_context(chef, "chef");
-    let mut evil = Vec::new();
-    let mut asks = Vec::new();
-    let mut between_evil = false;
-    for (i, player) in state.players.iter().enumerate() {
-        let (left, right) = (maybe_evil(i + count - 1), maybe_evil(i + 1));
-        // Asked only next to a player who may be evil, where the count
-        // depends on it (D65, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS).
-        if !may_register_otherwise(player) || !(left || right) {
-            evil.push(player.alignment == Alignment::Evil);
-            continue;
-        }
-        between_evil |= left && right;
-        // One alignment for every pair of the reading
-        // (TB-CHEF-ONE-ALIGNMENT-PER-READING).
-        match registered(state, &context, player) {
-            Ok(alignment) => evil.push(alignment == Alignment::Evil),
-            Err(ask) => asks.push(*ask),
-        }
-    }
+    // A player who may register otherwise between two players who may be
+    // evil: the players may have been told beforehand
+    // (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND).
+    let between_evil = (0..count).any(|i| {
+        state.players.get(i).is_some_and(may_register_otherwise)
+            && maybe_evil(i + count - 1)
+            && maybe_evil(i + 1)
+    });
     if between_evil {
         match state.told_beforehand.get(&chef.id) {
             None => {
@@ -432,13 +420,45 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
                     }),
                 );
             }
+            // Every count some choice of per-pair registrations could give;
+            // the Storyteller picks one and no registration is asked (D86).
+            // Pairs are independent, so the counts run from the pairs that
+            // must be evil to those that may be.
             Some(true) => {
-                return unsupported(
-                    Some("TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND"),
-                    "The players were told beforehand, so a player may register differently in each pair; how that is asked is not settled. Storyteller, decide. / 已提前告知玩家，因此该玩家在每一对中可被当作不同阵营；如何询问尚未确定。请说书人裁定。",
+                let surely_evil = |i: usize| {
+                    state.players.get(i % count).is_some_and(|p| {
+                        p.alignment == Alignment::Evil && !may_register_otherwise(p)
+                    })
+                };
+                let (least, most) = (0..count).fold((0u8, 0u8), |(least, most), i| {
+                    (
+                        least + u8::from(surely_evil(i) && surely_evil(i + 1)),
+                        most + u8::from(maybe_evil(i) && maybe_evil(i + 1)),
+                    )
+                });
+                return storyteller(
+                    "TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND",
+                    prompt((least..=most).collect()),
                 );
             }
             Some(false) => {}
+        }
+    }
+    let context = registration_context(chef, "chef");
+    let mut evil = Vec::new();
+    let mut asks = Vec::new();
+    for (i, player) in state.players.iter().enumerate() {
+        // Asked only next to a player who may be evil, where the count
+        // depends on it (D65, TB-RECLUSE-ASKED-ONLY-WHEN-IT-MATTERS).
+        if !may_register_otherwise(player) || !(maybe_evil(i + count - 1) || maybe_evil(i + 1)) {
+            evil.push(player.alignment == Alignment::Evil);
+            continue;
+        }
+        // One alignment for every pair of the reading
+        // (TB-CHEF-ONE-ALIGNMENT-PER-READING).
+        match registered(state, &context, player) {
+            Ok(alignment) => evil.push(alignment == Alignment::Evil),
+            Err(ask) => asks.push(*ask),
         }
     }
     if !asks.is_empty() {
@@ -839,9 +859,9 @@ fn token_options(
     rule: &'static str,
     target: &PlayerState,
 ) -> Result<(&'static str, Vec<CharacterId>), TbStep> {
-    // False information may be any character token (GEN-DRUNK-POISON-FALSE-INFO,
-    // TB-DRUNK-FALSE-INFO); no registration changes that (D76).
-    // shortcut: only the script's characters; widen if a token from outside the script is ruled legal.
+    // False information may be any character token of the script
+    // (GEN-DRUNK-POISON-FALSE-INFO, TB-DRUNK-FALSE-INFO; a game is contained
+    // within its script, D84); no registration changes that (D76).
     if of.is("drunk") {
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
@@ -1539,7 +1559,8 @@ fn night_step(state: &State, night: u32) -> TbStep {
 
 /// While preparing the first night, before the call to close eyes (D80): each
 /// Fortune Teller's Red Herring, chosen by the Storyteller from the good
-/// players (TB-FORTUNETELLER-RED-HERRING-SETUP); then night 1's dusk.
+/// players and the Spy (TB-FORTUNETELLER-RED-HERRING-SETUP, D83); then night
+/// 1's dusk.
 fn start_step(state: &State) -> TbStep {
     // By actual character: the Drunk who thinks they are the Fortune Teller
     // has no Red Herring (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING).
@@ -1550,7 +1571,8 @@ fn start_step(state: &State) -> TbStep {
     else {
         return close_eyes(1);
     };
-    // shortcut: actual good players only; whether a Spy, who may register as good, may be chosen is not settled (the entry leaves it to the rule of registration), widen once ruled.
+    // The actually good players plus the Spy, who may register as good; no
+    // registration is asked for it (D83).
     storyteller(
         "TB-FORTUNETELLER-RED-HERRING-SETUP",
         Prompt::FortuneTeller(FortuneTellerPrompt::ChooseRedHerring {
@@ -1558,7 +1580,7 @@ fn start_step(state: &State) -> TbStep {
             options: state
                 .players
                 .iter()
-                .filter(|p| p.alignment == Alignment::Good)
+                .filter(|p| p.alignment == Alignment::Good || p.is("spy"))
                 .map(|p| p.id.clone())
                 .collect(),
         }),

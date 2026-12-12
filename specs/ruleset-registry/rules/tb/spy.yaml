@@ -130,12 +130,13 @@
     - The ability resolves with the registered character, both for what it detects and for whether its effect applies to the Spy (en-wiki-spy, Examples, the Virgin executing the Spy registering as a Townsfolk).
     - The registration holds for that determination only, and is recorded with the ability it was for.
   permitted:
-    - The Storyteller chooses one specific Townsfolk or Outsider character, or the Spy's actual character. The Spy's pages do not limit the choice to characters on the script or in play; a limit the detecting ability's own rule sets applies to what that ability can show.
+    - The Storyteller chooses one specific Townsfolk or Outsider character of the script, or the Spy's actual character. The Spy's pages do not limit the choice to characters in play; a limit the detecting ability's own rule sets applies to what that ability can show.
     - A different character for each determination, even within one night (en-wiki-spy, Summary, "even as many characters or both alignments during the same night"), such as a Townsfolk to the Virgin by day and the Drunk to the Undertaker that night (en-wiki-spy, Examples, third example).
   forbidden:
     - The engine choosing in the Storyteller's place, even when one answer looks obvious.
     - Reusing the answer of another determination without asking.
     - Registering as a Minion or Demon other than the Spy's actual character.
+    - Registering as a character that is not on the script; a game is contained within its script, a hard rule (D84, the owner, 2026-12-12), and the Spy's pages, which do not say so, are read within it.
     - Changing the Spy's actual character, or its token in the Grimoire (en-inferred-spy, spy.9).
   interactions:
     - The alignment is chosen separately under TB-SPY-REGISTERS-GOOD.
