@@ -65,8 +65,8 @@ stages:
     en: "M1a: kernel"
     zh: "M1a：内核"
     delivers:
-      en: Branching (D40), manual override (D35, D37, D38) and player state.
-      zh: 分支（D40）、手动覆盖（D35、D37、D38）和玩家状态。
+      en: Branching (D40) and manual override (D35, D37, D38). Player state moved to M1b (D55).
+      zh: 分支（D40）和手动覆盖（D35、D37、D38）。玩家状态移至 M1b（D55）。
     exit:
       en: Kernel tests for each, and execution-semantics.md updated.
       zh: 每一项都有内核测试，并更新 execution-semantics.md。
@@ -79,16 +79,14 @@ stages:
         en: Manual override by the Storyteller (D35, D37, D38)
         zh: 说书人的手动覆盖（D35、D37、D38）
         done: true
-      - id: player-state
-        en: Player state
-        zh: 玩家状态
+    done: true
 
   - id: M1b
     en: "M1b: first slice"
     zh: "M1b：第一个切片"
     delivers:
-      en: Poisoner, Empath, Drunk, Spy, Recluse, Virgin and Scarlet Woman, and the general-rules topics they depend on (death, execution, nomination, drunkenness and poisoning, phases of a day and a night).
-      zh: 投毒者、共情者、酒鬼、间谍、陌客、贞洁者和红唇女郎，以及它们所依赖的通则主题（死亡、处决、提名、醉酒与中毒、白天与夜晚的阶段）。
+      en: Poisoner, Empath, Drunk, Spy, Recluse, Virgin and Scarlet Woman, and the general-rules topics they depend on (death, execution, nomination, drunkenness and poisoning, phases of a day and a night). With them, the Trouble Brewing player state (D55), grown only as these characters need it, keeping actual, perceived and registered character, actual and registered alignment, and dead and apparently dead as separate types; and the Trouble Brewing vocabulary of changes for manual overrides (D54).
+      zh: 投毒者、共情者、酒鬼、间谍、陌客、贞洁者和红唇女郎，以及它们所依赖的通则主题（死亡、处决、提名、醉酒与中毒、白天与夜晚的阶段）。随之还有暗流涌动的玩家状态（D55），只按这些角色的需要扩充，并把实际角色、被认为的角色和登记的角色，实际阵营和登记的阵营，以及死亡和看似死亡分别作为不同的类型；以及用于手动覆盖的暗流涌动变更词汇（D54）。
     exit:
       en: All their rules reviewed, and change locality checked (architecture.md §6).
       zh: 它们的全部规则已复核，并检查了改动的局部性（architecture.md §6）。
