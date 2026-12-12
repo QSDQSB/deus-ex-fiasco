@@ -18,7 +18,12 @@ provenance:
 assumptions:
   - "`players` lists the player ids in seating order, the last next to the first; its exact shape was not checked against the harness schema."
   - The Empath's number is not answered here; the Spy's turn after it is covered by the other fixtures.
-players: [p1, p2, p3, p4, p5]
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
 setup:
   characters: { p1: spy, p2: imp, p3: empath, p4: soldier, p5: mayor }
 steps:

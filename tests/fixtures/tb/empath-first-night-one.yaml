@@ -23,7 +23,12 @@ assumptions:
   - Nothing is committed on the opening advance before the Empath is woken; the vocabulary has no event for dusk or the start of a night.
   - The Empath's decision and the EmpathShown event cite TB-EMPATH-COUNT (the vocabulary's doc comment) and no other rule.
   - An answer with a field the vocabulary does not have is refused as INVALID_INPUT, like an unknown answer type.
-players: [p1, p2, p3, p4, p5]
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
 setup:
   characters: { p1: empath, p2: mayor, p3: spy, p4: soldier, p5: imp }
 steps:

@@ -416,6 +416,7 @@ Notes from the comparison:
 - Chinese: "每个夜晚*，利维坦要选择一名存活的善良玩家（与之前的每个夜晚不同）：如果守鸦人被选择，他的能力生效但不会死亡。"
 - In the Leviathan jinx the English says the Leviathan chooses "an alive player"; the Chinese says "an alive good player" (存活的善良玩家). The Riot jinx says "alive good player" in both languages.
 - 中文说明: 在利维坦的相克规则中，英文说利维坦选择“一名存活的玩家”；中文说“一名存活的善良玩家”。暴乱的相克规则两种语言都说“存活的善良玩家”。
+- Ruling: 2026-12-12, the session under D52. Follow Chinese: in the Leviathan jinx, the Leviathan chooses an alive good player, as the Riot jinx says in both languages and the English Sage page says of the Leviathan jinx. The Leviathan is in none of the three base scripts, so no Phase 1 outcome depends on it. / 依照中文：在利维坦的相克规则中，利维坦选择一名存活的善良玩家，与两种语言的暴乱相克规则以及英文贤者页面对利维坦相克规则的说法一致。利维坦不在三个基础剧本中，因此第一阶段没有结果取决于此。
 
 **ravenkeeper.2** · only in chinese · could change play: possibly
 
@@ -1831,6 +1832,7 @@ No difference found.
 - Chinese: "如果恶魔杀死了你，在当晚你会被唤醒并得知两名玩家，其中一名是杀死你的那个恶魔。"
 - The Chinese ability line adds that the Sage is woken "that night" and that one of the two players is "the Demon that killed you"; the English ability line has no timing word and says "it". The English run section does say "the Demon that killed the Sage".
 - 中文说明: 中文的能力补充说，贤者会在“当晚”被唤醒，并且两名玩家之一是“杀死你的那个恶魔”；英文的能力没有时间词，只说“它”。英文的运行说明确实说的是“杀死贤者的那个恶魔”。
+- Ruling: 2026-12-12, the session under D52. Align: if the Demon kills the Sage, that night the Sage wakes and learns two players, one of whom is the Demon that killed them, as the English How to Run also says. / 对齐合并：如果恶魔杀死了贤者，贤者在当晚被唤醒并得知两名玩家，其中一名是杀死他的那个恶魔，英文的运行说明也是如此。
 
 **sage.2** · example · could change play: unsure
 
@@ -1838,6 +1840,7 @@ No difference found.
 - Chinese: "说书人为[[贤者]]指出了一名死亡玩家和剩下的一名存活善良玩家，没有给他正确信息。"
 - In the drunk-Sage example, English has the Storyteller point at a dead player and "one of the remaining three alive players"; Chinese has a dead player and "a remaining alive good player". Both say the information is incorrect.
 - 中文说明: 在贤者醉酒的例子中，英文是说书人指出一名死亡玩家和“剩下三名存活玩家中的一名”；中文是一名死亡玩家和“剩下的一名存活善良玩家”。两边都说这是错误信息。
+- Ruling: 2026-12-12, the session under D52. Align: the two examples differ only in which wrong pair is shown; a drunk Sage may be given any false information under the general rules, and in both the information is incorrect. / 对齐合并：两个例子只是展示的错误组合不同；按通则，醉酒的贤者可以得到任何错误信息，两边的信息都是错误的。
 
 **sage.3** · example · could change play: possibly
 
@@ -1845,6 +1848,7 @@ No difference found.
 - Chinese: "说书人决定旧恶魔死亡，[[贤者]]也死亡，且当晚这些恶魔选择攻击的目标中没有[[贤者]]。"
 - In the Pit-Hag example, Chinese adds the condition that none of the Demons chose the Sage as their attack target that night; English has no such condition and attributes the death to the Pit-Hag only.
 - 中文说明: 在麻脸巫婆的例子中，中文补充了一个条件：当晚没有任何恶魔选择攻击贤者；英文没有这个条件，只把贤者的死亡归因于麻脸巫婆。
+- Ruling: 2026-12-12, the session under D52. Align: the Sage wakes only if the Demon killed them; in the example the Sage dies because of the Pit-Hag and no Demon attacked the Sage, so the Sage learns nothing. / 对齐合并：贤者只有被恶魔杀死时才会被唤醒；在这个例子中，贤者因麻脸巫婆而死亡，没有恶魔攻击贤者，所以贤者不会得知任何信息。
 
 ### sweetheart (Sweetheart / 心上人)
 
@@ -1854,6 +1858,7 @@ No difference found.
 - Chinese: "这项能力当心上人死亡时才会被触发。"
 - The English bullet says the ability keeps working while the Sweetheart is dead. The Chinese bullet says the ability is only triggered when the Sweetheart dies, and does not say it keeps working afterwards.
 - 中文说明: 英文说心上人死亡后这项能力仍然有效。中文说这项能力在心上人死亡时才会被触发，没有说之后是否持续有效。
+- Ruling: 2026-12-12, the session under D52. Align: the ability triggers when the Sweetheart dies, and its effect goes on although the Sweetheart is then dead, as the general rules allow for abilities that happen when their character dies. / 对齐合并：这项能力在心上人死亡时触发，其效果在心上人死亡后仍然持续，通则允许“在角色死亡时发生”的能力如此。
 
 **sweetheart.2** · ability · could change play: unsure
 
@@ -1861,6 +1866,7 @@ No difference found.
 - Chinese: "当你死亡时，会有一名玩家开始醉酒。"
 - The English ability line gives a duration ("from now on"). The Chinese ability line says a player "starts to be drunk" and gives no duration (the Chinese summary line below it does say "for the remaining game time").
 - 中文说明: 英文的能力给出了持续时间（“从现在起”）。中文的能力只说一名玩家“开始醉酒”，没有给出持续时间（下面的中文概要确实说的是“在剩余的游戏时间里”）。
+- Ruling: 2026-12-12, the session under D52. Align: when the Sweetheart dies, one player is drunk from then on, as the Chinese summary also says ("for the remaining game time"); when that ends is sweetheart.3. / 对齐合并：心上人死亡时，一名玩家从此醉酒，中文概要也是如此（“在剩余的游戏时间里”）；醉酒何时结束见 sweetheart.3。
 
 **sweetheart.3** · how to run · could change play: possibly
 
@@ -1868,6 +1874,7 @@ No difference found.
 - Chinese: "移除时机：心上人离场时。"
 - The Chinese reminder-token section says the DRUNK marker is removed when the Sweetheart leaves play. The English page gives no removal condition and says the drunkenness lasts for the rest of the game.
 - 中文说明: 中文的提示标记部分说，心上人离场时移除“醉酒”标记。英文页面没有给出移除条件，并说醉酒持续到游戏结束。
+- Ruling: 2026-12-12, the owner, in chat. Follow Chinese: the DRUNK reminder is removed when the Sweetheart leaves play, so the player the Sweetheart made drunk is no longer drunk from then on; this agrees with the general rule that a changed character's persistent effects end. / 依照中文：心上人离场时移除“醉酒”提示标记，被心上人致醉的玩家从此不再醉酒；这与“角色变化后其持续效果结束”的通则一致。
 
 **sweetheart.4** · only in chinese · could change play: possibly
 

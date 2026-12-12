@@ -25,7 +25,12 @@ assumptions:
   - "`players` lists the player ids in seating order; its exact shape was not checked against the harness schema."
   - Nothing registered commits an event at dusk or setup before the first night's first entry.
   - The Spy's viewing is not answered here, because what the engine does at dawn, which follows the Spy on the first night, is not registered and so its events and pending decisions cannot be written from a source.
-players: [p1, p2, p3, p4, p5]
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
 setup:
   characters: { p1: spy, p2: imp, p3: soldier, p4: mayor, p5: virgin }
 steps:

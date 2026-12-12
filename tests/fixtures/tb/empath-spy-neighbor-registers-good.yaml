@@ -22,7 +22,12 @@ assumptions:
   - The registration is asked before the Empath's decision appears, not alongside it, since the Empath's legal number depends on it.
   - The registration decision and its event cite TB-SPY-REGISTERS-GOOD only; the Empath's decision and EmpathShown cite TB-EMPATH-COUNT only.
   - Nothing is committed on the opening advance before the first decision; the vocabulary has no event for dusk or the start of a night.
-players: [p1, p2, p3, p4, p5]
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
 setup:
   characters: { p1: empath, p2: imp, p3: soldier, p4: mayor, p5: spy }
 steps:

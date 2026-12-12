@@ -27,7 +27,12 @@ assumptions:
   - The Empath's ability detects alignment only, so no character registration is asked (TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER applies to abilities that detect or affect Townsfolk or Outsiders).
   - The rules cited by the Empath's own events are left unasserted; only the Spy's are asserted.
   - The Spy's viewing is not answered, because what dawn commits is not registered.
-players: [p1, p2, p3, p4, p5]
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
 setup:
   characters: { p1: imp, p2: spy, p3: empath, p4: soldier, p5: mayor }
 steps:
