@@ -1,0 +1,185 @@
+id: tb.death-attempt-is-not-death-and-death-announced-by-name
+title: An attack on the Soldier kills nobody and nobody is announced dead; an attack on the Virgin is followed by her death as its own event, announced by name only, and she then has one vote token
+ruleset: tb
+rules: [GEN-DEATH-DIES, GEN-DEATH-ANNOUNCED-NOT-HOW]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Soldier, p2 Ravenkeeper, p3 Virgin, p4 Scarlet Woman, p5 Imp; nobody acts
+    on night 1 and day 1 has no nominations. GEN-DEATH-DIES (en-wiki-glossary,
+    Dead, "When a player dies, their life token flips over and they gain a
+    vote token"; zh-wiki-glossary, 死亡): the death is its own event naming the
+    player; from then they are dead and have one vote token; forbidden,
+    "Treating an attempt to kill as a death". Night 2: the Imp attacks the
+    sober, healthy Soldier, who cannot die of it (TB-SOLDIER-SAFE): the attack
+    is recorded and no death follows, and the players are told nobody died.
+    GEN-DEATH-ANNOUNCED-NOT-HOW (en-wiki-abilities, "they only learn which
+    players died, not how"; zh-wiki-important-details, 二、角色能力, 2): the
+    announcement is its own event, names who died and not the cause; "A player
+    who did not die ... is not announced as dead". Night 3: the Imp attacks
+    the Virgin p3, alive and unprotected; she dies (TB-IMP-KILLS) as an event
+    separate from the attack, and at dawn the announcement names p3 only.
+    Day 3: being dead, p3 may not nominate (GEN-DEATH-CANNOT-NOMINATE) but has
+    a vote token, so she is among those who may vote on p1's nomination of
+    p5; she votes, the vote counts, and her token is removed
+    (GEN-DEATH-ONE-VOTE). One vote against half of four alive (2) puts nobody
+    about to die.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The Soldier's safety adds no event of its own, as in tb.imp.attack-on-soldier-kills-nobody.
+  - Died and DeathAnnounced are matched without their cited rules, since the vocabulary does not fix which of TB-IMP-KILLS, GEN-DEATH-DIES, GEN-DEATH-ANNOUNCED-NOT-HOW and GEN-PHASE-DAWN-ANNOUNCE each cites; the announcement follows the Dawn event.
+  - Days with no nominations go OpenNominations, NominationsOpen (matched by type and day), CloseNominations, and DayEnded is committed at the next dusk, as in tb.imp.kills-alive-player-on-night-two.
+  - RecordVote is a PlayerAction citing GEN-VOTE-COUNT whose may_vote is in counting order, clockwise ending with the nominee; with p5 the nominee that is seat order. VoteTokenRemoved follows VoteTallied, as in tb.executions-dead-player-votes-once-and-is-executed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: An attempt to kill the Soldier is not a death; nobody is announced dead.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: soldier, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The attack and the death are two events; the announcement names p3 and nothing more.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: virgin, alignment: Good, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The dead p3 may not nominate.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 3 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 3, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The dead p3 has the vote token gained at her death.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p3], votes: 1, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: VoteTokenRemoved, player: p3 }, rules: [GEN-DEATH-ONE-VOTE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 3, nominators: [p2, p4, p5], nominees: [p1, p2, p3, p4] } }

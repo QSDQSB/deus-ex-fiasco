@@ -1,0 +1,125 @@
+id: tb.death-character-not-revealed-on-execution-or-kill
+title: An executed Ravenkeeper and a Virgin killed at night die without their characters being made public; each announcement names only the player
+ruleset: tb
+rules: [GEN-DEATH-CHARACTER-NOT-REVEALED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-DEATH-CHARACTER-NOT-REVEALED
+    (zh-wiki-rules-summary, 三、白天阶段, 3, "死亡玩家的角色不会公开。", with its
+    inferred English, en-inferred-rules-summary, "A dead player's character is
+    not made public."): nothing the engine makes public about a death names
+    the character. Five players (3/0/1/1, D75): p1 Soldier, p2 Ravenkeeper, p3
+    Virgin, p4 Scarlet Woman, p5 Imp; nobody acts on night 1. Day 1: p1
+    nominates p2, three of five vote, p2 is executed at the close and dies; the
+    players are told that p2 was executed and died (GEN-EXEC-ANNOUNCED), and
+    the day ends. A Ravenkeeper who dies by day is not woken
+    (TB-RAVENKEEPER-WAKES, "died tonight"). Night 2: the Imp kills p3, and at
+    dawn the players are told p3 died (GEN-DEATH-ANNOUNCED-NOT-HOW). Every
+    event of both steps is listed: the only things told to the players are
+    ExecutionAnnounced and DeathAnnounced, whose vocabulary has no character
+    field, and no other event makes either character public. Three players
+    are alive after night 2, so the game goes on.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Day 1 events, their order and cited rules are as in tb.executions-dead-player-votes-once-and-is-executed (day 1); Died and DeathAnnounced are matched without their rules.
+  - "RecordVote's may_vote is not asserted: the nominee p2 is not in the last seat, where counting order and seat order differ."
+  - The view is the Storyteller's ground truth, not what the players are told, so it still shows the dead players' characters.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: ravenkeeper, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p3, p4, p5] } }
+  - note: The execution's announcement says who died, not what they were.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The dawn announcement says who died, not what they were.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: ravenkeeper, life: Dead }
+          - { player: p3, character: virgin, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

@@ -1,0 +1,30 @@
+id: tb.types-fabled-as-player-character-refused
+title: A setup that gives a player the Angel, a Fabled, is refused; no player is ever a Fabled
+ruleset: tb
+rules: [GEN-TYPE-FABLED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources and specs/decisions.md; no implementation code was read and
+    the engine was not run. GEN-TYPE-FABLED (en-wiki-glossary, Fabled, "A type
+    of character for the Storyteller."; zh-wiki-glossary, 传奇角色; and
+    en-wiki-character-types, Fabled, "No player will ever be a Fabled
+    character."), required, "A setup that gives a player a Fabled is
+    refused." The Angel is of team fabled in script-tool-roles. Six players:
+    Washerwoman, Chef, Empath (Townsfolk), Poisoner (Minion), Imp (Demon), and
+    the Angel for p6. Refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A refused setup is written as earlier setup refusals are (tb.setup-off-script-character-refused), its first step expecting INVALID_SETUP. The setup is refused on more than one ground (the Angel is also not of edition tb, and the five others do not fill D75's 3, 1, 1, 1); the fixture shows only that a Fabled is not accepted as a player's character.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: poisoner, p5: imp, p6: angel }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }
