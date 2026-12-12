@@ -15,7 +15,22 @@ provenance:
     choice and the poisoning as two events, and the night goes on to the Empath
     (zh-wiki-night-order, 首个夜晚). Format only was read from
     crates/harness/src/schema.rs and crates/domain/src/lib.rs.
+    Opening revised under D70 by a fixture author, who read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code; nothing after the opening was changed. The game begins
+    with night 1 (GEN-PHASE-ALTERNATE; en-wiki-glossary, Night, "The game begins
+    with the night phase."; zh-wiki-glossary, 夜晚), which starts only when the
+    Storyteller signals that the players have closed their eyes, dusk being its
+    own event naming the night (GEN-PHASE-DUSK; en-wiki-glossary, Dusk, "The
+    start of a night, just after the players close their eyes."; zh-wiki-glossary,
+    黄昏). So the opening advance commits nothing and leaves only CloseEyes for
+    night 1, and answering it commits Dusk of night 1. No Trouble Brewing
+    character acts at 黄昏 (zh-wiki-night-order, 首个夜晚), and with five players
+    there is no Minion or Demon info (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO,
+    "if there are seven or more players"), so the step after dusk leaves the
+    Poisoner's choice pending, as the opening advance did before the revision.
 assumptions:
+  - The CloseEyes decision is a PhaseControl decision citing GEN-PHASE-DUSK, and the Dusk event cites GEN-PHASE-DUSK alone, as phases.rs documents them (D70 revision).
   - A malformed answer (a missing target, or a list where one player is expected) is refused as INVALID_INPUT, as the synthetic fixtures show for an answer that is not one of the game's answers.
   - Seats numbered 1 to 5 and a setup of three Townsfolk, one Minion and one Demon are accepted, as in tb.poisoner.first-night-choice-poisons.
 players:
@@ -27,9 +42,19 @@ players:
 setup:
   characters: { alice: poisoner, bob: imp, carol: empath, dave: soldier, erin: mayor }
 steps:
-  - expect:
+  - note: The game begins with night 1, which starts only when the Storyteller says the players have closed their eyes (D70).
+    expect:
       status: SUSPENDED
       events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: alice } }
   - note: Nobody of that name is in the game.
