@@ -64,6 +64,11 @@ pub fn is_minion(character: &CharacterId) -> bool {
     team(character) == Some(Team::Minion)
 }
 
+/// Whether `character` is one of the script's Demons.
+pub fn is_demon(character: &CharacterId) -> bool {
+    team(character) == Some(Team::Demon)
+}
+
 /// Whether `character` is one of the script's Outsiders.
 pub fn is_outsider(character: &CharacterId) -> bool {
     team(character) == Some(Team::Outsider)
@@ -161,6 +166,9 @@ pub struct Today {
     /// (TB-UNDERTAKER-EXECUTION-ONLY). Kept through the night that follows.
     pub died_by_execution: Option<PlayerId>,
     pub ended: bool,
+    /// The Slayer's shot today, as (Slayer, target), from the choice until
+    /// the ability is spent (TB-SLAYER-CHOICE, TB-SLAYER-SPENT).
+    pub shot: Option<(PlayerId, PlayerId)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -192,6 +200,10 @@ pub struct State {
     /// The Minion who became the Imp this night, and whether they were shown
     /// it (TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS).
     pub new_imp: Option<(PlayerId, bool)>,
+    /// The player the Storyteller chose this night to die in the Mayor's
+    /// place (TB-MAYOR-REDIRECT), who counts as the attack's target
+    /// (TB-MAYOR-SUBSTITUTE).
+    pub mayor_substitute: Option<PlayerId>,
     /// The players who died this night, in order (GEN-PHASE-DAWN-ANNOUNCE).
     pub died_tonight: Vec<PlayerId>,
     /// When each ability triggered by a death tonight is resolved, as the
@@ -210,6 +222,8 @@ pub struct State {
     /// The Virgins who were nominated for the first time and lost their
     /// ability (TB-VIRGIN-LOSES-ABILITY).
     pub spent_virgins: BTreeSet<PlayerId>,
+    /// The Slayers whose ability is spent (TB-SLAYER-SPENT).
+    pub spent_slayers: BTreeSet<PlayerId>,
 }
 
 impl State {
@@ -290,6 +304,7 @@ impl State {
                 today: Today::default(),
                 attack: None,
                 new_imp: None,
+                mayor_substitute: None,
                 died_tonight: Vec::new(),
                 death_triggers: Vec::new(),
                 scarlet_woman_to_tell: None,
@@ -297,6 +312,7 @@ impl State {
                 win_announced: false,
                 master: None,
                 spent_virgins: BTreeSet::new(),
+                spent_slayers: BTreeSet::new(),
             })
         } else {
             Err(problems)

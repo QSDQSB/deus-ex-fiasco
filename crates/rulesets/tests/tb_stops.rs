@@ -139,21 +139,20 @@ fn an_empath_with_one_other_player_stops() {
 }
 
 #[test]
-fn the_imp_attacking_a_healthy_mayor_stops_before_any_death() {
-    let mut game = start(&["soldier", "imp", "mayor", "virgin", "saint"]);
+fn a_slayer_shot_during_a_vote_is_refused() {
+    let mut game = start(&["slayer", "imp", "mayor", "virgin", "saint"]);
     let day = dusk(&mut game);
     let open = answer(&mut game, &day, json!({ "type": "OpenNominations" }));
-    let close = answer(&mut game, &open, json!({ "type": "CloseNominations" }));
-    let night = answer(&mut game, &close, json!({ "type": "EyesClosed" }));
-    assert_eq!(
-        night.pending[0]["prompt"]["type"], "ImpChooses",
-        "{night:?}"
+    let vote = answer(
+        &mut game,
+        &open,
+        json!({ "type": "Nominated", "nominator": "p0", "nominee": "p2" }),
     );
+    assert_eq!(vote.pending[0]["prompt"]["type"], "RecordVote", "{vote:?}");
     let report = answer(
         &mut game,
-        &night,
-        json!({ "type": "ImpAttacked", "target": "p2" }),
+        &vote,
+        json!({ "type": "SlayerShot", "player": "p0", "target": "p1" }),
     );
-    assert!(report.accepted && stopped(&report), "{report:?}");
-    assert_eq!(report.events.len(), 1, "{report:?}");
+    assert!(!report.accepted, "{report:?}");
 }
