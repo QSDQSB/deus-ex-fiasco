@@ -181,3 +181,24 @@
 - [ ] **Step 3: Dry run.** In this session, follow `/next` up to step 4 (Choose) and check that the choice it produces is the Tracking stage's remaining work or M1a's first item, with nothing guessed.
 - [ ] **Step 4:** Ask the owner, as multiple choice, whether `cargo next` and `cargo dashboard` join the pre-approved commands of D12. That is a change to `.claude/settings.json`, and it is the owner's call.
 - [ ] **Step 5:** Run `scripts/check`, then commit with the message "Add the /next session routine and split vocabulary per character".
+
+### Task 6: The language-difference window (D48)
+
+Added 2026-12-12 at the owner's request.
+
+**Files:**
+- Modify: `apps/cli/src/dashboard.rs`: each pending finding carries its kind, impact, its English and Chinese excerpts (the quoted text of its `- English:` / `- Chinese:` lines, `absent` kept as absent), and its description in both languages.
+- Modify: `specs/ruleset-registry/language-differences.md`: each finding in the owner's queue gets a `- 中文说明:` line, the Chinese of its plain-words description, checked by a Sonnet subagent against the English one.
+- Modify: `apps/cli/dashboard/index.html`, `apps/cli/dashboard/strings.yaml`: the window.
+
+**Interfaces:**
+- Consumes: `next` owner items (the queue), `findings`.
+- Produces: answers in the db collection `answers`, one doc per finding id: `{question: <finding id>, option: follow-en | follow-zh | align | open | adopt | reject, note, at}`.
+
+- [ ] **Step 1: Failing tests:**
+  - `a_queued_finding_without_a_chinese_description_is_refused`.
+  - `a_finding_carries_both_excerpts_and_its_kind`.
+  - `a_one_sided_finding_offers_adopt_reject_open`.
+- [ ] **Step 2: Implement.** The window shows one finding at a time, with previous and next controls and a count. The English and Chinese excerpts sit side by side, stacked at 400 px, each labelled with its language. Below them: the description in the page's language, the impact, a link to the line, the choices as option buttons, a note field and Save. Answered findings show the saved choice. Within D39 and the frontend-design skill.
+- [ ] **Step 3:** Run `cargo dashboard` and `scripts/check`; the controller looks at the page and runs the D31 check, then republishes.
+- [ ] **Step 4: Commit** with the message "Rule on language differences in a window on the dashboard".

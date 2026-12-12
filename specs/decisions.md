@@ -159,6 +159,9 @@ An owner's decision that refines D8. A script's vocabulary is one file per chara
 **D47. A stage exit the repository cannot show is judged by the session. / 仓库无法体现的阶段出口由会话判断。**
 An owner's decision. Exits that can be read from the repository are computed. The session judges the others, gives its reasons in the pull request and marks the stage done there; the owner's merge confirms it.
 
+**D48. Language differences are ruled in a window on the dashboard, showing both passages. / 语言差异在看板的窗口中裁定，并列显示两种语言的段落。**
+An owner's decision that changes D32. The dashboard, which only the owner can open and which is never shared, shows each queued language finding with the short excerpts its entry in `language-differences.md` already holds (English and Chinese side by side), what differs in plain words in both languages, and whether it could change play. A finding found in both languages offers four choices: follow English, follow Chinese, align (both apply, combined into one rule), or leave open (the engine asks the Storyteller, an `UNRESOLVED_RULING`). A finding found in only one language offers: adopt it, do not adopt it, or leave open. Each choice may carry a note. The next session records the choice as the finding's `- Ruling:` line (D17, D44). No whole page is shown, and the excerpts stay inside the owner's page.
+
 ## Sequencing
 
 The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order, each character's two-sided language findings ruled on as its rules are registered (D27).
