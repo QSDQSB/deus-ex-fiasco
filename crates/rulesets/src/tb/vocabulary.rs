@@ -10,8 +10,10 @@ mod common;
 mod drunk;
 mod empath;
 mod poisoner;
+mod spy;
 
 pub use common::*;
 pub use drunk::*;
 pub use empath::*;
 pub use poisoner::*;
+pub use spy::*;
