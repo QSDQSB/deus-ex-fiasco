@@ -1,0 +1,162 @@
+# The Spy (Trouble Brewing). Left to the general rules (D52), not restated here:
+# what registering as a character or alignment means and that it never changes
+# the actual one (en-wiki-glossary, "Register"; zh-wiki-interference), that a
+# registered character's ability is not gained (en-wiki-spy, Summary, second
+# bullet, says the same as the glossary), that a dead player is not woken, and
+# what being drunk or poisoned does to the Spy's registering. Not registered:
+# the jinxes on both pages (none is with a Trouble Brewing character, and the
+# Chinese-only ones in spy.14 are with 华灯 characters), and the Storyteller
+# advice of spy.12 and spy.13.
+
+- id: TB-SPY-SEES-GRIMOIRE
+  ruleset: tb
+  title: Each night the Spy is shown the Grimoire
+  source:
+    ref: en-wiki-spy
+    locator: How to Run, first paragraph
+    quote: "Each night, wake the Spy and show them the Grimoire for as long as they need."
+  sourceZh:
+    ref: zh-wiki-spy
+    locator: 运作方式, first paragraph
+    quote: "每个夜晚，唤醒间谍并让他按自己意愿的时长来查看魔典。"
+  timing: >-
+    Each night, the first night included ("Each night: Every night phase",
+    en-wiki-glossary), at the Spy's place in the night order, near dawn
+    (zh-wiki-night-order, D26), for a Spy who is alive. Follows the ruling on
+    spy.1: the Spy is always shown the Grimoire, not offered it. spy.5
+    (en-inferred-spy) gives an earlier place, after the Poisoner and the Monk,
+    for the physical edition of the script only; the engine follows the order
+    D26 adopted.
+  required:
+    - The engine waits for the Storyteller to confirm that the Spy was shown the Grimoire before the night goes on.
+    - What is shown includes every player's character token, the reminder tokens, and every player's alignment, shown by whether the character token is upright (en-inferred-spy, spy.7).
+    - Showing the Grimoire is recorded as information delivered to the Spy, separately from anything a registration of the Spy causes.
+  permitted:
+    - Whether the Demon's three bluffs are among what is shown follows from where the Storyteller put them after showing them to the Demon; returned to the script box, the Spy does not see them (en-inferred-spy, spy.8).
+  forbidden:
+    - Skipping the Spy's viewing of the Grimoire on a night the Spy acts.
+    - Replacing the Spy's own character token with another to pass information to whoever sees the Grimoire; a registration never changes the Grimoire's character token (en-inferred-spy, spy.9).
+    - Showing the Spy what the Storyteller recorded by means other than reminder tokens (en-inferred-spy, spy.11).
+  interactions:
+    - A drunk or poisoned Spy may be shown false content (TB-SPY-GRIMOIRE-MALFUNCTION).
+  status: UNIMPLEMENTED
+
+- id: TB-SPY-GRIMOIRE-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Spy may be shown a false Grimoire
+  source:
+    ref: en-inferred-spy
+    locator: spy.6
+    quote: "If the Spy is drunk or poisoned, the Grimoire contents the Storyteller shows them may be false."
+  sourceZh:
+    ref: zh-wiki-spy
+    locator: 规则细节, the bullet on 获取信息
+    quote: "如果[[间谍]]醉酒或中毒，说书人对他展示的魔典内容可能会是错误的。"
+  timing: >-
+    When the Spy is shown the Grimoire (TB-SPY-SEES-GRIMOIRE) while drunk or
+    poisoned. Seeing the Grimoire counts as gaining information (spy.6, first
+    sentence), so this is the Spy's case of false information for a drunk or
+    poisoned player.
+  required:
+    - The Spy is shown the Grimoire as usual; whether what was shown was true or false is recorded.
+  permitted:
+    - The Storyteller shows the Grimoire as it stands, or shows false content.
+  forbidden:
+    - Recording false content shown to a Spy who is sober and healthy.
+    - The engine choosing between true and false content.
+  interactions:
+    - An exception to the content TB-SPY-SEES-GRIMOIRE requires.
+  status: UNIMPLEMENTED
+
+- id: TB-SPY-REGISTERS-GOOD
+  ruleset: tb
+  title: To an ability that detects or affects good players, the Spy registers as the alignment the Storyteller chooses
+  source:
+    ref: en-wiki-spy
+    locator: Summary, first bullet, first sentence
+    quote: "If any character has an ability that would detect or affect a good player, then the Spy might register as good to that character."
+  sourceZh:
+    ref: zh-wiki-spy
+    locator: 角色简介, first bullet, first sentence
+    quote: "如果任何角色的能力会探查或影响善良玩家，间谍可能会被那名角色当作善良阵营。"
+  timing: >-
+    Each time a registered rule resolves an ability that detects or affects
+    good players and the Spy is a player it detects or affects, the Chef's
+    count of pairs included (en-wiki-spy, Examples, second example). Follows
+    the ruling on spy.4: the Storyteller chooses each time the Spy is targeted
+    by an ability that detects or affects good characters (en-wiki-spy, How to
+    Run, second paragraph).
+  required:
+    - The engine asks the Storyteller what alignment the Spy registers as for that determination, and waits.
+    - The ability resolves with the registered alignment, both for what it detects and for whether its effect applies to the Spy (en-wiki-spy, How to Run, "allowing an ability to work that would normally only affect good").
+    - The registration holds for that determination only, and is recorded with the ability it was for.
+  permitted:
+    - The Storyteller chooses good, or the Spy's actual alignment.
+    - A different answer for each determination, even within one night (en-wiki-spy, Summary, "even as many characters or both alignments during the same night").
+    - The alignment is chosen independently of the character the Spy registers as, so a Spy may register as good while registering as the Spy, or as evil while registering as a Townsfolk (en-inferred-spy, spy.10).
+  forbidden:
+    - The engine choosing in the Storyteller's place, even when one answer looks obvious.
+    - Reusing the answer of another determination without asking.
+    - Changing the Spy's actual alignment.
+  interactions:
+    - Alongside TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER when the ability also detects or affects Townsfolk or Outsiders.
+    - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
+  status: UNIMPLEMENTED
+
+- id: TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+  ruleset: tb
+  title: To an ability that detects or affects Townsfolk or Outsiders, the Spy registers as the character the Storyteller chooses
+  source:
+    ref: en-wiki-spy
+    locator: Summary, first bullet, second sentence
+    quote: "If any character has an ability that detects Townsfolk or Outsiders, then the Spy might register as a specific Townsfolk or Outsider to that player."
+  sourceZh:
+    ref: zh-wiki-spy
+    locator: 角色简介, first bullet, second sentence
+    quote: "如果任何角色的能力会探查或影响镇民角色或外来者角色，间谍可能会被那名角色当作是一个特定的镇民或外来者角色。"
+  timing: >-
+    Each time a registered rule resolves an ability that detects or affects
+    Townsfolk or Outsiders and the Spy is a player it detects or affects.
+    Follows the ruling on spy.3: detecting or affecting, as the English How to
+    Run already says. Follows the ruling on spy.4 for when the Storyteller
+    chooses.
+  required:
+    - The engine asks the Storyteller what character the Spy registers as for that determination, and waits.
+    - The ability resolves with the registered character, both for what it detects and for whether its effect applies to the Spy (en-wiki-spy, Examples, the Virgin executing the Spy registering as a Townsfolk).
+    - The registration holds for that determination only, and is recorded with the ability it was for.
+  permitted:
+    - The Storyteller chooses one specific Townsfolk or Outsider character, or the Spy's actual character. The Spy's pages do not limit the choice to characters on the script or in play; a limit the detecting ability's own rule sets applies to what that ability can show.
+    - A different character for each determination, even within one night (en-wiki-spy, Summary, "even as many characters or both alignments during the same night"), such as a Townsfolk to the Virgin by day and the Drunk to the Undertaker that night (en-wiki-spy, Examples, third example).
+  forbidden:
+    - The engine choosing in the Storyteller's place, even when one answer looks obvious.
+    - Reusing the answer of another determination without asking.
+    - Registering as a Minion or Demon other than the Spy's actual character.
+    - Changing the Spy's actual character, or its token in the Grimoire (en-inferred-spy, spy.9).
+  interactions:
+    - The alignment is chosen separately under TB-SPY-REGISTERS-GOOD.
+    - Also while the Spy is dead (TB-SPY-REGISTERS-WHEN-DEAD).
+  status: UNIMPLEMENTED
+
+- id: TB-SPY-REGISTERS-WHEN-DEAD
+  ruleset: tb
+  title: A dead Spy still registers as the Storyteller chooses
+  source:
+    ref: en-wiki-spy
+    locator: Summary, the ability line
+    quote: "You might register as good & as a Townsfolk or Outsider, even if dead."
+  sourceZh:
+    ref: zh-wiki-spy
+    locator: 角色能力, second line
+    quote: "你可能会被当作善良阵营、镇民角色或外来者角色，即使你已死亡。"
+  timing: >-
+    Whenever TB-SPY-REGISTERS-GOOD or TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER
+    would apply, with the Spy dead. Follows the ruling on spy.2: registering as
+    good and registering as a Townsfolk or Outsider are both part of the
+    ability.
+  required:
+    - The Storyteller is asked about a dead Spy's registration exactly as about a living Spy's.
+  forbidden:
+    - Treating the Spy's death as ending the Spy's registering.
+  interactions:
+    - Both texts attach "even if dead" to registering only; whether a dead Spy is woken to see the Grimoire is the general rule of death (TB-SPY-SEES-GRIMOIRE, timing).
+  status: UNIMPLEMENTED

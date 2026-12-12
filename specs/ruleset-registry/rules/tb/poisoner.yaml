@@ -1,0 +1,115 @@
+# The Poisoner (Trouble Brewing). What being poisoned does to the chosen
+# player (no ability, false information allowed, a once-per-game ability spent)
+# is the general rule of drunkenness and poisoning, not part of the Poisoner,
+# and belongs to rules/general/ (D52).
+
+- id: TB-POISONER-CHOICE
+  ruleset: tb
+  title: Each night the Poisoner's player chooses any one player
+  source:
+    ref: en-wiki-poisoner
+    locator: How to Run, first paragraph
+    quote: "Each night, wake the Poisoner. They point at any player."
+  sourceZh:
+    ref: zh-wiki-poisoner
+    locator: 运作方式, first paragraph
+    quote: "每个夜晚，唤醒投毒者。让投毒者指向任意一名玩家。"
+  timing: >-
+    Each night, the first night included ("Each night: Every night phase",
+    en-wiki-glossary), at the Poisoner's place in the night order
+    (zh-wiki-night-order, D26), for a Poisoner who is alive. A dead player is not
+    woken to act (zh-wiki-rules-summary, executions and death); that is the
+    general rule of death, not this entry's.
+  required:
+    - The engine waits for the Poisoner's choice to be recorded before anything the choice causes.
+    - Exactly one player is chosen.
+    - The choice is recorded as the Poisoner's, whether or not the Poisoner's ability works at that moment (see TB-POISONER-MALFUNCTION).
+  permitted:
+    - The Poisoner's player chooses any player. Which players "any player" covers at night (the chooser themself, dead players) is the general rule of choosing (how-abilities-work-and-when-they-stop-working.5, en-inferred-important-details), not settled here.
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place. The ability says "choose", so the Poisoner's player chooses (en-wiki-abilities, "If an ability does not say “choose” the Storyteller makes the decision.").
+    - Recording no player, or more than one.
+  interactions:
+    - The effect of the choice is TB-POISONER-POISONS, or nothing under TB-POISONER-MALFUNCTION.
+  status: UNIMPLEMENTED
+
+- id: TB-POISONER-POISONS
+  ruleset: tb
+  title: The chosen player is poisoned for the rest of that night and the whole next day
+  source:
+    ref: en-wiki-poisoner
+    locator: Summary, first bullet
+    quote: "Each night, the Poisoner chooses someone to poison for that night and the entire next day."
+  sourceZh:
+    ref: zh-wiki-poisoner
+    locator: 角色简介, first bullet
+    quote: "每个夜晚，投毒者会选择一名玩家在当晚的剩余时间和接下来的一整个白天阶段里中毒。"
+  timing: >-
+    As soon as the Poisoner's choice (TB-POISONER-CHOICE) is recorded, if the
+    Poisoner has their ability at that moment. Follows the ruling on
+    poisoner.4: "for that night" and "for the rest of that night" mean the same,
+    the rest of that night and the whole next day.
+  required:
+    - The chosen player becomes poisoned at once, for the rest of that night and the whole following day, until TB-POISONER-ENDS ends it.
+    - The poisoned state belongs to the player, not to their character.
+  forbidden:
+    - The chosen player becoming poisoned when the Poisoner was drunk or poisoned as they chose (TB-POISONER-MALFUNCTION).
+    - Treating the choice (an attempt) and the poisoning (its effect) as one fact; they are separate events.
+  interactions:
+    - Ends under TB-POISONER-ENDS.
+    - If the Poisoner loses their ability before dusk by becoming drunk or poisoned, the chosen player is no longer poisoned (en-wiki-abilities, "Or if Julian poisons Amy, and then Evin poisons Julian, then Amy is no longer poisoned."). That is the general rule of abilities and is registered there, not here; whether the poisoning resumes if the Poisoner becomes sober and healthy again before dusk is also for that general rule.
+  status: UNIMPLEMENTED
+
+- id: TB-POISONER-ENDS
+  ruleset: tb
+  title: The poisoned player becomes healthy at dusk, or when the Poisoner dies or leaves play
+  source:
+    ref: en-wiki-poisoner
+    locator: How to Run, second paragraph
+    quote: "Each dusk, the poisoned player becomes '''healthy'''—remove their '''POISONED''' reminder."
+  sourceZh:
+    ref: zh-wiki-poisoner
+    locator: 提示标记, 中毒, 移除时机
+    quote: "移除时机：白天阶段结束时，或投毒者死亡或离场时。"
+  timing: >-
+    At the first of: the next dusk (the end of the day phase, which en-wiki-glossary
+    defines as the start of a night, just after the players close their eyes);
+    the Poisoner dying; the Poisoner leaving play. Follows the ruling on
+    poisoner.2: both texts apply, combined into this one rule.
+  required:
+    - At dusk, a player poisoned by the Poisoner becomes healthy.
+    - When the Poisoner dies, the player they poisoned becomes healthy at once, even before dusk.
+    - When the Poisoner leaves play, for example by becoming the Imp, the player they poisoned becomes healthy at once (en-wiki-poisoner, Examples, the Mayor "is no longer poisoned because there is no Poisoner in play").
+    - The reason the poisoning ended (dusk, the Poisoner's death, the Poisoner leaving play) is recorded; a dead Poisoner is still in play (en-wiki-glossary, "In play"), so death and leaving play are different causes.
+  forbidden:
+    - The poisoning lasting past dusk.
+  interactions:
+    - A player poisoned again by the next night's choice becomes poisoned again under TB-POISONER-POISONS; healthy at dusk and poisoned again later that night are two events.
+  status: UNIMPLEMENTED
+
+- id: TB-POISONER-MALFUNCTION
+  ruleset: tb
+  title: A drunk or poisoned Poisoner still chooses, but the chosen player is not poisoned
+  source:
+    ref: en-inferred-poisoner
+    locator: poisoner.1
+    quote: "If the Poisoner is drunk or poisoned at this time, do not place this reminder token."
+  sourceZh:
+    ref: zh-wiki-poisoner
+    locator: 提示标记, 中毒, 放置条件
+    quote: "若此时投毒者醉酒中毒，不放置该标记。"
+  timing: >-
+    When the Poisoner's choice (TB-POISONER-CHOICE) is recorded while the
+    Poisoner is drunk or poisoned. "At this time" is the reminder's placement
+    time, "在投毒者夜晚行动并选择了玩家后" (zh-wiki-poisoner, 放置时机), when the
+    Poisoner has acted and chosen.
+  required:
+    - The Poisoner is woken and their choice is recorded as usual; a drunk or poisoned player is treated as if sober and healthy (en-wiki-states, "Do not tell them they are drunk or poisoned!").
+    - The chosen player does not become poisoned.
+    - The choice stays without effect for its whole duration, even if the Poisoner becomes sober and healthy before dusk (en-wiki-states, "If an ability is triggered or used when the player is drunk or poisoned, the ability is wasted.").
+  forbidden:
+    - Placing the POISONED reminder, or committing the chosen player's poisoning, for this choice.
+    - Revealing to the Poisoner that the choice had no effect.
+  interactions:
+    - An exception to TB-POISONER-POISONS.
+  status: UNIMPLEMENTED

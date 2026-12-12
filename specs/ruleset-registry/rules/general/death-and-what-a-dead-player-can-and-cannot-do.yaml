@@ -1,0 +1,239 @@
+# Death, and what a dead player can and cannot do: a general rule, for every
+# character. Registered under ruleset `tb` because Trouble Brewing is the only
+# ruleset that exists, and player state is built there (D55); the ids carry no
+# script so that they stay the same when a second script shares them.
+#
+# Kept apart (CLAUDE.md, "Keep different things different"; D52): an attempt to
+# kill (a character's event), an execution (executions-and-exile), a death
+# (here), and its public announcement (here what it may say; when it is made is
+# phases-of-a-day-and-a-night). Apparent death is not in these rules; it gets
+# its own type with the first character whose page describes it.
+#
+# Not registered, because they put nothing into play the engine can observe: a
+# dead player still talks and still closes their eyes at night
+# (en-wiki-rules-explanation, Before the First Nomination).
+
+- id: GEN-DEATH-DIES
+  ruleset: tb
+  title: A player who dies becomes dead and gains a vote token
+  source:
+    ref: en-wiki-glossary
+    locator: "Dead"
+    quote: "When a player dies, their life token flips over and they gain a vote token, they gain a shroud in the Grimoire, they immediately lose their ability, and any persistent effects of their ability immediately end."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "死亡"
+    quote: "当一名玩家死亡后，玩家的生命标记会翻转，并获得一枚投票标记。在魔典中，该玩家的角色会获得帷幕标记，该玩家会立即失去角色能力，其角色能力所产生的任何持续性的效果也会立即终止。"
+  timing: >-
+    At the moment a rule commits the death of an alive player, day or night. A
+    player is always either alive or dead (en-wiki-states, Life and Death, "At
+    any given time, a player is either alive or dead."). What the loss of the
+    ability entails is GEN-DEATH-LOSES-ABILITY.
+  required:
+    - The death is its own event, naming the player who died.
+    - From that moment the player is dead, not alive, and has one vote token (spent under GEN-DEATH-ONE-VOTE).
+    - Being dead belongs to the player, not to their character.
+  forbidden:
+    - Treating an attempt to kill as a death. The attempt is the acting character's event; the death is a separate one, committed only if the attempt succeeds.
+    - Treating an execution as a death. An executed player may stay alive (en-wiki-states, "Execution is different from death."); whether an execution causes a death is the rule of executions, not this one.
+    - Treating the death and its public announcement as one fact (GEN-DEATH-ANNOUNCED-NOT-HOW).
+  interactions:
+    - A player already dead does not die again (GEN-DEATH-CANNOT-DIE-AGAIN).
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-LOSES-ABILITY
+  ruleset: tb
+  title: A player who dies loses their ability at once, and its persistent effects end
+  source:
+    ref: en-wiki-abilities
+    locator: "Abilities are lost immediately on death, poisoning, or drunkenness"
+    quote: "If a character dies, they lose their ability immediately and any of its persistent effects end, so you can remove their reminder tokens."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 3
+    quote: "如果一名玩家死亡，他会立即失去自己的能力，并且因他能力而产生的所有持续性效果都会终止，因此你可以移除他的角色对应的所有提示标记。"
+  timing: At the death (GEN-DEATH-DIES), before anything else resolves.
+  required:
+    - The dead player has no ability from the moment of death, unless GEN-DEATH-KEEPS-ABILITY applies.
+    - Every persistent effect of their ability ends at once, even one whose ability says it lasts longer (en-wiki-abilities, "Even though the Poisoner’s ability says that it lasts “until dusk”, once the Poisoner dies, they lose their ability and its persistent effect ends.").
+  forbidden:
+    - A persistent effect of a dead player's ability outlasting the death, other than under GEN-DEATH-KEEPS-ABILITY.
+  interactions:
+    - TB-POISONER-ENDS applies this rule to the Poisoner.
+    - Losing an ability to drunkenness or poisoning is the general rule of drunkenness and poisoning, not this one; a drunk or poisoned player is still woken (en-wiki-states, "a drunk Monk still wakes each night"), a dead one is not (GEN-DEATH-NOT-WOKEN).
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-NOT-WOKEN
+  ruleset: tb
+  title: A player who has died is not woken later to use their ability
+  source:
+    ref: en-wiki-abilities
+    locator: "When used, abilities work immediately"
+    quote: "For example, if the Demon attacks the Fortune Teller, the Fortune Teller dies immediately—they do not get to wake up later that night to use their ability."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 1
+    quote: "例如，如果恶魔攻击占卜师，那么占卜师会立即死亡，无法在当晚稍后时分醒来以使用自己的能力。"
+  timing: >-
+    At every place in the night order after the player's death, that night and
+    every later one. zh-wiki-rules-summary (三、处决与死亡) states it generally:
+    "他也不会在夜晚被唤醒以执行行动".
+  required:
+    - A dead player is not woken, and asked nothing, for their own ability.
+  forbidden:
+    - Waking a dead player for an ability they lost at death.
+  interactions:
+    - Except where GEN-DEATH-KEEPS-ABILITY keeps the ability.
+    - Being dead, not having no ability, is what stops the waking; drunk and poisoned players are woken (GEN-DEATH-LOSES-ABILITY).
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-KEEPS-ABILITY
+  ruleset: tb
+  title: An ability that says "even if dead", or that happens when its character dies, works after death
+  source:
+    ref: en-wiki-abilities
+    locator: "Some characters keep all or part of their ability when they die"
+    quote: "If the ability says “even if dead” or happens when the character dies, it does so."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 4
+    quote: "如果一项能力中包含“即使你已死亡”，或这项能力在角色死亡时才会触发，这些能力就会在死后继续生效。"
+  timing: From the death, for as long as the ability's own text says.
+  required:
+    - The part of the ability that says "even if dead", or that happens when the character dies, still works after the death.
+  forbidden:
+    - Extending it to any part of the ability its text does not cover.
+  interactions:
+    - An exception to GEN-DEATH-LOSES-ABILITY and GEN-DEATH-NOT-WOKEN.
+    - Each such ability is registered with its character; this rule only says that death does not stop it.
+    - The ability is still lost while the player is drunk or poisoned (en-wiki-abilities, "This ability is still lost if the player becomes drunk or poisoned."); that is the general rule of drunkenness and poisoning.
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-CANNOT-NOMINATE
+  ruleset: tb
+  title: A dead player may not nominate
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the First Nomination
+    quote: "When you die, you lose your character ability, you may no longer nominate, and you have only one vote for the rest of the game, so use it wisely."
+  sourceZh:
+    ref: zh-wiki-rules-explanation
+    locator: 在首次提名之前
+    quote: "如果你死了，你会失去你的角色能力，你不再能发起提名，并且你在游戏的剩下时间里只剩最后一票，所以要谨慎，想清楚再投。"
+  timing: Any nomination made while the nominator is dead.
+  required:
+    - A nomination by a dead player is refused.
+  interactions:
+    - Who may be nominated, and how often, is the rule of nominations. en-wiki-glossary (Nomination) says the same in "Only alive players may nominate."
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-ONE-VOTE
+  ruleset: tb
+  title: A dead player may vote once more, spending their vote token
+  source:
+    ref: en-wiki-glossary
+    locator: "Vote token"
+    quote: "When this dead player votes, they remove their vote token and cannot vote for the rest of the game."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "投票标记"
+    quote: "当已死亡玩家投票后，其投票标记会移除，且无法在余下的游戏时间里进行投票。"
+  timing: >-
+    Any vote by a dead player. zh-wiki-rules-summary (三、处决与死亡) removes the
+    token after the count ("在计票后移除他的投票标记"); the vote is counted
+    either way, so the outcome is the same.
+  required:
+    - A dead player who has their vote token may vote; the vote counts and the token is removed.
+    - A dead player without a vote token may not vote; such a vote is refused.
+  forbidden:
+    - A dead player voting a second time after their token is removed.
+  interactions:
+    - The token is gained at the death (GEN-DEATH-DIES).
+    - How votes are counted, and who may support an exile (en-wiki-glossary, Exile, "even dead players without a vote token"), are the rules of voting and of exile.
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-CANNOT-DIE-AGAIN
+  ruleset: tb
+  title: A dead player cannot die again
+  source:
+    ref: en-wiki-states
+    locator: Life and Death
+    quote: "If a dead player is attacked by the Demon, for example, they do not die again, and the group does not learn that they died last night."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 1.存活与死亡
+    quote: "例如，如果一名已死亡的玩家被恶魔攻击，他不会再一次死亡，因此他被恶魔攻击这件事情也就不会被其他玩家所得知。"
+  timing: Whenever something would kill a player who is already dead.
+  required:
+    - No death is committed for a player who is already dead; the attempt, if any, stays recorded as the acting character's event.
+    - Nothing is announced about it.
+  forbidden:
+    - A second death event for the same player while they stay dead.
+  interactions:
+    - A dead player may still be executed (en-wiki-states, "even dead players may be executed again"); that is the rule of executions, and the execution causes no death under this rule.
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-WINS-WITH-TEAM
+  ruleset: tb
+  title: A dead player still wins or loses with their team
+  source:
+    ref: en-wiki-rules-explanation
+    locator: Before the Game Starts
+    quote: "If you are dead, you still participate in the game, you may still talk, and you still win or lose when your team wins or loses."
+  sourceZh:
+    ref: zh-wiki-rules-explanation
+    locator: 在游戏开始之前
+    quote: "如果你死了，你仍然参与游戏，你可以继续说话，你会与你的阵营一同获胜或落败。"
+  timing: At the end of the game.
+  required:
+    - Each player wins or loses with their team whether alive or dead.
+  forbidden:
+    - Leaving a player out of the winners or losers because they are dead.
+  interactions:
+    - When a team wins is the rule of how the game ends.
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-CHARACTER-NOT-REVEALED
+  ruleset: tb
+  title: A dead player's character is not made public
+  source:
+    ref: en-inferred-rules-summary
+    locator: death-and-what-a-dead-player-can-and-cannot-do.1
+    quote: "A dead player's character is not made public."
+  sourceZh:
+    ref: zh-wiki-rules-summary
+    locator: 三、白天阶段, 3.处决与死亡
+    quote: "死亡玩家的角色不会公开。"
+  timing: At the death and for the rest of the game.
+  required:
+    - Nothing the engine makes public about a death names the dead player's character.
+  forbidden:
+    - Revealing the dead player's character to the players because they died.
+  interactions:
+    - What the public learns of the death is GEN-DEATH-ANNOUNCED-NOT-HOW.
+  status: UNIMPLEMENTED
+
+- id: GEN-DEATH-ANNOUNCED-NOT-HOW
+  ruleset: tb
+  title: The players learn which players died, not how
+  source:
+    ref: en-wiki-abilities
+    locator: "Only tell a player what their own character’s ability says they learn"
+    quote: "When the night ends, do players learn which ability killed which player? No, they only learn which players died, not how."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 2
+    quote: "当夜晚结束时，玩家会知道是什么能力杀死了哪名玩家吗？不，他们只会知道哪些玩家死亡，但不会知道是如何死亡的。"
+  timing: >-
+    When a death is made public. When that is (at dawn for deaths at night) is
+    the rule of the phases of a day and a night; what an execution's
+    announcement says is the rule of executions.
+  required:
+    - The announcement of a death names the player who died.
+    - The announcement is its own event, separate from the death.
+  forbidden:
+    - The announcement saying what caused the death.
+  interactions:
+    - It never names the character either (GEN-DEATH-CHARACTER-NOT-REVEALED).
+    - A player who did not die, for example under GEN-DEATH-CANNOT-DIE-AGAIN, is not announced as dead.
+  status: UNIMPLEMENTED

@@ -11,6 +11,7 @@ workspace = true
 clocktower-domain = { workspace = true }
 clocktower-engine = { workspace = true }
 clocktower-runtime = { workspace = true }
+serde = { workspace = true }
 
 [dev-dependencies]
 clocktower-harness = { workspace = true }

@@ -1,0 +1,125 @@
+# The Empath (Trouble Brewing). What a drunk or poisoned Empath may be shown
+# (false information), and how a Spy or Recluse may register to the Empath, are
+# the general rules of drunkenness, poisoning and registration, not part of the
+# Empath, and belong to rules/general/ (D52).
+
+- id: TB-EMPATH-COUNT
+  ruleset: tb
+  title: Each night the Empath is shown how many of their two alive neighbors are evil
+  source:
+    ref: en-wiki-empath
+    locator: How to Run
+    quote: "Each night, wake the Empath. Show them fingers (''0, 1, or 2'') equaling the number of evil players neighboring the Empath."
+  sourceZh:
+    ref: zh-wiki-empath
+    locator: 运作方式
+    quote: "每个夜晚，唤醒共情者。为共情者用手势比划与他邻近的邪恶玩家数量（0，1，或2）。"
+  timing: >-
+    Each night, the first night included ("Each night: Every night phase",
+    en-wiki-glossary), at the Empath's place in the night order
+    (zh-wiki-night-order, D26), for an Empath who is alive. A dead player is not
+    woken to act (zh-wiki-rules-summary, executions and death); that is the
+    general rule of death, not this entry's.
+  required:
+    - The number is 0, 1 or 2, counting the Empath's two alive neighbors (TB-EMPATH-ALIVE-NEIGHBORS) that are evil.
+    - '"Evil" is the alignment a neighbor registers as to the Empath, not necessarily their actual alignment (en-wiki-glossary, "they count as evil to characters that detect evil"). When a neighbor may register otherwise, that is the general rule of registration, decided there.'
+    - The engine proposes the number and waits for the Storyteller to confirm what was shown; the number counts as delivered only once confirmed. A single legal number is still a pending decision (D4).
+  forbidden:
+    - Telling the Empath which neighbor is evil (en-wiki-empath, Summary, "The Empath only learns how many of their neighbors are evil, not ''which'' one is evil.").
+    - Showing a number other than the true count while the Empath is sober and healthy and no neighbor may register otherwise.
+  interactions:
+    - Which players are the neighbors is TB-EMPATH-ALIVE-NEIGHBORS; what state of the game is counted is TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
+    - A Traveller neighbor counts like any other player (en-wiki-empath, Examples, the evil Gunslinger neighbor makes the Empath learn "1").
+    - A drunk or poisoned Empath is woken and shown a number as usual; that the number may then be false is the general rule of drunkenness and poisoning (en-wiki-glossary, "False info").
+  status: UNIMPLEMENTED
+
+- id: TB-EMPATH-ALIVE-NEIGHBORS
+  ruleset: tb
+  title: The Empath's neighbors are the closest alive player in each direction, skipping the dead
+  source:
+    ref: en-wiki-empath
+    locator: Summary, second bullet
+    quote: "Instead, they get info about the closest alive player in that direction."
+  sourceZh:
+    ref: zh-wiki-empath
+    locator: 角色简介, second bullet
+    quote: "取而代之的是，他会获取与那位死亡玩家同一方向上最近的存活玩家的信息。"
+  timing: Whenever TB-EMPATH-COUNT is resolved.
+  required:
+    - The two players counted are the closest alive player clockwise and the closest alive player counterclockwise of the Empath, not including any dead players sitting between (en-wiki-glossary, "Alive neighbors").
+    - A dead player is never counted, whatever their alignment.
+  forbidden:
+    - Counting a dead player who sits next to the Empath.
+  interactions:
+    - Part of TB-EMPATH-COUNT. Which players are alive is read at the time TB-EMPATH-AT-DAWN sets.
+  status: UNIMPLEMENTED
+
+- id: TB-EMPATH-AT-DAWN
+  ruleset: tb
+  title: The Empath's number reflects the night's deaths, not the state at dusk
+  source:
+    ref: en-wiki-empath
+    locator: Summary, third bullet
+    quote: "The Empath's information is accurate at dawn, not at dusk."
+  sourceZh:
+    ref: zh-wiki-empath
+    locator: 角色简介, third bullet
+    quote: "共情者的信息以当晚黎明时的状态为基准，而非黄昏。"
+  timing: >-
+    When TB-EMPATH-COUNT is resolved, after every effect earlier that night
+    that killed a player. The Empath acts after the Demon ("The Empath acts
+    after the Demon", en-wiki-empath, Summary, third bullet), and information
+    is resolved after the effects that cause death (D29,
+    en-inferred-important-details, how-abilities-work-and-when-they-stop-working.2).
+  required:
+    - A neighbor who died earlier that night is not counted; the closest alive player beyond them in that direction is counted instead (en-wiki-empath, Examples, the Monk killed by the Imp that night).
+  forbidden:
+    - Counting the alive neighbors as they were at dusk.
+  interactions:
+    - A player resurrected earlier that night is TB-EMPATH-RESURRECTED-NEIGHBOR.
+    - A change after the Empath has been shown the number and before dawn is TB-EMPATH-CHANGE-AFTER-WAKING.
+  status: UNIMPLEMENTED
+
+- id: TB-EMPATH-RESURRECTED-NEIGHBOR
+  ruleset: tb
+  title: A player resurrected that night can become one of the Empath's alive neighbors
+  source:
+    ref: en-inferred-empath
+    locator: empath.1
+    quote: "a character resurrected that night (usually resurrected before the Empath acts) may also affect the information the Empath gets by becoming an alive neighbor of the Empath."
+  sourceZh:
+    ref: zh-wiki-empath
+    locator: 规则细节, first bullet
+    quote: "因此在当晚复活的角色（通常会是在[[共情者]]行动之前复活），也可能会因为成为与[[共情者]]邻近的存活玩家，从而影响[[共情者]]获取的信息。"
+  timing: When TB-EMPATH-COUNT is resolved, after a player was resurrected earlier that night.
+  required:
+    - A player resurrected earlier that night is alive when the Empath's number is resolved, and is counted if they are now the closest alive player in either direction.
+  forbidden:
+    - Skipping a resurrected player as if still dead.
+  interactions:
+    - An application of TB-EMPATH-ALIVE-NEIGHBORS and TB-EMPATH-AT-DAWN. A resurrection after the Empath acts ("usually" leaves that open) is TB-EMPATH-CHANGE-AFTER-WAKING.
+  status: UNIMPLEMENTED
+
+- id: TB-EMPATH-CHANGE-AFTER-WAKING
+  ruleset: tb
+  title: A change to the Empath's neighbors after the Empath acts and before dawn
+  source:
+    ref: en-wiki-empath
+    locator: Summary, third bullet
+    quote: "The Empath's information is accurate at dawn, not at dusk."
+  sourceZh:
+    ref: zh-wiki-empath
+    locator: 角色简介, third bullet
+    quote: "共情者的信息以当晚黎明时的状态为基准，而非黄昏。"
+  timing: After the Empath has been shown their number (TB-EMPATH-COUNT) and before dawn of the same night.
+  adjudication:
+    - Until this is ruled, the engine stops and asks the Storyteller rather than revise or keep the number already shown.
+  status: UNRESOLVED_RULING
+  unresolved: >-
+    Both texts say the number is accurate "at dawn", and the Chinese adds that a
+    resurrected player is "usually" resurrected before the Empath acts, but the
+    Empath acts before dawn. Neither text says what holds if, later that same
+    night, a player dies or is resurrected, or a neighbor's alignment or
+    registration changes, so that the number already shown no longer matches
+    the state at dawn: whether the Storyteller should have anticipated it, or
+    the number stands as shown. The sources do not settle this.

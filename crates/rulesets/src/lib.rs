@@ -1,8 +1,7 @@
 //! Rule implementations for the real scripts, one module per script.
 //!
-//! Empty until the official sources are pinned (milestone M0): rule behaviour
-//! enters this crate only through a registry entry that cites a pinned source.
-//! See `CLAUDE.md` in this directory.
+//! Rule behaviour enters this crate only through a registry entry that cites a
+//! pinned source. See `CLAUDE.md` in this directory.
 #![no_std]
 #![deny(
     clippy::unwrap_used,
@@ -20,6 +19,8 @@ extern crate alloc;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 use clocktower_runtime::Playable;
+
+pub mod tb;
 
 /// Every ruleset the runtime can play.
 pub fn all() -> Vec<Box<dyn Playable>> {
