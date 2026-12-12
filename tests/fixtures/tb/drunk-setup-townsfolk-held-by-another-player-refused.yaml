@@ -1,0 +1,31 @@
+id: tb.drunk.setup-townsfolk-held-by-another-player-refused
+title: A setup in which the Drunk thinks they are the Empath while another player is the Empath is refused
+ruleset: tb
+rules: [TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY, TB-DRUNK-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    House rule D56 (specs/decisions.md), recorded on TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY:
+    "the engine refuses a setup in which the Drunk's Townsfolk is also another
+    player's actual character". TB-DRUNK-SETUP, permitted: the replacement Townsfolk
+    "may not be another player's character". Here alice is the Drunk and thinks she
+    is the Empath, and carol's actual character is the Empath, so the setup is
+    refused. Everything else in the setup is the same as the accepted game of
+    tb.drunk.thinks-empath-shown-false-number, so D56 is the only ground for refusal.
+    Neither en-wiki-drunk nor zh-wiki-drunk forbids this; it is a local ruling.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution. The per-player-count table of the setup sheet is not in the pinned text consulted (en-wiki-setup says only "as listed on the setup sheet").
+  - Seats are numbered from 0 around the circle.
+  - The refusal is reported with the INVALID_SETUP diagnostic, as a setup refusal is in the synthetic examples.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: empath, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: empath }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

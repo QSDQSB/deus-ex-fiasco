@@ -1,0 +1,58 @@
+id: tb.drunk.poisoned-still-asked-as-empath
+title: A poisoned Drunk who thinks they are the Empath is poisoned, still woken as the Empath, and offered the same numbers
+ruleset: tb
+rules: [TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Six players in seat order alice, bob, carol, dave, erin, frank. alice is the Drunk
+    and thinks she is the Empath; dave is the Poisoner. First night, by
+    zh-wiki-night-order (D26), 首个夜晚: no Minion or Demon info with fewer than seven
+    players, then the Poisoner (投毒者), then the Empath (共情者); the Imp, Soldier, Mayor
+    and Virgin do not act. The Poisoner's player is asked to choose
+    (TB-POISONER-CHOICE) and chooses alice; the sober Poisoner's choice poisons her, the
+    choice and the poisoning being two events (TB-POISONER-POISONS). Being poisoned is
+    recorded as a state of alice (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED, required).
+    en-inferred-drunk, drunk.2, rendering zh-wiki-drunk, 规则细节, first bullet ("如果酒鬼
+    醉酒或中毒，他不会有任何变化"): "If the Drunk is drunk or poisoned, nothing about them
+    changes", so alice still thinks she is the Empath and is still woken at the Empath's
+    place with the Empath's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK), offered every number of
+    its form, 0, 1 and 2, exactly as when not poisoned (TB-DRUNK-FALSE-INFO, interaction).
+    3 is still refused. The number shown is not answered here, because what follows the
+    last first-night act cannot be written in the vocabulary.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+  - The Poisoner's legal targets are not asserted; whether "any player" includes the Poisoner themself is left open by TB-POISONER-CHOICE.
+  - Decision kinds and cited rule ids are not asserted.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: poisoner, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: dave }
+  - input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: dave } }
+      answer: { type: PoisonerChose, target: alice }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: dave, target: alice }
+        - event: { type: PoisonedByPoisoner, player: alice, poisoner: dave }
+      pending:
+        - prompt: { type: EmpathLearns, empath: alice, options: [0, 1, 2] }
+  - note: Poisoned or not, 3 is not a number the Empath's ability can give.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: alice } }
+      answer: { type: EmpathShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

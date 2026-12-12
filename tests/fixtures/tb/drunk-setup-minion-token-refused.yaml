@@ -1,0 +1,27 @@
+id: tb.drunk.setup-minion-token-refused
+title: The token that replaces the Drunk's cannot be a Minion
+ruleset: tb
+rules: [TB-DRUNK-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-drunk, Summary, first bullet: "a Townsfolk character token goes in the bag";
+    zh-wiki-drunk, 角色简介, first bullet, "会有一个镇民的角色标记放进盲抽袋中". TB-DRUNK-SETUP
+    forbids "Recording as the Drunk a player whose drawn token is not a Townsfolk". The
+    Poisoner is a Minion (script-tool-roles, poisoner, team "minion") and is not in play
+    in this setup, so a Drunk recorded as thinking they are the Poisoner is refused.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: poisoner }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

@@ -1,0 +1,30 @@
+id: tb.drunk.setup-record-for-non-drunk-refused
+title: A Drunk record naming a player whose character is not the Drunk is refused
+ruleset: tb
+rules: [TB-DRUNK-SETUP, TB-DRUNK-IS-THE-DRUNK]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-drunk, How to Run, second paragraph: the IS THE DRUNK reminder changes "that
+    player's character to the Drunk. They are now an Outsider" (zh-wiki-drunk, 运作方式,
+    second paragraph, "这名玩家现在是一名外来者"). TB-DRUNK-SETUP, required: "That player's
+    character is the Drunk ... The two are recorded separately", and TB-DRUNK-IS-THE-DRUNK,
+    required: "The player's character is the Drunk". Here the setup gives alice the
+    actual character Empath while also recording her as the Drunk who thinks she is the
+    Soldier. The two records contradict each other on alice's actual character, so the
+    setup is refused rather than resolved either way.
+assumptions:
+  - A contradictory setup is refused (INVALID_SETUP); the engine does not pick which of the two records to believe.
+  - Seats are numbered from 0 around the circle.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: empath, bob: imp, carol: saint, dave: spy, erin: mayor, frank: virgin }
+  drunk: [{ player: alice, townsfolk: soldier }]
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

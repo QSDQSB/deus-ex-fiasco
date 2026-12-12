@@ -1,0 +1,31 @@
+id: tb.drunk.setup-without-townsfolk-record-refused
+title: A Drunk in play with no record of the Townsfolk they think they are is refused
+ruleset: tb
+rules: [TB-DRUNK-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    en-wiki-drunk, Summary, first bullet: a Townsfolk token goes in the bag in the
+    Drunk's place and "the player who draws that token is secretly the Drunk";
+    zh-wiki-drunk, 角色简介, the same. TB-DRUNK-SETUP, required: "The setup records which
+    Townsfolk token went in the bag in the Drunk's place and which player drew it", and
+    forbidden: "The engine picking the replacement Townsfolk". alice's character is the
+    Drunk but the setup records no Townsfolk for her, so the engine has nothing it may
+    run her as (TB-DRUNK-ACTS-AS-TOWNSFOLK) and may not pick one itself; the setup is
+    refused.
+assumptions:
+  - The missing record is refused at setup (INVALID_SETUP) rather than asked of the Storyteller as a decision; the vocabulary has no prompt for choosing the Drunk's Townsfolk, and the Setup type carries it.
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is a legal distribution; the setup sheet's table is not in the pinned text consulted.
+  - Seats are numbered from 0 around the circle.
+players:
+  - { id: alice, seat: 0, name: Alice }
+  - { id: bob, seat: 1, name: Bob }
+  - { id: carol, seat: 2, name: Carol }
+  - { id: dave, seat: 3, name: Dave }
+  - { id: erin, seat: 4, name: Erin }
+  - { id: frank, seat: 5, name: Frank }
+setup:
+  characters: { alice: drunk, bob: imp, carol: soldier, dave: spy, erin: mayor, frank: virgin }
+  drunk: []
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }
