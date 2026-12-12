@@ -569,6 +569,7 @@ Notes from the comparison:
 - Chinese: "将酒鬼的“是酒鬼”提示标记放置在用于替换的那名镇民角色标记旁，用于提醒那名玩家的角色实际上是酒鬼。"
 - English How to Run says the reminder goes by "any" Townsfolk token and that this changes that player into the Drunk; Chinese How to Run says it goes by the Townsfolk token that was added as the replacement, as a reminder that this player is the Drunk. (The Chinese reminder-token section separately says "one of the Townsfolk tokens".)
 - 中文说明: 英文的“运作方式”说，提示标记放在“任意”一个镇民角色标记旁，并且这会把那名玩家的角色变为酒鬼；中文的“运作方式”说，提示标记放在作为替换加入的那个镇民角色标记旁，用于提醒这名玩家是酒鬼。（中文的提示标记一节另外说的是“其中一个镇民角色标记”。）
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow Chinese: the IS THE DRUNK reminder goes by the Townsfolk token that was added as the replacement, as a reminder that this player is the Drunk. Owner's note: "It is describing the off-line face-to-face character drawing process. So either is fine. We can follow the zh text." / 依照中文：“是酒鬼”提示标记放在作为替换加入的那个镇民角色标记旁，用于提醒这名玩家是酒鬼。
 
 **drunk.2** · only in chinese · could change play: possibly
 
@@ -695,6 +696,7 @@ Notes from the comparison:
 - Chinese: "每个夜晚，投毒者会选择一名玩家在当晚的剩余时间和接下来的一整个白天阶段里中毒。"
 - English says poisoned "for that night"; Chinese says "for the rest of that night".
 - 中文说明: 英文说中毒“在当晚”；中文说中毒“在当晚的剩余时间”。
+- Ruling: 2026-12-12, the owner, on the dashboard. Align: both texts mean the same thing, so they are combined into one rule: the chosen player is poisoned for the rest of that night and the whole next day. Owner's note: "the chinese text actually means exactly the same." / 对齐合并：两种文本意思相同，合并为一条规则：被选中的玩家在当晚的剩余时间和接下来的一整个白天里中毒。
 
 **poisoner.5** · clarification · could change play: unsure
 
@@ -702,6 +704,7 @@ Notes from the comparison:
 - Chinese: "（比如你是[[陌客]]，或者已经给出过信息的[[厨师]]）"
 - As an example of a character "unaffected by poison", English names the Butler; Chinese names the Recluse.
 - 中文说明: 作为“不受中毒影响”的角色的例子，英文举的是管家，中文举的是陌客。
+- Ruling: 2026-12-12, the owner, on the dashboard. Follow English: the example of a character unaffected by poison is the Butler. / 依照英文：不受中毒影响的角色的例子是管家。
 
 **poisoner.6** · only in english · could change play: possibly
 
