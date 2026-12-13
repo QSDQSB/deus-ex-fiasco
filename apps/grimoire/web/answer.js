@@ -13,8 +13,7 @@ const ALL = p => S.state.players.map(x => x.id);
  *   pick: list            one value of prompt[list] (as: 'char' draws a character)
  *   picks: list           several values
  *   oneOfTwo: list        the marked player, their character, and the wrong player
- * `if` names a prompt flag that offers the answer; `actor` the prompt field of
- * who acts, for the arrow preview; `from` a field holding who acts.
+ * `if` names a prompt flag that offers the answer; `from` a field holding who acts.
  */
 const FORMS = {
   CloseEyes: [{ type: 'EyesClosed' }],
@@ -32,14 +31,14 @@ const FORMS = {
     type: 'DeathTriggerTimingChosen',
     fields: { timing: { pick: p => (p.night_order_place_open ? ['AtOnce', 'AtNightOrderPlace'] : ['AtOnce']) } },
   }],
-  ButlerChooses: [{ type: 'ButlerChose', actor: 'butler', fields: { target: { seat: 'options' } } }],
+  ButlerChooses: [{ type: 'ButlerChose', fields: { target: { seat: 'options' } } }],
   ChefToldBeforehand: [{ type: 'ChefToldBeforehand', fields: { told: { pick: () => [true, false] } } }],
   ChefLearns: [{ type: 'ChefShown', fields: { number: { pick: 'options' } } }],
   EmpathLearns: [{ type: 'EmpathShown', fields: { number: { pick: 'options' } } }],
   ChooseRedHerring: [{ type: 'RedHerringChosen', fields: { player: { seat: 'options' } } }],
-  FortuneTellerChooses: [{ type: 'FortuneTellerChose', actor: 'fortune_teller', fields: { players: { seats: 'options', n: 2 } } }],
+  FortuneTellerChooses: [{ type: 'FortuneTellerChose', fields: { players: { seats: 'options', n: 2 } } }],
   FortuneTellerLearns: [{ type: 'FortuneTellerShown', fields: { result: { pick: 'options' } } }],
-  ImpChooses: [{ type: 'ImpAttacked', actor: 'imp', fields: { target: { seat: 'options' } } }],
+  ImpChooses: [{ type: 'ImpAttacked', fields: { target: { seat: 'options' } } }],
   ChooseNewImp: [{ type: 'NewImpChosen', fields: { player: { seat: 'options' } } }],
   ShowNewImp: [{ type: 'NewImpShown' }],
   InvestigatorLearns: [
@@ -52,9 +51,9 @@ const FORMS = {
     { type: 'LibrarianShownZero', if: 'zero' },
   ],
   MayorWouldDie: [{ type: 'MayorDies' }, { type: 'SubstituteDies', fields: { player: { seat: 'options' } } }],
-  MonkChooses: [{ type: 'MonkChose', actor: 'monk', fields: { target: { seat: 'options' } } }],
-  PoisonerChooses: [{ type: 'PoisonerChose', actor: 'poisoner', fields: { target: { seat: 'options' } } }],
-  RavenkeeperChooses: [{ type: 'RavenkeeperChose', actor: 'ravenkeeper', fields: { target: { seat: 'options' } } }],
+  MonkChooses: [{ type: 'MonkChose', fields: { target: { seat: 'options' } } }],
+  PoisonerChooses: [{ type: 'PoisonerChose', fields: { target: { seat: 'options' } } }],
+  RavenkeeperChooses: [{ type: 'RavenkeeperChose', fields: { target: { seat: 'options' } } }],
   RavenkeeperLearns: [{ type: 'RavenkeeperShown', fields: { character: { pick: 'options', as: 'char' } } }],
   RecluseAlignmentRegistration: [{ type: 'RecluseRegisteredAlignment', fields: { alignment: { pick: 'options' } } }],
   RecluseCharacterRegistration: [{ type: 'RecluseRegisteredCharacter', fields: { character: { pick: 'options', as: 'char' } } }],
@@ -151,28 +150,6 @@ function chosenSeats() {
   return parts.leaves
     .filter(l => l.kind === 'seat' || l.kind === 'seats')
     .flatMap(l => [].concat(S.form.values[l.key] || []));
-}
-
-function actorOf(parts, leaf) {
-  if (leaf.from) return S.form.values[leaf.from];
-  return parts.alt.actor ? parts.decision.prompt[parts.alt.actor] : null;
-}
-
-/** Arrows the answer being built would draw: [actor, target] for each chosen seat, and the hovered one. */
-function previewArrows() {
-  const parts = formParts();
-  if (!parts) return [];
-  const out = [];
-  for (const leaf of parts.leaves) {
-    const actor = actorOf(parts, leaf);
-    if (!actor || (leaf.kind !== 'seat' && leaf.kind !== 'seats')) continue;
-    for (const target of [].concat(S.form.values[leaf.key] || [])) out.push([actor, target]);
-  }
-  if (parts.active && S.hover && parts.active.options.includes(S.hover)) {
-    const actor = actorOf(parts, parts.active);
-    if (actor) out.push([actor, S.hover]);
-  }
-  return out;
 }
 
 /** With nothing chosen yet, the first answer that has fields is the one being built, so the circle shows its options. */

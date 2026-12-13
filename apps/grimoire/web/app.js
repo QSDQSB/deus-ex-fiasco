@@ -9,10 +9,8 @@ const S = {
   lang: localStorage.getItem('grimoire.lang') || 'en',
   chars: {},        // character id -> { en, zh, team, ... }
   form: null,       // the answer being built: { decision, alt, values, field }
-  hover: null,      // a seat hovered while choosing
   filter: { channel: 'all', recipient: '' },
   error: null,      // a page-level error: { key, detail }
-  animated: new Set(), // arrows already drawn arriving
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);

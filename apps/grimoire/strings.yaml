@@ -87,6 +87,16 @@ teams:
   minion: { en: "Minions", zh: "爪牙" }
   demon: { en: "Demon", zh: "恶魔" }
 
+# Reminder tokens the page places beside a player, as on a physical grimoire.
+reminders:
+  Attacked: { en: "Attacked", zh: "被袭击" }
+  Chosen: { en: "Chosen", zh: "被选择" }
+  Shot: { en: "Shot at", zh: "被射击" }
+  Nominee: { en: "Nominated", zh: "被提名" }
+  Nominator: { en: "Has nominated", zh: "已提名" }
+  Wrong: { en: "Wrong", zh: "错误" }
+  Bluff: { en: "Bluff", zh: "伪装" }
+
 channels:
   public: { en: "Public", zh: "公开信息" }
   told: { en: "Told", zh: "玩家所获信息" }

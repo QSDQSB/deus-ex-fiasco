@@ -1,19 +1,21 @@
-// The town square: one token per seat, clockwise from the top, with the
-// engine's statuses beside it, the owner's notes, and arrows for targeted
-// abilities read from committed events.
+// The town square: one token per seat, clockwise from the top, and around
+// each token its reminder tokens, as on a physical grimoire: the engine's
+// statuses with the character that caused them, what each player was told
+// (placed where the Storyteller would place it), the phase's choices, and the
+// owner's notes.
 'use strict';
 
-/** Events that carry who acted on whom: [actor field, target field]. */
-const ARROWS = {
-  PoisonerChose: ['poisoner', 'target'],
-  MonkChose: ['monk', 'target'],
-  ImpAttacked: ['imp', 'target'],
-  FortuneTellerChose: ['fortune_teller', 'players'],
-  SlayerChose: ['slayer', 'target'],
-  SlayerClaimWithoutAbility: ['player', 'target'],
-  Nominated: ['nominator', 'nominee'],
-  RavenkeeperChose: ['ravenkeeper', 'target'],
-  ButlerChose: ['butler', 'target'],
+/** Choices the engine committed this phase, drawn on their targets: [actor field, target field, reminder]. */
+const CHOICES = {
+  PoisonerChose: ['poisoner', 'target', 'Chosen'],
+  MonkChose: ['monk', 'target', 'Chosen'],
+  ImpAttacked: ['imp', 'target', 'Attacked'],
+  FortuneTellerChose: ['fortune_teller', 'players', 'Chosen'],
+  SlayerChose: ['slayer', 'target', 'Shot'],
+  SlayerClaimWithoutAbility: ['player', 'target', 'Shot'],
+  Nominated: ['nominator', 'nominee', 'Nominee'],
+  RavenkeeperChose: ['ravenkeeper', 'target', 'Chosen'],
+  ButlerChose: ['butler', 'target', 'Chosen'],
 };
 
 /** Where seat `index` of `count` sits, in percent of the square. */
@@ -27,43 +29,105 @@ function viewOf(id) {
   return ((S.state.view && S.state.view.players) || []).find(p => p.player === id);
 }
 
-/** The marks beside a player: the engine's statuses, what they were told, the owner's notes. */
-function marks(player, view) {
-  const out = [];
-  if (Array.isArray(view.statuses)) {
-    for (const s of view.statuses) {
-      if (s.kind === 'DeadVoteUsed') continue; // drawn as the missing vote token
-      // A status set by override has no causing player or character (D93).
-      const cause = s.by ? s.by : (s.character ? null : t('statuses.ByOverride'));
-      out.push(el('span', { class: 'mark', title: cause ? t('ui.status_by', { status: t(`statuses.${s.kind}`), by: cause }) : t(`statuses.${s.kind}`) },
-        s.character ? icon(s.character) : null, t(`statuses.${s.kind}`)));
+/**
+ * Every player's reminder tokens: { icon, caption, value, title, kind } by player id.
+ * kind: status (the actual state), told (information given), choice, note.
+ */
+function reminders() {
+  const out = new Map(S.state.players.map(p => [p.id, []]));
+  const add = (player, r) => { if (out.has(player)) out.get(player).push(r); };
+  const causes = new Set(); // "actor>target" already shown by a status, so its choice is not repeated
+  for (const view of S.state.view.players || []) {
+    if (Array.isArray(view.statuses)) {
+      for (const s of view.statuses) {
+        if (s.kind === 'DeadVoteUsed') continue; // drawn as the missing vote token
+        if (s.by) causes.add(`${s.by}>${view.player}`);
+        // A status set by override has no causing player or character (D93).
+        const cause = s.by ? s.by : (s.character ? null : t('statuses.ByOverride'));
+        add(view.player, { kind: 'status', icon: s.character, caption: t(`statuses.${s.kind}`),
+          title: cause ? t('ui.status_by', { status: t(`statuses.${s.kind}`), by: cause }) : t(`statuses.${s.kind}`) });
+      }
+    } else if (view.poisoned_by) {
+      // Before the view lists statuses, the poisoning it already carries.
+      const poisoner = viewOf(view.poisoned_by);
+      causes.add(`${view.poisoned_by}>${view.player}`);
+      add(view.player, { kind: 'status', icon: poisoner ? poisoner.character : 'poisoner', caption: t('statuses.Poisoned'),
+        title: t('ui.status_by', { status: t('statuses.Poisoned'), by: view.poisoned_by }) });
     }
-  } else if (view.poisoned_by) {
-    // Before the view lists statuses, the poisoning it already carries.
-    const poisoner = viewOf(view.poisoned_by);
-    out.push(el('span', { class: 'mark', title: t('ui.status_by', { status: t('statuses.Poisoned'), by: view.poisoned_by }) },
-      icon(poisoner ? poisoner.character : 'poisoner'), t('statuses.Poisoned')));
-  }
-  if (view.thinks) {
-    out.push(el('span', { class: 'mark', title: t('statuses.Thinks', { character: view.thinks }) },
-      icon(view.thinks), t('statuses.Thinks', { character: view.thinks })));
+    if (view.thinks) {
+      add(view.player, { kind: 'status', icon: view.thinks, caption: t('statuses.Thinks', { character: view.thinks }),
+        title: t('statuses.Thinks', { character: view.thinks }) });
+    }
   }
   // Information given, kept from the night it was given until the next dusk.
   const phase = S.state.view.phase;
   for (const told of S.state.view.told || []) {
-    if (told.recipient !== player.id || !phase || told.phase.number !== phase.number) continue;
-    const e = entry(`events.${told.event.type}`);
-    const label = e && e.short ? fill(e.short[S.lang], told.event) : t(`events.${told.event.type}`, told.event);
-    out.push(el('span', { class: 'mark told', title: t(`events.${told.event.type}`, told.event) }, icon(told.character), label));
+    if (!phase || told.phase.number !== phase.number) continue;
+    const ev = told.event;
+    const title = t(`events.${ev.type}`, ev);
+    const e = entry(`events.${ev.type}`);
+    const short = e && e.short ? fill(e.short[S.lang], ev) : title;
+    if (ev.shown && ev.shown.marked) {
+      // "One of these two is the X": the X on the marked player, Wrong on the other.
+      add(ev.shown.marked, { kind: 'told', icon: told.character, caption: charName(ev.shown.character), title });
+      add(ev.shown.wrong, { kind: 'told', icon: told.character, caption: t('reminders.Wrong'), title });
+    } else if (Array.isArray(ev.bluffs)) {
+      for (const bluff of ev.bluffs) add(told.recipient, { kind: 'told', icon: bluff, caption: t('reminders.Bluff'), title });
+    } else if (short.length <= 3) {
+      // A number or a yes / no: the value itself, large, on the recipient.
+      add(told.recipient, { kind: 'told', icon: told.character, value: short, caption: charName(told.character), title });
+    } else {
+      add(told.recipient, { kind: 'told', icon: told.character, caption: short, title });
+    }
+  }
+  for (const e of phaseEvents()) {
+    const spec = CHOICES[e.event.type];
+    if (!spec) continue;
+    const actor = e.event[spec[0]];
+    const actorView = viewOf(actor);
+    const title = t(`events.${e.event.type}`, e.event);
+    for (const target of [].concat(e.event[spec[1]])) {
+      if (causes.has(`${actor}>${target}`)) continue;
+      add(target, { kind: 'choice', icon: actorView && actorView.character, caption: t(`reminders.${spec[2]}`), title });
+    }
+    if (e.event.type === 'Nominated') add(actor, { kind: 'choice', icon: actorView && actorView.character, caption: t('reminders.Nominator'), title });
   }
   for (const note of S.state.notes || []) {
-    if (note.player !== player.id) continue;
-    out.push(el('span', {
-      class: 'mark note', draggable: 'true', title: t('ui.note_hint'),
-      ondragstart: e => e.dataTransfer.setData('text/note', note.id),
-      onclick: e => { e.stopPropagation(); openSeat(player.id); },
-    }, note.icon ? icon(note.icon) : null, note.label));
+    add(note.player, { kind: 'note', icon: note.icon, caption: note.label, title: t('ui.note_hint'), note });
   }
+  return out;
+}
+
+/** A player's reminder tokens, fanned out on the side of the token facing the centre. */
+function reminderTokens(player, list, angle, size) {
+  const d = Math.round(Math.max(22, Math.min(50, size * 0.55)));
+  // Too little room for captions: the disc alone, its words on hover.
+  const small = d < 34;
+  const inward = angle + Math.PI;
+  const out = [];
+  let ring = 0, placed = 0;
+  list.forEach((r, i) => {
+    const radius = size / 2 + d / 2 + 12 + ring * (d + 14);
+    const step = (d * (small ? 1.1 : 1.55)) / radius;
+    const perRing = Math.max(1, Math.floor((Math.PI * 1.1) / step) + 1);
+    const inRing = Math.min(perRing, list.length - placed);
+    const k = i - placed;
+    const a = inward + (k - (inRing - 1) / 2) * step;
+    if (k + 1 >= perRing) { ring += 1; placed = i + 1; }
+    const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a));
+    const attrs = { class: `rem ${r.kind}${small ? ' small' : ''}`, title: r.title, style: `--d:${d}px;transform:translate(${x}px,${y}px)` };
+    if (r.note) {
+      Object.assign(attrs, {
+        draggable: 'true',
+        ondragstart: e => e.dataTransfer.setData('text/note', r.note.id),
+        onclick: e => { e.stopPropagation(); openSeat(player); },
+      });
+    }
+    out.push(el('span', attrs,
+      el('span', { class: 'disc' }, r.icon ? icon(r.icon) : el('span', { class: 'glyph' }, '✎')),
+      r.value ? el('b', { class: 'value' }, r.value) : null,
+      r.caption ? el('span', { class: 'cap' }, r.caption) : null));
+  });
   return out;
 }
 
@@ -72,13 +136,13 @@ function renderBoard() {
   const centre = $('#centre');
   seats.replaceChildren();
   centre.replaceChildren();
-  $('#arrow-layer').replaceChildren();
   const state = S.state;
   if (!state || !state.game) return;
   const players = [...state.players].sort((a, b) => a.seat - b.seat);
-  const size = Math.max(48, Math.min(92, Math.round($('#square').clientWidth / (players.length * 0.62 + 2))));
+  const size = Math.max(40, Math.min(92, Math.round($('#square').clientWidth / (players.length * 0.62 + 2))));
   const options = seatOptions(); // set by the answer being built, or null
   const chosen = chosenSeats();
+  const marks = reminders();
   players.forEach((player, index) => {
     const view = viewOf(player.id) || {};
     const pos = seatPosition(index, players.length);
@@ -96,10 +160,9 @@ function renderBoard() {
       'aria-label': `${playerLabel(player.id)} · ${charName(view.character)}`,
       title: S.chars[view.character] ? S.chars[view.character][`ability_${S.lang}`] : null,
       onclick: () => (options ? pickSeat(player.id) : openSeat(player.id)),
-      onmouseenter: () => { if (options) { S.hover = player.id; drawArrows(); } },
-      onmouseleave: () => { if (S.hover === player.id) { S.hover = null; drawArrows(); } },
     },
       view.character ? icon(view.character) : null,
+      view.character ? el('span', { class: 'cname' }, charName(view.character)) : null,
       el('span', { class: 'shroud', title: t('ui.dead') }),
       showVote ? el('span', { class: 'vote', title: t('ui.vote_token') }) : null,
       block ? el('span', { class: 'block-mark' }, t('ui.on_block', { votes: state.view.block.votes })) : null);
@@ -110,13 +173,11 @@ function renderBoard() {
       ondrop: e => { e.preventDefault(); seat.classList.remove('drop'); moveNote(e.dataTransfer.getData('text/note'), player.id); },
     },
       token,
-      el('div', { class: 'label' }, el('b', { class: 'plaque' }, player.seat, name ? el('i', {}, name) : null),
-        el('span', {}, view.character ? charName(view.character) : '')),
-      el('div', { class: 'marks' }, marks(player, view)));
+      el('b', { class: 'plaque' }, player.seat, name ? el('i', {}, name) : null),
+      el('div', { class: 'rems' }, reminderTokens(player.id, marks.get(player.id) || [], -Math.PI / 2 + (2 * Math.PI * index) / players.length, size)));
     seats.append(seat);
   });
   renderCentre(centre);
-  drawArrows();
 }
 
 function renderCentre(centre) {
@@ -130,7 +191,7 @@ function renderCentre(centre) {
   }
 }
 
-/** The active events since the phase began (the last dusk or dawn): a night's arrows stay until dawn, a day's until dusk. */
+/** The active events since the phase began (the last dusk or dawn): a night's choices stay until dawn, a day's until dusk. */
 function phaseEvents() {
   const log = S.state.log || [];
   const active = S.state.active || [];
@@ -142,51 +203,4 @@ function phaseEvents() {
     else events.push(e);
   }
   return events;
-}
-
-function arrowPath(from, to) {
-  const players = [...S.state.players].sort((a, b) => a.seat - b.seat);
-  const at = id => seatPosition(players.findIndex(p => p.id === id), players.length);
-  const a = at(from), b = at(to);
-  if (from === to) {
-    // A player choosing themself: a small loop outside the seat.
-    const ox = (a.x - 50) * 0.22, oy = (a.y - 50) * 0.22;
-    return `M${a.x} ${a.y} C${a.x + ox + oy} ${a.y + oy - ox} ${a.x + ox - oy} ${a.y + oy + ox} ${a.x} ${a.y}`;
-  }
-  // Stop short of the token's centre, and bow the curve toward the middle.
-  const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
-  const inset = Math.min(6, length / 3);
-  const sx = a.x + (dx / length) * inset, sy = a.y + (dy / length) * inset;
-  const ex = b.x - (dx / length) * inset, ey = b.y - (dy / length) * inset;
-  const mx = (sx + ex) / 2 + (50 - (sx + ex) / 2) * 0.25, my = (sy + ey) / 2 + (50 - (sy + ey) / 2) * 0.25;
-  return `M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}`;
-}
-
-function drawArrows() {
-  const layer = $('#arrow-layer');
-  layer.replaceChildren();
-  if (!S.state || !S.state.game) return;
-  const fresh = new Set(((S.state.report && S.state.report.events) || []).map(e => e.seq));
-  const svg = (d, cls) => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('class', cls);
-    layer.append(path);
-  };
-  for (const e of phaseEvents()) {
-    const spec = ARROWS[e.event.type];
-    if (!spec) continue;
-    const targets = [].concat(e.event[spec[1]]);
-    for (const target of targets) {
-      if (!playerById(e.event[spec[0]]) || !playerById(target)) continue;
-      // Animated once, on arrival; faint afterwards until the phase ends.
-      const arriving = fresh.has(e.seq) && !S.animated.has(`${e.seq}:${target}`);
-      if (arriving) S.animated.add(`${e.seq}:${target}`);
-      svg(arrowPath(e.event[spec[0]], target), `arrow k-${e.event.type}${arriving ? ' new' : ''}`);
-    }
-  }
-  // While choosing, the chosen and the hovered seat preview the arrow from the actor.
-  for (const [actor, target] of previewArrows()) {
-    if (playerById(actor) && playerById(target)) svg(arrowPath(actor, target), 'arrow preview');
-  }
 }
