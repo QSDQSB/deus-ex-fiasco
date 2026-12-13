@@ -2,6 +2,15 @@
 
 A milestone's status is reviewed by default with a whole game played in the grimoire. One Storyteller agent (Opus) runs the game through the app. Each player is its own agent (Sonnet). Then an independent rules audit reads the log, and a full replay (完整复盘) is written.
 
+## Two kinds of simulation
+
+1. **The LLM game** (this directory): agents play the characters, a Storyteller agent runs the grimoire, stage by stage, and an audit and a replay follow. Slow, and close to a real table.
+2. **The deterministic random game**, `cargo randsim --seed S --games G [--players N] [--verbose]` (`apps/randsim`): no LLM; a seeded setup and near-random legal answers to every decision, through the same runtime boundary. Runs instantly, so many seeds can stress the engine. It prints one line per game and a summary of wins, engine stops and refused answers, each with an example seed; `--seed S --games 1 --verbose` prints that game's log to reproduce a stop. Its answers are in `apps/randsim/src/policy.rs`, one function per prompt, to be refined.
+
+Either way, the engine is the authority, and a stop is a finding about the engine, not something the simulator works around.
+
+## The LLM game
+
 This is a review tool, not a source. Nothing here is a rule. The engine and the pinned sources remain the authority, and the briefs only orient the agents. The briefs are the project skills under `.claude/skills/`: `botc-general`, `botc-<script>` (now `botc-trouble-brewing`) and `social-deduction`.
 
 | File | What it is |
