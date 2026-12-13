@@ -29,8 +29,11 @@ function absorb(d, publicToo) {
   }))
 }
 function parse(text, what) {
+  // The driver prints one JSON object as its last line; an agent may paste status lines (with their own braces) above it.
   const t = String(text || ''); const i = t.indexOf('{'), j = t.lastIndexOf('}')
-  try { return JSON.parse(t.slice(i, j + 1)) } catch (e) { log(`${what}: could not parse ${t.slice(0, 300)}`); return null }
+  try { return JSON.parse(t.slice(i, j + 1)) } catch (e) {}
+  for (const line of t.split('\n').reverse()) { const l = line.trim(); if (l.startsWith('{')) { try { return JSON.parse(l) } catch (e) {} } }
+  log(`${what}: could not parse ${t.slice(0, 300)}`); return null
 }
 
 // Every player prompt begins with this fixed prefix, identical for all seats and all calls, so it can be cached.
