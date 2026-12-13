@@ -327,7 +327,9 @@
     - The bracketed part of the new character's ability changes nothing (en-wiki-abilities, "Square brackets indicate a different game setup"); the setup stays as it is.
   forbidden:
     - Adding or removing characters, or changing the setup, because of a bracketed part gained mid-game.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): the setup counts, the only bracketed part in Trouble Brewing (the Baron's), are checked only at setup; a character change mid-game changes no setup; its fixture passed before this claim.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-OVER-CORE-RULES
   ruleset: tb
@@ -347,7 +349,9 @@
     - Applying a general rule against what a character's ability says.
   interactions:
     - An ability works only while it works (GEN-DRUNK-POISON-NO-ABILITY, GEN-DEATH-LOSES-ABILITY); a lost or malfunctioning ability overrides nothing.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): no code of its own: each character's rule is written as an exception where it applies, and only while its ability works; its fixture passed before this claim.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN
   ruleset: tb

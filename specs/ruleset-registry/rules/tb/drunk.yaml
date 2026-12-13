@@ -251,4 +251,6 @@
     - Telling the Drunk anything that would have them think they are not a Townsfolk character.
   interactions:
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. No other TB information answer can express a belief outside the Townsfolk form.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

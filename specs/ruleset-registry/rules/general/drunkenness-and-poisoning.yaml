@@ -261,7 +261,9 @@
     - A player who is drunk and becomes poisoned, or the reverse, is both.
   forbidden:
     - Making a player sober or healthy because they became the other.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): being the Drunk (drunk, D95) and being poisoned are separate fields of a player, and nothing clears one when the other is set; its fixtures passed before this claim. No other source of drunkenness exists in Trouble Brewing.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-DRUNK-POISON-REGAIN
   ruleset: tb

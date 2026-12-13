@@ -143,7 +143,9 @@
     - Revising the number, or asking the Storyteller to, because a death, a resurrection or a change of alignment or registration later that night makes it no longer match the state at dawn.
   interactions:
     - en-wiki-empath and zh-wiki-empath (Summary, third bullet; "accurate at dawn, not at dusk") do not say what holds after the Empath acts; this local ruling settles it by the night order. Effects earlier that night are TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): the number is resolved at the Empath's place in the night order and committed; nothing later in the night asks it again; its fixtures passed before this claim.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 
 - id: TB-EMPATH-ONE-ALIVE-NEIGHBOR

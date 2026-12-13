@@ -861,6 +861,17 @@ fn token_options(
     // (GEN-DRUNK-POISON-FALSE-INFO, TB-DRUNK-FALSE-INFO; a game is contained
     // within its script, D84); no registration changes that (D76).
     if of.is("drunk") {
+        // Shown their own character, the Drunk may be shown only the
+        // Townsfolk they think they are: the Drunk token tells them they are
+        // the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other answer takes them
+        // out of their belief (TB-DRUNK-BELIEF-SCOPE; the tips of
+        // en-wiki-drunk and zh-wiki-drunk on the Ravenkeeper choosing self).
+        if target.id == of.id {
+            return Ok((
+                "TB-DRUNK-BELIEF-SCOPE",
+                vec![CharacterId(String::from(of.wakes_as()))],
+            ));
+        }
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
     if of.is_poisoned() {
