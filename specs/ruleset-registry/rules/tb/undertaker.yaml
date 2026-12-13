@@ -175,5 +175,25 @@
     - 'House rule D98 (the owner, 2026-12-13, "Yes But Don''t"): the general rule of drunkenness and poisoning would allow a drunk or poisoned Undertaker false information, but a token shown on a day with no execution would tell them for certain that they are drunk or poisoned, so they are woken and shown nothing like a sober one. This is a local ruling, not an official rule.'
     - en-wiki-undertaker (Summary, third bullet, "The Storyteller either does not wake the Undertaker at night, or wakes them but does not show a token.") and zh-wiki-undertaker (角色简介, third bullet) allow both; this local ruling fixes the second. That the Undertaker learns nothing is official in both texts; which of the two ways is used is not.
     - What this means for the Chambermaid's count is left to the Chambermaid's findings.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.undertaker.shown-nothing-when-nobody-executed,
+      tb.undertaker.learns-executed-character, tb.undertaker.slayer-day-death-not-learned,
+      tb.undertaker.dead-player-executed-not-learned,
+      tb.undertaker.poisoned-nobody-executed-shown-nothing and
+      tb.undertaker.drunk-thinks-undertaker-nobody-executed-shown-nothing against
+      the owner's ruling on undertaker.3, D98, en-wiki-undertaker Summary third
+      bullet and Examples, and zh-wiki-undertaker 角色简介 and 规则细节. After a day
+      with no death by execution (no nomination, a Slayer kill, a dead player
+      executed, an execution the day before) the Undertaker is woken
+      (UndertakerShowNothing pending) and the engine waits for the confirmation;
+      every token is refused, for a sober Undertaker, a poisoned one and the
+      Drunk who thinks they are the Undertaker (D98). Reading D98's "drunk
+      Undertaker" as covering the Drunk rests on D95 (the Drunk's drunkenness is
+      the Drunk itself), the only drunkenness in Trouble Brewing. The two D98
+      fixtures do not assert which rules the decision and event cite. Unbuilt:
+      no shell, so the fixtures were not run.
