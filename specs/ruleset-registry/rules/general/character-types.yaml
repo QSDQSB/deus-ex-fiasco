@@ -37,7 +37,7 @@
   forbidden:
     - A character of no type.
   interactions:
-    - A character of a type the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered and stops the game.
+    - A character of a type the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered. A setup that gives a player one is refused (INVALID_SETUP), as under GEN-TYPE-FABLED, and an override that would make a player one is refused (INVALID_INPUT, GEN-OVERRIDE-SET-CHARACTER). Neither is an UNSUPPORTED stop; the game is not started, or is left unchanged.
   # Implementer's note (2026-12-13): the CharacterType vocabulary has exactly the six types, and every script character has exactly one type in the script table (state.rs, SCRIPT); a Traveller in the setup is refused; its fixture passed before this claim.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs

@@ -148,61 +148,17 @@
     - "A player who stops being the Drunk is no longer drunk, and their new ability works; one who becomes the Drunk is drunk (D95, TB-DRUNK-IS-THE-DRUNK)."
     - "If afterwards no alive player's actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-GOOD-WINS), and nothing else follows (D72)."
     - "Otherwise the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
+    - "Before night 1 a player may be made any character of the script, and a new Fortune Teller's Red Herring is chosen as the first night is prepared (TB-FORTUNETELLER-RED-HERRING-SETUP). During night 1, a player may be made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, until a character after that one's place in the first night's order has begun to act; the ability then works that night at its place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER)."
     - "A once-per-game ability of the new character is not spent, even if the player had spent one before (GEN-ABILITY-NEW-CHARACTER)."
     - "Before anything else is asked, the player is shown the character they now think they are and their alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
   forbidden:
     - "Setting the character the player already has, with the same `thinks` (INVALID_INPUT)."
-    - "Once night 1 has begun, making a player the Washerwoman, Librarian, Investigator, Chef or Fortune Teller, or the Drunk thinking they are one, is refused (INVALID_INPUT) and says why: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is not implemented, and no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
+    - "Making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during night 1 once a character after that one's place in the first night's order has begun to act, during a day, or during a later night, is refused (INVALID_INPUT) and says why: where its first-night ability then works is not settled (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE)."
+    - "Making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.override.act-minion-made-by-override-becomes-imp,
-      tb.override.character-butler-leaves-play-master-ends,
-      tb.override.character-changed-and-shown,
-      tb.override.character-drunk-made-slayer-is-sober,
-      tb.override.character-drunk-thinks-then-not-drunk,
-      tb.override.character-first-night-character-before-night-one,
-      tb.override.character-fortune-teller-leaves-play-red-herring-ends,
-      tb.override.character-imp-changed-good-wins-scarlet-woman-stays,
-      tb.override.character-made-drunk-monk-protects-nobody,
-      tb.override.character-monk-leaves-play-protection-ends,
-      tb.override.character-once-per-game-not-spent,
-      tb.override.character-poisoned-player-keeps-poisoning,
-      tb.override.character-poisoner-leaves-play-poison-ends,
-      tb.override.character-refused-off-script-first-night-drunk and
-      tb.override.refused-when-nothing-changes against this house rule and
-      D37, D38, D72, D84, D93, D94 and D95, with en-wiki-abilities ("They lose
-      their old ability immediately and any of its persistent effects end. If
-      the new ability is a “once per game” ability and has already been used,
-      they may use it again.") through GEN-ABILITY-NEW-CHARACTER, and
-      GEN-ALIGN-LEARNS-CHANGE, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS,
-      TB-SCARLETWOMAN-BECOMES-DEMON (triggered by the Demon's death),
-      TB-DRUNK-IS-THE-DRUNK and TB-DRUNK-ACTS-AS-TOWNSFOLK. Each line is
-      exercised: an off-script character and a Traveller refused; `thinks`
-      refused when missing for the Drunk, given for the Slayer, naming another
-      player's character or an Outsider, and accepted for a free Townsfolk;
-      the former Drunk thinking nothing and sober (their Slayer shot kills the
-      Imp, D95), and a player made the Drunk thinking the Monk woken as the
-      Monk with no protection, so the Imp's target dies; poisoning and
-      alignment kept; the Imp changed so good wins at once with no ShowChange
-      and the Scarlet Woman unchanged; the Poisoner's, Monk's, Butler's and
-      Fortune Teller's effects ending as leaving play; a spent Slayer made the
-      Slayer again shooting the Imp dead; ShowChange then ChangeShown before
-      anything else, at night before the Imp is asked again; the same
-      character and `thinks` refused; the four first-night Townsfolk, the
-      Fortune Teller and the Drunk thinking the Investigator refused after
-      night 1 has begun, and the Chef accepted before it. Not checked: the
-      Drunk given a `thinks` outside the script, a change of the Drunk's
-      `thinks` alone, drunkenness from another cause (none exists in Trouble
-      Brewing), the refusals' explanations, and causation by the override
-      entry, which the fixture format cannot assert. This is a house rule: a
-      human should also review it before release (D13). Promotion unbuilt: no
-      shell, so the fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb
