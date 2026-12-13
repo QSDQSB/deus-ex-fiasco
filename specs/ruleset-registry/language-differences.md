@@ -1142,12 +1142,14 @@ Notes from the comparison:
 - English: "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days."
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择一个角色：如果该角色在场，该角色之一从当晚开始醉酒三天三夜。"
 - The Chinese ability text adds "you may" (optional), "if that character is in play", "one of that character" and "starting tonight"; the English ability text has none of these words. (The English summary and "How to Run" sections do say the Courtier may decline, that it starts immediately, and that only one copy is made drunk.)
+- 中文说明: 中文的能力描述多了“你可以”（可选择不使用）、“如果该角色在场”、“该角色之一”和“从当晚开始”；英文的能力描述没有这些字眼。（英文的角色简介和运作方式确实说侍臣可以不使用能力、效果立即开始，且只让其中一个该角色醉酒。）
 
 **courtier.2** · clarification · could change play: possibly
 
 - English: "The Courtier only makes one of them drunk."
 - Chinese: "如果此时有多个该角色在场，由说书人选择其中一个角色并在这个角色标记旁放置。"
 - For several copies of the chosen character in play, the Chinese says the Storyteller chooses which one becomes drunk. The English says only one becomes drunk but does not say who chooses.
+- 中文说明: 当所选角色有多个在场时，中文说由说书人选择其中哪一个醉酒；英文只说只有其中一个醉酒，没有说由谁选择。
 
 **courtier.3** · only in chinese · could change play: yes
 
@@ -1161,24 +1163,28 @@ Notes from the comparison:
 - English: "The next night, replace the '''DRUNK 1''' reminder with the '''DRUNK 2''' reminder."
 - Chinese: "移除时机：在黄昏时，将醉酒1替换成醉酒2，不论此时侍臣是否醉酒中毒。"
 - The Chinese reminder rules fix the advance of the counter at dusk and say it advances whether or not the Courtier is drunk or poisoned at that time. The English says only "the next night" and does not explicitly say the counter keeps advancing while the Courtier is drunk or poisoned.
+- 中文说明: 中文的提示标记规则规定计数在黄昏时推进，并说无论侍臣此时是否醉酒中毒都会推进；英文只说“下一个夜晚”，也没有明确说在侍臣醉酒中毒期间计数照常推进。
 
 **courtier.5** · how to run · could change play: unsure
 
 - English: "The Courtier uses their ability while drunk. Nothing happens, but they are not woken again."
 - Chinese: "放置时机：当醉酒3放置且到达下一次黄昏时，或侍臣在醉酒中毒期间选择使用自己的能力时。"
 - The Chinese says the NO ABILITY reminder is placed either at the dusk after DRUNK 3, or immediately when the Courtier uses the ability while drunk or poisoned. The English places NO ABILITY only at the end of the three nights and, for the drunk case, says only that the Courtier is not woken again.
+- 中文说明: 中文说“无能力”提示标记在两种时机放置：放置“醉酒3”后的下一个黄昏，或侍臣在醉酒中毒期间使用能力时立即放置；英文只在三个夜晚结束时放置“无能力”，对于醉酒的情况只说侍臣不会再被唤醒。
 
 **courtier.6** · example · could change play: unsure
 
 - English: "For the next three nights, the {{Evil|Shabaloth}} acts but cannot kill anybody."
 - Chinese: "从今晚起的三个夜晚，[[沙巴洛斯]]能够行动，但是无法杀死任何人。"
 - The English example says "the next three nights"; the Chinese says "three nights starting from tonight". The English wording could be read as the three nights after the night of the choice.
+- 中文说明: 英文的例子说“接下来的三个夜晚”，中文说“从今晚起的三个夜晚”。英文的措辞可能被理解为作出选择当晚之后的三个夜晚。
 
 **courtier.7** · clarification · could change play: unsure
 
 - English: "a drunk {{Good|Tinker}} can no longer die randomly"
 - Chinese: "醉酒的[[造谣者]]不能再随机死亡"
 - In the tips section, where the English names the Tinker as the character that can no longer die randomly when drunk, the Chinese names the Gossip (造谣者). Reported because it is a statement of what drunkenness does to a named character, not only strategy.
+- 中文说明: 在玩家提示中，英文说醉酒后不能再随机死亡的是修补匠，中文说的却是造谣者。之所以列出，是因为这是在说醉酒对某个具体角色的影响，而不只是策略建议。
 
 ### professor (Professor / 教授)
 
@@ -1224,6 +1230,7 @@ Notes from the comparison:
 - English: "If Legion died by execution today, Legion keeps their ability, but the Minstrel might learn they are Legion."
 - Chinese: "如果军团死于处决，所有军团保留能力，但吟游诗人可能会在当晚得知今天白天死于处决的玩家是军团。"
 - In the Legion jinx the Chinese specifies that all Legion keep their ability, and that the Minstrel might learn "that night" that "the player executed today" is Legion. The English says "Legion keeps their ability" and "might learn they are Legion" without saying when or exactly what is learned.
+- 中文说明: 在与军团的相克规则中，中文明确说所有军团都保留能力，并说吟游诗人可能在“当晚”得知“今天白天死于处决的玩家”是军团；英文只说“军团保留能力”和“可能得知他们是军团”，没有说明何时得知，也没有说明具体得知什么。
 
 **minstrel.2** · only in chinese · could change play: yes
 
@@ -1603,6 +1610,7 @@ No difference found.
 - English: "Each night, wake the Snake Charmer. They point at any player."
 - Chinese: "每个夜晚，唤醒舞蛇人。让他指向任意一名存活玩家。"
 - The English run instruction (and the English summary bullet "they choose a player") says any player; the Chinese run instruction and summary bullet say any alive player. Both ability lines say an alive player.
+- 中文说明: 英文的运作方式（以及英文角色简介中的“选择一名玩家”）说任意玩家；中文的运作方式和角色简介说任意一名存活玩家。两种语言的能力描述都写的是存活玩家。
 
 **snakecharmer.2** · only in chinese · could change play: unsure
 
@@ -1616,6 +1624,7 @@ No difference found.
 - English: absent
 - Chinese: "移除时机：放置有此标记的角色死亡或离场时。"
 - Chinese gives a removal time for the poisoned reminder (when the marked character dies or leaves play). English gives no removal time and only says the old Demon is "poisoned permanently" (Chinese summary also says permanently).
+- 中文说明: 中文给出了“中毒”提示标记的移除时机（被标记的角色死亡或离场时）；英文没有给出移除时机，只说原来的恶魔“永久中毒”（中文角色简介也说永久）。英文说永久中毒且不移除，而中文在被标记的角色死亡或离场时移除该标记，而离场也可能发生在存活玩家身上（例如角色发生变化），因此按字面二者互不相容。
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "the Demon becomes good and poisoned permanently". English says the old Demon is poisoned permanently with no removal, while the Chinese removes the poison reminder when the marked character dies or leaves play, which can happen to a living player (for example by a character change), so the two are not compatible as written.
 
 **snakecharmer.4** · only in chinese · could change play: possibly
