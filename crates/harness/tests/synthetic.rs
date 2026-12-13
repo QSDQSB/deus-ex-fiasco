@@ -234,7 +234,7 @@ impl Ruleset for Drifting {
         state: &Self::State,
         status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
+    ) -> Result<Vec<EventDraft<Event>>, String> {
         Synthetic::manual_override(&state.0, status, change)
     }
     fn view(state: &Self::State) -> View {

@@ -228,7 +228,7 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     if choice.resolved {
         return None;
     }
-    if poisoner.poisoned_by.is_some() {
+    if poisoner.is_poisoned() {
         return Some(unsupported(
             Some("TB-POISONER-MALFUNCTION"),
             "A poisoned Poisoner's choice is not implemented. / 中毒的投毒者的选择尚未实现。",
@@ -277,7 +277,7 @@ fn empath_turn(state: &State, empath: &PlayerState) -> TbStep {
     if empath.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(vec![0, 1, 2]));
     }
-    if empath.poisoned_by.is_some() {
+    if empath.is_poisoned() {
         // A poisoned Empath is asked as usual, and offered every number
         // (GEN-DRUNK-POISON-NOT-TOLD, GEN-DRUNK-POISON-FALSE-INFO); only a
         // sober and healthy one is held to the true count.
@@ -310,7 +310,7 @@ fn registration_context(of: &PlayerState, character: &str) -> RegistrationContex
 /// (TB-SPY-REGISTERS-GOOD) or Recluse (TB-RECLUSE-REGISTERS-EVIL) who has the
 /// ability, which a poisoned one has not (GEN-DRUNK-POISON-NO-ABILITY).
 fn may_register_otherwise(player: &PlayerState) -> bool {
-    (player.is("spy") || player.is("recluse")) && player.poisoned_by.is_none()
+    (player.is("spy") || player.is("recluse")) && !player.is_poisoned()
 }
 
 /// The alignment `player` registers as for `context`, or the question to ask
@@ -387,7 +387,7 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
     if chef.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(every()));
     }
-    if chef.poisoned_by.is_some() {
+    if chef.is_poisoned() {
         // Asked as usual and offered every number (GEN-DRUNK-POISON-NOT-TOLD,
         // GEN-DRUNK-POISON-FALSE-INFO); no registration changes that (D65).
         return storyteller("TB-CHEF-PAIRS", prompt(every()));
@@ -481,7 +481,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
             no_minions,
         })
     };
-    if investigator.is("drunk") || investigator.poisoned_by.is_some() {
+    if investigator.is("drunk") || investigator.is_poisoned() {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
@@ -665,7 +665,7 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
             options,
         })
     };
-    if washerwoman.is("drunk") || washerwoman.poisoned_by.is_some() {
+    if washerwoman.is("drunk") || washerwoman.is_poisoned() {
         // Any two players and any Townsfolk, never a character of another type
         // (TB-WASHERWOMAN-MALFUNCTION); no registration changes that (D76).
         let rule = if washerwoman.is("drunk") {
@@ -698,7 +698,7 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
             zero,
         })
     };
-    if librarian.is("drunk") || librarian.poisoned_by.is_some() {
+    if librarian.is("drunk") || librarian.is_poisoned() {
         // Any two players and any Outsider (TB-LIBRARIAN-MALFUNCTION), or "0"
         // (TB-LIBRARIAN-MALFUNCTION-ZERO); no registration changes that (D76).
         let rule = if librarian.is("drunk") {
@@ -725,7 +725,7 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
 
 fn spy_turn(spy: &PlayerState) -> TbStep {
     let mut options = vec![GrimoireShown::True];
-    if spy.poisoned_by.is_some() {
+    if spy.is_poisoned() {
         options.push(GrimoireShown::False);
     }
     storyteller(
@@ -865,7 +865,7 @@ fn token_options(
     if of.is("drunk") {
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
-    if of.poisoned_by.is_some() {
+    if of.is_poisoned() {
         return Ok((rule, State::script_character_ids()));
     }
     if may_register_otherwise(target) {
@@ -886,7 +886,7 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
         return None;
     }
     let Some(choice) = state.choice_of(&ravenkeeper.id) else {
-        let rule = if ravenkeeper.is("drunk") || ravenkeeper.poisoned_by.is_some() {
+        let rule = if ravenkeeper.is("drunk") || ravenkeeper.is_poisoned() {
             "TB-RAVENKEEPER-WHEN-DRUNK"
         } else {
             "TB-RAVENKEEPER-WAKES"
@@ -934,7 +934,7 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
 /// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
 /// (TB-UNDERTAKER-NOTHING-TO-LEARN).
 fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
-    let malfunction = undertaker.is("drunk") || undertaker.poisoned_by.is_some();
+    let malfunction = undertaker.is("drunk") || undertaker.is_poisoned();
     // Whatever the Undertaker's state at the execution
     // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
     let Some(executed) = state
@@ -1016,20 +1016,20 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
     // Nobody dies, and the Imp attacks nobody else (TB-IMP-KILLS): the target
     // is dead (GEN-DEATH-CANNOT-DIE-AGAIN) or has died of this attack, the
     // poisoned Imp's ability is wasted, or the Monk protects the target.
-    if target.life == Life::Dead || imp.poisoned_by.is_some() || target.protected_by.is_some() {
+    if target.life == Life::Dead || imp.is_poisoned() || target.is_protected() {
         return None;
     }
     // TB-SOLDIER-SAFE: the attack is recorded, and nothing happens; a
     // poisoned Soldier has no ability and dies (TB-SOLDIER-MALFUNCTION).
     let soldier_malfunction = target.is("soldier");
-    if soldier_malfunction && target.poisoned_by.is_none() {
+    if soldier_malfunction && !target.is_poisoned() {
         return None;
     }
     // A sober and healthy Mayor who would die: the Storyteller chooses
     // whether the Mayor dies or another player instead (TB-MAYOR-REDIRECT);
     // the answer commits what follows. A poisoned Mayor has no ability
     // (GEN-DRUNK-POISON-NO-ABILITY) and dies below.
-    if target.is("mayor") && target.poisoned_by.is_none() {
+    if target.is("mayor") && !target.is_poisoned() {
         if state.mayor_substitute.is_some() {
             return None;
         }
@@ -1114,8 +1114,8 @@ fn answer_mayor(
             // die, and nobody dies (TB-MAYOR-REDIRECT-CANNOT-DIE).
             let soldier = substitute.is("soldier");
             if substitute.life == Life::Dead
-                || (soldier && substitute.poisoned_by.is_none())
-                || substitute.protected_by.is_some()
+                || (soldier && !substitute.is_poisoned())
+                || substitute.is_protected()
             {
                 return Ok(events);
             }
@@ -1167,7 +1167,7 @@ fn scarlet_woman(state: &State, alive_before: usize) -> Option<PlayerId> {
     state
         .players
         .iter()
-        .find(|p| p.is("scarletwoman") && p.life == Life::Alive && p.poisoned_by.is_none())
+        .find(|p| p.is("scarletwoman") && p.life == Life::Alive && !p.is_poisoned())
         .map(|p| p.id.clone())
 }
 
@@ -1623,7 +1623,7 @@ fn fortune_teller_turn(state: &State, fortune_teller: &PlayerState) -> TbStep {
     if drunk {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(both()));
     }
-    if fortune_teller.poisoned_by.is_some() {
+    if fortune_teller.is_poisoned() {
         return storyteller("TB-FORTUNETELLER-LEARNS", prompt(both()));
     }
     let red_herring = state.red_herrings.get(&fortune_teller.id);
@@ -1844,7 +1844,7 @@ fn virgin_step(state: &State, nominee: &PlayerState) -> Option<TbStep> {
     );
     // Poisoned, the ability does nothing, but the first nomination is spent;
     // no registration changes that (D65).
-    if nominee.poisoned_by.is_some() {
+    if nominee.is_poisoned() {
         return Some(Step::Commit(vec![lost]));
     }
     let Some(nominator) = state
@@ -1948,7 +1948,7 @@ fn close_step(state: &State, day: u32) -> TbStep {
         events.push(executed);
         // A sober and healthy Saint dying by execution loses the game for
         // their team at once (TB-SAINT-EXECUTED-TEAM-LOSES, D72).
-        if target.is("saint") && target.poisoned_by.is_none() {
+        if target.is("saint") && !target.is_poisoned() {
             let mut death = EventDraft::new(
                 Event::Death(DeathEvent::Died {
                     player: target.id.clone(),
@@ -2086,9 +2086,7 @@ fn offered<T: PartialEq>(options: &[T], chosen: &T) -> Result<(), String> {
 }
 
 fn poisoned(state: &State, player: &PlayerId) -> bool {
-    state
-        .player(player)
-        .is_some_and(|p| p.poisoned_by.is_some())
+    state.player(player).is_some_and(|p| p.is_poisoned())
 }
 
 fn mismatched() -> Result<Vec<EventDraft<Event>>, String> {
@@ -2122,7 +2120,7 @@ fn dusk(state: &State, night: u32) -> Vec<EventDraft<Event>> {
         && let Some(mayor) = state
             .players
             .iter()
-            .find(|p| p.is("mayor") && p.life == Life::Alive && p.poisoned_by.is_none())
+            .find(|p| p.is("mayor") && p.life == Life::Alive && !p.is_poisoned())
     {
         events.push(EventDraft::new(
             Event::Mayor(MayorEvent::MayorWon {
@@ -2277,7 +2275,7 @@ fn slayer_step(state: &State, slayer: &PlayerId, target: &PlayerId) -> TbStep {
     };
     // A poisoned Slayer's shot does nothing, and a dead player cannot die
     // again (TB-SLAYER-KILLS-DEMON).
-    if slayer.poisoned_by.is_some() || target.life == Life::Dead {
+    if slayer.is_poisoned() || target.life == Life::Dead {
         return Step::Commit(vec![nothing(), spent]);
     }
     // A Recluse may register as a Demon, asked first (D76,
@@ -2613,7 +2611,7 @@ impl Ruleset for Tb {
                 // night (TB-MONK-MALFUNCTION): nothing is left to resolve.
                 let wasted = state
                     .player(monk)
-                    .is_some_and(|p| p.is("drunk") || p.poisoned_by.is_some());
+                    .is_some_and(|p| p.is("drunk") || p.is_poisoned());
                 state.choices.push(Choice {
                     chooser: monk.clone(),
                     target: target.clone(),
@@ -3407,7 +3405,7 @@ impl Ruleset for Tb {
         _state: &State,
         _status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
+    ) -> Result<Vec<EventDraft<Event>>, String> {
         match *change {}
     }
 

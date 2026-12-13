@@ -62,8 +62,10 @@ pub trait Ruleset {
 
     /// The events that carry out a manual override in the actual state, or why
     /// it cannot be applied where the game stands (`status`: some changes are
-    /// allowed only past a gap, D35). They are plain events: the kernel records
-    /// them as caused by the override, citing no rule. An `Err` changes nothing.
+    /// allowed only past a gap, D35). Every event is recorded as caused by the
+    /// override; a draft that cites no rule is one of the changes themselves,
+    /// one that cites rules is what those rules require of the changed state
+    /// (D93). At least one draft must be a change. An `Err` changes nothing.
     /// An override withdraws what was pending, so [`Ruleset::step`] must be
     /// right from any state, including one reached after only some of the
     /// decisions it suspended on together were answered.
@@ -71,7 +73,7 @@ pub trait Ruleset {
         state: &Self::State,
         status: Status,
         change: &Self::Change,
-    ) -> Result<Vec<Self::Event>, String>;
+    ) -> Result<Vec<EventDraft<Self::Event>>, String>;
 
     fn view(state: &Self::State) -> Self::View;
 }

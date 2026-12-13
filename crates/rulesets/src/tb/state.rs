@@ -102,12 +102,27 @@ pub struct PlayerState {
     pub poisoned_by: Option<PlayerId>,
     /// The Monk whose protection this player has tonight (TB-MONK-PROTECTS).
     pub protected_by: Option<PlayerId>,
+    /// Poisoned, or protected, by the Storyteller's override, until another
+    /// override removes it (D93); apart from any ability's, which ends as its
+    /// rule says.
+    pub poisoned_by_override: bool,
+    pub protected_by_override: bool,
     /// Whether a dead player still has their vote token (GEN-DEATH-DIES,
     /// GEN-DEATH-ONE-VOTE). Meaningless while alive.
     pub vote_token: bool,
 }
 
 impl PlayerState {
+    /// Whether they are poisoned, whatever the cause (D93).
+    pub fn is_poisoned(&self) -> bool {
+        self.poisoned_by.is_some() || self.poisoned_by_override
+    }
+
+    /// Whether they are protected as the Monk protects, whatever the cause (D93).
+    pub fn is_protected(&self) -> bool {
+        self.protected_by.is_some() || self.protected_by_override
+    }
+
     /// Whether their actual character is `character`.
     pub fn is(&self, character: &str) -> bool {
         self.character.0 == character
@@ -280,6 +295,8 @@ impl State {
                 life: Life::Alive,
                 poisoned_by: None,
                 protected_by: None,
+                poisoned_by_override: false,
+                protected_by_override: false,
                 vote_token: false,
             });
         }
