@@ -218,8 +218,36 @@
   forbidden:
     - Setting the alignment the player already has (INVALID_INPUT).
     - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.alignment-red-herring-made-evil-new-one-chosen,
+      tb.override.alignment-changed-and-shown,
+      tb.override.refused-when-nothing-changes,
+      tb.alignment-evil-mayor-team-wins-evil-wins,
+      tb.alignment-evil-saint-executed-team-loses-good-wins and
+      tb.empath.change-after-waking-neighbor-turned-evil-number-stands against
+      this house rule and D37, D38 and D93, with the entries it names
+      (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-ALIGN-LEARNS-CHANGE,
+      GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM, TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL)
+      and the override step format of specs/testing-standard.md. Each line is
+      exercised: AlignmentOverridden citing no rule with the old and new
+      alignment, the character unchanged (the Virgin, Mayor, Saint, Soldier,
+      and the Drunk still the Drunk thinking the Soldier); ShowChange of the
+      character the player thinks they are and the new alignment, then
+      ChangeShown, before anything else, by day and at night, after which only
+      the withdrawn decision is asked (no team shown); the same alignment,
+      good and evil, refused; a Fortune Teller's Red Herring made evil
+      accepted and followed by TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, another
+      good player made evil touching no Red Herring, and the former Red
+      Herring made evil after the Fortune Teller left play asking nothing.
+      Not checked: causation by the override entry, which the fixture format
+      cannot assert. This is a house rule: a human should also review it
+      before release (D13). Promotion unbuilt: no shell, so the fixtures were
+      not run.
 
 - id: GEN-OVERRIDE-SET-LIFE
   ruleset: tb

@@ -209,8 +209,42 @@
     - The only exception to TB-FORTUNETELLER-RED-HERRING-STAYS. What changes a player's alignment is the general rule of alignment.
     - 'D83 (owner, 2026-12-12): the Spy may be chosen as the Red Herring at setup; this rule concerns only a good Red Herring whose alignment changes later.'
   # Implementer's note (2026-12-13): the only way a player turns evil in Trouble Brewing is the override (GEN-OVERRIDE-SET-ALIGNMENT): RedHerringEnded (TurnedEvil) follows AlignmentOverridden at once, and after the change is shown the Storyteller is asked for a new Red Herring from the actually good players (the Fortune Teller included). With the Spy in play, a dead good player, or no good player, the engine stops (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.red-herring-turns-evil-new-one-chosen,
+      tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked,
+      tb.fortuneteller.red-herring-turns-evil-fortune-teller-own-red-herring and
+      tb.override.alignment-red-herring-made-evil-new-one-chosen against
+      zh-wiki-fortuneteller 规则细节 first bullet ("一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记"),
+      角色简介 second bullet ("这名玩家可以是任何善良玩家，甚至是占卜师自己") and
+      提示标记 干扰项 (放置条件 "可以是占卜师自己"), en-wiki-fortuneteller ability
+      line and Summary second bullet ("any good player, even the Fortune Teller
+      themself"), the owner's ruling on fortuneteller.1, D4, D83 and D93, with
+      TB-FORTUNETELLER-RED-HERRING-STAYS, -ENDS, -RECHOICE-OPTIONS and
+      GEN-OVERRIDE-SET-ALIGNMENT. Each line is exercised: RedHerringEnded
+      (TurnedEvil) right after AlignmentOverridden, by day and at night, for
+      another player and for the Fortune Teller as their own Red Herring; the
+      change shown first, then ChooseRedHerring pending with exactly the
+      actually good players, the Fortune Teller included (the Red Herring
+      "may be any good player, even the Fortune Teller themself", and the
+      re-choice places the token whose placement condition allows the Fortune
+      Teller; "另一名" excludes only the player who turned evil) and a Townsfolk
+      made evil excluded; the player who turned evil and the Imp refused; a
+      single option still pending (D4); the former Red Herring giving "no" and
+      the new one "yes"; turning good again moving nothing; no Red Herring
+      ended or asked once the Fortune Teller has left play; the Spy chosen
+      under D83 staying the Red Herring
+      (tb.fortuneteller.spy-chosen-as-red-herring-shown-yes). No fixture
+      reaches a stop of TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS (no Spy,
+      no dead good player at a re-choice). Three of the fixtures keep stale
+      assumption notes saying the override of a Red Herring is refused; no
+      expectation rests on them. Not checked: causation by the override entry,
+      which the fixture format cannot assert. Promotion unbuilt: no shell, so
+      the fixtures were not run.
 
 - id: TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
   ruleset: tb
