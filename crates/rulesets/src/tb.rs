@@ -2544,6 +2544,17 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
                         "This death cannot be resolved here. Storyteller, decide. / 此次死亡无法在此结算。请说书人裁定。",
                     ),
                 })?;
+            let takes_over = events.iter().any(|e| {
+                matches!(
+                    e.event,
+                    Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon { .. })
+                )
+            });
+            if takes_over && matches!(state.phase, Phase::Night(_)) {
+                return refuse(
+                    "The Scarlet Woman would become the Demon during a night; when she is told and whether she acts that night are settled only for the Imp killing themself (TB-SCARLETWOMAN-IMP-KILLS-SELF), not for this death. Storyteller, decide. / 红唇女郎将在夜晚成为恶魔；她何时得知以及当晚是否行动，只对小恶魔自杀的情况有规定（TB-SCARLETWOMAN-IMP-KILLS-SELF），此次死亡没有。请说书人裁定。",
+                );
+            }
             // The death itself is the change: it cites the override alone.
             if let Some(death) = events.first_mut() {
                 death.rules.clear();
@@ -2555,6 +2566,11 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
         } => {
             if player.life == Life::Alive {
                 return nothing();
+            }
+            if matches!(state.phase, Phase::Night(_)) {
+                return refuse(
+                    "A player alive again during a night is announced at dawn (GEN-PHASE-DAWN-ANNOUNCE), which is not implemented; revive them by day. / 夜晚复活的玩家应在黎明时公布（GEN-PHASE-DAWN-ANNOUNCE），此功能尚未实现；请在白天复活。",
+                );
             }
             Ok(vec![changed(OverrideEvent::Revived { player: id.clone() })])
         }

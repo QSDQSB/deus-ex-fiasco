@@ -92,7 +92,8 @@
   interactions:
     - The kind of change is one of GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses).
     - A refused override changes nothing.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb
@@ -113,7 +114,8 @@
     - "Once night 1 has begun, making a player the Washerwoman, Librarian, Investigator, Chef or Fortune Teller, or the Drunk thinking they are one, is refused (INVALID_INPUT) and says why: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is not implemented, and no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb
@@ -128,7 +130,8 @@
     - Setting the alignment the player already has (INVALID_INPUT).
     - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
     - "Making a Fortune Teller's Red Herring evil is refused (INVALID_INPUT) and says why: what follows, a new Red Herring chosen by the Storyteller (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), is not implemented."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-OVERRIDE-SET-LIFE
   ruleset: tb
@@ -140,12 +143,17 @@
     - "Dead: the alive player dies (Died, citing no rule). What follows is what follows any death, in the same order, each citing its rule (D68): the Scarlet Woman becoming the Demon (TB-SCARLETWOMAN-BECOMES-DEMON); else a win (GEN-END-TEAM-WINS with GEN-END-GOOD-WINS, GEN-END-EVIL-WINS or GEN-END-BOTH-MET), after which nothing follows; else the dead player's poisonings, protection, Master and Red Herring ending (TB-POISONER-ENDS, TB-MONK-ENDS, TB-BUTLER-MASTER-ENDS, TB-FORTUNETELLER-RED-HERRING-ENDS, each with the reason that the player died)."
     - "Dead: the dead player keeps their vote token (GEN-DEATH-ONE-VOTE). A death during a night is announced at dawn with that night's other deaths (GEN-PHASE-DAWN-ANNOUNCE)."
     - "Alive: the dead player is alive again (Revived). Nothing else follows; an effect that ended at their death does not return."
+  adjudication:
+    - "A death by override during a day that does not end the game is not announced by the engine: no rule says when a death by day that is neither an execution nor the Slayer's kill is made public (GEN-DEATH-ANNOUNCED-NOT-HOW leaves the when to the phases). The Storyteller announces it as they judge."
   forbidden:
     - Killing a dead player or reviving an alive one (INVALID_INPUT).
     - "Killing a player when that would leave fewer than two alive: the override is refused (INVALID_INPUT) with the reason GEN-END-EVIL-WINS gives for such a death."
+    - "Killing the Demon during a night when the Scarlet Woman would become the Demon is refused (INVALID_INPUT) and says why: when she is told and whether she acts that night are settled only for the Imp killing themself (TB-SCARLETWOMAN-IMP-KILLS-SELF, TB-IMP-NEW-IMP-WAITS). By day she becomes the Demon and is told that night (TB-SCARLETWOMAN-TOLD-NEW-DEMON)."
+    - "Reviving a player during a night is refused (INVALID_INPUT) and says why: a player alive again during a night is announced at dawn (GEN-PHASE-DAWN-ANNOUNCE), and that announcement is not implemented. By day nothing announces it."
   interactions:
     - "The Imp killed by override is not the Imp's own attack, so TB-IMP-SELF-KILL does not apply: with five or more alive before the death and the Scarlet Woman alive and healthy, she becomes the Imp; otherwise, with no other alive Demon, good wins."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-OVERRIDE-SET-POISONED
   ruleset: tb
@@ -159,7 +167,8 @@
     - "The view shows a Poisoned status with no player or character behind it for a poisoning by override."
   forbidden:
     - "`poisoned: true` for a player already poisoned by override, or `false` for a player not poisoned at all (INVALID_INPUT)."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-OVERRIDE-SET-PROTECTED
   ruleset: tb
@@ -173,4 +182,5 @@
     - "The view shows a Protected status with no player or character behind it for a protection by override."
   forbidden:
     - "`protected: true` for a player already protected by override, or `false` for a player not protected at all (INVALID_INPUT)."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
