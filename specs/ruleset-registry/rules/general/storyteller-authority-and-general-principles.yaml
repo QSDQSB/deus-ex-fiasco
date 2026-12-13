@@ -158,8 +158,48 @@
     - "Making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the 16 tb.override.character-* fixtures
+      (changed-and-shown, butler-leaves-play-master-ends,
+      drunk-made-slayer-is-sober, drunk-thinks-changed-only,
+      drunk-thinks-then-not-drunk, first-night-character-before-night-one,
+      fortune-teller-before-night-one-red-herring-chosen,
+      fortune-teller-during-night-one-refused,
+      fortune-teller-leaves-play-red-herring-ends,
+      imp-changed-good-wins-scarlet-woman-stays, made-drunk-monk-protects-nobody,
+      monk-leaves-play-protection-ends, once-per-game-not-spent,
+      poisoned-player-keeps-poisoning, poisoner-leaves-play-poison-ends,
+      refused-off-script-first-night-drunk), tb.override.act-minion-made-by-override-becomes-imp,
+      tb.override.refused-when-nothing-changes,
+      tb.types-override-fabled-traveller-no-type-refused,
+      tb.drunkenness.poisoned-player-made-drunk-stays-both-then-healthy-still-drunk
+      and the nine tb.abilities.new-character-first-night-* fixtures that list
+      this rule, against this house rule and D37, D38, D84, D93, D95, D100,
+      D101, with en-wiki-abilities ("They lose their old ability immediately
+      and any of its persistent effects end. If the new ability is a “once per
+      game” ability and has already been used, they may use it again.") and
+      zh-wiki-important-details 二、7. Each line is exercised: off-script,
+      Traveller, Fabled and typeless characters refused; `thinks` missing, for
+      an in-play Townsfolk, for an Outsider, or given to a non-Drunk refused;
+      CharacterOverridden citing no rule with alignment, life and poisoning
+      kept; the Drunk made the Slayer sober and the Slayer made the Drunk drunk;
+      the Drunk-to-Drunk `thinks`-only change shown with ShowChange; the Imp
+      changed ends the game for good with no Scarlet Woman change and no
+      ShowChange; the Poisoner's, Monk's, Butler's and Fortune Teller's effects
+      ending; before night 1 any character and a new Fortune Teller's Red
+      Herring before CloseEyes; the night-1 window of D100 and its refusals;
+      the Fortune Teller refused at every point from night 1; a spent Slayer
+      shot unspent after becoming the Slayer again; ShowChange before anything
+      else. Not checked: drunkenness from another cause (no Trouble Brewing
+      character causes it), a `thinks` naming an off-script Townsfolk, and that
+      refusals "say why" (messages are not asserted). This is a house rule: a
+      human should also review it before release (D13). Promotion unbuilt: no
+      shell, so the fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb

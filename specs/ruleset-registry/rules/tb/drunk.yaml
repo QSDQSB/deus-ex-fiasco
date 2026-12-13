@@ -104,19 +104,28 @@
     reviewer: rule-reviewer
     basis: >-
       Read every step of tb.drunk.setup-record-for-non-drunk-refused,
-      tb.drunk.thinks-empath-shown-false-number and
-      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues against
-      en-wiki-drunk (Summary, How to Run second and third paragraphs), zh-wiki-drunk
-      (角色简介 "酒鬼没有任何能力", 运作方式), and the Bluffing / 伪装成贞洁者 bullets of
-      en-wiki-virgin and zh-wiki-virgin. A setup giving a Drunk record to a player
-      with another character is refused; the Drunk's character is the Drunk in the
-      view and 3/1/1/1 setups with the Drunk as the Outsider are accepted; the
-      Drunk-as-Empath is offered every Empath number, not only the true one; the
-      Drunk-as-Virgin causes no execution and no loss of an ability. "Telling the
-      player they are the Drunk" is held only by the Drunk being asked with the
-      Townsfolk's own prompts; no vocabulary answer can tell them. The Soldier
-      example is exercised by tb.soldier.drunk-thinks-soldier-dies-to-imp, which
-      does not list this rule. Unbuilt: no shell, so the fixtures were not run.
+      tb.drunk.thinks-empath-shown-false-number,
+      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues and
+      tb.drunk.belief-scope-ravenkeeper-self-not-shown-drunk against
+      en-wiki-drunk (Summary, "The Storyteller knows. The player does not.";
+      How to Run second and third paragraphs; Tips, the Drunk Ravenkeeper
+      choosing themselves), zh-wiki-drunk (角色简介 "酒鬼没有任何能力" and
+      "说书人知道哪位镇民实际上是酒鬼，而酒鬼玩家无从得知", 运作方式), and the Bluffing /
+      伪装成贞洁者 bullets of en-wiki-virgin and zh-wiki-virgin. A setup giving a
+      Drunk record to a player with another character is refused; the Drunk's
+      character is the Drunk in the view and 3/1/1/1 setups with the Drunk as
+      the Outsider are accepted; the Drunk-as-Empath is offered every Empath
+      number, not only the true one; the Drunk-as-Virgin causes no execution and
+      no loss of an ability. "Telling the player they are the Drunk" is
+      exercised directly: the one vocabulary answer that could tell them,
+      RavenkeeperShown with the Drunk for the Drunk-as-Ravenkeeper who chooses
+      themself, is refused with the game unchanged; otherwise the Drunk is asked
+      only with the Townsfolk's own prompts. (The earlier basis said no
+      vocabulary answer could tell them; that was wrong, and the Ravenkeeper
+      case is now covered.) The Soldier example is exercised by
+      tb.soldier.drunk-thinks-soldier-dies-to-imp, which does not list this
+      rule. Re-reviewed 2026-12-13 to correct the basis; status unchanged.
+      Unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-DRUNK-ACTS-AS-TOWNSFOLK
   ruleset: tb
