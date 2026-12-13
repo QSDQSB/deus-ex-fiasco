@@ -33,21 +33,21 @@ description: General Blood on the Clocktower (血染钟楼) knowledge for any sc
 - 信息位可以先借用别人的角色名、或伪装成恶魔想杀的角色来挡刀；但在可能死前把信息交出去（en-wiki-script-tb、en-wiki-empath、en-wiki-undertaker）。
 - 两人认同一角色时，必要时两人都处决（en-wiki-saint）。
 - 杀得“太准”说明恶魔知道得太多（间谍之类）；这时好人应全部公开信息（en-wiki-spy）。
-- 被大家怀疑时，早死也不坏：你可能事后被证明是好人，还替强镇民挡了刀（Behind the Curtain #3）。
+- 被大家怀疑时，早死也不坏：你可能事后被证明是好人，还替强镇民挡了刀。
 - 死人那一票常常决定最后一天，留着（en-wiki-rules-explanation）。
 
 **邪恶**
-- 恶魔用给的三个伪装；声称在场角色是大胆打法（en-wiki-imp）。恶魔宜混进“互相确认”的链条，爪牙宜去和好人撞车：撞赢处决一个好人，撞输只亏一个爪牙（emma 2）。
+- 恶魔用给的三个伪装；声称在场角色是大胆打法（en-wiki-imp）。恶魔宜混进“互相确认”的链条，爪牙宜去和好人撞车：撞赢处决一个好人，撞输只亏一个爪牙。
 - 恶魔攻击死人可制造平安夜，支撑士兵或僧侣的伪装（en-wiki-imp）。被查出邪恶时，推说查验者醉了、中毒，或自己被“当作”（en-wiki-imp）。
-- 爪牙是消耗品：可疑的让他被处决，可信的夜里杀掉坐实伪装；目标是恶魔活过最后一次处决（emma 1、2；en-wiki-baron）。不要让爪牙比恶魔更受信任（en-wiki-spy）。
-- 栽赃慢慢铺，留到最后三四人兑现；场上留几个像恶魔的人，别把镇上杀到只剩你最像（emma 2；Behind the Curtain #3）。
+- 爪牙是消耗品：可疑的让他被处决，可信的夜里杀掉坐实伪装；目标是恶魔活过最后一次处决（en-wiki-baron）。不要让爪牙比恶魔更受信任（en-wiki-spy）。
+- 栽赃慢慢铺，留到最后三四人兑现；场上留几个像恶魔的人，别把镇上杀到只剩你最像。
 - 一票之差能造成平票，当天无人处决（zh-wiki-rules-summary）。
 
 **说书人**
-- 不改配置、不改生死；在规则内暗中帮弱势方，拿不准时帮邪恶，帮善良的效果会滚雪球；不用某条规则直接定胜负（en-wiki-storyteller-advice；Bakery）。
+- 不改配置、不改生死；在规则内暗中帮弱势方，拿不准时帮邪恶，帮善良的效果会滚雪球；不用某条规则直接定胜负（en-wiki-storyteller-advice）。
 - 给恶魔的伪装通常两个镇民一个外来者（zh-wiki-rules-summary）。
 - 听邪恶的伪装，让信息在规则允许时支持它；冒充的能力也要像真的一样走流程（en-wiki-storyteller-advice）。
-- 醉酒中毒的假信息要可信、不必每次都假，在能拉回平衡的时刻用（Bakery；Zatu）。
+- 醉酒中毒的假信息要可信、不必每次都假，在能拉回平衡的时刻用。
 - 私下回答规则问题，必须真实（en-wiki-storyteller-advice、en-wiki-glossary）。
 
 ## 4. 模拟纪律（本项目的约定，不是游戏规则）
@@ -57,4 +57,3 @@ description: General Blood on the Clocktower (血染钟楼) knowledge for any sc
 - 说书人从不替玩家做选择；规则交给说书人的决定由说书人做，并记进笔记保持前后一致。
 - 说出去的不能收回；引擎停下或无法裁决时如实报告，不编造结果。
 
-社区出处：emma 1、2 <https://emmaonclocktower.substack.com/p/clocktower-for-dummies-part-1-concepts>、<https://emmaonclocktower.substack.com/p/clocktower-for-dummies-part-2-the>；Behind the Curtain #3 <https://bloodontheclocktower.com/blogs/news/behind-the-curtain-3-strategy-beginner-intermediate-and-advanced>；Bakery <https://sites.google.com/view/bakerybytheclocktower/advice/game-running-cw>；Zatu <https://zatu.com/blogs/how-to-play/blood-on-the-clocktower-storytellers-guide>。
