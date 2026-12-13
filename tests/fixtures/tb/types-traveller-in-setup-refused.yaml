@@ -1,0 +1,35 @@
+id: tb.types-traveller-in-setup-refused
+title: A setup that seats a Traveller, the Thief, beside six players with a valid Trouble Brewing setup is refused; a type the engine does not run cannot be entered
+ruleset: tb
+rules: [GEN-TYPE-SIX-TYPES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources and specs/decisions.md; no implementation code was read and
+    the engine was not run. GEN-TYPE-SIX-TYPES (en-wiki-glossary, Type, "A
+    class of character—Townsfolk, Outsider, Minion, Demon, Traveller, or
+    Fabled."; zh-wiki-glossary, 角色类型), interaction, "A character of a type
+    the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be
+    entered and stops the game." The Thief is of edition "tb" and team
+    "traveller" in script-tool-roles (GEN-TYPE-TB-CHARACTERS, Traveller line),
+    so it is not refused as off the script. Seats 1 to 6 hold a valid
+    six-player setup by D75's column for six (3, 1, 1, 1: Washerwoman, Chef,
+    Empath; Butler; Poisoner; Imp), and p7 is given the Thief. The Traveller
+    cannot be entered, so the setup is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "\"Cannot be entered and stops the game\" is read, at setup, as the setup being refused with INVALID_SETUP, as tb.types-fabled-as-player-character-refused and tb.setup-sixteen-players-all-from-bag-refused write a setup the engine does not accept. The entry does not say whether it is a refusal or an UNSUPPORTED stop; if the implementation stops with UNSUPPORTED, this fixture reports UNSUPPORTED, not PASS, and the reviewer should settle which the entry means."
+  - The refusal may also be overdetermined by the type counts if the engine counts the Thief as a seventh player (D75's column for seven is 5, 0, 1, 1). GEN-SETUP-TYPE-COUNTS reads the sheet for characters from the bag (GEN-SETUP-OVER-FIFTEEN, "any further player is a Traveller"), so the six bag characters are meant to match; either way the setup is refused, and this fixture does not depend on how the Thief is counted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: washerwoman, p2: chef, p3: empath, p4: butler, p5: poisoner, p6: imp, p7: thief }
+steps:
+  - expect: { accepted: false, diagnostics: [INVALID_SETUP] }

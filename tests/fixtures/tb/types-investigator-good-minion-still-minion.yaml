@@ -1,0 +1,130 @@
+id: tb.types-investigator-good-minion-still-minion
+title: Before night 1 the Storyteller makes the Soldier evil and the Scarlet Woman good; the Investigator may be shown only the good Scarlet Woman as the Minion, never the evil Soldier, and not "no Minions"
+ruleset: tb
+rules: [GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE, TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
+    (en-wiki-states, Alignment and Character, "Sometimes, a Townsfolk will be
+    evil. Sometimes, a Demon will be good."; zh-wiki-important-details, 三、2;
+    ruling under character-types.5): required, "A player's character type
+    follows their character only"; forbidden, "Deriving a player's type from
+    their alignment". Seats 1 to 5: p1 Investigator, p2 Soldier, p3 Scarlet
+    Woman, p4 Imp, p5 Empath, as in tb.investigator.learns-the-minion. Before
+    the dusk of night 1 the Storyteller makes p2 evil and then p3 good
+    (GEN-OVERRIDE-SET-ALIGNMENT; GEN-OVERRIDE-ACT, "At any point at which no
+    team has won"), each recorded as AlignmentOverridden citing no rule and
+    shown with ShowChange and ChangeShown (GEN-ALIGN-LEARNS-CHANGE), after
+    which the withdrawn CloseEyes is asked again, as in
+    tb.override.character-first-night-character-before-night-one. On night 1
+    the Investigator acts (TB-INVESTIGATOR-LEARNS; en-wiki-investigator, How to
+    Run, "put the Investigator's MINION reminder token by any Minion character
+    token"): the only Minion character is still p3's Scarlet Woman, though p3
+    is good; the evil Soldier is not a Minion. So the only option is p3 marked,
+    shown as scarletwoman, and no_minions is false (a Minion is in play,
+    TB-INVESTIGATOR-ZERO). Refused: telling no Minions, and marking the evil
+    Soldier. Accepted: p3 marked, p2 WRONG. The Empath then wakes: alive
+    neighbours p1 (clockwise, D61), good, and p4, the evil Imp, so 1.
+assumptions:
+  - "`players` is the seat order, seats 1 to 5; clockwise is increasing seat (D61)."
+  - An override of alignment before the dusk of night 1 is accepted and shown before night 1, as an override of character is in tb.override.character-first-night-character-before-night-one.
+  - Five players get no Minion or Demon info (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO are for seven or more), and in the first-night order only the Investigator and then the Empath act here, as in tb.investigator.learns-the-minion.
+  - The Investigator's decision cites TB-INVESTIGATOR-LEARNS and InvestigatorShown cites it alone; the Empath's prompt kind and rule are not asserted, as in tb.investigator.learns-the-minion.
+  - The Investigator's "Minion" is the character's type, not the player's alignment; the passage speaks only of Minion character tokens.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: scarletwoman, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Soldier turns evil and stays the Soldier.
+    override:
+      reason: The Storyteller rules that p2 is evil.
+      change: { type: SetAlignment, player: p2, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p2, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: soldier, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: soldier, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Scarlet Woman turns good and stays the Scarlet Woman.
+    override:
+      reason: The Storyteller rules that p3 is good.
+      change: { type: SetAlignment, player: p3, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p3, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p3, character: scarletwoman, alignment: Good } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1, character: investigator, alignment: Good }
+          - { player: p2, character: soldier, alignment: Evil }
+          - { player: p3, character: scarletwoman, alignment: Good }
+          - { player: p4, character: imp, alignment: Evil }
+          - { player: p5, character: empath, alignment: Good }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p3, character: scarletwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options: [{ marked: p3, characters: [scarletwoman] }]
+            no_minions: false
+  - note: The good Scarlet Woman is still a Minion, so a Minion is in play.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShownNoMinions }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The evil Soldier is not a Minion.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p4, character: soldier } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }
