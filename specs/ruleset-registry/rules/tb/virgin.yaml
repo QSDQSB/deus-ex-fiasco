@@ -108,8 +108,32 @@
   interactions:
     - A nomination that does not count does not spend it (TB-VIRGIN-INVALID-NOMINATION).
     - Losing the ability is not the same as the ability malfunctioning while drunk or poisoned; the loss lasts after the drunkenness or poisoning ends.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.virgin.townsfolk-nominator-executed,
+      tb.virgin.execution-replaces-player-about-to-die,
+      tb.virgin.spy-registers-townsfolk-executed,
+      tb.virgin.spy-registers-outsider-vote-continues,
+      tb.virgin.minion-nominator-nothing-happens,
+      tb.virgin.drunk-nominator-vote-continues,
+      tb.virgin.poisoned-first-nomination-spends-ability,
+      tb.virgin.dead-nominator-does-not-count and
+      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues against
+      en-wiki-virgin (Summary fourth bullet, How to Run, Examples, Tips & Tricks,
+      Bluffing as the Virgin) and zh-wiki-virgin (角色简介, 运作方式, 范例, 提示与技巧,
+      伪装成贞洁者). VirginLostAbility is committed at the first nomination by a
+      Townsfolk, a Minion, the Drunk, and the Spy registered either way, and for a
+      poisoned Virgin who executes nobody; a later nomination of the sober Virgin
+      triggers nothing; a dead player's nomination spends nothing; the Drunk who
+      thinks they are the Virgin, nominated by a Townsfolk, commits only
+      Nominated, no execution or loss, and the vote runs to an ordinary
+      execution. A drunk actual Virgin is not reachable in Trouble Brewing, so
+      the "drunk" half of the second required clause is covered only by its
+      poisoned half. Unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-VIRGIN-INVALID-NOMINATION
   ruleset: tb
