@@ -11,21 +11,35 @@ Either way, the engine is the authority, and a stop is a finding about the engin
 
 ## The LLM game
 
-This is a review tool, not a source. Nothing here is a rule. The engine and the pinned sources remain the authority, and the briefs only orient the agents. The briefs are the project skills under `.claude/skills/`: `botc-general`, `botc-<script>` (now `botc-trouble-brewing`) and `social-deduction`.
+This is a review tool, not a source. Nothing here is a rule. The engine and the pinned sources remain the authority, and the briefs only orient the agents.
+
+Each seat is a bare player agent (Sonnet); a deterministic driver in `st.py` does every clerical step; an Opus Storyteller is called once a night, and otherwise only when the driver stops for judgement. The briefs are the project skills under `.claude/skills/`: `botc-general`, `botc-<script>` (now `botc-trouble-brewing`) and `social-deduction`.
 
 | File | What it is |
 | --- | --- |
 | `.claude/skills/botc-general/SKILL.md` | The general brief, for any script: rule details that are easy to get wrong, how information is distorted, non-obvious tactics, and the simulation's discipline |
 | `.claude/skills/botc-trouble-brewing/` | The Trouble Brewing brief: `SKILL.md` (characters, setup counts, typical situations) and `characters.md` (Storyteller rulings and non-obvious notes per character), drawn from the pinned sources |
 | `.claude/skills/social-deduction/SKILL.md` | Game-agnostic vocabulary, non-obvious techniques, and counting rounds (轮次) for any number of kills a night |
-| `st.py` | The Storyteller's helper over the grimoire API (`status`, `answer`, `override`, `branch`, `grimoire`, `deliver`) |
+| `st.py` | The Storyteller's helper over the grimoire API (`status`, `answer`, `override`, `branch`, `grimoire`, `deliver`) and the deterministic driver (`asks`, `night`, `day`, `minutes`, `selftest`) |
 | `workflow.js` | The Workflow script that plays the game and then writes the audit and the replay |
+| `.claude/agents/botc-player.md` | The player agent: Sonnet, one harmless tool (TodoWrite), told to use none |
 
 ## Discipline
 
 - **Point-in-time.** Players run no commands and read no files. Each player's prompt holds only what it has been told up to that moment: the public record plus its private information. The orchestrator takes these from the engine with `st.py deliver`, so no player can look ahead.
 - **Private talk.** Each day begins with whispers, at most two per player, and replies. The table sees who talked with whom, but not what was said. Players lie, tell the truth or hide their identity as their character would.
 - **The Storyteller never invents a player's choice.** What a player has been told cannot be taken back, so the Storyteller avoids Go back once information has been delivered.
+- **Claims verbatim.** Every whisper, statement and nomination speech is kept word for word. A player's prompt keeps in full what it was told privately, every whisper it sent or received, today's public record and its own notes; earlier days come as minutes (deaths, executions, nominations with the exact voters, every statement verbatim), with engine boilerplate dropped.
+
+## How a game runs
+
+Every player prompt begins with the same fixed prefix (the three skill texts, the seat map, the rules of the simulation and the vote fields), so it can be cached; then the role card, the history and the task.
+
+- **Night.** A runner agent (Haiku, low effort) runs `st.py asks`: it answers clerical steps up to the first decision that is not clerical, delivers what is new, and lists who is woken to choose, from the view, with the ask in Chinese (the Drunk is asked as the character they think they are; the Monk and the Imp not on night 1; a living Ravenkeeper is asked in advance whom they would choose if they die tonight). All asked players answer in parallel. Then one Opus Storyteller call runs `st.py night CHOICES`, answers each `decide` stop with its judgement and its notebook (`st-notes.md`), runs it again until `day` or `over`, then runs `st.py deliver` once and returns both outputs verbatim. A `reask` (the engine refused a choice) goes back to that player, and the Storyteller is called again with the new choice. Night 1's setup steps (bluffs, Red Herring) are `decide` stops like any other.
+- **Day.** Three player calls each: whispers; replies and a public statement; then intents. A runner runs `st.py day - <<'EOF' INTENTS EOF`, which resolves the day: Slayer shots in seat order, then nominations in seat order starting from a seat that rotates with the day, each nomination's voters taken from the intents (only players in the engine's `may_vote`), then dusk, `asks` for the coming night, and the day's minutes. If it stops at a `decide`, the Storyteller answers and runs the same command again (it remembers what it already tried today in `day_state.json`).
+- **Intents.** `{nominate, voteFor, onlyIfVotes, deadVoteOn, slayerShot, speech, note}`. A living player votes if the nominee is in `voteFor`; with `onlyIfVotes: P` only if P also votes on that nominee (resolved to the least fixed point, so a cycle of conditions raises no hand; this is how a Butler plays); a dead player votes only on the one nominee in `deadVoteOn`. `st.py selftest` checks this.
+- **Every driver command prints one JSON object** with a `status`: `decide` (the decision, its options, the answer shape and the true Grimoire), `reask`, `day`, `night`, `over`, or `stopped` when the engine stops; a stop is reported, never worked around.
+- **Cost.** The workflow logs the output tokens (`budget.spent()`) of each part (players, Storyteller, runner, review) and returns them as `cost`.
 
 ## Running one
 
@@ -38,4 +52,4 @@ This is a review tool, not a source. Nothing here is a rule. The engine and the 
    python3 -c 'import json; r=lambda f: open(".claude/skills/"+f).read(); print(json.dumps({"general": r("botc-general/SKILL.md"), "script": r("botc-trouble-brewing/SKILL.md") + r("botc-trouble-brewing/characters.md"), "deduction": r("social-deduction/SKILL.md")}, ensure_ascii=False))'
    ```
 
-5. The replay is written to `<run dir>/replay.md`. The audit comes back in the workflow's result.
+5. The replay is written to `<run dir>/replay.md`, with a fidelity check (did evil coordinate privately, did the Spy pass the Grimoire to the Demon, lies told and caught, reasoning across worlds, anyone acting on information they could not have had). The audit and the cost per part come back in the workflow's result.
