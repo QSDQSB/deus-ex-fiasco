@@ -127,11 +127,6 @@ pub enum Outcome {
     Won { team: Alignment },
 }
 
-/// What a manual override may change (D54). The Trouble Brewing changes are
-/// not written yet, so every override is refused as not of this form.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Change {}
-
 type TbStep = Step<Event, Prompt, Outcome>;
 
 fn unsupported(rule: Option<&str>, message: &str) -> TbStep {
@@ -3404,9 +3399,11 @@ impl Ruleset for Tb {
     fn manual_override(
         _state: &State,
         _status: Status,
-        change: &Change,
+        _change: &Change,
     ) -> Result<Vec<EventDraft<Event>>, String> {
-        match *change {}
+        Err(String::from(
+            "Overrides are registered (GEN-OVERRIDE-*) but not implemented yet. / 手动覆盖已登记（GEN-OVERRIDE-*）但尚未实现。",
+        ))
     }
 
     fn view(state: &State) -> View {

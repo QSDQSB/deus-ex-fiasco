@@ -536,15 +536,26 @@ impl State {
         let token = |kind, by: Option<&PlayerId>, character: &str| PlayerStatus {
             kind,
             by: by.cloned(),
-            character: CharacterId(String::from(character)),
+            character: Some(CharacterId(String::from(character))),
+        };
+        let by_override = |kind| PlayerStatus {
+            kind,
+            by: None,
+            character: None,
         };
         let own = player.character.0.as_str();
         let mut statuses = Vec::new();
         if let Some(poisoner) = &player.poisoned_by {
             statuses.push(token(StatusKind::Poisoned, Some(poisoner), "poisoner"));
         }
+        if player.poisoned_by_override {
+            statuses.push(by_override(StatusKind::Poisoned));
+        }
         if let Some(monk) = &player.protected_by {
             statuses.push(token(StatusKind::Protected, Some(monk), "monk"));
+        }
+        if player.protected_by_override {
+            statuses.push(by_override(StatusKind::Protected));
         }
         for (fortune_teller, _) in self.red_herrings.iter().filter(|(_, h)| **h == player.id) {
             statuses.push(token(
