@@ -1,0 +1,203 @@
+id: tb.alignment-evil-mayor-team-wins-evil-wins
+title: The Mayor, made evil by override, meets the win condition at dusk; "your team wins" is the Mayor's player's team, so evil wins
+ruleset: tb
+rules: [GEN-ALIGN-YOU-MEANS-TEAM, TB-MAYOR-WIN, GEN-END-TEAM-WINS, GEN-OVERRIDE-SET-ALIGNMENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-ALIGN-YOU-MEANS-TEAM
+    (en-wiki-alignment, first paragraph, "when a character ability states
+    \"you win\" or \"you lose\", they mean your entire team."; required, "the
+    win or loss of every player of its player's actual alignment"). The
+    Mayor's ability says "your team wins" (en-wiki-mayor, "If only 3 players
+    live & no execution occurs, your team wins."; zh-wiki-mayor,
+    "如果只有三名玩家存活且白天没有人被处决，你的阵营获胜。"), and both texts say
+    what an evil Mayor means: en-wiki-mayor, How to Run, "In other editions,
+    an evil Mayor means \"evil wins\" instead."; zh-wiki-mayor, 运作方式,
+    "在其他剧本中，如果出现了邪恶的镇长，他的能力意味着“邪恶阵营获胜”。"
+    TB-MAYOR-WIN, required: "The game ends and the Mayor's team wins." The game
+    is tb.mayor.wins-three-alive-no-execution with one override: five players
+    (3/0/1/1, D75), p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman;
+    nobody acts on night 1. At the call for nominations of day 1 the
+    Storyteller makes p1 evil (GEN-OVERRIDE-SET-ALIGNMENT): AlignmentOverridden
+    citing no rule, the character stays the Mayor, and p1 is shown the Mayor
+    and evil before anything else. Day 1: p1 nominates p5, three of five vote,
+    p5 is executed and dies; the day ends. Night 2: the Imp attacks p3, who
+    dies (not the Mayor, so no redirection is asked). Day 2: p1, p2 and p4 are
+    alive; nominations close with no nomination, so nobody is executed. At
+    the dusk of night 3 exactly three are alive, nobody was executed today and
+    the Mayor was alive, sober and healthy all day (TB-MAYOR-WIN-SETTLED-BY-DAY),
+    so the Mayor's team wins: p1 is evil, so evil wins (GameWon team Evil),
+    the reverse of tb.mayor.wins-three-alive-no-execution, which this case
+    tells apart from "the Mayor's win is always good's". Three alive is not
+    evil's own condition (two alive, GEN-END-EVIL-WINS), and the Imp lives, so
+    only the Mayor's ability ends the game.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Five players of three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75).
+  - The Mayor made evil by override is "an evil Mayor" of en-wiki-mayor and zh-wiki-mayor; the passages speak of other editions and name no cause of the alignment.
+  - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites it alone; after the confirmation the call for nominations is again the only decision pending (as in tb.override.alignment-changed-and-shown).
+  - "Every other step is as in tb.mayor.wins-three-alive-no-execution, including the order at the signal for night 3: DayEnded (day 2), Dusk (night 3), MayorWon, GameWon; neither text states an event order."
+  - MayorWon cites TB-MAYOR-WIN; GameWon, Died and DeathAnnounced are matched without their rules, since which rules GameWon cites (GEN-END-TEAM-WINS, GEN-ALIGN-YOU-MEANS-TEAM, or both) the vocabulary does not say.
+  - The ImpChooses options and the RecordVote may_vote are copied from tb.mayor.wins-three-alive-no-execution; the override changes no one's life or character, so neither list changes.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS; once confirmed the game is TERMINAL with nothing pending.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Mayor turns evil and stays the Mayor.
+    override:
+      reason: The Storyteller rules that p1 is evil.
+      change: { type: SetAlignment, player: p1, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p1, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: mayor, alignment: Evil } }
+      view:
+        players:
+          - { player: p1, character: mayor, alignment: Evil, life: Alive }
+          - { player: p2, alignment: Good }
+          - { player: p3, alignment: Good }
+          - { player: p4, alignment: Evil }
+          - { player: p5, alignment: Evil }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: mayor, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p3 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4], nominees: [p1, p2, p3, p4, p5] } }
+  - note: No nomination today, so nobody is executed.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: At dusk three are alive and nobody was executed today; the Mayor's team, now evil, wins.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MayorWon, mayor: p1 }, rules: [TB-MAYOR-WIN] }
+        - { event: { type: GameWon, team: Evil } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+  - note: The game is over; the Imp does not attack.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: ImpAttacked, target: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
