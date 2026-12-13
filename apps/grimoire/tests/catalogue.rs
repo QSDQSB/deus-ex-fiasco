@@ -205,3 +205,20 @@ fn every_character_has_both_names_and_abilities() {
         assert!(icon.exists(), "{}", icon.display());
     }
 }
+
+#[test]
+fn a_chinese_ability_keeps_every_paragraph() {
+    // zh-wiki/mayor.wiki and spy.wiki give the ability in two paragraphs.
+    let characters = clocktower_grimoire::characters(&root(), "tb").expect("characters");
+    let ability = |id: &str| {
+        characters
+            .as_array()
+            .and_then(|all| all.iter().find(|c| c["id"] == id))
+            .and_then(|c| c["ability_zh"].as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    assert!(ability("mayor").contains("可能会有一名其他玩家代替你死亡"));
+    assert!(ability("spy").contains("即使你已死亡"));
+    assert!(ability("fortuneteller").contains("始终被你的能力当作恶魔"));
+}

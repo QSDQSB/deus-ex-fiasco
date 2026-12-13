@@ -84,9 +84,10 @@ pub fn characters(root: &Path, edition: &str) -> Result<Value, String> {
                 .split_once("== 角色能力 ==")
                 .map(|(_, rest)| {
                     rest.lines()
-                        .skip_while(|line| line.trim().is_empty())
-                        .take_while(|line| !line.trim().is_empty() && !line.starts_with("=="))
+                        // The section runs to the next heading; an ability may span paragraphs (Mayor, Spy).
+                        .take_while(|line| !line.starts_with("=="))
                         .map(|line| line.trim().trim_matches('\''))
+                        .filter(|line| !line.is_empty())
                         .collect::<Vec<_>>()
                         .join("")
                 })
