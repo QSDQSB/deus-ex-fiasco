@@ -1,0 +1,165 @@
+id: tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk
+title: The Drunk who thinks they are the Ravenkeeper chooses themself; being shown a Demon, a Minion or an Outsider is refused, and being shown the Ravenkeeper is accepted
+ruleset: tb
+rules: [TB-DRUNK-BELIEF-SCOPE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. The game of
+    tb.ravenkeeper.drunk-thinks-ravenkeeper-still-woken (six players, 3/1/1/1,
+    D75): p1 the Drunk who thinks they are the Ravenkeeper (TB-DRUNK-SETUP),
+    p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp. Nobody acts on
+    night 1; day 1 has no nominations. Night 2: the Imp kills p1; the Drunk is
+    woken as the Ravenkeeper (TB-RAVENKEEPER-WHEN-DRUNK,
+    TB-DRUNK-ACTS-AS-TOWNSFOLK) and chooses themself, which "any player"
+    allows. TB-DRUNK-FALSE-INFO lets the Storyteller give false information of
+    the Ravenkeeper's form, a character of the script (D84), but its forbidden
+    clause excludes information "outside the Drunk's belief
+    (TB-DRUNK-BELIEF-SCOPE)". TB-DRUNK-BELIEF-SCOPE (en-inferred-drunk,
+    drunk.3, rendering zh-wiki-drunk 规则细节 second bullet,
+    "需要让他持续认为自己是满足自己当前角色“认知范围”内的角色，且无法对“认知范围”以外的内容进行欺骗"):
+    required, "The Drunk keeps thinking they are a Townsfolk character while
+    they are the Drunk"; forbidden, "Telling the Drunk anything that would
+    have them think they are not a Townsfolk character" and telling a Drunk
+    whose alignment has not changed that it has (drunk.3, "说书人无法欺骗一个未转变阵营的酒鬼说他的阵营发生了变化").
+    Here the Ravenkeeper's information is the character of the chosen player,
+    who is p1, so the token shown is a statement of p1's own character. The
+    Imp (a Demon, and evil, so also saying p1's alignment changed), the
+    Scarlet Woman (a Minion, evil) and the Saint (an Outsider) would each tell
+    p1 they are not a Townsfolk, and are refused. The Ravenkeeper keeps p1's
+    belief and is accepted; the pinned tips of both texts give this very case
+    (en-wiki-drunk, Tips & Tricks, "The Drunk Ravenkeeper choosing themselves
+    will be shown the Ravenkeeper"; zh-wiki-drunk, 提示与技巧, "说书人会告诉他，他是守鸦人"),
+    though they are not cited by the entry. Dawn announces p1's death; five
+    remain alive with the Imp, so no win. p1 is still the Drunk and still
+    thinks they are the Ravenkeeper.
+assumptions:
+  - "Information from an ability about the Drunk's own character counts as the Storyteller telling the Drunk something under TB-DRUNK-BELIEF-SCOPE (its timing: \"whenever the Storyteller tells them something\")."
+  - Being shown another Townsfolk for themself (for example the Empath) is not asserted either way; the entry's scope is "a Townsfolk", while the tips of both texts say every answer other than the Ravenkeeper would reveal the Drunk. That question is reported, not settled here.
+  - The options of the RavenkeeperLearns prompt are not asserted, since their order is not fixed by any source; the decision is selected by its prompt and its kind and cited rules are not asserted, nor are the cited rules of RavenkeeperShown, Died and DeathAnnounced.
+  - Opening, timing question, choice and dawn are as in tb.ravenkeeper.drunk-thinks-ravenkeeper-still-woken and tb.ravenkeeper.killed-at-night-learns-character, including not asserting the timing question's `character` field for the Drunk.
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk who thinks they are the Ravenkeeper dies at night.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk chooses themself, so what is shown is a statement of their own character.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1 }
+  - note: The Imp is a Demon and evil; it would tell p1 they are not a Townsfolk and that their alignment changed.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Scarlet Woman is a Minion and evil.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: scarletwoman }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint is a good Outsider of the script; it is still not a Townsfolk.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: saint }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Ravenkeeper keeps the Drunk's belief.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: ravenkeeper }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperShown, ravenkeeper: p1, target: p1, character: ravenkeeper }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: ravenkeeper, alignment: Good, life: Dead }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
