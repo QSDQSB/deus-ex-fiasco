@@ -62,7 +62,7 @@ One helper does one role on one row or item. At most four helpers at once; launc
 
 ## 6. Land
 
-1. Merge each helper's branch into your session branch.
+1. Merge each helper's branch into your session branch, then remove the helper's worktree and branch (`git worktree remove <path>`, `git branch -d <branch>`, both from the Agent tool result).
 2. If `scripts/check` fails after a helper's work, you may fix the implementation, but then you are that row's implementer: this session you write no fixtures for that row and promote nothing on it, and you do not review that row this session, nor in later sessions while your fix is unmerged. If a reviewer helper promoted rules of that row this session, revert that promotion: the code it reviewed has changed. Never edit a fixture's expectations to make it pass.
 3. For every new or changed English/Chinese pair, have a Sonnet subagent (Agent tool, `model: "sonnet"`) check the two agree (D31) before you commit. Fix what it finds.
 4. Update `specs/roadmap.yaml` for finished items (`done: true`). Then check the current stage's exit (the first stage not done; D47). An exit the repository can show is computed: read it from `cargo next` and `cargo ledger`. An exit it cannot show is judged by you. If the exit is met, set the stage `done: true` in `specs/roadmap.yaml` and give your reasons in the pull request description; the owner's merge confirms it. The first session run on this routine does this for the Tracking stage, whose exit is that a session started on the routine picks and lands work with no hand steering.
