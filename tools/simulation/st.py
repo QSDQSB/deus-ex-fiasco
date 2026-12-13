@@ -43,6 +43,16 @@ def resolve_voters(nominee, may_vote, alive, intents):
             if v not in votes and p in votes: votes.add(v); grew = True
     return sorted(votes, key=lambda p: int(p[1:]))
 
+def table(s):
+    """The public state of the table, from announcements only: who is alive, who is dead, whose dead vote is spent."""
+    dead, spent = set(), set()
+    for e in s["log"]:
+        if e["kind"] != "event": continue
+        ev = e["event"]
+        if ev["type"] == "DeathAnnounced" or (ev["type"] == "ExecutionAnnounced" and ev.get("died")): dead.add(int(ev["player"][1:]))
+        if ev["type"] == "VoteTokenRemoved": spent.add(int(ev["player"][1:]))
+    return {"alive": [p["seat"] for p in s["players"] if p["seat"] not in dead], "dead": sorted(dead), "deadVoteSpent": sorted(spent & dead)}
+
 if sys.argv[1:2] == ["selftest"]:
     I = {"1": {"voteFor": [5]}, "2": {"voteFor": [5], "onlyIfVotes": 3}, "3": {"voteFor": [5], "onlyIfVotes": 1},
          "4": {"voteFor": [5], "onlyIfVotes": 6}, "6": {"voteFor": [5], "onlyIfVotes": 4},
@@ -52,6 +62,10 @@ if sys.argv[1:2] == ["selftest"]:
     assert resolve_voters(5, may, alive, I) == ["p1", "p2", "p3", "p7"], resolve_voters(5, may, alive, I)
     assert resolve_voters(9, may, alive, I) == ["p8"]
     assert resolve_voters(5, may, alive, dict(I, **{"1": {}})) == ["p7"]  # the chain 2 <- 3 <- 1 falls with 1
+    ev = lambda **e: {"kind": "event", "event": e}
+    S = {"players": [{"seat": n} for n in (1, 2, 3)], "log": [ev(type="DeathAnnounced", player="p2"), ev(type="ExecutionAnnounced", player="p3", died=False),
+         ev(type="VoteTokenRemoved", player="p2"), ev(type="VoteTokenRemoved", player="p1")]}
+    assert table(S) == {"alive": [1, 3], "dead": [2], "deadVoteSpent": [2]}, table(S)  # p3 survived; p1's removal is not a dead vote
     print("ok"); sys.exit(0)
 
 # The run directory (setup.json, delivered.json, requests.log) is $SIM_DIR, never the repository.
@@ -270,7 +284,7 @@ def asks():
     v = s["view"]; night = v["phase"].get("number") if v["phase"]["kind"] == "Night" else None
     ask = [] if night is None else [{"player": int(p["player"][1:]), "as": thinks(p), "ask": ASK[thinks(p)]}
            for p in v["players"] if p["life"] == "Alive" and thinks(p) in ASK and not (night == 1 and thinks(p) in NOT_NIGHT_1)]
-    return {"night": night, "asks": ask, "delivery": deliver()}
+    return {"night": night, "asks": ask, "delivery": deliver(), "table": table(s)}
 def minutes(s=None):
     """Each day's public minutes with engine boilerplate dropped, {day: [lines]}; the night's deaths open the day."""
     s = s or st(); cz = names(s); days, day = {}, 0
@@ -288,7 +302,7 @@ def night(choices):
         if d is None: stop(s)
         t = d["prompt"]["type"]
         if clerical(s, d): continue
-        if t in ("OpenNominations", "NominationsOpen", "RecordVote"): emit({"status": "day"})
+        if t in ("OpenNominations", "NominationsOpen", "RecordVote"): emit({"status": "day", "table": table(s)})
         if d["kind"] == "PlayerAction" and t in CHOOSER:
             field, kind = CHOOSER[t]; n = d["prompt"][field][1:]; c = choices.get(n)
             ask = ASK[field.replace("_", "")]; need = 2 if kind == "FortuneTellerChose" else 1
