@@ -6,9 +6,9 @@ This is a review tool, not a source. Nothing here is a rule. The engine and the 
 
 | File | What it is |
 | --- | --- |
-| `.claude/skills/botc-general/` | The general brief, for any script: `SKILL.md` (game flow, true and false information, strategy for each kind of agent, the simulation's discipline) and `community.md` (community tips, labelled as advice) |
-| `.claude/skills/botc-trouble-brewing/` | The Trouble Brewing brief: `SKILL.md` (characters, setup counts, common situations) and `characters.md` (tips for each character), drawn from the pinned sources |
-| `.claude/skills/social-deduction/` | Game-agnostic basics: `SKILL.md` (deception, reading information) and `rounds.md` (counting rounds, 轮次, for any number of kills a night) |
+| `.claude/skills/botc-general/SKILL.md` | The general brief, for any script: rule details that are easy to get wrong, how information is distorted, non-obvious tactics, and the simulation's discipline |
+| `.claude/skills/botc-trouble-brewing/` | The Trouble Brewing brief: `SKILL.md` (characters, setup counts, typical situations) and `characters.md` (Storyteller rulings and non-obvious notes per character), drawn from the pinned sources |
+| `.claude/skills/social-deduction/SKILL.md` | Game-agnostic vocabulary, non-obvious techniques, and counting rounds (轮次) for any number of kills a night |
 | `st.py` | The Storyteller's helper over the grimoire API (`status`, `answer`, `override`, `branch`, `grimoire`, `deliver`) |
 | `workflow.js` | The Workflow script that plays the game and then writes the audit and the replay |
 
@@ -26,7 +26,7 @@ This is a review tool, not a source. Nothing here is a rule. The engine and the 
 4. Run the Workflow tool with `scriptPath: tools/simulation/workflow.js` and `args: {dir: <run dir>, general, script, deduction}`, where the three texts come from the skill files (players read no files, so the workflow pushes these texts into every prompt). This prints them as JSON:
 
    ```sh
-   python3 -c 'import json; r=lambda f: open(".claude/skills/"+f).read(); print(json.dumps({"general": r("botc-general/SKILL.md") + r("botc-general/community.md"), "script": r("botc-trouble-brewing/SKILL.md") + r("botc-trouble-brewing/characters.md"), "deduction": r("social-deduction/SKILL.md") + r("social-deduction/rounds.md")}, ensure_ascii=False))'
+   python3 -c 'import json; r=lambda f: open(".claude/skills/"+f).read(); print(json.dumps({"general": r("botc-general/SKILL.md"), "script": r("botc-trouble-brewing/SKILL.md") + r("botc-trouble-brewing/characters.md"), "deduction": r("social-deduction/SKILL.md")}, ensure_ascii=False))'
    ```
 
 5. The replay is written to `<run dir>/replay.md`. The audit comes back in the workflow's result.
