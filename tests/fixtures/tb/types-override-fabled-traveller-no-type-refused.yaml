@@ -1,0 +1,83 @@
+id: tb.types-override-fabled-traveller-no-type-refused
+title: Before night 1, an override making a player a Fabled, a Traveller, or a character of no type is refused and changes nothing
+ruleset: tb
+rules: [GEN-TYPE-SIX-TYPES, GEN-TYPE-FABLED, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources and the vocabulary; no implementation code was read and the
+    engine was not run. Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3
+    Mayor, p4 Scarlet Woman, p5 Imp. The game opens waiting for the players to
+    close their eyes for night 1 (D70), so night 1 has not begun and
+    GEN-OVERRIDE-SET-CHARACTER allows any character of the script ("Before
+    night 1 a player may be made any character of the script"); no timing
+    refusal applies. GEN-TYPE-SIX-TYPES (en-wiki-glossary, Type, "A class of
+    character—Townsfolk, Outsider, Minion, Demon, Traveller, or Fabled.";
+    zh-wiki-glossary, 角色类型), interaction: "A character of a type the engine
+    does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered ... an
+    override that would make a player one is refused (INVALID_INPUT,
+    GEN-OVERRIDE-SET-CHARACTER). Neither is an UNSUPPORTED stop". The Angel is
+    team "fabled" in script-tool-roles; GEN-TYPE-FABLED forbids "Treating a
+    Fabled as any player's character" (en-wiki-character-types, Fabled, "No
+    player will ever be a Fabled character."). The Thief is edition "tb", team
+    "traveller" in script-tool-roles, and GEN-OVERRIDE-SET-CHARACTER refuses "a
+    Traveller". GEN-TYPE-SIX-TYPES forbids "A character of no type": an id that
+    is no character in script-tool-roles has no type and is refused. Each
+    refusal leaves the game unchanged, so the call to close eyes is still
+    pending, and night 1 then runs as it would have (nobody in play acts on
+    the first night: zh-wiki-night-order, 首个夜晚; no Minion or Demon info
+    with five players).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The Angel and the id with no type are also off the script (D84), so their refusals are overdetermined; only the Thief, being of edition tb, isolates the type. `nocharacter` is chosen as an id that names nothing in script-tool-roles."
+  - "No 奇遇角色 is covered: no pinned source gives one an id, and the CharacterType vocabulary has no such type, so it cannot be written."
+  - The refusals' explanations are diagnostic messages, not asserted; only the code is.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: A Fabled is never a player's character.
+    override:
+      reason: Testing a Fabled as a player's character.
+      change: { type: SetCharacter, player: p2, character: angel }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A Traveller of Trouble Brewing's edition is still a type the engine does not run.
+    override:
+      reason: Testing a Traveller as a player's character.
+      change: { type: SetCharacter, player: p2, character: thief }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: An id that is no character has no type.
+    override:
+      reason: Testing a character of no type.
+      change: { type: SetCharacter, player: p2, character: nocharacter }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing changed; night 1 runs with the setup's characters.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: virgin, thinks: null, alignment: Good }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }

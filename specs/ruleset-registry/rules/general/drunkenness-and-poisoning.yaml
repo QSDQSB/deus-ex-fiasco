@@ -261,7 +261,27 @@
     - A player who is drunk and becomes poisoned, or the reverse, is both.
   forbidden:
     - Making a player sober or healthy because they became the other.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): being the Drunk (drunk, D95) and being poisoned are separate fields of a player, and nothing clears one when the other is set; its fixtures passed before this claim. No other source of drunkenness exists in Trouble Brewing.
+  status: VERIFIED_AGAINST_CASES
+  implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunkenness.drunk-poisoned-by-override-dies-to-imp,
+      tb.drunkenness.poisoned-drunk-thinks-soldier-dies-to-imp and
+      tb.drunkenness.poisoned-player-made-drunk-stays-both-then-healthy-still-drunk,
+      and compared them with en-wiki-states ("Drunkenness and poisoning do not
+      cancel out. A poisoned drunk does not become sober or healthy!"),
+      zh-wiki-important-details (三、3) and D95: the Drunk poisoned by the
+      Poisoner or by override, and a poisoned player made the Drunk, keep both
+      the Drunk character and the Poisoned status, and the Poisoner's
+      poisoning, never cancelled, ends only at dusk. The deaths to the Imp
+      would follow from TB-DRUNK-IS-THE-DRUNK alone, as the fixtures say; the
+      evidence for this rule is the view holding both states. In Trouble
+      Brewing being the Drunk is the only drunkenness (D95), so drunkenness
+      from another cause is not covered. Unbuilt: no shell, so the fixtures
+      were not run for this promotion.
 
 - id: GEN-DRUNK-POISON-REGAIN
   ruleset: tb

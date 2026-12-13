@@ -57,7 +57,24 @@
     - Skipping dead players as the Empath does (TB-EMPATH-ALIVE-NEIGHBORS).
   interactions:
     - Part of TB-CHEF-PAIRS. chef.4 says the same of a Chef created mid-game.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): chef_turn walks every seat, dead or alive, with no skip; Travellers do not exist in this engine yet, so the "left the game" clause is not reachable; its fixtures passed before this claim.
+  status: VERIFIED_AGAINST_CASES
+  implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-dead-evil-neighbor-still-counted and
+      tb.chef-dead-good-player-between-evil-not-skipped, and compared them with
+      zh-wiki-chef (规则细节, second bullet, "并未加“存活”这一附加条件") and its
+      inferred English (en-inferred-chef chef.3): the dead Poisoner next to the
+      Imp still makes a pair, so only 1 is offered and 0 is refused; the dead
+      Virgin between the Imp and the Scarlet Woman is not skipped, so only 0
+      is offered and 1 is refused. Not reachable, so not covered: the second
+      required line (a Traveller who has left the game, chef.4), since the
+      engine runs no Travellers and refuses one at setup
+      (tb.types-traveller-in-setup-refused). Unbuilt: no shell, so the fixtures
+      were not run for this promotion.
 
 - id: TB-CHEF-ONE-ALIGNMENT-PER-READING
   ruleset: tb

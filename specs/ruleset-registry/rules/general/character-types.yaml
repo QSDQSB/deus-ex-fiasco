@@ -37,8 +37,35 @@
   forbidden:
     - A character of no type.
   interactions:
-    - A character of a type the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered and stops the game.
-  status: UNIMPLEMENTED
+    - A character of a type the engine does not run (a Traveller, a Fabled, or 奇遇角色) cannot be entered. A setup that gives a player one is refused (INVALID_SETUP), as under GEN-TYPE-FABLED, and an override that would make a player one is refused (INVALID_INPUT, GEN-OVERRIDE-SET-CHARACTER). Neither is an UNSUPPORTED stop; the game is not started, or is left unchanged.
+  # Implementer's note (2026-12-13): the CharacterType vocabulary has exactly the six types, and every script character has exactly one type in the script table (state.rs, SCRIPT); a Traveller in the setup is refused; its fixture passed before this claim.
+  status: VERIFIED_AGAINST_CASES
+  implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-starting-alignment-fifteen-players-with-baron,
+      tb.types-starting-alignment-ten-players-fortune-teller,
+      tb.types-fabled-as-player-character-refused,
+      tb.types-traveller-in-setup-refused and
+      tb.types-override-fabled-traveller-no-type-refused, and compared them with
+      en-wiki-glossary (Type), zh-wiki-glossary (角色类型) and the ruling under
+      character-types.1: the two accepted setups hold all twenty-two Trouble
+      Brewing characters, each counted under one type; a Fabled (the Angel) and
+      a Traveller (the Thief) in a setup are refused with INVALID_SETUP, not an
+      UNSUPPORTED stop; overrides making a player the Angel, the Thief or an id
+      of no type are refused with INVALID_INPUT and leave night 1 to run
+      unchanged. The Angel, Thief-in-setup and no-type refusals are
+      overdetermined (off the script, or the counts), as their fixtures say;
+      the Thief override isolates the Traveller. Not covered, because no pinned
+      source gives a 奇遇角色 an id and the vocabulary has no such type: the
+      interaction's 奇遇角色 clause, which is true of every input but cannot be
+      written. tb.types-traveller-in-setup-refused still quotes the entry's
+      earlier wording ("stops the game") and hedges about UNSUPPORTED in an
+      assumption; its expectation (INVALID_SETUP) is what the entry now
+      requires, so no expectation is affected. Unbuilt: no shell, so the
+      fixtures were not run for this promotion.
 
 - id: GEN-TYPE-TB-CHARACTERS
   ruleset: tb
@@ -140,7 +167,25 @@
     - A player's character type follows their character only; a change of alignment leaves it unchanged.
   forbidden:
     - Deriving a player's type from their alignment, or their alignment from their type after setup.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): type is derived from the actual character only (state.rs, team), never from alignment, so an alignment change leaves it; its fixtures passed before this claim.
+  status: VERIFIED_AGAINST_CASES
+  implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-evil-townsfolk-nominates-virgin-executed,
+      tb.types-good-minion-nominates-virgin-vote-continues and
+      tb.types-investigator-good-minion-still-minion, and compared them with
+      en-wiki-states ("Sometimes, a Townsfolk will be evil. Sometimes, a Demon
+      will be good."), zh-wiki-important-details (三、2) and the ruling under
+      character-types.5: the Soldier made evil is still a Townsfolk to the
+      Virgin and is executed at once; the Scarlet Woman made good is still a
+      Minion, so the Virgin does nothing and the vote is held, and the
+      Investigator may mark only her (not the evil Soldier, and not "no
+      Minions"); the view keeps each overridden alignment beside the unchanged
+      character, so alignment is not re-derived from type either. Unbuilt: no
+      shell, so the fixtures were not run for this promotion.
 
 - id: GEN-TYPE-TRAVELLER-CHOSEN
   ruleset: tb

@@ -32,7 +32,7 @@ assumptions:
   - The new Red Herring is asked as a ChooseRedHerring StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, alone, after ShowChange is confirmed and before the withdrawn call for nominations is asked again.
   - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites it alone. FortuneTellerShown is matched without its cited rules.
   - The view's RedHerring token is matched by its kind only.
-  - "This fixture cites only TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, so it does not gate until that rule claims an implementation; GEN-OVERRIDE-SET-ALIGNMENT now refuses making a Red Herring evil until this rule is implemented."
+  - "Making the Red Herring evil by override is accepted (GEN-OVERRIDE-SET-ALIGNMENT, interactions, \"Making a Fortune Teller's Red Herring evil is accepted, and what follows is TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL\"), as tb.override.alignment-red-herring-made-evil-new-one-chosen also expects."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }

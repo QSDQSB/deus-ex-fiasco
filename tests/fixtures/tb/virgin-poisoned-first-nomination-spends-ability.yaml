@@ -1,7 +1,7 @@
 id: tb.virgin.poisoned-first-nomination-spends-ability
 title: A Townsfolk first nominates the poisoned Virgin; nobody is executed but the ability is lost, and on day 2, sober, a Townsfolk's nomination triggers nothing
 ruleset: tb
-rules: [TB-VIRGIN-LOSES-ABILITY, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR]
+rules: [TB-VIRGIN-LOSES-ABILITY, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, GEN-ABILITY-OVER-CORE-RULES]
 provenance:
   independent: true
   basis: >-
@@ -25,6 +25,16 @@ provenance:
     nomination), so when the Soldier p2, a Townsfolk, nominates p5, nothing
     happens and the vote follows (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR,
     forbidden, "Triggering on a nomination after the first").
+    GEN-ABILITY-OVER-CORE-RULES (en-inferred-important-details,
+    how-abilities-work-and-when-they-stop-working.3, with
+    zh-wiki-important-details, 一、规则特例, 3), interaction, "a lost or
+    malfunctioning ability overrides nothing": on day 1 the Virgin's ability
+    malfunctions (poisoned), so it does not take precedence over the core
+    rules and the vote is held (GEN-VOTE-COUNT) instead of an execution; on
+    day 2 the ability is lost and the vote is held likewise. The lost half
+    alone is also in tb.abilities.over-core-rules-virgin-then-core-rules-once-lost
+    (added to `rules` by the fixture-author agent, 2026-12-13; no expectation
+    changed).
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - VirginLostAbility follows the Nominated event; no second VirginLostAbility is committed on day 2.

@@ -226,12 +226,8 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     if choice.resolved {
         return None;
     }
-    if poisoner.is_poisoned() {
-        return Some(unsupported(
-            Some("TB-POISONER-MALFUNCTION"),
-            "A poisoned Poisoner's choice is not implemented. / 中毒的投毒者的选择尚未实现。",
-        ));
-    }
+    // A poisoned Poisoner's choice was resolved as wasted when it was
+    // recorded (TB-POISONER-MALFUNCTION); a resolved choice returned above.
     let Some(target) = state.player(&choice.target) else {
         return Some(unsupported(
             None,
@@ -483,7 +479,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
-        let options = any_one_of_two(state, State::minion_characters());
+        let options = any_one_of_two(state, investigator, State::minion_characters());
         let rule = if investigator.is("drunk") {
             "TB-DRUNK-FALSE-INFO"
         } else {
@@ -626,22 +622,40 @@ fn one_of_two_options(
 }
 
 /// Any player may be marked, as any of `characters`: a drunk or poisoned
-/// player's information.
-fn any_one_of_two(state: &State, characters: Vec<CharacterId>) -> Vec<OneOfTwoOption> {
+/// `taker`'s information. The Drunk's own seat is never offered with a
+/// character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+fn any_one_of_two(
+    state: &State,
+    taker: &PlayerState,
+    characters: Vec<CharacterId>,
+) -> Vec<OneOfTwoOption> {
     state
         .players
         .iter()
         .map(|p| OneOfTwoOption {
             marked: p.id.clone(),
-            characters: characters.clone(),
+            characters: characters
+                .iter()
+                .filter(|c| !drunk_own_seat_beside(taker, &p.id, c))
+                .cloned()
+                .collect(),
         })
+        .filter(|option| !option.characters.is_empty())
         .collect()
+}
+
+/// Whether `seat` shown with `character` to `taker` pairs the Drunk's own
+/// seat with a character that is not a Townsfolk, which is never offered,
+/// true information included (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+fn drunk_own_seat_beside(taker: &PlayerState, seat: &PlayerId, character: &CharacterId) -> bool {
+    taker.is("drunk") && &taker.id == seat && !is_townsfolk(character)
 }
 
 /// `shown` marks a player `options` allows, as a character allowed for them,
 /// and another player of the game as WRONG.
 fn check_one_of_two(
     state: &State,
+    taker: &PlayerId,
     options: &[OneOfTwoOption],
     shown: &OneOfTwo,
 ) -> Result<(), String> {
@@ -651,6 +665,14 @@ fn check_one_of_two(
     if !allowed || shown.marked == shown.wrong || state.player(&shown.wrong).is_none() {
         return Err(String::from(
             "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
+        ));
+    }
+    if state
+        .player(taker)
+        .is_some_and(|t| drunk_own_seat_beside(t, &shown.wrong, &shown.character))
+    {
+        return Err(String::from(
+            "The Drunk is not shown their own seat beside a character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99). / 不向酒鬼展示其本人座位与非镇民角色的组合（TB-DRUNK-BELIEF-SCOPE，房规 D99）。",
         ));
     }
     Ok(())
@@ -673,7 +695,11 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::townsfolk_characters())),
+            prompt(any_one_of_two(
+                state,
+                washerwoman,
+                State::townsfolk_characters(),
+            )),
         );
     }
     // Only the Spy can register as a Townsfolk; the Recluse never does (D64),
@@ -706,7 +732,10 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::outsider_characters()), true),
+            prompt(
+                any_one_of_two(state, librarian, State::outsider_characters()),
+                true,
+            ),
         );
     }
     // The Drunk is shown as the Drunk, an Outsider
@@ -810,24 +839,23 @@ fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
         Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
             player: player.id.clone(),
             character: CharacterId(String::from(player.wakes_as())),
-            night_order_place_open: !ravenkeeper_place_passed(state),
+            night_order_place_open: !place_passed(state, &OTHER_NIGHTS, "ravenkeeper"),
         }),
     )
 }
 
-/// Whether tonight has gone past the Ravenkeeper's place in [`OTHER_NIGHTS`]:
-/// a player woken by a later entry has begun their turn (chosen, been asked a
-/// registration for, or been shown something).
-fn ravenkeeper_place_passed(state: &State) -> bool {
-    let later = || {
-        OTHER_NIGHTS
-            .iter()
-            .skip_while(|character| **character != "ravenkeeper")
-            .skip(1)
-    };
+/// Whether tonight has gone past `character`'s place in `order`: a player
+/// woken by a later entry has begun to act: a decision of their ability has
+/// been answered, a registration for it included (D100). A pending,
+/// unanswered decision does not count; an override withdraws it and it is
+/// asked again in order.
+fn place_passed(state: &State, order: &[&str], character: &str) -> bool {
+    let later = || order.iter().skip_while(move |c| **c != character).skip(1);
     let begun = |id: &PlayerId| {
         state.acted.contains(id)
             || state.fortune_teller_choices.contains_key(id)
+            // Kept past night 1, but answered only on it, as the Chef acts.
+            || (state.phase == Phase::Night(1) && state.told_beforehand.contains_key(id))
             || state
                 .registrations
                 .iter()
@@ -861,6 +889,17 @@ fn token_options(
     // (GEN-DRUNK-POISON-FALSE-INFO, TB-DRUNK-FALSE-INFO; a game is contained
     // within its script, D84); no registration changes that (D76).
     if of.is("drunk") {
+        // Shown their own character, the Drunk may be shown only the
+        // Townsfolk they think they are: the Drunk token tells them they are
+        // the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other answer takes them
+        // out of their belief (TB-DRUNK-BELIEF-SCOPE; the tips of
+        // en-wiki-drunk and zh-wiki-drunk on the Ravenkeeper choosing self).
+        if target.id == of.id {
+            return Ok((
+                "TB-DRUNK-BELIEF-SCOPE",
+                vec![CharacterId(String::from(of.wakes_as()))],
+            ));
+        }
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
     if of.is_poisoned() {
@@ -1576,6 +1615,35 @@ fn start_step(state: &State) -> TbStep {
     )
 }
 
+/// The Storyteller's choice of another good player as the Red Herring of
+/// `fortune_teller`, whose Red Herring turned evil
+/// (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL): the actually good players. With
+/// the Spy in play, a dead good player, or no good player left, who may be
+/// chosen is open (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+fn red_herring_rechoice(state: &State, fortune_teller: &PlayerId) -> TbStep {
+    let good: Vec<&PlayerState> = state
+        .players
+        .iter()
+        .filter(|p| p.alignment == Alignment::Good)
+        .collect();
+    if good.is_empty()
+        || good.iter().any(|p| p.life == Life::Dead)
+        || state.players.iter().any(|p| p.is("spy"))
+    {
+        return unsupported(
+            Some("TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS"),
+            "A new Red Herring is needed, but whether the Spy, a dead good player, or nobody may be chosen is not settled. Storyteller, decide. / 需要重新选择干扰项，但间谍、已死亡的善良玩家是否可选，或无人可选时如何处理，尚无定论。请说书人裁定。",
+        );
+    }
+    storyteller(
+        "TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL",
+        Prompt::FortuneTeller(FortuneTellerPrompt::ChooseRedHerring {
+            fortune_teller: fortune_teller.clone(),
+            options: good.iter().map(|p| p.id.clone()).collect(),
+        }),
+    )
+}
+
 /// The Fortune Teller's choice of any two players, alive or dead, themself
 /// included (TB-FORTUNETELLER-CHOICE), then the answer they are shown
 /// (TB-FORTUNETELLER-LEARNS). The Drunk who thinks they are the Fortune
@@ -1741,6 +1809,22 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
     // (D81).
     if let Some((slayer, target)) = &today.shot {
         return slayer_step(state, slayer, target);
+    }
+    // A death or revival since a vote today would change whether that vote
+    // met the threshold; whether the earlier nominee is now (or no longer)
+    // about to die is not settled (GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
+    let needed = u32::try_from(alive(state)).unwrap_or(u32::MAX).div_ceil(2);
+    if today.executed.is_none()
+        && !today.ended
+        && today
+            .tallies
+            .iter()
+            .any(|(votes, then)| (votes >= then) != (*votes >= needed))
+    {
+        return unsupported(
+            Some("GEN-EXEC-THRESHOLD-CHANGES-MID-DAY"),
+            "The number of alive players changed after a vote today, so an earlier vote would now meet the threshold differently; whether that nominee is now about to die is not settled. Storyteller, decide. / 今天投票之后存活玩家人数发生了变化，之前的某次投票现在达到处决门槛的结果会不同；该被提名者现在是否即将被处决尚无定论。请说书人裁定。",
+        );
     }
     match nominations {
         Nominations::NotOpened => phase_control(
@@ -2460,9 +2544,9 @@ fn changed(event: OverrideEvent) -> EventDraft<Event> {
     }
 }
 
-/// Characters a player cannot be made once night 1 has begun: a new
-/// character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is
-/// not implemented, and no rule gives a new Fortune Teller a Red Herring.
+/// Characters with a first-night ability only (or, for the Fortune Teller,
+/// a Red Herring chosen at setup) that a player can be made once night 1 has
+/// begun only where [`first_night_place_ahead`] allows it.
 const NOT_MID_GAME: [&str; 5] = [
     "washerwoman",
     "librarian",
@@ -2470,6 +2554,20 @@ const NOT_MID_GAME: [&str; 5] = [
     "chef",
     "fortuneteller",
 ];
+
+/// Whether a player made `new` now gets its first-night ability at its place
+/// in the night order (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
+/// GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74): before night 1, or
+/// during night 1 before the night has passed that place. Where a new
+/// character acts once that place has passed, or on a later night, is not
+/// settled, and a new Fortune Teller's Red Herring has no rule.
+fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
+    match state.phase {
+        Phase::Start => true,
+        Phase::Night(1) => new.0 != "fortuneteller" && !place_passed(state, &FIRST_NIGHT, &new.0),
+        Phase::Night(_) | Phase::Day(..) => false,
+    }
+}
 
 /// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
 /// what the rules require of the changed state; or why it is refused.
@@ -2505,16 +2603,26 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
             if player.alignment == *alignment {
                 return nothing();
             }
-            if *alignment == Alignment::Evil && state.red_herrings.values().any(|h| h == id) {
-                return refuse(
-                    "This player is a Fortune Teller's Red Herring, and a Red Herring turning evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL) is not implemented. Storyteller, decide. / 该玩家是占卜师的干扰项，而干扰项转为邪恶阵营（TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL）尚未实现。请说书人裁定。",
-                );
-            }
-            Ok(vec![changed(OverrideEvent::AlignmentOverridden {
+            let mut events = vec![changed(OverrideEvent::AlignmentOverridden {
                 player: id.clone(),
                 from: player.alignment,
                 to: *alignment,
-            })])
+            })];
+            // A Red Herring who turns evil is one no longer, at once
+            // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
+            if *alignment == Alignment::Evil {
+                for (fortune_teller, _) in state.red_herrings.iter().filter(|(_, h)| *h == id) {
+                    events.push(EventDraft::new(
+                        Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
+                            fortune_teller: fortune_teller.clone(),
+                            player: id.clone(),
+                            reason: RedHerringEndReason::TurnedEvil,
+                        }),
+                        "TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL",
+                    ));
+                }
+            }
+            Ok(events)
         }
         Change::SetLife {
             life: Life::Dead, ..
@@ -2636,14 +2744,13 @@ fn override_character(
         }
         (false, None) => {}
     }
-    let started = !matches!(state.phase, Phase::Start);
     if let Some(new) = [Some(character), thinks]
         .into_iter()
         .flatten()
-        .find(|c| started && NOT_MID_GAME.contains(&c.0.as_str()))
+        .find(|c| NOT_MID_GAME.contains(&c.0.as_str()) && !first_night_place_ahead(state, c))
     {
         return refuse(alloc::format!(
-            "Becoming {} once night 1 has begun is not implemented: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT), and a new Fortune Teller's Red Herring, have no rule here. Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新角色的首夜能力（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT）以及新占卜师的干扰项在此没有规则。请说书人裁定。",
+            "Becoming {} here is not implemented: a new character's first-night ability works tonight (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) at its place in the night order (D74), which is settled only on night 1 before that place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE); a new Fortune Teller's Red Herring has no rule. Storyteller, decide. / 在此时成为 {} 尚未实现：新角色的首夜能力在当晚生效（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT），并在其夜晚顺序位置结算（D74），这只在第一夜该位置之前有定论（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE）；新占卜师的干扰项没有规则。请说书人裁定。",
             new.0,
             new.0
         ));
@@ -2774,11 +2881,25 @@ impl Ruleset for Tb {
                 state
                     .red_herrings
                     .insert(fortune_teller.clone(), player.clone());
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|f| f != fortune_teller);
             }
             Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
-                fortune_teller, ..
+                fortune_teller,
+                reason,
+                ..
             }) => {
                 state.red_herrings.remove(fortune_teller);
+                // Only a Red Herring who turned evil is replaced
+                // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL); one ended with
+                // the Fortune Teller is not (TB-FORTUNETELLER-RED-HERRING-ENDS).
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|f| f != fortune_teller);
+                if *reason == RedHerringEndReason::TurnedEvil {
+                    state.red_herrings_to_rechoose.push(fortune_teller.clone());
+                }
             }
             Event::FortuneTeller(FortuneTellerEvent::FortuneTellerChose {
                 fortune_teller,
@@ -2811,7 +2932,8 @@ impl Ruleset for Tb {
                 state.today.nominators.push(nominator.clone());
                 state.today.nominees.push(nominee.clone());
             }
-            Event::Vote(VoteEvent::VoteTallied { votes, .. }) => {
+            Event::Vote(VoteEvent::VoteTallied { votes, needed, .. }) => {
+                state.today.tallies.push((*votes, *needed));
                 if let Phase::Day(day, _) = state.phase {
                     state.phase = Phase::Day(day, Nominations::Open);
                 }
@@ -2970,6 +3092,9 @@ impl Ruleset for Tb {
                 // (GEN-ABILITY-NEW-CHARACTER).
                 state.spent_virgins.remove(player);
                 state.spent_slayers.remove(player);
+                // What they did tonight as their old character does not stand
+                // for the new one, which acts at its own place (D74).
+                state.acted.remove(player);
                 state.queue_change_to_show(player);
             }
             Event::Override(OverrideEvent::AlignmentOverridden { player, to, .. }) => {
@@ -3013,10 +3138,14 @@ impl Ruleset for Tb {
             Event::Execution(ExecutionEvent::ExecutionAnnounced { .. })
             | Event::Death(DeathEvent::DeathAnnounced { .. }) => {}
             Event::Poisoner(PoisonerEvent::PoisonerChose { poisoner, target }) => {
+                // A poisoned Poisoner's choice is wasted for its whole
+                // duration, even if they are healthy again before dusk
+                // (TB-POISONER-MALFUNCTION): nothing is left to resolve.
+                let wasted = state.player(poisoner).is_some_and(|p| p.is_poisoned());
                 state.choices.push(Choice {
                     chooser: poisoner.clone(),
                     target: target.clone(),
-                    resolved: false,
+                    resolved: wasted,
                 });
             }
             Event::Poisoner(PoisonerEvent::PoisonedByPoisoner { player, poisoner }) => {
@@ -3147,6 +3276,11 @@ impl Ruleset for Tb {
                     alignment: player.alignment,
                 }),
             );
+        }
+        // Then a new Red Herring for one who turned evil
+        // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
+        if let Some(fortune_teller) = state.red_herrings_to_rechoose.first() {
+            return red_herring_rechoice(state, fortune_teller);
         }
         match state.phase {
             // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE),
@@ -3458,10 +3592,18 @@ impl Ruleset for Tb {
                     return mismatched();
                 };
                 offered(options, target)?;
-                one(Event::Poisoner(PoisonerEvent::PoisonerChose {
-                    poisoner: poisoner.clone(),
-                    target: target.clone(),
-                }))
+                let mut draft = EventDraft::new(
+                    Event::Poisoner(PoisonerEvent::PoisonerChose {
+                        poisoner: poisoner.clone(),
+                        target: target.clone(),
+                    }),
+                    rule,
+                );
+                // Recorded as usual, poisoning nobody (TB-POISONER-MALFUNCTION).
+                if poisoned(state, poisoner) {
+                    draft.rules.push(RuleId::new("TB-POISONER-MALFUNCTION"));
+                }
+                Ok(vec![draft])
             }
             Prompt::Empath(EmpathPrompt::EmpathLearns {
                 empath, options, ..
@@ -3596,7 +3738,7 @@ impl Ruleset for Tb {
                 else {
                     return mismatched();
                 };
-                check_one_of_two(state, options, shown)?;
+                check_one_of_two(state, washerwoman, options, shown)?;
                 let mut draft = EventDraft::new(
                     Event::Washerwoman(WasherwomanEvent::WasherwomanShown {
                         washerwoman: washerwoman.clone(),
@@ -3621,7 +3763,7 @@ impl Ruleset for Tb {
                 let malfunction = rule == "TB-LIBRARIAN-LEARNS" && poisoned(state, librarian);
                 match answer {
                     Answer::Librarian(LibrarianAnswer::LibrarianShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, librarian, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Librarian(LibrarianEvent::LibrarianShown {
                                 librarian: librarian.clone(),
@@ -3709,7 +3851,7 @@ impl Ruleset for Tb {
                     rule == "TB-INVESTIGATOR-LEARNS" && *no_minions && !options.is_empty();
                 match answer {
                     Answer::Investigator(InvestigatorAnswer::InvestigatorShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, investigator, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Investigator(InvestigatorEvent::InvestigatorShown {
                                 investigator: investigator.clone(),
@@ -3814,11 +3956,134 @@ mod tests {
         let state = State::new(&config, &setup);
         assert!(state.is_ok(), "setup refused: {state:?}");
         let Ok(mut state) = state else { return };
-        assert!(!ravenkeeper_place_passed(&state));
+        assert!(!place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
         // The Monk acts before the Ravenkeeper, the Empath after.
         state.acted.insert(id(4));
-        assert!(!ravenkeeper_place_passed(&state));
+        assert!(!place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
         state.acted.insert(id(3));
-        assert!(ravenkeeper_place_passed(&state));
+        assert!(place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
+    }
+
+    #[test]
+    fn a_new_chef_on_night_one_only_before_the_chef_place() {
+        let ids = ["soldier", "mayor", "empath", "poisoner", "imp"];
+        let id = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let config = GameConfig {
+            ruleset: String::from("tb"),
+            ruleset_version: String::from("2026-12-11"),
+            players: (0..ids.len())
+                .map(|i| Player {
+                    id: id(i),
+                    seat: u32::try_from(i).unwrap_or(0),
+                    name: alloc::format!("p{i}"),
+                })
+                .collect(),
+        };
+        let setup = Setup {
+            characters: ids
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (id(i), CharacterId(String::from(*c))))
+                .collect(),
+            drunk: Vec::new(),
+        };
+        let state = State::new(&config, &setup);
+        assert!(state.is_ok(), "setup refused: {state:?}");
+        let Ok(mut state) = state else { return };
+        let chef = CharacterId(String::from("chef"));
+        let teller = CharacterId(String::from("fortuneteller"));
+        assert!(first_night_place_ahead(&state, &teller));
+        state.phase = Phase::Night(1);
+        assert!(first_night_place_ahead(&state, &chef));
+        assert!(!first_night_place_ahead(&state, &teller));
+        // The Empath, after the Chef, has been shown their number.
+        state.acted.insert(id(2));
+        assert!(!first_night_place_ahead(&state, &chef));
+        state.acted.clear();
+        state.phase = Phase::Night(2);
+        assert!(!first_night_place_ahead(&state, &chef));
+    }
+
+    /// p0 to p4 with `characters`; p0 is the Drunk thinking `thinks`, if given.
+    fn game(characters: [&str; 5], thinks: Option<&str>) -> Option<State> {
+        let id = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let config = GameConfig {
+            ruleset: String::from("tb"),
+            ruleset_version: String::from("2026-12-11"),
+            players: (0..5)
+                .map(|i| Player {
+                    id: id(i),
+                    seat: u32::try_from(i).unwrap_or(0),
+                    name: alloc::format!("p{i}"),
+                })
+                .collect(),
+        };
+        let setup = Setup {
+            characters: characters
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (id(i), CharacterId(String::from(*c))))
+                .collect(),
+            drunk: thinks
+                .map(|t| IsTheDrunk {
+                    player: id(0),
+                    townsfolk: CharacterId(String::from(t)),
+                })
+                .into_iter()
+                .collect(),
+        };
+        let state = State::new(&config, &setup);
+        assert!(state.is_ok(), "setup refused: {state:?}");
+        state.ok()
+    }
+
+    #[test]
+    fn the_drunk_is_never_offered_their_own_seat_beside_a_non_townsfolk() {
+        let p = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let shown = |wrong: usize, character: &str| OneOfTwo {
+            marked: p(1),
+            wrong: p(wrong),
+            character: CharacterId(String::from(character)),
+        };
+        let Some(state) = game(
+            ["drunk", "saint", "empath", "baron", "imp"],
+            Some("librarian"),
+        ) else {
+            return;
+        };
+        let Some(drunk) = state.player(&p(0)) else {
+            return;
+        };
+        let options = any_one_of_two(&state, drunk, State::outsider_characters());
+        assert!(options.iter().all(|o| o.marked != p(0)));
+        assert_eq!(options.len(), 4);
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "saint")).is_err());
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(2, "saint")).is_ok());
+        // Townsfolk beside their own seat stay: the Washerwoman is unaffected.
+        let Some(state) = game(
+            ["drunk", "saint", "empath", "baron", "imp"],
+            Some("washerwoman"),
+        ) else {
+            return;
+        };
+        let Some(drunk) = state.player(&p(0)) else {
+            return;
+        };
+        let options = any_one_of_two(&state, drunk, State::townsfolk_characters());
+        assert_eq!(options.len(), 5);
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "monk")).is_ok());
+    }
+
+    #[test]
+    fn an_answered_chef_question_passes_the_washerwoman_place() {
+        let Some(mut state) = game(["chef", "mayor", "empath", "poisoner", "imp"], None) else {
+            return;
+        };
+        state.phase = Phase::Night(1);
+        assert!(!place_passed(&state, &FIRST_NIGHT, "washerwoman"));
+        state
+            .told_beforehand
+            .insert(PlayerId(String::from("p0")), true);
+        assert!(place_passed(&state, &FIRST_NIGHT, "washerwoman"));
     }
 }

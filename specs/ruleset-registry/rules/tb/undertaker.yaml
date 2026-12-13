@@ -197,3 +197,26 @@
       the Drunk itself), the only drunkenness in Trouble Brewing. The two D98
       fixtures do not assert which rules the decision and event cite. Unbuilt:
       no shell, so the fixtures were not run.
+
+- id: TB-UNDERTAKER-DRUNK-AFTER-EXECUTION
+  ruleset: tb
+  title: Whether a drunk or poisoned Undertaker may be shown nothing after a real death by execution is not settled
+  source:
+    ref: en-wiki-undertaker
+    locator: How to Run, second paragraph
+    quote: "Each night except the first, if any player died by execution today, wake the Undertaker. Show the character token marked '''DIED TODAY''' to the Undertaker."
+  sourceZh:
+    ref: zh-wiki-undertaker
+    locator: 运作方式, second paragraph
+    quote: "除首个夜晚以外的每个夜晚，如果当天有任何玩家死于处决，唤醒送葬者。向他展示被标记了“死于今日”的角色标记。"
+  timing: The night after a player died by execution, for an Undertaker who is drunk or poisoned.
+  required:
+    - The engine offers every character of the script (GEN-DRUNK-POISON-FALSE-INFO, D84) and refuses showing nothing; the Storyteller decides if they want to show nothing.
+  adjudication:
+    - Whether showing nothing is false information the rules allow (the mirror of D98, where a token on a day with no execution would give the player away), or is excluded because the Undertaker is shown a character token.
+  unresolved: >-
+    GEN-DRUNK-POISON-FALSE-INFO allows false information but neither text says
+    whether "no execution" is a form the Undertaker's information can take.
+    Raised by a fixture author (M2-11 fixture round, 2026-12-13).
+  status: UNRESOLVED_RULING
+  implementation: crates/rulesets/src/tb.rs
