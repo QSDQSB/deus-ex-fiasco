@@ -21,9 +21,15 @@ provenance:
     refused: the true Outsider p3 as the Saint with p1 WRONG; p1 marked as the
     Saint with p3 WRONG. Accepted: p3 as the Saint with p2 WRONG (true
     information, TB-LIBRARIAN-MALFUNCTION permitted "or true information").
-    Nothing else acts on night 1 here, so dawn follows, nobody dead.
+    Nothing else acts on night 1 here, so dawn follows, nobody dead. The
+    options offered (D99, "never offered"): any player may be marked
+    OUTSIDER, since the poisoned Librarian may be shown "the wrong players
+    (players who do not have the Librarian's reminder tokens)"
+    (TB-LIBRARIAN-MALFUNCTION), except p1 (D103); each leaves at least two
+    other players for WRONG. So p2 to p6, and zero is offered
+    (TB-LIBRARIAN-MALFUNCTION-ZERO).
 assumptions:
-  - The options of the poisoned Librarian's prompt are not asserted beyond zero, as in tb.librarian-poisoned-shown-true; their order and shape are not settled, and a deep-subset match cannot assert only that p1 is absent.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
   - The Poisoner's and the dawn and day-1 events and decisions are as in tb.librarian-poisoned-shown-true.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -60,7 +66,11 @@ steps:
         - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
       pending:
         - kind: StorytellerDecision
-          prompt: { type: LibrarianLearns, librarian: p1, zero: true }
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
+            zero: true
   - note: The true Outsider with the Librarian as WRONG (D103).
     input:
       decision: { prompt: { type: LibrarianLearns } }

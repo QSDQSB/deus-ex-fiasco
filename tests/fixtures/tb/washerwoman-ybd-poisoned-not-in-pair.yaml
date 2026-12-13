@@ -22,9 +22,15 @@ provenance:
     refused: p1 marked as the Washerwoman with p5 WRONG; p4 marked as the
     Virgin with p1 WRONG. Accepted: p4 as the Virgin with p5 WRONG (true
     information, TB-WASHERWOMAN-MALFUNCTION permitted "or true information").
-    Then the Empath, next on the sheet.
+    Then the Empath, next on the sheet. The options offered (D99, "never
+    offered"): any player may be marked TOWNSFOLK, since the poisoned
+    Washerwoman may be shown "the wrong players (players who are not the
+    Townsfolk shown)" (TB-WASHERWOMAN-MALFUNCTION), except p1 (D103; the
+    exception is for a sober Washerwoman only); each leaves at least two other
+    players for WRONG. So p2 to p5. The prompt has no "none" option
+    (TB-WASHERWOMAN-NEVER-NONE; vocabulary/washerwoman.rs).
 assumptions:
-  - The options of the poisoned Washerwoman's prompt are not asserted, as in tb.washerwoman-poisoned-shown-true; their order and shape are not settled, and a deep-subset match cannot assert only that p1 is absent.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
   - The Poisoner's and Empath's prompts are asserted only by type and player; the rule ids and decision kinds are not asserted.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -59,7 +65,10 @@ steps:
         - event: { type: PoisonerChose, poisoner: p3, target: p1 }
         - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
       pending:
-        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+        - prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }]
   - note: Herself marked TOWNSFOLK as the Washerwoman (D103; she is poisoned and not the only Townsfolk).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }

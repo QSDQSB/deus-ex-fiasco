@@ -24,11 +24,16 @@ provenance:
     D99 never removes the last legal option, and false answers remain:
     accepted is p6 marked as the Saint, a Trouble Brewing Outsider not in play
     (D84), with p3 WRONG, recorded as shown to p1. Then the sober Empath p2:
-    alive neighbours p3 (clockwise, D61) and p1, both good, so 0.
+    alive neighbours p3 (clockwise, D61) and p1, both good, so 0. The options
+    offered (D99, "never offered"): every answer of the form, true or false
+    (TB-DRUNK-FALSE-INFO), so any player may be marked OUTSIDER, except p1
+    (D103); each leaves at least two other players for WRONG. So p2 to p6.
+    The Librarian's form includes "(Or that zero are in play.)"
+    (TB-LIBRARIAN-ZERO's quote of the ability), so zero is offered too.
 assumptions:
   - A six-player game of three Townsfolk, one Outsider (the Drunk), one Minion and one Demon is accepted as a setup.
   - The Drunk's prompt and event name the Drunk's player in the `librarian` field, as the Drunk has no prompt of its own (vocabulary/drunk.rs), following the Drunk's Investigator and Washerwoman fixtures.
-  - The options and `zero` of the Drunk's prompt are not asserted; the prompt is asserted by type and player only.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
   - Kinds and cited rules after the opening are not asserted.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -55,7 +60,11 @@ steps:
       events:
         - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
       pending:
-        - prompt: { type: LibrarianLearns, librarian: p1 }
+        - prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
+            zero: true
   - note: The true answer marks the Drunk themself as the Drunk (D103).
     input:
       decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
