@@ -1,0 +1,122 @@
+id: tb.abilities.new-character-first-night-chef-acts-at-its-place
+title: A player made the Chef during night 1, before the Chef's place, learns the Chef's number that night, at the Chef's place in the night order and not at once
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Soldier, p2 Mayor, p3 Empath, p4 Poisoner, p5 Imp. Night 1 begins at dusk
+    (GEN-PHASE-DUSK); with five players there is no Minion or Demon info, and
+    of these characters only the Poisoner (投毒者) and then the Empath (共情者)
+    have a first-night entry (zh-wiki-night-order, 首个夜晚), so the Poisoner's
+    choice is pending. The Storyteller then makes p1 the Chef by override
+    (GEN-OVERRIDE-SET-CHARACTER): CharacterOverridden citing no rule; the
+    Soldier has no persistent effect to end; the Imp lives; p1 is shown the
+    Chef and Good (ShowChange, then ChangeShown citing GEN-ALIGN-LEARNS-CHANGE),
+    and the withdrawn Poisoner's choice is asked again (GEN-OVERRIDE-ACT).
+    "If the new ability normally only functions on the first night, it
+    functions tonight." (en-wiki-abilities; zh-wiki-important-details, 二、7,
+    "那么它会在角色变化的当晚产生效果"): the Chef's "You start knowing" ability
+    works tonight (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT). When: by house rule
+    D74 (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER) it is resolved at the
+    Chef's place in the night order, not "as soon as possible" and without
+    asking the Storyteller when. The Chef (厨师) sits after the Poisoner and
+    before the Empath on the first-night side (zh-wiki-night-order, 首个夜晚), so
+    after ChangeShown the Poisoner is asked again first, not the Chef; then the
+    Chef; then the Empath. The Poisoner poisons the Mayor p2, so the Chef is
+    sober and healthy. Evil players p4 and p5 sit next to each other and no
+    other neighbours are both evil, so there is one pair and 1 is the only
+    legal number (TB-CHEF-PAIRS). The Empath p3's alive neighbours are p4
+    (evil) and p2 (good; poisoning is not an alignment), so 1. Dawn: nobody
+    died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "This fixture expects the override making p1 the Chef during night 1 to be accepted. GEN-OVERRIDE-SET-CHARACTER currently refuses it (\"Once night 1 has begun, making a player the ... Chef ... is refused (INVALID_INPUT) and says why: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is not implemented\"). That refusal is an honest stop for the absence of this rule, so implementing this rule has to lift it at least for this case; until then the override step is refused and this fixture fails, without gating."
+  - "The Chef's place is read from the first-night side because the change happens on night 1 (GEN-PHASE-NIGHT-ORDER, \"Night 1 follows the first-night order\")."
+  - "The Chef's decision, ChefShown and EmpathShown are matched without their kind or cited rules; whether the Chef's decision or event also cites GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT is not stated by any entry, so it is not asserted."
+  - "Decision kinds and citations for CloseEyes, PoisonerChooses and ShowChange as in tb.poisoner.first-night-choice-poisons and tb.override.character-first-night-character-before-night-one."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: mayor, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 1 has begun; the Storyteller makes the Soldier the Chef before the Poisoner has chosen.
+    override:
+      reason: The Storyteller rules that p1 is the Chef.
+      change: { type: SetCharacter, player: p1, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: chef, alignment: Good, life: Alive }
+          - { player: p2, character: mayor }
+          - { player: p3, character: empath }
+          - { player: p4, character: poisoner }
+          - { player: p5, character: imp }
+  - note: The Chef is not resolved at once; the Poisoner, whose place comes first, is asked again, and no timing question is asked.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: After the Poisoner comes the new Chef, at the Chef's place, before the Empath.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [1] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p3, clockwise: p4, counterclockwise: p2, options: [1] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p3 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p3, number: 1 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

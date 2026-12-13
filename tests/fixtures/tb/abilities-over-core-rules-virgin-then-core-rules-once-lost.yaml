@@ -1,0 +1,163 @@
+id: tb.abilities.over-core-rules-virgin-then-core-rules-once-lost
+title: The Virgin's ability executes a Townsfolk nominator with no vote, over the core rules; once the ability is lost, the same kind of nomination goes to a vote and an execution at the close
+ruleset: tb
+rules: [GEN-ABILITY-OVER-CORE-RULES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. "When a character ability
+    conflicts with the core rules, the character ability takes precedence."
+    (en-inferred-important-details, how-abilities-work-and-when-they-stop-working.3,
+    with zh-wiki-important-details, 一、规则特例, 3, "角色能力与核心规则冲突时，以角色能力为准。").
+    Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3 Scarlet Woman, p4
+    Imp, p5 Virgin; nobody acts on night 1. The core rules: after a nomination
+    the votes are counted (GEN-VOTE-COUNT), and a player is executed only when
+    nominations close, if about to die (GEN-EXEC-AT-CLOSE). Day 1: the Soldier
+    p2, a Townsfolk, is the first to nominate the sober Virgin; her ability
+    ("that Townsfolk is executed immediately", en-wiki-virgin; zh-wiki-virgin)
+    takes precedence: p2 is executed at once with no vote, dies, the execution
+    is announced, the Virgin loses her ability and the day ends, exactly as in
+    tb.virgin.townsfolk-nominator-executed; no vote is accepted. Night 2: the
+    Imp attacks the dead p2, who cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN),
+    so nobody died. Day 2: "An ability works only while it works ... a lost
+    or malfunctioning ability overrides nothing" (GEN-ABILITY-OVER-CORE-RULES,
+    interaction): the Virgin's ability is lost (TB-VIRGIN-LOSES-ABILITY), so
+    when the Slayer p1, a Townsfolk, nominates her, the core rules apply: the
+    vote is held, p1, p3 and p4 vote, 3 of the 2 needed with four alive
+    (GEN-EXEC-ABOUT-TO-DIE, half of four rounded up), p5 is about to die, and
+    at the close she is executed and dies (GEN-EXEC-AT-CLOSE, GEN-EXEC-KILLS),
+    the execution is announced and the day ends. The nominator is not
+    executed. Three remain alive with the Imp among them, so nobody wins.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Day 1's order as in tb.virgin.townsfolk-nominator-executed: Nominated, NominatorExecutedByVirgin, Died, ExecutionAnnounced, VirginLostAbility, DayEnded."
+  - "No second VirginLostAbility is committed at the day-2 nomination, as tb.virgin.poisoned-first-nomination-spends-ability assumes."
+  - "No event cites GEN-ABILITY-OVER-CORE-RULES itself: the entry requires the character's rule to be applied, not that the precedence be recorded. Events whose citations no entry fixes (Died) are matched without their rules."
+  - "RecordVote on day 2 is matched by type and nominee only: whether the dead p2 is listed among those who may vote is the vote-token rule's, not this one's."
+  - "The NominationsOpen prompt after the day-2 vote lists as nominators the alive players who have not nominated today, and as nominees every player not yet nominated today, dead ones included, as in tb.mayor.wins-three-alive-no-execution."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The Virgin's ability takes precedence over the vote and the close.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: NominatorExecutedByVirgin, virgin: p5, nominator: p2 }, rules: [TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The core rule's vote is not held on that nomination.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The lost ability overrides nothing; the core rules hold the vote.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p3, p4], votes: 3, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The Virgin is executed at the close, by the core rules.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: virgin, life: Dead }
