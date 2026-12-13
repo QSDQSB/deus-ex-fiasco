@@ -1,0 +1,144 @@
+id: tb.undertaker.poisoned-nobody-executed-shown-nothing
+title: With nobody executed on day 1, the poisoned Undertaker is woken on night 2 and shown nothing, as a sober one would be; no token may be shown
+ruleset: tb
+rules: [TB-UNDERTAKER-NOTHING-TO-LEARN, GEN-DRUNK-POISON-NOT-TOLD]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D98) and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Undertaker, p2 Virgin, p3 Poisoner, p4 Imp, p5 Soldier.
+    Night 1: the Poisoner chooses p5 (poisoned until dusk); dawn, nobody died.
+    Day 1: nominations opened and closed with none, so nobody is executed.
+    Night 2 (zh-wiki-night-order, 其他夜晚, D26): the day ends, dusk ends p5's
+    poisoning (TB-POISONER-ENDS); the Poisoner chooses the Undertaker p1, who
+    is poisoned (TB-POISONER-POISONS); the Imp kills p2 (TB-IMP-KILLS), a death
+    that is not an execution (TB-UNDERTAKER-EXECUTION-ONLY). At the Undertaker's
+    place, nobody died by execution today. TB-UNDERTAKER-NOTHING-TO-LEARN (house
+    rule on undertaker.3) wakes a sober Undertaker and shows no token; its
+    interactions leave the drunk or poisoned case to the general rule, which
+    GEN-DRUNK-POISON-FALSE-INFO would let show false information. D98 (the
+    owner, 2026-12-13, Yes But Don't) settles it: a token shown on such a night
+    would tell the player for certain that they are drunk or poisoned, so,
+    like a sober one, the poisoned Undertaker is woken and shown nothing, and
+    the engine does not offer the token choice. This is also
+    GEN-DRUNK-POISON-NOT-TOLD's requirement that a poisoned player is woken and
+    asked as a sober one would be, at the same place. So the same
+    UndertakerShowNothing decision is pending as for a sober Undertaker, any
+    token is refused (the Virgin, tonight's victim; the Imp, a "false" token),
+    and the confirmation is the UndertakerShownNothing event. Dawn then
+    announces p2's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - The Virgin and Soldier have no night entry; on night 2 the Poisoner, then the Imp, then the Undertaker act (as in tb.undertaker.shown-nothing-when-nobody-executed and tb.virgin.poisoned-first-nomination-spends-ability).
+  - "The decision kind and the rule ids cited by the UndertakerShowNothing decision and the UndertakerShownNothing event are not asserted: D98 says the poisoned Undertaker is treated like a sober one, but no decision fixes whether the citation adds a rule of drunkenness and poisoning to TB-UNDERTAKER-NOTHING-TO-LEARN. The decision is selected by its prompt."
+  - Died and DeathAnnounced are matched without their rules; Dawn precedes the death announcement.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: virgin, p3: poisoner, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: No nomination, so nobody is executed today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p5, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Undertaker.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p3, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills p2; nobody was executed today, so the poisoned Undertaker is woken to be shown nothing, exactly as a sober one.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - prompt: { type: UndertakerShowNothing, undertaker: p1 }
+  - note: The night's victim is not shown, poisoned or not (D98).
+    input:
+      decision: { prompt: { type: UndertakerShowNothing, undertaker: p1 } }
+      answer: { type: UndertakerShown, character: virgin }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor is any false token (D98).
+    input:
+      decision: { prompt: { type: UndertakerShowNothing, undertaker: p1 } }
+      answer: { type: UndertakerShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: UndertakerShowNothing, undertaker: p1 } }
+      answer: { type: UndertakerShownNothing }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: UndertakerShownNothing, undertaker: p1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

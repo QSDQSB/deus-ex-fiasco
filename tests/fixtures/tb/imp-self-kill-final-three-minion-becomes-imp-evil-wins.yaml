@@ -1,0 +1,215 @@
+id: tb.imp.self-kill-final-three-minion-becomes-imp-evil-wins
+title: With three alive the Imp kills themself; the Storyteller chooses the alive Scarlet Woman, she becomes the Imp, and with two alive and a living Demon evil wins, not good
+ruleset: tb
+rules: [TB-IMP-SELF-KILL, GEN-END-EVIL-WINS, GEN-END-GOOD-WINS, GEN-END-BOTH-MET, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D72, D88, D89, D94, D97) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Undertaker, p2 Ravenkeeper, p3 Imp, p4
+    Scarlet Woman, p5 Soldier. Nobody acts on night 1 and five players get no
+    Minion or Demon info. Day 1: p1 nominates p5, three of five vote, p5 is
+    executed at the close and dies; four alive, the Imp lives, nobody wins.
+    Night 2: the Imp kills the Undertaker p1 (TB-IMP-KILLS), who is then dead
+    and not woken (GEN-DEATH-NOT-WOKEN); the Ravenkeeper did not die; dawn
+    announces p1's death. Three alive (p2, p3, p4): the game goes on
+    (GEN-END-EVIL-WINS, ruling .7). Day 2: no nominations. Night 3: the Imp's
+    player chooses themself; p3 is alive, sober and unprotected, so p3 dies
+    (TB-IMP-KILLS), the death citing [TB-IMP-KILLS, GEN-DEATH-DIES] (D89).
+    Three were alive just before the death, fewer than five, so the Scarlet
+    Woman's own rules do not apply (TB-SCARLETWOMAN-BECOMES-DEMON and
+    TB-SCARLETWOMAN-IMP-KILLS-SELF, "five or more"); the Imp's own rule does
+    (TB-IMP-SELF-KILL; en-wiki-imp, How to Run, second paragraph, "If the Imp
+    killed themself at night, choose an alive Minion ..."; zh-wiki-imp, 运作方式):
+    the Storyteller is asked which alive Minion becomes the Imp, p4 the only
+    legal one, and the engine waits. D97 (the owner, 2026-12-13): the Minion
+    becomes the Imp as part of the same death, so the Demon is not counted as
+    dead and good does not win by GEN-END-GOOD-WINS or GEN-END-BOTH-MET at the
+    instant of the death; so no GameWon follows the Died. Choosing the good p2
+    or the dead old Imp p3 is refused (TB-IMP-SELF-KILL, forbidden). Choosing
+    p4: her change is BecameTheImp citing TB-IMP-SELF-KILL, since her own rule
+    did not apply (D88). Then two players are alive and one of them is the
+    Demon: evil wins (GEN-END-EVIL-WINS; en-wiki-glossary, Win, "Evil wins when
+    there are only two alive players, not including Travellers."; D97), and the
+    GameWon cites [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS] (D94). The game ends
+    at once (GEN-END-TEAM-WINS; house rule D72; GameWon's doc comment, "Nothing
+    follows but WinAnnounced"), so the only pending decision is AnnounceWin for
+    Evil; showing the new Imp is not asked, and answering it is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). The nominee p5 sits last, so may_vote in counting order is also seat order."
+  - Day-1 and night-2 events follow tb.game-end-evil-wins-execution-leaves-two (Executed, Died, ExecutionAnnounced, DayEnded at the close; Dawn before DeathAnnounced). Died and DeathAnnounced are matched without their rules except the Imp's own death, whose citation D89 fixes.
+  - After a vote NominationsOpen is asked again with fresh options in seat order (D71); on day 2 only alive players may nominate and any player may be nominated.
+  - ImpChooses is a PlayerAction citing TB-IMP-CHOICE with every player, dead ones included, in seat order; ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL; AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
+  - "GameWon follows BecameTheImp at once and TB-IMP-NEW-IMP-LEARNS's ShowNewImp is not asked, because the win ends the game (D72, GEN-END-TEAM-WINS forbidden, \"resolving an effect still waiting from the event that met the win condition\"). D97 does not say this in words; a reviewer should confirm it."
+  - The Scarlet Woman is used as the Minion because she has no night action of her own while her ability has not triggered, which keeps nights 1 to 3 free of Minion wakes; D88 settles that her change here is BecameTheImp.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: ravenkeeper, p3: imp, p4: scarletwoman, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The Soldier is executed and dies; four are alive and the Imp lives, so nobody wins.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Undertaker, who is not woken; three are alive and the game goes on.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p1 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p2, p3, p4], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself with three alive. Good does not win at the death (D97); the Storyteller is asked which alive Minion becomes the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 }, rules: [TB-IMP-KILLS, GEN-DEATH-DIES] }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p3, options: [p4] } }
+  - note: The good Ravenkeeper is not a Minion.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The dead old Imp is not an alive Minion.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Scarlet Woman becomes the Imp under the Imp's rule; two are alive and one is the Demon, so evil wins at once.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p4 }, rules: [TB-IMP-SELF-KILL] }
+        - { event: { type: GameWon, team: Evil }, rules: [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+      view:
+        players:
+          - { player: p1, character: undertaker, life: Dead }
+          - { player: p2, character: ravenkeeper, alignment: Good, life: Alive }
+          - { player: p3, character: imp, alignment: Evil, life: Dead }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: soldier, life: Dead }
+  - note: The game is over; the new Imp is not shown anything.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: NewImpShown }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
