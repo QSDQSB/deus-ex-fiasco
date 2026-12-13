@@ -1,0 +1,376 @@
+# The grimoire's catalogue (D31): every text the page shows, in English and
+# Chinese, keyed by id. {name} is a field of the engine's word (a player, a
+# character, a value) and is drawn in the current language. Character names
+# are not here: they come from the pinned sources (script-tool, zh-wiki).
+#
+# events.<Type>.channel is the log channel (D92): public (the whole table saw
+# or heard it), told (one player was told or shown it; `recipient` names the
+# field holding who), actual (only the Storyteller knows it). `short` is the
+# label of the information token beside the recipient.
+
+ui:
+  title: { en: "Grimoire", zh: "魔典" }
+  go_back: { en: "Go back", zh: "回退" }
+  override: { en: "Override", zh: "手动覆盖" }
+  games: { en: "Games", zh: "对局" }
+  log: { en: "Log", zh: "记录" }
+  player: { en: "Player {seat}", zh: "{seat}号玩家" }
+  player_named: { en: "{name} ({seat})", zh: "{name}（{seat}号）" }
+  alive: { en: "alive", zh: "人存活" }
+  votes_needed: { en: "votes to execute", zh: "票可处决" }
+  block: { en: "On the block: {player} ({votes} votes)", zh: "待处决：{player}（{votes}票）" }
+  on_block: { en: "{votes} votes", zh: "{votes}票" }
+  dead: { en: "Dead", zh: "已死亡" }
+  vote_token: { en: "Dead vote: not yet used", zh: "死亡投票标记：尚未使用" }
+  team_wins: { en: "{team} wins", zh: "{team}阵营获胜" }
+  game_over: { en: "Game over", zh: "游戏结束" }
+  status_by: { en: "{status}, by {by}", zh: "{status}，来自{by}" }
+  status_SUSPENDED: { en: "in progress", zh: "进行中" }
+  status_TERMINAL: { en: "finished", zh: "已结束" }
+  status_BLOCKED: { en: "stopped", zh: "已中止" }
+  asked_of: { en: "Asked of {player}", zh: "询问对象：{player}" }
+  several_pending: { en: "Several decisions are waiting: choose one", zh: "有多个待处理的决定：请选择一个" }
+  choose_on_circle: { en: "Choose on the circle or here.", zh: "在圆桌上或此处选择。" }
+  choose_first: { en: "Choose the player above first.", zh: "请先选择上面的玩家。" }
+  confirm: { en: "Confirm", zh: "确认" }
+  clear: { en: "Clear", zh: "清除" }
+  send: { en: "Send", zh: "发送" }
+  raw_answer: { en: "Answer as JSON", zh: "以 JSON 回答" }
+  no_control: { en: "This decision has no control here yet: answer it as JSON", zh: "此决定尚无对应控件：请以 JSON 回答" }
+  slayer_title: { en: "Claim a Slayer shot", zh: "宣称猎手开枪" }
+  refused: { en: "The engine refused this", zh: "引擎拒绝了此操作" }
+  stopped: { en: "The engine stopped", zh: "引擎已中止" }
+  stopped_help: { en: "No rule covers this situation. Go back, or use Override with a reason.", zh: "没有规则覆盖这种情况。请回退，或附上理由使用手动覆盖。" }
+  save_failed: { en: "The game could not be saved", zh: "无法保存本局游戏" }
+  all: { en: "All", zh: "全部" }
+  everyone: { en: "Everyone", zh: "所有人" }
+  told_to: { en: "Told to", zh: "告知对象" }
+  left: { en: "left", zh: "已弃分支" }
+  log_answer: { en: "Answered: {answer}", zh: "已回答：{answer}" }
+  log_branch: { en: "Went back to entry #{to}", zh: "回退到第 #{to} 条" }
+  log_override: { en: "Override by the Storyteller: {reason}", zh: "说书人手动覆盖：{reason}" }
+  go_back_title: { en: "Go back", zh: "回退" }
+  go_back_help: { en: "Return to a point where the game rested and answer again from there. What came after stays in the log, marked as left.", zh: "回到游戏曾停驻的时点，并从那里重新回答。之后发生的内容保留在记录中，标记为已弃分支。" }
+  back_to: { en: "Back to: {what}", zh: "回到：{what}" }
+  nothing_to_go_back_to: { en: "No earlier point to go back to yet.", zh: "暂无可以回退到的时点。" }
+  cancel: { en: "Cancel", zh: "取消" }
+  close: { en: "Close", zh: "关闭" }
+  save: { en: "Save", zh: "保存" }
+  remove: { en: "Remove", zh: "移除" }
+  name: { en: "Name", zh: "名字" }
+  notes: { en: "Notes", zh: "笔记" }
+  notes_help: { en: "Your own marks: the engine never sees them. Drag a note to another seat to move it.", zh: "你自己的标记：引擎不会读取它们。拖动笔记到另一个座位即可移动。" }
+  note_label: { en: "Label", zh: "标签" }
+  note_no_icon: { en: "No icon", zh: "无图标" }
+  note_hint: { en: "Your note: drag to move it, click to edit", zh: "你的笔记：拖动以移动，点击以编辑" }
+  add_note: { en: "Add note", zh: "添加笔记" }
+  override_title: { en: "Override the actual state", zh: "手动覆盖实际状态" }
+  override_help: { en: "An explicit change to the game, with a required reason. It is logged as yours.", zh: "对游戏的明确修改，必须附上理由。它会以你的名义记入记录。" }
+  override_unavailable: { en: "Not available yet: Trouble Brewing has no override vocabulary in the engine (plan E3).", zh: "暂不可用：引擎中暗流涌动尚无手动覆盖的词汇（计划 E3）。" }
+  override_reason: { en: "Reason (required)", zh: "理由（必填）" }
+  override_replaces: { en: "Rules it replaces, if any (ids, comma-separated)", zh: "被替代的规则（如有；规则编号，以逗号分隔）" }
+  override_apply: { en: "Apply override", zh: "执行覆盖" }
+  setup_title: { en: "Start or resume a game", zh: "开始或继续一局游戏" }
+  back_to_game: { en: "Back to the current game", zh: "返回当前对局" }
+  resume: { en: "Resume a saved game", zh: "继续已保存的对局" }
+  resume_unavailable: { en: "Not available yet: the engine cannot rebuild a game from its saved log (plan E1).", zh: "暂不可用：引擎还不能从已保存的日志重建游戏（计划 E1）。" }
+  no_saved_games: { en: "No saved games.", zh: "没有已保存的对局。" }
+  new_game: { en: "New game", zh: "新对局" }
+  n_players: { en: "{n} players", zh: "{n}名玩家" }
+  drunk_thinks: { en: "thinks they are…", zh: "以为自己是……" }
+  start: { en: "Start", zh: "开始" }
+
+teams:
+  townsfolk: { en: "Townsfolk", zh: "镇民" }
+  outsider: { en: "Outsiders", zh: "外来者" }
+  minion: { en: "Minions", zh: "爪牙" }
+  demon: { en: "Demon", zh: "恶魔" }
+
+channels:
+  public: { en: "Public", zh: "公开信息" }
+  told: { en: "Told", zh: "玩家所获信息" }
+  actual: { en: "Actual", zh: "实际信息" }
+
+phases:
+  Setup: { en: "Setup", zh: "准备阶段" }
+  Night: { en: "Night {number}", zh: "第{number}夜" }
+  Day: { en: "Day {number}", zh: "第{number}天" }
+
+# DecisionKind: what kind of act a decision waits for.
+kinds:
+  PlayerAction: { en: "A player acts", zh: "玩家行动" }
+  StorytellerDecision: { en: "Storyteller decides", zh: "说书人决定" }
+  HumanAdjudication: { en: "Storyteller judges", zh: "说书人裁定" }
+  PhaseControl: { en: "Phase", zh: "阶段" }
+  DeliveryConfirmation: { en: "Confirm it was shown", zh: "确认已告知" }
+
+diagnostics:
+  INVALID_SETUP: { en: "Invalid setup", zh: "设置无效" }
+  INVALID_INPUT: { en: "Invalid answer", zh: "回答无效" }
+  STALE_INPUT: { en: "The game moved on: this answer was given against an older state", zh: "游戏已推进：此回答针对的是较早的状态" }
+  UNKNOWN_DECISION: { en: "No such pending decision", zh: "没有这个待处理的决定" }
+  UNSUPPORTED: { en: "Not covered by any implemented rule", zh: "没有已实现的规则覆盖此情况" }
+  STEP_LIMIT: { en: "Automatic resolution did not settle", zh: "自动结算未能停止" }
+  RULESET_FAULT: { en: "Defect in the ruleset", zh: "规则集存在缺陷" }
+
+errors:
+  not_found: { en: "Not found", zh: "未找到" }
+  bad_json: { en: "Malformed request", zh: "请求格式错误" }
+  no_game: { en: "No game is open", zh: "没有打开的对局" }
+  reason_required: { en: "An override needs a reason", zh: "手动覆盖必须附上理由" }
+  file_refused: { en: "The saved game was refused and left unchanged", zh: "已保存的对局被拒绝，文件未作改动" }
+  forbidden: { en: "Refused: the request did not come from the grimoire's own page", zh: "已拒绝：请求并非来自魔典自身的页面" }
+  strings: { en: "The catalogue could not be read", zh: "无法读取文本目录" }
+  network: { en: "The grimoire is not answering: is cargo grimoire still running?", zh: "魔典没有响应：cargo grimoire 是否仍在运行？" }
+
+# Field names of answers and overrides, as control labels.
+fields:
+  target: { en: "Target", zh: "目标" }
+  players: { en: "Players", zh: "玩家" }
+  player: { en: "Player", zh: "玩家" }
+  voters: { en: "Raised hands", zh: "举手投票的玩家" }
+  nominator: { en: "Nominator", zh: "提名者" }
+  nominee: { en: "Nominee", zh: "被提名者" }
+  number: { en: "Number shown", zh: "展示的数字" }
+  result: { en: "Shown", zh: "展示结果" }
+  character: { en: "Character", zh: "角色" }
+  marked: { en: "Marked player", zh: "被标记的玩家" }
+  wrong: { en: "The other player (WRONG)", zh: "另一名玩家（错误标记）" }
+  bluffs: { en: "Three bluffs", zh: "三个伪装角色" }
+  timing: { en: "When", zh: "时机" }
+  told: { en: "Told beforehand?", zh: "是否事先告知？" }
+  registered: { en: "Registers as", zh: "登记为" }
+  alignment: { en: "Alignment", zh: "阵营" }
+  shown: { en: "Shown", zh: "展示内容" }
+  life: { en: "Alive or dead", zh: "存活或死亡" }
+  poisoned: { en: "Poisoned", zh: "中毒" }
+  protected: { en: "Protected", zh: "受保护" }
+  thinks: { en: "Thinks they are (the Drunk only)", zh: "以为自己是（仅酒鬼）" }
+
+# Named values of the engine's words. values.<field>.<true|false> names a
+# boolean field; anything else is looked up by the value itself.
+values:
+  Good: { en: "Good", zh: "善良" }
+  Evil: { en: "Evil", zh: "邪恶" }
+  Alive: { en: "alive", zh: "存活" }
+  Dead: { en: "dead", zh: "死亡" }
+  "Yes": { en: "Yes", zh: "是" }
+  "No": { en: "No", zh: "否" }
+  "True": { en: "the Grimoire as it stands", zh: "当前的真实魔典" }
+  "False": { en: "a false Grimoire", zh: "虚假的魔典" }
+  Minion: { en: "a Minion", zh: "爪牙" }
+  NotAMinion: { en: "not a Minion", zh: "非爪牙" }
+  Townsfolk: { en: "Townsfolk", zh: "镇民" }
+  Outsider: { en: "Outsider", zh: "外来者" }
+  Demon: { en: "Demon", zh: "恶魔" }
+  Traveller: { en: "Traveller", zh: "旅行者" }
+  Fabled: { en: "Fabled", zh: "传奇角色" }
+  AtOnce: { en: "At once", zh: "立即" }
+  AtNightOrderPlace: { en: "At its place in the night order", zh: "在其夜晚行动顺序的位置" }
+  Dusk: { en: "at dusk", zh: "黄昏时" }
+  Dawn: { en: "at dawn", zh: "黎明时" }
+  PoisonerDied: { en: "the Poisoner died", zh: "投毒者死亡" }
+  PoisonerLeftPlay: { en: "the Poisoner left play", zh: "投毒者离场" }
+  MonkDied: { en: "the Monk died", zh: "僧侣死亡" }
+  MonkLeftPlay: { en: "the Monk left play", zh: "僧侣离场" }
+  ButlerDied: { en: "the Butler died", zh: "管家死亡" }
+  ButlerLeftPlay: { en: "the Butler left play", zh: "管家离场" }
+  TurnedEvil: { en: "they turned evil", zh: "其转为邪恶" }
+  FortuneTellerDied: { en: "the Fortune Teller died", zh: "占卜师死亡" }
+  FortuneTellerLeftPlay: { en: "the Fortune Teller left play", zh: "占卜师离场" }
+  "true": { en: "yes", zh: "是" }
+  "false": { en: "no", zh: "否" }
+  died:
+    "true": { en: "they died", zh: "其已死亡" }
+    "false": { en: "they did not die", zh: "其未死亡" }
+  told:
+    "true": { en: "Yes, they were told beforehand", zh: "是，已事先告知" }
+    "false": { en: "No, they were not told beforehand", zh: "否，未事先告知" }
+  poisoned:
+    "true": { en: "poisoned", zh: "中毒" }
+    "false": { en: "healthy", zh: "健康" }
+  protected:
+    "true": { en: "protected", zh: "受保护" }
+    "false": { en: "not protected", zh: "不受保护" }
+
+# Status tokens beside a player (the engine's view, plan E2).
+statuses:
+  Poisoned: { en: "Poisoned", zh: "中毒" }
+  Protected: { en: "Safe", zh: "安全" }
+  RedHerring: { en: "Red Herring", zh: "干扰项" }
+  Master: { en: "Master", zh: "主人" }
+  AbilitySpent: { en: "Ability spent", zh: "能力已用" }
+  DeadVoteUsed: { en: "Dead vote used", zh: "死亡投票已用" }
+  Thinks: { en: "Thinks: {character}", zh: "以为是：{character}" }
+  ByOverride: { en: "set by override", zh: "由手动覆盖设置" }
+
+# Prompts: what each pending decision asks.
+prompts:
+  CloseEyes: { en: "Night {night}: say when everyone has closed their eyes", zh: "第{night}夜：所有人闭眼后请确认" }
+  ShowMinionInfo: { en: "Show the Minions ({minions}) who the Minions are and that {demon} is the Demon", zh: "向爪牙（{minions}）展示爪牙是谁，以及{demon}是恶魔" }
+  ShowDemonInfo: { en: "Show the Demon {demon} the Minions ({minions}) and three bluffs", zh: "向恶魔{demon}展示爪牙（{minions}）和三个伪装角色" }
+  OpenNominations: { en: "Day {day}: say when nominations open", zh: "第{day}天：开放提名时请确认" }
+  NominationsOpen: { en: "Day {day}: nominations are open. Record a nomination, or close nominations", zh: "第{day}天：提名进行中。记录一次提名，或结束提名" }
+  RecordVote: { en: "Vote on {nominee}: record the raised hands", zh: "对{nominee}的投票：记录举手的玩家" }
+  AnnounceWin: { en: "Announce that {team} wins", zh: "宣布{team}阵营获胜" }
+  PendingAtWin: { en: "{team}'s win condition is met while an effect is still to resolve: resolve it first?", zh: "{team}阵营已满足获胜条件，但仍有效果尚待结算：是否先结算？" }
+  ChooseDeathTriggerTiming: { en: "{player} died and the {character} ability triggers: when is it resolved?", zh: "{player}死亡，{character}的能力被触发：何时结算？" }
+  ButlerChooses: { en: "The Butler {butler} chooses their Master", zh: "管家{butler}选择主人" }
+  ChefToldBeforehand: { en: "Were the players told beforehand that a player may register differently in each pair? (Chef {chef})", zh: "是否事先告知玩家：一名玩家在每对中可能登记不同？（厨师{chef}）" }
+  ChefLearns: { en: "Show the Chef {chef} a number", zh: "向厨师{chef}展示一个数字" }
+  EmpathLearns: { en: "Show the Empath {empath} a number (neighbours {counterclockwise} and {clockwise})", zh: "向共情者{empath}展示一个数字（邻座{counterclockwise}与{clockwise}）" }
+  ChooseRedHerring: { en: "Choose the Fortune Teller {fortune_teller}'s Red Herring", zh: "选择占卜师{fortune_teller}的干扰项" }
+  FortuneTellerChooses: { en: "The Fortune Teller {fortune_teller} chooses two players", zh: "占卜师{fortune_teller}选择两名玩家" }
+  FortuneTellerLearns: { en: "Show the Fortune Teller {fortune_teller} the answer for {players}", zh: "向占卜师{fortune_teller}展示关于{players}的结果" }
+  ImpChooses: { en: "The Imp {imp} chooses a player", zh: "小恶魔{imp}选择一名玩家" }
+  ChooseNewImp: { en: "The Imp {imp} died by their own attack: choose the Minion who becomes the Imp", zh: "小恶魔{imp}死于自己的攻击：选择成为小恶魔的爪牙" }
+  ShowNewImp: { en: "Wake {player} and show them they are the Imp", zh: "唤醒{player}并告知其已成为小恶魔" }
+  InvestigatorLearns: { en: "Show the Investigator {investigator} two players and a Minion", zh: "向调查员{investigator}展示两名玩家和一个爪牙角色" }
+  SpyMinionRegistration: { en: "Does the Spy {spy} register as a Minion to {context.ability_of}'s {context.character}?", zh: "间谍{spy}对{context.ability_of}的{context.character}是否登记为爪牙？" }
+  LibrarianLearns: { en: "Show the Librarian {librarian} two players and an Outsider, or 0", zh: "向图书管理员{librarian}展示两名玩家和一个外来者角色，或“0”" }
+  MayorWouldDie: { en: "The Mayor {mayor} would die tonight: does the Mayor die, or another player instead?", zh: "镇长{mayor}今晚将死亡：镇长死亡，还是由另一名玩家代替死亡？" }
+  MonkChooses: { en: "The Monk {monk} chooses a player to protect", zh: "僧侣{monk}选择一名玩家保护" }
+  PoisonerChooses: { en: "The Poisoner {poisoner} chooses a player", zh: "投毒者{poisoner}选择一名玩家" }
+  RavenkeeperChooses: { en: "The Ravenkeeper {ravenkeeper} died tonight: they choose a player", zh: "守鸦人{ravenkeeper}今晚死亡：其选择一名玩家" }
+  RavenkeeperLearns: { en: "Show the Ravenkeeper {ravenkeeper} a character for {target}", zh: "向守鸦人{ravenkeeper}展示{target}的角色" }
+  RecluseAlignmentRegistration: { en: "What alignment does the Recluse {recluse} register as, to {context.ability_of}'s {context.character}?", zh: "隐士{recluse}对{context.ability_of}的{context.character}登记为什么阵营？" }
+  RecluseCharacterRegistration: { en: "What character does the Recluse {recluse} register as, to {context.ability_of}'s {context.character}?", zh: "隐士{recluse}对{context.ability_of}的{context.character}登记为什么角色？" }
+  ShowScarletWomanDemon: { en: "Wake {player}: show YOU ARE, then the {demon} token", zh: "唤醒{player}：展示“你是”，然后展示{demon}标记" }
+  ShowSpyGrimoire: { en: "Show the Spy {spy} the Grimoire", zh: "向间谍{spy}展示魔典" }
+  SpyAlignmentRegistration: { en: "What alignment does the Spy {spy} register as, to {context.ability_of}'s {context.character}?", zh: "间谍{spy}对{context.ability_of}的{context.character}登记为什么阵营？" }
+  SpyCharacterRegistration: { en: "What character does the Spy {spy} register as, to {context.ability_of}'s {context.character}?", zh: "间谍{spy}对{context.ability_of}的{context.character}登记为什么角色？" }
+  UndertakerLearns: { en: "Show the Undertaker {undertaker} a character for the executed {executed}", zh: "向送葬者{undertaker}展示被处决的{executed}的角色" }
+  UndertakerShowNothing: { en: "Nobody died by execution today: wake the Undertaker {undertaker} and show no token", zh: "今天无人因处决死亡：唤醒送葬者{undertaker}，不展示任何标记" }
+  WasherwomanLearns: { en: "Show the Washerwoman {washerwoman} two players and a Townsfolk", zh: "向洗衣妇{washerwoman}展示两名玩家和一个镇民角色" }
+
+  ShowChange: { en: "Show {player} that they are now the {character}, {alignment}", zh: "告知{player}其现在是{character}，{alignment}阵营" }
+
+# Answers: the label of each kind of answer (a button or a form heading).
+answers:
+  EyesClosed: { en: "Eyes closed", zh: "已闭眼" }
+  MinionInfoShown: { en: "Shown", zh: "已展示" }
+  DemonInfoShown: { en: "Show these bluffs", zh: "展示这些伪装角色" }
+  OpenNominations: { en: "Open nominations", zh: "开放提名" }
+  Nominated: { en: "Record a nomination", zh: "记录提名" }
+  CloseNominations: { en: "Close nominations", zh: "结束提名" }
+  Voted: { en: "Record the vote", zh: "记录投票" }
+  WinAnnounced: { en: "Announced", zh: "已宣布" }
+  ResolvePendingFirst: { en: "Resolve the effect first", zh: "先结算该效果" }
+  EndNow: { en: "End the game now", zh: "立即结束游戏" }
+  DeathTriggerTimingChosen: { en: "Resolve the ability", zh: "结算能力" }
+  ButlerChose: { en: "Master chosen", zh: "选定主人" }
+  ChefToldBeforehand: { en: "Told beforehand", zh: "事先告知" }
+  ChefShown: { en: "Show the Chef", zh: "向厨师展示" }
+  EmpathShown: { en: "Show the Empath", zh: "向共情者展示" }
+  RedHerringChosen: { en: "Choose the Red Herring", zh: "选择干扰项" }
+  FortuneTellerChose: { en: "The two players chosen", zh: "所选的两名玩家" }
+  FortuneTellerShown: { en: "Show the Fortune Teller", zh: "向占卜师展示" }
+  ImpAttacked: { en: "The Imp's choice", zh: "小恶魔的选择" }
+  NewImpChosen: { en: "Becomes the Imp", zh: "成为小恶魔" }
+  NewImpShown: { en: "Shown", zh: "已告知" }
+  InvestigatorShown: { en: "Show the Investigator", zh: "向调查员展示" }
+  InvestigatorShownNoMinions: { en: "Tell them no Minions are in play", zh: "告知场上没有爪牙" }
+  SpyRegisteredMinion: { en: "The Spy registers as", zh: "间谍登记为" }
+  LibrarianShown: { en: "Show the Librarian", zh: "向图书管理员展示" }
+  LibrarianShownZero: { en: "Show 0", zh: "展示“0”" }
+  MayorDies: { en: "The Mayor dies", zh: "镇长死亡" }
+  SubstituteDies: { en: "Another player dies instead", zh: "另一名玩家代替死亡" }
+  MonkChose: { en: "The Monk's choice", zh: "僧侣的选择" }
+  PoisonerChose: { en: "The Poisoner's choice", zh: "投毒者的选择" }
+  RavenkeeperChose: { en: "The Ravenkeeper's choice", zh: "守鸦人的选择" }
+  RavenkeeperShown: { en: "Show the Ravenkeeper", zh: "向守鸦人展示" }
+  RecluseRegisteredAlignment: { en: "The Recluse registers as", zh: "隐士登记为" }
+  RecluseRegisteredCharacter: { en: "The Recluse registers as", zh: "隐士登记为" }
+  ScarletWomanShownDemon: { en: "Shown", zh: "已告知" }
+  SlayerShot: { en: "Shooter and target", zh: "开枪者与目标" }
+  SpyShownGrimoire: { en: "Show the Spy", zh: "向间谍展示" }
+  SpyRegisteredAlignment: { en: "The Spy registers as", zh: "间谍登记为" }
+  SpyRegisteredCharacter: { en: "The Spy registers as", zh: "间谍登记为" }
+  UndertakerShown: { en: "Show the Undertaker", zh: "向送葬者展示" }
+  UndertakerShownNothing: { en: "Woken, shown nothing", zh: "已唤醒，未展示任何标记" }
+  WasherwomanShown: { en: "Show the Washerwoman", zh: "向洗衣妇展示" }
+  ChangeShown: { en: "Shown", zh: "已告知" }
+
+# Events: what each committed event says, and its channel.
+events:
+  Dusk: { en: "Night {night} began: everyone closed their eyes", zh: "第{night}夜开始：所有人闭眼", channel: public }
+  Dawn: { en: "Night {night} ended: dawn", zh: "第{night}夜结束：黎明", channel: public }
+  NobodyDiedAnnounced: { en: "Announced: nobody died last night", zh: "宣布：昨晚无人死亡", channel: public }
+  MinionInfoShown: { en: "The Minions {minions} were shown each other and the Demon {demon}", zh: "爪牙{minions}得知了彼此和恶魔{demon}", channel: told, recipient: minions, short: { en: "Demon: {demon}", zh: "恶魔：{demon}" } }
+  DemonInfoShown: { en: "The Demon {demon} was shown the Minions {minions} and the bluffs {bluffs}", zh: "恶魔{demon}得知了爪牙{minions}和伪装角色{bluffs}", channel: told, recipient: demon, short: { en: "Bluffs: {bluffs}", zh: "伪装：{bluffs}" } }
+  NominationsOpened: { en: "Day {day}: nominations opened", zh: "第{day}天：开放提名", channel: public }
+  Nominated: { en: "{nominator} nominated {nominee}", zh: "{nominator}提名了{nominee}", channel: public }
+  NominationsClosed: { en: "Day {day}: nominations closed", zh: "第{day}天：提名结束", channel: public }
+  VoteTallied: { en: "Vote on {nominee}: {votes} votes ({voters}); {needed} needed", zh: "对{nominee}的投票：{votes}票（{voters}）；需要{needed}票", channel: public }
+  AboutToDie: { en: "{player} is about to die, with {votes} votes", zh: "{player}以{votes}票即将死亡", channel: public }
+  NoLongerAboutToDie: { en: "{player} is no longer about to die", zh: "{player}不再处于即将死亡的状态", channel: public }
+  Executed: { en: "{player} was executed", zh: "{player}被处决", channel: public }
+  ExecutionAnnounced: { en: "Announced: {player} was executed, and {died}", zh: "宣布：{player}被处决，{died}", channel: public }
+  DayEnded: { en: "Day {day} ended", zh: "第{day}天结束", channel: public }
+  Died: { en: "{player} died", zh: "{player}死亡", channel: actual }
+  VoteTokenRemoved: { en: "{player} used their dead vote", zh: "{player}使用了死亡投票", channel: public }
+  DeathAnnounced: { en: "Announced: {player} died", zh: "宣布：{player}死亡", channel: public }
+  GameWon: { en: "{team} won: the game is over", zh: "{team}阵营获胜：游戏结束", channel: actual }
+  WinAnnounced: { en: "Announced: {team} wins", zh: "宣布：{team}阵营获胜", channel: public }
+  DeathTriggerTimingChosen: { en: "{player}'s {character} ability, triggered by their death, resolves {timing}", zh: "{player}因死亡触发的{character}能力：{timing}结算", channel: actual }
+  ButlerChose: { en: "The Butler {butler} chose {target}", zh: "管家{butler}选择了{target}", channel: actual }
+  MasterChosen: { en: "{master} is the Butler {butler}'s Master", zh: "{master}成为管家{butler}的主人", channel: actual }
+  MasterEnded: { en: "{master} is no longer the Butler {butler}'s Master ({reason})", zh: "{master}不再是管家{butler}的主人（{reason}）", channel: actual }
+  ChefShown: { en: "The Chef {chef} was shown {number}", zh: "厨师{chef}得知了{number}", channel: told, recipient: chef, short: { en: "{number}", zh: "{number}" } }
+  ChefToldBeforehand: { en: "Players told beforehand that a player may register differently per pair (Chef {chef}): {told}", zh: "是否事先告知一名玩家在每对中可能登记不同（厨师{chef}）：{told}", channel: actual }
+  DrunkToldTheyBecame: { en: "The Drunk {player} was told they are now the {townsfolk}", zh: "酒鬼{player}被告知其现在是{townsfolk}", channel: told, recipient: player, short: { en: "Now: {townsfolk}", zh: "现在：{townsfolk}" } }
+  EmpathShown: { en: "The Empath {empath} was shown {number}", zh: "共情者{empath}得知了{number}", channel: told, recipient: empath, short: { en: "{number}", zh: "{number}" } }
+  RedHerringChosen: { en: "{player} is the Fortune Teller {fortune_teller}'s Red Herring", zh: "{player}是占卜师{fortune_teller}的干扰项", channel: actual }
+  RedHerringEnded: { en: "{player} is no longer the Fortune Teller {fortune_teller}'s Red Herring ({reason})", zh: "{player}不再是占卜师{fortune_teller}的干扰项（{reason}）", channel: actual }
+  FortuneTellerChose: { en: "The Fortune Teller {fortune_teller} chose {players}", zh: "占卜师{fortune_teller}选择了{players}", channel: actual }
+  FortuneTellerShown: { en: "The Fortune Teller {fortune_teller} was shown: {result}", zh: "占卜师{fortune_teller}得知：{result}", channel: told, recipient: fortune_teller, short: { en: "{result}", zh: "{result}" } }
+  ImpAttacked: { en: "The Imp {imp} attacked {target}", zh: "小恶魔{imp}攻击了{target}", channel: actual }
+  BecameTheImp: { en: "{player} became the Imp", zh: "{player}成为小恶魔", channel: actual }
+  NewImpShown: { en: "{player} was shown they are the Imp", zh: "{player}被告知其已成为小恶魔", channel: told, recipient: player, short: { en: "You are the Imp", zh: "你是小恶魔" } }
+  InvestigatorShown: { en: "The Investigator {investigator} was shown {shown.marked} and {shown.wrong}: one is the {shown.character}", zh: "调查员{investigator}得知{shown.marked}与{shown.wrong}中有一人是{shown.character}", channel: told, recipient: investigator, short: { en: "{shown.character}: {shown.marked}/{shown.wrong}", zh: "{shown.character}：{shown.marked}/{shown.wrong}" } }
+  InvestigatorShownNoMinions: { en: "The Investigator {investigator} was told no Minions are in play", zh: "调查员{investigator}被告知场上没有爪牙", channel: told, recipient: investigator, short: { en: "No Minions", zh: "无爪牙" } }
+  SpyRegisteredMinion: { en: "The Spy {spy} registered as {registered} to {context.ability_of}'s {context.character}", zh: "间谍{spy}对{context.ability_of}的{context.character}登记为{registered}", channel: actual }
+  LibrarianShown: { en: "The Librarian {librarian} was shown {shown.marked} and {shown.wrong}: one is the {shown.character}", zh: "图书管理员{librarian}得知{shown.marked}与{shown.wrong}中有一人是{shown.character}", channel: told, recipient: librarian, short: { en: "{shown.character}: {shown.marked}/{shown.wrong}", zh: "{shown.character}：{shown.marked}/{shown.wrong}" } }
+  LibrarianShownZero: { en: "The Librarian {librarian} was shown 0", zh: "图书管理员{librarian}得知“0”", channel: told, recipient: librarian, short: { en: "0", zh: "0" } }
+  MayorDeathRedirected: { en: "The Mayor {mayor} would have died: {substitute} dies instead", zh: "镇长{mayor}本将死亡：由{substitute}代替死亡", channel: actual }
+  MayorWon: { en: "The Mayor {mayor}'s win condition was met at dusk", zh: "镇长{mayor}的获胜条件在黄昏时达成", channel: actual }
+  MonkChose: { en: "The Monk {monk} chose {target}", zh: "僧侣{monk}选择了{target}", channel: actual }
+  ProtectedByMonk: { en: "{player} is safe from the Demon (Monk {monk})", zh: "{player}受到僧侣{monk}的保护，免受恶魔伤害", channel: actual }
+  ProtectionEnded: { en: "{player} is no longer protected ({reason})", zh: "{player}不再受到保护（{reason}）", channel: actual }
+  PoisonerChose: { en: "The Poisoner {poisoner} chose {target}", zh: "投毒者{poisoner}选择了{target}", channel: actual }
+  PoisonedByPoisoner: { en: "{player} is poisoned (Poisoner {poisoner})", zh: "{player}中毒（投毒者{poisoner}）", channel: actual }
+  PoisonEnded: { en: "{player} is no longer poisoned ({reason})", zh: "{player}不再中毒（{reason}）", channel: actual }
+  RavenkeeperChose: { en: "The Ravenkeeper {ravenkeeper} chose {target}", zh: "守鸦人{ravenkeeper}选择了{target}", channel: actual }
+  RavenkeeperShown: { en: "The Ravenkeeper {ravenkeeper} was shown {target} as the {character}", zh: "守鸦人{ravenkeeper}得知{target}的角色是{character}", channel: told, recipient: ravenkeeper, short: { en: "{target}: {character}", zh: "{target}：{character}" } }
+  RecluseRegisteredAlignment: { en: "The Recluse {recluse} registered as {alignment} to {context.ability_of}'s {context.character}", zh: "隐士{recluse}对{context.ability_of}的{context.character}登记为{alignment}", channel: actual }
+  RecluseRegisteredCharacter: { en: "The Recluse {recluse} registered as the {character} to {context.ability_of}'s {context.character}", zh: "隐士{recluse}对{context.ability_of}的{context.character}登记为{character}", channel: actual }
+  SaintTeamLost: { en: "The Saint {saint} died by execution: their team loses", zh: "圣徒{saint}因处决死亡：其阵营落败", channel: actual }
+  ScarletWomanBecameDemon: { en: "The Scarlet Woman {scarlet_woman} became the {demon}", zh: "红唇女郎{scarlet_woman}成为{demon}", channel: actual }
+  ScarletWomanShownDemon: { en: "{player} was shown they are now the {demon}", zh: "{player}被告知其现在是{demon}", channel: told, recipient: player, short: { en: "You are the {demon}", zh: "你是{demon}" } }
+  SlayerChose: { en: "The Slayer {slayer} shot {target}", zh: "猎手{slayer}向{target}开枪", channel: public }
+  SlayerAbilitySpent: { en: "The Slayer {slayer}'s ability is spent", zh: "猎手{slayer}的能力已用尽", channel: actual }
+  SlayerClaimWithoutAbility: { en: "{player} claimed a Slayer shot at {target}", zh: "{player}宣称以猎手能力向{target}开枪", channel: public }
+  NothingHappened: { en: "Announced: nothing happens", zh: "宣布：什么也没有发生", channel: public }
+  SpyShownGrimoire: { en: "The Spy {spy} was shown {shown}", zh: "间谍{spy}查看了{shown}", channel: told, recipient: spy, short: { en: "Saw the Grimoire", zh: "已看魔典" } }
+  SpyRegisteredAlignment: { en: "The Spy {spy} registered as {alignment} to {context.ability_of}'s {context.character}", zh: "间谍{spy}对{context.ability_of}的{context.character}登记为{alignment}", channel: actual }
+  SpyRegisteredCharacter: { en: "The Spy {spy} registered as the {character} to {context.ability_of}'s {context.character}", zh: "间谍{spy}对{context.ability_of}的{context.character}登记为{character}", channel: actual }
+  UndertakerShown: { en: "The Undertaker {undertaker} was shown {executed} as the {character}", zh: "送葬者{undertaker}得知{executed}的角色是{character}", channel: told, recipient: undertaker, short: { en: "{executed}: {character}", zh: "{executed}：{character}" } }
+  UndertakerShownNothing: { en: "The Undertaker {undertaker} was woken and shown nothing", zh: "送葬者{undertaker}被唤醒，未得知任何信息", channel: told, recipient: undertaker, short: { en: "Nothing", zh: "无" } }
+  NominatorExecutedByVirgin: { en: "The Virgin {virgin}'s ability executed {nominator}", zh: "贞洁者{virgin}的能力处决了{nominator}", channel: public }
+  VirginLostAbility: { en: "The Virgin {virgin} lost their ability", zh: "贞洁者{virgin}失去了能力", channel: actual }
+  WasherwomanShown: { en: "The Washerwoman {washerwoman} was shown {shown.marked} and {shown.wrong}: one is the {shown.character}", zh: "洗衣妇{washerwoman}得知{shown.marked}与{shown.wrong}中有一人是{shown.character}", channel: told, recipient: washerwoman, short: { en: "{shown.character}: {shown.marked}/{shown.wrong}", zh: "{shown.character}：{shown.marked}/{shown.wrong}" } }
+
+  CharacterOverridden: { en: "Override: {player}'s character changed from {from} to {to} (thinks: {thinks})", zh: "手动覆盖：{player}的角色由{from}改为{to}（以为是：{thinks}）", channel: actual }
+  AlignmentOverridden: { en: "Override: {player}'s alignment changed from {from} to {to}", zh: "手动覆盖：{player}的阵营由{from}改为{to}", channel: actual }
+  Revived: { en: "Override: {player} is alive again", zh: "手动覆盖：{player}复活", channel: actual }
+  PoisonOverridden: { en: "Override: {player} is {poisoned}", zh: "手动覆盖：{player}{poisoned}", channel: actual }
+  ProtectionOverridden: { en: "Override: {player} is {protected}", zh: "手动覆盖：{player}{protected}", channel: actual }
+  ChangeShown: { en: "{player} was shown they are now the {character}, {alignment}", zh: "{player}被告知其现在是{character}，{alignment}阵营", channel: told, recipient: player, short: { en: "Now: {character}", zh: "现在：{character}" } }
+
+# The changes an override may make (plan E3, D37), with the fields each takes.
+overrides:
+  SetCharacter: { en: "Set a player's character", zh: "设置玩家的角色", fields: [player, character, thinks] }
+  SetAlignment: { en: "Set a player's alignment", zh: "设置玩家的阵营", fields: [player, alignment] }
+  SetLife: { en: "Set a player alive or dead", zh: "设置玩家存活或死亡", fields: [player, life] }
+  SetPoisoned: { en: "Set a player poisoned or healthy", zh: "设置玩家中毒或健康", fields: [player, poisoned] }
+  SetProtected: { en: "Set a player protected or not", zh: "设置玩家是否受保护", fields: [player, protected] }
