@@ -103,6 +103,16 @@ stages:
       zh: "使用 `cargo play tb` 可以把一局暗流涌动从开局设置进行到分出胜负；这些行和 M1b 的每条规则，要么已实现且独立用例通过，要么已登记并使引擎停下来询问说书人。复核可以随后进行。"
     rows: [washerwoman, librarian, investigator, chef, fortuneteller, undertaker, monk, ravenkeeper, slayer, soldier, mayor, butler, saint, baron, imp, setup, voting, character-types, how-abilities-work-and-when-they-stop-working, how-the-game-ends-and-who-wins, alignment-and-changing-alignment-or-character, storyteller-authority-and-general-principles]
 
+  - id: UI
+    en: Storyteller interface
+    zh: 说书人界面
+    delivers:
+      en: "A bilingual Storyteller grimoire for running a live Trouble Brewing game on the owner's machine (D92; specs/designs/2026-12-13-storyteller-grimoire.md)."
+      zh: "在所有者本机上主持实战暗流涌动对局的双语说书人魔典（D92；specs/designs/2026-12-13-storyteller-grimoire.md）。"
+    exit:
+      en: "A whole Trouble Brewing game runs in the grimoire from setup to a win by clicking, survives a restart, and can be overridden past a gap; every text in both languages."
+      zh: "一局暗流涌动可在魔典中仅凭点击从开局设置进行到分出胜负，重启后可恢复，遇到规则空缺时可手动覆盖；所有文字均为双语。"
+
   - id: M2-1
     en: "M2-1: poison that kills, protection and the 1st-death exception"
     zh: "M2-1：致命的中毒、保护与首次死亡的例外"
@@ -256,16 +266,6 @@ stages:
       en: The §12 checklist ticked, and human review per D13.
       zh: §12 清单全部勾选，并按 D13 完成人工复核。
     rows: [madness, other-glossary-definitions-that-differ, glossary-terms, tb-jinxes, bmr-jinxes, snv-jinxes]
-
-  - id: UI
-    en: Storyteller interface
-    zh: 说书人界面
-    delivers:
-      en: A bilingual Storyteller interface for running a live game.
-      zh: 用于主持实战对局的双语说书人界面。
-    exit:
-      en: Set when the interface is designed.
-      zh: 待界面设计时确定。
 
   - id: Later
     en: Later phases
