@@ -235,6 +235,8 @@ pub struct State {
     /// The two players each Fortune Teller chose this night
     /// (TB-FORTUNETELLER-CHOICE).
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
+    /// Every piece of information delivered, in order. Read only by the view.
+    pub told: Vec<Told>,
 }
 
 impl State {
@@ -348,6 +350,7 @@ impl State {
                 spent_slayers: BTreeSet::new(),
                 red_herrings: BTreeMap::new(),
                 fortune_teller_choices: BTreeMap::new(),
+                told: Vec::new(),
             })
         } else {
             Err(problems)
@@ -503,7 +506,56 @@ impl State {
         (clockwise.id != counterclockwise.id).then_some((clockwise, counterclockwise))
     }
 
+    pub fn phase_view(&self) -> PhaseView {
+        match self.phase {
+            Phase::Start => PhaseView::Setup,
+            Phase::Night(number) => PhaseView::Night { number },
+            Phase::Day(number, _) => PhaseView::Day { number },
+        }
+    }
+
+    /// The reminder tokens on `player`, in the order of [`StatusKind`].
+    fn statuses(&self, player: &PlayerState) -> Vec<PlayerStatus> {
+        let token = |kind, by: Option<&PlayerId>, character: &str| PlayerStatus {
+            kind,
+            by: by.cloned(),
+            character: CharacterId(String::from(character)),
+        };
+        let own = player.character.0.as_str();
+        let mut statuses = Vec::new();
+        if let Some(poisoner) = &player.poisoned_by {
+            statuses.push(token(StatusKind::Poisoned, Some(poisoner), "poisoner"));
+        }
+        if let Some(monk) = &player.protected_by {
+            statuses.push(token(StatusKind::Protected, Some(monk), "monk"));
+        }
+        for (fortune_teller, _) in self.red_herrings.iter().filter(|(_, h)| **h == player.id) {
+            statuses.push(token(
+                StatusKind::RedHerring,
+                Some(fortune_teller),
+                "fortuneteller",
+            ));
+        }
+        if let Some((_, butler)) = self.master.as_ref().filter(|(m, _)| *m == player.id) {
+            statuses.push(token(StatusKind::Master, Some(butler), "butler"));
+        }
+        if self.spent_virgins.contains(&player.id) || self.spent_slayers.contains(&player.id) {
+            statuses.push(token(StatusKind::AbilitySpent, None, own));
+        }
+        if player.life == Life::Dead && !player.vote_token {
+            statuses.push(token(StatusKind::DeadVoteUsed, None, own));
+        }
+        statuses
+    }
+
     pub fn view(&self) -> View {
+        let alive = u32::try_from(
+            self.players
+                .iter()
+                .filter(|p| p.life == Life::Alive)
+                .count(),
+        )
+        .unwrap_or(u32::MAX);
         View {
             players: self
                 .players
@@ -515,8 +567,24 @@ impl State {
                     alignment: player.alignment,
                     life: player.life,
                     poisoned_by: player.poisoned_by.clone(),
+                    statuses: self.statuses(player),
                 })
                 .collect(),
+            phase: self.phase_view(),
+            alive,
+            votes_needed: alive.div_ceil(2),
+            block: match self.phase {
+                Phase::Day(..) => self
+                    .today
+                    .about_to_die
+                    .as_ref()
+                    .map(|(player, votes)| Block {
+                        player: player.clone(),
+                        votes: *votes,
+                    }),
+                Phase::Start | Phase::Night(_) => None,
+            },
+            told: self.told.clone(),
         }
     }
 }

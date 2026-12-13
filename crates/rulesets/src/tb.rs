@@ -2373,6 +2373,90 @@ fn answer_nomination(
     }
 }
 
+/// The information `event` delivers, one record per player who received it,
+/// for the grimoire's view. Mechanical bookkeeping: no rule reads it.
+fn told(state: &State, event: &Event) -> Vec<Told> {
+    let to = |recipient: &PlayerId, character: &str| Told {
+        recipient: recipient.clone(),
+        character: CharacterId(String::from(character)),
+        phase: state.phase_view(),
+        event: event.clone(),
+    };
+    // Minion and Demon info is for each recipient's own character.
+    let own = |recipient: &PlayerId| {
+        let character = state
+            .player(recipient)
+            .map_or("", |p| p.character.0.as_str());
+        to(recipient, character)
+    };
+    match event {
+        Event::Phase(PhaseEvent::MinionInfoShown { minions, .. }) => {
+            minions.iter().map(own).collect()
+        }
+        Event::Phase(PhaseEvent::DemonInfoShown { demon, .. }) => vec![own(demon)],
+        Event::Phase(
+            PhaseEvent::Dusk { .. }
+            | PhaseEvent::Dawn { .. }
+            | PhaseEvent::NobodyDiedAnnounced { .. },
+        ) => Vec::new(),
+        Event::Empath(EmpathEvent::EmpathShown { empath, .. }) => vec![to(empath, "empath")],
+        Event::Spy(SpyEvent::SpyShownGrimoire { spy, .. }) => vec![to(spy, "spy")],
+        Event::Spy(
+            SpyEvent::SpyRegisteredAlignment { .. } | SpyEvent::SpyRegisteredCharacter { .. },
+        ) => Vec::new(),
+        Event::Chef(ChefEvent::ChefShown { chef, .. }) => vec![to(chef, "chef")],
+        Event::Chef(ChefEvent::ChefToldBeforehand { .. }) => Vec::new(),
+        Event::Investigator(
+            InvestigatorEvent::InvestigatorShown { investigator, .. }
+            | InvestigatorEvent::InvestigatorShownNoMinions { investigator },
+        ) => vec![to(investigator, "investigator")],
+        Event::Investigator(InvestigatorEvent::SpyRegisteredMinion { .. }) => Vec::new(),
+        Event::Washerwoman(WasherwomanEvent::WasherwomanShown { washerwoman, .. }) => {
+            vec![to(washerwoman, "washerwoman")]
+        }
+        Event::Librarian(
+            LibrarianEvent::LibrarianShown { librarian, .. }
+            | LibrarianEvent::LibrarianShownZero { librarian },
+        ) => vec![to(librarian, "librarian")],
+        Event::Imp(ImpEvent::NewImpShown { player }) => vec![to(player, "imp")],
+        Event::Imp(ImpEvent::ImpAttacked { .. } | ImpEvent::BecameTheImp { .. }) => Vec::new(),
+        Event::Undertaker(
+            UndertakerEvent::UndertakerShown { undertaker, .. }
+            | UndertakerEvent::UndertakerShownNothing { undertaker },
+        ) => vec![to(undertaker, "undertaker")],
+        Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperShown { ravenkeeper, .. }) => {
+            vec![to(ravenkeeper, "ravenkeeper")]
+        }
+        Event::Ravenkeeper(RavenkeeperEvent::RavenkeeperChose { .. }) => Vec::new(),
+        Event::ScarletWoman(ScarletWomanEvent::ScarletWomanShownDemon { player, demon }) => {
+            vec![to(player, &demon.0)]
+        }
+        Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon { .. }) => Vec::new(),
+        Event::FortuneTeller(FortuneTellerEvent::FortuneTellerShown { fortune_teller, .. }) => {
+            vec![to(fortune_teller, "fortuneteller")]
+        }
+        Event::FortuneTeller(
+            FortuneTellerEvent::RedHerringChosen { .. }
+            | FortuneTellerEvent::RedHerringEnded { .. }
+            | FortuneTellerEvent::FortuneTellerChose { .. },
+        ) => Vec::new(),
+        Event::Nomination(_)
+        | Event::Vote(_)
+        | Event::Execution(_)
+        | Event::Death(_)
+        | Event::Poisoner(_)
+        | Event::Recluse(_)
+        | Event::Monk(_)
+        | Event::Ability(_)
+        | Event::Butler(_)
+        | Event::Saint(_)
+        | Event::Virgin(_)
+        | Event::Slayer(_)
+        | Event::Mayor(_)
+        | Event::GameEnd(_) => Vec::new(),
+    }
+}
+
 impl Ruleset for Tb {
     const ID: &'static str = "tb";
     const VERSION: &'static str = "2026-12-11";
@@ -2391,6 +2475,8 @@ impl Ruleset for Tb {
     }
 
     fn apply(state: &mut State, entry: &EventEntry<Event>) {
+        let told = told(state, &entry.event);
+        state.told.extend(told);
         match &entry.event {
             Event::Phase(PhaseEvent::Dusk { night }) => {
                 state.phase = Phase::Night(*night);

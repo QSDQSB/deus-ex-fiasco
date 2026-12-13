@@ -66,6 +66,15 @@ pub trait Playable {
     /// Start a game. Nothing is resolved until the first [`Session::advance`].
     fn create(&self, config: GameConfig, setup: Value)
     -> Result<Box<dyn Session>, Vec<Diagnostic>>;
+    /// Resume a game from its history: `log` is exactly what
+    /// [`Session::log`] returned. A history that does not rebuild, or that the
+    /// game's own inputs would not reproduce, is refused with the reason.
+    fn restore(
+        &self,
+        config: GameConfig,
+        setup: Value,
+        log: Value,
+    ) -> Result<Box<dyn Session>, Vec<Diagnostic>>;
 }
 
 /// What one transition did, in JSON.
@@ -146,6 +155,36 @@ impl<R: JsonRuleset> Playable for Typed<R> {
         })?;
         let game = Game::<R>::create(config, setup)?;
         Ok(Box::new(TypedSession { game }))
+    }
+
+    fn restore(
+        &self,
+        config: GameConfig,
+        setup: Value,
+        log: Value,
+    ) -> Result<Box<dyn Session>, Vec<Diagnostic>> {
+        let invalid =
+            |message: String| vec![Diagnostic::new(DiagnosticCode::InvalidSetup, message)];
+        let setup: R::Setup = serde_json::from_value(setup).map_err(|error| {
+            invalid(format!(
+                "setup is not of the form this ruleset takes: {error}"
+            ))
+        })?;
+        let log: Vec<Entry<R>> = serde_json::from_value(log).map_err(|error| {
+            invalid(format!(
+                "the history is not of the form this ruleset writes: {error}"
+            ))
+        })?;
+        let session = TypedSession {
+            game: Game::<R>::rebuild(config, setup, log)?,
+        };
+        // Rebuilding folds the events as written; the audit also replays the
+        // inputs, so a history edited by hand is refused rather than trusted.
+        let found = session.audit();
+        if !found.is_empty() {
+            return Err(found.into_iter().flat_map(invalid).collect());
+        }
+        Ok(Box::new(session))
     }
 }
 

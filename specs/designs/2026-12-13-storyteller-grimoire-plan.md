@@ -38,10 +38,10 @@
 
 **Files:**
 - Modify: `crates/runtime/src/lib.rs`
-- Test: `crates/runtime/tests/restore.rs` (or the crate's existing test module)
+- Test: `crates/rulesets/tests/restore.rs` (the runtime cannot depend on the Trouble Brewing ruleset, so the test lives beside it)
 
 **Interfaces:**
-- Produces: `Playable::restore(&self, config: GameConfig, setup: Value, log: Value) -> Result<Box<dyn Session>, Vec<Diagnostic>>`, implemented with the kernel's `Game::rebuild` (`crates/engine/src/kernel.rs`). `log` is exactly what `Session::log()` returned.
+- Produces: `Playable::restore(&self, config: GameConfig, setup: Value, log: Value) -> Result<Box<dyn Session>, Vec<Diagnostic>>`, implemented with the kernel's `Game::rebuild` (`crates/engine/src/kernel.rs`), then the session's own `audit()`, so a history whose events the recorded inputs would not reproduce is refused too. `log` is exactly what `Session::log()` returned.
 
 - [ ] **Step 1: Write the failing tests** `restored_game_equals_the_original` (play the five-player example of `examples/` through `create` + `advance`; `restore` from its `log()`; assert equal `view()`, `pending()`, `state_version()`, and `audit()` empty) and `a_tampered_log_is_refused` (change one entry's sequence number; `restore` returns `Err`).
 - [ ] **Step 2:** Run `cargo test -p clocktower-runtime restore`; expect both to fail to compile (no `restore`).
@@ -60,6 +60,7 @@
 - `PlayerView` gains `statuses: Vec<Status>`, `Status { kind: StatusKind, by: Option<PlayerId>, character: CharacterId }` where `character` is the causing character (the Poisoner for Poisoned) and `StatusKind` is one of `Poisoned, Protected, RedHerring, Master, AbilitySpent, DeadVoteUsed`; `thinks` keeps the Drunk's belief.
 - `Told { recipient: PlayerId, character: CharacterId, phase: Phase, event: <the delivered event's JSON> }`, appended when an information event is delivered (Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller, Undertaker, Ravenkeeper, Minion info, Demon info, Spy's Grimoire, told new Demon).
 - These are mechanical (no new rule); they cite nothing and change no outcome. Existing fixtures match views as subsets, so they keep passing.
+- As built (JSON unchanged from the above): the Rust types are `PhaseView`, `PlayerStatus`, `StatusKind`, `Block`, `Told` (to avoid the kernel's `Status` and the state's `Phase`); `alive`, `votes_needed` and `Block.votes` are `u32`, like `VoteTallied`. `block` is shown by day only and stays on the executed player until dusk. Minion and Demon info give one `Told` per recipient with the recipient's own character; `ScarletWomanShownDemon` gives the new Demon's character; a Drunk's information names the Townsfolk ability it came from (`chef`), not `drunk`.
 
 - [ ] **Step 1: Write failing tests** in `tb_view.rs`, driving the five-player example: after night 1 the poisoned player's `statuses` contains `{kind: Poisoned, by: p4, character: poisoner}`; `phase` is `Night 1` before dawn and `Day 1` after `NominationsOpened`; after a vote on day 2, `block` is the nominee with its votes and `votes_needed` is 2 with 4 alive... (use the example's real numbers); `told` holds the Chef's and Empath's information after night 1 with the recipient.
 - [ ] **Step 2:** Run; expect failures.
