@@ -1,0 +1,84 @@
+id: tb.override.character-fortune-teller-during-night-one-refused
+title: During night 1, before the Fortune Teller's place, an override making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, is refused and the night goes on unchanged
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93), TB-FORTUNETELLER-RED-HERRING-SETUP and
+    the vocabulary; no implementation code was read and the engine was not
+    run. Five players (3/0/1/1, D75): p1 Soldier, p2 Mayor, p3 Empath, p4
+    Poisoner, p5 Imp; the game of
+    tb.abilities.new-character-first-night-chef-acts-at-its-place. Night 1:
+    with five players there is no Minion or Demon info, and the Poisoner
+    (投毒者) is the first of these characters in the first night's order
+    (zh-wiki-night-order, 首个夜晚), before the Fortune Teller (占卜师), so the
+    Poisoner's choice is pending and the Fortune Teller's place has not
+    passed. GEN-OVERRIDE-SET-CHARACTER, forbidden: "Making a player the
+    Fortune Teller, or the Drunk thinking they are the Fortune Teller, once
+    night 1 has begun (at any point of night 1, during a day, or during a
+    later night) is refused (INVALID_INPUT) and says why: no rule gives a new
+    Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup
+    step)." So making p1 the Fortune Teller is refused, though a Chef made at
+    this same moment is accepted (that fixture), and so is making p1 the Drunk
+    thinking they are the Fortune Teller (a Townsfolk no player has, so legal
+    but for the timing). The game is unchanged: the Poisoner chooses p2, and
+    the Empath p3 is asked next with one evil alive neighbour (p4), so 1
+    (TB-EMPATH-COUNT).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Decision kinds and cited rules of the Poisoner and the Empath as in tb.poisoner.first-night-choice-poisons and tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen.
+  - The refusals' explanations are diagnostic messages, not asserted; only the code is.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: mayor, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 1 has begun; the Fortune Teller's place is still ahead, but no Red Herring could be chosen.
+    override:
+      reason: The Storyteller rules that p1 is the Fortune Teller.
+      change: { type: SetCharacter, player: p1, character: fortuneteller }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: The Storyteller rules that p1 is the Drunk who thinks they are the Fortune Teller.
+      change: { type: SetCharacter, player: p1, character: drunk, thinks: fortuneteller }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing changed; the night goes on as it would have.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, clockwise: p4, counterclockwise: p2, options: [1] }
+      view:
+        players:
+          - { player: p1, character: soldier, thinks: null }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
