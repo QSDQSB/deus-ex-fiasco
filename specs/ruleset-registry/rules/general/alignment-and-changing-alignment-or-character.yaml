@@ -266,4 +266,6 @@
     - A win or loss for one player alone.
   interactions:
     - Who wins at the end of the game is the rule of how the game ends; a dead player wins or loses with their team (GEN-DEATH-WINS-WITH-TEAM).
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): no code of its own: a win is committed for an alignment (GameEnded), never one player, so a Saint's or Mayor's "you" is their team; its fixtures passed before this claim.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

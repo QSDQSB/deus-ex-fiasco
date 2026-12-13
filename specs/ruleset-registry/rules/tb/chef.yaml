@@ -57,7 +57,9 @@
     - Skipping dead players as the Empath does (TB-EMPATH-ALIVE-NEIGHBORS).
   interactions:
     - Part of TB-CHEF-PAIRS. chef.4 says the same of a Chef created mid-game.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): chef_turn walks every seat, dead or alive, with no skip; Travellers do not exist in this engine yet, so the "left the game" clause is not reachable; its fixtures passed before this claim.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-CHEF-ONE-ALIGNMENT-PER-READING
   ruleset: tb
