@@ -1,0 +1,90 @@
+id: tb.abilities.new-character-first-night-late-after-chef-told-beforehand-refused
+title: Once only the Chef's "told beforehand" question has been answered, making a player the Washerwoman, Librarian or Investigator, or the Drunk thinking they are the Investigator, is refused
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D100) and the vocabulary; no implementation code was
+    read and the engine was not run. The table and first steps of
+    tb.chef-recluse-between-evil-not-told-registers-good (six players,
+    3/1/1/1, D75): p1 Chef, p2 Imp, p3 Recluse, p4 Scarlet Woman, p5 Empath,
+    p6 Soldier. With the Recluse between two evil players, the Chef's
+    ChefToldBeforehand question is asked first
+    (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND); the Storyteller answers "not told",
+    and the Recluse's alignment registration for the Chef is then pending,
+    unanswered. The Washerwoman (洗衣妇), Librarian (图书管理员) and
+    Investigator (调查员) all sit before the Chef (厨师) on the first-night
+    side (zh-wiki-night-order, 首个夜晚, D26). D100 and
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, required: the change is refused
+    "once a decision of the ability of a character after that character's
+    place in the first night's order has been answered"; the same in
+    GEN-OVERRIDE-SET-CHARACTER, forbidden, and
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, required. The "told
+    beforehand" question is a decision of the Chef's ability (it is asked
+    under TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, as part of the Chef's
+    resolution) and it has been answered, so making p6 the Washerwoman, the
+    Librarian, the Investigator, or the Drunk thinking they are the
+    Investigator (a Townsfolk no player has) is refused, each leaving the game
+    unchanged.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "That the ChefToldBeforehand question counts as \"a decision of the ability\" of the Chef is read from the brief and from its being asked as part of the Chef's resolution (vocabulary/chef.rs); D100 names registrations explicitly but not this statement."
+  - "Prompts and events as in tb.chef-recluse-between-evil-not-told-registers-good; kinds and cited rules are not asserted there or here."
+  - "The refusals' explanations are diagnostic messages, not asserted; only the code is."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: Only the Chef's "told beforehand" question is answered.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: false }
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - note: The Washerwoman's place is before the Chef's, whose question was answered.
+    override:
+      reason: The Storyteller rules that p6 is the Washerwoman.
+      change: { type: SetCharacter, player: p6, character: washerwoman }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: The Storyteller rules that p6 is the Librarian.
+      change: { type: SetCharacter, player: p6, character: librarian }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: The Storyteller rules that p6 is the Investigator.
+      change: { type: SetCharacter, player: p6, character: investigator }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk thinking they are the Investigator, for the same reason.
+    override:
+      reason: The Storyteller rules that p6 is the Drunk who thinks they are the Investigator.
+      change: { type: SetCharacter, player: p6, character: drunk, thinks: investigator }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
