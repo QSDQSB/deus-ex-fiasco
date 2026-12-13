@@ -14,10 +14,9 @@ use http::Response;
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 
-/// Whether the engine's Trouble Brewing override vocabulary exists yet (plan
-/// task E3). Until it does, every change is refused by the engine anyway; the
-/// page disables Override and says why.
-pub const OVERRIDE_AVAILABLE: bool = false;
+/// Whether the page offers Override: the engine's Trouble Brewing override
+/// vocabulary exists (plan task E3, PR #68).
+pub const OVERRIDE_AVAILABLE: bool = true;
 
 /// The teams a game is set up from, in the order the setup lists them.
 /// Travellers are outside Phase 1 and are not offered.
