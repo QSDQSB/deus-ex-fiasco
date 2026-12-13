@@ -1,0 +1,88 @@
+id: tb.chef-dead-evil-neighbor-still-counted
+title: A Minion killed by override on night 1 before the Chef wakes still makes a pair with the alive Imp next to them, so the Chef is offered only 1
+ruleset: tb
+rules: [TB-CHEF-DEAD-NEIGHBORS-COUNT, TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75), seats 1 to 5: p1 Chef, p2 Imp, p3 Poisoner, p4 Soldier, p5
+    Empath. The game opens on CloseEyes for night 1 (D70); five players, so no
+    Minion or Demon info; first-night order (zh-wiki-night-order, 首个夜晚, D26)
+    Poisoner (投毒者), Chef (厨师), Empath (共情者). With the Poisoner's choice
+    pending, the Storyteller kills p3 by override (GEN-OVERRIDE-ACT, "At any
+    point at which no team has won"). GEN-OVERRIDE-SET-LIFE: Died citing no
+    rule; then no Scarlet Woman, no win (the Imp lives, four alive), and the
+    Poisoner has poisoned nobody yet, so nothing ends. The withdrawn choice is
+    asked again from the changed state (GEN-OVERRIDE-ACT), but the dead
+    Poisoner is not woken (GEN-DEATH-NOT-WOKEN), so the Chef is next.
+    TB-CHEF-DEAD-NEIGHBORS-COUNT (en-inferred-chef chef.3 with zh-wiki-chef,
+    规则细节, second bullet, "[[厨师]]的能力探查的是相邻玩家，且并未加“存活”这一附加条件"):
+    neighbors are counted alive or dead. Death does not change alignment, so
+    p2 (Imp) and p3 (dead Poisoner) are two neighboring evil players, one pair
+    (TB-CHEF-PAIRS); no other neighbors are both evil. The Chef is sober and
+    healthy and nobody can register falsely, so 1 is the only legal number
+    (D4) and 0, the count if the dead Poisoner were skipped or not counted, is
+    refused. Then the Empath.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Death does not change a player's alignment; no entry read says it does, and GEN-OVERRIDE-SET-LIFE lists no change of alignment among what follows a death.
+  - The re-asked decisions after the override skip the dead Poisoner, by GEN-DEATH-NOT-WOKEN, and go straight to the Chef.
+  - The kind and rule of the Chef's and Poisoner's decisions, the Poisoner's options and the rule ids cited by the Chef's event are not asserted, as in the existing Chef fixtures.
+  - The Empath's prompt is asserted only by type and player; its options are the Empath's rules. The fixture stops before dawn, so how p3's death is announced is not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: imp, p3: poisoner, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner dies by override before acting; the dead Poisoner is not woken, so the Chef is next.
+    override:
+      reason: The Storyteller rules that the Poisoner dies before acting tonight.
+      change: { type: SetLife, player: p3, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p3 }, rules: [] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [1] }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: poisoner, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: Skipping or not counting the dead Poisoner would give 0; it is refused.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }

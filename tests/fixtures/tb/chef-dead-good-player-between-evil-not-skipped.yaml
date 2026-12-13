@@ -1,0 +1,90 @@
+id: tb.chef-dead-good-player-between-evil-not-skipped
+title: A good player killed by override before night 1 still sits between the Imp and the Scarlet Woman, so they are not neighbors and the Chef is offered only 0
+ruleset: tb
+rules: [TB-CHEF-DEAD-NEIGHBORS-COUNT, TB-CHEF-PAIRS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    the pinned sources, specs/decisions.md, the vocabulary and existing
+    fixtures, never implementation code; the engine was not run. Five players
+    (3/0/1/1, D75), seats 1 to 5: p1 Chef, p2 Imp, p3 Virgin, p4 Scarlet
+    Woman, p5 Empath. The game opens on CloseEyes for night 1 (D70). Before
+    dusk the Storyteller kills p3 by override (GEN-OVERRIDE-ACT, "At any point
+    at which no team has won", as in
+    tb.override.character-first-night-character-before-night-one).
+    GEN-OVERRIDE-SET-LIFE: Died citing no rule; the Demon did not die, so the
+    Scarlet Woman does not become the Demon; the Imp lives with four alive, so
+    no win; the Virgin has no persistent effect to end. The withdrawn CloseEyes
+    is asked again (GEN-OVERRIDE-ACT). After dusk, five players so no Minion or
+    Demon info, and the Imp, Scarlet Woman and dead Virgin have no first-night
+    action, so the Chef (厨师) is first and the Empath (共情者) next
+    (zh-wiki-night-order, 首个夜晚, D26). TB-CHEF-DEAD-NEIGHBORS-COUNT
+    (en-inferred-chef chef.3 with zh-wiki-chef, 规则细节, second bullet,
+    "[[厨师]]的能力探查的是相邻玩家，且并未加“存活”这一附加条件"; required, "a dead
+    player is not skipped"; forbidden, "Skipping dead players as the Empath
+    does"): the pairs of neighbors are p1-p2, p2-p3, p3-p4, p4-p5 and p5-p1
+    (D61). p3 is good, so neither p2-p3 nor p3-p4 is an evil pair, and p2 and
+    p4 are not neighbors. No pair is evil: 0, the only legal number for a
+    sober and healthy Chef with nobody able to register falsely (TB-CHEF-PAIRS,
+    D4). 1, the count if the dead Virgin were skipped, is refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "A death by override before dusk of night 1 is accepted like any other (GEN-OVERRIDE-ACT, \"At any point\"); neither GEN-OVERRIDE-SET-LIFE nor any other entry read treats a death before the first night specially. The phase in the view is not asserted."
+  - The kind and rule of the Chef's decision and the rule ids cited by the Chef's event are not asserted, as in the existing Chef fixtures.
+  - The Empath's prompt is asserted only by type and player; its options are the Empath's rules. The fixture stops before dawn, so whether and when p3's death is announced is not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: imp, p3: virgin, p4: scarletwoman, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Virgin between the Imp and the Scarlet Woman dies by override before night 1.
+    override:
+      reason: The Storyteller rules that p3 is dead before the first night.
+      change: { type: SetLife, player: p3, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p3 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: virgin, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The dead Virgin still separates the Imp and the Scarlet Woman, so 0.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0] }
+  - note: Skipping the dead Virgin, as the Empath would, makes the Imp and the Scarlet Woman neighbors; 1 is refused.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5 }
