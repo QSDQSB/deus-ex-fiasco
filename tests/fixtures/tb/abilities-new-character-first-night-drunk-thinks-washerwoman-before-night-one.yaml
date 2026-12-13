@@ -1,0 +1,136 @@
+id: tb.abilities.new-character-first-night-drunk-thinks-washerwoman-before-night-one
+title: A player made the Drunk thinking they are the Washerwoman before night 1 is shown the Washerwoman, then on night 1 is woken with her prompt at her place, after the Poisoner and before the Empath
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-ACTS-AS-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D74, D99, D100, D101) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75), seats 1 to 5: p1 Soldier, p2 Virgin, p3
+    Empath, p4 Poisoner, p5 Imp. The game opens waiting for CloseEyes of
+    night 1 (D70). GEN-OVERRIDE-SET-CHARACTER, required: "Before night 1 a
+    player may be made any character of the script", and "`thinks` is given
+    exactly when the new character is the Drunk: a Townsfolk of the script
+    that is not another player's character" (no player is the Washerwoman).
+    So making p2 the Drunk thinking they are the Washerwoman is accepted:
+    CharacterOverridden from virgin to drunk with `thinks: washerwoman`,
+    citing no rule; the Virgin has no persistent effect to end; the Imp
+    lives; the player is shown "the character they now think they are and
+    their alignment" (ShowChange with the Washerwoman and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE); then CloseEyes again.
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, required: the Drunk thinking they
+    are the Washerwoman, made so before night 1, "who has no ability
+    (TB-DRUNK-IS-THE-DRUNK), is instead woken as that Townsfolk at its place
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK)"; the place is the Washerwoman's in the night
+    order (D74, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). Night 1, five
+    players, so no Minion or Demon info; the first-night side
+    (zh-wiki-night-order, 首个夜晚, D26) has 投毒者, then 洗衣妇, then 共情者
+    among these characters. So the Poisoner is asked first (it poisons p1);
+    then p2 is asked with WasherwomanLearns (TB-DRUNK-ACTS-AS-TOWNSFOLK, "with
+    that Townsfolk's prompt"). The Storyteller shows p3 and p1 as including
+    the Empath: of the Washerwoman's form ("1 of 2 players is a particular
+    Townsfolk"), a Townsfolk of the script, two different players, and not
+    the Drunk's own seat (D99), so accepted (TB-DRUNK-FALSE-INFO allows true
+    or false). Then the Empath p3, sober: alive neighbours p4 (clockwise,
+    D61, evil) and p2 (good: the Drunk's alignment is unchanged), so 1. Dawn:
+    nobody died; p2 is still the Drunk thinking they are the Washerwoman.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "\"Before night 1\" is read as before the dusk of night 1 (GEN-PHASE-DUSK), while CloseEyes for night 1 is pending."
+  - "The override is accepted although the setup then has an Outsider the 3/0/1/1 count did not provide; GEN-OVERRIDE-SET-CHARACTER allows \"any character of the script\" before night 1 and states no count check."
+  - "The options of the Drunk's WasherwomanLearns prompt are not asserted, nor its kind or cited rules, as in tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players; the answer and event are the Washerwoman's naming p2 as `washerwoman`."
+  - "Decision kinds and citations for CloseEyes, PoisonerChooses, EmpathLearns and ShowChange as in tb.abilities.new-character-first-night-chef-acts-at-its-place and tb.abilities.new-character-first-night-later-pending-withdrawn; the Poisoner's options are asserted in seat order as there."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Before night 1; the Storyteller makes the Virgin the Drunk who thinks they are the Washerwoman.
+    override:
+      reason: The Storyteller rules that p2 is the Drunk who thinks they are the Washerwoman.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: drunk, thinks: washerwoman }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: drunk, thinks: washerwoman, alignment: Good, life: Alive }
+          - { player: p3, character: empath }
+          - { player: p4, character: poisoner }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Night 1 begins; the Poisoner's place comes before the Washerwoman's.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: At the Washerwoman's place, the Drunk is woken with her prompt.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p2 }
+  - note: Then the Empath, whose place is after the Washerwoman's.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p2 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p1, character: empath } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p2, shown: { marked: p3, wrong: p1, character: empath } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, clockwise: p4, counterclockwise: p2, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p3, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2, character: drunk, thinks: washerwoman }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }

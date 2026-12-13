@@ -1,0 +1,142 @@
+id: tb.abilities.new-character-first-night-drunk-thinks-chef-acts-at-its-place
+title: A player made the Drunk thinking they are the Chef during night 1, before the Chef's place, is shown the change and is woken with the Chef's prompt at the Chef's place; the night then goes on in order
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md (D74, D100, D101) and the vocabulary;
+    no implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75), seats 1 to 5: p1 Soldier, p2 Mayor, p3 Empath, p4
+    Poisoner, p5 Imp. CloseEyes and Dusk (D70); five players, so no Minion or
+    Demon info; of these characters only the Poisoner (投毒者) and then the
+    Empath (共情者) have a first-night entry, and the Chef (厨师) sits between
+    them (zh-wiki-night-order, 首个夜晚, D26). So the Poisoner's choice is
+    pending, and no decision of a character after the Chef's place has been
+    answered. GEN-OVERRIDE-SET-CHARACTER, required: "During night 1, a player
+    may be made ... the Drunk thinking they are one, until a decision of the
+    ability of a character after that character's place in the first night's
+    order has been answered (D100)"; and "`thinks` is given exactly when the
+    new character is the Drunk: a Townsfolk of the script that is not another
+    player's character" (no player is the Chef). So making p1 the Drunk
+    thinking they are the Chef is accepted: CharacterOverridden from soldier
+    to drunk with `thinks: chef`, citing no rule (vocabulary/overrides.rs);
+    the Soldier has no persistent effect to end; the Imp lives; "Before
+    anything else is asked, the player is shown the character they now think
+    they are and their alignment" (ShowChange with the Chef and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE), and the withdrawn Poisoner's
+    choice is asked again (GEN-OVERRIDE-ACT). p1 is the Drunk and has no
+    ability (TB-DRUNK-IS-THE-DRUNK); GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
+    required: "the Drunk ... is instead woken as that Townsfolk at its place
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK)", and D74 / GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
+    put it at the Chef's place, not at once. TB-DRUNK-ACTS-AS-TOWNSFOLK: "The
+    Drunk is woken and asked exactly as the Townsfolk they think they are
+    would be, with that Townsfolk's prompt" (en-wiki-drunk, How to Run, "If
+    that character would wake to act at night, the Drunk wakes to act."). So
+    after ChangeShown the Poisoner is asked again; it poisons p2; then p1 is
+    asked with ChefLearns; then the Empath. The true count is 1 (p4 and p5
+    are the only evil neighbours); the Storyteller shows 0, which
+    TB-DRUNK-FALSE-INFO allows (en-wiki-drunk, Summary, "the Storyteller may
+    give them false information instead") and which a sober Chef could not be
+    shown, so it also shows p1 is not treated as the Chef. The Empath p3 is
+    sober; alive neighbours p4 (clockwise, D61, evil) and p2 (good; poisoning
+    is not an alignment), so 1. Dawn: nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The options of the Drunk's ChefLearns prompt are not asserted; the Chef's form (\"0, 1, 2, etc.\") does not bound them, as in tb.chef-drunk-thinks-chef-shown-false-number. Only that 0 is accepted is asserted."
+  - "The number shown to the Drunk is recorded with the Chef's event ChefShown naming p1 as `chef` (vocabulary/drunk.rs: the Drunk has no prompt, answer or event of its own)."
+  - "The Chef's decision and ChefShown are matched without kind or cited rules, as in tb.abilities.new-character-first-night-chef-acts-at-its-place; decision kinds and citations for CloseEyes, PoisonerChooses, EmpathLearns and ShowChange as in that fixture and tb.abilities.new-character-first-night-later-pending-withdrawn."
+  - "The Poisoner's options are asserted in seat order, as in the existing fixtures of this table."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: mayor, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 1, before the Chef's place; the Storyteller makes the Soldier the Drunk who thinks they are the Chef.
+    override:
+      reason: The Storyteller rules that p1 is the Drunk who thinks they are the Chef.
+      change: { type: SetCharacter, player: p1, character: drunk, thinks: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: soldier, to: drunk, thinks: chef }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: drunk, thinks: chef, alignment: Good, life: Alive }
+          - { player: p2, character: mayor }
+          - { player: p3, character: empath }
+          - { player: p4, character: poisoner }
+          - { player: p5, character: imp }
+  - note: The Drunk is not woken at once; the Poisoner, whose place comes first, is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: At the Chef's place, the Drunk is woken with the Chef's prompt.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1 }
+  - note: The true count is 1; the Drunk may be shown 0. Then the Empath.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 0 }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, clockwise: p4, counterclockwise: p2, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p3, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: chef }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }

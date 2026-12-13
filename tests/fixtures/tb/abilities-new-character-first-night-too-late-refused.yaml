@@ -14,11 +14,14 @@ provenance:
     图书管理员, 调查员, 厨师, 共情者, 占卜师, 管家: the Washerwoman, Librarian,
     Investigator and Chef all come before the Empath. Six players get no
     Minion or Demon info. Night 1: the Empath is shown 1 (p3 evil, p1 good),
-    so the Empath, a character after each of those four places, has acted, and
-    the Butler's choice is pending. GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
-    required: "A player made one of these characters during night 1 once a
-    character after its place has begun to act, during a day, or during a later
-    night: the change is refused (INVALID_INPUT) and says why"; the same as
+    so a decision of the Empath, a character after each of those four places,
+    has been answered, and the Butler's choice is pending.
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, required: "A player made one of
+    these characters during night 1 once a decision of the ability of a
+    character after that character's place in the first night's order has
+    been answered, a registration for it included (D100), during a day, or
+    during a later night: the change is refused (INVALID_INPUT) and says
+    why"; the same as
     GEN-OVERRIDE-SET-CHARACTER, forbidden, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
     required, "The engine refuses such a change and says why". So making p4
     the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking
@@ -35,7 +38,7 @@ provenance:
     1, during a day, or during a later night) is refused").
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "No override is made while the Empath's own decision is pending: whether a character whose decision is pending but unanswered \"has begun to act\" is not stated, so that moment is not asserted either way."
+  - "No override is made while the Empath's own decision is pending. D100 now states that case: a decision that is pending but unanswered does not count, the override withdraws it and it is asked again after the new character has acted; it is asserted in tb.abilities.new-character-first-night-later-pending-withdrawn, not here."
   - "Decision kinds and cited rules of the Empath and the Butler as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen; the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler.chooses-same-master-two-nights."
   - The refusals' explanations are diagnostic messages, not asserted; only the code is.
 players:

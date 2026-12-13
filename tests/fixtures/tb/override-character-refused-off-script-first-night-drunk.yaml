@@ -1,5 +1,5 @@
 id: tb.override.character-refused-off-script-first-night-drunk
-title: After night 1 has begun, an override making a player a character outside the script, a Traveller, a character with a first-night ability, or the Drunk with a missing or illegal belief, is refused and changes nothing
+title: During day 1, an override making a player a character outside the script, a Traveller, a character with a first-night ability, or the Drunk with a missing or illegal belief, is refused and changes nothing
 ruleset: tb
 rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT]
 provenance:
@@ -16,10 +16,15 @@ provenance:
     nothing (GEN-OVERRIDE-ACT, "A refused override changes nothing"):
     the Zombuul, a character outside Trouble Brewing, and the Scapegoat, a
     Traveller ("a character outside it, or a Traveller, is refused"); the
-    Washerwoman, Librarian, Investigator, Chef and Fortune Teller ("Once night
-    1 has begun, making a player the Washerwoman, Librarian, Investigator,
-    Chef or Fortune Teller, or the Drunk thinking they are one, is refused");
-    the Drunk with no `thinks`, thinking they are the Investigator, the
+    Washerwoman, Librarian, Investigator and Chef ("Making a player the
+    Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they
+    are one, during night 1 once a decision of the ability of a character
+    after that character's place in the first night's order has been
+    answered, a registration for it included (D100), during a day, or during
+    a later night, is refused"), and the Fortune Teller ("Making a player the
+    Fortune Teller, or the Drunk thinking they are the Fortune Teller, once
+    night 1 has begun (at any point of night 1, during a day, or during a
+    later night) is refused"); the Drunk with no `thinks`, thinking they are the Investigator, the
     Soldier (p1's character), or the Butler (an Outsider), and the Slayer with
     a `thinks` ("`thinks` is given exactly when the new character is the
     Drunk: a Townsfolk of the script that is not another player's character;
