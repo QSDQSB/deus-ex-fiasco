@@ -13,8 +13,47 @@ Run with SIM_DIR set to the run directory holding setup.json.
   st.py spyfake 'TEXT'      before answering ShowSpyGrimoire with False: the false Grimoire the Spy is shown
   st.py deliver            what each player newly learnt since the last delivery (point-in-time), as JSON
   st.py sync                rewrite players/pN.md and public.md from the engine
+The deterministic driver (each prints one JSON object; JSON arguments may be '-' to read stdin):
+  st.py asks                answer clerical steps, deliver, then list who is woken tonight to choose (asks in Chinese)
+  st.py night CHOICES       run the night with the players' choices {"3": [7], "9": [1, 2]}; stops at
+                            {status: decide|reask|day|over|stopped}
+  st.py day INTENTS         resolve the day from the players' intents (README); stops at {status: night|decide|over|stopped}
+  st.py minutes             the public minutes of every day so far, engine boilerplate dropped
+  st.py selftest            check the vote resolution (no server needed)
 """
 import json, os, re, sys, urllib.request
+
+def resolve_voters(nominee, may_vote, alive, intents):
+    """Who raises a hand on `nominee` (a seat number), from the intents keyed by seat number:
+    a living player votes if the nominee is in voteFor, and with onlyIfVotes P only if P votes too
+    (least fixed point, so a cycle of conditions raises no hand); a dead player votes only on deadVoteOn.
+    Only players in the engine's may_vote are considered."""
+    sure, cond = set(), {}
+    for v in may_vote:
+        it = intents.get(v[1:]) or {}
+        if v not in alive:
+            if it.get("deadVoteOn") == nominee: sure.add(v)
+        elif nominee in (it.get("voteFor") or []):
+            if it.get("onlyIfVotes"): cond[v] = f"p{it['onlyIfVotes']}"
+            else: sure.add(v)
+    votes, grew = set(sure), True
+    while grew:
+        grew = False
+        for v, p in cond.items():
+            if v not in votes and p in votes: votes.add(v); grew = True
+    return sorted(votes, key=lambda p: int(p[1:]))
+
+if sys.argv[1:2] == ["selftest"]:
+    I = {"1": {"voteFor": [5]}, "2": {"voteFor": [5], "onlyIfVotes": 3}, "3": {"voteFor": [5], "onlyIfVotes": 1},
+         "4": {"voteFor": [5], "onlyIfVotes": 6}, "6": {"voteFor": [5], "onlyIfVotes": 4},
+         "7": {"deadVoteOn": 5}, "8": {"deadVoteOn": 9, "voteFor": [5]}, "9": {"voteFor": [5]}}
+    alive = {"p1", "p2", "p3", "p4", "p6", "p9"}
+    may = ["p1", "p2", "p3", "p4", "p6", "p7", "p8"]  # p9 may not vote
+    assert resolve_voters(5, may, alive, I) == ["p1", "p2", "p3", "p7"], resolve_voters(5, may, alive, I)
+    assert resolve_voters(9, may, alive, I) == ["p8"]
+    assert resolve_voters(5, may, alive, dict(I, **{"1": {}})) == ["p7"]  # the chain 2 <- 3 <- 1 falls with 1
+    print("ok"); sys.exit(0)
+
 # The run directory (setup.json, delivered.json, requests.log) is $SIM_DIR, never the repository.
 D = os.environ["SIM_DIR"]; API = "http://127.0.0.1:7878"
 def call(method, path, body=None):
@@ -115,6 +154,201 @@ def post(path, body):
     code, out = call("POST", path, body)
     if code != 200: print("HTTP", code, json.dumps(out, ensure_ascii=False)[:1500])
     s = st(); sync(s); status(s)
+def deliver():
+    """What each player has newly seen or been told since the last delivery, point-in-time; marks it delivered."""
+    s = st(); cz = names(s); setup = json.load(open(f"{D}/setup.json")); path = f"{D}/delivered.json"
+    done = json.load(open(path)) if os.path.exists(path) else {"public": 0, "told": {}, "intro": False}
+    pub = []
+    phase = "开局"
+    for e in s["log"]:
+        if e["kind"] == "event":
+            ev = e["event"]; t = S["events"].get(ev["type"], {})
+            if ev["type"] == "Dusk": phase = f"第{ev['night']}夜"
+            if ev["type"] == "Dawn": phase = f"第{ev['night']}天"
+            if t.get("channel") == "public": pub.append(f"[{phase}] {render(ev, cz)}")
+    out = {"public": pub[done["public"]:], "private": {}}
+    told = {}; snaps = json.load(open(f"{D}/spy_snapshots.json")) if os.path.exists(f"{D}/spy_snapshots.json") else []; k = 0
+    for t in s["view"].get("told", []):
+        line = f"[{phase_zh(t['phase'])}] {render(t['event'], cz)}"
+        if t["event"].get("type") == "SpyShownGrimoire":
+            line += "：\n" + (snaps[k] if k < len(snaps) else "（快照缺失）"); k += 1
+        told.setdefault(t["recipient"], []).append(line)
+    for p in s["players"]:
+        pid = p["id"]; n = pid[1:]; new = []
+        if not done["intro"]:
+            ch = setup["characters"][pid]; shown = next((d["townsfolk"] for d in setup.get("drunk", []) if d["player"] == pid), ch)
+            ab = next(c["ability_zh"] for c in s["characters"] if c["id"] == shown)
+            team = "邪恶" if shown in ("imp", "spy", "poisoner", "scarletwoman", "baron") else "善良"
+            new.append(f"[开局] 说书人告诉你：你是{n}号，角色是{cz[shown]}（{team}阵营）。能力：{ab}")
+        mine = told.get(pid, []); new += mine[done["told"].get(pid, 0):]; done["told"][pid] = len(mine)
+        if new: out["private"][n] = new
+    done["public"] = len(pub); done["intro"] = True
+    json.dump(done, open(path, "w")); return out
+
+# ---- The deterministic driver (asks, night, day, minutes): clerical steps are answered here, judgement is left to the Storyteller.
+# Confirmations with nothing to choose. Any other DeliveryConfirmation stops as a decision rather than be guessed.
+CLERICAL = {"CloseEyes": "EyesClosed", "ShowMinionInfo": "MinionInfoShown", "UndertakerShowNothing": "UndertakerShownNothing",
+            "ShowNewImp": "NewImpShown", "ShowScarletWomanDemon": "ScarletWomanShownDemon", "AnnounceWin": "WinAnnounced",
+            "ShowChange": "ChangeShown"}
+# A player's own night choice: prompt type -> (field naming the player, answer type).
+CHOOSER = {"PoisonerChooses": ("poisoner", "PoisonerChose"), "MonkChooses": ("monk", "MonkChose"),
+           "ImpChooses": ("imp", "ImpAttacked"), "ButlerChooses": ("butler", "ButlerChose"),
+           "FortuneTellerChooses": ("fortune_teller", "FortuneTellerChose"), "RavenkeeperChooses": ("ravenkeeper", "RavenkeeperChose")}
+# Answer shapes of the Storyteller's decisions (crates/rulesets/src/tb/vocabulary/), so the Storyteller need not look them up.
+ANSWERS = {
+    "ShowDemonInfo": '{"type":"DemonInfoShown","bluffs":[3 character ids from options]}',
+    "ChooseRedHerring": '{"type":"RedHerringChosen","player":"pN"}',
+    "ChefToldBeforehand": '{"type":"ChefToldBeforehand","told":true|false}',
+    "ChefLearns": '{"type":"ChefShown","number":N}',
+    "EmpathLearns": '{"type":"EmpathShown","number":N}',
+    "FortuneTellerLearns": '{"type":"FortuneTellerShown","result":one of options}',
+    "InvestigatorLearns": '{"type":"InvestigatorShown","shown":TWO} or {"type":"InvestigatorShownNoMinions"}',
+    "LibrarianLearns": '{"type":"LibrarianShown","shown":TWO} or {"type":"LibrarianShownZero"}',
+    "WasherwomanLearns": '{"type":"WasherwomanShown","shown":TWO}',
+    "UndertakerLearns": '{"type":"UndertakerShown","character":one of options}',
+    "RavenkeeperLearns": '{"type":"RavenkeeperShown","character":one of options}',
+    "ShowSpyGrimoire": '{"type":"SpyShownGrimoire","shown":one of options}; before showing a false Grimoire run st.py spyfake \'TEXT\'',
+    "SpyMinionRegistration": '{"type":"SpyRegisteredMinion","registered":one of options}',
+    "SpyAlignmentRegistration": '{"type":"SpyRegisteredAlignment","alignment":one of options}',
+    "SpyCharacterRegistration": '{"type":"SpyRegisteredCharacter","character":one of options}',
+    "RecluseAlignmentRegistration": '{"type":"RecluseRegisteredAlignment","alignment":one of options}',
+    "RecluseCharacterRegistration": '{"type":"RecluseRegisteredCharacter","character":one of options}',
+    "MayorWouldDie": '{"type":"MayorDies"} or {"type":"SubstituteDies","player":one of options}',
+    "ChooseNewImp": '{"type":"NewImpChosen","player":one of options}',
+    "ChooseDeathTriggerTiming": '{"type":"DeathTriggerTimingChosen","timing":"AtOnce"|"AtNightOrderPlace"}',
+    "PendingAtWin": '{"type":"ResolvePendingFirst"} or {"type":"EndNow"}',
+}
+ANSWERS = {k: v.replace("TWO", '{"marked":an option\'s marked,"wrong":any other player,"character":one of that option\'s characters}')
+           for k, v in ANSWERS.items()}
+ASK = {"poisoner": "请选择一名玩家：他今晚和明天白天中毒。", "monk": "请选择一名除你以外的玩家：他今晚不会被恶魔杀死。",
+       "imp": "请选择一名玩家：他今晚死亡（你也可以选择自己）。", "butler": "请选择一名除你以外的玩家作为你的主人：明天你只能在主人投票时投票。",
+       "fortuneteller": "请选择两名玩家：我会告诉你他们之中是否有恶魔。",
+       "ravenkeeper": "如果你今晚死亡，你会被唤醒并选择一名玩家，得知他的角色。现在先告诉我：如果你今晚死亡，你选择谁？"}
+NOT_NIGHT_1 = {"monk", "imp", "ravenkeeper"}
+MINUTES = {"DeathAnnounced", "ExecutionAnnounced", "NobodyDiedAnnounced", "Nominated", "VoteTallied", "AboutToDie",
+           "NoLongerAboutToDie", "NominatorExecutedByVirgin", "SlayerChose", "SlayerClaimWithoutAbility", "NothingHappened", "WinAnnounced"}
+
+def emit(x): print(json.dumps(x, ensure_ascii=False)); sys.exit(0)
+def arg_json(x): return json.load(sys.stdin) if x == "-" else json.loads(x)
+def pending(s): return s["pending"][0] if s["pending"] else None
+def submit(s, d, answer):
+    """Answer decision d: None if the engine accepted it, else its diagnostics."""
+    code, r = call("POST", "/api/answer", {"decision": d["id"], "stateVersion": s["stateVersion"], "answer": answer})
+    rep = r.get("report") or {}
+    return None if code == 200 and rep.get("accepted") else (rep.get("diagnostics") or [r])
+def tpl(text, obj, cz):
+    def get(path):
+        x = obj
+        for k in path.split("."): x = x.get(k) if isinstance(x, dict) else None
+        return fmt(x, cz, path.split(".")[-1]) if x is not None else "—"
+    return re.sub(r"\{([\w.]+)\}", lambda m: get(m.group(1)), text)
+def decide(s, d):
+    cz = names(s); p = d["prompt"]
+    emit({"status": "decide", "decision": {"id": d["id"], "kind": d["kind"], "rule": d.get("rule"),
+          "text": tpl(S["prompts"].get(p["type"], {}).get("zh", p["type"]), p, cz)},
+          "prompt": {k: x for k, x in p.items() if k != "options"}, "options": p.get("options"), "answer": ANSWERS.get(p["type"], "see crates/rulesets/src/tb/vocabulary/"),
+          "grimoire": grimoire_text(s, cz)})
+def stop(s, why=None, d=None):
+    """No decision left: the game is over, or the engine stopped (or refused a clerical answer)."""
+    rep = s["report"]
+    if rep.get("outcome") and not why: emit({"status": "over", "winner": rep["outcome"]})
+    emit({"status": "stopped", "engine_status": rep.get("status"), "decision": d, "diagnostics": why or rep.get("diagnostics")})
+def clerical(s, d):
+    """Answer d if it is a clerical step; True if it was."""
+    t = d["prompt"]["type"]
+    if d["kind"] in ("PhaseControl", "DeliveryConfirmation") and t in CLERICAL:
+        why = submit(s, d, {"type": CLERICAL[t]})
+        if why: stop(s, why, d)
+        return True
+    return False
+def thinks(p): return p.get("thinks") or p["character"]
+def asks():
+    """Answer clerical steps up to the first decision that is not clerical, deliver, and list tonight's asks."""
+    while True:
+        s = st(); d = pending(s)
+        if d is None or d["prompt"]["type"] in ("AnnounceWin", "OpenNominations") or not clerical(s, d): break
+    v = s["view"]; night = v["phase"].get("number") if v["phase"]["kind"] == "Night" else None
+    ask = [] if night is None else [{"player": int(p["player"][1:]), "as": thinks(p), "ask": ASK[thinks(p)]}
+           for p in v["players"] if p["life"] == "Alive" and thinks(p) in ASK and not (night == 1 and thinks(p) in NOT_NIGHT_1)]
+    return {"night": night, "asks": ask, "delivery": deliver()}
+def minutes(s=None):
+    """Each day's public minutes with engine boilerplate dropped, {day: [lines]}; the night's deaths open the day."""
+    s = s or st(); cz = names(s); days, day = {}, 0
+    for e in s["log"]:
+        if e["kind"] != "event": continue
+        ev = e["event"]
+        if ev["type"] == "Dawn": day = ev["night"]
+        if ev["type"] in MINUTES: days.setdefault(str(day), []).append(render(ev, cz))
+    return days
+def night(choices):
+    """Run the night with the players' choices; stop at the first thing only a person can supply."""
+    choices = {str(k): (v if isinstance(v, list) else [v]) for k, v in choices.items()}
+    while True:
+        s = st(); d = pending(s)
+        if d is None: stop(s)
+        t = d["prompt"]["type"]
+        if clerical(s, d): continue
+        if t in ("OpenNominations", "NominationsOpen", "RecordVote"): emit({"status": "day"})
+        if d["kind"] == "PlayerAction" and t in CHOOSER:
+            field, kind = CHOOSER[t]; n = d["prompt"][field][1:]; c = choices.get(n)
+            ask = ASK[field.replace("_", "")]; need = 2 if kind == "FortuneTellerChose" else 1
+            if not c or len(c) != need: emit({"status": "reask", "player": int(n), "ask": ask, "reason": f"需要{need}名玩家，收到：{c}"})
+            ans = {"type": kind, "players": [f"p{x}" for x in c]} if need == 2 else {"type": kind, "target": f"p{c[0]}"}
+            why = submit(s, d, ans)
+            if why: emit({"status": "reask", "player": int(n), "ask": ask, "reason": "引擎拒绝了这个选择：" + "；".join(x.get("message", str(x)) for x in why)})
+            continue
+        decide(s, d)
+def day(intents):
+    """Resolve the day: Slayer shots in seat order, then nominations from a seat that rotates with the day, votes from the intents.
+    Safe to run again after a decide stop: what was already tried today is kept in day_state.json."""
+    intents = {str(k): v for k, v in intents.items()}
+    path = f"{D}/day_state.json"; ds = json.load(open(path)) if os.path.exists(path) else {}
+    def save(): json.dump(ds, open(path, "w"))
+    while True:
+        s = st(); d = pending(s); v = s["view"]
+        if d is None: stop(s)
+        t = d["prompt"]["type"]; n = len(s["players"])
+        if v["phase"]["kind"] == "Day" and ds.get("day") != v["phase"]["number"]:
+            ds = {"day": v["phase"]["number"], "shot": [], "tried": [], "log": []}; save()
+        dn = ds.get("day"); log = ds.get("log", [])
+        if t == "CloseEyes":
+            clerical(s, d)
+            emit(dict({"status": "night", "day": dn, "log": log, "minutes": minutes().get(str(dn), [])}, **asks()))
+        if t == "AnnounceWin":
+            clerical(s, d); s = st()
+            emit({"status": "over", "winner": s["report"].get("outcome"), "day": dn, "log": log,
+                  "minutes": minutes(s).get(str(dn), []), "delivery": deliver()})
+        if clerical(s, d): continue
+        if t == "OpenNominations":
+            k = next((k for k in sorted(intents, key=int) if intents[k].get("slayerShot") and k not in ds["shot"]), None)
+            if k is None:
+                why = submit(s, d, {"type": "OpenNominations"})
+                if why: stop(s, why, d)
+                continue
+            ds["shot"].append(k); save()
+            why = submit(s, d, {"type": "SlayerShot", "player": f"p{k}", "target": f"p{intents[k]['slayerShot']}"})
+            log.append({"slayerShot": [int(k), intents[k]["slayerShot"]], "refused": why}); save()
+            continue
+        if t == "NominationsOpen":
+            p = d["prompt"]; order = [str((dn - 1 + i) % n + 1) for i in range(n)]
+            k = next((k for k in order if intents.get(k, {}).get("nominate") and k not in ds["tried"]
+                      and f"p{k}" in p["nominators"] and f"p{intents[k]['nominate']}" in p["nominees"]), None)
+            if k is None:
+                why = submit(s, d, {"type": "CloseNominations"})
+                if why: stop(s, why, d)
+                continue
+            ds["tried"].append(k); save()
+            why = submit(s, d, {"type": "Nominated", "nominator": f"p{k}", "nominee": f"p{intents[k]['nominate']}"})
+            log.append({"nominator": int(k), "nominee": intents[k]["nominate"], "refused": why}); save()
+            continue
+        if t == "RecordVote":
+            p = d["prompt"]; alive = {x["player"] for x in v["players"] if x["life"] == "Alive"}
+            voters = resolve_voters(int(p["nominee"][1:]), p["may_vote"], alive, intents)
+            why = submit(s, d, {"type": "Voted", "voters": voters})
+            if why: stop(s, why, d)
+            log.append({"votesOn": int(p["nominee"][1:]), "voters": [int(x[1:]) for x in voters]}); save()
+            continue
+        decide(s, d)
 a = sys.argv[1:]
 if a[0] == "new":
     setup = json.load(open(f"{D}/setup.json")); code, out = call("POST", "/api/new", dict(setup, players=len(setup["characters"])))
@@ -147,33 +381,9 @@ elif a[0] == "say":
 elif a[0] == "public": print(sync(only="public"))
 elif a[0] == "me": print(sync(only="p" + a[1].lstrip("p")))
 elif a[0] == "sync": sync(); print("ok")
-elif a[0] == "deliver":
-    # What each player has newly seen or been told since the last delivery, point-in-time.
-    s = st(); cz = names(s); setup = json.load(open(f"{D}/setup.json")); path = f"{D}/delivered.json"
-    done = json.load(open(path)) if os.path.exists(path) else {"public": 0, "told": {}, "intro": False}
-    pub = []
-    phase = "开局"
-    for e in s["log"]:
-        if e["kind"] == "event":
-            ev = e["event"]; t = S["events"].get(ev["type"], {})
-            if ev["type"] == "Dusk": phase = f"第{ev['night']}夜"
-            if ev["type"] == "Dawn": phase = f"第{ev['night']}天"
-            if t.get("channel") == "public": pub.append(f"[{phase}] {render(ev, cz)}")
-    out = {"public": pub[done["public"]:], "private": {}}
-    told = {}; snaps = json.load(open(f"{D}/spy_snapshots.json")) if os.path.exists(f"{D}/spy_snapshots.json") else []; k = 0
-    for t in s["view"].get("told", []):
-        line = f"[{phase_zh(t['phase'])}] {render(t['event'], cz)}"
-        if t["event"].get("type") == "SpyShownGrimoire":
-            line += "：\n" + (snaps[k] if k < len(snaps) else "（快照缺失）"); k += 1
-        told.setdefault(t["recipient"], []).append(line)
-    for p in s["players"]:
-        pid = p["id"]; n = pid[1:]; new = []
-        if not done["intro"]:
-            ch = setup["characters"][pid]; shown = next((d["townsfolk"] for d in setup.get("drunk", []) if d["player"] == pid), ch)
-            ab = next(c["ability_zh"] for c in s["characters"] if c["id"] == shown)
-            team = "邪恶" if shown in ("imp", "spy", "poisoner", "scarletwoman", "baron") else "善良"
-            new.append(f"[开局] 说书人告诉你：你是{n}号，角色是{cz[shown]}（{team}阵营）。能力：{ab}")
-        mine = told.get(pid, []); new += mine[done["told"].get(pid, 0):]; done["told"][pid] = len(mine)
-        if new: out["private"][n] = new
-    done["public"] = len(pub); done["intro"] = True
-    json.dump(done, open(path, "w")); print(json.dumps(out, ensure_ascii=False))
+elif a[0] == "deliver": print(json.dumps(deliver(), ensure_ascii=False))
+elif a[0] == "asks": print(json.dumps(asks(), ensure_ascii=False))
+elif a[0] == "night": night(arg_json(a[1]))
+elif a[0] == "day": day(arg_json(a[1]))
+elif a[0] == "minutes": print(json.dumps(minutes(), ensure_ascii=False))
+else: sys.exit(__doc__)
