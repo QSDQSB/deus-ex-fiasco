@@ -84,7 +84,8 @@
     - It gives a reason that is not blank; otherwise it is refused (INVALID_INPUT).
     - Every decision pending before it is withdrawn, and the engine asks again from the changed state.
     - The event recording the change cites no rule and is caused by the override entry; every event the rules then require cites its rules and is caused by the override entry too (D93).
-    - A status set by override lasts until another override changes it; no rule ends it (D93).
+    - A poisoning or protection set by override lasts until another override ends it; no rule ends it (D93). A character, alignment or life set by override is the actual state like any other, and later rules may change it (the Imp kills a revived player; a Minion made by override becomes the Imp).
+    - The override carries the rules whose outcome it replaced, if any (`replaces`, D38, D54); they are recorded with it and must be registered rules.
   forbidden:
     - An override naming a player who is not in the game (INVALID_INPUT).
     - An override that changes nothing, such as setting a status a player already has (INVALID_INPUT).
@@ -104,7 +105,8 @@
   required:
     - The new character is a character of the script (D84); a character outside it, or a Traveller, is refused (INVALID_INPUT).
     - "`thinks` is given exactly when the new character is the Drunk: a Townsfolk of the script that is not another player's character (TB-DRUNK-SETUP, TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY); otherwise the override is refused (INVALID_INPUT). A player who was the Drunk and becomes another character no longer thinks they are anything else."
-    - "The change is recorded as CharacterOverridden with the old and new character and what the player now thinks they are. Their alignment, life, drunkenness and poisoning are not changed by it (GEN-ABILITY-NEW-CHARACTER, GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER)."
+    - "The change is recorded as CharacterOverridden with the old and new character and what the player now thinks they are. Their alignment, life and poisoning are not changed by it, nor drunkenness from any cause other than being the Drunk (GEN-ABILITY-NEW-CHARACTER, GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER)."
+    - "A player who stops being the Drunk is no longer drunk, and their new ability works; one who becomes the Drunk is drunk (D95, TB-DRUNK-IS-THE-DRUNK)."
     - "If afterwards no alive player's actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-GOOD-WINS), and nothing else follows (D72)."
     - "Otherwise the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
     - "A once-per-game ability of the new character is not spent, even if the player had spent one before (GEN-ABILITY-NEW-CHARACTER)."
@@ -168,11 +170,11 @@
     - "A death by override during a day that does not end the game is not announced by the engine: no rule says when a death by day that is neither an execution nor the Slayer's kill is made public (GEN-DEATH-ANNOUNCED-NOT-HOW leaves the when to the phases). The Storyteller announces it as they judge."
   forbidden:
     - Killing a dead player or reviving an alive one (INVALID_INPUT).
-    - "Killing a player when that would leave fewer than two alive: the override is refused (INVALID_INPUT) with the reason GEN-END-EVIL-WINS gives for such a death."
     - "Killing the Demon during a night when the Scarlet Woman would become the Demon is refused (INVALID_INPUT) and says why: when she is told and whether she acts that night are settled only for the Imp killing themself (TB-SCARLETWOMAN-IMP-KILLS-SELF, TB-IMP-NEW-IMP-WAITS). By day she becomes the Demon and is told that night (TB-SCARLETWOMAN-TOLD-NEW-DEMON)."
     - "Reviving a player during a night is refused (INVALID_INPUT) and says why: a player alive again during a night is announced at dawn (GEN-PHASE-DAWN-ANNOUNCE), and that announcement is not implemented. By day nothing announces it."
   interactions:
     - "The Imp killed by override is not the Imp's own attack, so TB-IMP-SELF-KILL does not apply: with five or more alive before the death and the Scarlet Woman alive and healthy, she becomes the Imp; otherwise, with no other alive Demon, good wins."
+    - "A death that leaves two alive makes evil win (GEN-END-EVIL-WINS), or, if it is the last Demon's, both conditions are met and good wins (GEN-END-BOTH-MET). A death that would leave fewer than two alive cannot be overridden: two alive means evil has already won, and no override is accepted after a win (GEN-OVERRIDE-ACT)."
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
