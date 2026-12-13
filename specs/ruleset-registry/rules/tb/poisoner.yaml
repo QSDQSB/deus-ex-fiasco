@@ -155,8 +155,27 @@
   interactions:
     - An exception to TB-POISONER-POISONS.
   # Implementer's note (2026-12-13): the choice is recorded as usual (citing this rule too) and marked resolved at once, so no PoisonedByPoisoner follows, and it stays so if the Poisoner is healthy again before dusk. In Trouble Brewing the Poisoner can only be poisoned (by override), never drunk.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.poisoner.poisoned-by-override-choice-poisons-nobody,
+      tb.poisoner.poisoned-choice-stays-wasted-after-healthy and
+      tb.poisoner.poisoned-chooses-self-not-poisoned-by-choice, and compared
+      them with zh-wiki-poisoner (提示标记, 中毒, 放置时机 and 放置条件, "若此时投毒者醉酒中毒，不放置该标记。"),
+      its inferred English (en-inferred-poisoner poisoner.1) and en-wiki-states
+      ("Do not tell them they are drunk or poisoned!"; "the ability is
+      wasted"): the Poisoner poisoned by override is asked with the same
+      options on nights 1 and 2 and the choice is recorded, with no
+      PoisonedByPoisoner and no other event (so nothing tells the Poisoner);
+      the Soldier chosen twice survives the Imp; the Virgin chosen stays
+      unpoisoned after the Poisoner is made healthy by day and executes her
+      Townsfolk nominator; a self-choice adds no poisoning and nothing ends at
+      dusk. Not reachable in Trouble Brewing, so not covered: a drunk Poisoner.
+      PoisonerChose's cited rules are not asserted. Unbuilt: no shell, so the
+      fixtures were not run for this promotion.
 
 - id: TB-POISONER-CHOOSES-SELF
   ruleset: tb

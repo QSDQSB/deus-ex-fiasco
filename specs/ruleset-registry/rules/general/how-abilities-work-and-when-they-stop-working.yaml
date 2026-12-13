@@ -332,8 +332,22 @@
   forbidden:
     - Adding or removing characters, or changing the setup, because of a bracketed part gained mid-game.
   # Implementer's note (2026-12-13): the setup counts, the only bracketed part in Trouble Brewing (the Baron's), are checked only at setup; a character change mid-game changes no setup; its fixture passed before this claim.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.square-brackets-baron-mid-game-adds-no-outsiders
+      and compared it with en-wiki-abilities ("that portion of the ability has
+      no effect. Square brackets indicate a different game setup") and
+      zh-wiki-important-details (二、7, 方括号能力): the Soldier made the Baron on
+      day 1 commits only CharacterOverridden and its showing, and the view on
+      day 1 and at night 2 holds the same five characters, no Outsider added
+      and no Townsfolk removed. Not covered: a change before the dusk of night
+      1, which the fixture leaves out because no entry says whether that is
+      still setup. Unbuilt: no shell, so the fixture was not run for this
+      promotion.
 
 - id: GEN-ABILITY-OVER-CORE-RULES
   ruleset: tb
