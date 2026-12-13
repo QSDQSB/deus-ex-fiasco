@@ -33,8 +33,10 @@ function marks(player, view) {
   if (Array.isArray(view.statuses)) {
     for (const s of view.statuses) {
       if (s.kind === 'DeadVoteUsed') continue; // drawn as the missing vote token
-      out.push(el('span', { class: 'mark', title: s.by ? t('ui.status_by', { status: t(`statuses.${s.kind}`), by: s.by }) : t(`statuses.${s.kind}`) },
-        icon(s.character), t(`statuses.${s.kind}`)));
+      // A status set by override has no causing player or character (D93).
+      const cause = s.by ? s.by : (s.character ? null : t('statuses.ByOverride'));
+      out.push(el('span', { class: 'mark', title: cause ? t('ui.status_by', { status: t(`statuses.${s.kind}`), by: cause }) : t(`statuses.${s.kind}`) },
+        s.character ? icon(s.character) : null, t(`statuses.${s.kind}`)));
     }
   } else if (view.poisoned_by) {
     // Before the view lists statuses, the poisoning it already carries.
@@ -92,6 +94,7 @@ function renderBoard() {
     const token = el('button', {
       class: 'token',
       'aria-label': `${playerLabel(player.id)} · ${charName(view.character)}`,
+      title: S.chars[view.character] ? S.chars[view.character][`ability_${S.lang}`] : null,
       onclick: () => (options ? pickSeat(player.id) : openSeat(player.id)),
       onmouseenter: () => { if (options) { S.hover = player.id; drawArrows(); } },
       onmouseleave: () => { if (S.hover === player.id) { S.hover = null; drawArrows(); } },

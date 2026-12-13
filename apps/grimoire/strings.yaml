@@ -145,6 +145,7 @@ fields:
   life: { en: "Alive or dead", zh: "存活或死亡" }
   poisoned: { en: "Poisoned", zh: "中毒" }
   protected: { en: "Protected", zh: "受保护" }
+  thinks: { en: "Thinks they are (the Drunk only)", zh: "以为自己是（仅酒鬼）" }
 
 # Named values of the engine's words. values.<field>.<true|false> names a
 # boolean field; anything else is looked up by the value itself.
@@ -153,7 +154,7 @@ values:
   Evil: { en: "Evil", zh: "邪恶" }
   Alive: { en: "alive", zh: "存活" }
   Dead: { en: "dead", zh: "死亡" }
-  Yes: { en: "Yes", zh: "是" }
+  "Yes": { en: "Yes", zh: "是" }
   "No": { en: "No", zh: "否" }
   "True": { en: "the Grimoire as it stands", zh: "当前的真实魔典" }
   "False": { en: "a false Grimoire", zh: "虚假的魔典" }
@@ -183,8 +184,8 @@ values:
     "true": { en: "they died", zh: "其已死亡" }
     "false": { en: "they did not die", zh: "其未死亡" }
   told:
-    "true": { en: "Yes, they were told", zh: "是，已事先告知" }
-    "false": { en: "No, they were not told", zh: "否，未事先告知" }
+    "true": { en: "Yes, they were told beforehand", zh: "是，已事先告知" }
+    "false": { en: "No, they were not told beforehand", zh: "否，未事先告知" }
   poisoned:
     "true": { en: "poisoned", zh: "中毒" }
     "false": { en: "healthy", zh: "健康" }
@@ -201,6 +202,7 @@ statuses:
   AbilitySpent: { en: "Ability spent", zh: "能力已用" }
   DeadVoteUsed: { en: "Dead vote used", zh: "死亡投票已用" }
   Thinks: { en: "Thinks: {character}", zh: "以为是：{character}" }
+  ByOverride: { en: "set by override", zh: "由手动覆盖设置" }
 
 # Prompts: what each pending decision asks.
 prompts:
@@ -240,6 +242,8 @@ prompts:
   UndertakerLearns: { en: "Show the Undertaker {undertaker} a character for the executed {executed}", zh: "向送葬者{undertaker}展示被处决的{executed}的角色" }
   UndertakerShowNothing: { en: "Nobody died by execution today: wake the Undertaker {undertaker} and show no token", zh: "今天无人因处决死亡：唤醒送葬者{undertaker}，不展示任何标记" }
   WasherwomanLearns: { en: "Show the Washerwoman {washerwoman} two players and a Townsfolk", zh: "向洗衣妇{washerwoman}展示两名玩家和一个镇民角色" }
+
+  ShowChange: { en: "Show {player} that they are now the {character}, {alignment}", zh: "告知{player}其现在是{character}，{alignment}阵营" }
 
 # Answers: the label of each kind of answer (a button or a form heading).
 answers:
@@ -285,6 +289,7 @@ answers:
   UndertakerShown: { en: "Show the Undertaker", zh: "向送葬者展示" }
   UndertakerShownNothing: { en: "Woken, shown nothing", zh: "已唤醒，未展示任何标记" }
   WasherwomanShown: { en: "Show the Washerwoman", zh: "向洗衣妇展示" }
+  ChangeShown: { en: "Shown", zh: "已告知" }
 
 # Events: what each committed event says, and its channel.
 events:
@@ -297,8 +302,8 @@ events:
   Nominated: { en: "{nominator} nominated {nominee}", zh: "{nominator}提名了{nominee}", channel: public }
   NominationsClosed: { en: "Day {day}: nominations closed", zh: "第{day}天：提名结束", channel: public }
   VoteTallied: { en: "Vote on {nominee}: {votes} votes ({voters}); {needed} needed", zh: "对{nominee}的投票：{votes}票（{voters}）；需要{needed}票", channel: public }
-  AboutToDie: { en: "{player} is about to die, with {votes} votes", zh: "{player}以{votes}票即将被处决", channel: public }
-  NoLongerAboutToDie: { en: "{player} is no longer about to die", zh: "{player}不再即将被处决", channel: public }
+  AboutToDie: { en: "{player} is about to die, with {votes} votes", zh: "{player}以{votes}票即将死亡", channel: public }
+  NoLongerAboutToDie: { en: "{player} is no longer about to die", zh: "{player}不再处于即将死亡的状态", channel: public }
   Executed: { en: "{player} was executed", zh: "{player}被处决", channel: public }
   ExecutionAnnounced: { en: "Announced: {player} was executed, and {died}", zh: "宣布：{player}被处决，{died}", channel: public }
   DayEnded: { en: "Day {day} ended", zh: "第{day}天结束", channel: public }
@@ -355,9 +360,16 @@ events:
   VirginLostAbility: { en: "The Virgin {virgin} lost their ability", zh: "贞洁者{virgin}失去了能力", channel: actual }
   WasherwomanShown: { en: "The Washerwoman {washerwoman} was shown {shown.marked} and {shown.wrong}: one is the {shown.character}", zh: "洗衣妇{washerwoman}得知{shown.marked}与{shown.wrong}中有一人是{shown.character}", channel: told, recipient: washerwoman, short: { en: "{shown.character}: {shown.marked}/{shown.wrong}", zh: "{shown.character}：{shown.marked}/{shown.wrong}" } }
 
+  CharacterOverridden: { en: "Override: {player}'s character changed from {from} to {to} (thinks: {thinks})", zh: "手动覆盖：{player}的角色由{from}改为{to}（以为是：{thinks}）", channel: actual }
+  AlignmentOverridden: { en: "Override: {player}'s alignment changed from {from} to {to}", zh: "手动覆盖：{player}的阵营由{from}改为{to}", channel: actual }
+  Revived: { en: "Override: {player} is alive again", zh: "手动覆盖：{player}复活", channel: actual }
+  PoisonOverridden: { en: "Override: {player} is {poisoned}", zh: "手动覆盖：{player}{poisoned}", channel: actual }
+  ProtectionOverridden: { en: "Override: {player} is {protected}", zh: "手动覆盖：{player}{protected}", channel: actual }
+  ChangeShown: { en: "{player} was shown they are now the {character}, {alignment}", zh: "{player}被告知其现在是{character}，{alignment}阵营", channel: told, recipient: player, short: { en: "Now: {character}", zh: "现在：{character}" } }
+
 # The changes an override may make (plan E3, D37), with the fields each takes.
 overrides:
-  SetCharacter: { en: "Set a player's character", zh: "设置玩家的角色", fields: [player, character] }
+  SetCharacter: { en: "Set a player's character", zh: "设置玩家的角色", fields: [player, character, thinks] }
   SetAlignment: { en: "Set a player's alignment", zh: "设置玩家的阵营", fields: [player, alignment] }
   SetLife: { en: "Set a player alive or dead", zh: "设置玩家存活或死亡", fields: [player, life] }
   SetPoisoned: { en: "Set a player poisoned or healthy", zh: "设置玩家中毒或健康", fields: [player, poisoned] }

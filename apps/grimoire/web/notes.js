@@ -48,6 +48,7 @@ function openSeat(player) {
 const CHANGE_FIELDS = {
   player: () => S.state.players.map(p => p.id),
   character: () => S.state.characters.map(c => c.id),
+  thinks: () => S.state.characters.filter(c => c.team === 'townsfolk').map(c => c.id),
   alignment: () => ['Good', 'Evil'],
   life: () => ['Alive', 'Dead'],
   poisoned: () => [true, false],
