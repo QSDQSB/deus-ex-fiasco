@@ -1,0 +1,160 @@
+id: tb.override.life-poisoner-killed-at-night-announced-at-dawn
+title: The Storyteller kills the Poisoner by override during night 2; the poisoning ends at once, the Imp is asked again, the death is announced at dawn, and the dead Poisoner keeps a vote
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE and
+    GEN-OVERRIDE-ACT (house rules on D37, D38, D54, D93), the entries they name
+    (TB-POISONER-ENDS, GEN-PHASE-DAWN-ANNOUNCE, GEN-DEATH-ONE-VOTE),
+    specs/execution-semantics.md "Manual override" and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5 Mayor.
+    Night 1: the Poisoner poisons p4. Day 1: no nomination. Night 2: the day
+    ends, dusk, p4's poisoning ends at dusk (TB-POISONER-ENDS); the Poisoner
+    poisons p4 again; the Imp is asked. With the Imp's choice pending the
+    Storyteller kills p1, the Poisoner, by override. GEN-OVERRIDE-SET-LIFE:
+    Died citing no rule; then what follows any death: no Scarlet Woman, no
+    win (the Imp lives, four alive), so "the dead player's poisonings ...
+    ending (TB-POISONER-ENDS ... with the reason that the player died)": p4
+    becomes healthy with reason PoisonerDied. GEN-OVERRIDE-ACT: "Every
+    decision pending before it is withdrawn, and the engine asks again from
+    the changed state": the Imp's choice is asked again. The Imp attacks p3,
+    the healthy Soldier, who does not die (TB-SOLDIER-SAFE). At dawn the
+    override's death is announced with the night's deaths
+    (GEN-OVERRIDE-SET-LIFE, "A death during a night is announced at dawn with
+    that night's other deaths (GEN-PHASE-DAWN-ANNOUNCE)"). Day 2: the dead p1
+    may not nominate (GEN-DEATH-CANNOT-NOMINATE) but "keeps their vote token
+    (GEN-DEATH-ONE-VOTE)", so p1 may vote on the first nomination.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1, day 1 and the Poisoner's night 2 as in tb.imp.kills-alive-player-on-night-two; the attack on a healthy Soldier commits ImpAttacked alone, as in tb.imp.attack-on-soldier-kills-nobody.
+  - PoisonEnded follows the override's Died directly, citing TB-POISONER-ENDS alone, as after the Poisoner's death in tb.death-poisoner-executed-poison-ends-at-once.
+  - The Imp's choice asked again has the same options as before, every player in seat order (any player, alive or dead, may be chosen).
+  - DeathAnnounced is matched without its rules; it follows the Dawn event.
+  - With the nominee in the last seat, RecordVote's may_vote is in seat order, which is also counting order.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner dies by override; the poisoning ends at once and the Imp's choice is asked again.
+    override:
+      reason: The Storyteller rules that the Poisoner dies tonight.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 }, rules: [] }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: poisoner, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive, poisoned_by: null, statuses: [] }
+          - { player: p5, life: Alive }
+  - note: The healthy Soldier survives the attack; dawn announces the override's death.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: The dead Poisoner may not nominate but may be nominated.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The dead Poisoner still has their vote token and may vote.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }

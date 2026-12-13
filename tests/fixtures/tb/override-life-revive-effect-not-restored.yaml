@@ -1,0 +1,175 @@
+id: tb.override.life-revive-effect-not-restored
+title: The Storyteller makes the Poisoner killed by the Imp alive again by override; nothing else follows, the poisoning that ended at the death does not return, and the Poisoner acts again on the next night
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93), TB-POISONER-ENDS, TB-POISONER-CHOICE and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin,
+    p5 Mayor. Night 1: the Poisoner poisons p4. Day 1: no nomination. Night 2:
+    p4's poisoning ends at dusk; the Poisoner poisons p4 again; the Imp kills
+    p1, the Poisoner, so p4 becomes healthy with reason PoisonerDied
+    (TB-POISONER-ENDS); dawn announces p1. Day 2: GEN-OVERRIDE-SET-LIFE,
+    forbidden, "Killing a dead player or reviving an alive one
+    (INVALID_INPUT)": killing the dead p1 and reviving the alive p3 are
+    refused. Required: "Alive: the dead player is alive again (Revived).
+    Nothing else follows; an effect that ended at their death does not
+    return." So Revived, citing no rule, is the only event, p4 stays healthy,
+    and the call for nominations is asked again. As an alive player p1 may
+    nominate, and as an alive Poisoner is woken at the Poisoner's place on
+    night 3 (TB-POISONER-CHOICE, "Each night ... for a Poisoner who is
+    alive"); with no poisoning left, nothing ends at that dusk.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1, day 1 and night 2 as in tb.imp.kills-alive-player-on-night-two, with the Poisoner's ending after its death as in tb.fortuneteller.red-herring-ends-when-fortune-teller-dies; Died and DeathAnnounced are matched without their rules.
+  - A player made alive again has their character's ability again, as any alive player whose ability is working; the entry says only that nothing else follows the revival.
+  - No announcement of the revival is committed by day; GEN-PHASE-DAWN-ANNOUNCE speaks only of players alive again during a night.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Poisoner; the poisoning ends with the death.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: A dead player cannot be killed again.
+    override:
+      reason: Testing a death of a dead player.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: An alive player cannot be revived.
+    override:
+      reason: Testing a revival of an alive player.
+      change: { type: SetLife, player: p3, life: Alive }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Poisoner is alive again; nothing else follows, and p4 stays healthy.
+    override:
+      reason: The Storyteller rules that the Poisoner is alive again.
+      change: { type: SetLife, player: p1, life: Alive }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Revived, player: p1 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        alive: 5
+        players:
+          - { player: p1, character: poisoner, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive, poisoned_by: null, statuses: [] }
+          - { player: p5, life: Alive }
+  - note: Alive again, p1 may nominate.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: No poisoning is left to end at dusk, and the alive Poisoner is woken again.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }

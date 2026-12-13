@@ -1,0 +1,112 @@
+id: tb.override.character-drunk-thinks-then-not-drunk
+title: The Storyteller makes the Virgin the Drunk who thinks they are the Monk, and is shown the Monk; making them the Drunk again with the same belief is refused; made the Slayer, they no longer think they are anything else
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93), the entries it names (TB-DRUNK-SETUP,
+    TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY / D56, GEN-ALIGN-LEARNS-CHANGE) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet
+    Woman, p5 Imp; nobody acts on night 1. At the call for nominations of day
+    1 the Storyteller makes p2 the Drunk who thinks they are the Monk, a
+    Townsfolk of the script that is no player's character and has no
+    first-night ability. Required: "`thinks` is given exactly when the new
+    character is the Drunk: a Townsfolk of the script that is not another
+    player's character"; CharacterOverridden "with the old and new character
+    and what the player now thinks they are"; "the player is shown the
+    character they now think they are and their alignment" (the Monk, good).
+    Forbidden: "Setting the character the player already has, with the same
+    `thinks` (INVALID_INPUT)". Then the Storyteller makes p2 the Slayer:
+    required, "A player who was the Drunk and becomes another character no
+    longer thinks they are anything else", so `thinks` is null, and p2 is
+    shown the Slayer. The Drunk and the Virgin have no persistent effects; an
+    alive Imp remains throughout.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - In the view, `thinks` shows the perceived character as its id (PerceivedCharacter is transparent), and null when the player is not the Drunk.
+  - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites GEN-ALIGN-LEARNS-CHANGE alone and names the character shown.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p2 becomes the Drunk thinking they are the Monk, and is shown the Monk.
+    override:
+      reason: The Storyteller rules that p2 is the Drunk who thinks they are the Monk.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: monk }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: drunk, thinks: monk }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: monk, alignment: Good } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2, character: drunk, thinks: monk, alignment: Good, life: Alive }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: monk, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The same character with the same belief changes nothing.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: monk }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 becomes the Slayer and no longer thinks they are anything else.
+    override:
+      reason: The Storyteller rules that p2 is the Slayer.
+      change: { type: SetCharacter, player: p2, character: slayer }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: drunk, to: slayer, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: slayer, alignment: Good } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2, character: slayer, thinks: null, alignment: Good, life: Alive }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: slayer, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

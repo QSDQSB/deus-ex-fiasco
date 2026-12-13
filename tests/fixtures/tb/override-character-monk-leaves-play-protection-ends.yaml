@@ -1,0 +1,135 @@
+id: tb.override.character-monk-leaves-play-protection-ends
+title: During night 2, with the Imp's choice pending, the Storyteller changes the Monk's character by override; the protection ends at once, the player is shown the change, and the Imp asked again kills the formerly protected player
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    and GEN-OVERRIDE-ACT (house rules on D37, D38, D84, D93), the entries they
+    name (GEN-ABILITY-NEW-CHARACTER; TB-MONK-ENDS, "When the Monk leaves play,
+    the protection ends at once"; GEN-ALIGN-LEARNS-CHANGE),
+    specs/execution-semantics.md "Manual override" and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Monk, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp.
+    Night 1: nobody acts. Day 1: no nomination. Night 2: the Monk protects p3
+    (TB-MONK-PROTECTS); the Imp is asked. With the Imp's choice pending the
+    Storyteller makes p1 the Mayor. Required: CharacterOverridden citing no
+    rule; an alive Imp remains, so no win; the old character's persistent
+    effects end "as that character leaving play": the Monk's protection
+    (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS); "Before anything else is
+    asked", ShowChange for p1 (the Mayor, good). GEN-OVERRIDE-ACT: the Imp's
+    choice was withdrawn and is asked again from the changed state once the
+    showing is confirmed. The Imp attacks p3, who is no longer protected and
+    dies (TB-IMP-KILLS); dawn announces it and no protection is left to end at
+    dawn.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Nights 1 and 2 as in tb.monk.protection-ends-when-monk-dies; Died and DeathAnnounced are matched without their rules.
+  - ProtectionEnded follows CharacterOverridden directly (D68) and cites TB-MONK-ENDS alone.
+  - The player is shown the change at once, during the night, before the Imp's choice is asked again.
+  - The Imp's choice asked again has the same options, every player in seat order.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p3 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p3, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Monk becomes the Mayor; the Monk has left play, so p3's protection ends at once, and p1 is shown the change first.
+    override:
+      reason: The Storyteller rules that p1 is the Mayor.
+      change: { type: SetCharacter, player: p1, character: mayor }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: monk, to: mayor, thinks: null }, rules: [] }
+        - { event: { type: ProtectionEnded, player: p3, reason: MonkLeftPlay }, rules: [TB-MONK-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: mayor, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: mayor, alignment: Good, life: Alive }
+          - { player: p2, statuses: [] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+  - note: Once p1 has been shown the change, the Imp's choice is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: mayor, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: p3 is no longer protected and dies; nothing is left to end at dawn.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

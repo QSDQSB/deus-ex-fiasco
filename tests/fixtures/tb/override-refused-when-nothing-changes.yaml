@@ -1,0 +1,90 @@
+id: tb.override.refused-when-nothing-changes
+title: An override that would set what a player already is (their character, alignment, life, or no poisoning or protection) is refused and changes nothing
+ruleset: tb
+rules: [GEN-OVERRIDE-ACT, GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the GEN-OVERRIDE-* entries
+    (house rules on D35, D37, D38, D54, D93), specs/execution-semantics.md
+    "Manual override" ("an override that changes nothing is refused") and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Same five players and night 1 as tb.override.refused-stale-blank-reason-unknown-player:
+    p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp, at the call for
+    nominations of day 1, nobody poisoned or protected. Each override below
+    sets what the player already is, and each entry forbids it with
+    INVALID_INPUT: GEN-OVERRIDE-ACT, "An override that changes nothing";
+    GEN-OVERRIDE-SET-CHARACTER, "Setting the character the player already has,
+    with the same `thinks`"; GEN-OVERRIDE-SET-ALIGNMENT, "Setting the alignment
+    the player already has"; GEN-OVERRIDE-SET-LIFE, "reviving an alive one";
+    GEN-OVERRIDE-SET-POISONED, "`false` for a player not poisoned at all";
+    GEN-OVERRIDE-SET-PROTECTED, "`false` for a player not protected at all".
+    Afterwards the call for nominations is still pending and answerable.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - SetCharacter with no `thinks` for a player who is not the Drunk has the same `thinks` (none) as they already have.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p2 is already the Virgin.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetCharacter, player: p2, character: virgin }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 is already good.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetAlignment, player: p2, alignment: Good }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p5 is already evil.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetAlignment, player: p5, alignment: Evil }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 is already alive.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetLife, player: p2, life: Alive }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 is not poisoned.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetPoisoned, player: p2, poisoned: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p2 is not protected.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetProtected, player: p2, protected: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing changed; the call for nominations is still pending.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }

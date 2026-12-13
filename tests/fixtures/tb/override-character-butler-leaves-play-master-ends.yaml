@@ -1,0 +1,89 @@
+id: tb.override.character-butler-leaves-play-master-ends
+title: The Storyteller changes the Butler's character by override on day 1; the Master ends at once because the Butler left play, and the player is shown the new character
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93) and the entries it names
+    (GEN-ABILITY-NEW-CHARACTER; TB-BUTLER-MASTER-ENDS, "When the Butler leaves
+    play, the Master ends at once"; GEN-ALIGN-LEARNS-CHANGE); no
+    implementation code was read and the engine was not run. Six players
+    (3/1/1/1, D75): p1 Soldier, p2 Butler, p3 Ravenkeeper, p4 Undertaker, p5
+    Scarlet Woman, p6 Imp. Night 1 as in tb.butler-first-night-chooses-master:
+    the Butler chooses p6, who becomes the Master; dawn, nobody died. At the
+    call for nominations of day 1 the Storyteller makes p2 the Mayor (not in
+    play). Required: CharacterOverridden citing no rule; an alive Imp remains;
+    the old character's persistent effects end "as that character leaving
+    play": "the Butler's Master (MasterEnded, ButlerLeftPlay,
+    TB-BUTLER-MASTER-ENDS)"; then ShowChange for p2 (the Mayor, good), and once
+    confirmed the withdrawn call for nominations is asked again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - MasterEnded follows CharacterOverridden directly (D68) and cites TB-BUTLER-MASTER-ENDS alone.
+  - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites GEN-ALIGN-LEARNS-CHANGE alone.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: soldier, p2: butler, p3: ravenkeeper, p4: undertaker, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-BUTLER-CHOICE, prompt: { type: ButlerChooses, butler: p2, options: [p1, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p2, target: p6 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p6, butler: p2 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Butler becomes the Mayor; the Butler has left play, so p6 is no longer the Master.
+    override:
+      reason: The Storyteller rules that p2 is the Mayor.
+      change: { type: SetCharacter, player: p2, character: mayor }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: butler, to: mayor, thinks: null }, rules: [] }
+        - { event: { type: MasterEnded, master: p6, butler: p2, reason: ButlerLeftPlay }, rules: [TB-BUTLER-MASTER-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: mayor, alignment: Good } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2, character: mayor, alignment: Good, life: Alive }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6, character: imp, statuses: [] }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: mayor, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

@@ -1,0 +1,89 @@
+id: tb.override.life-imp-killed-scarlet-woman-becomes-imp
+title: The Storyteller kills the Imp by override with five alive and the Scarlet Woman alive and healthy, so she becomes the Imp and good does not win
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93) and the entries it names,
+    TB-SCARLETWOMAN-BECOMES-DEMON (en-wiki-scarletwoman, Summary, "If there are
+    five or more players just before the Demon dies ... the Scarlet Woman
+    immediately becomes the Demon, and the game continues as if nothing
+    happened."; zh-wiki-scarletwoman, 角色简介) and GEN-END-GOOD-WINS; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp;
+    nobody acts on night 1. At the call for nominations of day 1, five are
+    alive, and the Storyteller kills p5, the Imp, by override.
+    GEN-OVERRIDE-SET-LIFE: Died citing no rule, then "what follows any death,
+    in the same order ... the Scarlet Woman becoming the Demon
+    (TB-SCARLETWOMAN-BECOMES-DEMON); else a win"; interactions: "The Imp
+    killed by override is not the Imp's own attack, so TB-IMP-SELF-KILL does
+    not apply: with five or more alive before the death and the Scarlet Woman
+    alive and healthy, she becomes the Imp". D93: an override death is a real
+    death and its consequences cite their own rules. So
+    ScarletWomanBecameDemon (p4 becomes the Imp, her alignment unchanged)
+    follows the death at once, citing TB-SCARLETWOMAN-BECOMES-DEMON, and no
+    GameWon: p4 is an alive Demon. The game goes on: the withdrawn call for
+    nominations is asked again and answered, and the dead p5 may be nominated
+    but may not nominate (GEN-DEATH-CANNOT-NOMINATE).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "No DeathAnnounced is committed for a death by override during the day. GEN-OVERRIDE-SET-LIFE lists what follows an override death and names an announcement only for a death during a night (at dawn, GEN-PHASE-DAWN-ANNOUNCE); no other rule announces a death by day that is not an execution or the Slayer's kill. The entry's adjudication line, added later, now says so: such a death is not announced by the engine."
+  - The Scarlet Woman's change cites TB-SCARLETWOMAN-BECOMES-DEMON alone, as in tb.game-end-no-win-scarlet-woman-becomes-imp, and she is not shown it by day (TB-SCARLETWOMAN-TOLD-NEW-DEMON, that night).
+  - The withdrawn OpenNominations of day 1 is the only decision asked again.
+  - NominationsOpen lists, in seat order, the alive players as nominators and every player as a nominee, as in tb.executions-dead-player-votes-once-and-is-executed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Imp dies by override with five alive; the Scarlet Woman becomes the Imp at once and nobody wins.
+    override:
+      reason: The Storyteller rules that the Imp dies.
+      change: { type: SetLife, player: p5, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p5 }, rules: [] }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Dead }
+  - note: The game goes on as if nothing happened.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4], nominees: [p1, p2, p3, p4, p5] } }
