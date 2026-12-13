@@ -1,0 +1,18 @@
+[package]
+name = "clocktower-randsim"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+clocktower-domain = { workspace = true }
+clocktower-runtime = { workspace = true }
+clocktower-rulesets = { workspace = true }
+serde_json = { workspace = true }
+
+[[bin]]
+name = "randsim"
+path = "src/main.rs"
