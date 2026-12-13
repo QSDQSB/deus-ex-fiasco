@@ -1,0 +1,173 @@
+id: tb.poisoner.poisoned-by-override-choice-poisons-nobody
+title: A Poisoner poisoned by override is still woken and chooses on nights 1 and 2, but the chosen Soldier is never poisoned and survives the Imp's attack
+ruleset: tb
+rules: [TB-POISONER-MALFUNCTION, TB-POISONER-CHOICE, GEN-DRUNK-POISON-NOT-TOLD, GEN-DRUNK-POISON-NO-ABILITY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from TB-POISONER-MALFUNCTION
+    (en-inferred-poisoner, poisoner.1, "If the Poisoner is drunk or poisoned at
+    this time, do not place this reminder token."; zh-wiki-poisoner, 提示标记,
+    中毒, 放置条件, "若此时投毒者醉酒中毒，不放置该标记。"; 放置时机, "在投毒者夜晚行动并选择了玩家后"),
+    TB-POISONER-CHOICE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-ACT,
+    TB-SOLDIER-SAFE, specs/decisions.md (D93) and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Mayor, p5 Virgin, as in
+    tb.imp.attack-on-soldier-kills-nobody. Night 1, with the Poisoner's choice
+    pending, the Storyteller poisons p1 by override: PoisonOverridden citing no
+    rule; the pending choice is withdrawn and asked again from the changed
+    state (GEN-OVERRIDE-ACT). TB-POISONER-MALFUNCTION, required: the poisoned
+    Poisoner is woken and the choice recorded as usual (also TB-POISONER-CHOICE
+    required, "recorded as the Poisoner's, whether or not the Poisoner's
+    ability works"; GEN-DRUNK-POISON-NOT-TOLD, not skipped), so PoisonerChooses
+    is asked with the same options (the prompt's doc comment, "A drunk or
+    poisoned Poisoner is asked the same way"). p1 chooses p3: PoisonerChose is
+    committed, and "The chosen player does not become poisoned" (forbidden:
+    committing the chosen player's poisoning), so no PoisonedByPoisoner, and
+    nothing tells the Poisoner the choice failed (forbidden), so no other
+    event. The poisoning by override lasts "until an override ends it; the
+    Poisoner's dusk ending and death do not end it" (GEN-OVERRIDE-SET-POISONED,
+    D93), so at the dusk of night 2 nothing ends (p1 poisoned no one), and p1
+    is still poisoned when woken on night 2 and chooses p3 again, again with
+    no poisoning. The Imp attacks p3, a sober and healthy Soldier: "nothing
+    happens. Nobody dies." (TB-SOLDIER-SAFE), so ImpAttacked alone, then dawn
+    and NobodyDiedAnnounced. Had the Soldier been poisoned they would have died
+    (tb.soldier.poisoned-dies-to-imp), so the survival is the mechanical proof
+    that neither choice poisoned them.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - "After the night-1 override the Poisoner's withdrawn choice is the only decision asked again, with the same prompt and options."
+  - "PoisonerChose made while the Poisoner is poisoned is matched without its cited rules: its doc comment names TB-POISONER-CHOICE, but the engine may also cite TB-POISONER-MALFUNCTION on it, and no source fixes the citation."
+  - "The view's `poisoned_by` is null and the Poisoned status has null `by` and `character` for a poisoning by override, as in tb.override.poisoned-outlasts-poisoner-death-and-dusk."
+  - "The Soldier, Mayor and Virgin have no night-order entry on nights 1 or 2; the Soldier's safety adds no event, as tb.imp.attack-on-soldier-kills-nobody assumes. NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: The Storyteller poisons the Poisoner by override before the choice; the choice is asked again, the same way.
+    override:
+      reason: The Storyteller rules that the Poisoner is poisoned.
+      change: { type: SetPoisoned, player: p1, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p1, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2, poisoned_by: null }
+          - { player: p3, poisoned_by: null }
+          - { player: p4, poisoned_by: null }
+          - { player: p5, poisoned_by: null }
+  - note: The poisoned Poisoner's choice is recorded, but the Soldier is not poisoned.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p1, target: p3 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2, poisoned_by: null }
+          - { player: p3, character: soldier, poisoned_by: null, statuses: [] }
+          - { player: p4, poisoned_by: null }
+          - { player: p5, poisoned_by: null }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Dusk ends nothing; the Poisoner is still poisoned by override and is woken as usual.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: The still-poisoned Poisoner chooses the Soldier again; again nobody is poisoned.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p1, target: p3 }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: The healthy Soldier survives the Imp's attack.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Alive, poisoned_by: null }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
