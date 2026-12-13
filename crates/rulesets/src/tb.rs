@@ -1578,6 +1578,35 @@ fn start_step(state: &State) -> TbStep {
     )
 }
 
+/// The Storyteller's choice of another good player as the Red Herring of
+/// `fortune_teller`, whose Red Herring turned evil
+/// (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL): the actually good players. With
+/// the Spy in play, a dead good player, or no good player left, who may be
+/// chosen is open (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+fn red_herring_rechoice(state: &State, fortune_teller: &PlayerId) -> TbStep {
+    let good: Vec<&PlayerState> = state
+        .players
+        .iter()
+        .filter(|p| p.alignment == Alignment::Good)
+        .collect();
+    if good.is_empty()
+        || good.iter().any(|p| p.life == Life::Dead)
+        || state.players.iter().any(|p| p.is("spy"))
+    {
+        return unsupported(
+            Some("TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS"),
+            "A new Red Herring is needed, but whether the Spy, a dead good player, or nobody may be chosen is not settled. Storyteller, decide. / 需要重新选择干扰项，但间谍、已死亡的善良玩家是否可选，或无人可选时如何处理，尚无定论。请说书人裁定。",
+        );
+    }
+    storyteller(
+        "TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL",
+        Prompt::FortuneTeller(FortuneTellerPrompt::ChooseRedHerring {
+            fortune_teller: fortune_teller.clone(),
+            options: good.iter().map(|p| p.id.clone()).collect(),
+        }),
+    )
+}
+
 /// The Fortune Teller's choice of any two players, alive or dead, themself
 /// included (TB-FORTUNETELLER-CHOICE), then the answer they are shown
 /// (TB-FORTUNETELLER-LEARNS). The Drunk who thinks they are the Fortune
@@ -2537,16 +2566,26 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
             if player.alignment == *alignment {
                 return nothing();
             }
-            if *alignment == Alignment::Evil && state.red_herrings.values().any(|h| h == id) {
-                return refuse(
-                    "This player is a Fortune Teller's Red Herring, and a Red Herring turning evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL) is not implemented. Storyteller, decide. / 该玩家是占卜师的干扰项，而干扰项转为邪恶阵营（TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL）尚未实现。请说书人裁定。",
-                );
-            }
-            Ok(vec![changed(OverrideEvent::AlignmentOverridden {
+            let mut events = vec![changed(OverrideEvent::AlignmentOverridden {
                 player: id.clone(),
                 from: player.alignment,
                 to: *alignment,
-            })])
+            })];
+            // A Red Herring who turns evil is one no longer, at once
+            // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
+            if *alignment == Alignment::Evil {
+                for (fortune_teller, _) in state.red_herrings.iter().filter(|(_, h)| *h == id) {
+                    events.push(EventDraft::new(
+                        Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
+                            fortune_teller: fortune_teller.clone(),
+                            player: id.clone(),
+                            reason: RedHerringEndReason::TurnedEvil,
+                        }),
+                        "TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL",
+                    ));
+                }
+            }
+            Ok(events)
         }
         Change::SetLife {
             life: Life::Dead, ..
@@ -2805,11 +2844,25 @@ impl Ruleset for Tb {
                 state
                     .red_herrings
                     .insert(fortune_teller.clone(), player.clone());
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|f| f != fortune_teller);
             }
             Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
-                fortune_teller, ..
+                fortune_teller,
+                reason,
+                ..
             }) => {
                 state.red_herrings.remove(fortune_teller);
+                // Only a Red Herring who turned evil is replaced
+                // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL); one ended with
+                // the Fortune Teller is not (TB-FORTUNETELLER-RED-HERRING-ENDS).
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|f| f != fortune_teller);
+                if *reason == RedHerringEndReason::TurnedEvil {
+                    state.red_herrings_to_rechoose.push(fortune_teller.clone());
+                }
             }
             Event::FortuneTeller(FortuneTellerEvent::FortuneTellerChose {
                 fortune_teller,
@@ -3186,6 +3239,11 @@ impl Ruleset for Tb {
                     alignment: player.alignment,
                 }),
             );
+        }
+        // Then a new Red Herring for one who turned evil
+        // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
+        if let Some(fortune_teller) = state.red_herrings_to_rechoose.first() {
+            return red_herring_rechoice(state, fortune_teller);
         }
         match state.phase {
             // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE),
