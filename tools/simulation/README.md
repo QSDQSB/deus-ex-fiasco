@@ -20,8 +20,9 @@ Each seat is a bare player agent (Sonnet); a deterministic driver in `st.py` doe
 | `.claude/skills/botc-general/SKILL.md` | The general brief, for any script: rule details that are easy to get wrong, how information is distorted, non-obvious tactics, and the simulation's discipline |
 | `.claude/skills/botc-trouble-brewing/` | The Trouble Brewing brief: `SKILL.md` (characters, setup counts, typical situations) and `characters.md` (Storyteller rulings and non-obvious notes per character), drawn from the pinned sources |
 | `.claude/skills/social-deduction/SKILL.md` | Game-agnostic vocabulary, non-obvious techniques, and counting rounds (轮次) for any number of kills a night |
-| `st.py` | The Storyteller's helper over the grimoire API (`status`, `answer`, `override`, `branch`, `grimoire`, `deliver`) and the deterministic driver (`asks`, `night`, `day`, `minutes`, `selftest`) |
+| `st.py` | The Storyteller's helper over the grimoire API (`status`, `answer`, `override`, `branch`, `grimoire`, `deliver`) and the deterministic driver (`asks`, `night`, `day`, `minutes`, `deal`, `selftest`) |
 | `workflow.js` | The Workflow script that plays the game and then writes the audit and the replay |
+| `improve.js` | The Workflow script that improves the simulation on its own: play, diagnose, verify, fix, play again |
 | `.claude/agents/botc-player.md` | The player agent: Sonnet, one harmless tool (TodoWrite), told to use none |
 
 ## Discipline
@@ -44,7 +45,7 @@ Every player prompt begins with the same fixed prefix, so it can be cached: what
 ## Running one
 
 1. Start the grimoire with `cargo grimoire`.
-2. Make a run directory outside the repository and write `setup.json` in it, e.g. `{"characters": {"p1": "librarian", …}, "drunk": [{"player": "p5", "townsfolk": "empath"}]}`.
+2. Make a run directory outside the repository and write `setup.json` in it (`SIM_DIR=<run dir> python3 tools/simulation/st.py deal SEED` deals a random legal one), e.g. `{"characters": {"p1": "librarian", …}, "drunk": [{"player": "p5", "townsfolk": "empath"}]}`.
 3. Run `SIM_DIR=<run dir> python3 tools/simulation/st.py new`.
 4. Run the Workflow tool with `scriptPath: tools/simulation/workflow.js` and `args: {dir: <run dir>, general, script, deduction}`, where the three texts come from the skill files. The Storyteller gets all three; players get only the rules and the script sheet cut from them. Every answer starts with a `reasoning` field, kept in the timeline for the replay. This prints them as JSON:
 
@@ -54,3 +55,30 @@ Every player prompt begins with the same fixed prefix, so it can be cached: what
 
 5. Check the first player call's transcript (`~/.claude/projects/<project>/<session>/subagents/workflows/<run>/agent-*.jsonl`, the one whose `.meta.json` says `botc-player`): its first message must not contain `CLAUDE.md` or `MEMORY.md`. `.claude/agents/botc-player.md` sets `omitClaudeMd: true` so that players see only the game; the setting is read when the session starts. A git status block may still be there: nothing turns it off for one agent only.
 6. The replay is written to `<run dir>/replay.md`, with a fidelity check (did evil coordinate privately, did the Spy pass the Grimoire to the Demon, lies told and caught, reasoning across worlds, anyone acting on information they could not have had). The audit and the cost per part come back in the workflow's result.
+
+## Improving the simulation automatically
+
+`improve.js` runs the loop that reviewing a game by hand follows. Each round:
+
+1. **Prepare.** Deal a new setup (`st.py deal` with seed + round), start the grimoire if it is not running, start the game.
+2. **Play.** Run `workflow.js` from the same checkout, so the round plays with every fix committed so far.
+3. **Diagnose.** Three critics, one per lens (the evil team, the good team, the simulation itself: structure, prompt, Storyteller, engine), read the replay, the Grimoire, the engine record, the code that builds the player prompts, and the players' reasoning. Each reports up to five plays a strong human would not make, with the evidence, the cause (prompt, structure, skill, model or engine) and a general fix.
+4. **Verify.** Two skeptics try to refute each finding: one asks whether a strong human might play the same way, the other whether the cause and fix are right and general. A finding survives only if neither refutes it.
+5. **Fix.** One agent applies the surviving prompt, structure and skill fixes, checks `st.py selftest` and that both scripts parse, and commits on the branch. Engine and model findings are reported, never fixed here.
+
+The loop stops after `rounds` rounds, or as soon as a round has nothing to fix. Then it pushes the branch and opens a pull request that lists every round's changes and the findings it did not fix.
+
+The rules every finding and fix must follow are in the script (`PRINCIPLES`):
+- Judge against strong human play.
+- Players get no strategy advice and no ready-made deductions.
+- Fixes are general.
+- Skills are not a rule source.
+- Only the simulation's own files and the three skills may change; never the engine, specs, tests, `CLAUDE.md` or the agent definitions.
+
+To run it:
+
+1. Start a new session: agent definitions are read when a session starts.
+2. Make a worktree on a branch of its own, e.g. `git worktree add ../sim-improve -b claude/sim-improve origin/main`.
+3. Run the Workflow tool with `scriptPath: <worktree>/tools/simulation/improve.js` and `args: {repo: <worktree>, branch: claude/sim-improve, runs: <a directory outside the repository>, rounds: 3, seed: 1}`.
+
+Each round is a whole game plus about ten review agents, so three rounds cost about three games and a half.

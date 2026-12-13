@@ -19,9 +19,10 @@ The deterministic driver (each prints one JSON object; JSON arguments may be '-'
                             {status: decide|reask|day|over|stopped}
   st.py day INTENTS         resolve the day from the players' intents (README); stops at {status: night|decide|over|stopped}
   st.py minutes             the public minutes of every day so far, engine boilerplate dropped
-  st.py selftest            check the vote resolution (no server needed)
+  st.py deal SEED           write a random legal 12-player setup.json from SEED (the same seed, the same setup)
+  st.py selftest            check the vote resolution, the table and deal (no server needed)
 """
-import json, os, re, sys, urllib.request
+import json, os, random, re, sys, urllib.request
 
 def resolve_voters(nominee, may_vote, alive, intents):
     """Who raises a hand on `nominee` (a seat number), from the intents keyed by seat number:
@@ -53,6 +54,22 @@ def table(s):
         if ev["type"] == "VoteTokenRemoved": spent.add(int(ev["player"][1:]))
     return {"alive": [p["seat"] for p in s["players"] if p["seat"] not in dead], "dead": sorted(dead), "deadVoteSpent": sorted(spent & dead)}
 
+TB = {"townsfolk": ["washerwoman", "librarian", "investigator", "chef", "empath", "fortuneteller", "undertaker", "monk",
+                    "ravenkeeper", "virgin", "slayer", "soldier", "mayor"],
+      "outsider": ["butler", "drunk", "recluse", "saint"], "minion": ["poisoner", "spy", "scarletwoman", "baron"], "demon": ["imp"]}
+def deal(seed):
+    """A 12-player setup: 7 Townsfolk, 2 Outsiders, 2 Minions, the Imp; the Baron trades 2 Townsfolk for 2 Outsiders.
+    The Drunk thinks they are a Townsfolk that is not in play (D56). Deterministic in seed."""
+    rng = random.Random(seed)
+    minions = rng.sample(TB["minion"], 2)
+    tf, out = (5, 4) if "baron" in minions else (7, 2)
+    town, outs = rng.sample(TB["townsfolk"], tf), rng.sample(TB["outsider"], out)
+    chars = town + outs + minions + TB["demon"]; rng.shuffle(chars)
+    setup = {"characters": {f"p{i + 1}": c for i, c in enumerate(chars)}}
+    if "drunk" in outs:
+        setup["drunk"] = [{"player": f"p{chars.index('drunk') + 1}", "townsfolk": rng.choice([t for t in TB["townsfolk"] if t not in town])}]
+    return setup
+
 if sys.argv[1:2] == ["selftest"]:
     I = {"1": {"voteFor": [5]}, "2": {"voteFor": [5], "onlyIfVotes": 3}, "3": {"voteFor": [5], "onlyIfVotes": 1},
          "4": {"voteFor": [5], "onlyIfVotes": 6}, "6": {"voteFor": [5], "onlyIfVotes": 4},
@@ -66,7 +83,16 @@ if sys.argv[1:2] == ["selftest"]:
     S = {"players": [{"seat": n} for n in (1, 2, 3)], "log": [ev(type="DeathAnnounced", player="p2"), ev(type="ExecutionAnnounced", player="p3", died=False),
          ev(type="VoteTokenRemoved", player="p2"), ev(type="VoteTokenRemoved", player="p1")]}
     assert table(S) == {"alive": [1, 3], "dead": [2], "deadVoteSpent": [2]}, table(S)  # p3 survived; p1's removal is not a dead vote
+    for seed in range(200):
+        su = deal(seed); c = list(su["characters"].values()); kind = {x: k for k, xs in TB.items() for x in xs}
+        n = {k: sum(kind[x] == k for x in c) for k in TB}
+        assert len(c) == 12 and len(set(c)) == 12 and n["minion"] == 2 and n["demon"] == 1, su
+        assert (n["townsfolk"], n["outsider"]) == ((5, 4) if "baron" in c else (7, 2)), su
+        assert ("drunk" in c) == ("drunk" in su) and all(d["townsfolk"] not in c for d in su.get("drunk", [])), su
+    assert deal(7) == deal(7)
     print("ok"); sys.exit(0)
+if sys.argv[1:2] == ["deal"]:  # no server needed
+    su = deal(int(sys.argv[2])); json.dump(su, open(f"{os.environ['SIM_DIR']}/setup.json", "w")); print(json.dumps(su)); sys.exit(0)
 
 # The run directory (setup.json, delivered.json, requests.log) is $SIM_DIR, never the repository.
 D = os.environ["SIM_DIR"]; API = "http://127.0.0.1:7878"
