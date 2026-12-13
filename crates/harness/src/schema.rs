@@ -159,6 +159,20 @@ pub struct FixtureInput {
     pub state_version: Option<Seq>,
 }
 
+/// A manual override the Storyteller makes at this step (D38, D54, D93).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FixtureOverride {
+    pub reason: String,
+    /// The registry rules whose outcome it replaced.
+    #[serde(default)]
+    pub replaces: Vec<String>,
+    /// In the ruleset's own words.
+    pub change: Value,
+    /// Overrides the current state version, for cases about stale overrides.
+    pub state_version: Option<Seq>,
+}
+
 fn accepted_by_default() -> bool {
     true
 }
@@ -186,6 +200,9 @@ pub struct Expect {
 pub struct FixtureStep {
     pub note: Option<String>,
     pub input: Option<FixtureInput>,
+    /// In place of `input`: a manual override.
+    #[serde(rename = "override")]
+    pub manual: Option<FixtureOverride>,
     pub expect: Expect,
 }
 
@@ -265,10 +282,14 @@ impl Fixture {
         }
         for (index, step) in self.steps.iter().enumerate() {
             let at = format!("steps[{index}]");
-            match (&step.input, index) {
-                (Some(_), 0) => found.push(format!("{at}: the first step takes no input")),
-                (None, 1..) => found.push(format!("{at}: this step needs an input")),
-                (None, 0) | (Some(_), 1..) => {}
+            let acts = usize::from(step.input.is_some()) + usize::from(step.manual.is_some());
+            match (acts, index) {
+                (1.., 0) => found.push(format!("{at}: the first step takes no input")),
+                (0, 1..) => found.push(format!("{at}: this step needs an input or an override")),
+                (2.., 1..) => found.push(format!(
+                    "{at}: give one of \"input\" and \"override\", not both"
+                )),
+                (0, 0) | (1, 1..) => {}
             }
             if let Some(input) = &step.input {
                 if input.decision.is_some() == input.decision_id.is_some() {

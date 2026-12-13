@@ -1,0 +1,109 @@
+id: tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused
+title: The Storyteller kills the Imp by override with no Scarlet Woman in play, so good wins at once; any override after the win, announced or not, is refused
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE and
+    GEN-OVERRIDE-ACT (house rules on D37, D38, D93), the entries they name
+    (GEN-END-GOOD-WINS, GEN-END-TEAM-WINS, GEN-END-PENDING-AT-WIN / D72),
+    specs/execution-semantics.md "Manual override" and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5 Mayor.
+    Night 1: dusk, the Poisoner (the only first-night entry here,
+    zh-wiki-night-order 首个夜晚) chooses p4, who is poisoned; dawn, nobody died.
+    At the call for nominations of day 1 the Storyteller kills p2, the Imp, by
+    override. GEN-OVERRIDE-SET-LIFE: "the alive player dies (Died, citing no
+    rule). What follows is what follows any death ... the Scarlet Woman
+    becoming the Demon; else a win (GEN-END-TEAM-WINS with GEN-END-GOOD-WINS
+    ...), after which nothing follows"; interactions: "otherwise, with no other
+    alive Demon, good wins". No Scarlet Woman is in play, so no alive player's
+    character is a Demon (GEN-END-GOOD-WINS) and good wins at once; nothing
+    else follows (D72), and only the announcement of the win is pending
+    (GEN-END-TEAM-WINS). The withdrawn call for nominations is not asked
+    again. GEN-OVERRIDE-ACT, forbidden: "An override once a team has won,
+    whether or not the win has been announced (INVALID_INPUT)": overrides
+    before and after the announcement are refused; the announcement itself is
+    still accepted and ends the game.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - GameWon is matched without its rules; the entries name GEN-END-TEAM-WINS and GEN-END-GOOD-WINS but the order of the two in the list is not fixed. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.game-end-good-wins-imp-executed.
+  - p4's poisoning by the Poisoner is untouched by the Imp's death and is not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Imp dies by override; with no other Demon alive and no Scarlet Woman, good wins and nothing else follows.
+    override:
+      reason: The Storyteller rules that the Imp dies.
+      change: { type: SetLife, player: p2, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p2 }, rules: [] }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: imp, alignment: Evil, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: Good has won though it is not yet announced; no override is accepted.
+    override:
+      reason: The Storyteller rules that p3 dies.
+      change: { type: SetLife, player: p3, life: Dead }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor a poisoning.
+    override:
+      reason: The Storyteller rules that p3 is poisoned.
+      change: { type: SetPoisoned, player: p3, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The win is announced; the game is over.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+  - note: After the announcement, bringing the Imp back by override is refused too.
+    override:
+      reason: The Storyteller wants the Imp back.
+      change: { type: SetLife, player: p2, life: Alive }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

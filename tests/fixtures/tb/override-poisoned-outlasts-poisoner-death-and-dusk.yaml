@@ -1,0 +1,169 @@
+id: tb.override.poisoned-outlasts-poisoner-death-and-dusk
+title: The Storyteller poisons the Soldier by override; the Poisoner's execution and the next dusk do not end it, and the poisoned Soldier dies to the Imp
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-POISONED
+    and GEN-OVERRIDE-ACT (house rules on D37, D38, D93), TB-POISONER-ENDS,
+    TB-SOLDIER-MALFUNCTION and the vocabulary; no implementation code was read
+    and the engine was not run. Five players (3/0/1/1, D75): p1 Poisoner, p2
+    Imp, p3 Soldier, p4 Mayor, p5 Virgin; night 1 and day 1's vote as in
+    tb.death-poisoner-executed-poison-ends-at-once (the Poisoner poisons p4;
+    p3 nominates p1, three vote, p1 is executed and dies, p4's poisoning ends
+    with reason PoisonerDied). Before that, at the call for nominations, the
+    Storyteller poisons p3 by override: PoisonOverridden, citing no rule; the
+    view shows a Poisoned status "with no player or character behind it".
+    GEN-OVERRIDE-SET-POISONED: the player is poisoned "as far as every rule
+    that asks whether a player is poisoned is concerned, until an override
+    ends it; the Poisoner's dusk ending and death do not end it (D93)";
+    GEN-OVERRIDE-ACT, "A status set by override lasts until another override
+    changes it; no rule ends it". So the Poisoner's death ends only p4's
+    poisoning, the dusk of night 2 ends nothing, and on night 2 the Imp's
+    attack on the poisoned Soldier kills them (TB-SOLDIER-MALFUNCTION, "they
+    have no ability while poisoned"); dawn announces the death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1, the vote and the execution as in tb.death-poisoner-executed-poison-ends-at-once (RecordVote's may_vote not asserted); the night-2 kill as in tb.soldier.poisoned-dies-to-imp. Died and DeathAnnounced are matched without their rules.
+  - The view's `poisoned_by` is null for a poisoning by override.
+  - After the override the withdrawn call for nominations is the only decision asked again.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: mayor, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Soldier is poisoned by override.
+    override:
+      reason: The Storyteller rules that the Soldier is poisoned.
+      change: { type: SetPoisoned, player: p3, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p3, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4, poisoned_by: p1 }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p2, p3, p4, p5] } }
+  - note: The Poisoner dies; only the Poisoner's own poisoning ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerDied }, rules: [TB-POISONER-ENDS] }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4, poisoned_by: null, statuses: [] }
+          - { player: p5 }
+  - note: Dusk ends nothing; the dead Poisoner is not woken.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: The Soldier, still poisoned, has no ability and dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

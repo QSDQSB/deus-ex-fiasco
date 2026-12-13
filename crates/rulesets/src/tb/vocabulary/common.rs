@@ -105,9 +105,11 @@ pub enum PhaseView {
 /// A reminder token on a player.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StatusKind {
-    /// Poisoned by a Poisoner (TB-POISONER-POISONS).
+    /// Poisoned by a Poisoner (TB-POISONER-POISONS), or by an override
+    /// (GEN-OVERRIDE-SET-POISONED); one token for each cause.
     Poisoned,
-    /// Protected by a Monk tonight (TB-MONK-PROTECTS).
+    /// Protected by a Monk tonight (TB-MONK-PROTECTS), or by an override
+    /// (GEN-OVERRIDE-SET-PROTECTED); one token for each cause.
     Protected,
     /// A Fortune Teller's Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP).
     RedHerring,
@@ -122,13 +124,15 @@ pub enum StatusKind {
 
 /// One reminder token: `character` is the character whose token it is, the
 /// one that caused it (the Poisoner for `Poisoned`), or the player's own for
-/// `AbilitySpent` and `DeadVoteUsed`; `by` is the player who caused it, if any.
+/// `AbilitySpent` and `DeadVoteUsed`; `by` is the player who caused it. Both
+/// are absent for a status set by a manual override (GEN-OVERRIDE-SET-POISONED,
+/// GEN-OVERRIDE-SET-PROTECTED).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PlayerStatus {
     pub kind: StatusKind,
     pub by: Option<PlayerId>,
-    pub character: CharacterId,
+    pub character: Option<CharacterId>,
 }
 
 /// Today's nominee about to die, with their votes (GEN-EXEC-ABOUT-TO-DIE).

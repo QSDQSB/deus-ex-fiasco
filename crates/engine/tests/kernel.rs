@@ -180,7 +180,7 @@ macro_rules! broken_ruleset {
                 state: &State,
                 status: Status,
                 change: &Change,
-            ) -> Result<Vec<Event>, String> {
+            ) -> Result<Vec<EventDraft<Event>>, String> {
                 Synthetic::manual_override(state, status, change)
             }
             fn view(state: &State) -> View {
@@ -518,7 +518,7 @@ impl Ruleset for Backward {
         state: &State,
         status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
+    ) -> Result<Vec<EventDraft<Event>>, String> {
         Synthetic::manual_override(state, status, change)
     }
     fn view(state: &State) -> View {
@@ -706,7 +706,7 @@ impl Ruleset for Doubled {
         state: &State,
         status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
+    ) -> Result<Vec<EventDraft<Event>>, String> {
         if status == Status::Terminal {
             return Err("the game has ended".into());
         }
@@ -764,4 +764,94 @@ fn an_override_after_part_of_a_batch_withdraws_the_rest_and_asks_again() {
     assert_eq!(result.game.view(), View { counter: 6 });
     assert_eq!(result.game.pending().len(), 2);
     assert!(result.game.pending().iter().all(|d| d.id != rest));
+}
+
+/// The synthetic game, but an override also commits what a rule requires of
+/// the changed state (D93): to 0 it is only that consequence, with no change.
+struct Consequent;
+impl Ruleset for Consequent {
+    const ID: &'static str = Synthetic::ID;
+    const VERSION: &'static str = Synthetic::VERSION;
+    type Setup = Setup;
+    type State = State;
+    type Event = Event;
+    type Prompt = Prompt;
+    type Answer = Answer;
+    type Outcome = Outcome;
+    type Change = Change;
+    type View = View;
+    fn init(config: &GameConfig, setup: &Setup) -> Result<State, Vec<String>> {
+        Synthetic::init(config, setup)
+    }
+    fn apply(state: &mut State, event: &EventEntry<Event>) {
+        Synthetic::apply(state, event)
+    }
+    fn step(state: &State) -> Step<Event, Prompt, Outcome> {
+        Synthetic::step(state)
+    }
+    fn answer(
+        state: &State,
+        decision: &Decision<Prompt>,
+        answer: &Answer,
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        Synthetic::answer(state, decision, answer)
+    }
+    fn manual_override(
+        state: &State,
+        status: Status,
+        change: &Change,
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        let Change::SetCounter { to } = *change;
+        let consequence = EventDraft::new(
+            Event::Decremented {
+                by: 1,
+                to: to.saturating_sub(1),
+            },
+            "SYN-1",
+        );
+        if to == 0 {
+            return Ok(vec![consequence]);
+        }
+        let mut drafts = Synthetic::manual_override(state, status, change)?;
+        drafts.push(consequence);
+        Ok(drafts)
+    }
+    fn view(state: &State) -> View {
+        Synthetic::view(state)
+    }
+}
+
+#[test]
+fn an_overrides_consequences_cite_their_rules_and_the_override_as_cause() {
+    let game = Game::<Consequent>::create(config(), Setup { start: 3 })
+        .expect("setup is legal")
+        .advance(None)
+        .game;
+    let seq = game.state_version();
+    let manual = |to| ManualOverride {
+        state_version: seq,
+        reason: "a gap".into(),
+        replaces: Vec::new(),
+        change: Change::SetCounter { to },
+    };
+    let result = game.manual_override(manual(10));
+    assert!(result.accepted, "{:?}", result.diagnostics);
+    assert_eq!(
+        result.events[0].event,
+        Event::Overridden { from: 3, to: 10 }
+    );
+    assert!(result.events[0].rules.is_empty());
+    assert_eq!(result.events[1].rules, [RuleId::new("SYN-1")]);
+    assert!(
+        result
+            .events
+            .iter()
+            .take(2)
+            .all(|e| e.caused_by == Some(seq))
+    );
+
+    // Only a consequence, no change: the override changes nothing.
+    let refused = game.manual_override(manual(0));
+    assert!(!refused.accepted);
+    assert_eq!(codes(&refused), [DiagnosticCode::InvalidInput]);
 }

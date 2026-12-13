@@ -1,0 +1,107 @@
+id: tb.override.refused-stale-blank-reason-unknown-player
+title: An override against an old state version is stale, one with a blank reason or naming a player not in the game is refused, and none of them changes anything; the same override made properly is accepted
+ruleset: tb
+rules: [GEN-OVERRIDE-ACT, GEN-OVERRIDE-SET-POISONED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    GEN-OVERRIDE-ACT and GEN-OVERRIDE-SET-POISONED (house rules on D35, D37,
+    D38, D54, D93), specs/execution-semantics.md "Manual override",
+    specs/testing-standard.md and the vocabulary; no implementation code was
+    read and the engine was not run. Five players (3/0/1/1, D75): p1 Soldier,
+    p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp; none acts on night 1 and
+    five players get no Minion or Demon info, so night 1 is dusk, dawn and the
+    nobody-died announcement, and day 1 waits for the call for nominations.
+    GEN-OVERRIDE-ACT, required: "The override names the state version it was
+    made against; any other is refused as stale (STALE_INPUT)"; "It gives a
+    reason that is not blank; otherwise it is refused (INVALID_INPUT)";
+    forbidden: "An override naming a player who is not in the game
+    (INVALID_INPUT)"; interactions: "A refused override changes nothing"
+    (the runner checks that). State version 0 is older than any state after
+    an accepted input. Then the same override with the current version and a
+    reason is accepted: p2 becomes poisoned by the override
+    (GEN-OVERRIDE-SET-POISONED, PoisonOverridden), the event citing no rule
+    (GEN-OVERRIDE-ACT, "The event recording the change cites no rule"; D93),
+    the view shows a Poisoned status with no player or character behind it,
+    and the withdrawn call for nominations is asked again from the changed
+    state (execution-semantics.md, step 4), then answered.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A reason of spaces only is blank. The entry says "not blank" without defining it.
+  - An override that is refused for staleness reports STALE_INPUT alone, as the synthetic stale-input fixture does for inputs.
+  - After an accepted override at the call for nominations, the only decision pending is that call again (OpenNominations, day 1); nothing else in the day has changed.
+  - The view's `poisoned_by` is null for a poisoning by override; that field names the Poisoner whose choice poisoned the player (common.rs), and there is none.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: Made against an old state version, so it is stale.
+    override:
+      reason: The Storyteller rules that p2 is poisoned.
+      change: { type: SetPoisoned, player: p2, poisoned: true }
+      stateVersion: 0
+    expect: { accepted: false, diagnostics: [STALE_INPUT] }
+  - note: No reason.
+    override:
+      reason: ""
+      change: { type: SetPoisoned, player: p2, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A reason of spaces only is blank.
+    override:
+      reason: "   "
+      change: { type: SetPoisoned, player: p2, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    override:
+      reason: The Storyteller rules that p9 is poisoned.
+      change: { type: SetPoisoned, player: p9, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Made properly, the override is accepted; its event cites no rule, and the call for nominations is asked again.
+    override:
+      reason: The Storyteller rules that p2 is poisoned.
+      change: { type: SetPoisoned, player: p2, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p2, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2, character: virgin, life: Alive, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+  - note: The call asked again is answered as usual.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }

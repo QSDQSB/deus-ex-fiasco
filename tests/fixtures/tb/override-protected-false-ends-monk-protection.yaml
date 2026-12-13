@@ -1,0 +1,137 @@
+id: tb.override.protected-false-ends-monk-protection
+title: With the Imp's choice pending on night 2, an override ending the protection of a player protected both by override and by the Monk ends both; the Imp asked again kills that player
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-PROTECTED, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-PROTECTED
+    and GEN-OVERRIDE-ACT (house rules on D37, D38, D54, D93), TB-MONK-PROTECTS,
+    TB-MONK-ENDS, specs/execution-semantics.md "Manual override" and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Monk, p2 Soldier, p3 Virgin, p4 Scarlet
+    Woman, p5 Imp. Day 1: "`protected: false` for a player not protected at
+    all" is refused (p2); p3 is protected by override (ProtectionOverridden,
+    citing no rule). Night 2: the Monk also protects p3 (TB-MONK-PROTECTS);
+    the Imp is asked. With the Imp's choice pending, the Storyteller ends p3's
+    protection: "`protected: false`: the player is no longer protected by
+    anything, the override's or the Monk's (ProtectionOverridden)".
+    GEN-OVERRIDE-ACT: the Imp's choice is withdrawn and asked again from the
+    changed state. The Imp attacks p3, who is not protected and dies
+    (TB-IMP-KILLS); at dawn there is no Monk's protection left to end, and the
+    death is announced.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Decision kinds and cited rules of the Monk and the Imp as in tb.monk.protection-ends-when-monk-dies; Died and DeathAnnounced are matched without their rules.
+  - The Monk may choose a player already protected by override, and ProtectedByMonk is committed as usual.
+  - Ending every protection of the player by override is committed as ProtectionOverridden alone, the one event the entry names; no ProtectionEnded is committed for the Monk's protection it also ends. The entry does not say whether one is.
+  - While p3 carries two Protected statuses, the view's statuses are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: monk, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p2 is not protected at all.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetProtected, player: p2, protected: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: The Storyteller rules that p3 is safe from the Demon.
+      change: { type: SetProtected, player: p3, protected: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ProtectionOverridden, player: p3, protected: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The override's protection is not ended at dusk or by anything else.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The Monk also protects p3.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p1, target: p3 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p3, monk: p1 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: Ending p3's protection ends both; the Imp's choice is asked again.
+    override:
+      reason: The Storyteller rules that p3 is not safe tonight.
+      change: { type: SetProtected, player: p3, protected: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ProtectionOverridden, player: p3, protected: false }, rules: [] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, statuses: [] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: p3 is unprotected and dies; nothing is left to end at dawn.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

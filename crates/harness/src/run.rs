@@ -1,6 +1,9 @@
 use crate::matching::mismatches;
-use crate::schema::{Fixture, FixtureInput};
-use clocktower_domain::{DecisionId, Diagnostic, DiagnosticCode, FixtureResult, GameConfig, Input};
+use crate::schema::{Fixture, FixtureInput, FixtureOverride};
+use clocktower_domain::{
+    DecisionId, Diagnostic, DiagnosticCode, FixtureResult, GameConfig, Input, ManualOverride,
+    RuleId,
+};
 use clocktower_runtime::{Playable, Report, Session};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -60,34 +63,57 @@ pub fn run_fixture(
         let expect = &step.expect;
 
         // Either a report from the runtime, or the diagnostics of a refused setup.
-        let outcome: Result<Report, Vec<Diagnostic>> = match (&step.input, session.as_mut()) {
-            (None, _) => match ruleset.create(config.clone(), fixture.setup.clone()) {
-                Ok(created) => Ok(session.insert(created).advance(None)),
-                Err(diagnostics) => Err(diagnostics),
-            },
-            (Some(_), None) => {
-                failures.push(format!("{at}: there is no game to send an input to"));
-                break;
-            }
-            (Some(spec), Some(session)) => {
-                let input = match bind_input(spec, session.as_ref()) {
-                    Ok(input) => input,
-                    Err(why) => {
-                        failures.push(format!("{at}: {why}"));
-                        break;
-                    }
-                };
-                let before = (session.log(), session.pending(), session.view());
-                let report = session.advance(Some(input));
-                if !report.accepted && before != (session.log(), session.pending(), session.view())
-                {
-                    failures.push(format!(
-                        "{at}: invariant: a rejected input changed the game"
-                    ));
+        let outcome: Result<Report, Vec<Diagnostic>> =
+            match (&step.input, &step.manual, session.as_mut()) {
+                (None, None, _) => match ruleset.create(config.clone(), fixture.setup.clone()) {
+                    Ok(created) => Ok(session.insert(created).advance(None)),
+                    Err(diagnostics) => Err(diagnostics),
+                },
+                (Some(_), _, None) | (None, Some(_), None) => {
+                    failures.push(format!("{at}: there is no game to send an input to"));
+                    break;
                 }
-                Ok(report)
-            }
-        };
+                (Some(spec), _, Some(session)) => {
+                    let input = match bind_input(spec, session.as_ref()) {
+                        Ok(input) => input,
+                        Err(why) => {
+                            failures.push(format!("{at}: {why}"));
+                            break;
+                        }
+                    };
+                    let before = (session.log(), session.pending(), session.view());
+                    let report = session.advance(Some(input));
+                    if !report.accepted
+                        && before != (session.log(), session.pending(), session.view())
+                    {
+                        failures.push(format!(
+                            "{at}: invariant: a rejected input changed the game"
+                        ));
+                    }
+                    Ok(report)
+                }
+                (None, Some(spec), Some(session)) => {
+                    for rule in spec
+                        .replaces
+                        .iter()
+                        .filter(|r| !registered_rules.contains(*r))
+                    {
+                        failures.push(format!(
+                            "{at}: invariant: replaced rule \"{rule}\" is not in the registry"
+                        ));
+                    }
+                    let before = (session.log(), session.pending(), session.view());
+                    let report = session.manual_override(bind_override(spec, session.as_ref()));
+                    if !report.accepted
+                        && before != (session.log(), session.pending(), session.view())
+                    {
+                        failures.push(format!(
+                            "{at}: invariant: a rejected override changed the game"
+                        ));
+                    }
+                    Ok(report)
+                }
+            };
 
         let (accepted, diagnostics) = match &outcome {
             Ok(report) => (report.accepted, report.diagnostics.as_slice()),
@@ -204,6 +230,15 @@ fn bind_input(spec: &FixtureInput, session: &dyn Session) -> Result<Input<Value>
         state_version: spec.state_version.unwrap_or(session.state_version()),
         answer: spec.answer.clone(),
     })
+}
+
+fn bind_override(spec: &FixtureOverride, session: &dyn Session) -> ManualOverride<Value> {
+    ManualOverride {
+        state_version: spec.state_version.unwrap_or(session.state_version()),
+        reason: spec.reason.clone(),
+        replaces: spec.replaces.iter().map(|r| RuleId::new(r)).collect(),
+        change: spec.change.clone(),
+    }
 }
 
 /// Every rule id an accepted transition cites, in its events and its pending decisions.

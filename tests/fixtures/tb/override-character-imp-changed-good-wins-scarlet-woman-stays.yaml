@@ -1,0 +1,70 @@
+id: tb.override.character-imp-changed-good-wins-scarlet-woman-stays
+title: The Storyteller changes the Imp's character by override; no Demon is alive, so good wins at once and nothing else follows, and the Scarlet Woman does not become the Demon because the Demon did not die
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93), GEN-END-GOOD-WINS, GEN-END-TEAM-WINS
+    and TB-SCARLETWOMAN-BECOMES-DEMON; no implementation code was read and the
+    engine was not run. Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3
+    Mayor, p4 Scarlet Woman, p5 Imp; nobody acts on night 1. At the call for
+    nominations of day 1, five alive, the Storyteller makes p5 the Monk.
+    GEN-OVERRIDE-SET-CHARACTER, required: "If afterwards no alive player's
+    actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS
+    and GEN-END-GOOD-WINS), and nothing else follows (D72)"; interactions:
+    "The Scarlet Woman becomes the Demon when the Demon dies
+    (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is
+    changed." TB-SCARLETWOMAN-BECOMES-DEMON's trigger is "the Demon's actual
+    death" (timing). So CharacterOverridden (citing no rule), then GameWon for
+    good; no ScarletWomanBecameDemon, no ShowChange (nothing follows the win),
+    and only the announcement of the win is pending. p5 keeps their evil
+    alignment (GEN-ALIGN-INDEPENDENT-OF-CHARACTER).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - GameWon is matched without its rules (the order of its two cited rules is not fixed). AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
+  - "\"Nothing else follows\" includes the ShowChange delivery: once GameWon is committed only WinAnnounced follows (game_end.rs)."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Imp becomes the Monk; no Demon is alive, so good wins, and the Scarlet Woman stays as she is.
+    override:
+      reason: The Storyteller rules that p5 is the Monk.
+      change: { type: SetCharacter, player: p5, character: monk }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p5, from: imp, to: monk, thinks: null }, rules: [] }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, alignment: Evil, life: Alive }
+          - { player: p5, character: monk, alignment: Evil, life: Alive }

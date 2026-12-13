@@ -153,15 +153,20 @@ impl Ruleset for Synthetic {
         state: &State,
         _status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
+    ) -> Result<Vec<EventDraft<Event>>, String> {
         match *change {
             Change::SetCounter { to } if to > MAX => {
                 Err(String::from("the counter cannot be set above 100"))
             }
             Change::SetCounter { to } if to == state.counter => Ok(Vec::new()),
-            Change::SetCounter { to } => Ok(vec![Event::Overridden {
-                from: state.counter,
-                to,
+            // The change itself: it cites the override, not a rule.
+            Change::SetCounter { to } => Ok(vec![EventDraft {
+                event: Event::Overridden {
+                    from: state.counter,
+                    to,
+                },
+                rules: Vec::new(),
+                caused_by: None,
             }]),
         }
     }

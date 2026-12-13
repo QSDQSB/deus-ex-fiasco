@@ -196,12 +196,12 @@ impl<R: Ruleset> Game<R> {
         let mut work = Work::<R>::new(self.log.clone(), self.state.clone(), Vec::new());
         let seq = work.next_seq();
         work.push(LogEntry::Override { seq, manual });
+        // The ruleset does not know the override's place in the log.
         let drafts = events
             .into_iter()
-            .map(|event| EventDraft {
-                event,
-                rules: Vec::new(),
+            .map(|draft| EventDraft {
                 caused_by: Some(seq),
+                ..draft
             })
             .collect();
         if let Err(fault) = work.commit(drafts, None) {
@@ -343,7 +343,7 @@ impl<R: Ruleset> Game<R> {
     fn check_manual_override(
         &self,
         manual: &ManualOverride<R::Change>,
-    ) -> Result<Vec<R::Event>, Vec<Diagnostic>> {
+    ) -> Result<Vec<EventDraft<R::Event>>, Vec<Diagnostic>> {
         let reject = |code, message: String| Err(vec![Diagnostic::new(code, message)]);
         let version = self.state_version();
         if manual.state_version != version {
@@ -362,7 +362,7 @@ impl<R: Ruleset> Game<R> {
             );
         }
         match R::manual_override(&self.state, self.status(), &manual.change) {
-            Ok(events) if events.is_empty() => reject(
+            Ok(events) if events.iter().all(|draft| !draft.rules.is_empty()) => reject(
                 DiagnosticCode::InvalidInput,
                 String::from("the override changes nothing"),
             ),

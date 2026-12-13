@@ -1,0 +1,129 @@
+//! Manual overrides through the runtime on the five-player example (Chef,
+//! Empath, Investigator, Poisoner, Imp). Implementer's checks, not evidence
+//! for any rule: the independent fixtures are under tests/fixtures/tb.
+
+use clocktower_domain::{DecisionId, GameConfig, Input, ManualOverride, Player};
+use clocktower_rulesets::tb::Tb;
+use clocktower_runtime::{Report, Session, playable};
+use serde_json::{Value, json};
+
+/// The example after its first `answers` answers (6: day 1, nominations open).
+fn played(answers: usize) -> Box<dyn Session> {
+    let tb = playable::<Tb>();
+    let mut setup: Value =
+        serde_json::from_str(include_str!("../../../examples/tb-five-players.json")).unwrap();
+    let players: Vec<Player> =
+        serde_json::from_value(setup.as_object_mut().unwrap().remove("players").unwrap()).unwrap();
+    let config = GameConfig {
+        ruleset: String::from("tb"),
+        ruleset_version: String::from(tb.version()),
+        players,
+    };
+    let mut session = tb.create(config, setup).unwrap();
+    let mut report = session.advance(None);
+    for line in include_str!("../../../examples/tb-five-players-evil-wins.txt")
+        .lines()
+        .take(answers)
+    {
+        report = session.advance(Some(Input {
+            decision: DecisionId(report.pending[0]["id"].as_u64().unwrap()),
+            state_version: report.state_version,
+            answer: serde_json::from_str(line).unwrap(),
+        }));
+        assert!(report.accepted, "{line}: {report:?}");
+    }
+    session
+}
+
+fn change(session: &mut Box<dyn Session>, change: Value) -> Report {
+    let state_version = session.state_version();
+    session.manual_override(ManualOverride {
+        state_version,
+        reason: String::from("test"),
+        replaces: Vec::new(),
+        change,
+    })
+}
+
+fn types(report: &Report) -> Vec<Value> {
+    report
+        .events
+        .iter()
+        .map(|e| e["event"]["type"].clone())
+        .collect()
+}
+
+#[test]
+fn killing_the_imp_by_override_is_a_death_and_good_wins() {
+    let mut game = played(6);
+    let report = change(
+        &mut game,
+        json!({ "type": "SetLife", "player": "p5", "life": "Dead" }),
+    );
+    assert!(report.accepted, "{report:?}");
+    assert_eq!(types(&report), [json!("Died"), json!("GameWon")]);
+    assert_eq!(report.events[0]["rules"], json!([]));
+    assert_eq!(
+        report.events[1]["rules"],
+        json!(["GEN-END-TEAM-WINS", "GEN-END-GOOD-WINS"])
+    );
+    assert!(game.audit().is_empty(), "{:?}", game.audit());
+}
+
+#[test]
+fn a_character_change_is_shown_before_anything_else() {
+    let mut game = played(6);
+    let report = change(
+        &mut game,
+        json!({ "type": "SetCharacter", "player": "p1", "character": "monk" }),
+    );
+    assert!(report.accepted, "{report:?}");
+    assert_eq!(types(&report), [json!("CharacterOverridden")]);
+    assert_eq!(report.pending[0]["prompt"]["type"], "ShowChange");
+    let off_script = change(
+        &mut game,
+        json!({ "type": "SetCharacter", "player": "p1", "character": "pixie" }),
+    );
+    assert!(!off_script.accepted);
+    let first_night = change(
+        &mut game,
+        json!({ "type": "SetCharacter", "player": "p2", "character": "chef" }),
+    );
+    assert!(!first_night.accepted);
+}
+
+#[test]
+fn an_override_poisoning_outlasts_dusk() {
+    let mut game = played(6);
+    assert!(
+        change(
+            &mut game,
+            json!({ "type": "SetPoisoned", "player": "p1", "poisoned": true })
+        )
+        .accepted
+    );
+    let again = change(
+        &mut game,
+        json!({ "type": "SetPoisoned", "player": "p1", "poisoned": true }),
+    );
+    assert!(!again.accepted);
+    // Close nominations, then night 2 begins (dusk).
+    let mut report = game.advance(None);
+    for answer in [
+        json!({ "type": "CloseNominations" }),
+        json!({ "type": "EyesClosed" }),
+    ] {
+        report = game.advance(Some(Input {
+            decision: DecisionId(report.pending[0]["id"].as_u64().unwrap()),
+            state_version: report.state_version,
+            answer,
+        }));
+        assert!(report.accepted, "{report:?}");
+    }
+    let p1 = &game.view()["players"][0];
+    assert_eq!(
+        p1["statuses"],
+        json!([{ "kind": "Poisoned", "by": null, "character": null }])
+    );
+    assert!(game.audit().is_empty(), "{:?}", game.audit());
+}

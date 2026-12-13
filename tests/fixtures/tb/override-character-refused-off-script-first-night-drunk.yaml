@@ -1,0 +1,127 @@
+id: tb.override.character-refused-off-script-first-night-drunk
+title: After night 1 has begun, an override making a player a character outside the script, a Traveller, a character with a first-night ability, or the Drunk with a missing or illegal belief, is refused and changes nothing
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    and GEN-OVERRIDE-ACT (house rules on D37, D38, D84, D93), D84 ("Every
+    character the engine accepts ... and any character a player becomes ... is
+    a character of the script being played") and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp;
+    night 1 has begun and ended, and day 1 waits for the call for
+    nominations. Each override below is refused with INVALID_INPUT and changes
+    nothing (GEN-OVERRIDE-ACT, "A refused override changes nothing"):
+    the Zombuul, a character outside Trouble Brewing, and the Scapegoat, a
+    Traveller ("a character outside it, or a Traveller, is refused"); the
+    Washerwoman, Librarian, Investigator, Chef and Fortune Teller ("Once night
+    1 has begun, making a player the Washerwoman, Librarian, Investigator,
+    Chef or Fortune Teller, or the Drunk thinking they are one, is refused");
+    the Drunk with no `thinks`, thinking they are the Investigator, the
+    Soldier (p1's character), or the Butler (an Outsider), and the Slayer with
+    a `thinks` ("`thinks` is given exactly when the new character is the
+    Drunk: a Townsfolk of the script that is not another player's character;
+    otherwise the override is refused"); and a player not in the game
+    (GEN-OVERRIDE-ACT, forbidden).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "`zombuul` and `scapegoat` are the script tool's ids for the Zombuul (Bad Moon Rising) and the Scapegoat (a Traveller); either way neither is a non-Traveller character of Trouble Brewing, so the outcome does not depend on the id being exact."
+  - The refusal's explanation (the entry says the first-night refusal "says why") is a diagnostic message, not asserted; only the code is.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: A character outside the script (D84).
+    override:
+      reason: Testing a character outside the script.
+      change: { type: SetCharacter, player: p2, character: zombuul }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A Traveller.
+    override:
+      reason: Testing a Traveller.
+      change: { type: SetCharacter, player: p2, character: scapegoat }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: First-night characters, once night 1 has begun.
+    override:
+      reason: Testing a first-night character.
+      change: { type: SetCharacter, player: p2, character: washerwoman }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: Testing a first-night character.
+      change: { type: SetCharacter, player: p2, character: librarian }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: Testing a first-night character.
+      change: { type: SetCharacter, player: p2, character: investigator }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: Testing a first-night character.
+      change: { type: SetCharacter, player: p2, character: chef }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override:
+      reason: Testing a first-night character.
+      change: { type: SetCharacter, player: p2, character: fortuneteller }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk without the Townsfolk they think they are.
+    override:
+      reason: Testing the Drunk without a belief.
+      change: { type: SetCharacter, player: p2, character: drunk }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk thinking they are a first-night character.
+    override:
+      reason: Testing the Drunk thinking they are a first-night character.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: investigator }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk thinking they are another player's character.
+    override:
+      reason: Testing the Drunk thinking they are another player's character.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: soldier }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk thinking they are an Outsider.
+    override:
+      reason: Testing the Drunk thinking they are an Outsider.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: butler }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A belief given for a character that is not the Drunk.
+    override:
+      reason: Testing a belief for a player who is not the Drunk.
+      change: { type: SetCharacter, player: p2, character: slayer, thinks: monk }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A player who is not in the game.
+    override:
+      reason: Testing a player not in the game.
+      change: { type: SetCharacter, player: p9, character: slayer }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing changed; the call for nominations is still pending.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }

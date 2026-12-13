@@ -66,6 +66,7 @@ pub enum Event {
     Mayor(MayorEvent),
     FortuneTeller(FortuneTellerEvent),
     GameEnd(GameEndEvent),
+    Override(OverrideEvent),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -92,6 +93,7 @@ pub enum Prompt {
     Mayor(MayorPrompt),
     FortuneTeller(FortuneTellerPrompt),
     GameEnd(GameEndPrompt),
+    Override(OverridePrompt),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,6 +121,7 @@ pub enum Answer {
     Slayer(SlayerAnswer),
     FortuneTeller(FortuneTellerAnswer),
     GameEnd(GameEndAnswer),
+    Override(OverrideAnswer),
 }
 
 /// How a game ended: `team` won (GEN-END-TEAM-WINS).
@@ -126,11 +129,6 @@ pub enum Answer {
 pub enum Outcome {
     Won { team: Alignment },
 }
-
-/// What a manual override may change (D54). The Trouble Brewing changes are
-/// not written yet, so every override is refused as not of this form.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Change {}
 
 type TbStep = Step<Event, Prompt, Outcome>;
 
@@ -228,7 +226,7 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     if choice.resolved {
         return None;
     }
-    if poisoner.poisoned_by.is_some() {
+    if poisoner.is_poisoned() {
         return Some(unsupported(
             Some("TB-POISONER-MALFUNCTION"),
             "A poisoned Poisoner's choice is not implemented. / 中毒的投毒者的选择尚未实现。",
@@ -277,7 +275,7 @@ fn empath_turn(state: &State, empath: &PlayerState) -> TbStep {
     if empath.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(vec![0, 1, 2]));
     }
-    if empath.poisoned_by.is_some() {
+    if empath.is_poisoned() {
         // A poisoned Empath is asked as usual, and offered every number
         // (GEN-DRUNK-POISON-NOT-TOLD, GEN-DRUNK-POISON-FALSE-INFO); only a
         // sober and healthy one is held to the true count.
@@ -310,7 +308,7 @@ fn registration_context(of: &PlayerState, character: &str) -> RegistrationContex
 /// (TB-SPY-REGISTERS-GOOD) or Recluse (TB-RECLUSE-REGISTERS-EVIL) who has the
 /// ability, which a poisoned one has not (GEN-DRUNK-POISON-NO-ABILITY).
 fn may_register_otherwise(player: &PlayerState) -> bool {
-    (player.is("spy") || player.is("recluse")) && player.poisoned_by.is_none()
+    (player.is("spy") || player.is("recluse")) && !player.is_poisoned()
 }
 
 /// The alignment `player` registers as for `context`, or the question to ask
@@ -387,7 +385,7 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
     if chef.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(every()));
     }
-    if chef.poisoned_by.is_some() {
+    if chef.is_poisoned() {
         // Asked as usual and offered every number (GEN-DRUNK-POISON-NOT-TOLD,
         // GEN-DRUNK-POISON-FALSE-INFO); no registration changes that (D65).
         return storyteller("TB-CHEF-PAIRS", prompt(every()));
@@ -481,7 +479,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
             no_minions,
         })
     };
-    if investigator.is("drunk") || investigator.poisoned_by.is_some() {
+    if investigator.is("drunk") || investigator.is_poisoned() {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
@@ -665,7 +663,7 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
             options,
         })
     };
-    if washerwoman.is("drunk") || washerwoman.poisoned_by.is_some() {
+    if washerwoman.is("drunk") || washerwoman.is_poisoned() {
         // Any two players and any Townsfolk, never a character of another type
         // (TB-WASHERWOMAN-MALFUNCTION); no registration changes that (D76).
         let rule = if washerwoman.is("drunk") {
@@ -698,7 +696,7 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
             zero,
         })
     };
-    if librarian.is("drunk") || librarian.poisoned_by.is_some() {
+    if librarian.is("drunk") || librarian.is_poisoned() {
         // Any two players and any Outsider (TB-LIBRARIAN-MALFUNCTION), or "0"
         // (TB-LIBRARIAN-MALFUNCTION-ZERO); no registration changes that (D76).
         let rule = if librarian.is("drunk") {
@@ -725,7 +723,7 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
 
 fn spy_turn(spy: &PlayerState) -> TbStep {
     let mut options = vec![GrimoireShown::True];
-    if spy.poisoned_by.is_some() {
+    if spy.is_poisoned() {
         options.push(GrimoireShown::False);
     }
     storyteller(
@@ -865,7 +863,7 @@ fn token_options(
     if of.is("drunk") {
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
-    if of.poisoned_by.is_some() {
+    if of.is_poisoned() {
         return Ok((rule, State::script_character_ids()));
     }
     if may_register_otherwise(target) {
@@ -886,7 +884,7 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
         return None;
     }
     let Some(choice) = state.choice_of(&ravenkeeper.id) else {
-        let rule = if ravenkeeper.is("drunk") || ravenkeeper.poisoned_by.is_some() {
+        let rule = if ravenkeeper.is("drunk") || ravenkeeper.is_poisoned() {
             "TB-RAVENKEEPER-WHEN-DRUNK"
         } else {
             "TB-RAVENKEEPER-WAKES"
@@ -934,7 +932,7 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
 /// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
 /// (TB-UNDERTAKER-NOTHING-TO-LEARN).
 fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
-    let malfunction = undertaker.is("drunk") || undertaker.poisoned_by.is_some();
+    let malfunction = undertaker.is("drunk") || undertaker.is_poisoned();
     // Whatever the Undertaker's state at the execution
     // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
     let Some(executed) = state
@@ -1016,20 +1014,20 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
     // Nobody dies, and the Imp attacks nobody else (TB-IMP-KILLS): the target
     // is dead (GEN-DEATH-CANNOT-DIE-AGAIN) or has died of this attack, the
     // poisoned Imp's ability is wasted, or the Monk protects the target.
-    if target.life == Life::Dead || imp.poisoned_by.is_some() || target.protected_by.is_some() {
+    if target.life == Life::Dead || imp.is_poisoned() || target.is_protected() {
         return None;
     }
     // TB-SOLDIER-SAFE: the attack is recorded, and nothing happens; a
     // poisoned Soldier has no ability and dies (TB-SOLDIER-MALFUNCTION).
     let soldier_malfunction = target.is("soldier");
-    if soldier_malfunction && target.poisoned_by.is_none() {
+    if soldier_malfunction && !target.is_poisoned() {
         return None;
     }
     // A sober and healthy Mayor who would die: the Storyteller chooses
     // whether the Mayor dies or another player instead (TB-MAYOR-REDIRECT);
     // the answer commits what follows. A poisoned Mayor has no ability
     // (GEN-DRUNK-POISON-NO-ABILITY) and dies below.
-    if target.is("mayor") && target.poisoned_by.is_none() {
+    if target.is("mayor") && !target.is_poisoned() {
         if state.mayor_substitute.is_some() {
             return None;
         }
@@ -1114,8 +1112,8 @@ fn answer_mayor(
             // die, and nobody dies (TB-MAYOR-REDIRECT-CANNOT-DIE).
             let soldier = substitute.is("soldier");
             if substitute.life == Life::Dead
-                || (soldier && substitute.poisoned_by.is_none())
-                || substitute.protected_by.is_some()
+                || (soldier && !substitute.is_poisoned())
+                || substitute.is_protected()
             {
                 return Ok(events);
             }
@@ -1153,7 +1151,8 @@ fn answer_mayor(
         | Answer::ScarletWoman(_)
         | Answer::Slayer(_)
         | Answer::FortuneTeller(_)
-        | Answer::GameEnd(_) => mismatched(),
+        | Answer::GameEnd(_)
+        | Answer::Override(_) => mismatched(),
     }
 }
 
@@ -1167,7 +1166,7 @@ fn scarlet_woman(state: &State, alive_before: usize) -> Option<PlayerId> {
     state
         .players
         .iter()
-        .find(|p| p.is("scarletwoman") && p.life == Life::Alive && p.poisoned_by.is_none())
+        .find(|p| p.is("scarletwoman") && p.life == Life::Alive && !p.is_poisoned())
         .map(|p| p.id.clone())
 }
 
@@ -1623,7 +1622,7 @@ fn fortune_teller_turn(state: &State, fortune_teller: &PlayerState) -> TbStep {
     if drunk {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(both()));
     }
-    if fortune_teller.poisoned_by.is_some() {
+    if fortune_teller.is_poisoned() {
         return storyteller("TB-FORTUNETELLER-LEARNS", prompt(both()));
     }
     let red_herring = state.red_herrings.get(&fortune_teller.id);
@@ -1844,7 +1843,7 @@ fn virgin_step(state: &State, nominee: &PlayerState) -> Option<TbStep> {
     );
     // Poisoned, the ability does nothing, but the first nomination is spent;
     // no registration changes that (D65).
-    if nominee.poisoned_by.is_some() {
+    if nominee.is_poisoned() {
         return Some(Step::Commit(vec![lost]));
     }
     let Some(nominator) = state
@@ -1948,7 +1947,7 @@ fn close_step(state: &State, day: u32) -> TbStep {
         events.push(executed);
         // A sober and healthy Saint dying by execution loses the game for
         // their team at once (TB-SAINT-EXECUTED-TEAM-LOSES, D72).
-        if target.is("saint") && target.poisoned_by.is_none() {
+        if target.is("saint") && !target.is_poisoned() {
             let mut death = EventDraft::new(
                 Event::Death(DeathEvent::Died {
                     player: target.id.clone(),
@@ -2086,9 +2085,7 @@ fn offered<T: PartialEq>(options: &[T], chosen: &T) -> Result<(), String> {
 }
 
 fn poisoned(state: &State, player: &PlayerId) -> bool {
-    state
-        .player(player)
-        .is_some_and(|p| p.poisoned_by.is_some())
+    state.player(player).is_some_and(|p| p.is_poisoned())
 }
 
 fn mismatched() -> Result<Vec<EventDraft<Event>>, String> {
@@ -2122,7 +2119,7 @@ fn dusk(state: &State, night: u32) -> Vec<EventDraft<Event>> {
         && let Some(mayor) = state
             .players
             .iter()
-            .find(|p| p.is("mayor") && p.life == Life::Alive && p.poisoned_by.is_none())
+            .find(|p| p.is("mayor") && p.life == Life::Alive && !p.is_poisoned())
     {
         events.push(EventDraft::new(
             Event::Mayor(MayorEvent::MayorWon {
@@ -2277,7 +2274,7 @@ fn slayer_step(state: &State, slayer: &PlayerId, target: &PlayerId) -> TbStep {
     };
     // A poisoned Slayer's shot does nothing, and a dead player cannot die
     // again (TB-SLAYER-KILLS-DEMON).
-    if slayer.poisoned_by.is_some() || target.life == Life::Dead {
+    if slayer.is_poisoned() || target.life == Life::Dead {
         return Step::Commit(vec![nothing(), spent]);
     }
     // A Recluse may register as a Demon, asked first (D76,
@@ -2368,7 +2365,8 @@ fn answer_nomination(
             | Answer::ScarletWoman(_)
             | Answer::Mayor(_)
             | Answer::FortuneTeller(_)
-            | Answer::GameEnd(_) => mismatched(),
+            | Answer::GameEnd(_)
+            | Answer::Override(_) => mismatched(),
         },
     }
 }
@@ -2454,7 +2452,298 @@ fn told(state: &State, event: &Event) -> Vec<Told> {
         | Event::Slayer(_)
         | Event::Mayor(_)
         | Event::GameEnd(_) => Vec::new(),
+        Event::Override(OverrideEvent::ChangeShown {
+            player, character, ..
+        }) => vec![to(player, &character.0)],
+        Event::Override(
+            OverrideEvent::CharacterOverridden { .. }
+            | OverrideEvent::AlignmentOverridden { .. }
+            | OverrideEvent::Revived { .. }
+            | OverrideEvent::PoisonOverridden { .. }
+            | OverrideEvent::ProtectionOverridden { .. },
+        ) => Vec::new(),
     }
+}
+
+/// The change an override makes, citing no rule (D93).
+fn changed(event: OverrideEvent) -> EventDraft<Event> {
+    EventDraft {
+        event: Event::Override(event),
+        rules: Vec::new(),
+        caused_by: None,
+    }
+}
+
+/// Characters a player cannot be made once night 1 has begun: a new
+/// character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is
+/// not implemented, and no rule gives a new Fortune Teller a Red Herring.
+const NOT_MID_GAME: [&str; 5] = [
+    "washerwoman",
+    "librarian",
+    "investigator",
+    "chef",
+    "fortuneteller",
+];
+
+/// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
+/// what the rules require of the changed state; or why it is refused.
+fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, String> {
+    let refuse = |message: &str| Err(String::from(message));
+    if state.won.is_some() {
+        return refuse(
+            "A team has won and the game has ended; go back to before the win to change it (GEN-OVERRIDE-ACT). / 已有阵营获胜，游戏已结束；如需更改，请回到获胜之前（GEN-OVERRIDE-ACT）。",
+        );
+    }
+    let id = match change {
+        Change::SetCharacter { player, .. }
+        | Change::SetAlignment { player, .. }
+        | Change::SetLife { player, .. }
+        | Change::SetPoisoned { player, .. }
+        | Change::SetProtected { player, .. } => player,
+    };
+    let Some(player) = state.player(id) else {
+        return Err(alloc::format!(
+            "{id} is not a player of the game (GEN-OVERRIDE-ACT). / {id} 不是本局玩家（GEN-OVERRIDE-ACT）。"
+        ));
+    };
+    let nothing = || {
+        refuse(
+            "The override changes nothing (GEN-OVERRIDE-ACT). / 此覆盖没有改变任何内容（GEN-OVERRIDE-ACT）。",
+        )
+    };
+    match change {
+        Change::SetCharacter {
+            character, thinks, ..
+        } => override_character(state, player, character, thinks.as_ref()),
+        Change::SetAlignment { alignment, .. } => {
+            if player.alignment == *alignment {
+                return nothing();
+            }
+            if *alignment == Alignment::Evil && state.red_herrings.values().any(|h| h == id) {
+                return refuse(
+                    "This player is a Fortune Teller's Red Herring, and a Red Herring turning evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL) is not implemented. Storyteller, decide. / 该玩家是占卜师的干扰项，而干扰项转为邪恶阵营（TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL）尚未实现。请说书人裁定。",
+                );
+            }
+            Ok(vec![changed(OverrideEvent::AlignmentOverridden {
+                player: id.clone(),
+                from: player.alignment,
+                to: *alignment,
+            })])
+        }
+        Change::SetLife {
+            life: Life::Dead, ..
+        } => {
+            if player.life == Life::Dead {
+                return nothing();
+            }
+            // A real death: what follows any death follows, citing its rules.
+            let (mut events, _) = died(state, player, "GEN-OVERRIDE-SET-LIFE", false)
+                .map_err(|stop| match stop {
+                    Step::Unsupported { message, .. } => message,
+                    Step::Commit(_) | Step::Suspend(_) | Step::Terminal(_) => String::from(
+                        "This death cannot be resolved here. Storyteller, decide. / 此次死亡无法在此结算。请说书人裁定。",
+                    ),
+                })?;
+            let takes_over = events.iter().any(|e| {
+                matches!(
+                    e.event,
+                    Event::ScarletWoman(ScarletWomanEvent::ScarletWomanBecameDemon { .. })
+                )
+            });
+            if takes_over && matches!(state.phase, Phase::Night(_)) {
+                return refuse(
+                    "The Scarlet Woman would become the Demon during a night; when she is told and whether she acts that night are settled only for the Imp killing themself (TB-SCARLETWOMAN-IMP-KILLS-SELF), not for this death. Storyteller, decide. / 红唇女郎将在夜晚成为恶魔；她何时得知以及当晚是否行动，只对小恶魔自杀的情况有规定（TB-SCARLETWOMAN-IMP-KILLS-SELF），此次死亡没有。请说书人裁定。",
+                );
+            }
+            // The death itself is the change: it cites the override alone.
+            if let Some(death) = events.first_mut() {
+                death.rules.clear();
+            }
+            Ok(events)
+        }
+        Change::SetLife {
+            life: Life::Alive, ..
+        } => {
+            if player.life == Life::Alive {
+                return nothing();
+            }
+            if matches!(state.phase, Phase::Night(_)) {
+                return refuse(
+                    "A player alive again during a night is announced at dawn (GEN-PHASE-DAWN-ANNOUNCE), which is not implemented; revive them by day. / 夜晚复活的玩家应在黎明时公布（GEN-PHASE-DAWN-ANNOUNCE），此功能尚未实现；请在白天复活。",
+                );
+            }
+            Ok(vec![changed(OverrideEvent::Revived { player: id.clone() })])
+        }
+        Change::SetPoisoned { poisoned, .. } => {
+            let unchanged = if *poisoned {
+                player.poisoned_by_override
+            } else {
+                !player.is_poisoned()
+            };
+            if unchanged {
+                return nothing();
+            }
+            Ok(vec![changed(OverrideEvent::PoisonOverridden {
+                player: id.clone(),
+                poisoned: *poisoned,
+            })])
+        }
+        Change::SetProtected { protected, .. } => {
+            let unchanged = if *protected {
+                player.protected_by_override
+            } else {
+                !player.is_protected()
+            };
+            if unchanged {
+                return nothing();
+            }
+            Ok(vec![changed(OverrideEvent::ProtectionOverridden {
+                player: id.clone(),
+                protected: *protected,
+            })])
+        }
+    }
+}
+
+/// GEN-OVERRIDE-SET-CHARACTER: the change; then good's win if no Demon is left
+/// alive, after which nothing follows (GEN-END-GOOD-WINS, D72); else the old
+/// ability's effects ending as it leaves play (GEN-ABILITY-NEW-CHARACTER), in
+/// the order a death ends them (D68).
+fn override_character(
+    state: &State,
+    player: &PlayerState,
+    character: &CharacterId,
+    thinks: Option<&CharacterId>,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let refuse = |message: String| Err(message);
+    let id = &player.id;
+    let name = &character.0;
+    // A game is contained within its script (D84).
+    if !State::script_character_ids().contains(character) {
+        return refuse(alloc::format!(
+            "{name} is not a Trouble Brewing character this engine runs (D84). / {name} 不是本引擎可运行的暗流涌动角色（D84）。"
+        ));
+    }
+    match (character.0 == "drunk", thinks) {
+        (true, None) => {
+            return refuse(String::from(
+                "The Townsfolk the Drunk thinks they are must be given (TB-DRUNK-SETUP). / 需要给出酒鬼以为自己是的镇民（TB-DRUNK-SETUP）。",
+            ));
+        }
+        (false, Some(_)) => {
+            return refuse(String::from(
+                "Only the Drunk thinks they are another character (TB-DRUNK-SETUP). / 只有酒鬼会以为自己是另一个角色（TB-DRUNK-SETUP）。",
+            ));
+        }
+        (true, Some(townsfolk)) => {
+            let taken = state
+                .players
+                .iter()
+                .any(|p| &p.id != id && &p.character == townsfolk);
+            if !is_townsfolk(townsfolk) || taken {
+                return refuse(alloc::format!(
+                    "{} is not a Townsfolk of the script that no other player is (TB-DRUNK-SETUP, TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY). / {} 不是本剧本中其他玩家都不是的镇民（TB-DRUNK-SETUP、TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY）。",
+                    townsfolk.0,
+                    townsfolk.0
+                ));
+            }
+        }
+        (false, None) => {}
+    }
+    let started = !matches!(state.phase, Phase::Start);
+    if let Some(new) = [Some(character), thinks]
+        .into_iter()
+        .flatten()
+        .find(|c| started && NOT_MID_GAME.contains(&c.0.as_str()))
+    {
+        return refuse(alloc::format!(
+            "Becoming {} once night 1 has begun is not implemented: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT), and a new Fortune Teller's Red Herring, have no rule here. Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新角色的首夜能力（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT）以及新占卜师的干扰项在此没有规则。请说书人裁定。",
+            new.0,
+            new.0
+        ));
+    }
+    let thinks = thinks.cloned();
+    if &player.character == character && player.thinks.as_ref().map(|p| &p.0) == thinks.as_ref() {
+        return refuse(String::from(
+            "The override changes nothing (GEN-OVERRIDE-ACT). / 此覆盖没有改变任何内容（GEN-OVERRIDE-ACT）。",
+        ));
+    }
+    let mut events = vec![changed(OverrideEvent::CharacterOverridden {
+        player: id.clone(),
+        from: player.character.clone(),
+        to: character.clone(),
+        thinks,
+    })];
+    // Good wins once no alive player's actual character is a Demon
+    // (GEN-END-GOOD-WINS, GEN-END-EVERY-DEMON).
+    let demon_alive = state.players.iter().any(|p| {
+        p.life == Life::Alive
+            && if &p.id == id {
+                is_demon(character)
+            } else {
+                State::is_demon(p)
+            }
+    });
+    if !demon_alive {
+        let mut win = EventDraft::new(
+            Event::GameEnd(GameEndEvent::GameWon {
+                team: Alignment::Good,
+            }),
+            "GEN-END-TEAM-WINS",
+        );
+        win.rules.push(RuleId::new("GEN-END-GOOD-WINS"));
+        events.push(win);
+        return Ok(events);
+    }
+    if &player.character == character {
+        return Ok(events);
+    }
+    for protected in state
+        .players
+        .iter()
+        .filter(|p| p.protected_by.as_ref() == Some(id))
+    {
+        events.push(EventDraft::new(
+            Event::Monk(MonkEvent::ProtectionEnded {
+                player: protected.id.clone(),
+                reason: ProtectionEndReason::MonkLeftPlay,
+            }),
+            "TB-MONK-ENDS",
+        ));
+    }
+    for poisoned in state
+        .players
+        .iter()
+        .filter(|p| p.poisoned_by.as_ref() == Some(id))
+    {
+        events.push(EventDraft::new(
+            Event::Poisoner(PoisonerEvent::PoisonEnded {
+                player: poisoned.id.clone(),
+                reason: PoisonEndReason::PoisonerLeftPlay,
+            }),
+            "TB-POISONER-ENDS",
+        ));
+    }
+    if let Some((master, butler)) = &state.master
+        && butler == id
+    {
+        events.push(master_ended(
+            master,
+            butler,
+            MasterEndReason::ButlerLeftPlay,
+        ));
+    }
+    if let Some(red_herring) = state.red_herrings.get(id) {
+        events.push(EventDraft::new(
+            Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
+                fortune_teller: id.clone(),
+                player: red_herring.clone(),
+                reason: RedHerringEndReason::FortuneTellerLeftPlay,
+            }),
+            "TB-FORTUNETELLER-RED-HERRING-ENDS",
+        ));
+    }
+    Ok(events)
 }
 
 impl Ruleset for Tb {
@@ -2613,7 +2902,7 @@ impl Ruleset for Tb {
                 // night (TB-MONK-MALFUNCTION): nothing is left to resolve.
                 let wasted = state
                     .player(monk)
-                    .is_some_and(|p| p.is("drunk") || p.poisoned_by.is_some());
+                    .is_some_and(|p| p.is("drunk") || p.is_poisoned());
                 state.choices.push(Choice {
                     chooser: monk.clone(),
                     target: target.clone(),
@@ -2684,6 +2973,49 @@ impl Ruleset for Tb {
             }
             // The win that follows is its own event.
             Event::Mayor(MayorEvent::MayorWon { .. }) => {}
+            Event::Override(OverrideEvent::CharacterOverridden {
+                player, to, thinks, ..
+            }) => {
+                if let Some(changed) = state.player_mut(player) {
+                    changed.character = to.clone();
+                    changed.thinks = thinks.clone().map(PerceivedCharacter);
+                }
+                // The new character's once-per-game ability is not spent
+                // (GEN-ABILITY-NEW-CHARACTER).
+                state.spent_virgins.remove(player);
+                state.spent_slayers.remove(player);
+                state.queue_change_to_show(player);
+            }
+            Event::Override(OverrideEvent::AlignmentOverridden { player, to, .. }) => {
+                if let Some(changed) = state.player_mut(player) {
+                    changed.alignment = *to;
+                }
+                state.queue_change_to_show(player);
+            }
+            Event::Override(OverrideEvent::Revived { player }) => {
+                if let Some(revived) = state.player_mut(player) {
+                    revived.life = Life::Alive;
+                }
+            }
+            Event::Override(OverrideEvent::PoisonOverridden { player, poisoned }) => {
+                if let Some(changed) = state.player_mut(player) {
+                    changed.poisoned_by_override = *poisoned;
+                    if !*poisoned {
+                        changed.poisoned_by = None;
+                    }
+                }
+            }
+            Event::Override(OverrideEvent::ProtectionOverridden { player, protected }) => {
+                if let Some(changed) = state.player_mut(player) {
+                    changed.protected_by_override = *protected;
+                    if !*protected {
+                        changed.protected_by = None;
+                    }
+                }
+            }
+            Event::Override(OverrideEvent::ChangeShown { player, .. }) => {
+                state.changes_to_show.retain(|p| p != player);
+            }
             Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
             Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
             Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
@@ -2809,6 +3141,26 @@ impl Ruleset for Tb {
                     Prompt::GameEnd(GameEndPrompt::AnnounceWin { team }),
                 )
             };
+        }
+        // A player whose character or alignment an override changed learns it
+        // at the earliest opportunity, before anything else is asked
+        // (GEN-ALIGN-LEARNS-CHANGE, GEN-OVERRIDE-SET-CHARACTER,
+        // GEN-OVERRIDE-SET-ALIGNMENT).
+        if let Some(player) = state
+            .changes_to_show
+            .first()
+            .and_then(|id| state.player(id))
+        {
+            return ask(
+                DecisionKind::DeliveryConfirmation,
+                Owner::Storyteller,
+                "GEN-ALIGN-LEARNS-CHANGE",
+                Prompt::Override(OverridePrompt::ShowChange {
+                    player: player.id.clone(),
+                    character: CharacterId(String::from(player.wakes_as())),
+                    alignment: player.alignment,
+                }),
+            );
         }
         match state.phase {
             // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE),
@@ -3088,6 +3440,20 @@ impl Ruleset for Tb {
             }
             // Never asked: D72 settles it (GEN-END-PENDING-AT-WIN).
             Prompt::GameEnd(GameEndPrompt::PendingAtWin { .. }) => mismatched(),
+            Prompt::Override(OverridePrompt::ShowChange {
+                player,
+                character,
+                alignment,
+            }) => {
+                let Answer::Override(OverrideAnswer::ChangeShown) = answer else {
+                    return mismatched();
+                };
+                one(Event::Override(OverrideEvent::ChangeShown {
+                    player: player.clone(),
+                    character: character.clone(),
+                    alignment: *alignment,
+                }))
+            }
             Prompt::Poisoner(PoisonerPrompt::PoisonerChooses { poisoner, options }) => {
                 let Answer::Poisoner(PoisonerAnswer::PoisonerChose { target }) = answer else {
                     return mismatched();
@@ -3310,7 +3676,8 @@ impl Ruleset for Tb {
                     | Answer::Mayor(_)
                     | Answer::Slayer(_)
                     | Answer::FortuneTeller(_)
-                    | Answer::GameEnd(_) => mismatched(),
+                    | Answer::GameEnd(_)
+                    | Answer::Override(_) => mismatched(),
                 }
             }
             Prompt::Investigator(InvestigatorPrompt::SpyMinionRegistration {
@@ -3397,18 +3764,19 @@ impl Ruleset for Tb {
                     | Answer::Mayor(_)
                     | Answer::Slayer(_)
                     | Answer::FortuneTeller(_)
-                    | Answer::GameEnd(_) => mismatched(),
+                    | Answer::GameEnd(_)
+                    | Answer::Override(_) => mismatched(),
                 }
             }
         }
     }
 
     fn manual_override(
-        _state: &State,
+        state: &State,
         _status: Status,
         change: &Change,
-    ) -> Result<Vec<Event>, String> {
-        match *change {}
+    ) -> Result<Vec<EventDraft<Event>>, String> {
+        overridden(state, change)
     }
 
     fn view(state: &State) -> View {

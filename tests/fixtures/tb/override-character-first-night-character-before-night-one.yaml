@@ -1,0 +1,66 @@
+id: tb.override.character-first-night-character-before-night-one
+title: Before night 1 begins, the Storyteller may make a player the Chef by override; the change is shown to the player, and then the game waits for the players to close their eyes
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93) and GEN-OVERRIDE-ACT ("At any point at
+    which no team has won"); no implementation code was read and the engine
+    was not run. Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor,
+    p4 Scarlet Woman, p5 Imp. The game opens waiting for the players to close
+    their eyes for night 1 (D70). The first-night refusal applies "Once night
+    1 has begun"; night 1 begins at dusk (GEN-PHASE-DUSK), which has not
+    happened. So making p2 the Chef (a Townsfolk of the script, not in play)
+    is accepted: CharacterOverridden citing no rule, nothing ends (the Virgin
+    has no persistent effect), an alive Imp remains, and "Before anything else
+    is asked, the player is shown the character they now think they are and
+    their alignment" (ShowChange, ChangeShown, GEN-ALIGN-LEARNS-CHANGE). Then
+    the withdrawn CloseEyes for night 1 is asked again. What the Chef does on
+    night 1 is outside this fixture.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The first-night refusal does not apply before the dusk of night 1: \"once night 1 has begun\" read against GEN-PHASE-DUSK. The entry does not say so in other words."
+  - The ShowChange delivery is asked before night 1 too, as the entry requires it after every change of character that does not end the game.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Night 1 has not begun, so the Chef is allowed.
+    override:
+      reason: The Storyteller rules that p2 is the Chef.
+      change: { type: SetCharacter, player: p2, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1 }
+          - { player: p2, character: chef, alignment: Good, life: Alive }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }

@@ -1,0 +1,82 @@
+id: tb.override.character-changed-and-shown
+title: The Storyteller changes the Virgin's character to the Slayer by override; the player keeps their alignment and life and is shown the new character before anything else is asked
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    and GEN-OVERRIDE-ACT (house rules on D37, D38, D84, D93), the entries they
+    name (GEN-ABILITY-NEW-CHARACTER, GEN-ALIGN-INDEPENDENT-OF-CHARACTER,
+    GEN-ALIGN-LEARNS-CHANGE) and the vocabulary (overrides.rs); no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp;
+    nobody acts on night 1. At the call for nominations of day 1 the
+    Storyteller makes p2 the Slayer, a Townsfolk of the script not in play and
+    without a first-night ability. Required: "The change is recorded as
+    CharacterOverridden with the old and new character and what the player now
+    thinks they are. Their alignment, life, drunkenness and poisoning are not
+    changed by it"; the Virgin has no persistent effect to end; an alive Imp
+    remains, so no win; "Before anything else is asked, the player is shown
+    the character they now think they are and their alignment, as a delivery
+    the Storyteller confirms (ShowChange, then ChangeShown, citing
+    GEN-ALIGN-LEARNS-CHANGE)". The change cites no rule (GEN-OVERRIDE-ACT;
+    D93). Once the showing is confirmed, the withdrawn call for nominations is
+    asked again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "`thinks` is null in CharacterOverridden and in the view for a player who is not the Drunk."
+  - ShowChange is a DeliveryConfirmation (overrides.rs) citing GEN-ALIGN-LEARNS-CHANGE, and the ChangeShown event cites GEN-ALIGN-LEARNS-CHANGE alone.
+  - ShowChange is the only decision pending after the override; the call for nominations is asked again only after it is confirmed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p2 becomes the Slayer; the change cites no rule, and p2 must first be shown it.
+    override:
+      reason: The Storyteller rules that p2 is the Slayer.
+      change: { type: SetCharacter, player: p2, character: slayer }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: slayer, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: slayer, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: slayer, thinks: null, alignment: Good, life: Alive, poisoned_by: null }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - note: The Storyteller confirms p2 was shown the Slayer and good; the call for nominations is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: slayer, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

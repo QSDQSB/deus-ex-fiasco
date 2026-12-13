@@ -1,0 +1,114 @@
+id: tb.override.character-fortune-teller-leaves-play-red-herring-ends
+title: The Storyteller changes the Fortune Teller's character by override on day 1; the Red Herring ends at once because the Fortune Teller left play, no new one is chosen, and the player is shown the new character
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93) and the entries it names
+    (GEN-ABILITY-NEW-CHARACTER; TB-FORTUNETELLER-RED-HERRING-ENDS,
+    en-inferred-fortuneteller fortuneteller.7, "When to remove: when the
+    Fortune Teller dies or leaves play.", forbidden "Choosing a new Red
+    Herring when the Fortune Teller dies or leaves play"; GEN-ALIGN-LEARNS-CHANGE);
+    no implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier,
+    p5 Virgin; setup and night 1 as in
+    tb.fortuneteller.red-herring-ends-when-fortune-teller-dies (Red Herring p4;
+    the Fortune Teller chooses p2 and p3 and is shown "yes"). At the call for
+    nominations of day 1 the Storyteller makes p1 the Mayor (not in play).
+    Required: CharacterOverridden citing no rule; an alive Imp remains; the
+    old character's persistent effects end "as that character leaving play":
+    "the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay,
+    TB-FORTUNETELLER-RED-HERRING-ENDS)"; no new Red Herring is asked; then
+    ShowChange for p1 (the Mayor, good), and once confirmed the withdrawn call
+    for nominations is asked again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Decision kinds and cited rules of the Fortune Teller as in tb.fortuneteller.red-herring-ends-when-fortune-teller-dies.
+  - RedHerringEnded follows CharacterOverridden directly (D68) and cites TB-FORTUNETELLER-RED-HERRING-ENDS alone.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p3] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p3], options: ["Yes"] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Fortune Teller becomes the Mayor; the Fortune Teller has left play, so p4 is no longer the Red Herring and no new one is asked.
+    override:
+      reason: The Storyteller rules that p1 is the Mayor.
+      change: { type: SetCharacter, player: p1, character: mayor }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: fortuneteller, to: mayor, thinks: null }, rules: [] }
+        - { event: { type: RedHerringEnded, fortune_teller: p1, player: p4, reason: FortuneTellerLeftPlay }, rules: [TB-FORTUNETELLER-RED-HERRING-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: mayor, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: mayor, alignment: Good, life: Alive }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, character: soldier, statuses: [] }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: mayor, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

@@ -1,0 +1,131 @@
+id: tb.override.poisoned-false-ends-every-poisoning
+title: A player poisoned by the Poisoner may also be poisoned by override, but not twice by override; an override ending the poisoning ends both, so nothing is left to end at dusk
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-POISONED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-POISONED
+    (house rule on D37, D38, D93), TB-POISONER-ENDS and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5 Mayor.
+    Night 1: the Poisoner poisons p4. At the call for nominations of day 1:
+    GEN-OVERRIDE-SET-POISONED forbids only "`poisoned: true` for a player
+    already poisoned by override", so poisoning p4 by override is accepted
+    (PoisonOverridden, citing no rule) and a second one is refused. Then
+    "`poisoned: false`: the player is no longer poisoned by anything, the
+    override's or the Poisoner's (PoisonOverridden)": p4 is healthy, and the
+    view shows no Poisoned status. "`false` for a player not poisoned at all"
+    is then refused, for p4 and for p3. At the dusk of night 2 the Poisoner's
+    poisoning would end (TB-POISONER-ENDS), but it has already ended, so no
+    PoisonEnded is committed, and the Poisoner is woken as usual.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Ending every poisoning of the player by override is committed as PoisonOverridden alone, the one event the entry names; no PoisonEnded is committed for the Poisoner's poisoning it also ends. The entry does not say whether one is.
+  - While p4 carries two Poisoned statuses (the Poisoner's and the override's), the view's statuses are not asserted, since the order of two tokens of the same kind is not stated.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p4, poisoned by the Poisoner, is also poisoned by override.
+    override:
+      reason: The Storyteller rules that p4 is poisoned.
+      change: { type: SetPoisoned, player: p4, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p4, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p4 is already poisoned by override.
+    override:
+      reason: Testing a second poisoning by override.
+      change: { type: SetPoisoned, player: p4, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Ending the poisoning ends both, the override's and the Poisoner's.
+    override:
+      reason: The Storyteller rules that p4 is healthy.
+      change: { type: SetPoisoned, player: p4, poisoned: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p4, poisoned: false }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, poisoned_by: null, statuses: [] }
+          - { player: p5 }
+  - note: p4 is no longer poisoned at all.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetPoisoned, player: p4, poisoned: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: p3 was never poisoned.
+    override:
+      reason: Testing an override that changes nothing.
+      change: { type: SetPoisoned, player: p3, poisoned: false }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The Poisoner's poisoning already ended, so nothing ends at dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }

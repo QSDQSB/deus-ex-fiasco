@@ -102,12 +102,27 @@ pub struct PlayerState {
     pub poisoned_by: Option<PlayerId>,
     /// The Monk whose protection this player has tonight (TB-MONK-PROTECTS).
     pub protected_by: Option<PlayerId>,
+    /// Poisoned, or protected, by the Storyteller's override, until another
+    /// override removes it (D93); apart from any ability's, which ends as its
+    /// rule says.
+    pub poisoned_by_override: bool,
+    pub protected_by_override: bool,
     /// Whether a dead player still has their vote token (GEN-DEATH-DIES,
     /// GEN-DEATH-ONE-VOTE). Meaningless while alive.
     pub vote_token: bool,
 }
 
 impl PlayerState {
+    /// Whether they are poisoned, whatever the cause (D93).
+    pub fn is_poisoned(&self) -> bool {
+        self.poisoned_by.is_some() || self.poisoned_by_override
+    }
+
+    /// Whether they are protected as the Monk protects, whatever the cause (D93).
+    pub fn is_protected(&self) -> bool {
+        self.protected_by.is_some() || self.protected_by_override
+    }
+
     /// Whether their actual character is `character`.
     pub fn is(&self, character: &str) -> bool {
         self.character.0 == character
@@ -237,6 +252,9 @@ pub struct State {
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
     /// Every piece of information delivered, in order. Read only by the view.
     pub told: Vec<Told>,
+    /// Players whose character or alignment an override changed and who are
+    /// still to be shown it, in order (GEN-ALIGN-LEARNS-CHANGE).
+    pub changes_to_show: Vec<PlayerId>,
 }
 
 impl State {
@@ -280,6 +298,8 @@ impl State {
                 life: Life::Alive,
                 poisoned_by: None,
                 protected_by: None,
+                poisoned_by_override: false,
+                protected_by_override: false,
                 vote_token: false,
             });
         }
@@ -351,6 +371,7 @@ impl State {
                 red_herrings: BTreeMap::new(),
                 fortune_teller_choices: BTreeMap::new(),
                 told: Vec::new(),
+                changes_to_show: Vec::new(),
             })
         } else {
             Err(problems)
@@ -422,6 +443,13 @@ impl State {
             .collect();
         options.sort();
         options
+    }
+
+    /// Queue `player` to be shown a change an override made, once.
+    pub fn queue_change_to_show(&mut self, player: &PlayerId) {
+        if !self.changes_to_show.contains(player) {
+            self.changes_to_show.push(player.clone());
+        }
     }
 
     pub fn player(&self, id: &PlayerId) -> Option<&PlayerState> {
@@ -519,15 +547,26 @@ impl State {
         let token = |kind, by: Option<&PlayerId>, character: &str| PlayerStatus {
             kind,
             by: by.cloned(),
-            character: CharacterId(String::from(character)),
+            character: Some(CharacterId(String::from(character))),
+        };
+        let by_override = |kind| PlayerStatus {
+            kind,
+            by: None,
+            character: None,
         };
         let own = player.character.0.as_str();
         let mut statuses = Vec::new();
         if let Some(poisoner) = &player.poisoned_by {
             statuses.push(token(StatusKind::Poisoned, Some(poisoner), "poisoner"));
         }
+        if player.poisoned_by_override {
+            statuses.push(by_override(StatusKind::Poisoned));
+        }
         if let Some(monk) = &player.protected_by {
             statuses.push(token(StatusKind::Protected, Some(monk), "monk"));
+        }
+        if player.protected_by_override {
+            statuses.push(by_override(StatusKind::Protected));
         }
         for (fortune_teller, _) in self.red_herrings.iter().filter(|(_, h)| **h == player.id) {
             statuses.push(token(
