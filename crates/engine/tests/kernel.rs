@@ -855,3 +855,17 @@ fn an_overrides_consequences_cite_their_rules_and_the_override_as_cause() {
     assert!(!refused.accepted);
     assert_eq!(codes(&refused), [DiagnosticCode::InvalidInput]);
 }
+
+#[test]
+fn an_override_replaces_only_a_rule_an_event_or_decision_cited() {
+    let game = start(3).game;
+    // At 3 nothing ran down yet: only the decision cites a rule (SYN-CHOICE).
+    let replacing = |rule: &str| ManualOverride {
+        replaces: vec![RuleId::new(rule)],
+        ..manual(&game, 10)
+    };
+    assert!(game.manual_override(replacing("SYN-CHOICE")).accepted);
+    let refused = game.manual_override(replacing("SYN-AUTO"));
+    assert!(!refused.accepted);
+    assert_eq!(codes(&refused), [DiagnosticCode::InvalidInput]);
+}

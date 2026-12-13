@@ -681,18 +681,18 @@ fn an_override_step_is_run_and_checked() {
 }
 
 #[test]
-fn catches_an_override_replacing_an_unregistered_rule() {
+fn an_override_replaces_only_a_rule_this_game_cited() {
     let fixture = with_steps(
         "  - override: { reason: r, replaces: [SYN-NOPE], change: { type: SetCounter, to: 10 } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - override: { reason: r, replaces: [SYN-AUTO], change: { type: SetCounter, to: 10 } }
     expect:
       events: [{ event: { type: Overridden } }]
       pending: [{ rule: SYN-ADJUDICATE }]
 ",
     );
-    assert_eq!(
-        failures(&fixture, &*playable::<Synthetic>()),
-        ["step 1: invariant: replaced rule \"SYN-NOPE\" is not in the registry"]
-    );
+    let run = run_fixture(&fixture, Some(&*playable::<Synthetic>()), &registered());
+    assert_eq!(run.result, FixtureResult::Pass, "{:?}", run.failures);
 }
 
 #[test]

@@ -63,12 +63,12 @@ Still open, as D40 says: what the engine does about information already told to 
 
 `game.manual_override(ManualOverride { state_version, reason, replaces, change })`, at any point: suspended, blocked or ended.
 
-1. Check it. It must quote the current state version (`STALE_INPUT`) and give a reason that is not blank (`INVALID_INPUT`). The ruleset's `manual_override` turns `change` into drafted events, given where the game stands (`status`), so that a change D35 allows only past a gap can be refused elsewhere; its refusal is `INVALID_INPUT`, and so is a change that yields no draft citing no rule (no change itself). A refused override applies nothing.
+1. Check it. It must quote the current state version (`STALE_INPUT`), give a reason that is not blank (`INVALID_INPUT`), and name in `replaces` only rules that an event or a decision on the active branch cites (`INVALID_INPUT`): an outcome it replaced exists only where a rule was cited (D38). The ruleset's `manual_override` turns `change` into drafted events, given where the game stands (`status`), so that a change D35 allows only past a gap can be refused elsewhere; its refusal is `INVALID_INPUT`, and so is a change that yields no draft citing no rule (no change itself). A refused override applies nothing.
 2. Append the `override` entry and withdraw every pending decision: it was asked of the state before the change, and its legal answers may no longer hold. A withdrawn decision cannot be answered (`UNKNOWN_DECISION`).
 3. Commit the events, each caused by the override entry. A draft that cites no rule is one of the changes themselves, and cites the override; a draft that cites rules is what those rules require of the changed state, committed as for any other cause (D93: an override death is a real death, and the Scarlet Woman, a win or an ability ending follow under their own rules). They change the actual state, through `apply`, like any event.
 4. Resolve as `advance` does: `step` asks again from the changed state.
 
-`change` is in the ruleset's own words, so a recorded override means the same thing when replayed (D37). `replaces` names the rules whose outcome the override replaced (D38); nothing checks it yet. An override that changes nothing is refused, so a "skip the step" past a gap (D35) must be a change that commits an event. Because an override withdraws whatever was pending, `step` must be right from any state, including one reached when only some of the decisions it asked together were answered.
+`change` is in the ruleset's own words, so a recorded override means the same thing when replayed (D37). `replaces` names the rules whose outcome the override replaced (D38), recorded in the `override` entry. The kernel does not read the registry, so it cannot check that a rule is registered; it checks that the game cited it, and the harness refuses any cited rule that is not registered, so in a fixture both hold. An override that changes nothing is refused, so a "skip the step" past a gap (D35) must be a change that commits an event. Because an override withdraws whatever was pending, `step` must be right from any state, including one reached when only some of the decisions it asked together were answered.
 
 An override is a human act: the entry before it is a resting point, so a branch can return to before it (an undo) or to after it.
 
@@ -87,7 +87,7 @@ Determinism is structural. The core crates are `no_std`, and clippy forbids the 
 
 ## Not designed yet
 
-- **What overrides leave for later.** The ledger's count of overrides per rule (D35, D38) and a check that `replaces` names registered rules need fixtures that contain overrides; fixtures cannot yet express a branch. Trouble Brewing's `Change` covers the statuses of D37 (character, alignment, life, poisoned, protected); D35's closed set past a gap beyond those, and the free edit, are not written yet.
+- **What overrides leave for later.** The ledger's count of overrides per rule (D35, D38) is not built; fixtures cannot yet express a branch. Trouble Brewing's `Change` covers the statuses of D37 (character, alignment, life, poisoned, protected); D35's closed set past a gap beyond those, and the free edit, are not written yet.
 - **Player views and observations.** Decisions carry a visibility field, but nothing filters by recipient, and delivered information is not yet modelled apart from the `DeliveryConfirmation` decision kind.
 - **Player state, abilities and effects.** `architecture.md` §4 lists them. Their types are to come out of the vertical slice.
 - **Randomness.** No ruleset needs it yet. If one does, the outcome must be a recorded input or come from seeded state held in the game.

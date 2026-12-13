@@ -85,7 +85,7 @@
     - Every decision pending before it is withdrawn, and the engine asks again from the changed state.
     - The event recording the change cites no rule and is caused by the override entry; every event the rules then require cites its rules and is caused by the override entry too (D93).
     - A poisoning or protection set by override lasts until another override ends it; no rule ends it (D93). A character, alignment or life set by override is the actual state like any other, and later rules may change it (the Imp kills a revived player; a Minion made by override becomes the Imp).
-    - The override carries the rules whose outcome it replaced, if any (`replaces`, D38, D54); they are recorded with it and must be registered rules.
+    - The override carries the rules whose outcome it replaced, if any (`replaces`, D38, D54), recorded with it. Each must be a rule an event or a decision of the game has cited, since only there is an outcome to replace; an override naming any other rule is refused (INVALID_INPUT). Every cited rule is a registered one, so the replaced rules are too.
   forbidden:
     - An override naming a player who is not in the game (INVALID_INPUT).
     - An override that changes nothing, such as setting a status a player already has (INVALID_INPUT).

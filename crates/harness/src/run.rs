@@ -93,15 +93,6 @@ pub fn run_fixture(
                     Ok(report)
                 }
                 (None, Some(spec), Some(session)) => {
-                    for rule in spec
-                        .replaces
-                        .iter()
-                        .filter(|r| !registered_rules.contains(*r))
-                    {
-                        failures.push(format!(
-                            "{at}: invariant: replaced rule \"{rule}\" is not in the registry"
-                        ));
-                    }
                     let before = (session.log(), session.pending(), session.view());
                     let report = session.manual_override(bind_override(spec, session.as_ref()));
                     if !report.accepted
