@@ -1,0 +1,133 @@
+id: tb.override.character-made-drunk-monk-protects-nobody
+title: A player made by override the Drunk who thinks they are the Monk is drunk; woken as the Monk on night 2, their choice protects nobody, and the Imp's attack on that player kills them
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
+    (house rule on D37, D38, D84, D93, D95: "one who becomes the Drunk is
+    drunk (D95, TB-DRUNK-IS-THE-DRUNK)"), TB-DRUNK-IS-THE-DRUNK ("Whenever the
+    ability of the Townsfolk they think they are would affect the game, it
+    does not"), TB-DRUNK-ACTS-AS-TOWNSFOLK ("The Drunk is woken and asked
+    exactly as the Townsfolk they think they are would be, with that
+    Townsfolk's prompt"; "What the Drunk chooses is recorded as their choice.
+    It has no effect"), TB-MONK-CHOICE, TB-MONK-PROTECTS, TB-IMP-KILLS and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Five players (3/0/1/1, D75): p1 Virgin, p2 Soldier, p3 Slayer, p4 Scarlet
+    Woman, p5 Imp; nobody acts on night 1. Day 1: the Storyteller makes p1 the
+    Drunk who thinks they are the Monk (a Townsfolk of the script, no player's
+    character, no first-night ability): CharacterOverridden with `thinks:
+    monk`, citing no rule; p1 is shown the Monk and good (ShowChange,
+    ChangeShown). Night 2: the Monk acts before the Imp (zh-wiki-night-order,
+    其他夜晚), so p1 is woken with the Monk's prompt and chooses p3; the
+    choice is recorded but no ProtectedByMonk follows. The Imp attacks p3, who
+    is not protected and dies (TB-IMP-KILLS); dawn announces it.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - The Drunk's Monk prompt is MonkChooses naming p1 as `monk`, a PlayerAction citing TB-MONK-CHOICE, with every player but p1 as an option, as for the real Monk in tb.monk.protection-ends-when-monk-dies.
+  - The Drunk's MonkChose event is matched without its rules; whether it cites TB-MONK-CHOICE alone or also TB-DRUNK-ACTS-AS-TOWNSFOLK is not fixed by either entry.
+  - Died and DeathAnnounced are matched without their rules; ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: virgin, p2: soldier, p3: slayer, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p1 becomes the Drunk who thinks they are the Monk.
+    override:
+      reason: The Storyteller rules that p1 is the Drunk who thinks they are the Monk.
+      change: { type: SetCharacter, player: p1, character: drunk, thinks: monk }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: virgin, to: drunk, thinks: monk }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: monk, alignment: Good } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: monk, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The Drunk is woken as the Monk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p1, options: [p2, p3, p4, p5] } }
+  - note: The choice is recorded, but the Drunk protects nobody.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: MonkChose, monk: p1, target: p3 }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: monk }
+          - { player: p2 }
+          - { player: p3, statuses: [] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: p3 is not protected and dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
