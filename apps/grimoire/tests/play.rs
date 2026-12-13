@@ -269,3 +269,94 @@ fn unknown_path_is_404_and_files_stay_inside_their_folders() {
     );
     assert_eq!(status, 400);
 }
+
+fn tb_in(dir: &std::path::Path) -> App {
+    let tb = clocktower_rulesets::all()
+        .into_iter()
+        .find(|p| p.id() == "tb")
+        .expect("tb is built in");
+    App::new(root(), dir.to_path_buf(), tb).expect("app")
+}
+
+#[test]
+fn resume_rebuilds_the_same_state_and_notes_survive_a_restart() {
+    let mut app = tb("resume");
+    let (_, start) = call(&mut app, "POST", "/api/new", five_players());
+    let closed = answer(&mut app, &start, json!({ "type": "EyesClosed" }));
+    let poisoned = answer(
+        &mut app,
+        &closed,
+        json!({ "type": "PoisonerChose", "target": "p2" }),
+    );
+    let notes = json!([{ "id": "n1", "player": "p2", "icon": null, "label": "quiet" }]);
+    call(&mut app, "POST", "/api/notes", json!({ "notes": notes }));
+    call(&mut app, "POST", "/api/names", json!({ "p2": "Bo" }));
+    let file = app.file().expect("a game").to_path_buf();
+    let name = file.file_name().and_then(|n| n.to_str()).expect("name");
+
+    // The grimoire is restarted: a new process sees only the games folder.
+    let mut again = tb_in(file.parent().expect("dir"));
+    let (_, games) = call(&mut again, "GET", "/api/games", json!(null));
+    assert_eq!(games[0]["file"], name);
+    assert_eq!(games[0]["status"], "SUSPENDED");
+    let (status, resumed) = call(&mut again, "POST", "/api/resume", json!({ "file": name }));
+    assert_eq!(status, 200, "{resumed}");
+    for key in ["view", "pending", "log", "stateVersion", "active"] {
+        assert_eq!(resumed[key], poisoned[key], "{key}");
+    }
+    assert_eq!(resumed["notes"], notes);
+    assert_eq!(resumed["names"], json!({ "p2": "Bo" }));
+    // And play goes on from there, into the same file.
+    assert_eq!(
+        resumed["pending"][0]["prompt"]["type"],
+        "InvestigatorLearns"
+    );
+    let shown = json!({ "marked": "p4", "wrong": "p1", "character": "poisoner" });
+    let next = answer(
+        &mut again,
+        &resumed,
+        json!({ "type": "InvestigatorShown", "shown": shown }),
+    );
+    assert_eq!(next["report"]["accepted"], true, "{}", next["report"]);
+    assert_eq!(again.file(), Some(file.as_path()));
+}
+
+#[test]
+fn a_tampered_file_is_refused_and_left_unchanged() {
+    let mut app = tb("tampered");
+    let (_, start) = call(&mut app, "POST", "/api/new", five_players());
+    answer(&mut app, &start, json!({ "type": "EyesClosed" }));
+    let file = app.file().expect("a game").to_path_buf();
+    let name = file
+        .file_name()
+        .and_then(|n| n.to_str())
+        .expect("name")
+        .to_string();
+    // Hand-edit the history: the Dusk event now claims night 9.
+    let mut saved = store::load(&file).expect("saved");
+    for entry in saved["log"].as_array_mut().expect("log") {
+        if entry["event"]["type"] == "Dusk" {
+            entry["event"]["night"] = json!(9);
+        }
+    }
+    store::save(&file, &saved).expect("save");
+    let before = std::fs::read(&file).expect("read");
+
+    let mut again = tb_in(file.parent().expect("dir"));
+    let (status, refused) = call(&mut again, "POST", "/api/resume", json!({ "file": name }));
+    assert_eq!(status, 400);
+    assert_eq!(refused["error"], "file_refused");
+    assert!(
+        !refused["diagnostics"]
+            .as_array()
+            .expect("reasons")
+            .is_empty()
+    );
+    assert_eq!(
+        std::fs::read(&file).expect("read"),
+        before,
+        "the file is not modified"
+    );
+    let (_, state) = call(&mut again, "GET", "/api/state", json!(null));
+    assert_eq!(state["game"], Value::Null);
+}

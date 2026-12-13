@@ -99,7 +99,7 @@ fn vocabulary() -> Vec<(String, Vec<String>)> {
 fn section(name: &str) -> &'static str {
     match name {
         "StatusKind" => "statuses",
-        "Phase" | "PhaseKind" => "phases",
+        "PhaseView" => "phases",
         "Change" => "overrides",
         _ if name.ends_with("Event") => "events",
         _ if name.ends_with("Prompt") => "prompts",

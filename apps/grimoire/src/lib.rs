@@ -18,8 +18,6 @@ use std::path::{Path, PathBuf};
 /// task E3). Until it does, every change is refused by the engine anyway; the
 /// page disables Override and says why.
 pub const OVERRIDE_AVAILABLE: bool = false;
-/// Whether the runtime can rebuild a session from a saved log (plan task E1).
-pub const RESUME_AVAILABLE: bool = false;
 
 /// The teams a game is set up from, in the order the setup lists them.
 /// Travellers are outside Phase 1 and are not offered.
@@ -218,7 +216,7 @@ impl App {
 
     /// Everything the page draws: the page keeps no state of its own.
     pub fn state(&self) -> Response {
-        let features = json!({ "resume": RESUME_AVAILABLE, "override": OVERRIDE_AVAILABLE });
+        let features = json!({ "resume": true, "override": OVERRIDE_AVAILABLE });
         let Some(game) = &self.game else {
             return Response::json(
                 200,
@@ -385,7 +383,10 @@ impl App {
             store::load(&file).map_err(|error| Response::error(400, "file_refused", error))?;
         let config: GameConfig = serde_json::from_value(saved["config"].clone())
             .map_err(|error| Response::error(400, "file_refused", error.to_string()))?;
+        // The engine rebuilds the game from its log and audits it; a file that
+        // fails either is refused with the reason, never patched.
         let mut session = self
+            .playable
             .restore(config.clone(), saved["setup"].clone(), saved["log"].clone())
             .map_err(|diagnostics| {
                 Response::json(
@@ -411,19 +412,5 @@ impl App {
             save_error: None,
         });
         Ok(self.state())
-    }
-
-    /// shortcut: until `Playable::restore` (plan E1) is on main, a saved game
-    /// cannot be resumed; wire `self.playable.restore(config, setup, log)` then.
-    fn restore(
-        &self,
-        _config: GameConfig,
-        _setup: Value,
-        _log: Value,
-    ) -> Result<Box<dyn Session>, Vec<clocktower_domain::Diagnostic>> {
-        Err(vec![clocktower_domain::Diagnostic::new(
-            clocktower_domain::DiagnosticCode::InvalidSetup,
-            "resuming is not available yet: the engine cannot rebuild a game from its log (plan E1). / 尚不能继续已保存的游戏：引擎还不能从日志重建游戏（计划 E1）。",
-        )])
     }
 }

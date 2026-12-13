@@ -46,10 +46,10 @@ function marks(player, view) {
     out.push(el('span', { class: 'mark', title: t('statuses.Thinks', { character: view.thinks }) },
       icon(view.thinks), t('statuses.Thinks', { character: view.thinks })));
   }
-  // Information given, kept for the phase it was given in.
+  // Information given, kept from the night it was given until the next dusk.
   const phase = S.state.view.phase;
   for (const told of S.state.view.told || []) {
-    if (told.recipient !== player.id || !phase || JSON.stringify(told.phase) !== JSON.stringify(phase)) continue;
+    if (told.recipient !== player.id || !phase || told.phase.number !== phase.number) continue;
     const e = entry(`events.${told.event.type}`);
     const label = e && e.short ? fill(e.short[S.lang], told.event) : t(`events.${told.event.type}`, told.event);
     out.push(el('span', { class: 'mark told', title: t(`events.${told.event.type}`, told.event) }, icon(told.character), label));
