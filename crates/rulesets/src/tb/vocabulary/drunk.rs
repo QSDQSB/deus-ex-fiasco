@@ -4,6 +4,9 @@
 //! The Drunk's player has a character, the Drunk, and a Townsfolk they think
 //! they are. The Drunk wakes and is asked with the prompts of that Townsfolk
 //! (TB-DRUNK-ACTS-AS-TOWNSFOLK), so the Drunk has no prompt or answer of its own.
+//! Nor an event: telling the Drunk they have become another Townsfolk is the
+//! character override that changes only what they think they are
+//! (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, D101).
 
 use super::common::{CharacterId, PlayerId};
 use serde::{Deserialize, Serialize};
@@ -16,16 +19,4 @@ use serde::{Deserialize, Serialize};
 pub struct IsTheDrunk {
     pub player: PlayerId,
     pub townsfolk: CharacterId,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", deny_unknown_fields)]
-pub enum DrunkEvent {
-    /// The Storyteller told the Drunk `player` that they have become the
-    /// Townsfolk `townsfolk` (TB-DRUNK-BELIEF-SCOPE). What they think they are
-    /// changes; their character is still the Drunk.
-    DrunkToldTheyBecame {
-        player: PlayerId,
-        townsfolk: CharacterId,
-    },
 }

@@ -479,7 +479,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
-        let options = any_one_of_two(state, State::minion_characters());
+        let options = any_one_of_two(state, investigator, State::minion_characters());
         let rule = if investigator.is("drunk") {
             "TB-DRUNK-FALSE-INFO"
         } else {
@@ -622,22 +622,40 @@ fn one_of_two_options(
 }
 
 /// Any player may be marked, as any of `characters`: a drunk or poisoned
-/// player's information.
-fn any_one_of_two(state: &State, characters: Vec<CharacterId>) -> Vec<OneOfTwoOption> {
+/// `taker`'s information. The Drunk's own seat is never offered with a
+/// character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+fn any_one_of_two(
+    state: &State,
+    taker: &PlayerState,
+    characters: Vec<CharacterId>,
+) -> Vec<OneOfTwoOption> {
     state
         .players
         .iter()
         .map(|p| OneOfTwoOption {
             marked: p.id.clone(),
-            characters: characters.clone(),
+            characters: characters
+                .iter()
+                .filter(|c| !drunk_own_seat_beside(taker, &p.id, c))
+                .cloned()
+                .collect(),
         })
+        .filter(|option| !option.characters.is_empty())
         .collect()
+}
+
+/// Whether `seat` shown with `character` to `taker` pairs the Drunk's own
+/// seat with a character that is not a Townsfolk, which is never offered,
+/// true information included (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+fn drunk_own_seat_beside(taker: &PlayerState, seat: &PlayerId, character: &CharacterId) -> bool {
+    taker.is("drunk") && &taker.id == seat && !is_townsfolk(character)
 }
 
 /// `shown` marks a player `options` allows, as a character allowed for them,
 /// and another player of the game as WRONG.
 fn check_one_of_two(
     state: &State,
+    taker: &PlayerId,
     options: &[OneOfTwoOption],
     shown: &OneOfTwo,
 ) -> Result<(), String> {
@@ -647,6 +665,14 @@ fn check_one_of_two(
     if !allowed || shown.marked == shown.wrong || state.player(&shown.wrong).is_none() {
         return Err(String::from(
             "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
+        ));
+    }
+    if state
+        .player(taker)
+        .is_some_and(|t| drunk_own_seat_beside(t, &shown.wrong, &shown.character))
+    {
+        return Err(String::from(
+            "The Drunk is not shown their own seat beside a character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99). / 不向酒鬼展示其本人座位与非镇民角色的组合（TB-DRUNK-BELIEF-SCOPE，房规 D99）。",
         ));
     }
     Ok(())
@@ -669,7 +695,11 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::townsfolk_characters())),
+            prompt(any_one_of_two(
+                state,
+                washerwoman,
+                State::townsfolk_characters(),
+            )),
         );
     }
     // Only the Spy can register as a Townsfolk; the Recluse never does (D64),
@@ -702,7 +732,10 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::outsider_characters()), true),
+            prompt(
+                any_one_of_two(state, librarian, State::outsider_characters()),
+                true,
+            ),
         );
     }
     // The Drunk is shown as the Drunk, an Outsider
@@ -812,13 +845,17 @@ fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
 }
 
 /// Whether tonight has gone past `character`'s place in `order`: a player
-/// woken by a later entry has begun their turn (chosen, been asked a
-/// registration for, or been shown something).
+/// woken by a later entry has begun to act: a decision of their ability has
+/// been answered, a registration for it included (D100). A pending,
+/// unanswered decision does not count; an override withdraws it and it is
+/// asked again in order.
 fn place_passed(state: &State, order: &[&str], character: &str) -> bool {
     let later = || order.iter().skip_while(move |c| **c != character).skip(1);
     let begun = |id: &PlayerId| {
         state.acted.contains(id)
             || state.fortune_teller_choices.contains_key(id)
+            // Kept past night 1, but answered only on it, as the Chef acts.
+            || (state.phase == Phase::Night(1) && state.told_beforehand.contains_key(id))
             || state
                 .registrations
                 .iter()
@@ -3701,7 +3738,7 @@ impl Ruleset for Tb {
                 else {
                     return mismatched();
                 };
-                check_one_of_two(state, options, shown)?;
+                check_one_of_two(state, washerwoman, options, shown)?;
                 let mut draft = EventDraft::new(
                     Event::Washerwoman(WasherwomanEvent::WasherwomanShown {
                         washerwoman: washerwoman.clone(),
@@ -3726,7 +3763,7 @@ impl Ruleset for Tb {
                 let malfunction = rule == "TB-LIBRARIAN-LEARNS" && poisoned(state, librarian);
                 match answer {
                     Answer::Librarian(LibrarianAnswer::LibrarianShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, librarian, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Librarian(LibrarianEvent::LibrarianShown {
                                 librarian: librarian.clone(),
@@ -3814,7 +3851,7 @@ impl Ruleset for Tb {
                     rule == "TB-INVESTIGATOR-LEARNS" && *no_minions && !options.is_empty();
                 match answer {
                     Answer::Investigator(InvestigatorAnswer::InvestigatorShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, investigator, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Investigator(InvestigatorEvent::InvestigatorShown {
                                 investigator: investigator.clone(),
@@ -3965,5 +4002,88 @@ mod tests {
         state.acted.clear();
         state.phase = Phase::Night(2);
         assert!(!first_night_place_ahead(&state, &chef));
+    }
+
+    /// p0 to p4 with `characters`; p0 is the Drunk thinking `thinks`, if given.
+    fn game(characters: [&str; 5], thinks: Option<&str>) -> Option<State> {
+        let id = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let config = GameConfig {
+            ruleset: String::from("tb"),
+            ruleset_version: String::from("2026-12-11"),
+            players: (0..5)
+                .map(|i| Player {
+                    id: id(i),
+                    seat: u32::try_from(i).unwrap_or(0),
+                    name: alloc::format!("p{i}"),
+                })
+                .collect(),
+        };
+        let setup = Setup {
+            characters: characters
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (id(i), CharacterId(String::from(*c))))
+                .collect(),
+            drunk: thinks
+                .map(|t| IsTheDrunk {
+                    player: id(0),
+                    townsfolk: CharacterId(String::from(t)),
+                })
+                .into_iter()
+                .collect(),
+        };
+        let state = State::new(&config, &setup);
+        assert!(state.is_ok(), "setup refused: {state:?}");
+        state.ok()
+    }
+
+    #[test]
+    fn the_drunk_is_never_offered_their_own_seat_beside_a_non_townsfolk() {
+        let p = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let shown = |wrong: usize, character: &str| OneOfTwo {
+            marked: p(1),
+            wrong: p(wrong),
+            character: CharacterId(String::from(character)),
+        };
+        let Some(state) = game(
+            ["drunk", "saint", "empath", "baron", "imp"],
+            Some("librarian"),
+        ) else {
+            return;
+        };
+        let Some(drunk) = state.player(&p(0)) else {
+            return;
+        };
+        let options = any_one_of_two(&state, drunk, State::outsider_characters());
+        assert!(options.iter().all(|o| o.marked != p(0)));
+        assert_eq!(options.len(), 4);
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "saint")).is_err());
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(2, "saint")).is_ok());
+        // Townsfolk beside their own seat stay: the Washerwoman is unaffected.
+        let Some(state) = game(
+            ["drunk", "saint", "empath", "baron", "imp"],
+            Some("washerwoman"),
+        ) else {
+            return;
+        };
+        let Some(drunk) = state.player(&p(0)) else {
+            return;
+        };
+        let options = any_one_of_two(&state, drunk, State::townsfolk_characters());
+        assert_eq!(options.len(), 5);
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "monk")).is_ok());
+    }
+
+    #[test]
+    fn an_answered_chef_question_passes_the_washerwoman_place() {
+        let Some(mut state) = game(["chef", "mayor", "empath", "poisoner", "imp"], None) else {
+            return;
+        };
+        state.phase = Phase::Night(1);
+        assert!(!place_passed(&state, &FIRST_NIGHT, "washerwoman"));
+        state
+            .told_beforehand
+            .insert(PlayerId(String::from("p0")), true);
+        assert!(place_passed(&state, &FIRST_NIGHT, "washerwoman"));
     }
 }

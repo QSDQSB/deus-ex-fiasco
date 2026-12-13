@@ -318,7 +318,6 @@ events:
   MasterEnded: { en: "{master} is no longer the Butler {butler}'s Master ({reason})", zh: "{master}不再是管家{butler}的主人（{reason}）", channel: actual }
   ChefShown: { en: "The Chef {chef} was shown {number}", zh: "厨师{chef}得知了{number}", channel: told, recipient: chef, short: { en: "{number}", zh: "{number}" } }
   ChefToldBeforehand: { en: "Players told beforehand that a player may register differently per pair (Chef {chef}): {told}", zh: "是否事先告知一名玩家在每对中可能登记不同（厨师{chef}）：{told}", channel: actual }
-  DrunkToldTheyBecame: { en: "The Drunk {player} was told they are now the {townsfolk}", zh: "酒鬼{player}被告知其现在是{townsfolk}", channel: told, recipient: player, short: { en: "Now: {townsfolk}", zh: "现在：{townsfolk}" } }
   EmpathShown: { en: "The Empath {empath} was shown {number}", zh: "共情者{empath}得知了{number}", channel: told, recipient: empath, short: { en: "{number}", zh: "{number}" } }
   RedHerringChosen: { en: "{player} is the Fortune Teller {fortune_teller}'s Red Herring", zh: "{player}是占卜师{fortune_teller}的干扰项", channel: actual }
   RedHerringEnded: { en: "{player} is no longer the Fortune Teller {fortune_teller}'s Red Herring ({reason})", zh: "{player}不再是占卜师{fortune_teller}的干扰项（{reason}）", channel: actual }
