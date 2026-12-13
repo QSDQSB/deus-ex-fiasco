@@ -25,9 +25,12 @@ provenance:
     shot is a use of the Slayer's ability, not a claim: it hits p5, the Imp,
     who dies (TB-SLAYER-KILLS-DEMON); no Scarlet Woman is in play, so good
     wins at once (GEN-END-GOOD-WINS, D72).
+    Revised by the fixture-author agent after D94, from that decision only:
+    GameWon now asserts its rules, [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS];
+    nothing else was changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - Events, their order and their matching for the shots as in tb.slayer.claims-and-miss-then-spent and tb.slayer.shot-before-nominations-open-kills-imp; NothingHappened, Died and GameWon are matched without their rules.
+  - Events, their order and their matching for the shots as in tb.slayer.claims-and-miss-then-spent and tb.slayer.shot-before-nominations-open-kills-imp; NothingHappened and Died are matched without their rules.
   - A shot answers the pending OpenNominations decision (D81).
   - The view's AbilitySpent status for p1 is not asserted after the changes of character; whether a spent Slayer's reminder outlasts the change is not stated.
 players:
@@ -124,7 +127,7 @@ steps:
       events:
         - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
         - { event: { type: Died, player: p5 } }
-        - { event: { type: GameWon, team: Good } }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
       view:

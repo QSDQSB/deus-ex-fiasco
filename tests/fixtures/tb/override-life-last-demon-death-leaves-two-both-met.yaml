@@ -1,0 +1,87 @@
+id: tb.override.life-last-demon-death-leaves-two-both-met
+title: With three alive, the Storyteller kills the Imp by override; two are left and no Demon is alive, so both win conditions are met and good wins
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93), GEN-END-BOTH-MET (en-inferred-rules-summary,
+    "If both teams meet their win condition at the same time, the good team
+    wins"; zh-wiki-rules-summary 四、游戏结束, its own example "在恶魔死亡后仅剩两名存活玩家，那么善良阵营获胜"),
+    TB-SCARLETWOMAN-BECOMES-DEMON, D94 and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Soldier, p2 Virgin, p3 Monk, p4 Scarlet Woman, p5 Imp; nobody acts on
+    night 1. On day 1 the Storyteller kills p1 and p2 by override (nothing
+    follows either; three alive). Then p5, the Imp: three were alive just
+    before, so the Scarlet Woman does not become the Demon (fewer than five);
+    two are left and no Demon is alive. GEN-OVERRIDE-SET-LIFE, interactions:
+    "if it is the last Demon's, both conditions are met and good wins
+    (GEN-END-BOTH-MET)". One GameWon for good, citing
+    [GEN-END-TEAM-WINS, GEN-END-BOTH-MET] (D94), and nothing else follows.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "D94's \"the rule of the condition met\" is GEN-END-BOTH-MET alone when both conditions are met; GEN-END-GOOD-WINS is not cited as well."
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: monk, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - override:
+      reason: The Storyteller rules that p1 dies.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - override:
+      reason: The Storyteller rules that p2 dies.
+      change: { type: SetLife, player: p2, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p2 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The last Demon dies leaving two alive; both conditions are met and good wins.
+    override:
+      reason: The Storyteller rules that the Imp dies.
+      change: { type: SetLife, player: p5, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p5 }, rules: [] }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-BOTH-MET] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        alive: 2
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, life: Alive }
+          - { player: p5, character: imp, life: Dead }

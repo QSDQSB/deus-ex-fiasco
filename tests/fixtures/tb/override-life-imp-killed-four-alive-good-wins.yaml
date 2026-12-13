@@ -23,9 +23,12 @@ provenance:
     just before the death, so she stays the Scarlet Woman, no alive player is
     a Demon, and good wins at once (GEN-END-GOOD-WINS); nothing else follows
     (D72) and only the announcement of the win is pending.
+    Revised by the fixture-author agent after D94, from that decision only:
+    GameWon now asserts its rules, [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS];
+    nothing else was changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - Night 2 decisions and events as in tb.imp.kills-alive-player-on-night-two; Died of the night kill, DeathAnnounced and GameWon are matched without their rules. The Mayor is not attacked, so none of the Mayor's rules applies.
+  - Night 2 decisions and events as in tb.imp.kills-alive-player-on-night-two; Died of the night kill and DeathAnnounced are matched without their rules. The Mayor is not attacked, so none of the Mayor's rules applies.
   - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.game-end-good-wins-imp-executed.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -101,7 +104,7 @@ steps:
       status: SUSPENDED
       events:
         - { event: { type: Died, player: p5 }, rules: [] }
-        - { event: { type: GameWon, team: Good } }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
       view:
