@@ -213,33 +213,13 @@
   required:
     - "The change is recorded as AlignmentOverridden with the old and new alignment. The character is not changed by it (GEN-ALIGN-INDEPENDENT-OF-CHARACTER)."
     - "Before anything else is asked, the player is shown the character they think they are and their new alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
+  interactions:
+    - "Making a Fortune Teller's Red Herring evil is accepted, and what follows is TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL: the Red Herring ends and the Storyteller chooses a new one."
   forbidden:
     - Setting the alignment the player already has (INVALID_INPUT).
     - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
-    - "Making a Fortune Teller's Red Herring evil is refused (INVALID_INPUT) and says why: what follows, a new Red Herring chosen by the Storyteller (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), is not implemented."
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.override.alignment-changed-and-shown,
-      tb.override.alignment-red-herring-evil-refused and
-      tb.override.refused-when-nothing-changes against this house rule and
-      D37, D38 and D93, with the entries it names
-      (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-ALIGN-LEARNS-CHANGE,
-      GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM, TB-FORTUNETELLER-RED-HERRING-ENDS) and
-      the override step format of specs/testing-standard.md. Each required
-      and forbidden line is exercised: AlignmentOverridden citing no rule with the
-      character unchanged in the view; ShowChange then ChangeShown citing
-      GEN-ALIGN-LEARNS-CHANGE before anything else, showing the Drunk the
-      character they think they are; nothing else asked after it (no team
-      told); the same alignment refused for good and evil; the Red Herring
-      made evil refused as an honest stop where TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
-      is not implemented, and accepted once the Red Herring has ended. Not
-      checked: a change from evil to good, and that the change is caused by
-      the override entry, which the fixture format cannot assert. This is a
-      house rule: a human should also review it before release (D13).
 
 - id: GEN-OVERRIDE-SET-LIFE
   ruleset: tb
