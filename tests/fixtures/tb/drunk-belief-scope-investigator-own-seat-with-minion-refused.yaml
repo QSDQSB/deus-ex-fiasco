@@ -31,7 +31,7 @@ provenance:
     follows with nobody dead.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "Options are listed in seat order, as in every Investigator fixture, and each option's characters in the order of the Trouble Brewing sheet (en-wiki-script-tb: Poisoner, Spy, Scarlet Woman, Baron). This is NOT alphabetical order, and no source fixes it; if the engine differs only in this order, that is a convention for the reviewer to settle, not a rule question."
+  - "Options are listed in seat order, as in every Investigator fixture. Each option's `characters` is left out (deep-subset matching, specs/testing-standard.md): the order of the characters is a presentation convention that no source or decision fixes, and D99 is about which seats are offered. That each seat is offered the four Minions is in the basis but not asserted."
   - "The Drunk's prompt and event name p1 as `investigator` (vocabulary/drunk.rs). Its decision kind and cited rules are not asserted."
   - "Dawn and NobodyDiedAnnounced as in tb.investigator.recluse-registers-as-minion-shown-as-it."
 players:
@@ -63,11 +63,11 @@ steps:
             type: InvestigatorLearns
             investigator: p1
             options:
-              - { marked: p2, characters: [poisoner, spy, scarletwoman, baron] }
-              - { marked: p3, characters: [poisoner, spy, scarletwoman, baron] }
-              - { marked: p4, characters: [poisoner, spy, scarletwoman, baron] }
-              - { marked: p5, characters: [poisoner, spy, scarletwoman, baron] }
-              - { marked: p6, characters: [poisoner, spy, scarletwoman, baron] }
+              - { marked: p2 }
+              - { marked: p3 }
+              - { marked: p4 }
+              - { marked: p5 }
+              - { marked: p6 }
             no_minions: true
   - note: '"You or 5 is the Scarlet Woman": true, and refused (D99).'
     input:

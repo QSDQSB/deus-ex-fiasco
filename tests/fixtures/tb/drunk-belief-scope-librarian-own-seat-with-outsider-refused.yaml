@@ -32,7 +32,7 @@ provenance:
     Librarian.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "Options are listed in seat order, as in every Librarian fixture, and each option's characters in the order of the Trouble Brewing sheet (en-wiki-script-tb: Butler, Drunk, Recluse, Saint), which is also alphabetical. No source fixes this order; if the engine differs only in order, that is not a rule question."
+  - "Options are listed in seat order, as in every Librarian fixture. Each option's `characters` is left out (deep-subset matching, specs/testing-standard.md): the order of the characters is a presentation convention that no source or decision fixes, and D99 is about which seats are offered. That each seat is offered the four Outsiders is in the basis but not asserted."
   - "The Drunk's prompt and event name p1 as `librarian` (vocabulary/drunk.rs: the Drunk has no prompt of its own). Its decision kind and cited rules are not asserted; no entry says which rules the Drunk's Librarian decision cites."
   - "Dawn and NobodyDiedAnnounced as in tb.investigator.recluse-registers-as-minion-shown-as-it."
 players:
@@ -64,11 +64,11 @@ steps:
             type: LibrarianLearns
             librarian: p1
             options:
-              - { marked: p2, characters: [butler, drunk, recluse, saint] }
-              - { marked: p3, characters: [butler, drunk, recluse, saint] }
-              - { marked: p4, characters: [butler, drunk, recluse, saint] }
-              - { marked: p5, characters: [butler, drunk, recluse, saint] }
-              - { marked: p6, characters: [butler, drunk, recluse, saint] }
+              - { marked: p2 }
+              - { marked: p3 }
+              - { marked: p4 }
+              - { marked: p5 }
+              - { marked: p6 }
             zero: true
   - note: '"You or 3 is the Drunk": true, and refused (D99).'
     input:
