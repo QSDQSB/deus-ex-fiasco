@@ -97,8 +97,26 @@
   interactions:
     - How the Storyteller runs the Drunk is TB-DRUNK-ACTS-AS-TOWNSFOLK and TB-DRUNK-FALSE-INFO.
     - The Drunk may also become drunk or poisoned, which is a separate state (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunk.setup-record-for-non-drunk-refused,
+      tb.drunk.thinks-empath-shown-false-number and
+      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues against
+      en-wiki-drunk (Summary, How to Run second and third paragraphs), zh-wiki-drunk
+      (角色简介 "酒鬼没有任何能力", 运作方式), and the Bluffing / 伪装成贞洁者 bullets of
+      en-wiki-virgin and zh-wiki-virgin. A setup giving a Drunk record to a player
+      with another character is refused; the Drunk's character is the Drunk in the
+      view and 3/1/1/1 setups with the Drunk as the Outsider are accepted; the
+      Drunk-as-Empath is offered every Empath number, not only the true one; the
+      Drunk-as-Virgin causes no execution and no loss of an ability. "Telling the
+      player they are the Drunk" is held only by the Drunk being asked with the
+      Townsfolk's own prompts; no vocabulary answer can tell them. The Soldier
+      example is exercised by tb.soldier.drunk-thinks-soldier-dies-to-imp, which
+      does not list this rule. Unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-DRUNK-ACTS-AS-TOWNSFOLK
   ruleset: tb
