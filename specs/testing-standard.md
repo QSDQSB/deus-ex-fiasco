@@ -57,7 +57,7 @@ Expected values are matched as deep subsets. An object matches when every key it
 
 To write a case about a stale or unknown input, an input may set `stateVersion` explicitly, or give a literal `decisionId` instead of `decision`.
 
-A later step may make a manual override (D38, D54, D93) in place of an input: `override: { reason, replaces: [RULE-ID, ...], change, stateVersion }`, where `change` is in the ruleset's own words, `replaces` is optional and must name registered rules, and `stateVersion` is optional, for a stale override. Its events are listed like any step's: the changes themselves cite no rule (`rules: []`) and are caused by the override entry; what the rules then require cites those rules.
+A later step may make a manual override (D38, D54, D93) in place of an input: `override: { reason, replaces: [RULE-ID, ...], change, stateVersion }`, where `change` is in the ruleset's own words, `replaces` is optional and may name only rules an event or decision of the game has cited (the engine refuses others, D38), and `stateVersion` is optional, for a stale override. Its events are listed like any step's: the changes themselves cite no rule (`rules: []`) and are caused by the override entry; what the rules then require cites those rules.
 
 ## What the runner checks without being asked
 

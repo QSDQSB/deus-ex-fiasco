@@ -5,7 +5,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use clocktower_domain::{
     Branch, Decision, DecisionDraft, DecisionId, Diagnostic, DiagnosticCode, EventDraft,
-    EventEntry, GameConfig, Input, LogEntry, ManualOverride, Seq, Status,
+    EventEntry, GameConfig, Input, LogEntry, ManualOverride, RuleId, Seq, Status,
 };
 use core::fmt;
 
@@ -359,6 +359,31 @@ impl<R: Ruleset> Game<R> {
             return reject(
                 DiagnosticCode::InvalidInput,
                 String::from("an override needs a reason"),
+            );
+        }
+        // A replaced outcome exists only where a rule was cited (D38): by an
+        // event or a decision on the active branch.
+        let cited = |rule: &RuleId| {
+            self.active().iter().any(|seq| {
+                match usize::try_from(*seq).ok().and_then(|i| self.log.get(i)) {
+                    Some(LogEntry::Event(event)) => event.rules.contains(rule),
+                    Some(LogEntry::Decision { decision, .. }) => &decision.rule == rule,
+                    Some(
+                        LogEntry::Input { .. }
+                        | LogEntry::Branch { .. }
+                        | LogEntry::Override { .. },
+                    )
+                    | None => false,
+                }
+            })
+        };
+        if let Some(rule) = manual.replaces.iter().find(|rule| !cited(rule)) {
+            return reject(
+                DiagnosticCode::InvalidInput,
+                format!(
+                    "the override names {} as replaced, but no event or decision of this game cites it",
+                    rule.as_str()
+                ),
             );
         }
         match R::manual_override(&self.state, self.status(), &manual.change) {
