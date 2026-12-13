@@ -1,0 +1,94 @@
+id: tb.chef-ybd-drunk-thinks-chef-nine-players-offered-zero-to-two
+title: At nine players the Drunk who thinks they are the Chef is offered exactly 0, 1 and 2; 3 is refused and 2 is accepted
+ruleset: tb
+rules: [TB-CHEF-YBD-POSSIBLE-NUMBER, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    was read and the engine was not run. Nine players, 5/2/1/1 as
+    GEN-SETUP-TYPE-COUNTS gives at nine. Seats 1 to 9: p1 the Drunk who
+    thinks they are the Chef, p2 Imp, p3 Scarlet Woman, p4 Mayor, p5
+    Soldier, p6 Slayer, p7 Monk, p8 Saint, p9 Virgin. First night
+    (zh-wiki-night-order, 首个夜晚, D26): dusk, Minion info and Demon info
+    (seven or more players), then the Chef's place, where the Drunk is woken
+    with the Chef's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK); nobody else here
+    wakes on the first night. D101 / TB-CHEF-YBD-POSSIBLE-NUMBER, whose
+    timing names "the Drunk who thinks they are the Chef": at nine the
+    Minion and Demon of GEN-SETUP-TYPE-COUNTS plus a Recluse are 1 + 1 + 1 =
+    3, so the numbers offered are 0 to 2 ("0 to 2 at 5 to 9 players", the
+    top of that band), and a larger number is refused (INVALID_INPUT). So
+    ChefLearns offers exactly [0, 1, 2] and 3 is refused. The true count is
+    1 (p2 and p3 are neighbours), which the Drunk has no ability to learn.
+    The Storyteller shows 2, the bound itself, which is accepted and recorded
+    as shown to p1; dawn follows with nobody dead.
+assumptions:
+  - "The nine-player setup of 5 Townsfolk, 2 Outsiders (the Drunk counted as an Outsider), 1 Minion and 1 Demon, with the Drunk thinking they are the Chef, not in play, is accepted."
+  - "The number is recorded with ChefShown naming the Drunk as `chef`, as in tb.chef-ybd-drunk-thinks-chef-offered-zero-to-two."
+  - "The opening steps (ShowMinionInfo, ShowDemonInfo with three not-in-play good bluffs) are written as in tb.chef-ybd-poisoned-ten-players-offered-zero-to-three; the bluffs avoid the Chef, the Drunk's Townsfolk. Kinds and cited rules of those decisions and events, and of the Chef's, are not asserted."
+  - "The Imp, Scarlet Woman, Mayor, Soldier, Slayer, Monk, Saint and Virgin do not wake on the first night (none is in the first-night list of zh-wiki-night-order)."
+  - "The options are listed in increasing order."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+setup:
+  characters: { p1: drunk, p2: imp, p3: scarletwoman, p4: mayor, p5: soldier, p6: slayer, p7: monk, p8: saint, p9: virgin }
+  drunk: [{ player: p1, townsfolk: chef }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ShowMinionInfo, minions: [p3], demon: p2 }
+  - input:
+      decision: { prompt: { type: ShowMinionInfo } }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: MinionInfoShown, minions: [p3], demon: p2 }
+      pending:
+        - prompt: { type: ShowDemonInfo, demon: p2, minions: [p3] }
+  - input:
+      decision: { prompt: { type: ShowDemonInfo } }
+      answer: { type: DemonInfoShown, bluffs: [washerwoman, librarian, investigator] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DemonInfoShown, demon: p2, minions: [p3], bluffs: [washerwoman, librarian, investigator] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
+  - note: No working Chef at nine players can get 3 (D101).
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 2, the bound itself, is allowed as false information.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

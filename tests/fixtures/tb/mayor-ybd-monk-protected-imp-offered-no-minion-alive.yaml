@@ -1,0 +1,157 @@
+id: tb.mayor.ybd-monk-protected-imp-offered-no-minion-alive
+title: With no Minion alive but the Imp protected by the Monk, the Imp cannot die of the attack on the Mayor and is still offered as the substitute; chosen, nobody dies
+ruleset: tb
+rules: [TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, TB-MAYOR-REDIRECT-CANNOT-DIE, TB-MAYOR-REDIRECT, TB-MONK-PROTECTS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D99, D100) and the vocabulary; no implementation code
+    was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Mayor, p2 Monk, p3 Slayer, p4 Imp, p5 Scarlet Woman. Night 1: nobody
+    wakes (the Monk acts "Each night except the first", TB-MONK-CHOICE; five
+    players get no Minion or Demon info). Day 1: p1 nominates p5, three of
+    five vote, p5, the only Minion, is executed and dies. Night 2, Monk before
+    Imp (zh-wiki-night-order, D26): the Monk chooses p4, who is protected
+    (TB-MONK-PROTECTS); the Monk may choose any player but themself, the dead
+    p5 included (TB-MONK-CHOICE, permitted). The Imp attacks the sober,
+    healthy, unprotected Mayor, who would die, so the Storyteller is asked
+    (TB-MAYOR-REDIRECT). Four are alive. The Mayor's own death would leave
+    three alive with the Imp alive: no team wins. p2 or p3 dying would leave
+    three alive with the Imp alive: no win. p5 is dead and cannot die again.
+    p4 as substitute is treated as the target of the Imp's attack
+    (TB-MAYOR-SUBSTITUTE), and a protected Imp who attacks themself does not
+    die (TB-MONK-PROTECTS, interactions; TB-MAYOR-REDIRECT-CANNOT-DIE: a
+    player protected by the Monk "does not die tonight"), so the Demon lives
+    and nobody wins. D100: "Substitutes who cannot die of the attack
+    (TB-MAYOR-REDIRECT-CANNOT-DIE) ... are still offered"; the exclusion is
+    only for a death that would make a team win, and here there is no death.
+    So the options are every other player, [p2, p3, p4, p5], the Imp
+    included, though no Minion is alive. The Storyteller chooses p4: the
+    redirection is recorded, nobody dies (TB-MAYOR-REDIRECT-CANNOT-DIE,
+    forbidden: the Mayor dying of that attack after all), and since the Imp
+    did not die no Minion question arises. At dawn the protection ends and
+    nobody died is announced; all but p5 are alive and the game goes on.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Day-1 events and prompts are as in tb.mayor.ybd-imp-not-offered-no-minion-alive. Died is matched without its rules."
+  - "MonkChooses is a PlayerAction citing TB-MONK-CHOICE with options in seat order, the dead p5 included, as in tb.monk.protected-player-as-mayor-substitute-nobody-dies and the permitted line of TB-MONK-CHOICE."
+  - "MayorWouldDie cites TB-MAYOR-REDIRECT, its kind not asserted, its options in seat order."
+  - "After SubstituteDies, MayorDeathRedirected and no Died; then Dawn, ProtectionEnded and NobodyDiedAnnounced, in the order of tb.monk.protected-player-as-mayor-substitute-nobody-dies."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: monk, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The only Minion is executed and dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-MONK-CHOICE, prompt: { type: MonkChooses, monk: p2, options: [p1, p3, p4, p5] } }
+  - note: The Monk protects the Imp.
+    input:
+      decision: { rule: TB-MONK-CHOICE }
+      answer: { type: MonkChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MonkChose, monk: p2, target: p4 }, rules: [TB-MONK-CHOICE] }
+        - { event: { type: ProtectedByMonk, player: p4, monk: p2 }, rules: [TB-MONK-PROTECTS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The protected Imp cannot die of the attack, so their choice wins nothing and they are offered (D100).
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The protected Imp is chosen in the Mayor's place; nobody dies, and no Minion is asked for.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p4 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: ProtectionEnded, player: p4, reason: Dawn }, rules: [TB-MONK-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, character: monk, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Dead }

@@ -1,0 +1,227 @@
+id: tb.mayor.ybd-final-three-good-player-offered-imp-not
+title: With three alive and no Minion alive, the Imp's attack on the Mayor offers the last other good player, whose death wins for evil as the Mayor's would, but not the Imp; choosing the good player, evil wins
+ruleset: tb
+rules: [TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, TB-MAYOR-REDIRECT, TB-MAYOR-SUBSTITUTE, GEN-END-EVIL-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D62, D72, D99, D100) and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman.
+    Day 1 as in tb.mayor.ybd-imp-not-offered-no-minion-alive: p5, the only
+    Minion, is executed and dies. Night 2: the Imp attacks the sober, healthy
+    Soldier p2, who is safe (TB-SOLDIER-SAFE): nobody dies, as in
+    tb.imp.attack-on-soldier-kills-nobody. Day 2: p3 nominates p2, p3 and p4
+    vote, two of four alive (needed 2), p2 is executed and dies; three are
+    alive (p1, p3, p4) and the Imp lives, so nobody wins (GEN-END-EVIL-WINS
+    needs two), and since there was an execution the Mayor does not win at
+    the dusk of night 3 (TB-MAYOR-WIN, forbidden). Night 3: the Imp attacks
+    the sober, healthy, unprotected Mayor, who would die, so the Storyteller
+    is asked (TB-MAYOR-REDIRECT). The Mayor's own death would leave two alive
+    (p3, p4) with the Demon alive: evil wins (GEN-END-EVIL-WINS). D100 /
+    TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE excludes only a substitute "whose death
+    of this attack would make a team win that the Mayor's own death would not
+    have made win". p3's death would also leave two alive with the Demon
+    alive, so evil wins either way: offered (the entry's interactions, "A
+    substitute whose death leaves two players alive is still offered when the
+    Mayor's own death would leave two alive as well"). p4's death as
+    substitute is a self-kill (TB-MAYOR-SUBSTITUTE) with no Minion alive, so
+    the Demon is dead (TB-IMP-SELF-KILL-NO-MINION, D62) and good wins (by
+    GEN-END-GOOD-WINS, or by GEN-END-BOTH-MET with two alive, good either
+    way); good is a team the Mayor's death would not have made win, so p4 is
+    not offered and naming p4 is refused (D99, INVALID_INPUT). The dead p2
+    and p5 cannot die again and are offered (required, second bullet). So the
+    options are [p2, p3, p5]. The Storyteller chooses p3: the redirection is
+    recorded (TB-MAYOR-REDIRECT), p3 dies of the Imp's attack citing
+    [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE] (the entry, D89), two
+    are alive with the Imp alive, evil wins at once (GEN-END-EVIL-WINS;
+    GEN-END-TEAM-WINS and D72: no dawn follows), and the only pending decision
+    is the confirmation that evil's win was announced.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Day-1 and night-2 events and prompts are as in tb.mayor.ybd-imp-not-offered-no-minion-alive and tb.imp.attack-on-soldier-kills-nobody; day-2 nomination lists follow tb.mayor.no-win-after-executing-dead-player (alive players nominate, any player may be nominated, the about-to-die nominee may still nominate). RecordVote for p2 is matched without may_vote, whose counting order would be an assumption."
+  - "MayorWouldDie cites TB-MAYOR-REDIRECT, its kind not asserted, its options in seat order, as in the other tb.mayor fixtures."
+  - "The win after p3's death is committed in the same step, with no Dawn, as in tb.game-end-evil-wins-imp-kills-ravenkeeper-not-woken; GameWon's rules are not asserted. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS."
+  - "Died and DeathAnnounced are matched without their rules except p3's death, whose citation the TB-MAYOR-SUBSTITUTE entry fixes (D89)."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The only Minion is executed and dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The sober Soldier is safe from the Imp; nobody dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p4], votes: 2, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 2 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4], nominees: [p1, p3, p4, p5] } }
+  - note: The Soldier is executed and dies; three are alive, nobody wins, and with an execution today the Mayor does not win at dusk.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Mayor's death would win for evil; p3's would too, so p3 is offered. The Imp's would win for good, so the Imp is not (D100).
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p5] } }
+  - note: Naming the Imp is refused (D99, D100).
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Slayer dies in the Mayor's place; two are alive with the Demon alive, and evil wins at once.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p3 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Died, player: p3 }, rules: [TB-IMP-KILLS, GEN-DEATH-DIES, TB-MAYOR-SUBSTITUTE] }
+        - { event: { type: GameWon, team: Evil } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, character: slayer, life: Dead }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Dead }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
