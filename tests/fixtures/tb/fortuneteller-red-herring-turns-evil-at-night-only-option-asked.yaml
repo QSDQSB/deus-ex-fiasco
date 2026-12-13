@@ -34,7 +34,7 @@ assumptions:
   - RedHerringEnded (reason TurnedEvil) is committed in the override's own step, right after AlignmentOverridden, citing TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL alone; the new RedHerringChosen cites it alone.
   - The new Red Herring is asked as a ChooseRedHerring StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, alone, after ShowChange is confirmed and before the withdrawn Fortune Teller's choice is asked again.
   - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites it alone. FortuneTellerShown is matched without its cited rules.
-  - "This fixture cites only TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, so it does not gate until that rule claims an implementation. It contradicts the step of tb.override.alignment-red-herring-evil-refused that expects making the Red Herring evil to be refused."
+  - "Making the Red Herring evil by override is accepted, at night as by day (GEN-OVERRIDE-SET-ALIGNMENT, interactions, \"Making a Fortune Teller's Red Herring evil is accepted, and what follows is TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL\"), as tb.override.alignment-red-herring-made-evil-new-one-chosen also expects by day."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }

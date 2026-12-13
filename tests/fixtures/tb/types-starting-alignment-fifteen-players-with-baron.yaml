@@ -1,7 +1,7 @@
 id: tb.types-starting-alignment-fifteen-players-with-baron
 title: Fifteen players with the Baron; each player starts good or evil by the type of their actual character, the Drunk, the Recluse and the Spy included
 ruleset: tb
-rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL]
+rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL, GEN-TYPE-SIX-TYPES]
 provenance:
   independent: true
   basis: >-
@@ -28,7 +28,15 @@ provenance:
     either good or evil."): every player has exactly one alignment. Nobody has
     acted, so all are alive, unpoisoned, and only the Drunk thinks they are
     another character. No Fortune Teller is in play, so the game opens on the
-    dusk signal of night 1 (GEN-PHASE-DUSK, D70, D80).
+    dusk signal of night 1 (GEN-PHASE-DUSK, D70, D80). GEN-TYPE-SIX-TYPES
+    (en-wiki-glossary, Type, "A class of character—Townsfolk, Outsider,
+    Minion, Demon, Traveller, or Fabled."; zh-wiki-glossary, 角色类型), required,
+    "The type of every character is one of the six": each of the fifteen
+    characters is counted under exactly one of the four bag types and starts
+    with that type's alignment, which together with
+    tb.types-starting-alignment-ten-players-fortune-teller holds every Trouble
+    Brewing character (added to `rules` by the fixture-author agent,
+    2026-12-13; no expectation changed).
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Acceptance shows as the opening step SUSPENDED on CloseEyes night 1 with nothing committed, as in tb.setup-drawn-tokens-recorded-by-seat; the view may be asserted on the opening step.
