@@ -1,0 +1,136 @@
+id: tb.drunkenness.drunk-poisoned-by-override-dies-to-imp
+title: The Storyteller poisons the Drunk who thinks they are the Soldier by override; drunk and poisoned do not cancel out, and the Imp's attack kills them
+ruleset: tb
+rules: [GEN-DRUNK-POISON-NO-CANCEL, GEN-OVERRIDE-SET-POISONED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Six players (3/1/1/1, D75) as in
+    tb.soldier.drunk-thinks-soldier-dies-to-imp: p1 the Drunk who thinks they
+    are the Soldier, p2 Virgin, p3 Slayer, p4 Mayor, p5 Scarlet Woman, p6 Imp;
+    nobody acts on night 1. At the call for nominations of day 1 the
+    Storyteller poisons p1 by override: PoisonOverridden, citing no rule
+    (GEN-OVERRIDE-SET-POISONED, "the player is poisoned by the override ... as
+    far as every rule that asks whether a player is poisoned is concerned,
+    until an override ends it"; the view shows a Poisoned status with no
+    player or character behind it). p1 is the Drunk, drunk by D95, and is now
+    also poisoned. GEN-DRUNK-POISON-NO-CANCEL (en-wiki-states, "A poisoned
+    drunk does not become sober or healthy! They’re just both poisoned and
+    drunk."; zh-wiki-important-details 三、3, "一名醉酒的玩家中毒并不意味着他会因此恢复清醒和健康"):
+    p1 stays the Drunk thinking Soldier, and poisoned. No Poisoner is in play
+    and no rule ends a poisoning by override (D93), so nothing ends at the
+    dusk of night 2. The Imp attacks p1, who has no ability
+    (GEN-DRUNK-POISON-NO-ABILITY; TB-DRUNK-IS-THE-DRUNK), so p1 dies
+    (TB-IMP-KILLS; TB-SOLDIER-MALFUNCTION) and dawn announces it. Dead, p1 is
+    still poisoned by the override (GEN-DRUNK-POISON-STATES, "Alive and dead
+    players alike can be drunk or poisoned"; D93).
+assumptions:
+  - "Setup counts, seating and night 1 as in tb.soldier.drunk-thinks-soldier-dies-to-imp; `players` is the seating (D61)."
+  - "The Drunk is drunk in the sense of en-wiki-states (D95). The death would follow from TB-DRUNK-IS-THE-DRUNK alone, so the outcome does not depend on this; only whether the fixture is evidence of NO-CANCEL does."
+  - "After the override the withdrawn call for nominations is the only decision asked again, as in tb.override.poisoned-outlasts-poisoner-death-and-dusk."
+  - "Died and DeathAnnounced are matched without their rules; the death is announced after Dawn. No other status (such as DeadVoteUsed) is on p1 after dying, since p1 has not voted."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: slayer, p4: mayor, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: soldier }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Drunk is poisoned by override, and is now both drunk and poisoned.
+    override:
+      reason: The Storyteller rules that p1 is poisoned.
+      change: { type: SetPoisoned, player: p1, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p1, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: soldier, alignment: Good, life: Alive, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Nothing ends a poisoning by override at dusk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: soldier, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
+  - note: Drunk and poisoned did not cancel out; with no ability, p1 dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: soldier, life: Dead, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }

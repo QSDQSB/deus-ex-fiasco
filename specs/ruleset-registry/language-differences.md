@@ -1142,12 +1142,14 @@ Notes from the comparison:
 - English: "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days."
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择一个角色：如果该角色在场，该角色之一从当晚开始醉酒三天三夜。"
 - The Chinese ability text adds "you may" (optional), "if that character is in play", "one of that character" and "starting tonight"; the English ability text has none of these words. (The English summary and "How to Run" sections do say the Courtier may decline, that it starts immediately, and that only one copy is made drunk.)
+- 中文说明: 中文的能力描述多了“你可以”（可选择不使用）、“如果该角色在场”、“该角色之一”和“从当晚开始”；英文的能力描述没有这些字眼。（英文的角色简介和运作方式确实说侍臣可以不使用能力、效果立即开始，且只让其中一个该角色醉酒。）
 
 **courtier.2** · clarification · could change play: possibly
 
 - English: "The Courtier only makes one of them drunk."
 - Chinese: "如果此时有多个该角色在场，由说书人选择其中一个角色并在这个角色标记旁放置。"
 - For several copies of the chosen character in play, the Chinese says the Storyteller chooses which one becomes drunk. The English says only one becomes drunk but does not say who chooses.
+- 中文说明: 当所选角色有多个在场时，中文说由说书人选择其中哪一个醉酒；英文只说只有其中一个醉酒，没有说由谁选择。
 
 **courtier.3** · only in chinese · could change play: yes
 
@@ -1161,24 +1163,28 @@ Notes from the comparison:
 - English: "The next night, replace the '''DRUNK 1''' reminder with the '''DRUNK 2''' reminder."
 - Chinese: "移除时机：在黄昏时，将醉酒1替换成醉酒2，不论此时侍臣是否醉酒中毒。"
 - The Chinese reminder rules fix the advance of the counter at dusk and say it advances whether or not the Courtier is drunk or poisoned at that time. The English says only "the next night" and does not explicitly say the counter keeps advancing while the Courtier is drunk or poisoned.
+- 中文说明: 中文的提示标记规则规定计数在黄昏时推进，并说无论侍臣此时是否醉酒中毒都会推进；英文只说“下一个夜晚”，也没有明确说在侍臣醉酒中毒期间计数照常推进。
 
 **courtier.5** · how to run · could change play: unsure
 
 - English: "The Courtier uses their ability while drunk. Nothing happens, but they are not woken again."
 - Chinese: "放置时机：当醉酒3放置且到达下一次黄昏时，或侍臣在醉酒中毒期间选择使用自己的能力时。"
 - The Chinese says the NO ABILITY reminder is placed either at the dusk after DRUNK 3, or immediately when the Courtier uses the ability while drunk or poisoned. The English places NO ABILITY only at the end of the three nights and, for the drunk case, says only that the Courtier is not woken again.
+- 中文说明: 中文说“无能力”提示标记在两种时机放置：放置“醉酒3”后的下一个黄昏，或侍臣在醉酒中毒期间使用能力时立即放置；英文只在三个夜晚结束时放置“无能力”，对于醉酒的情况只说侍臣不会再被唤醒。
 
 **courtier.6** · example · could change play: unsure
 
 - English: "For the next three nights, the {{Evil|Shabaloth}} acts but cannot kill anybody."
 - Chinese: "从今晚起的三个夜晚，[[沙巴洛斯]]能够行动，但是无法杀死任何人。"
 - The English example says "the next three nights"; the Chinese says "three nights starting from tonight". The English wording could be read as the three nights after the night of the choice.
+- 中文说明: 英文的例子说“接下来的三个夜晚”，中文说“从今晚起的三个夜晚”。英文的措辞可能被理解为作出选择当晚之后的三个夜晚。
 
 **courtier.7** · clarification · could change play: unsure
 
 - English: "a drunk {{Good|Tinker}} can no longer die randomly"
 - Chinese: "醉酒的[[造谣者]]不能再随机死亡"
 - In the tips section, where the English names the Tinker as the character that can no longer die randomly when drunk, the Chinese names the Gossip (造谣者). Reported because it is a statement of what drunkenness does to a named character, not only strategy.
+- 中文说明: 在玩家提示中，英文说醉酒后不能再随机死亡的是修补匠，中文说的却是造谣者。之所以列出，是因为这是在说醉酒对某个具体角色的影响，而不只是策略建议。
 
 ### professor (Professor / 教授)
 
@@ -1224,6 +1230,7 @@ Notes from the comparison:
 - English: "If Legion died by execution today, Legion keeps their ability, but the Minstrel might learn they are Legion."
 - Chinese: "如果军团死于处决，所有军团保留能力，但吟游诗人可能会在当晚得知今天白天死于处决的玩家是军团。"
 - In the Legion jinx the Chinese specifies that all Legion keep their ability, and that the Minstrel might learn "that night" that "the player executed today" is Legion. The English says "Legion keeps their ability" and "might learn they are Legion" without saying when or exactly what is learned.
+- 中文说明: 在与军团的相克规则中，中文明确说所有军团都保留能力，并说吟游诗人可能在“当晚”得知“今天白天死于处决的玩家”是军团；英文只说“军团保留能力”和“可能得知他们是军团”，没有说明何时得知，也没有说明具体得知什么。
 
 **minstrel.2** · only in chinese · could change play: yes
 
@@ -1505,6 +1512,7 @@ No difference found.
 - Chinese: "所以在大部分情况下，你可以让反刍的角色在沙巴洛斯的行动结束后立即行动。"
 - English wakes a regurgitated first-night-only character "now", at the regurgitation step, which is just before the Shabaloth wakes. The Chinese rules-detail section says that in most cases the regurgitated character can act immediately after the Shabaloth's action ends, and that mixed scripts need separate consideration. (The Chinese How to Run section itself has the same "now" wording as English.)
 - 中文说明: 英文说，只在首个夜晚行动的角色被反刍后“现在”醒来，即在反刍步骤、沙巴洛斯醒来之前；中文的规则细节说，大部分情况下可以让反刍的角色在沙巴洛斯的行动结束后立即行动，混合剧本需另行考虑（中文运作方式本身与英文一样写“现在”）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Align: a regurgitated player regains a first-night ability and may use it again (for example, a Grandmother learns a grandchild again), and the night order is honoured: both How to Run texts wake such a player at the regurgitation step, just before the Shabaloth, and the Chinese rules-detail passage is read as saying only that the ability is regained, not as setting another time. Owner's note: "Honour the night order. it just says the \"re-born\" characters can re-own the first-night ability (because the rule says \"on your first night\"), for example grandma can know another grandchild." / 对齐合并：被反刍的玩家重新获得首个夜晚的能力，并可再次使用（例如祖母再次得知一名孙子），且遵守夜晚顺序：两种语言的运作方式都在反刍步骤、即沙巴洛斯醒来之前唤醒该玩家；中文规则细节的那段话只理解为能力被重新获得，而不是另定时机。所有者的说明（原文为英文）：“遵守夜晚顺序。它只是说“重生”的角色可以重新拥有首个夜晚的能力（因为规则写的是“在你的首个夜晚”），例如祖母可以再得知另一名孙子。”
 
 **shabaloth.2** · only in chinese · could change play: possibly
 
@@ -1519,6 +1527,7 @@ No difference found.
 - Chinese: "（因为沙巴洛斯的能力是回溯型能力，需要判断上一个夜晚选择的玩家，而不判断该玩家是否由于受到了沙巴洛斯的攻击而导致死亡）"
 - Chinese says a chosen player is marked even when the kill failed (reminder placed upside down), and that eligibility for regurgitation depends only on having been chosen last night and being dead now, not on whether the Shabaloth's attack caused the death. English names only two cases and its How to Run marks DEAD only on players who die from the attack.
 - 中文说明: 中文说，即使击杀失败，被选择的玩家也要标记（标记倒放），能否被反刍只看上一个夜晚是否被选择以及现在是否死亡，不看死亡是否由沙巴洛斯的攻击造成；英文只列出两种情况，且其运作方式只给因攻击而死亡的玩家放“死亡”标记。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: a player the Shabaloth chose last night who is dead now may be regurgitated, whether or not the Shabaloth's attack caused the death; a chosen player whose kill failed is still marked as chosen. / 依照中文：沙巴洛斯上个夜晚选择过且当前死亡的玩家可以被反刍，无论其死亡是否由沙巴洛斯的攻击造成；击杀失败的被选玩家仍被标记为被选择过。
 
 **shabaloth.4** · clarification · could change play: unsure
 
@@ -1526,6 +1535,7 @@ No difference found.
 - Chinese: "如果有“在你的首个夜晚”的能力，玩家可以再次使用该能力。"
 - English names two kinds of ability ("first night only" and "start knowing"); Chinese names one ("在你的首个夜晚", which the Chinese glossary gives as the rendering of "start knowing").
 - 中文说明: 英文列出两类能力（“仅首个夜晚”和“开局得知”）；中文只列一类（“在你的首个夜晚”，中文术语表把它作为“开局得知”的译法）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: a regurgitated player may use again an ability that works "on your first night" (在你的首个夜晚); the Chinese glossary (zh-wiki/glossary.wiki:27) also says that an ability working only on the first night works again on the night of the resurrection. / 依照中文：被反刍的玩家可以再次使用“在你的首个夜晚”的能力；中文术语表（zh-wiki/glossary.wiki:27）也说，仅在首个夜晚生效的能力会在复活的当晚再次生效。
 
 ### po (Po / 珀)
 
@@ -1600,6 +1610,7 @@ No difference found.
 - English: "Each night, wake the Snake Charmer. They point at any player."
 - Chinese: "每个夜晚，唤醒舞蛇人。让他指向任意一名存活玩家。"
 - The English run instruction (and the English summary bullet "they choose a player") says any player; the Chinese run instruction and summary bullet say any alive player. Both ability lines say an alive player.
+- 中文说明: 英文的运作方式（以及英文角色简介中的“选择一名玩家”）说任意玩家；中文的运作方式和角色简介说任意一名存活玩家。两种语言的能力描述都写的是存活玩家。
 
 **snakecharmer.2** · only in chinese · could change play: unsure
 
@@ -1613,6 +1624,7 @@ No difference found.
 - English: absent
 - Chinese: "移除时机：放置有此标记的角色死亡或离场时。"
 - Chinese gives a removal time for the poisoned reminder (when the marked character dies or leaves play). English gives no removal time and only says the old Demon is "poisoned permanently" (Chinese summary also says permanently).
+- 中文说明: 中文给出了“中毒”提示标记的移除时机（被标记的角色死亡或离场时）；英文没有给出移除时机，只说原来的恶魔“永久中毒”（中文角色简介也说永久）。英文说永久中毒且不移除，而中文在被标记的角色死亡或离场时移除该标记，而离场也可能发生在存活玩家身上（例如角色发生变化），因此按字面二者互不相容。
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "the Demon becomes good and poisoned permanently". English says the old Demon is poisoned permanently with no removal, while the Chinese removes the poison reminder when the marked character dies or leaves play, which can happen to a living player (for example by a character change), so the two are not compatible as written.
 
 **snakecharmer.4** · only in chinese · could change play: possibly
@@ -2199,6 +2211,7 @@ No difference found.
 - Chinese: "诺-达鲺的效果会跳过与他相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
 - 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the No Dashii's poisoning skips every neighbouring non-Townsfolk character, a neighbouring Demon included. / 依照中文：诺-达鲺的中毒效果跳过所有相邻的非镇民角色，包括相邻的恶魔。
 
 **nodashii.2** · only in chinese · could change play: possibly
 
@@ -2220,6 +2233,7 @@ No difference found.
 - Chinese: "如有需要，立即移除诺-达鲺的“中毒”提示标记"
 - The English says to move the POISONED reminders. The Chinese how-to-run sentence says to remove them (the Chinese reminder-token section, by contrast, says to move them).
 - 中文说明: 英文说要移动诺-达鲺的“中毒”提示标记；中文的运作方式说要移除这些标记（而中文的提示标记一节说的是移动）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow English: when needed, the No Dashii's POISONED reminders are moved to the players who now qualify, as the Chinese reminder-token section also says, not only removed. / 依照英文：如有需要，诺-达鲺的“中毒”提示标记被移动到当前满足条件的玩家旁（中文提示标记一节也是如此），而不只是移除。
 
 ### vigormortis (Vigormortis / 亡骨魔)
 
@@ -2236,6 +2250,7 @@ No difference found.
 - Chinese: "如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。"
 - Jinx with the Mastermind. The English covers "a Mastermind that has their ability". The Chinese covers a Mastermind that was killed by the Vigormortis.
 - 中文说明: 与主谋的相克规则：英文涵盖“拥有能力的主谋”；中文涵盖被亡骨魔杀死的主谋。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: in the Mastermind jinx, a Mastermind killed by the Vigormortis keeps their ability if the Vigormortis dies. / 依照中文：在与主谋的相克规则中，如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。
 
 **vigormortis.3** · clarification · could change play: unsure
 
@@ -2243,6 +2258,7 @@ No difference found.
 - Chinese: "在说书人选择中毒玩家时会跳过与爪牙相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
 - 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: when the Storyteller chooses the poisoned player, every non-Townsfolk neighbour of the Minion is skipped, a neighbouring Demon included. / 依照中文：说书人选择中毒玩家时，跳过爪牙所有相邻的非镇民角色，包括相邻的恶魔。
 
 **vigormortis.4** · example · could change play: unsure
 
@@ -2250,6 +2266,7 @@ No difference found.
 - Chinese: "[[女巫]]诅咒并杀死一名玩家之后，[[女巫]]被[[亡骨魔]]杀死。"
 - The order of events differs. In English the new Witch is killed by the Vigormortis and then curses and kills a player. In Chinese the Witch curses and kills a player first and is killed by the Vigormortis afterwards.
 - 中文说明: 事件顺序不同：英文中新的女巫被亡骨魔杀死后诅咒并杀死一名玩家；中文中女巫先诅咒并杀死一名玩家，之后才被亡骨魔杀死。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow English: in the Pit-Hag example, the Vigormortis kills the new Witch, who keeps her ability and then curses and kills a player. Owner's note: "the curse is a \"token effect\" on a player.." / 依照英文：在麻脸巫婆的例子中，亡骨魔杀死新的女巫，女巫保留能力，之后诅咒并杀死一名玩家。所有者的说明（原文为英文）：“诅咒是作用在玩家身上的‘标记效果’。”
 
 **vigormortis.5** · only in chinese · could change play: possibly
 

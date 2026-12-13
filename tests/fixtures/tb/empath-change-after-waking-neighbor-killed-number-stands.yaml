@@ -1,0 +1,104 @@
+id: tb.empath.change-after-waking-neighbor-killed-number-stands
+title: A neighbour of the Empath dies by override after the Empath was shown their number; the number stands and the Empath is not asked again
+ruleset: tb
+rules: [TB-EMPATH-CHANGE-AFTER-WAKING, GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D54, D57, D93), the pinned night order and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Six players (3/1/1/1, D75): p1 Empath, p2 Soldier, p3 Imp, p4 Butler, p5
+    Mayor, p6 Scarlet Woman; clockwise is increasing seat (D61). Night 1
+    (zh-wiki-night-order, 首个夜晚): 共情者 then 管家; six players get no Minion
+    or Demon info. The Empath's alive neighbours are p2 (good) and p6 (evil),
+    no Spy or Recluse is in play, so the only legal number is 1
+    (TB-EMPATH-COUNT, D4). After it is shown, the Butler's choice is pending.
+    The Storyteller then kills p2 by override (GEN-OVERRIDE-SET-LIFE: Died
+    citing no rule; the Soldier leaves no effect to end, the Imp lives and five
+    are alive, so nothing follows). GEN-OVERRIDE-ACT withdraws the Butler's
+    decision and asks again from the changed state. At dawn the Empath's
+    closest alive player clockwise is now p3, the Imp, so the count at dawn
+    would be 2; but TB-EMPATH-CHANGE-AFTER-WAKING (house rule, D57: "The
+    number is resolved at the Empath's place in the night order, and a later
+    death ... that night does not revise it") forbids "Revising the number, or
+    asking the Storyteller to". So the only decision asked again is the
+    Butler's; no EmpathLearns is pending and no second EmpathShown is
+    committed. The Butler chooses p5; dawn announces p2's death
+    (GEN-OVERRIDE-SET-LIFE, "A death during a night is announced at dawn").
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier, Mayor and Scarlet Woman have no first-night entry."
+  - "EmpathLearns is a StorytellerDecision citing TB-EMPATH-COUNT and ButlerChooses a PlayerAction citing TB-BUTLER-CHOICE with every other player, dead ones included, in seat order, as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen and tb.butler-master-ends-at-dusk-dead-master-chosen."
+  - "The override's Died has nothing after it in the same step and the Butler's decision asked again has the same options as before, as in tb.override.life-poisoner-killed-at-night-announced-at-dawn."
+  - "DeathAnnounced is matched without its rules and follows the Dawn event."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: imp, p4: butler, p5: mayor, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p4, options: [p1, p2, p3, p5, p6] }
+  - note: The Empath's clockwise neighbour dies by override after the Empath was shown 1; only the Butler is asked again.
+    override:
+      reason: The Storyteller rules that p2 dies tonight.
+      change: { type: SetLife, player: p2, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p2 }, rules: [] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p4, options: [p1, p2, p3, p5, p6] }
+      view:
+        players:
+          - { player: p1, character: empath, life: Alive }
+          - { player: p2, character: soldier, life: Dead }
+          - { player: p3, character: imp, life: Alive }
+          - { player: p4, character: butler, life: Alive }
+          - { player: p5, character: mayor, life: Alive }
+          - { player: p6, character: scarletwoman, life: Alive }
+  - note: Dawn comes with no new number for the Empath; the override's death is announced.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p4, target: p5 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p5, butler: p4 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

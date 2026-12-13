@@ -1,0 +1,119 @@
+id: tb.types-good-minion-nominates-virgin-vote-continues
+title: A Minion made good by override is still a Minion, not a Townsfolk; first to nominate the Virgin, nothing happens but the loss of the ability, and the vote is held
+ruleset: tb
+rules: [GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE, TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
+    (en-wiki-states, Alignment and Character, "Sometimes, a Townsfolk will be
+    evil. Sometimes, a Demon will be good."; zh-wiki-important-details, 三、2;
+    ruling under character-types.5): forbidden, "Deriving a player's type from
+    their alignment". Five players (3/0/1/1, D75): p1 Slayer, p2 Soldier, p3
+    Scarlet Woman, p4 Imp, p5 Virgin; nobody acts on night 1. At the call for
+    nominations of day 1 the Storyteller makes p3 good
+    (GEN-OVERRIDE-SET-ALIGNMENT: AlignmentOverridden citing no rule, then
+    ShowChange and ChangeShown citing GEN-ALIGN-LEARNS-CHANGE). p3 is still the
+    Scarlet Woman, a Minion (GEN-TYPE-TB-CHARACTERS), and being good does not
+    make her a Townsfolk. So when she is the first to nominate the Virgin,
+    TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR applies ("If an Outsider, Minion, or
+    Demon nominates the Virgin, nothing happens, and voting continues"): no
+    execution, the Virgin loses the ability all the same
+    (TB-VIRGIN-LOSES-ABILITY), and the vote is held, as for an evil Minion in
+    tb.virgin.minion-nominator-nothing-happens. Nobody votes; 3 votes were
+    needed of five alive; nominations go on without p3 as nominator or p5 as
+    nominee (GEN-NOM-ONCE-EACH).
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - VirginLostAbility follows Nominated in the same step, and the vote prompt is written, as in tb.virgin.minion-nominator-nothing-happens.
+  - After ChangeShown the withdrawn call for nominations is the only decision pending, as in tb.override.alignment-changed-and-shown.
+  - "No rule follows a change of alignment here: no Red Herring is in play, and alignment decides no win while a Demon is alive and more than two are alive."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: scarletwoman, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Scarlet Woman turns good and stays the Scarlet Woman.
+    override:
+      reason: The Storyteller rules that p3 is good.
+      change: { type: SetAlignment, player: p3, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p3, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p3, character: scarletwoman, alignment: Good } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, character: scarletwoman, alignment: Good, life: Alive }
+          - { player: p4 }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p3, character: scarletwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: The good Scarlet Woman, still a Minion, nominates the Virgin; nothing happens but the loss of the ability, and the vote follows.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+        - { event: { type: VirginLostAbility, virgin: p5 }, rules: [TB-VIRGIN-LOSES-ABILITY] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [], votes: 0, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p4, p5], nominees: [p1, p2, p3, p4] } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: scarletwoman, alignment: Good, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
