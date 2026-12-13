@@ -18,6 +18,7 @@ ui:
   player_named: { en: "{name} ({seat})", zh: "{name}（{seat}号）" }
   alive: { en: "alive", zh: "人存活" }
   votes_needed: { en: "votes to execute", zh: "票可处决" }
+  can_vote: { en: "can vote", zh: "人可投票" }
   block: { en: "On the block: {player} ({votes} votes)", zh: "待处决：{player}（{votes}票）" }
   on_block: { en: "{votes} votes", zh: "{votes}票" }
   dead: { en: "Dead", zh: "已死亡" }

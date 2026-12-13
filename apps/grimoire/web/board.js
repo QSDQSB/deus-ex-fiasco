@@ -90,7 +90,7 @@ function renderBoard() {
     const usedVote = Array.isArray(view.statuses) && view.statuses.some(s => s.kind === 'DeadVoteUsed');
     const showVote = view.life === 'Dead' && Array.isArray(view.statuses) && !usedVote;
     const block = state.view.block && state.view.block.player === player.id;
-    const name = (state.names && state.names[player.id]) || String(player.seat);
+    const name = state.names && state.names[player.id];
     const token = el('button', {
       class: 'token',
       'aria-label': `${playerLabel(player.id)} · ${charName(view.character)}`,
@@ -110,7 +110,7 @@ function renderBoard() {
       ondrop: e => { e.preventDefault(); seat.classList.remove('drop'); moveNote(e.dataTransfer.getData('text/note'), player.id); },
     },
       token,
-      el('div', { class: 'label' }, el('b', {}, name),
+      el('div', { class: 'label' }, el('b', { class: 'plaque' }, player.seat, name ? el('i', {}, name) : null),
         el('span', {}, view.character ? charName(view.character) : '')),
       el('div', { class: 'marks' }, marks(player, view)));
     seats.append(seat);
@@ -122,12 +122,9 @@ function renderBoard() {
 function renderCentre(centre) {
   const view = S.state.view || {};
   const report = S.state.report || {};
+  // The counts live in the header's stat bar; the centre keeps the phase and the block.
   if (view.phase) centre.append(el('div', { class: 'big' }, phaseText(view.phase)));
-  const facts = [];
-  if (view.alive !== undefined) facts.push(el('div', {}, el('b', {}, view.alive), ' ', t('ui.alive')));
-  if (view.votes_needed !== undefined) facts.push(el('div', {}, el('b', {}, view.votes_needed), ' ', t('ui.votes_needed')));
-  if (view.block) facts.push(el('div', {}, t('ui.block', { player: view.block.player, votes: view.block.votes })));
-  if (facts.length) centre.append(el('div', { class: 'facts' }, facts));
+  if (view.block) centre.append(el('div', { class: 'facts' }, t('ui.block', { player: view.block.player, votes: view.block.votes })));
   if (report.status === 'TERMINAL' && report.outcome && report.outcome.Won) {
     centre.append(el('div', { class: 'won' }, t('ui.team_wins', { team: report.outcome.Won.team })));
   }

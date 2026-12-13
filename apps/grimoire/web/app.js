@@ -143,11 +143,36 @@ function render() {
   const main = $('main');
   main.classList.toggle('night', !!phase && phase.kind === 'Night');
   main.classList.toggle('day', !!phase && phase.kind === 'Day');
+  document.body.classList.toggle('day', !!phase && phase.kind === 'Day');
+  renderStats();
   ensureForm();
   renderBoard();
   renderNow();
   renderLog();
   if (!game && !S.setupShown) openSetup();
+}
+
+/** The header's counts, read from the engine's view: alive, who can still vote, votes to execute, the characters in play by type. */
+function renderStats() {
+  const bar = $('#stats');
+  bar.replaceChildren();
+  const view = S.state && S.state.game && S.state.view;
+  if (!view) return;
+  const players = view.players || [];
+  const stat = (value, label, cls) => el('span', { class: `stat ${cls || ''}` }, el('b', {}, value), ' ', label);
+  if (view.alive !== undefined) bar.append(stat(`${view.alive}/${players.length}`, t('ui.alive')));
+  // A dead player votes while their vote token is unspent; without statuses the view cannot say.
+  if (players.length && players.every(p => Array.isArray(p.statuses))) {
+    const voters = players.filter(p => p.life !== 'Dead' || !p.statuses.some(s => s.kind === 'DeadVoteUsed')).length;
+    bar.append(stat(voters, t('ui.can_vote')));
+  }
+  if (view.votes_needed !== undefined) bar.append(stat(view.votes_needed, t('ui.votes_needed')));
+  const teams = el('span', { class: 'teams' });
+  for (const team of ['townsfolk', 'outsider', 'minion', 'demon']) {
+    const n = players.filter(p => S.chars[p.character] && S.chars[p.character].team === team).length;
+    teams.append(el('span', { class: `team t-${team}`, title: t(`teams.${team}`) }, el('b', {}, n), el('span', {}, t(`teams.${team}`))));
+  }
+  bar.append(teams);
 }
 
 function phaseText(phase) {
