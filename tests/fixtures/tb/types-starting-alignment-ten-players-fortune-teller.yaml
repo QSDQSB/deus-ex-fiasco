@@ -1,7 +1,7 @@
 id: tb.types-starting-alignment-ten-players-fortune-teller
 title: Ten players holding the Trouble Brewing characters the fifteen-player case leaves out; each starts good or evil by type, and the Red Herring is offered among the good players only
 ruleset: tb
-rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL]
+rules: [GEN-TYPE-STARTING-ALIGNMENT, GEN-TYPE-TB-CHARACTERS, GEN-ALIGN-GOOD-OR-EVIL, GEN-TYPE-SIX-TYPES]
 provenance:
   independent: true
   basis: >-
@@ -22,7 +22,12 @@ provenance:
     TB-FORTUNETELLER-RED-HERRING-SETUP), whose options are the good players,
     the Fortune Teller included (its prompt's doc comment). Those are exactly
     the players whose starting alignment is good, so the options also show
-    the starting alignments.
+    the starting alignments. GEN-TYPE-SIX-TYPES (en-wiki-glossary, Type;
+    zh-wiki-glossary, 角色类型), required, "The type of every character is one
+    of the six": each of the ten characters is counted under exactly one type
+    and starts with that type's alignment, the other half of the evidence
+    with tb.types-starting-alignment-fifteen-players-with-baron (added to
+    `rules` by the fixture-author agent, 2026-12-13; no expectation changed).
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - ChooseRedHerring is a StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-SETUP, with options in seat order, as in tb.fortuneteller.chooses-self-and-red-herring-yes; nothing is committed before it.

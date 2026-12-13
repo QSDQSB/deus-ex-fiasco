@@ -10,7 +10,7 @@ provenance:
     no implementation code was read and the engine was not run. Five players
     (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier,
     p5 Virgin. Setup and night 1 as in
-    tb.override.alignment-red-herring-evil-refused (Red Herring p4, D80; the
+    tb.override.alignment-red-herring-made-evil-new-one-chosen (Red Herring p4, D80; the
     Fortune Teller chooses p2 and p3 and is shown "yes"). At the call for
     nominations of day 1 the Storyteller makes p4 evil (GEN-OVERRIDE-SET-ALIGNMENT:
     AlignmentOverridden citing no rule, D93). TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
@@ -39,7 +39,7 @@ assumptions:
   - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE; ChangeShown cites it alone (as in tb.override.alignment-changed-and-shown).
   - The view's RedHerring token is matched by its kind only; its `by` and `character` fields are not asserted.
   - Night 2 as in tb.fortuneteller.red-herring-stays-after-its-death; Died, DeathAnnounced and FortuneTellerShown are matched without their cited rules.
-  - "This fixture cites only TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, so it does not gate until that rule claims an implementation. It contradicts the step of tb.override.alignment-red-herring-evil-refused that expects making the Red Herring evil to be refused, a refusal GEN-OVERRIDE-SET-ALIGNMENT records only because this rule is not implemented."
+  - "Making the Red Herring evil by override is accepted (GEN-OVERRIDE-SET-ALIGNMENT, interactions, \"Making a Fortune Teller's Red Herring evil is accepted, and what follows is TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL\"), as tb.override.alignment-red-herring-made-evil-new-one-chosen also expects."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
