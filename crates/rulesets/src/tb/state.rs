@@ -249,6 +249,9 @@ pub struct State {
     /// Each Fortune Teller's Red Herring, from its choice to its end
     /// (TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-RED-HERRING-ENDS).
     pub red_herrings: BTreeMap<PlayerId, PlayerId>,
+    /// Fortune Tellers whose Red Herring turned evil and who still need a new
+    /// one (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), in order.
+    pub red_herrings_to_rechoose: Vec<PlayerId>,
     /// The two players each Fortune Teller chose this night
     /// (TB-FORTUNETELLER-CHOICE).
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
@@ -371,6 +374,7 @@ impl State {
                 spent_virgins: BTreeSet::new(),
                 spent_slayers: BTreeSet::new(),
                 red_herrings: BTreeMap::new(),
+                red_herrings_to_rechoose: Vec::new(),
                 fortune_teller_choices: BTreeMap::new(),
                 told: Vec::new(),
                 changes_to_show: Vec::new(),

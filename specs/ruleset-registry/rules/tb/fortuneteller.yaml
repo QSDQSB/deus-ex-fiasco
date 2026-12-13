@@ -208,7 +208,9 @@
   interactions:
     - The only exception to TB-FORTUNETELLER-RED-HERRING-STAYS. What changes a player's alignment is the general rule of alignment.
     - 'D83 (owner, 2026-12-12): the Spy may be chosen as the Red Herring at setup; this rule concerns only a good Red Herring whose alignment changes later.'
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): the only way a player turns evil in Trouble Brewing is the override (GEN-OVERRIDE-SET-ALIGNMENT): RedHerringEnded (TurnedEvil) follows AlignmentOverridden at once, and after the change is shown the Storyteller is asked for a new Red Herring from the actually good players (the Fortune Teller included). With the Spy in play, a dead good player, or no good player, the engine stops (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
   ruleset: tb
@@ -296,7 +298,7 @@
   unresolved: >-
     D83 settles the Spy at setup only; the Chinese rule detail says "another
     good player" and nothing on dead players or on none being left. Raised by a
-    fixture author (M2-11 fixture round, 2026-12-13). Not reachable until
-    TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL lands; today a Red Herring cannot be
-    made evil (GEN-OVERRIDE-SET-ALIGNMENT).
+    fixture author (M2-11 fixture round, 2026-12-13). The engine stops
+    (Step::Unsupported) in each of these cases.
   status: UNRESOLVED_RULING
+  implementation: crates/rulesets/src/tb.rs
