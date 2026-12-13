@@ -1,0 +1,123 @@
+id: tb.abilities.square-brackets-baron-mid-game-adds-no-outsiders
+title: A player made the Baron on day 1 adds no Outsiders and removes no Townsfolk; every other character stays as set up, into night 2
+ruleset: tb
+rules: [GEN-ABILITY-SQUARE-BRACKETS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp; nobody acts on night
+    1 (no first-night entry for these characters, and no Minion or Demon info
+    with five players). On day 1, before nominations, the Storyteller makes p1
+    the Baron by override (GEN-OVERRIDE-SET-CHARACTER, which does not refuse the
+    Baron). The Baron's ability is "There are extra Outsiders in play. [+2
+    Outsiders]" (en-wiki-baron); "If a player becomes a character whose ability
+    text has square brackets - [like this] - that portion of the ability has no
+    effect. Square brackets indicate a different game setup, and this is not
+    changed mid-game." (en-wiki-abilities; zh-wiki-important-details, 二、7,
+    "如果有玩家变成了这样的角色，这部分内容的能力也不会有任何效果。"). So
+    (GEN-ABILITY-SQUARE-BRACKETS, required and forbidden) no character is added,
+    removed or changed: the only change is p1's, recorded as
+    CharacterOverridden citing no rule, and p1 is shown the Baron with their
+    alignment unchanged, Good (GEN-OVERRIDE-SET-CHARACTER; GEN-ALIGN-LEARNS-CHANGE).
+    The game then goes on as before: the call for nominations is asked again,
+    the day passes with none, and at night 2 the Imp is asked as usual. The
+    view lists every player's character after the change and at night 2: still
+    no Outsider, the Virgin and Mayor still in play, and the evil characters
+    unchanged.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The override is made after night 1 has ended, which is \"during the game\" on any reading; a change before the dusk of night 1 is not covered here, because no entry says whether that is still setup."
+  - "The Baron has no night-order entry, so p1 is not woken on night 2; with five players the Baron's change brings no Minion info (GEN-PHASE-MINION-INFO is for the first night only)."
+  - "Decision kinds and citations as in tb.override.character-refused-off-script-first-night-drunk and tb.imp.attack-on-dead-player-kills-nobody."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Soldier becomes the Baron mid-game; the bracketed [+2 Outsiders] changes nothing.
+    override:
+      reason: The Storyteller rules that p1 is the Baron.
+      change: { type: SetCharacter, player: p1, character: baron }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: soldier, to: baron, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: baron, alignment: Good } }
+      view:
+        phase: { kind: Day, number: 1 }
+        players:
+          - { player: p1, character: baron, thinks: null, alignment: Good, life: Alive }
+          - { player: p2, character: virgin, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor, thinks: null, alignment: Good, life: Alive }
+          - { player: p4, character: scarletwoman, thinks: null, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, thinks: null, alignment: Evil, life: Alive }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: baron, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 begins with nothing added to the setup; the Imp is asked as usual.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+      view:
+        phase: { kind: Night, number: 2 }
+        players:
+          - { player: p1, character: baron, alignment: Good, life: Alive }
+          - { player: p2, character: virgin, alignment: Good, life: Alive }
+          - { player: p3, character: mayor, alignment: Good, life: Alive }
+          - { player: p4, character: scarletwoman, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Evil, life: Alive }
