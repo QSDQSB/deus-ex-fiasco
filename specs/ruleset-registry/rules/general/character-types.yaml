@@ -143,8 +143,24 @@
   forbidden:
     - Deriving a player's type from their alignment, or their alignment from their type after setup.
   # Implementer's note (2026-12-13): type is derived from the actual character only (state.rs, team), never from alignment, so an alignment change leaves it; its fixtures passed before this claim.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.types-evil-townsfolk-nominates-virgin-executed,
+      tb.types-good-minion-nominates-virgin-vote-continues and
+      tb.types-investigator-good-minion-still-minion, and compared them with
+      en-wiki-states ("Sometimes, a Townsfolk will be evil. Sometimes, a Demon
+      will be good."), zh-wiki-important-details (三、2) and the ruling under
+      character-types.5: the Soldier made evil is still a Townsfolk to the
+      Virgin and is executed at once; the Scarlet Woman made good is still a
+      Minion, so the Virgin does nothing and the vote is held, and the
+      Investigator may mark only her (not the evil Soldier, and not "no
+      Minions"); the view keeps each overridden alignment beside the unchanged
+      character, so alignment is not re-derived from type either. Unbuilt: no
+      shell, so the fixtures were not run for this promotion.
 
 - id: GEN-TYPE-TRAVELLER-CHOSEN
   ruleset: tb
