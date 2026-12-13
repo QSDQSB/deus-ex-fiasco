@@ -5,7 +5,8 @@ export const meta = {
 }
 const DIR = args.dir
 const ST = `SIM_DIR=${DIR} python3 /Users/apple/Documents/deus-ex-fiasco/tools/simulation/st.py`
-const BRIEF = `=== 通用说明 ===\n${args.general}\n=== 本剧本说明 ===\n${args.script}`
+// The texts of the skills botc-general, botc-<script> and (optional) social-deduction, pushed into every prompt: players read no files.
+const BRIEF = `=== 通用说明 ===\n${args.general}\n=== 本剧本说明 ===\n${args.script}` + (args.deduction ? `\n=== 推理与欺骗的通用方法 ===\n${args.deduction}` : '')
 const P = [1,2,3,4,5,6,7,8,9,10,11,12]
 const know = {}; const notes = {}; P.forEach(p => { know[p] = []; notes[p] = '' })
 const timeline = []
