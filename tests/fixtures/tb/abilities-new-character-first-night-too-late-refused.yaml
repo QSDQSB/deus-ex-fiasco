@@ -19,7 +19,8 @@ provenance:
     GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, required: "A player made one of
     these characters during night 1 once a decision of the ability of a
     character after that character's place in the first night's order has
-    been answered, a registration for it included (D100), during a day, or
+    been answered, a registration for it and the question whether the Chef
+    was told beforehand included (D100), during a day, or
     during a later night: the change is refused (INVALID_INPUT) and says
     why"; the same as
     GEN-OVERRIDE-SET-CHARACTER, forbidden, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,

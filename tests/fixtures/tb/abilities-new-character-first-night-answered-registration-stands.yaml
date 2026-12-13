@@ -1,0 +1,188 @@
+id: tb.abilities.new-character-first-night-answered-registration-stands
+title: A player made the Chef during night 1 after the Recluse's registration for the Investigator was answered is accepted; the Investigator's withdrawn decision is asked again, the registration is not, and its options still follow the registered answer
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D65, D74, D76, D100, D102) and the vocabulary; no
+    implementation code was read and the engine was not run. The table and
+    first steps of tb.investigator.recluse-registers-as-minion-shown-as-it
+    (six players, 3/1/1/1, D75): p1 Investigator, p2 Soldier, p3 Mayor, p4
+    Recluse, p5 Scarlet Woman, p6 Imp. After dusk the Recluse's character
+    registration for p1's ability as the Investigator is asked first (D76);
+    the Storyteller registers the Recluse as the Poisoner, and the
+    Investigator's decision is pending, unanswered, offering p4 as the
+    Poisoner or p5 as the Scarlet Woman. The Storyteller then makes p2 the
+    Chef. The Chef (厨师) sits after the Investigator (调查员) on the
+    first-night side (zh-wiki-night-order, 首个夜晚, D26), and no character
+    after the Chef's place is in play, so no decision of a character after
+    the Chef's place has been answered: by D100 (GEN-OVERRIDE-SET-CHARACTER
+    and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, required, "until a decision of
+    the ability of a character after that character's place in the first
+    night's order has been answered, a registration for it and the question
+    whether the Chef was told beforehand included") the change is accepted:
+    CharacterOverridden citing no rule; the Soldier has no persistent effect
+    to end; the Imp lives; ShowChange of the Chef and Good, then ChangeShown
+    (GEN-ALIGN-LEARNS-CHANGE), before anything else. The override withdraws
+    the Investigator's pending decision (D100: "the override withdraws it and
+    it is asked again after the new character has acted"); D102: "The
+    decision is asked again, but it is the same ability use, so under D76 the
+    registration already answered for it holds and is not asked again." So
+    after ChangeShown the Investigator's decision is pending again, with the
+    same options, built from the Recluse registered as the Poisoner; no
+    RecluseCharacterRegistration is pending and no second
+    RecluseRegisteredCharacter is committed. Marking p4 as the Scarlet Woman
+    is still refused (for this ability use the Recluse is the Poisoner). The
+    Investigator's place comes before the Chef's, so the Investigator is
+    shown p4 as the Poisoner with p6 WRONG, as in the source example
+    (en-wiki-investigator, Examples). Then the new Chef acts at its place
+    (D74, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). The Recluse p4 sits
+    between the Mayor p3 (good) and the Scarlet Woman p5 (evil), not between
+    two evil players, so no told-beforehand question; whether the Recluse
+    registers evil changes the Chef's number, so its alignment registration
+    for p2's ability as the Chef is asked first (D76, D65): a new ability
+    use, which the Investigator's registration does not cover ("A
+    registration holds for that one ability use"). Registered evil, p4-p5
+    and p5-p6 are the evil pairs and no other neighbours are both evil, so 2
+    is the only legal number (TB-CHEF-PAIRS). Dawn: nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "D102 is a design call in specs/decisions.md; no registry entry yet states it. The fixture lists the entries the task names, whose withdraw-and-ask-again sentence it rests on, with D102 settling that the answered registration is not asked again."
+  - "Kinds, rules and the InvestigatorLearns prompt (options in seat order, each with one character) as in tb.investigator.recluse-registers-as-minion-shown-as-it; the re-asked decision is expected identical to the first."
+  - "ShowChange's kind and rule as in tb.abilities.new-character-first-night-chef-acts-at-its-place."
+  - "The Chef's registration prompt and event, and ChefLearns, as in tb.chef-recluse-neighbor-registers-evil; their kinds and cited rules, and the registration's options, are not asserted."
+  - "The dawn events and day-1 decision as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: mayor, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+  - note: The registration for the Investigator is answered; the Investigator's decision is pending.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+            character: poisoner
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Chef's place comes after the Investigator's, so the override is accepted (D100) and withdraws the Investigator's decision.
+    override:
+      reason: The Storyteller rules that p2 is the Chef.
+      change: { type: SetCharacter, player: p2, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: investigator }
+          - { player: p2, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: recluse }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }
+  - note: The Investigator's decision is asked again; the answered registration holds and is not asked again (D102).
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: For this ability use the Recluse is still the Poisoner, not the Scarlet Woman.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Investigator is shown the Recluse as the Poisoner; then the new Chef, at its place, with its own registration asked first.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p4, wrong: p6, character: poisoner } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p4
+            context: { ability_of: p2, character: chef }
+  - input:
+      decision: { prompt: { type: RecluseAlignmentRegistration, recluse: p4 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p4
+            context: { ability_of: p2, character: chef }
+            alignment: Evil
+      pending:
+        - prompt: { type: ChefLearns, chef: p2, options: [2] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p2 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p2, number: 2 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
