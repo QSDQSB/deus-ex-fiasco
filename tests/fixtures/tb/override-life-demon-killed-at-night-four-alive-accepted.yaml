@@ -18,9 +18,12 @@ provenance:
     alive Demon good wins at once (GEN-END-GOOD-WINS); nothing else follows
     (D72), the withdrawn Imp's choice is not asked again, and only the
     announcement of the win is pending.
+    Revised by the fixture-author agent after D94, from that decision only:
+    GameWon now asserts its rules, [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS];
+    nothing else was changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - Night 2 as in tb.override.life-imp-killed-four-alive-good-wins; Died of the night kill, DeathAnnounced and GameWon are matched without their rules. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
+  - Night 2 as in tb.override.life-imp-killed-four-alive-good-wins; Died of the night kill and DeathAnnounced are matched without their rules. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
   - When a night override wins the game, no dawn or DeathAnnounced is committed (D72, "nothing follows" the win).
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -124,7 +127,7 @@ steps:
       status: SUSPENDED
       events:
         - { event: { type: Died, player: p5 }, rules: [] }
-        - { event: { type: GameWon, team: Good } }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
       view:

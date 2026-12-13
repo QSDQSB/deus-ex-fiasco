@@ -21,9 +21,12 @@ provenance:
     good; no ScarletWomanBecameDemon, no ShowChange (nothing follows the win),
     and only the announcement of the win is pending. p5 keeps their evil
     alignment (GEN-ALIGN-INDEPENDENT-OF-CHARACTER).
+    Revised by the fixture-author agent after D94, from that decision only:
+    GameWon now asserts its rules, [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS];
+    nothing else was changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - GameWon is matched without its rules (the order of its two cited rules is not fixed). AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS.
   - "\"Nothing else follows\" includes the ShowChange delivery: once GameWon is committed only WinAnnounced follows (game_end.rs)."
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -58,7 +61,7 @@ steps:
       status: SUSPENDED
       events:
         - { event: { type: CharacterOverridden, player: p5, from: imp, to: monk, thinks: null }, rules: [] }
-        - { event: { type: GameWon, team: Good } }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
       view:

@@ -26,9 +26,12 @@ provenance:
     whether or not the win has been announced (INVALID_INPUT)": overrides
     before and after the announcement are refused; the announcement itself is
     still accepted and ends the game.
+    Revised by the fixture-author agent after D94, from that decision only:
+    GameWon now asserts its rules, [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS];
+    nothing else was changed.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - GameWon is matched without its rules; the entries name GEN-END-TEAM-WINS and GEN-END-GOOD-WINS but the order of the two in the list is not fixed. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.game-end-good-wins-imp-executed.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.game-end-good-wins-imp-executed.
   - p4's poisoning by the Poisoner is untouched by the Imp's death and is not asserted.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -73,7 +76,7 @@ steps:
       status: SUSPENDED
       events:
         - { event: { type: Died, player: p2 }, rules: [] }
-        - { event: { type: GameWon, team: Good } }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
       view:

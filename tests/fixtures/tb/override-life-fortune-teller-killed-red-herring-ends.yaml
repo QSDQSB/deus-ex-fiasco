@@ -1,0 +1,101 @@
+id: tb.override.life-fortune-teller-killed-red-herring-ends
+title: The Storyteller kills the Fortune Teller by override on day 1; the Red Herring ends at once with reason FortuneTellerDied, and no new one is chosen
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93), TB-FORTUNETELLER-RED-HERRING-ENDS
+    (en-inferred-fortuneteller fortuneteller.7, "When to remove: when the
+    Fortune Teller dies or leaves play."; forbidden, "Choosing a new Red
+    Herring when the Fortune Teller dies") and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier,
+    p5 Virgin; setup and night 1 as in
+    tb.fortuneteller.red-herring-ends-when-fortune-teller-dies (Red Herring p4).
+    At the call for nominations of day 1 the Storyteller kills p1 by override:
+    Died citing no rule; no Demon died, four alive, no win; RedHerringEnded,
+    reason FortuneTellerDied (GEN-OVERRIDE-SET-LIFE, "each with the reason
+    that the player died"); nothing asks for a new Red Herring, nothing is
+    announced by day (adjudication), and the call for nominations is asked
+    again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - RedHerringEnded follows Died directly and cites TB-FORTUNETELLER-RED-HERRING-ENDS alone, as in tb.fortuneteller.red-herring-ends-when-fortune-teller-dies.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p3] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p3], options: ["Yes"] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }, rules: [TB-FORTUNETELLER-LEARNS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Fortune Teller dies by override; the Red Herring ends and none is chosen.
+    override:
+      reason: The Storyteller rules that the Fortune Teller dies.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 }, rules: [] }
+        - { event: { type: RedHerringEnded, fortune_teller: p1, player: p4, reason: FortuneTellerDied }, rules: [TB-FORTUNETELLER-RED-HERRING-ENDS] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: fortuneteller, life: Dead }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, statuses: [] }
+          - { player: p5 }
