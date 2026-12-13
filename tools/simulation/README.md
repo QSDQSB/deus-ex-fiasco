@@ -27,7 +27,7 @@ Each seat is a bare player agent (Sonnet); a deterministic driver in `st.py` doe
 ## Discipline
 
 - **Point-in-time.** Players run no commands and read no files. Each player's prompt holds only what it has been told up to that moment: the public record plus its private information. The orchestrator takes these from the engine with `st.py deliver`, so no player can look ahead.
-- **Private talk.** Each day begins with whispers, at most two per player, and replies. The table sees who talked with whom, but not what was said. Players lie, tell the truth or hide their identity as their character would.
+- **Private talk.** Each day begins with whispers, to as many players as each wants, and replies. The table sees who talked with whom, but not what was said. Players lie, tell the truth or hide their identity as their character would.
 - **The Storyteller never invents a player's choice.** What a player has been told cannot be taken back, so the Storyteller avoids Go back once information has been delivered.
 - **Claims verbatim.** Every whisper, statement and nomination speech is kept word for word. A player's prompt keeps in full what it was told privately, every whisper it sent or received, today's public record and its own notes; earlier days come as minutes (deaths, executions, nominations with the exact voters, every statement verbatim), with engine boilerplate dropped.
 

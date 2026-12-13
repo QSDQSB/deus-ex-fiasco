@@ -45,7 +45,7 @@ const PREFIX = `${BRIEF}
 === 你的处境 ===
 你在这局12人《血染钟楼·暗流涌动》中扮演一个座位，下面会告诉你是几号。不要使用任何工具、不要读取任何文件：你知道的一切就是本提示里写的，按时间顺序。
 像一个认真的真人玩家那样玩，完全按你的角色和阵营行事：善良玩家要找出并处决恶魔，可以坦白也可以出于策略隐藏身份；邪恶玩家知道队友，要伪装（恶魔可用说书人给的伪装角色）、撒谎、误导、保护恶魔。你得到的信息可能因中毒或醉酒而是假的。私聊的内容别人听不到，但全桌会看到谁和谁私聊了。
-每天分三步：私聊（你可以找最多2人）；回复私聊并公开发言；提名和投票。投票时你一次性写下意向，由说书人按座位顺序执行：
+每天分三步：私聊（想找谁、找几个人都可以）；回复私聊并公开发言；提名和投票。投票时你一次性写下意向，由说书人按座位顺序执行：
 - nominate：你要提名的玩家号；只有存活玩家能提名，每天每人最多提名一次、每人最多被提名一次；不提名填 null。
 - voteFor：你存活时，如果这些玩家被提名，你会举手投票处决他们（按你的偏好排序）。
 - onlyIfVotes：填一个玩家号 P 时，你只在 P 也对同一名被提名者举手时才举手（被提名者仍须在 voteFor 里；想只要 P 举手就跟，就把所有可能的人都写进 voteFor）。管家通常填自己的主人。不需要条件填 null。
@@ -147,16 +147,16 @@ Return: last = the final night command's stdout, verbatim; delivery = the delive
   // Day: whispers, replies and statements, then intents; the driver resolves the votes.
   day = night
   phase('白天')
-  const w = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天白天开始了。先是私聊时间：你可以私下找最多2名玩家各说一段话（≤100字），用来交换信息、试探、结盟、撒谎或隐藏身份；也可以不私聊。返回 whispers（[{to, text}]）和 note。`, `${p}号·第${day}天私聊`, WHISPER, '白天'))))).filter(Boolean)
+  const w = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天白天开始了。先是私聊时间：你可以私下找任意多名玩家，对每人说一段话（≤100字），用来交换信息、试探、结盟、撒谎或隐藏身份；也可以不私聊。返回 whispers（[{to, text}]）和 note。`, `${p}号·第${day}天私聊`, WHISPER, '白天'))))).filter(Boolean)
   w.forEach(x => { notes[x.player] = x.note })
   const pairs = new Set()
-  w.forEach(x => (x.whispers || []).slice(0, 2).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
+  w.forEach(x => (x.whispers || []).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
     whisper[m.to].push(`[第${day}天] ${x.player}号悄悄对你说：「${m.text}」`); whisper[x.player].push(`[第${day}天] 你悄悄对${m.to}号说：「${m.text}」`)
     pairs.add([x.player, m.to].sort((a, b) => a - b).join('号和') + '号') } }))
   const pairText = pairs.size ? `私下交谈过的：${[...pairs].join('，')}` : '今天没有人私聊'
   today.push(pairText)
-  const s = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：私聊时间结束。你可以回复私聊过你的人（最多2条，≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑别人、提出处决方向；死亡玩家也可以发言）。返回 replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))))).filter(Boolean)
-  s.forEach(x => { notes[x.player] = x.note; (x.replies || []).slice(0, 2).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
+  const s = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：私聊时间结束。你可以回复私聊过你的人（每条≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑别人、提出处决方向；死亡玩家也可以发言）。返回 replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))))).filter(Boolean)
+  s.forEach(x => { notes[x.player] = x.note; (x.replies || []).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
     whisper[m.to].push(`[第${day}天] ${x.player}号回复你：「${m.text}」`); whisper[x.player].push(`[第${day}天] 你回复${m.to}号：「${m.text}」`) } }) })
   const said = s.filter(x => x.statement).map(x => `${x.player}号发言：「${x.statement}」`)
   said.forEach(l => today.push(l))
