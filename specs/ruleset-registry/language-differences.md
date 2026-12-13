@@ -1505,6 +1505,7 @@ No difference found.
 - Chinese: "所以在大部分情况下，你可以让反刍的角色在沙巴洛斯的行动结束后立即行动。"
 - English wakes a regurgitated first-night-only character "now", at the regurgitation step, which is just before the Shabaloth wakes. The Chinese rules-detail section says that in most cases the regurgitated character can act immediately after the Shabaloth's action ends, and that mixed scripts need separate consideration. (The Chinese How to Run section itself has the same "now" wording as English.)
 - 中文说明: 英文说，只在首个夜晚行动的角色被反刍后“现在”醒来，即在反刍步骤、沙巴洛斯醒来之前；中文的规则细节说，大部分情况下可以让反刍的角色在沙巴洛斯的行动结束后立即行动，混合剧本需另行考虑（中文运作方式本身与英文一样写“现在”）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Align: a regurgitated player regains a first-night ability and may use it again (for example, a Grandmother learns a grandchild again), and the night order is honoured: both How to Run texts wake such a player at the regurgitation step, just before the Shabaloth, and the Chinese rules-detail passage is read as saying only that the ability is regained, not as setting another time. Owner's note: "Honour the night order. it just says the \"re-born\" characters can re-own the first-night ability (because the rule says \"on your first night\"), for example grandma can know another grandchild." / 对齐合并：被反刍的玩家重新获得首个夜晚的能力，并可再次使用（例如祖母再次得知一名孙子），且遵守夜晚顺序：两种语言的运作方式都在反刍步骤、即沙巴洛斯醒来之前唤醒该玩家；中文规则细节的那段话只理解为能力被重新获得，而不是另定时机。所有者的说明（原文为英文）：“遵守夜晚顺序。它只是说“重生”的角色可以重新拥有首个夜晚的能力（因为规则写的是“在你的首个夜晚”），例如祖母可以再得知另一名孙子。”
 
 **shabaloth.2** · only in chinese · could change play: possibly
 
@@ -1519,6 +1520,7 @@ No difference found.
 - Chinese: "（因为沙巴洛斯的能力是回溯型能力，需要判断上一个夜晚选择的玩家，而不判断该玩家是否由于受到了沙巴洛斯的攻击而导致死亡）"
 - Chinese says a chosen player is marked even when the kill failed (reminder placed upside down), and that eligibility for regurgitation depends only on having been chosen last night and being dead now, not on whether the Shabaloth's attack caused the death. English names only two cases and its How to Run marks DEAD only on players who die from the attack.
 - 中文说明: 中文说，即使击杀失败，被选择的玩家也要标记（标记倒放），能否被反刍只看上一个夜晚是否被选择以及现在是否死亡，不看死亡是否由沙巴洛斯的攻击造成；英文只列出两种情况，且其运作方式只给因攻击而死亡的玩家放“死亡”标记。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: a player the Shabaloth chose last night who is dead now may be regurgitated, whether or not the Shabaloth's attack caused the death; a chosen player whose kill failed is still marked as chosen. / 依照中文：沙巴洛斯上个夜晚选择过且当前死亡的玩家可以被反刍，无论其死亡是否由沙巴洛斯的攻击造成；击杀失败的被选玩家仍被标记为被选择过。
 
 **shabaloth.4** · clarification · could change play: unsure
 
@@ -1526,6 +1528,7 @@ No difference found.
 - Chinese: "如果有“在你的首个夜晚”的能力，玩家可以再次使用该能力。"
 - English names two kinds of ability ("first night only" and "start knowing"); Chinese names one ("在你的首个夜晚", which the Chinese glossary gives as the rendering of "start knowing").
 - 中文说明: 英文列出两类能力（“仅首个夜晚”和“开局得知”）；中文只列一类（“在你的首个夜晚”，中文术语表把它作为“开局得知”的译法）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: a regurgitated player may use again an ability that works "on your first night" (在你的首个夜晚); the Chinese glossary (zh-wiki/glossary.wiki:27) also says that an ability working only on the first night works again on the night of the resurrection. / 依照中文：被反刍的玩家可以再次使用“在你的首个夜晚”的能力；中文术语表（zh-wiki/glossary.wiki:27）也说，仅在首个夜晚生效的能力会在复活的当晚再次生效。
 
 ### po (Po / 珀)
 
@@ -2199,6 +2202,7 @@ No difference found.
 - Chinese: "诺-达鲺的效果会跳过与他相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
 - 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the No Dashii's poisoning skips every neighbouring non-Townsfolk character, a neighbouring Demon included. / 依照中文：诺-达鲺的中毒效果跳过所有相邻的非镇民角色，包括相邻的恶魔。
 
 **nodashii.2** · only in chinese · could change play: possibly
 
@@ -2220,6 +2224,7 @@ No difference found.
 - Chinese: "如有需要，立即移除诺-达鲺的“中毒”提示标记"
 - The English says to move the POISONED reminders. The Chinese how-to-run sentence says to remove them (the Chinese reminder-token section, by contrast, says to move them).
 - 中文说明: 英文说要移动诺-达鲺的“中毒”提示标记；中文的运作方式说要移除这些标记（而中文的提示标记一节说的是移动）。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow English: when needed, the No Dashii's POISONED reminders are moved to the players who now qualify, as the Chinese reminder-token section also says, not only removed. / 依照英文：如有需要，诺-达鲺的“中毒”提示标记被移动到当前满足条件的玩家旁（中文提示标记一节也是如此），而不只是移除。
 
 ### vigormortis (Vigormortis / 亡骨魔)
 
@@ -2236,6 +2241,7 @@ No difference found.
 - Chinese: "如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。"
 - Jinx with the Mastermind. The English covers "a Mastermind that has their ability". The Chinese covers a Mastermind that was killed by the Vigormortis.
 - 中文说明: 与主谋的相克规则：英文涵盖“拥有能力的主谋”；中文涵盖被亡骨魔杀死的主谋。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: in the Mastermind jinx, a Mastermind killed by the Vigormortis keeps their ability if the Vigormortis dies. / 依照中文：在与主谋的相克规则中，如果亡骨魔死亡，被亡骨魔杀死的主谋依然保留能力。
 
 **vigormortis.3** · clarification · could change play: unsure
 
@@ -2243,6 +2249,7 @@ No difference found.
 - Chinese: "在说书人选择中毒玩家时会跳过与爪牙相邻的非镇民角色"
 - The English lists the skipped neighbours as Outsiders, Minions and Travellers. The Chinese says all non-Townsfolk characters are skipped, which also covers a neighbouring Demon.
 - 中文说明: 英文列出被跳过的邻座是外来者、爪牙和旅行者；中文说跳过所有非镇民角色，因此也包括相邻的恶魔。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: when the Storyteller chooses the poisoned player, every non-Townsfolk neighbour of the Minion is skipped, a neighbouring Demon included. / 依照中文：说书人选择中毒玩家时，跳过爪牙所有相邻的非镇民角色，包括相邻的恶魔。
 
 **vigormortis.4** · example · could change play: unsure
 
@@ -2250,6 +2257,7 @@ No difference found.
 - Chinese: "[[女巫]]诅咒并杀死一名玩家之后，[[女巫]]被[[亡骨魔]]杀死。"
 - The order of events differs. In English the new Witch is killed by the Vigormortis and then curses and kills a player. In Chinese the Witch curses and kills a player first and is killed by the Vigormortis afterwards.
 - 中文说明: 事件顺序不同：英文中新的女巫被亡骨魔杀死后诅咒并杀死一名玩家；中文中女巫先诅咒并杀死一名玩家，之后才被亡骨魔杀死。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow English: in the Pit-Hag example, the Vigormortis kills the new Witch, who keeps her ability and then curses and kills a player. Owner's note: "the curse is a \"token effect\" on a player.." / 依照英文：在麻脸巫婆的例子中，亡骨魔杀死新的女巫，女巫保留能力，之后诅咒并杀死一名玩家。所有者的说明（原文为英文）：“诅咒是作用在玩家身上的‘标记效果’。”
 
 **vigormortis.5** · only in chinese · could change play: possibly
 
