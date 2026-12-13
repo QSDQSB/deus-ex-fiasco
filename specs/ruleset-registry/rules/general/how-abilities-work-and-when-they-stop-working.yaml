@@ -211,7 +211,9 @@
     - The ability works that night, though it is not on the other nights' side of the night sheet.
   interactions:
     - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): implemented only where it is settled: a player made the Washerwoman, Librarian, Investigator or Chef (or the Drunk thinking they are one) before night 1, or during night 1 before the night has passed that character's place (first_night_place_ahead). On a later night, by day, or on night 1 after its place, the override is still refused as an honest stop: where the ability acts then is open for the owner (see GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE). A new Fortune Teller is still refused (no rule gives it a Red Herring).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
@@ -226,7 +228,9 @@
   interactions:
     - "zh-wiki-important-details (二、角色能力, 8, \"但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。\"; inferred in en-inferred-important-details, how-abilities-work-and-when-they-stop-working.2, \"But note that the great majority of abilities that gain information should be resolved after all effects that cause death.\") names no exception to \"the great majority\", and the sentence before it, only in the Chinese text that the owner ruled applies (D29), has such an ability resolved \"as soon as possible\" (\"这些角色会尽可能快地进行进场能力的效果结算\") with no place in the night order given. This local ruling settles it by the night order, as D57 and D68 do, and is not an official rule."
     - In Trouble Brewing the only character created mid-game is the Imp (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts "Each night*", not on the first night.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): the new first-night character is woken by the ordinary first-night loop at its own place; a player's turn already taken tonight as their old character is forgotten on the change (state.acted), so the new character still acts at its place. Only night 1 before that place is reachable (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ABILITY-DEATH-TRIGGER-TIMING
   ruleset: tb
@@ -426,3 +430,32 @@
       player is accepted. zh-wiki-poisoner's How to Run says the Poisoner points
       at "任意一名玩家", so the Trouble Brewing "choose a player" is this rule's
       "any player". Unbuilt: the build has not run this promotion.
+
+- id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE
+  ruleset: tb
+  title: Where a first-night ability of a character created after its place on night 1, by day, or on a later night acts is not settled
+  source:
+    ref: en-wiki-abilities
+    locator: "If a player becomes a new character, they gain the new character’s ability immediately."
+    quote: "If the new ability normally only functions on the first night, it functions tonight."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 7
+    quote: "如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。"
+  timing: >-
+    A player becomes a character whose ability works only on the first night
+    (in Trouble Brewing the Washerwoman, Librarian, Investigator or Chef, or
+    the Drunk thinking they are one) during night 1 after that character's
+    place has passed, during a day, or during a later night.
+  required:
+    - The engine refuses such a change and says why; the Storyteller decides.
+  adjudication:
+    - Where the ability acts on a night other than the first, whose night order has no place for it (zh-wiki-night-order, 其他夜晚); and, on night 1 after its place, whether it acts at once or not that night.
+    - Which night "tonight" is for a change made during a day.
+  unresolved: >-
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER (D74) places the ability at
+    the character's place in the night order, which exists only on the first
+    night and only before the night has passed it. Raised by a fixture author
+    (M2-11 fixture round, 2026-12-13).
+  status: UNRESOLVED_RULING
+  implementation: crates/rulesets/src/tb.rs

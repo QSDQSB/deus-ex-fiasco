@@ -274,3 +274,29 @@
       dead Fortune Teller not woken. Not exercisable in Trouble Brewing: the
       Fortune Teller leaving play. Promotion unbuilt: no shell, so the fixtures
       were not run.
+
+- id: TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS
+  ruleset: tb
+  title: Whether the Spy, a dead good player, or nobody may be the new Red Herring when the old one turns evil is not settled
+  source:
+    ref: en-wiki-fortuneteller
+    locator: Summary, the ability line
+    quote: "There is a good player that registers as a Demon to you."
+  sourceZh:
+    ref: zh-wiki-fortuneteller
+    locator: 规则细节, first bullet
+    quote: "一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记。"
+  timing: When the Storyteller chooses a new Red Herring under TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL.
+  required:
+    - Where the Spy is in play, a good player is dead, or no other good player is left, the engine stops and the Storyteller decides.
+  adjudication:
+    - Whether the Spy may be chosen, as at setup (D83), though "另一名善良玩家" names a good player.
+    - Whether a dead good player may be chosen.
+    - What happens if no other good player is left.
+  unresolved: >-
+    D83 settles the Spy at setup only; the Chinese rule detail says "another
+    good player" and nothing on dead players or on none being left. Raised by a
+    fixture author (M2-11 fixture round, 2026-12-13). Not reachable until
+    TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL lands; today a Red Herring cannot be
+    made evil (GEN-OVERRIDE-SET-ALIGNMENT).
+  status: UNRESOLVED_RULING

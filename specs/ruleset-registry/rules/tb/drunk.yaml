@@ -254,3 +254,27 @@
   # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. No other TB information answer can express a belief outside the Townsfolk form.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
+
+- id: TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
+  ruleset: tb
+  title: Whether a Drunk shown their own character may be shown a Townsfolk other than the one they think they are is not settled
+  source:
+    ref: en-inferred-drunk
+    locator: drunk.3
+    quote: "However, if an evil player claims to be the 农夫 and dies at night, the Storyteller can deceive the Drunk and tell them they have become the 农夫, because the 农夫 is still a Townsfolk character, which is within the Drunk's \"scope of belief\"."
+  sourceZh:
+    ref: zh-wiki-drunk
+    locator: 规则细节, second bullet
+    quote: "但是，如果有邪恶玩家声称自己是[[农夫]]且在夜晚死亡，说书人能够欺骗[[酒鬼]]并告诉他他变成了[[农夫]]，因为[[农夫]]仍然是一个镇民角色，这满足[[酒鬼]]的“认知范围”。"
+  timing: Where the Drunk's information is their own character (in Trouble Brewing, the Drunk who thinks they are the Ravenkeeper choosing themself).
+  required:
+    - The engine offers only the Townsfolk the Drunk thinks they are (TB-DRUNK-BELIEF-SCOPE) and refuses any other; the Storyteller decides if they want another.
+  adjudication:
+    - Whether showing another Townsfolk there is telling the Drunk they have become it (permitted by TB-DRUNK-BELIEF-SCOPE, which would then change what they think they are), or reveals that they are the Drunk, as the tips of both texts say ("The Drunk Ravenkeeper choosing themselves will be shown the Ravenkeeper"; "因为不论说其他什么答案，他都会意识到自己其实是个酒鬼").
+  unresolved: >-
+    The rule detail permits telling the Drunk they became another Townsfolk;
+    the tips of en-wiki-drunk and zh-wiki-drunk say the Drunk Ravenkeeper
+    choosing themself is shown the Ravenkeeper. Raised by a fixture author
+    (M2-11 fixture round, 2026-12-13).
+  status: UNRESOLVED_RULING
+  implementation: crates/rulesets/src/tb.rs

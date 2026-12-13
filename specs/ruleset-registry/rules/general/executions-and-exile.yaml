@@ -380,3 +380,54 @@
   forbidden:
     - Any ability changing whether a Traveller is exiled.
   status: UNIMPLEMENTED
+
+- id: GEN-EXEC-THRESHOLD-CHANGES-MID-DAY
+  ruleset: tb
+  title: Whether an earlier vote today meets the threshold again when the number of alive players changes mid-day is not settled
+  source:
+    ref: en-wiki-glossary
+    locator: "Execution"
+    quote: "A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "处决"
+    quote: "在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。"
+  timing: >-
+    During a day, after at least one vote has been tallied (GEN-EXEC-ABOUT-TO-DIE),
+    when a player dies or is revived (for example the Slayer kills the Imp and
+    the Scarlet Woman becomes the Imp) so that half the alive players, rounded
+    up, changes.
+  required:
+    - Where the change would make an earlier vote today meet the threshold when it did not, or no longer meet it when it did, the engine stops and the Storyteller decides.
+  adjudication:
+    - "Whether \"half the number of alive players\" (\"当前存活玩家数量一半\") is counted when the vote was tallied or again later, for example when nominations close; so whether an earlier nominee is now, or is no longer, about to die."
+  unresolved: >-
+    Neither glossary says when the number of alive players is counted, and no
+    pinned passage covers a death between votes on the same day. Raised by a
+    fixture author (M2-11 fixture round, 2026-12-13). The engine stops
+    (Step::Unsupported) only where the answer would change an outcome.
+  status: UNRESOLVED_RULING
+  implementation: crates/rulesets/src/tb.rs
+
+- id: GEN-EXILE-THRESHOLD
+  ruleset: tb
+  title: How much support an exile needs, and who records the exiled Traveller's death, is not settled by the pinned glossary
+  source:
+    ref: en-wiki-glossary
+    locator: "Exile"
+    quote: "Though an exile is similar to a vote for execution, the process is not a vote, and an exile is not an execution."
+  sourceZh:
+    ref: zh-wiki-glossary
+    locator: "流放"
+    quote: "即使流放与投票处决相似，但流放的流程不是投票，流放也不是处决。"
+  timing: Whenever an exile is called for (GEN-EXILE-NOT-EXECUTION).
+  required:
+    - The engine does not decide an exile; it has no Traveller and refuses one at setup (GEN-TYPE-SIX-TYPES), so nothing here is reachable yet.
+  adjudication:
+    - How many supporters an exile needs (the glossary says only that it "is similar to a vote for execution"), and whether the Traveller's death is recorded by the Storyteller or follows from the support count.
+  unresolved: >-
+    The pinned glossaries define who may support an exile (GEN-EXILE-SUPPORT)
+    and that it is not a vote, but give no threshold and do not say how the
+    death is recorded. Raised by a fixture author (M2-11 fixture round,
+    2026-12-13). Only reachable once Travellers are implemented.
+  status: UNRESOLVED_RULING

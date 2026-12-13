@@ -179,6 +179,8 @@ pub struct Today {
     pub nominees: Vec<PlayerId>,
     /// The highest vote count of any nominee today.
     pub highest: Option<u32>,
+    /// Each vote today, as (votes, the threshold it was counted against).
+    pub tallies: Vec<(u32, u32)>,
     /// The player about to die, with their vote count.
     pub about_to_die: Option<(PlayerId, u32)>,
     pub executed: Option<PlayerId>,

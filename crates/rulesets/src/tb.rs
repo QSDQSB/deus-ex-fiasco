@@ -806,21 +806,16 @@ fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
         Prompt::Ability(AbilityPrompt::ChooseDeathTriggerTiming {
             player: player.id.clone(),
             character: CharacterId(String::from(player.wakes_as())),
-            night_order_place_open: !ravenkeeper_place_passed(state),
+            night_order_place_open: !place_passed(state, &OTHER_NIGHTS, "ravenkeeper"),
         }),
     )
 }
 
-/// Whether tonight has gone past the Ravenkeeper's place in [`OTHER_NIGHTS`]:
-/// a player woken by a later entry has begun their turn (chosen, been asked a
+/// Whether tonight has gone past `character`'s place in `order`: a player
+/// woken by a later entry has begun their turn (chosen, been asked a
 /// registration for, or been shown something).
-fn ravenkeeper_place_passed(state: &State) -> bool {
-    let later = || {
-        OTHER_NIGHTS
-            .iter()
-            .skip_while(|character| **character != "ravenkeeper")
-            .skip(1)
-    };
+fn place_passed(state: &State, order: &[&str], character: &str) -> bool {
+    let later = || order.iter().skip_while(move |c| **c != character).skip(1);
     let begun = |id: &PlayerId| {
         state.acted.contains(id)
             || state.fortune_teller_choices.contains_key(id)
@@ -1749,6 +1744,22 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
     if let Some((slayer, target)) = &today.shot {
         return slayer_step(state, slayer, target);
     }
+    // A death or revival since a vote today would change whether that vote
+    // met the threshold; whether the earlier nominee is now (or no longer)
+    // about to die is not settled (GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
+    let needed = u32::try_from(alive(state)).unwrap_or(u32::MAX).div_ceil(2);
+    if today.executed.is_none()
+        && !today.ended
+        && today
+            .tallies
+            .iter()
+            .any(|(votes, then)| (votes >= then) != (*votes >= needed))
+    {
+        return unsupported(
+            Some("GEN-EXEC-THRESHOLD-CHANGES-MID-DAY"),
+            "The number of alive players changed after a vote today, so an earlier vote would now meet the threshold differently; whether that nominee is now about to die is not settled. Storyteller, decide. / 今天投票之后存活玩家人数发生了变化，之前的某次投票现在达到处决门槛的结果会不同；该被提名者现在是否即将被处决尚无定论。请说书人裁定。",
+        );
+    }
     match nominations {
         Nominations::NotOpened => phase_control(
             "GEN-NOM-OPEN",
@@ -2467,9 +2478,9 @@ fn changed(event: OverrideEvent) -> EventDraft<Event> {
     }
 }
 
-/// Characters a player cannot be made once night 1 has begun: a new
-/// character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is
-/// not implemented, and no rule gives a new Fortune Teller a Red Herring.
+/// Characters with a first-night ability only (or, for the Fortune Teller,
+/// a Red Herring chosen at setup) that a player can be made once night 1 has
+/// begun only where [`first_night_place_ahead`] allows it.
 const NOT_MID_GAME: [&str; 5] = [
     "washerwoman",
     "librarian",
@@ -2477,6 +2488,20 @@ const NOT_MID_GAME: [&str; 5] = [
     "chef",
     "fortuneteller",
 ];
+
+/// Whether a player made `new` now gets its first-night ability at its place
+/// in the night order (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
+/// GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74): before night 1, or
+/// during night 1 before the night has passed that place. Where a new
+/// character acts once that place has passed, or on a later night, is not
+/// settled, and a new Fortune Teller's Red Herring has no rule.
+fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
+    match state.phase {
+        Phase::Start => true,
+        Phase::Night(1) => new.0 != "fortuneteller" && !place_passed(state, &FIRST_NIGHT, &new.0),
+        Phase::Night(_) | Phase::Day(..) => false,
+    }
+}
 
 /// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
 /// what the rules require of the changed state; or why it is refused.
@@ -2643,14 +2668,13 @@ fn override_character(
         }
         (false, None) => {}
     }
-    let started = !matches!(state.phase, Phase::Start);
     if let Some(new) = [Some(character), thinks]
         .into_iter()
         .flatten()
-        .find(|c| started && NOT_MID_GAME.contains(&c.0.as_str()))
+        .find(|c| NOT_MID_GAME.contains(&c.0.as_str()) && !first_night_place_ahead(state, c))
     {
         return refuse(alloc::format!(
-            "Becoming {} once night 1 has begun is not implemented: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT), and a new Fortune Teller's Red Herring, have no rule here. Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新角色的首夜能力（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT）以及新占卜师的干扰项在此没有规则。请说书人裁定。",
+            "Becoming {} here is not implemented: a new character's first-night ability works tonight (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) at its place in the night order (D74), which is settled only on night 1 before that place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE); a new Fortune Teller's Red Herring has no rule. Storyteller, decide. / 在此时成为 {} 尚未实现：新角色的首夜能力在当晚生效（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT），并在其夜晚顺序位置结算（D74），这只在第一夜该位置之前有定论（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE）；新占卜师的干扰项没有规则。请说书人裁定。",
             new.0,
             new.0
         ));
@@ -2818,7 +2842,8 @@ impl Ruleset for Tb {
                 state.today.nominators.push(nominator.clone());
                 state.today.nominees.push(nominee.clone());
             }
-            Event::Vote(VoteEvent::VoteTallied { votes, .. }) => {
+            Event::Vote(VoteEvent::VoteTallied { votes, needed, .. }) => {
+                state.today.tallies.push((*votes, *needed));
                 if let Phase::Day(day, _) = state.phase {
                     state.phase = Phase::Day(day, Nominations::Open);
                 }
@@ -2977,6 +3002,9 @@ impl Ruleset for Tb {
                 // (GEN-ABILITY-NEW-CHARACTER).
                 state.spent_virgins.remove(player);
                 state.spent_slayers.remove(player);
+                // What they did tonight as their old character does not stand
+                // for the new one, which acts at its own place (D74).
+                state.acted.remove(player);
                 state.queue_change_to_show(player);
             }
             Event::Override(OverrideEvent::AlignmentOverridden { player, to, .. }) => {
@@ -3833,11 +3861,51 @@ mod tests {
         let state = State::new(&config, &setup);
         assert!(state.is_ok(), "setup refused: {state:?}");
         let Ok(mut state) = state else { return };
-        assert!(!ravenkeeper_place_passed(&state));
+        assert!(!place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
         // The Monk acts before the Ravenkeeper, the Empath after.
         state.acted.insert(id(4));
-        assert!(!ravenkeeper_place_passed(&state));
+        assert!(!place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
         state.acted.insert(id(3));
-        assert!(ravenkeeper_place_passed(&state));
+        assert!(place_passed(&state, &OTHER_NIGHTS, "ravenkeeper"));
+    }
+
+    #[test]
+    fn a_new_chef_on_night_one_only_before_the_chef_place() {
+        let ids = ["soldier", "mayor", "empath", "poisoner", "imp"];
+        let id = |i: usize| PlayerId(alloc::format!("p{i}"));
+        let config = GameConfig {
+            ruleset: String::from("tb"),
+            ruleset_version: String::from("2026-12-11"),
+            players: (0..ids.len())
+                .map(|i| Player {
+                    id: id(i),
+                    seat: u32::try_from(i).unwrap_or(0),
+                    name: alloc::format!("p{i}"),
+                })
+                .collect(),
+        };
+        let setup = Setup {
+            characters: ids
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (id(i), CharacterId(String::from(*c))))
+                .collect(),
+            drunk: Vec::new(),
+        };
+        let state = State::new(&config, &setup);
+        assert!(state.is_ok(), "setup refused: {state:?}");
+        let Ok(mut state) = state else { return };
+        let chef = CharacterId(String::from("chef"));
+        let teller = CharacterId(String::from("fortuneteller"));
+        assert!(first_night_place_ahead(&state, &teller));
+        state.phase = Phase::Night(1);
+        assert!(first_night_place_ahead(&state, &chef));
+        assert!(!first_night_place_ahead(&state, &teller));
+        // The Empath, after the Chef, has been shown their number.
+        state.acted.insert(id(2));
+        assert!(!first_night_place_ahead(&state, &chef));
+        state.acted.clear();
+        state.phase = Phase::Night(2);
+        assert!(!first_night_place_ahead(&state, &chef));
     }
 }
