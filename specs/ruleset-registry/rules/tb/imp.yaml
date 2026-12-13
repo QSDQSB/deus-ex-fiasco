@@ -140,8 +140,30 @@
     - The new Imp learns it under TB-IMP-NEW-IMP-LEARNS and does not attack that night under TB-IMP-NEW-IMP-WAITS.
     - If the Minion was the Poisoner, the Poisoner leaves play and their poisoning ends (TB-POISONER-ENDS).
     - The case with no alive Minion is TB-IMP-SELF-KILL-NO-MINION.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the eleven gating fixtures that list this rule:
+      tb.imp.self-kill-recluse-not-offered, tb.imp.self-kill-dead-minion-not-offered,
+      tb.imp.self-kill-poisoner-becomes-imp, tb.imp.self-kill-final-three-minion-becomes-imp-evil-wins,
+      tb.imp.poisoned-self-attack-no-new-imp, tb.imp.new-imp-executed-good-wins,
+      tb.imp.self-kill-scarlet-woman-only-choice, tb.scarletwoman.imp-self-kill-four-alive-imp-rule-applies,
+      tb.poisoner.poisoned-spy-becomes-imp-stays-poisoned, tb.mayor.substitute-is-the-imp-self-kill
+      and tb.scarletwoman.imp-self-kill-becomes-imp-shown-new-imp, against en-wiki-imp
+      (Summary, third bullet; How to Run, second paragraph, "choose an alive
+      Minion"), zh-wiki-imp (角色简介; 运作方式, "一名存活的爪牙玩家"),
+      zh-wiki-important-details (the Recluse passage) and D87, D88, D97. The
+      death, not the choice, triggers it; ChooseNewImp is asked even with one
+      legal option; a good player, the dead old Imp, a dead Baron and a living
+      Recluse are refused, with no Recluse registration asked (D87); the change
+      keeps alignment; the new Imp is shown it, waits that night and attacks
+      the next, and loses if executed; with two left alive evil wins (D97).
+      The Monk interaction rests on tb.monk.protected-minion-still-becomes-imp,
+      which does not list this rule. Unbuilt: no shell, so the fixtures were
+      not run for this promotion.
 
 - id: TB-IMP-NEW-IMP-LEARNS
   ruleset: tb
