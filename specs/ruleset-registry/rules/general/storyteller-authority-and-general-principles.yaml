@@ -175,8 +175,50 @@
   interactions:
     - "The Imp killed by override is not the Imp's own attack, so TB-IMP-SELF-KILL does not apply: with five or more alive before the death and the Scarlet Woman alive and healthy, she becomes the Imp; otherwise, with no other alive Demon, good wins."
     - "A death that leaves two alive makes evil win (GEN-END-EVIL-WINS), or, if it is the last Demon's, both conditions are met and good wins (GEN-END-BOTH-MET). A death that would leave fewer than two alive cannot be overridden: two alive means evil has already won, and no override is accepted after a win (GEN-OVERRIDE-ACT)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.life-butler-killed-master-ends,
+      tb.override.life-death-leaves-two-evil-wins,
+      tb.override.life-demon-killed-at-night-four-alive-accepted,
+      tb.override.life-demon-killed-at-night-scarlet-woman-refused,
+      tb.override.life-fortune-teller-killed-red-herring-ends,
+      tb.override.life-imp-killed-four-alive-good-wins,
+      tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused,
+      tb.override.life-imp-killed-scarlet-woman-becomes-imp,
+      tb.override.life-last-demon-death-leaves-two-both-met,
+      tb.override.life-monk-killed-at-night-protection-ends,
+      tb.override.life-poisoner-killed-at-night-announced-at-dawn,
+      tb.override.life-revive-at-night-refused,
+      tb.override.life-revive-effect-not-restored,
+      tb.override.act-revived-player-killed-by-imp and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D37, D38, D68, D72, D93 and D94, with the entries it names
+      (TB-SCARLETWOMAN-BECOMES-DEMON, TB-SCARLETWOMAN-TOLD-NEW-DEMON,
+      GEN-END-TEAM-WINS, GEN-END-GOOD-WINS, GEN-END-EVIL-WINS, GEN-END-BOTH-MET,
+      TB-POISONER-ENDS, TB-MONK-ENDS, TB-BUTLER-MASTER-ENDS,
+      TB-FORTUNETELLER-RED-HERRING-ENDS, GEN-DEATH-ONE-VOTE,
+      GEN-PHASE-DAWN-ANNOUNCE) and the override step format of
+      specs/testing-standard.md. Each line is exercised: Died citing no rule;
+      the Scarlet Woman becoming the Imp with five alive (by day, told that
+      night), and not with four; good wins with no Scarlet Woman or with four
+      alive, evil wins at two alive, both met at the last Demon's death leaving
+      two, each GameWon citing GEN-END-TEAM-WINS then its condition (D94) with
+      nothing after it; the poisoning, protection, Master and Red Herring
+      ending with the reason that the player died; the dead player's vote; a
+      night death announced at dawn and a day death not announced; Revived
+      alone, with the ended poisoning not returning; killing a dead or reviving
+      an alive player, killing the Demon at night when she would take over,
+      and reviving at night, each refused. Not checked: a win taking
+      precedence over an effect that would otherwise end (no fixture kills a
+      player with a live effect when the death wins), a poisoned Scarlet
+      Woman, an override death announced at dawn together with another death
+      that night, the refusals' explanations, and causation by the override
+      entry, which the fixture format cannot assert. This is a house rule: a
+      human should also review it before release (D13).
 
 - id: GEN-OVERRIDE-SET-POISONED
   ruleset: tb
