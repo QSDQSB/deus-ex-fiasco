@@ -245,12 +245,13 @@
   required:
     - The Drunk keeps thinking they are a Townsfolk character while they are the Drunk.
   permitted:
-    - Telling the Drunk they have become another Townsfolk character (en-inferred-drunk, drunk.3, the example of the 农夫). This changes the Townsfolk they think they are, not their character, which is still the Drunk.
+    - Telling the Drunk they have become another Townsfolk character (en-inferred-drunk, drunk.3, the example of the 农夫). This changes the Townsfolk they think they are, not their character, which is still the Drunk. Where the Drunk's information is their own character (the Ravenkeeper choosing themself), the engine does not permit it yet; it offers only the Townsfolk they think they are and refuses any other until TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING) is settled.
   forbidden:
-    - Telling a Drunk whose alignment has not changed that it has.
+    - Telling a Drunk whose alignment has not changed that it has. No Trouble Brewing answer can express this; the only delivery of a player's own alignment is ShowChange, which follows an override of their character or alignment and shows their actual alignment, which the engine sets and the Storyteller only confirms (GEN-ALIGN-LEARNS-CHANGE).
     - Telling the Drunk anything that would have them think they are not a Townsfolk character.
   interactions:
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
+    - Whether a Drunk shown their own character may be shown another Townsfolk is TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING); until it is settled the engine refuses it.
   # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. No other TB information answer can express a belief outside the Townsfolk form.
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
