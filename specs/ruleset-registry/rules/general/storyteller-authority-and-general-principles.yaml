@@ -149,17 +149,49 @@
     - "A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are. This is the one way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, D101): CharacterOverridden from the Drunk to the Drunk with the new `thinks`, then ShowChange of that Townsfolk. No character leaves play, so no persistent effect ends."
     - "If afterwards no alive player's actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-GOOD-WINS), and nothing else follows (D72)."
     - "Otherwise the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
-    - "Before night 1 a player may be made any character of the script, and a new Fortune Teller's Red Herring is chosen as the first night is prepared (TB-FORTUNETELLER-RED-HERRING-SETUP). During night 1, a player may be made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, until a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it included (D100); the ability then works that night at its place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted."
+    - "Before night 1 a player may be made any character of the script, and a new Fortune Teller's Red Herring is chosen as the first night is prepared (TB-FORTUNETELLER-RED-HERRING-SETUP). During night 1, a player may be made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, until a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100); the ability then works that night at its place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted."
     - "A once-per-game ability of the new character is not spent, even if the player had spent one before (GEN-ABILITY-NEW-CHARACTER)."
     - "Before anything else is asked, the player is shown the character they now think they are and their alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
   forbidden:
     - "Setting the character the player already has, with the same `thinks` (INVALID_INPUT)."
-    - "Making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during night 1 once a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it included (D100), during a day, or during a later night, is refused (INVALID_INPUT) and says why: where its first-night ability then works is not settled (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE)."
+    - "Making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during night 1 once a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), during a day, or during a later night, is refused (INVALID_INPUT) and says why: where its first-night ability then works is not settled (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE)."
     - "Making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
-  status: IMPLEMENTED_UNVERIFIED
+    - "When an override during a night withdraws the pending decision of an ability use whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of
+      tb.abilities.new-character-first-night-answered-registration-stands
+      against D76, D100 and D102, with TB-RECLUSE-REGISTERS-MINION-OR-DEMON,
+      TB-RECLUSE-REGISTERS-EVIL, TB-CHEF-PAIRS,
+      TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, GEN-OVERRIDE-ACT and the first-night
+      side of zh-wiki-night-order (调查员 before 厨师, nothing in play after
+      厨师). The Recluse's registration for the Investigator is answered, so
+      by D100 only a later character's answered decision would bar the Chef,
+      and the override is accepted: CharacterOverridden citing no rule, then
+      ShowChange and ChangeShown before anything else. The new interaction
+      line is exercised: after ChangeShown the only pending decision is the
+      Investigator's, with the same options built from the Recluse as the
+      Poisoner, no registration is asked or committed again (D102, D76; the
+      lists match by length), and the Scarlet Woman shown for p4 is still
+      refused. The assumptions follow: the re-asked decision is identical
+      because the registration holds and nothing that sets its options
+      changed; the Chef's alignment registration is asked fresh, since a
+      registration holds for one ability use (D76) and another determination's
+      answer is not reused (TB-RECLUSE-REGISTERS-EVIL, forbidden); no
+      told-beforehand question, since the Recluse sits beside the good Mayor
+      (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, timing); registered evil, 2 is the
+      only count. Every other line is unchanged since #109 and rests on that
+      review's basis. Not checked here: #109's basis text itself, which the
+      reviewer could not read without a shell (no git log), so that the other
+      lines are unchanged was taken from the request. This is a house rule: a
+      human should also review it before release (D13). Promotion unbuilt: no
+      shell, so the fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb

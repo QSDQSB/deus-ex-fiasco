@@ -104,19 +104,28 @@
     reviewer: rule-reviewer
     basis: >-
       Read every step of tb.drunk.setup-record-for-non-drunk-refused,
-      tb.drunk.thinks-empath-shown-false-number and
-      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues against
-      en-wiki-drunk (Summary, How to Run second and third paragraphs), zh-wiki-drunk
-      (角色简介 "酒鬼没有任何能力", 运作方式), and the Bluffing / 伪装成贞洁者 bullets of
-      en-wiki-virgin and zh-wiki-virgin. A setup giving a Drunk record to a player
-      with another character is refused; the Drunk's character is the Drunk in the
-      view and 3/1/1/1 setups with the Drunk as the Outsider are accepted; the
-      Drunk-as-Empath is offered every Empath number, not only the true one; the
-      Drunk-as-Virgin causes no execution and no loss of an ability. "Telling the
-      player they are the Drunk" is held only by the Drunk being asked with the
-      Townsfolk's own prompts; no vocabulary answer can tell them. The Soldier
-      example is exercised by tb.soldier.drunk-thinks-soldier-dies-to-imp, which
-      does not list this rule. Unbuilt: no shell, so the fixtures were not run.
+      tb.drunk.thinks-empath-shown-false-number,
+      tb.virgin.drunk-thinks-virgin-nominated-by-townsfolk-vote-continues and
+      tb.drunk.belief-scope-ravenkeeper-self-not-shown-drunk against
+      en-wiki-drunk (Summary, "The Storyteller knows. The player does not.";
+      How to Run second and third paragraphs; Tips, the Drunk Ravenkeeper
+      choosing themselves), zh-wiki-drunk (角色简介 "酒鬼没有任何能力" and
+      "说书人知道哪位镇民实际上是酒鬼，而酒鬼玩家无从得知", 运作方式), and the Bluffing /
+      伪装成贞洁者 bullets of en-wiki-virgin and zh-wiki-virgin. A setup giving a
+      Drunk record to a player with another character is refused; the Drunk's
+      character is the Drunk in the view and 3/1/1/1 setups with the Drunk as
+      the Outsider are accepted; the Drunk-as-Empath is offered every Empath
+      number, not only the true one; the Drunk-as-Virgin causes no execution and
+      no loss of an ability. "Telling the player they are the Drunk" is
+      exercised directly: the one vocabulary answer that could tell them,
+      RavenkeeperShown with the Drunk for the Drunk-as-Ravenkeeper who chooses
+      themself, is refused with the game unchanged; otherwise the Drunk is asked
+      only with the Townsfolk's own prompts. (The earlier basis said no
+      vocabulary answer could tell them; that was wrong, and the Ravenkeeper
+      case is now covered.) The Soldier example is exercised by
+      tb.soldier.drunk-thinks-soldier-dies-to-imp, which does not list this
+      rule. Re-reviewed 2026-12-13 to correct the basis; status unchanged.
+      Unbuilt: no shell, so the fixtures were not run.
 
 - id: TB-DRUNK-ACTS-AS-TOWNSFOLK
   ruleset: tb
@@ -254,8 +263,38 @@
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
     - Whether a Drunk shown their own character may be shown another Townsfolk is TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING); until it is settled the engine refuses it.
   # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. The Librarian's and Investigator's pairs are limited by D99 (forbidden, above); no other TB information answer can express a belief outside the Townsfolk form.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunk.belief-scope-librarian-own-seat-with-outsider-refused,
+      tb.drunk.belief-scope-investigator-own-seat-with-minion-refused,
+      tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-accepted,
+      tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk,
+      tb.drunk.belief-scope-ravenkeeper-self-not-shown-drunk,
+      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused and
+      tb.override.character-drunk-thinks-changed-only, and compared them with
+      en-inferred-drunk drunk.3 and zh-wiki-drunk 规则细节 second bullet
+      ("需要让他持续认为自己是满足自己当前角色“认知范围”内的角色"; "无法欺骗一个未转变阵营的酒鬼说他的阵营发生了变化";
+      the 农夫 example), house rule D99 and D101. Each line is exercised: the
+      Drunk's belief is a Townsfolk in the view after every step; the
+      thinks-only override (Drunk to Drunk, `thinks: monk`, citing no rule,
+      ShowChange of the Monk and Good, then woken as the Monk on night 2) is
+      accepted and the same belief refused; the Drunk Ravenkeeper choosing
+      themself is offered only the Ravenkeeper, and the Imp, Scarlet Woman,
+      Saint and Drunk (non-Townsfolk) and the Empath and Soldier (the open
+      TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK) are refused; the Librarian's and
+      Investigator's options leave out the Drunk's own seat and true and false
+      pairs with it, marked or WRONG, are refused, while the Washerwoman's own
+      seat beside a Townsfolk is accepted. The alignment clause has no answer
+      that can express it; the only showing of a Drunk's alignment
+      (ShowChange) carries their actual alignment, Good, and the real-change
+      interaction is evidenced by tb.override.character-drunk-made-slayer-is-sober
+      and tb.override.character-drunk-thinks-then-not-drunk. D99 is a house
+      rule: a human should also review it before release (D13). Unbuilt: no
+      shell, so the fixtures were not run for this promotion.
 
 - id: TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
   ruleset: tb

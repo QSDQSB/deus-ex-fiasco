@@ -37,7 +37,7 @@ provenance:
     thinks they are the Ravenkeeper.
 assumptions:
   - "Information from an ability about the Drunk's own character counts as the Storyteller telling the Drunk something under TB-DRUNK-BELIEF-SCOPE (its timing: \"whenever the Storyteller tells them something\")."
-  - Being shown another Townsfolk for themself (for example the Empath) is not asserted either way; the entry's scope is "a Townsfolk", while the tips of both texts say every answer other than the Ravenkeeper would reveal the Drunk. That question is reported, not settled here.
+  - Being shown another Townsfolk for themself (for example the Empath) is not asserted here; that question is now its own rule, TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, asserted in tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused.
   - The options of the RavenkeeperLearns prompt are not asserted, since their order is not fixed by any source; the decision is selected by its prompt and its kind and cited rules are not asserted, nor are the cited rules of RavenkeeperShown, Died and DeathAnnounced.
   - Opening, timing question, choice and dawn are as in tb.ravenkeeper.drunk-thinks-ravenkeeper-still-woken and tb.ravenkeeper.killed-at-night-learns-character, including not asserting the timing question's `character` field for the Drunk.
   - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."

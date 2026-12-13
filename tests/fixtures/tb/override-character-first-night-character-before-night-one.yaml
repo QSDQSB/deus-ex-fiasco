@@ -10,9 +10,10 @@ provenance:
     which no team has won"); no implementation code was read and the engine
     was not run. Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor,
     p4 Scarlet Woman, p5 Imp. The game opens waiting for the players to close
-    their eyes for night 1 (D70). The first-night refusal applies "Once night
-    1 has begun"; night 1 begins at dusk (GEN-PHASE-DUSK), which has not
-    happened. So making p2 the Chef (a Townsfolk of the script, not in play)
+    their eyes for night 1 (D70), so night 1, which begins at dusk
+    (GEN-PHASE-DUSK), has not begun. GEN-OVERRIDE-SET-CHARACTER, required:
+    "Before night 1 a player may be made any character of the script". So
+    making p2 the Chef (a Townsfolk of the script, not in play)
     is accepted: CharacterOverridden citing no rule, nothing ends (the Virgin
     has no persistent effect), an alive Imp remains, and "Before anything else
     is asked, the player is shown the character they now think they are and
@@ -21,7 +22,7 @@ provenance:
     night 1 is outside this fixture.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "The first-night refusal does not apply before the dusk of night 1: \"once night 1 has begun\" read against GEN-PHASE-DUSK. The entry does not say so in other words."
+  - "\"Before night 1\" (GEN-OVERRIDE-SET-CHARACTER, \"Before night 1 a player may be made any character of the script\") is read as before the dusk of night 1 (GEN-PHASE-DUSK), while CloseEyes for night 1 is pending."
   - The ShowChange delivery is asked before night 1 too, as the entry requires it after every change of character that does not end the game.
 players:
   - { id: p1, seat: 1, name: p1 }
