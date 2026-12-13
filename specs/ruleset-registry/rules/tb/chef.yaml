@@ -159,5 +159,24 @@
   interactions:
     - 'House rule (D99, "Yes But Don''t"): GEN-DRUNK-POISON-FALSE-INFO allows any false number; a number above that bound would tell the Chef for certain that they are drunk or poisoned. This is a local ruling, not an official rule.'
     - The bound is what the Chef can know at the table, not the actual grimoire; it holds whether or not a Baron, a Recluse or a Spy is in play.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.chef-ybd-poisoned-five-players-offered-zero-to-two,
+      chef-ybd-drunk-thinks-chef-offered-zero-to-two (six players),
+      chef-ybd-drunk-thinks-chef-nine-players-offered-zero-to-two,
+      chef-ybd-poisoned-ten-players-offered-zero-to-three,
+      chef-ybd-poisoned-twelve-players-offered-zero-to-three and
+      chef-ybd-poisoned-thirteen-players-offered-zero-to-four against D99 and
+      D101, with the Minion and Demon columns of GEN-SETUP-TYPE-COUNTS
+      (script-tool print template). Each tier is exercised at its ends where
+      it changes (9 and 10, 12 and 13): exactly 0 to the bound is offered, the
+      bound itself is accepted, and one above it is refused (INVALID_INPUT),
+      for the poisoned Chef and the Drunk who thinks they are the Chef, and
+      independently of the grimoire (ten and thirteen players, where the
+      actual evil players could make fewer pairs). Not exercised: 14 and 15
+      players (same tier as 13), and a Spy or Recluse in play. Unbuilt: no
+      shell, so the build has not run this promotion.
