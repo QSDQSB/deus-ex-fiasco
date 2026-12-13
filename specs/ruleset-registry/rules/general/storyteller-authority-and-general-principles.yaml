@@ -77,7 +77,7 @@
   ruleset: tb
   title: An override is an explicit act with a reason, against the current state, that changes something while the game has not been won
   source:
-    houseRule: D38 with D35, D54 and D93, the owner and design calls under D51, 2026-12-13
+    houseRule: D38 with D35, D54, D93 and D96, the owner and design calls under D51, 2026-12-13
   timing: At any point at which no team has won, suspended or blocked.
   required:
     - The override names the state version it was made against; any other is refused as stale (STALE_INPUT).
