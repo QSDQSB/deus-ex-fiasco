@@ -644,3 +644,67 @@ fn a_session_takes_a_manual_override_in_json_and_keeps_its_history_whole() {
     );
     assert_eq!(session.audit(), Vec::<String>::new());
 }
+
+/// The synthetic game from 4 (it drops to 3 and asks), then `steps` after it.
+fn with_steps(steps: &str) -> Fixture {
+    let yaml = format!(
+        "id: synthetic.override
+title: An override step
+ruleset: synthetic
+rules: [SYN-AUTO]
+provenance: {{ independent: false, basis: harness self-test }}
+players: []
+setup: {{ start: 4 }}
+steps:
+  - expect:
+      events: [{{ event: {{ type: Decremented, by: 1, to: 3 }}, rules: [SYN-AUTO] }}]
+      pending: [{{ rule: SYN-CHOICE }}]
+{steps}"
+    );
+    serde_saphyr::from_str(&yaml).unwrap()
+}
+
+#[test]
+fn an_override_step_is_run_and_checked() {
+    let fixture = with_steps(
+        "  - override: { reason: the table agreed, change: { type: SetCounter, to: 10 } }
+    expect:
+      events: [{ event: { type: Overridden, from: 3, to: 10 }, rules: [], causedBy: 2 }]
+      pending: [{ rule: SYN-ADJUDICATE }]
+      view: { counter: 10 }
+  - override: { reason: late, stateVersion: 0, change: { type: SetCounter, to: 1 } }
+    expect: { accepted: false, diagnostics: [STALE_INPUT] }
+",
+    );
+    let run = run_fixture(&fixture, Some(&*playable::<Synthetic>()), &registered());
+    assert_eq!(run.result, FixtureResult::Pass, "{:?}", run.failures);
+}
+
+#[test]
+fn catches_an_override_replacing_an_unregistered_rule() {
+    let fixture = with_steps(
+        "  - override: { reason: r, replaces: [SYN-NOPE], change: { type: SetCounter, to: 10 } }
+    expect:
+      events: [{ event: { type: Overridden } }]
+      pending: [{ rule: SYN-ADJUDICATE }]
+",
+    );
+    assert_eq!(
+        failures(&fixture, &*playable::<Synthetic>()),
+        ["step 1: invariant: replaced rule \"SYN-NOPE\" is not in the registry"]
+    );
+}
+
+#[test]
+fn a_step_gives_an_input_or_an_override_not_both() {
+    let fixture = with_steps(
+        "  - input: { decision: { rule: SYN-CHOICE }, answer: { type: Decrement, by: 1 } }
+    override: { reason: r, change: { type: SetCounter, to: 10 } }
+    expect: { events: [], pending: [] }
+",
+    );
+    assert_eq!(
+        fixture.problems(),
+        ["steps[1]: give one of \"input\" and \"override\", not both"]
+    );
+}
