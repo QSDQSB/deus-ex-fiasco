@@ -1,0 +1,163 @@
+id: tb.drunkenness.poisoned-player-made-drunk-stays-both-then-healthy-still-drunk
+title: A poisoned player made the Drunk by override is both drunk and poisoned; the poisoning still ends at dusk, and the healthy Drunk who thinks they are the Soldier still dies to the Imp
+ruleset: tb
+rules: [GEN-DRUNK-POISON-NO-CANCEL, GEN-DRUNK-POISON-REGAIN, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Poisoner, p2 Imp, p3 Mayor, p4 Virgin, p5 Slayer. Night 1: the Poisoner
+    poisons p4 (TB-POISONER-POISONS). At the call for nominations of day 1 the
+    Storyteller makes p4 the Drunk who thinks they are the Soldier (a Townsfolk
+    of the script, nobody's character, with no first-night ability):
+    CharacterOverridden citing no rule, then ShowChange and ChangeShown
+    (GEN-OVERRIDE-SET-CHARACTER). That entry: "one who becomes the Drunk is
+    drunk (D95)", and "Their alignment, life and poisoning are not changed by
+    it". GEN-DRUNK-POISON-NO-CANCEL, required, "A player who is drunk and
+    becomes poisoned, or the reverse, is both" (en-wiki-states, "Drunkenness
+    and poisoning do not cancel out."; zh-wiki-important-details 三、3,
+    "醉酒与中毒状态不会互相抵消。"): p4, poisoned and becoming drunk, is both, so
+    the view shows the Drunk, the Soldier and the Poisoner's poisoning
+    together, and at the dusk of night 2 that poisoning, never cancelled, ends
+    as usual (PoisonEnded, reason Dusk, TB-POISONER-ENDS). p4 is then healthy
+    but still drunk: GEN-DRUNK-POISON-REGAIN regains the ability only when the
+    player is "both sober and healthy" (timing), and its interaction, "A player
+    who is still the other of drunk or poisoned stays without ability
+    (GEN-DRUNK-POISON-NO-CANCEL)". Night 2: the Poisoner chooses p5; the Imp
+    attacks p4, who has no ability (and as the Drunk no Soldier ability,
+    TB-DRUNK-IS-THE-DRUNK), so p4 dies (TB-IMP-KILLS) and dawn announces it.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE, showing the Townsfolk the Drunk thinks they are, and ChangeShown cites it alone, as in tb.override.character-made-drunk-monk-protects-nobody; after it the call for nominations is asked again."
+  - "The Virgin has no persistent effect, so nothing ends when p4 stops being the Virgin."
+  - "Died and DeathAnnounced are matched without their rules; the death is announced after Dawn."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: mayor, p4: virgin, p5: slayer }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The poisoned Virgin becomes the Drunk, and is now both drunk and poisoned.
+    override:
+      reason: The Storyteller rules that p4 is the Drunk who thinks they are the Soldier.
+      change: { type: SetCharacter, player: p4, character: drunk, thinks: soldier }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: virgin, to: drunk, thinks: soldier }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: soldier, alignment: Good } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, character: drunk, thinks: soldier, alignment: Good, life: Alive, poisoned_by: p1, statuses: [{ kind: Poisoned, by: p1, character: poisoner }] }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: soldier, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The poisoning was never cancelled, so it ends at dusk; p4 is healthy but still the Drunk.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p4, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, character: drunk, thinks: soldier, poisoned_by: null, statuses: [] }
+          - { player: p5 }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: Healthy but still drunk, p4 has no ability and dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: drunk, thinks: soldier, life: Dead, poisoned_by: null }
+          - { player: p5, life: Alive, poisoned_by: p1 }
