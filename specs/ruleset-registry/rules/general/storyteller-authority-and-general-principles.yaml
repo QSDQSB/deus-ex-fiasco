@@ -77,7 +77,7 @@
   ruleset: tb
   title: An override is an explicit act with a reason, against the current state, that changes something while the game has not been won
   source:
-    houseRule: D38 with D35, D54 and D93, the owner and design calls under D51, 2026-12-13
+    houseRule: D38 with D35, D54, D93 and D96, the owner and design calls under D51, 2026-12-13
   timing: At any point at which no team has won, suspended or blocked.
   required:
     - The override names the state version it was made against; any other is refused as stale (STALE_INPUT).
@@ -93,8 +93,47 @@
   interactions:
     - The kind of change is one of GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses).
     - A refused override changes nothing.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.act-minion-made-by-override-becomes-imp,
+      tb.override.act-replaces-only-cited-rules,
+      tb.override.act-revived-player-killed-by-imp,
+      tb.override.alignment-changed-and-shown,
+      tb.override.character-changed-and-shown,
+      tb.override.character-monk-leaves-play-protection-ends,
+      tb.override.character-refused-off-script-first-night-drunk,
+      tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused,
+      tb.override.life-poisoner-killed-at-night-announced-at-dawn,
+      tb.override.poisoned-outlasts-poisoner-death-and-dusk,
+      tb.override.protected-false-ends-monk-protection,
+      tb.override.protected-outlasts-dawn-and-monk-death,
+      tb.override.refused-stale-blank-reason-unknown-player and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D35, D37, D38, D54, D93, D94 and D96, with GEN-END-TEAM-WINS, D89 and the
+      "Manual override" sections of specs/execution-semantics.md and
+      specs/testing-standard.md, which now agree with the entry on `replaces`.
+      Each line is exercised: a stale version refused (STALE_INPUT), an empty
+      and a spaces-only reason refused; pending decisions withdrawn and asked
+      again from the changed state (the Imp's choice after a change of
+      character, a death and an ended protection at night; the call for
+      nominations by day); every change citing no rule and its consequences
+      citing theirs; override poisoning and protection outlasting dusk, dawn
+      and their character's death; a revived player killed by the Imp and a
+      Minion made by override becoming the Imp; `replaces` naming a registered
+      rule the game never cited, and an id that is no rule, refused, and the
+      rule the Imp's kill cited (D89) accepted; a player not in the game, an
+      override changing nothing, and overrides after a win before and after
+      its announcement refused; all five kinds of change. Not checked: a
+      rule cited only by a decision named in `replaces`, that `replaces` is
+      recorded and that events are caused by the override entry (the fixture
+      format cannot assert either), an override while BLOCKED, and returning
+      to before a win by a branch. This is a house rule: a human should also
+      review it before release (D13). Promotion unbuilt: no shell, so the
+      fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb
@@ -116,8 +155,54 @@
     - "Once night 1 has begun, making a player the Washerwoman, Librarian, Investigator, Chef or Fortune Teller, or the Drunk thinking they are one, is refused (INVALID_INPUT) and says why: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is not implemented, and no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.act-minion-made-by-override-becomes-imp,
+      tb.override.character-butler-leaves-play-master-ends,
+      tb.override.character-changed-and-shown,
+      tb.override.character-drunk-made-slayer-is-sober,
+      tb.override.character-drunk-thinks-then-not-drunk,
+      tb.override.character-first-night-character-before-night-one,
+      tb.override.character-fortune-teller-leaves-play-red-herring-ends,
+      tb.override.character-imp-changed-good-wins-scarlet-woman-stays,
+      tb.override.character-made-drunk-monk-protects-nobody,
+      tb.override.character-monk-leaves-play-protection-ends,
+      tb.override.character-once-per-game-not-spent,
+      tb.override.character-poisoned-player-keeps-poisoning,
+      tb.override.character-poisoner-leaves-play-poison-ends,
+      tb.override.character-refused-off-script-first-night-drunk and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D37, D38, D72, D84, D93, D94 and D95, with en-wiki-abilities ("They lose
+      their old ability immediately and any of its persistent effects end. If
+      the new ability is a “once per game” ability and has already been used,
+      they may use it again.") through GEN-ABILITY-NEW-CHARACTER, and
+      GEN-ALIGN-LEARNS-CHANGE, GEN-END-GOOD-WINS, GEN-END-TEAM-WINS,
+      TB-SCARLETWOMAN-BECOMES-DEMON (triggered by the Demon's death),
+      TB-DRUNK-IS-THE-DRUNK and TB-DRUNK-ACTS-AS-TOWNSFOLK. Each line is
+      exercised: an off-script character and a Traveller refused; `thinks`
+      refused when missing for the Drunk, given for the Slayer, naming another
+      player's character or an Outsider, and accepted for a free Townsfolk;
+      the former Drunk thinking nothing and sober (their Slayer shot kills the
+      Imp, D95), and a player made the Drunk thinking the Monk woken as the
+      Monk with no protection, so the Imp's target dies; poisoning and
+      alignment kept; the Imp changed so good wins at once with no ShowChange
+      and the Scarlet Woman unchanged; the Poisoner's, Monk's, Butler's and
+      Fortune Teller's effects ending as leaving play; a spent Slayer made the
+      Slayer again shooting the Imp dead; ShowChange then ChangeShown before
+      anything else, at night before the Imp is asked again; the same
+      character and `thinks` refused; the four first-night Townsfolk, the
+      Fortune Teller and the Drunk thinking the Investigator refused after
+      night 1 has begun, and the Chef accepted before it. Not checked: the
+      Drunk given a `thinks` outside the script, a change of the Drunk's
+      `thinks` alone, drunkenness from another cause (none exists in Trouble
+      Brewing), the refusals' explanations, and causation by the override
+      entry, which the fixture format cannot assert. This is a house rule: a
+      human should also review it before release (D13). Promotion unbuilt: no
+      shell, so the fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb

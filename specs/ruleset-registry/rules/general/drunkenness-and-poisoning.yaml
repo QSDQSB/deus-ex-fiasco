@@ -70,6 +70,8 @@
     - Drunkenness and poisoning are held by the player and are kept when their character changes.
   forbidden:
     - Ending a player's drunkenness or poisoning because their character changed, or passing it to whoever takes their old character.
+  interactions:
+    - 'D95 (the owner, 2026-12-13): the Drunk''s own drunkenness is the Drunk character, so a player who stops being the Drunk is no longer drunk; this rule keeps drunkenness from any other cause.'
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
