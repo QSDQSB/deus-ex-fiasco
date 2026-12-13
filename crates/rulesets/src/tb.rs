@@ -379,9 +379,16 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
             "Fewer than three players: which pairs are neighbours is not settled. / 玩家少于三名：相邻关系无法确定。",
         );
     }
-    // Every number of pairs a table of this size could hold, for false
-    // information; the sources bound it no further ("0, 1, 2, etc.").
-    let every = || (0..=u8::try_from(count).unwrap_or(u8::MAX)).collect();
+    // False information: every number a working Chef could get at a table of
+    // this size, never one that tells them they are drunk or poisoned
+    // (TB-CHEF-YBD-POSSIBLE-NUMBER, D101).
+    let Some(most) = State::most_chef_pairs(count) else {
+        return unsupported(
+            Some("TB-CHEF-YBD-POSSIBLE-NUMBER"),
+            "No setup counts for this number of players. / 该人数没有开局配置。",
+        );
+    };
+    let every = || (0..=most).collect();
     if chef.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(every()));
     }
@@ -1031,7 +1038,7 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
                 mayor: target.id.clone(),
                 options: every_player(state)
                     .into_iter()
-                    .filter(|p| p != &target.id)
+                    .filter(|p| p != &target.id && !decides_game(state, target, imp, p))
                     .collect(),
             }),
         ));
@@ -1047,6 +1054,39 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
             Err(stop) => stop,
         },
     )
+}
+
+/// Whether `substitute`'s death of the Imp's attack, in the Mayor's place,
+/// would make a team win that the Mayor's own death would not
+/// (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, D100). A substitute who cannot die of
+/// it (TB-MAYOR-REDIRECT-CANNOT-DIE) decides nothing.
+fn decides_game(
+    state: &State,
+    mayor: &PlayerState,
+    imp: &PlayerState,
+    substitute: &PlayerId,
+) -> bool {
+    let winner = |player: &PlayerState, self_kill: bool| {
+        died(state, player, "TB-IMP-KILLS", self_kill)
+            .ok()
+            .and_then(|(events, _)| {
+                events.into_iter().find_map(|e| {
+                    if let Event::GameEnd(GameEndEvent::GameWon { team }) = e.event {
+                        Some(team)
+                    } else {
+                        None
+                    }
+                })
+            })
+    };
+    let Some(sub) = state.player(substitute) else {
+        return false;
+    };
+    if sub.life == Life::Dead || (sub.is("soldier") && !sub.is_poisoned()) || sub.is_protected() {
+        return false;
+    }
+    let won = winner(sub, sub.id == imp.id);
+    won.is_some() && won != winner(mayor, false)
 }
 
 /// The Imp's attack this night as (Imp, target), the target being the

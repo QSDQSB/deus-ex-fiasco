@@ -1,0 +1,72 @@
+id: tb.chef-ybd-drunk-thinks-chef-offered-zero-to-two
+title: At six players the Drunk who thinks they are the Chef is offered exactly 0, 1 and 2; a larger number is refused
+ruleset: tb
+rules: [TB-CHEF-YBD-POSSIBLE-NUMBER, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.chef-drunk-thinks-chef-shown-false-number: six players (3/1/1/1, D75),
+    p1 the Drunk who thinks they are the Chef, p2 Imp, p3 Soldier, p4 Scarlet
+    Woman, p5 Empath, p6 Mayor; dusk (D70), no Minion or Demon info at six;
+    first-night order 厨师, then 共情者 (D26). The Drunk is woken with the Chef's
+    prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK). TB-DRUNK-FALSE-INFO offers "every
+    answer of the form"; D101 / TB-CHEF-YBD-POSSIBLE-NUMBER, whose timing names
+    "the Drunk who thinks they are the Chef" (D101, "the Drunk included"),
+    narrows it to 0 to 2 at 5 to 9 players, and refuses a larger number. So
+    ChefLearns offers exactly [0, 1, 2]; 3 and 5 are refused. The true count
+    is 0 (p2 and p4 are not neighbours); the Storyteller shows 2, accepted and
+    recorded as shown to p1. Then the sober Empath p5: neighbours p6 Mayor
+    (clockwise, D61) and p4 Scarlet Woman, so 1 only.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup.
+  - The number is recorded with ChefShown naming the Drunk as `chef`, as in tb.chef-drunk-thinks-chef-shown-false-number.
+  - "The options are listed in increasing order."
+  - Kinds and cited rules of the Chef's and Empath's decisions and events are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: imp, p3: soldier, p4: scarletwoman, p5: empath, p6: mayor }
+  drunk: [{ player: p1, townsfolk: chef }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
+  - note: No working Chef at six players can get 3 (D101).
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor 5, one less than the player count.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true count is 0; the Storyteller shows 2.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }
