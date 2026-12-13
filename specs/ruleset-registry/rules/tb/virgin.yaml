@@ -104,20 +104,12 @@
   forbidden:
     - The Virgin's ability triggering on any later nomination.
     - Keeping the ability because the nominator was not a Townsfolk, did not die, or because the Virgin was drunk or poisoned.
+    - Recording a loss, executing the nominator or ending the nominations when the nominee is the Drunk who thinks they are the Virgin, who never had the Virgin's ability (TB-DRUNK-IS-THE-DRUNK; en-wiki-virgin, Tips & Tricks, "You are in fact the Drunk or poisoned, so you have no ability."; zh-wiki-virgin, 提示与技巧, "你才是那个酒鬼又或者你中毒了，因此你失去了你的能力。"). The vote on that nomination goes on as for any nomination.
   interactions:
     - A nomination that does not count does not spend it (TB-VIRGIN-INVALID-NOMINATION).
     - Losing the ability is not the same as the ability malfunctioning while drunk or poisoned; the loss lasts after the drunkenness or poisoning ends.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Compared the seven tb.virgin.* fixtures with en-wiki-virgin, Summary, fourth
-      bullet, and zh-wiki-virgin, 角色简介: the loss is recorded on the first
-      nomination by a Townsfolk, the Drunk, a Minion, and while the Virgin is
-      poisoned, lasts after the poisoning ends, and is not recorded for a dead
-      player's nomination. Unbuilt: the build has not run this promotion.
 
 - id: TB-VIRGIN-INVALID-NOMINATION
   ruleset: tb

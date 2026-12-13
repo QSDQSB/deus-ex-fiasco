@@ -126,31 +126,22 @@
     - The chosen Minion's character changes to the Imp. This is a character change of that player, not a death, and their alignment does not change (en-wiki-states, "Character is independent of alignment.").
     - The new Imp is the Imp in every way from then on, kills each night and loses if they die (en-wiki-imp, Summary, third bullet).
     - The game does not end for the old Imp's death when a Minion becomes the Imp (en-wiki-imp, Summary, third bullet, "If the Imp dies, the game ends and good wins. However, if the Imp kills themself at night, they die and an alive Minion becomes an Imp.").
+    - When the death leaves two players alive and a Minion is alive, the Minion becomes the Imp as part of the same death, so the Demon is not counted as dead, and evil wins (GEN-END-EVIL-WINS; house rule D97, the owner, 2026-12-13). The win cites this rule after the condition met; nothing follows it, the choice of the new Imp included (GEN-END-PENDING-AT-WIN, D72).
   permitted:
     - The Storyteller chooses any alive Minion, within the limits other rules set; with five or more players alive, the Scarlet Woman must become the new Imp (en-wiki-scarletwoman, Summary, fourth bullet), which is the Scarlet Woman's rule.
   forbidden:
     - The engine choosing the Minion in the Storyteller's place, even when only one is legal.
     - Choosing a dead Minion, or a player who is not a Minion.
     - A Minion becoming the Imp when the Imp did not die of their own attack.
+    - Good winning by GEN-END-BOTH-MET when the death leaves two players alive while a Minion is alive (D97).
   interactions:
     - 'House rule D87 (the owner, 2026-12-12): the pinned Chinese pages allow the Storyteller to treat the Recluse as a Minion here and make a good Imp; the owner excludes it as strongly not recommended, so only actual Minions are offered and no Recluse registration is asked.'
     - A Monk's protection of the chosen Minion does not stop the change, because the Demon is of the Minion's alignment (TB-MONK-NOT-PROTECTED).
     - The new Imp learns it under TB-IMP-NEW-IMP-LEARNS and does not attack that night under TB-IMP-NEW-IMP-WAITS.
     - If the Minion was the Poisoner, the Poisoner leaves play and their poisoning ends (TB-POISONER-ENDS).
     - The case with no alive Minion is TB-IMP-SELF-KILL-NO-MINION.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Compared tb.imp.self-kill-poisoner-becomes-imp (a good player and the dead
-      old Imp refused), the poisoner-and-poisoned-Spy case with both offered,
-      tb.imp.new-imp-executed-good-wins, the poisoned and Monk-protected
-      self-kill cases, the Scarlet Woman as only choice,
-      monk-protected-minion-still-becomes-imp and
-      tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned with en-wiki-imp
-      and zh-wiki-imp. Unbuilt: the build has not run this promotion.
 
 - id: TB-IMP-NEW-IMP-LEARNS
   ruleset: tb

@@ -90,25 +90,15 @@
     of character is the general rule's.
   required:
     - The player's character is the Drunk and their character type is Outsider. The Townsfolk they think they are is not their character.
-    - Whenever the ability of the Townsfolk they think they are would affect the game, it does not (en-wiki-drunk, Summary, "Whenever their Townsfolk ability would affect the game in some way, it doesn't."). For example, the Drunk who thinks they are the Soldier dies when attacked by the Imp (en-wiki-drunk, Examples).
+    - Whenever the ability of the Townsfolk they think they are would affect the game, it does not (en-wiki-drunk, Summary, "Whenever their Townsfolk ability would affect the game in some way, it doesn't."). For example, the Drunk who thinks they are the Soldier dies when attacked by the Imp (en-wiki-drunk, Examples), and the Drunk who thinks they are the Virgin causes no execution when nominated (en-wiki-virgin, Bluffing as the Virgin, "either the Virgin is the Drunk (not the Virgin)"; zh-wiki-virgin, 伪装成贞洁者, "提名者与被提名者中但凡有一个是酒鬼，贞洁者的能力都不会被触发").
   forbidden:
     - Telling the player they are the Drunk (en-wiki-drunk, Summary, "The Storyteller knows. The player does not.").
     - Treating the Townsfolk the Drunk thinks they are as their character, or giving the Drunk that Townsfolk's ability.
   interactions:
     - How the Storyteller runs the Drunk is TB-DRUNK-ACTS-AS-TOWNSFOLK and TB-DRUNK-FALSE-INFO.
     - The Drunk may also become drunk or poisoned, which is a separate state (TB-DRUNK-UNCHANGED-WHEN-DRUNK-OR-POISONED).
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Compared tb.drunk-setup-record-for-non-drunk-refused and
-      tb.drunk-thinks-empath-shown-false-number with en-wiki-drunk and
-      zh-wiki-drunk; also exercised by soldier-drunk-thinks-soldier-dies-to-imp,
-      undertaker-executed-drunk, the librarian Drunk case and the Baron setups
-      counting the Drunk as an Outsider. Unbuilt: the build has not run this
-      promotion.
 
 - id: TB-DRUNK-ACTS-AS-TOWNSFOLK
   ruleset: tb
