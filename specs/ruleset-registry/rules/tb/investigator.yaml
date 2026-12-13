@@ -206,5 +206,19 @@
     - Showing the Investigator themself as either of the two players; the answer is refused (INVALID_INPUT).
   interactions:
     - 'House rule (D99, "Yes But Don''t"; D103, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Investigator''s own included. A working Investigator shown themself and another player would know the other is the Minion, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.investigator.wrong-never-the-investigator,
+      ybd-poisoned-not-in-pair, ybd-drunk-thinks-investigator-not-in-pair and
+      tb.washerwoman-librarian-investigator-not-woken-night-two against D99,
+      D103 and en-wiki-investigator How to Run ("any other character token").
+      The holder is refused as WRONG (sober, poisoned, Drunk) and as the player
+      marked MINION (poisoned, Drunk), INVALID_INPUT; a pair without the holder
+      is accepted; the poisoned and Drunk prompts offer every other player as
+      marked and not the holder (D99, never offered), asserted by `marked` in
+      seat order, characters not asserted. Unbuilt: no shell, so the build has
+      not run this promotion.

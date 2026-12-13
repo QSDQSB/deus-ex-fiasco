@@ -135,5 +135,23 @@
     - Showing the Washerwoman themself as either of the two players; the answer is refused (INVALID_INPUT).
   interactions:
     - 'House rule (D99, "Yes But Don''t"; D103, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Washerwoman''s own included. A working Washerwoman shown themself and another player would know the other is the Townsfolk, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.washerwoman-own-player-never-marked-wrong,
+      -own-player-not-marked-townsfolk-with-other-townsfolk,
+      -shown-townsfolk-and-wrong, -spy-registers-as-itself,
+      -spy-registers-as-townsfolk, tb.spy.poisoned-not-marked-townsfolk-to-washerwoman,
+      -ybd-poisoned-not-in-pair, -ybd-drunk-thinks-washerwoman-not-in-pair,
+      -ybd-only-townsfolk-still-marked-herself and
+      tb.washerwoman-librarian-investigator-not-woken-night-two against D99,
+      D103 and en-wiki-washerwoman How to Run. The holder is not offered and is
+      refused as marked or WRONG, sober, poisoned and as the Drunk; the sober
+      only Townsfolk is still offered and accepted as marked with another
+      player WRONG, herself as WRONG refused (that refusal also follows from
+      TB-WASHERWOMAN-LEARNS, so it is no separate evidence). Not exercised: a
+      poisoned only-Townsfolk Washerwoman, unreachable in Trouble Brewing.
+      Unbuilt: no shell, so the build has not run this promotion.

@@ -192,5 +192,22 @@
     - Showing the Librarian themself as either of the two players; the answer is refused (INVALID_INPUT).
   interactions:
     - 'House rule (D99, "Yes But Don''t"; D103, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Librarian''s own included. A working Librarian shown themself and another player would know the other is the Outsider, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.librarian-learns-wrong-never-the-librarian,
+      librarian-ybd-poisoned-not-in-pair and
+      librarian-ybd-drunk-thinks-librarian-not-in-pair against D99, D103 and
+      en-wiki-librarian How to Run ("any other character token"). The holder is
+      refused as WRONG (sober, poisoned, Drunk) and as the player marked
+      OUTSIDER (poisoned, Drunk), INVALID_INPUT; a pair without the holder is
+      accepted; the poisoned and Drunk prompts offer every other player as
+      marked and not the holder (D99), with zero, asserted by `marked` in seat
+      order. D103 names the Drunk who thinks they are the Librarian, so the
+      Drunk who is the only Outsider is refused the true answer (marked as the
+      Drunk) and offered false ones and zero; that consequence follows D103's
+      wording, not its stated reason, and is sent to the owner to confirm.
+      Unbuilt: no shell, so the build has not run this promotion.
