@@ -252,6 +252,9 @@ pub struct State {
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
     /// Every piece of information delivered, in order. Read only by the view.
     pub told: Vec<Told>,
+    /// Players whose character or alignment an override changed and who are
+    /// still to be shown it, in order (GEN-ALIGN-LEARNS-CHANGE).
+    pub changes_to_show: Vec<PlayerId>,
 }
 
 impl State {
@@ -368,6 +371,7 @@ impl State {
                 red_herrings: BTreeMap::new(),
                 fortune_teller_choices: BTreeMap::new(),
                 told: Vec::new(),
+                changes_to_show: Vec::new(),
             })
         } else {
             Err(problems)
@@ -439,6 +443,13 @@ impl State {
             .collect();
         options.sort();
         options
+    }
+
+    /// Queue `player` to be shown a change an override made, once.
+    pub fn queue_change_to_show(&mut self, player: &PlayerId) {
+        if !self.changes_to_show.contains(player) {
+            self.changes_to_show.push(player.clone());
+        }
     }
 
     pub fn player(&self, id: &PlayerId) -> Option<&PlayerState> {

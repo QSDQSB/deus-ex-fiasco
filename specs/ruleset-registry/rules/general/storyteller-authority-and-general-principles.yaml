@@ -127,6 +127,7 @@
   forbidden:
     - Setting the alignment the player already has (INVALID_INPUT).
     - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
+    - "Making a Fortune Teller's Red Herring evil is refused (INVALID_INPUT) and says why: what follows, a new Red Herring chosen by the Storyteller (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), is not implemented."
   status: UNIMPLEMENTED
 
 - id: GEN-OVERRIDE-SET-LIFE
