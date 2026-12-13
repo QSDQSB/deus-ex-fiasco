@@ -126,7 +126,7 @@
     - The chosen Minion's character changes to the Imp. This is a character change of that player, not a death, and their alignment does not change (en-wiki-states, "Character is independent of alignment.").
     - The new Imp is the Imp in every way from then on, kills each night and loses if they die (en-wiki-imp, Summary, third bullet).
     - The game does not end for the old Imp's death when a Minion becomes the Imp (en-wiki-imp, Summary, third bullet, "If the Imp dies, the game ends and good wins. However, if the Imp kills themself at night, they die and an alive Minion becomes an Imp.").
-    - When the death leaves two players alive and a Minion is alive, the Minion becomes the Imp as part of the same death, so the Demon is not counted as dead, and evil wins (GEN-END-EVIL-WINS; house rule D97, the owner, 2026-12-13). The win cites this rule after the condition met; nothing follows it, the choice of the new Imp included (GEN-END-PENDING-AT-WIN, D72).
+    - When the death leaves two players alive and a Minion is alive, the Minion becomes the Imp as part of the same death, so the Demon is not counted as dead and the death wins nothing (house rule D97, the owner, 2026-12-13). The Storyteller still chooses the Minion as above; once that Minion has become the Imp, two are alive with a living Demon and evil wins (GEN-END-EVIL-WINS), the win citing the condition met (D94). Nothing follows the win, the new Imp's showing (TB-IMP-NEW-IMP-LEARNS) included (GEN-END-PENDING-AT-WIN, D72).
   permitted:
     - The Storyteller chooses any alive Minion, within the limits other rules set; with five or more players alive, the Scarlet Woman must become the new Imp (en-wiki-scarletwoman, Summary, fourth bullet), which is the Scarlet Woman's rule.
   forbidden:

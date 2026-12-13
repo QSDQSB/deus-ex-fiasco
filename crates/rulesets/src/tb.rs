@@ -1272,15 +1272,15 @@ fn died(
     // Good wins once no alive player's actual character is a Demon
     // (GEN-END-GOOD-WINS, GEN-END-EVERY-DEMON); evil at two alive
     // (GEN-END-EVIL-WINS); good if both (GEN-END-BOTH-MET). An Imp replaced
-    // by a Minion is not counted as a dead Demon, so at two alive evil wins
-    // (D97, TB-IMP-SELF-KILL) and nothing follows, not even the choice (D72).
+    // by a Minion is not counted as a dead Demon: at two alive, evil wins once
+    // the Storyteller's chosen Minion has become the Imp (D97).
     let good = demon
         && !replaced
         && !state
             .players
             .iter()
             .any(|p| p.id != player.id && p.life == Life::Alive && State::is_demon(p));
-    let evil = after == 2;
+    let evil = after == 2 && !replaced;
     let won = match (good, evil) {
         (true, true) => Some((Alignment::Good, "GEN-END-BOTH-MET")),
         (true, false) => Some((Alignment::Good, "GEN-END-GOOD-WINS")),
@@ -1294,11 +1294,7 @@ fn died(
         );
         win.rules.push(RuleId::new(condition));
         if self_kill {
-            win.rules.push(RuleId::new(if replaced {
-                "TB-IMP-SELF-KILL"
-            } else {
-                "TB-IMP-SELF-KILL-NO-MINION"
-            }));
+            win.rules.push(RuleId::new("TB-IMP-SELF-KILL-NO-MINION"));
         }
         events.push(win);
         return Ok((events, true));
@@ -3242,6 +3238,19 @@ impl Ruleset for Tb {
                         }),
                         rule,
                     ));
+                }
+                // With two alive and a Demon again, evil wins (D97,
+                // GEN-END-EVIL-WINS), and nothing follows the win (D72).
+                if alive(state) == 2 {
+                    let mut win = EventDraft::new(
+                        Event::GameEnd(GameEndEvent::GameWon {
+                            team: Alignment::Evil,
+                        }),
+                        "GEN-END-TEAM-WINS",
+                    );
+                    win.rules.push(RuleId::new("GEN-END-EVIL-WINS"));
+                    events.push(win);
+                    return Ok(events);
                 }
                 // A Poisoner who becomes the Imp leaves play (TB-POISONER-ENDS).
                 for poisoned in state

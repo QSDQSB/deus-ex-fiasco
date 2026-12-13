@@ -186,8 +186,9 @@ fn the_drunk_who_thinks_they_are_the_virgin_is_nominated_and_the_vote_follows() 
     );
 }
 
-/// D97: the Imp killing themself at three alive with a Minion alive: evil wins
-/// at once, and no new Imp is chosen.
+/// D97: the Imp killing themself at three alive with a Minion alive: no win
+/// on the death; the Storyteller chooses the Minion, who becomes the Imp, and
+/// then evil wins, with no showing of the new Imp (D72).
 #[test]
 fn the_imp_self_kill_at_three_alive_with_a_minion_alive_is_an_evil_win() {
     let mut game = start(&["poisoner", "imp", "mayor", "soldier", "slayer"]);
@@ -233,16 +234,27 @@ fn the_imp_self_kill_at_three_alive_with_a_minion_alive_is_an_evil_win() {
         json!({ "type": "ImpAttacked", "target": "p1" }),
     );
     assert!(report.accepted && !stopped(&report), "{report:?}");
-    let won = report
-        .events
-        .iter()
-        .find(|e| e["event"]["type"] == "GameWon")
-        .unwrap_or_else(|| panic!("{report:?}"));
-    assert_eq!(won["event"]["team"], "Evil");
-    assert_eq!(
-        won["rules"],
-        json!(["GEN-END-TEAM-WINS", "GEN-END-EVIL-WINS", "TB-IMP-SELF-KILL"])
+    assert!(
+        report
+            .events
+            .iter()
+            .all(|e| e["event"]["type"] != "GameWon"),
+        "{report:?}"
     );
+    assert_eq!(report.pending[0]["prompt"]["options"], json!(["p0"]));
+    let report = answer(
+        &mut game,
+        &report,
+        json!({ "type": "NewImpChosen", "player": "p0" }),
+    );
+    let events: Vec<&Value> = report.events.iter().map(|e| &e["event"]["type"]).collect();
+    assert_eq!(events, [&json!("BecameTheImp"), &json!("GameWon")]);
+    assert_eq!(report.events[1]["event"]["team"], "Evil");
+    assert_eq!(
+        report.events[1]["rules"],
+        json!(["GEN-END-TEAM-WINS", "GEN-END-EVIL-WINS"])
+    );
+    assert_eq!(report.pending.len(), 1, "{report:?}");
     assert_eq!(report.pending[0]["prompt"]["type"], "AnnounceWin");
 }
 
