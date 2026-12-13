@@ -127,3 +127,41 @@ fn an_override_poisoning_outlasts_dusk() {
     );
     assert!(game.audit().is_empty(), "{:?}", game.audit());
 }
+
+fn answer(session: &mut Box<dyn Session>, report: &Report, answer: Value) -> Report {
+    let report = session.advance(Some(Input {
+        decision: DecisionId(report.pending[0]["id"].as_u64().unwrap()),
+        state_version: report.state_version,
+        answer,
+    }));
+    assert!(report.accepted, "{report:?}");
+    report
+}
+
+/// D100: an override during night 1 while a later character's decision is
+/// pending withdraws it; the new character acts at its place, then the
+/// withdrawn decision is asked again. Once it is answered, it is too late.
+#[test]
+fn a_pending_later_decision_is_withdrawn_and_asked_again() {
+    // Night 1, the Poisoner has chosen; the Investigator's decision is pending.
+    let mut game = played(2);
+    let report = change(
+        &mut game,
+        json!({ "type": "SetCharacter", "player": "p1", "character": "librarian" }),
+    );
+    assert!(report.accepted, "{report:?}");
+    assert_eq!(report.pending[0]["prompt"]["type"], "ShowChange");
+    let report = answer(&mut game, &report, json!({ "type": "ChangeShown" }));
+    assert_eq!(report.pending[0]["prompt"]["type"], "LibrarianLearns");
+    let report = answer(&mut game, &report, json!({ "type": "LibrarianShownZero" }));
+    assert_eq!(report.pending[0]["prompt"]["type"], "InvestigatorLearns");
+    assert!(game.audit().is_empty(), "{:?}", game.audit());
+
+    // The Investigator has answered: a new Washerwoman comes too late.
+    let mut late = played(3);
+    let refused = change(
+        &mut late,
+        json!({ "type": "SetCharacter", "player": "p1", "character": "washerwoman" }),
+    );
+    assert!(!refused.accepted, "{refused:?}");
+}

@@ -140,7 +140,7 @@
     - Telling any other player of the change.
     - Treating the change as delivered before the Storyteller confirms it.
   interactions:
-    - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION).
+    - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION). Telling the Drunk they have become another Townsfolk is the character override that changes only what they think they are (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, D101), shown to them with ShowChange.
     - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
@@ -171,7 +171,7 @@
   forbidden:
     - Offering false information for it under GEN-DRUNK-POISON-FALSE-INFO.
   interactions:
-    - The exception is a player designed not to know their character, such as the Drunk (en-wiki-states, "...with a few exceptions.", "For example, the Drunk and the Lunatic are designed to not know who they really are."; zh-wiki-important-details, "例如，[[酒鬼]]和[[疯子]]的设计就是为了让玩家不知道自己的真实角色是什么。"); what they are shown is that character's rule (TB-DRUNK-BELIEF-SCOPE).
+    - The exception is a player designed not to know their character, such as the Drunk (en-wiki-states, "...with a few exceptions.", "For example, the Drunk and the Lunatic are designed to not know who they really are."; zh-wiki-important-details, "例如，[[酒鬼]]和[[疯子]]的设计就是为了让玩家不知道自己的真实角色是什么。"); what they are shown is that character's rule (TB-DRUNK-BELIEF-SCOPE). For the Drunk, being told they have become another Townsfolk is the character override that changes only what they think they are (GEN-OVERRIDE-SET-CHARACTER, D101).
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
