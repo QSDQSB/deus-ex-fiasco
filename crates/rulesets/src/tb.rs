@@ -490,7 +490,7 @@ fn investigator_turn(state: &State, investigator: &PlayerState) -> TbStep {
         // Any two players and any Minion (TB-INVESTIGATOR-MALFUNCTION), or no
         // Minions (TB-INVESTIGATOR-MALFUNCTION-ZERO, D63); no registration
         // changes that (D65).
-        let options = any_one_of_two(state, State::minion_characters());
+        let options = any_one_of_two(state, investigator, State::minion_characters());
         let rule = if investigator.is("drunk") {
             "TB-DRUNK-FALSE-INFO"
         } else {
@@ -632,12 +632,17 @@ fn one_of_two_options(
     }
 }
 
-/// Any player may be marked, as any of `characters`: a drunk or poisoned
-/// player's information.
-fn any_one_of_two(state: &State, characters: Vec<CharacterId>) -> Vec<OneOfTwoOption> {
+/// Any player but the holder may be marked, as any of `characters`: a drunk
+/// or poisoned player's information (D103).
+fn any_one_of_two(
+    state: &State,
+    holder: &PlayerState,
+    characters: Vec<CharacterId>,
+) -> Vec<OneOfTwoOption> {
     state
         .players
         .iter()
+        .filter(|p| p.id != holder.id)
         .map(|p| OneOfTwoOption {
             marked: p.id.clone(),
             characters: characters.clone(),
@@ -646,16 +651,23 @@ fn any_one_of_two(state: &State, characters: Vec<CharacterId>) -> Vec<OneOfTwoOp
 }
 
 /// `shown` marks a player `options` allows, as a character allowed for them,
-/// and another player of the game as WRONG.
+/// and another player of the game, never the `holder`, as WRONG
+/// (TB-INVESTIGATOR-YBD-NOT-IN-PAIR and its Librarian and Washerwoman twins,
+/// D103).
 fn check_one_of_two(
     state: &State,
+    holder: &PlayerId,
     options: &[OneOfTwoOption],
     shown: &OneOfTwo,
 ) -> Result<(), String> {
     let allowed = options.iter().any(|option| {
         option.marked == shown.marked && option.characters.contains(&shown.character)
     });
-    if !allowed || shown.marked == shown.wrong || state.player(&shown.wrong).is_none() {
+    if !allowed
+        || shown.marked == shown.wrong
+        || &shown.wrong == holder
+        || state.player(&shown.wrong).is_none()
+    {
         return Err(String::from(
             "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
         ));
@@ -680,7 +692,11 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::townsfolk_characters())),
+            prompt(any_one_of_two(
+                state,
+                washerwoman,
+                State::townsfolk_characters(),
+            )),
         );
     }
     // Only the Spy can register as a Townsfolk; the Recluse never does (D64),
@@ -688,9 +704,15 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
     match one_of_two_options(state, washerwoman, "washerwoman", is_townsfolk, |p| {
         p.is("spy")
     }) {
-        // Never empty while she is a sober Townsfolk herself
-        // (TB-WASHERWOMAN-NEVER-NONE).
-        Ok(options) => storyteller("TB-WASHERWOMAN-LEARNS", prompt(options)),
+        // Never herself (TB-WASHERWOMAN-YBD-NOT-IN-PAIR, D103), unless she
+        // is the only Townsfolk: never empty while she is a sober Townsfolk
+        // herself (TB-WASHERWOMAN-NEVER-NONE).
+        Ok(mut options) => {
+            if options.iter().any(|o| o.marked != washerwoman.id) {
+                options.retain(|o| o.marked != washerwoman.id);
+            }
+            storyteller("TB-WASHERWOMAN-LEARNS", prompt(options))
+        }
         Err(asks) => asks,
     }
 }
@@ -713,7 +735,10 @@ fn librarian_turn(state: &State, librarian: &PlayerState) -> TbStep {
         };
         return storyteller(
             rule,
-            prompt(any_one_of_two(state, State::outsider_characters()), true),
+            prompt(
+                any_one_of_two(state, librarian, State::outsider_characters()),
+                true,
+            ),
         );
     }
     // The Drunk is shown as the Drunk, an Outsider
@@ -3636,7 +3661,7 @@ impl Ruleset for Tb {
                 else {
                     return mismatched();
                 };
-                check_one_of_two(state, options, shown)?;
+                check_one_of_two(state, washerwoman, options, shown)?;
                 let mut draft = EventDraft::new(
                     Event::Washerwoman(WasherwomanEvent::WasherwomanShown {
                         washerwoman: washerwoman.clone(),
@@ -3661,7 +3686,7 @@ impl Ruleset for Tb {
                 let malfunction = rule == "TB-LIBRARIAN-LEARNS" && poisoned(state, librarian);
                 match answer {
                     Answer::Librarian(LibrarianAnswer::LibrarianShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, librarian, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Librarian(LibrarianEvent::LibrarianShown {
                                 librarian: librarian.clone(),
@@ -3749,7 +3774,7 @@ impl Ruleset for Tb {
                     rule == "TB-INVESTIGATOR-LEARNS" && *no_minions && !options.is_empty();
                 match answer {
                     Answer::Investigator(InvestigatorAnswer::InvestigatorShown { shown }) => {
-                        check_one_of_two(state, options, shown)?;
+                        check_one_of_two(state, investigator, options, shown)?;
                         let mut draft = EventDraft::new(
                             Event::Investigator(InvestigatorEvent::InvestigatorShown {
                                 investigator: investigator.clone(),

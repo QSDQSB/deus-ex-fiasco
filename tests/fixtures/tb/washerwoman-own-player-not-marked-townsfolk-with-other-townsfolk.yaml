@@ -1,0 +1,79 @@
+id: tb.washerwoman-own-player-not-marked-townsfolk-with-other-townsfolk
+title: With other Townsfolk in play, the Washerwoman's own player is not offered as TOWNSFOLK, and marking her so is refused
+ruleset: tb
+rules: [TB-WASHERWOMAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Revised for D103 from
+    tb.washerwoman-own-player-marked-townsfolk, whose point (her own player
+    accepted as TOWNSFOLK with other Townsfolk in play) D103 reverses. Same
+    table and opening as tb.washerwoman-shown-townsfolk-and-wrong: five
+    players, seats 1 to 5, p1 Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5
+    Scarlet Woman; CloseEyes and Dusk for night 1 (D70), no Minion or Demon
+    info with five players, the Washerwoman first on the first-night sheet
+    (zh-wiki-night-order, D26). en-wiki-washerwoman How to Run puts the
+    TOWNSFOLK token "by any Townsfolk character token", her own included; D103
+    (the owner, 2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR,
+    required, "The Washerwoman's own player is neither the player marked
+    TOWNSFOLK nor the player marked WRONG", the one exception being
+    TB-WASHERWOMAN-NEVER-NONE, a sober Washerwoman who is the only Townsfolk)
+    excludes her here, as p1 and p4 are Townsfolk too. Under D99 a YBD choice
+    is never offered, so the options are p1 as the Empath and p4 as the
+    Virgin, without p3; p3 marked as the Washerwoman with p5 WRONG is refused
+    (INVALID_INPUT). p4 marked as the Virgin with p5 WRONG is accepted and
+    committed as delivered. Then the Empath, whose alive neighbours p2
+    (clockwise, D61) and p5 are both evil, so 2 (TB-EMPATH-COUNT).
+assumptions:
+  - The decision kinds, rule ids and option order are as in tb.washerwoman-shown-townsfolk-and-wrong.
+  - Whether the Washerwoman's event also cites TB-WASHERWOMAN-YBD-NOT-IN-PAIR is not settled, so the event's rules are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: washerwoman, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Her own player is not offered as TOWNSFOLK while other Townsfolk are in play (D103).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p3
+            options:
+              - { marked: p1, characters: [empath] }
+              - { marked: p4, characters: [virgin] }
+  - note: Her own player marked TOWNSFOLK as the Washerwoman is a YBD here (D103).
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: washerwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Virgin marked TOWNSFOLK, the Scarlet Woman WRONG.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p5, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p3, shown: { marked: p4, wrong: p5, character: virgin } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [2] }

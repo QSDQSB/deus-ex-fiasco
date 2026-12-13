@@ -1,0 +1,78 @@
+id: tb.washerwoman-own-player-never-marked-wrong
+title: The Storyteller may not mark the Washerwoman's own player WRONG
+ruleset: tb
+rules: [TB-WASHERWOMAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. Revised for D103 from
+    tb.washerwoman-own-player-marked-wrong, whose point (the Washerwoman's own
+    player accepted as WRONG) D103 reverses. Same table and opening as
+    tb.washerwoman-shown-townsfolk-and-wrong: five players, seats 1 to 5, p1
+    Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5 Scarlet Woman; CloseEyes and
+    Dusk for night 1 (D70), no Minion or Demon info with five players, and the
+    Washerwoman first on the first-night sheet (zh-wiki-night-order, D26).
+    en-wiki-washerwoman How to Run puts the WRONG token "by any other
+    character token", which would include her own; D103 (the owner,
+    2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR, required,
+    "The Washerwoman's own player is neither the player marked TOWNSFOLK nor
+    the player marked WRONG"; forbidden, refused with INVALID_INPUT) excludes
+    her. She is not the only Townsfolk (p1 and p4 are Townsfolk), so the
+    TB-WASHERWOMAN-NEVER-NONE exception does not apply, and she is not offered
+    as marked either: the options are p1 as the Empath and p4 as the Virgin.
+    p1 marked TOWNSFOLK as the Empath with p3 WRONG is refused; p1 with p5
+    WRONG is accepted and committed as delivered. Then the Empath, whose alive
+    neighbours p2 (clockwise, D61) and p5 are both evil, so 2
+    (TB-EMPATH-COUNT).
+assumptions:
+  - The decision kinds, rule ids and option order are as in tb.washerwoman-shown-townsfolk-and-wrong.
+  - The Washerwoman's event cites TB-WASHERWOMAN-LEARNS among its rules; whether it also cites TB-WASHERWOMAN-YBD-NOT-IN-PAIR is not asserted, so the event's rules are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: washerwoman, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p3
+            options:
+              - { marked: p1, characters: [empath] }
+              - { marked: p4, characters: [virgin] }
+  - note: The Washerwoman's own player marked WRONG is a YBD (D103).
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p3, character: empath } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Empath marked TOWNSFOLK, the Scarlet Woman WRONG.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p5, character: empath } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p3, shown: { marked: p1, wrong: p5, character: empath } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [2] }

@@ -1,0 +1,89 @@
+id: tb.investigator.ybd-poisoned-not-in-pair
+title: A poisoned Investigator is never shown themself, neither as the player marked MINION nor as WRONG
+ruleset: tb
+rules: [TB-INVESTIGATOR-YBD-NOT-IN-PAIR, TB-INVESTIGATOR-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.investigator.poisoned-shown-wrong-players-and-minion: five players
+    (3/0/1/1, D75), p1 Investigator, p2 Soldier, p3 Poisoner, p4 Imp, p5
+    Empath; dusk (D70), no Minion or Demon info at five; 投毒者, 调查员, 共情者
+    (zh-wiki-night-order, D26). The Poisoner chooses p1, who is poisoned.
+    TB-INVESTIGATOR-MALFUNCTION alone would allow any wrong players
+    (en-inferred-investigator investigator.4, "may learn the wrong players"),
+    the Investigator's own player included. D103 (the owner, 2026-12-13, a
+    YBD under D99): the holder is never one of the two players shown,
+    "whether or not they are drunk or poisoned"; TB-INVESTIGATOR-YBD-NOT-IN-PAIR,
+    timing "sober and healthy, drunk or poisoned", forbidden, refused with
+    INVALID_INPUT. So refused: the true Minion p3 as the Poisoner with p1
+    WRONG; p1 marked as the Baron with p2 WRONG; p2 marked as the Baron with
+    p1 WRONG. Accepted: p3 as the Poisoner with p2 WRONG (true information, an
+    allowed choice, TB-INVESTIGATOR-MALFUNCTION permitted "or true
+    information"). Then the sober Empath p5: alive neighbours p1 (clockwise,
+    D61) and p4, so 1.
+assumptions:
+  - The options of the poisoned Investigator's prompt are not asserted, as in tb.investigator.poisoned-shown-wrong-players-and-minion; their order and shape (every other player, each with the script's Minions) are not settled, and a deep-subset match cannot assert only that p1 is absent.
+  - The Baron, a Trouble Brewing Minion not in play, is a wrong character the Storyteller may show (D84), as in tb.investigator.poisoned-shown-wrong-players-and-minion; the refusals here turn on the players, not on the character.
+  - Kinds and cited rules after the opening are not asserted; the Poisoner's options are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: poisoner, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Investigator.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p1, no_minions: true }
+  - note: The true Minion with the Investigator as WRONG (D103).
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: poisoner } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Investigator as the player marked MINION (D103).
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p1, wrong: p2, character: baron } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Wrong players, one of them the Investigator (D103).
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p1, character: baron } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Poisoner and the Soldier; then the Empath.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p2, character: poisoner } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }
