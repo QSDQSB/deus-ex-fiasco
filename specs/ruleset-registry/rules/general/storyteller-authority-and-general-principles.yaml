@@ -60,3 +60,116 @@
   interactions:
     - Rulings are made under GEN-ST-FINAL-DECISION.
   status: UNIMPLEMENTED
+
+# Manual overrides (below): the Storyteller's explicit change to the actual state of
+# the game (D35, D37, D38, D54, D93). Registered under ruleset `tb` like the
+# other general rules; no pinned source states them, so each is a house rule.
+#
+# The vocabulary is `crates/rulesets/src/tb/vocabulary/overrides.rs`. An
+# override is sent with a reason and the state version it was made against
+# (`ManualOverride` in the domain). The kernel withdraws every pending decision
+# and commits the ruleset's events, each caused by the override entry
+# (execution-semantics.md, "Manual override"). The event that records the
+# change itself cites no rule; what the rules then require of the changed
+# state cites those rules (D93).
+
+- id: GEN-OVERRIDE-ACT
+  ruleset: tb
+  title: An override is an explicit act with a reason, against the current state, that changes something while the game has not been won
+  source:
+    houseRule: D38 with D35, D54 and D93, the owner and design calls under D51, 2026-12-13
+  timing: At any point at which no team has won, suspended or blocked.
+  required:
+    - The override names the state version it was made against; any other is refused as stale (STALE_INPUT).
+    - It gives a reason that is not blank; otherwise it is refused (INVALID_INPUT).
+    - Every decision pending before it is withdrawn, and the engine asks again from the changed state.
+    - The event recording the change cites no rule and is caused by the override entry; every event the rules then require cites its rules and is caused by the override entry too (D93).
+    - A status set by override lasts until another override changes it; no rule ends it (D93).
+  forbidden:
+    - An override naming a player who is not in the game (INVALID_INPUT).
+    - An override that changes nothing, such as setting a status a player already has (INVALID_INPUT).
+    - An override once a team has won, whether or not the win has been announced (INVALID_INPUT); the game has ended (GEN-END-TEAM-WINS), and going back to before the win is the way to change it.
+  interactions:
+    - The kind of change is one of GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses).
+    - A refused override changes nothing.
+  status: UNIMPLEMENTED
+
+- id: GEN-OVERRIDE-SET-CHARACTER
+  ruleset: tb
+  title: An override changes a player's actual character, and the rules about a change of character follow
+  source:
+    houseRule: D37 and D38 with D84 and D93, the owner and design calls under D51, 2026-12-13
+  timing: When the override is made (GEN-OVERRIDE-ACT).
+  required:
+    - The new character is a character of the script (D84); a character outside it, or a Traveller, is refused (INVALID_INPUT).
+    - "`thinks` is given exactly when the new character is the Drunk: a Townsfolk of the script that is not another player's character (TB-DRUNK-SETUP, TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY); otherwise the override is refused (INVALID_INPUT). A player who was the Drunk and becomes another character no longer thinks they are anything else."
+    - "The change is recorded as CharacterOverridden with the old and new character and what the player now thinks they are. Their alignment, life, drunkenness and poisoning are not changed by it (GEN-ABILITY-NEW-CHARACTER, GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER)."
+    - "If afterwards no alive player's actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-GOOD-WINS), and nothing else follows (D72)."
+    - "Otherwise the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
+    - "A once-per-game ability of the new character is not spent, even if the player had spent one before (GEN-ABILITY-NEW-CHARACTER)."
+    - "Before anything else is asked, the player is shown the character they now think they are and their alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
+  forbidden:
+    - "Setting the character the player already has, with the same `thinks` (INVALID_INPUT)."
+    - "Once night 1 has begun, making a player the Washerwoman, Librarian, Investigator, Chef or Fortune Teller, or the Drunk thinking they are one, is refused (INVALID_INPUT) and says why: a new character's first-night ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) is not implemented, and no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
+  interactions:
+    - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
+  status: UNIMPLEMENTED
+
+- id: GEN-OVERRIDE-SET-ALIGNMENT
+  ruleset: tb
+  title: An override changes a player's actual alignment, and the player learns it
+  source:
+    houseRule: D37 and D38 with D93, the owner and design calls under D51, 2026-12-13
+  timing: When the override is made (GEN-OVERRIDE-ACT).
+  required:
+    - "The change is recorded as AlignmentOverridden with the old and new alignment. The character is not changed by it (GEN-ALIGN-INDEPENDENT-OF-CHARACTER)."
+    - "Before anything else is asked, the player is shown the character they think they are and their new alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
+  forbidden:
+    - Setting the alignment the player already has (INVALID_INPUT).
+    - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
+  status: UNIMPLEMENTED
+
+- id: GEN-OVERRIDE-SET-LIFE
+  ruleset: tb
+  title: An override kills a player, which is a real death with its consequences, or makes a dead player alive again
+  source:
+    houseRule: D37 and D38 with D93, the owner and design calls under D51, 2026-12-13
+  timing: When the override is made (GEN-OVERRIDE-ACT).
+  required:
+    - "Dead: the alive player dies (Died, citing no rule). What follows is what follows any death, in the same order, each citing its rule (D68): the Scarlet Woman becoming the Demon (TB-SCARLETWOMAN-BECOMES-DEMON); else a win (GEN-END-TEAM-WINS with GEN-END-GOOD-WINS, GEN-END-EVIL-WINS or GEN-END-BOTH-MET), after which nothing follows; else the dead player's poisonings, protection, Master and Red Herring ending (TB-POISONER-ENDS, TB-MONK-ENDS, TB-BUTLER-MASTER-ENDS, TB-FORTUNETELLER-RED-HERRING-ENDS, each with the reason that the player died)."
+    - "Dead: the dead player keeps their vote token (GEN-DEATH-ONE-VOTE). A death during a night is announced at dawn with that night's other deaths (GEN-PHASE-DAWN-ANNOUNCE)."
+    - "Alive: the dead player is alive again (Revived). Nothing else follows; an effect that ended at their death does not return."
+  forbidden:
+    - Killing a dead player or reviving an alive one (INVALID_INPUT).
+    - "Killing a player when that would leave fewer than two alive: the override is refused (INVALID_INPUT) with the reason GEN-END-EVIL-WINS gives for such a death."
+  interactions:
+    - "The Imp killed by override is not the Imp's own attack, so TB-IMP-SELF-KILL does not apply: with five or more alive before the death and the Scarlet Woman alive and healthy, she becomes the Imp; otherwise, with no other alive Demon, good wins."
+  status: UNIMPLEMENTED
+
+- id: GEN-OVERRIDE-SET-POISONED
+  ruleset: tb
+  title: An override poisons a player until another override ends it, or ends every poisoning of the player
+  source:
+    houseRule: D37 and D38 with D93, the owner and design calls under D51, 2026-12-13
+  timing: When the override is made (GEN-OVERRIDE-ACT).
+  required:
+    - "`poisoned: true`: the player is poisoned by the override (PoisonOverridden), as far as every rule that asks whether a player is poisoned is concerned, until an override ends it; the Poisoner's dusk ending and death do not end it (D93)."
+    - "`poisoned: false`: the player is no longer poisoned by anything, the override's or the Poisoner's (PoisonOverridden)."
+    - "The view shows a Poisoned status with no player or character behind it for a poisoning by override."
+  forbidden:
+    - "`poisoned: true` for a player already poisoned by override, or `false` for a player not poisoned at all (INVALID_INPUT)."
+  status: UNIMPLEMENTED
+
+- id: GEN-OVERRIDE-SET-PROTECTED
+  ruleset: tb
+  title: An override protects a player as the Monk does until another override ends it, or ends every protection of the player
+  source:
+    houseRule: D37 and D38 with D93, the owner and design calls under D51, 2026-12-13
+  timing: When the override is made (GEN-OVERRIDE-ACT).
+  required:
+    - "`protected: true`: the Demon's attack does not kill the player (as TB-MONK-PROTECTS) until an override ends it; dawn and the Monk's death do not end it (D93) (ProtectionOverridden)."
+    - "`protected: false`: the player is no longer protected by anything, the override's or the Monk's (ProtectionOverridden)."
+    - "The view shows a Protected status with no player or character behind it for a protection by override."
+  forbidden:
+    - "`protected: true` for a player already protected by override, or `false` for a player not protected at all (INVALID_INPUT)."
+  status: UNIMPLEMENTED

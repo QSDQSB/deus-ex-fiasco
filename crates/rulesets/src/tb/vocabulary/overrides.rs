@@ -1,5 +1,5 @@
 //! Manual overrides (D35, D37, D38, D54, D93): rules GEN-OVERRIDE-* in
-//! `specs/ruleset-registry/rules/general/manual-overrides.yaml`.
+//! `specs/ruleset-registry/rules/general/storyteller-authority-and-general-principles.yaml`.
 //!
 //! The Storyteller sends a `Change` with a reason (`ManualOverride` in the
 //! domain). The event that records the change itself cites no rule and is
