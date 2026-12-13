@@ -38,10 +38,10 @@
 
 **Files:**
 - Modify: `crates/runtime/src/lib.rs`
-- Test: `crates/runtime/tests/restore.rs` (or the crate's existing test module)
+- Test: `crates/rulesets/tests/restore.rs` (the runtime cannot depend on the Trouble Brewing ruleset, so the test lives beside it)
 
 **Interfaces:**
-- Produces: `Playable::restore(&self, config: GameConfig, setup: Value, log: Value) -> Result<Box<dyn Session>, Vec<Diagnostic>>`, implemented with the kernel's `Game::rebuild` (`crates/engine/src/kernel.rs`). `log` is exactly what `Session::log()` returned.
+- Produces: `Playable::restore(&self, config: GameConfig, setup: Value, log: Value) -> Result<Box<dyn Session>, Vec<Diagnostic>>`, implemented with the kernel's `Game::rebuild` (`crates/engine/src/kernel.rs`), then the session's own `audit()`, so a history whose events the recorded inputs would not reproduce is refused too. `log` is exactly what `Session::log()` returned.
 
 - [ ] **Step 1: Write the failing tests** `restored_game_equals_the_original` (play the five-player example of `examples/` through `create` + `advance`; `restore` from its `log()`; assert equal `view()`, `pending()`, `state_version()`, and `audit()` empty) and `a_tampered_log_is_refused` (change one entry's sequence number; `restore` returns `Err`).
 - [ ] **Step 2:** Run `cargo test -p clocktower-runtime restore`; expect both to fail to compile (no `restore`).
