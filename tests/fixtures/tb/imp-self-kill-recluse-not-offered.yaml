@@ -1,0 +1,137 @@
+id: tb.imp.self-kill-recluse-not-offered
+title: An Imp who kills themself with a living Baron and a living Recluse in play; only the Baron is offered as the new Imp, no Recluse registration is asked, and choosing the Recluse is refused
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS, TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned passages and
+    specs/decisions.md, without reading implementation code or running the
+    engine. Five players with the Baron (GEN-SETUP-TYPE-COUNTS, D75: 3, 0, 1, 1;
+    TB-BARON-PLUS-TWO-OUTSIDERS: 1, 2, 1, 1): p1 Soldier, p2 Saint, p3 Recluse,
+    p4 Imp, p5 Baron, the setup of tb.baron-executed-setup-not-reverted. Night 1:
+    nobody has a first-night entry and five players get no Minion or Demon info;
+    dawn, nobody died. Day 1: no nominations. Night 2: the Imp is the only entry
+    and chooses themself; sober, healthy and unprotected, p4 dies (TB-IMP-CHOICE,
+    TB-IMP-KILLS). TB-IMP-SELF-KILL (en-wiki-imp, How to Run, second paragraph,
+    "If the Imp killed themself at night, choose an alive Minion and replace
+    their character token with a spare Imp token"; zh-wiki-imp, 运作方式,
+    "用多出来的小恶魔标记替换一名存活的爪牙玩家的角色标记"): the Storyteller is asked
+    which alive Minion becomes the Imp. House rule D87 (the owner, 2026-12-12;
+    TB-IMP-SELF-KILL interactions): although the pinned Chinese pages let the
+    Storyteller treat the Recluse as a Minion here, ChooseNewImp offers only
+    alive players who are actually Minions and no Recluse registration is asked.
+    So ChooseNewImp is the only pending decision and its only option is the
+    Baron p5, asked even though only one is legal (forbidden: the engine
+    choosing); naming the Recluse p3 is refused (forbidden: "a player who is
+    not a Minion"). Choosing p5 changes p5's character to the Imp, alignment
+    unchanged (en-wiki-states, "Character is independent of alignment."), and
+    the new Imp is shown it as a confirmed delivery (TB-IMP-NEW-IMP-LEARNS). The
+    new Imp does not act that night (TB-IMP-NEW-IMP-WAITS) and no other night-2
+    entry is in play, so dawn announces p4's death. Four are alive with a
+    living Imp, so nobody wins and day 2 opens. The Recluse is still a good
+    Recluse.
+assumptions:
+  - Five players with the Baron (1 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon) is an accepted setup (D75, TB-BARON-PLUS-TWO-OUTSIDERS); seats are clockwise in increasing order (D61), nothing here depends on direction.
+  - Five players are alive when the Imp attacks and four after; the Scarlet Woman is not in play, so D88 and TB-SCARLETWOMAN-IMP-KILLS-SELF do not arise. The caller's "at least five alive" is read as five alive when the Imp kills themself; the game goes on either way since the Imp is replaced and four remain.
+  - The Soldier, Saint, Recluse and Baron have no night-order entry that wakes them on nights 1 and 2; nothing that detects the Recluse acts, so no registration is asked anywhere (D65).
+  - ImpChooses is a PlayerAction citing TB-IMP-CHOICE with every player as an option in seat order; ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL; ShowNewImp is a DeliveryConfirmation citing TB-IMP-NEW-IMP-LEARNS. ImpAttacked, BecameTheImp and NewImpShown cite exactly the rule their vocabulary doc comments name.
+  - Died and DeathAnnounced are matched without their cited rules; at dawn the Dawn event precedes the death announcement. The NominationsOpen prompt is matched by type and day only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: saint, p3: recluse, p4: imp, p5: baron }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself; only the actual Minion is offered, and no Recluse registration is asked (D87).
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p4, options: [p5] } }
+  - note: The living Recluse is not a Minion here and may not become the Imp (D87).
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Baron becomes the Imp and is then shown it.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p5 }, rules: [TB-IMP-SELF-KILL] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p5 } }
+  - note: No Imp choice follows that night; dawn announces the old Imp's death and the Recluse is unchanged.
+    input:
+      decision: { rule: TB-IMP-NEW-IMP-LEARNS }
+      answer: { type: NewImpShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NewImpShown, player: p5 }, rules: [TB-IMP-NEW-IMP-LEARNS] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: soldier, alignment: Good, life: Alive }
+          - { player: p2, character: saint, alignment: Good, life: Alive }
+          - { player: p3, character: recluse, alignment: Good, life: Alive }
+          - { player: p4, character: imp, alignment: Evil, life: Dead }
+          - { player: p5, character: imp, alignment: Evil, life: Alive }
