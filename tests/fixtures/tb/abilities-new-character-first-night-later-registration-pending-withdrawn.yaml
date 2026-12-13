@@ -1,0 +1,107 @@
+id: tb.abilities.new-character-first-night-later-registration-pending-withdrawn
+title: A player made the Washerwoman during night 1 while a registration for the Investigator is pending and unanswered is accepted; the registration is withdrawn, the Washerwoman acts, and the registration is asked again
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D65, D74, D76, D100) and the vocabulary; no
+    implementation code was read and the engine was not run. The table of
+    tb.investigator.recluse-registers-as-minion-shown-as-it (six players,
+    3/1/1/1, D75): p1 Investigator, p2 Soldier, p3 Mayor, p4 Recluse, p5
+    Scarlet Woman, p6 Imp. After dusk the Recluse's character registration
+    for p1's ability as the Investigator is pending (D76). Before it is
+    answered, the Storyteller makes p2 the Washerwoman, whose place (洗衣妇) is
+    before the Investigator's (调查员) on the first-night side
+    (zh-wiki-night-order, 首个夜晚, D26). D100: a character after that place
+    must have had a decision of its ability answered, "a registration asked
+    for it included"; this registration is pending but unanswered, so it
+    "does not count: the override withdraws it, and it is asked again after
+    the new character has acted" (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
+    GEN-OVERRIDE-SET-CHARACTER). Accepted: CharacterOverridden citing no rule;
+    the Soldier has no persistent effect to end; the Imp lives; ShowChange of
+    the Washerwoman and Good, then ChangeShown (GEN-ALIGN-LEARNS-CHANGE). The
+    Washerwoman then acts at her place (D74). No registration is asked for
+    her: the Recluse registers only as itself, a Minion or a Demon (D76), none
+    a Townsfolk, so no answer changes her options (D65). She is shown p3 as
+    the Mayor with p6 WRONG, which is true. Then the withdrawn registration
+    for the Investigator is asked again.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registration's kind, rule and context as in tb.investigator.recluse-registers-as-minion-shown-as-it; its options are not asserted there or here."
+  - "The Washerwoman's options and the kind and cited rules of her decision and event are not asserted; only that she is asked, and that a true answer is accepted."
+  - "ShowChange's kind and rule as in tb.abilities.new-character-first-night-chef-acts-at-its-place."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: mayor, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+  - note: The registration for the Investigator is pending but unanswered; the override is accepted and withdraws it.
+    override:
+      reason: The Storyteller rules that p2 is the Washerwoman.
+      change: { type: SetCharacter, player: p2, character: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: soldier, to: washerwoman, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: investigator }
+          - { player: p2, character: washerwoman, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: recluse }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }
+  - note: The new Washerwoman acts at her place, before the Investigator.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p2 }
+  - note: Then the withdrawn registration for the Investigator is asked again.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p2 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p6, character: mayor } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p2, shown: { marked: p3, wrong: p6, character: mayor } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }

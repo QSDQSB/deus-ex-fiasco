@@ -25,7 +25,8 @@ provenance:
     Soldier (p4's character) are refused, each leaving the game unchanged;
     the Ravenkeeper is accepted. Dawn announces p1's death; five remain alive
     with the Imp, so no win; p1 is still the Drunk and still thinks they are
-    the Ravenkeeper (no DrunkToldTheyBecame).
+    the Ravenkeeper (no CharacterOverridden changing what they think, the
+    one way the Drunk is told they became another Townsfolk, D101).
 assumptions:
   - "Opening, timing question, choice and dawn as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk, whose cited-rule omissions are kept."
   - "The single option is asserted as `[ravenkeeper]`: with one option, its order is not in question."

@@ -1,7 +1,7 @@
 id: tb.override.character-drunk-thinks-changed-only
 title: An override that keeps a player the Drunk and changes only the Townsfolk they think they are is accepted and shown; the same belief, or a first-night Townsfolk by day, is refused; on night 2 the Drunk is woken as the new Townsfolk
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-CHARACTER]
+rules: [GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT]
 provenance:
   independent: true
   basis: >-
@@ -32,11 +32,18 @@ provenance:
     again. Night 2: the Monk acts first among these characters
     (zh-wiki-night-order, 其他夜晚), so p1 is woken with the Monk's prompt
     (TB-DRUNK-ACTS-AS-TOWNSFOLK, "asked exactly as the Townsfolk they think
-    they are would be"), with every player but p1 as an option.
+    they are would be"), with every player but p1 as an option. D101 and
+    TB-DRUNK-BELIEF-SCOPE (permitted, drunk.3: telling the Drunk they have
+    become another Townsfolk) make this the one way to tell the Drunk so:
+    CharacterOverridden from the Drunk to the Drunk with the new `thinks`,
+    then ShowChange of that Townsfolk, with no character leaving play and so
+    no persistent effect ending. The two refusals are
+    GEN-OVERRIDE-SET-CHARACTER's "with the same `thinks`" and
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT's "during a day".
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "That an override may change only `thinks` is read from the forbidden clause's \"with the same `thinks`\"; the entry does not say it in other words."
-  - "The change is recorded as CharacterOverridden (the entry: \"The change is recorded as CharacterOverridden ... and what the player now thinks they are\"), not as DrunkToldTheyBecame, which is TB-DRUNK-BELIEF-SCOPE's Storyteller deception and not an override; no other event accompanies it."
+  - "The change is recorded as CharacterOverridden (the entry: \"The change is recorded as CharacterOverridden ... and what the player now thinks they are\"); by D101 this override is also the one way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, permitted), and no other event accompanies it."
   - "The Drunk's Monk prompt as in tb.override.character-made-drunk-monk-protects-nobody: MonkChooses naming p1 as `monk`, a PlayerAction citing TB-MONK-CHOICE."
   - The refusals' explanations are diagnostic messages, not asserted; only the code is.
 players:

@@ -1,0 +1,107 @@
+id: tb.drunk.belief-scope-librarian-own-seat-with-outsider-refused
+title: The Drunk who thinks they are the Librarian is never offered their own seat beside an Outsider, and an answer naming it is refused even when it is true
+ruleset: tb
+rules: [TB-DRUNK-BELIEF-SCOPE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from TB-DRUNK-BELIEF-SCOPE,
+    TB-DRUNK-FALSE-INFO, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO, house rule D99
+    and the vocabulary; no implementation code was read and the engine was not
+    run. Six players (3/1/1/1, D75), seats 1 to 6: p1 the Drunk who thinks
+    they are the Librarian (no player is the Librarian, D56), p2 Soldier, p3
+    Mayor, p4 Virgin, p5 Scarlet Woman, p6 Imp. CloseEyes and Dusk (D70); six
+    players, so no Minion or Demon info; of these characters only the
+    Librarian (图书管理员) has a first-night entry (zh-wiki-night-order,
+    首个夜晚, D26), so the Drunk is woken with the Librarian's prompt
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK). TB-DRUNK-FALSE-INFO offers every answer of
+    the Librarian's form, true or false, on the script (D84): any player
+    marked as any Trouble Brewing Outsider (Butler, Drunk, Recluse, Saint,
+    en-wiki-script-tb), and "0" (en-wiki-librarian, "(Or that zero are in
+    play.)"), so zero is true although the Drunk is an Outsider in play.
+    TB-DRUNK-BELIEF-SCOPE, forbidden (D99): "Offering the Drunk, who thinks
+    they are the Librarian ..., a pair of players that includes their own
+    seat, marked or not, with a character that is not a Townsfolk, true
+    information included ...: the engine leaves it out of the options and
+    refuses it as an answer". Every Librarian pair shows an Outsider, so p1 is
+    in no option (p2 to p6 are, each with the four Outsiders), and these are
+    refused: p3 with p1 as the Drunk ("you or 3 is the Drunk", true, p1 as
+    WRONG), p1 marked as the Drunk with p3 (true, p1 marked), and p2 with p1
+    as the Saint. p4 marked as the Saint with p2 WRONG (false, without p1) is
+    accepted; dawn follows with nobody dead, and p1 still thinks they are the
+    Librarian.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Options are listed in seat order, as in every Librarian fixture. Each option's `characters` is left out (deep-subset matching, specs/testing-standard.md): the order of the characters is a presentation convention that no source or decision fixes, and D99 is about which seats are offered. That each seat is offered the four Outsiders is in the basis but not asserted."
+  - "The Drunk's prompt and event name p1 as `librarian` (vocabulary/drunk.rs: the Drunk has no prompt of its own). Its decision kind and cited rules are not asserted; no entry says which rules the Drunk's Librarian decision cites."
+  - "Dawn and NobodyDiedAnnounced as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: soldier, p3: mayor, p4: virgin, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: librarian }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Drunk's own seat is in no option.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p2 }
+              - { marked: p3 }
+              - { marked: p4 }
+              - { marked: p5 }
+              - { marked: p6 }
+            zero: true
+  - note: '"You or 3 is the Drunk": true, and refused (D99).'
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: drunk } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The same pair with the Drunk's own seat marked, true, is refused too.
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p1, wrong: p3, character: drunk } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Their own seat with another Outsider.
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p2, wrong: p1, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A pair without the Drunk's seat is accepted; then dawn.
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p4, wrong: p2, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p4, wrong: p2, character: saint } }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: librarian }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
