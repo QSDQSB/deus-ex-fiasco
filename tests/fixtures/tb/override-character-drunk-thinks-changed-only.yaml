@@ -42,7 +42,7 @@ provenance:
     GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT's "during a day".
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "That an override may change only `thinks` is read from the forbidden clause's \"with the same `thinks`\"; the entry does not say it in other words."
+  - "That an override may change only `thinks` is now stated by GEN-OVERRIDE-SET-CHARACTER, required (D101): \"A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are\"; the forbidden clause's \"with the same `thinks`\" agrees."
   - "The change is recorded as CharacterOverridden (the entry: \"The change is recorded as CharacterOverridden ... and what the player now thinks they are\"); by D101 this override is also the one way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, permitted), and no other event accompanies it."
   - "The Drunk's Monk prompt as in tb.override.character-made-drunk-monk-protects-nobody: MonkChooses naming p1 as `monk`, a PlayerAction citing TB-MONK-CHOICE."
   - The refusals' explanations are diagnostic messages, not asserted; only the code is.

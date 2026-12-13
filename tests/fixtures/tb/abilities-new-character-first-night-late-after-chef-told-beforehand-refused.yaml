@@ -22,15 +22,15 @@ provenance:
     place in the first night's order has been answered"; the same in
     GEN-OVERRIDE-SET-CHARACTER, forbidden, and
     GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, required. The "told
-    beforehand" question is a decision of the Chef's ability (it is asked
-    under TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, as part of the Chef's
-    resolution) and it has been answered, so making p6 the Washerwoman, the
+    beforehand" question is a decision of the Chef's ability (D100, "the
+    Chef's question whether they were told beforehand included") and it has
+    been answered, so making p6 the Washerwoman, the
     Librarian, the Investigator, or the Drunk thinking they are the
     Investigator (a Townsfolk no player has) is refused, each leaving the game
     unchanged.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "That the ChefToldBeforehand question counts as \"a decision of the ability\" of the Chef is read from the brief and from its being asked as part of the Chef's resolution (vocabulary/chef.rs); D100 names registrations explicitly but not this statement."
+  - "That the ChefToldBeforehand question counts as \"a decision of the ability\" of the Chef is no longer an assumption: D100 and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT's first required line now name it (\"a registration for it and the Chef's question whether they were told beforehand included\"). The refusal clauses of GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE still say only \"a registration for it included (D100)\", so they rest on D100 for this case."
   - "Prompts and events as in tb.chef-recluse-between-evil-not-told-registers-good; kinds and cited rules are not asserted there or here."
   - "The refusals' explanations are diagnostic messages, not asserted; only the code is."
 players:
