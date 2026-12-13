@@ -1,6 +1,13 @@
-# 通用说明：模拟一局《血染钟楼》
+---
+name: botc-general
+description: General Blood on the Clocktower (血染钟楼) guide for any script - game flow, nominations and executions, win conditions, true and false information (drunk, poisoned, registering), "worlds" reasoning, strategy for the Storyteller, good players, the Demon and Minions, private and public talk, and the discipline of a simulated game. Use when playing, storytelling, simulating or reviewing any Clocktower game; load the script skill (botc-<script>, e.g. botc-trouble-brewing) and social-deduction with it. Agent guidance, not a rule source for the engine.
+---
 
-适用于任何剧本；本剧本的角色与配置见另一份说明。括号里是依据的固定来源（`specs/sources/`）。第 4 节是本模拟自己的规定，不是游戏规则。
+# 《血染钟楼》通用技能
+
+适用于任何剧本；各剧本的角色、配置和逐角色提示见对应的剧本技能（`botc-<剧本>`，如 `botc-trouble-brewing`）；欺骗、读信息和轮次计算的通用方法见 `social-deduction` 技能。社区教程里的心得（善良、邪恶、说书人、残局、新手常犯的错）在同目录的 [community.md](community.md)。
+
+**本技能不是规则来源，也不是引擎的规则来源。** 规则陈述后面括注所依据的固定来源页面（`specs/sources/`）；第 3 节的策略和第 4 节的模拟纪律是建议和本项目的约定，不是游戏规则。引擎与固定文本是权威；本技能与引擎不一致时，以引擎为准，并把不一致记下来。
 
 ## 1. 游戏流程
 
@@ -29,7 +36,7 @@
   - 推断场上是哪个恶魔、每个人是怎么死的（en-wiki-script-snv、en-wiki-script-bmr）；
   - 排除“谁不是恶魔”，和找到恶魔一样有用（en-wiki-imp、en-wiki-fortuneteller）。
 
-## 3. 各类代理的常用策略
+## 3. 各类代理的常用策略（建议，不是规则）
 
 ### 说书人代理
 - **公平、不破坏规则**：不能临时改变配置或生死（en-wiki-storyteller-advice）。
