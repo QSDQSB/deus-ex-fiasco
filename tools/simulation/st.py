@@ -356,16 +356,18 @@ if a[0] == "new":
     open(f"{D}/says.jsonl", "w").close(); sync(); status()
 elif a[0] == "status": status()
 elif a[0] == "answer":
-    s = st(); d = next((x for x in s["pending"] if x["id"] == int(a[1])), None)
+    s = st(); d = next((x for x in s["pending"] if x["id"] == int(a[1])), None); snap = None
     if d and d["prompt"].get("type") == "ShowSpyGrimoire":
-        # Snapshot the actual Grimoire at the moment the Spy looks; deliver hands it to the Spy.
-        path = f"{D}/spy_snapshots.json"; snaps = json.load(open(path)) if os.path.exists(path) else []
+        # The Grimoire as it stands at the moment the Spy looks; kept only if the engine accepts the answer.
         fake = open(f"{D}/spy_fake.txt").read() if os.path.exists(f"{D}/spy_fake.txt") else None
-        shown = json.loads(a[2]).get("shown")
-        snaps.append(grimoire_text(s, names(s)) if shown == "True" else (fake or "（说书人给你看了一份魔典，内容未记录）"))
-        json.dump(snaps, open(path, "w"), ensure_ascii=False)
-        if os.path.exists(f"{D}/spy_fake.txt"): os.remove(f"{D}/spy_fake.txt")
+        snap = grimoire_text(s, names(s)) if json.loads(a[2]).get("shown") == "True" else (fake or "（说书人给你看了一份魔典，内容未记录）")
     post("/api/answer", {"decision": int(a[1]), "stateVersion": s["stateVersion"], "answer": json.loads(a[2])})
+    if any(x["id"] == int(a[1]) for x in st()["pending"]):
+        print(f"REFUSED: decision {a[1]} is still pending; the engine did not accept this answer")
+    elif snap is not None:
+        path = f"{D}/spy_snapshots.json"; snaps = json.load(open(path)) if os.path.exists(path) else []
+        snaps.append(snap); json.dump(snaps, open(path, "w"), ensure_ascii=False)
+        if os.path.exists(f"{D}/spy_fake.txt"): os.remove(f"{D}/spy_fake.txt")
 elif a[0] == "spyfake": open(f"{D}/spy_fake.txt", "w").write(a[1]); print("ok: the next false Grimoire shown to the Spy")
 elif a[0] == "override": post("/api/override", dict(json.loads(a[1]), stateVersion=st()["stateVersion"]))
 elif a[0] == "branch": post("/api/branch", {"stateVersion": st()["stateVersion"], "to": int(a[1])})
