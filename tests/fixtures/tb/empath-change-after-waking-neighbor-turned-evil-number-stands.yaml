@@ -1,0 +1,110 @@
+id: tb.empath.change-after-waking-neighbor-turned-evil-number-stands
+title: A neighbour of the Empath turns evil by override after the Empath was shown their number; the number stands and the Empath is not asked again
+ruleset: tb
+rules: [TB-EMPATH-CHANGE-AFTER-WAKING, GEN-OVERRIDE-SET-ALIGNMENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D54, D57, D93), the pinned night order and the
+    vocabulary; no implementation code was read and the engine was not run.
+    Same table and night 1 as tb.empath.change-after-waking-neighbor-killed-number-stands:
+    p1 Empath, p2 Soldier, p3 Imp, p4 Butler, p5 Mayor, p6 Scarlet Woman; the
+    Empath's alive neighbours are p2 (good) and p6 (evil), so the Empath is
+    shown 1 (TB-EMPATH-COUNT), and the Butler's choice is pending (共情者 then
+    管家, zh-wiki-night-order). The Storyteller then makes p2 evil by override
+    (GEN-OVERRIDE-SET-ALIGNMENT: AlignmentOverridden citing no rule, the
+    character unchanged; "Before anything else is asked" p2 is shown the
+    Soldier and evil, ShowChange then ChangeShown citing
+    GEN-ALIGN-LEARNS-CHANGE). The count at dawn would now be 2, but
+    TB-EMPATH-CHANGE-AFTER-WAKING (house rule, D57: a later "change of
+    alignment or registration that night does not revise it") forbids
+    "Revising the number, or asking the Storyteller to". So after the
+    delivery the only decision asked again is the Butler's (GEN-OVERRIDE-ACT,
+    asked again from the changed state); no EmpathLearns is pending and no
+    second EmpathShown is committed. The Butler chooses p5 and dawn comes with
+    nobody dead.
+assumptions:
+  - "Six players with three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "The Soldier, Mayor and Scarlet Woman have no first-night entry."
+  - "EmpathLearns, ButlerChooses, ShowChange and ChangeShown have the kinds and cited rules of tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen and tb.override.alignment-changed-and-shown; after the override only ShowChange is pending, and after ChangeShown the withdrawn decision is asked again with the same options."
+  - "No rule follows a change of alignment here: no Fortune Teller's Red Herring is in play, and alignment decides no win while a Demon is alive and more than two are alive."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: imp, p4: butler, p5: mayor, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p6, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p4, options: [p1, p2, p3, p5, p6] }
+  - note: The Empath's clockwise neighbour turns evil after the Empath was shown 1; p2 is shown the change first.
+    override:
+      reason: The Storyteller rules that p2 is evil.
+      change: { type: SetAlignment, player: p2, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p2, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: soldier, alignment: Evil } }
+      view:
+        players:
+          - { player: p1, character: empath, alignment: Good, life: Alive }
+          - { player: p2, character: soldier, alignment: Evil, life: Alive }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
+  - note: Only the Butler is asked again; the Empath is not.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: soldier, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p4, options: [p1, p2, p3, p5, p6] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p4, target: p5 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p5, butler: p4 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
