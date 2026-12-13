@@ -163,31 +163,17 @@
   ruleset: tb
   title: When nobody died by execution today, the Undertaker is woken and shown no token
   source:
-    houseRule: the owner's ruling on undertaker.3, 2026-12-12
-  timing: Each night except the first, at the Undertaker's place in the night order, for an Undertaker who is alive, when no player died by execution during the day just ended.
+    houseRule: the owner's ruling on undertaker.3, 2026-12-12; D98, the owner, 2026-12-13
+  timing: Each night except the first, at the Undertaker's place in the night order, for an Undertaker who is alive, drunk, poisoned or neither, when no player died by execution during the day just ended.
   required:
     - The Undertaker is woken and shown no character token.
     - The engine waits for the Storyteller to confirm that the Undertaker was woken and shown nothing.
   forbidden:
     - Leaving the Undertaker asleep on such a night.
-    - Showing a character token on such a night to an Undertaker who is sober and healthy.
+    - Showing a character token on such a night, to an Undertaker who is sober and healthy or to one who is drunk or poisoned (D98).
   interactions:
-    - Whether a drunk or poisoned Undertaker may be shown a token on such a night is the general rule of drunkenness and poisoning, decided there.
+    - 'House rule D98 (the owner, 2026-12-13, "Yes But Don''t"): the general rule of drunkenness and poisoning would allow a drunk or poisoned Undertaker false information, but a token shown on a day with no execution would tell them for certain that they are drunk or poisoned, so they are woken and shown nothing like a sober one. This is a local ruling, not an official rule.'
     - en-wiki-undertaker (Summary, third bullet, "The Storyteller either does not wake the Undertaker at night, or wakes them but does not show a token.") and zh-wiki-undertaker (角色简介, third bullet) allow both; this local ruling fixes the second. That the Undertaker learns nothing is official in both texts; which of the two ways is used is not.
     - What this means for the Chambermaid's count is left to the Chambermaid's findings.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Compared tb.undertaker.shown-nothing-when-nobody-executed and night 3 of
-      tb.undertaker.learns-executed-character with the owner's house rule on
-      undertaker.3 (wake and show no token), and with en-wiki-undertaker
-      Summary third bullet and zh-wiki-undertaker 角色简介 third bullet for the
-      learning nothing: with no death by execution that day the Undertaker's
-      UndertakerShowNothing decision is pending, a token (the night's victim, or
-      yesterday's executed player) is refused, and the confirmation is its own
-      event. Not exercised: a drunk or poisoned Undertaker on such a night,
-      which the entry leaves to the general rule. Promotion unbuilt: no shell,
-      so the fixtures were not run.

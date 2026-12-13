@@ -932,7 +932,6 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
 /// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
 /// (TB-UNDERTAKER-NOTHING-TO-LEARN).
 fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
-    let malfunction = undertaker.is("drunk") || undertaker.is_poisoned();
     // Whatever the Undertaker's state at the execution
     // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
     let Some(executed) = state
@@ -941,12 +940,7 @@ fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
         .as_ref()
         .and_then(|id| state.player(id))
     else {
-        if malfunction {
-            return unsupported(
-                Some("TB-UNDERTAKER-NOTHING-TO-LEARN"),
-                "Nobody died by execution today and the Undertaker is drunk or poisoned: whether a token may be shown is not settled. Storyteller, decide. / 今天无人死于处决且送葬者醉酒或中毒：能否展示角色标记尚未确定。请说书人裁定。",
-            );
-        }
+        // Drunk or poisoned, shown nothing all the same (D98).
         return ask(
             DecisionKind::DeliveryConfirmation,
             Owner::Storyteller,
@@ -1275,22 +1269,18 @@ fn died(
             "This death would leave fewer than two players alive, which neither text covers. Storyteller, decide. / 此次死亡后存活玩家将少于两名，两种文本均未涉及。请说书人裁定。",
         ));
     }
-    if replaced && after == 2 {
-        return Err(unsupported(
-            Some("TB-IMP-SELF-KILL"),
-            "The Imp kills themself leaving two players alive while a Minion is alive: whether evil has won before a Minion becomes the Imp is not settled. Storyteller, decide. / 小恶魔自杀后仅剩两名存活玩家且有存活的爪牙：在爪牙成为小恶魔之前邪恶阵营是否已获胜尚未确定。请说书人裁定。",
-        ));
-    }
     // Good wins once no alive player's actual character is a Demon
     // (GEN-END-GOOD-WINS, GEN-END-EVERY-DEMON); evil at two alive
-    // (GEN-END-EVIL-WINS); good if both (GEN-END-BOTH-MET).
+    // (GEN-END-EVIL-WINS); good if both (GEN-END-BOTH-MET). An Imp replaced
+    // by a Minion is not counted as a dead Demon: at two alive, evil wins once
+    // the Storyteller's chosen Minion has become the Imp (D97).
     let good = demon
         && !replaced
         && !state
             .players
             .iter()
             .any(|p| p.id != player.id && p.life == Life::Alive && State::is_demon(p));
-    let evil = after == 2;
+    let evil = after == 2 && !replaced;
     let won = match (good, evil) {
         (true, true) => Some((Alignment::Good, "GEN-END-BOTH-MET")),
         (true, false) => Some((Alignment::Good, "GEN-END-GOOD-WINS")),
@@ -1822,13 +1812,9 @@ fn vote_step(state: &State) -> TbStep {
 /// (TB-VIRGIN-NON-TOWNSFOLK-NOMINATOR), and the ability is spent either way
 /// (TB-VIRGIN-LOSES-ABILITY). `None` once there is no Virgin's ability here.
 fn virgin_step(state: &State, nominee: &PlayerState) -> Option<TbStep> {
-    if nominee.wakes_as() == "virgin" && !nominee.is("virgin") {
-        return Some(unsupported(
-            Some("TB-VIRGIN-LOSES-ABILITY"),
-            "The Drunk who thinks they are the Virgin was nominated; this is not implemented. Storyteller, decide. / 以为自己是贞洁者的酒鬼被提名；尚未实现。请说书人裁定。",
-        ));
-    }
-    // A dead Virgin has no ability (GEN-DEATH-LOSES-ABILITY).
+    // A dead Virgin has no ability (GEN-DEATH-LOSES-ABILITY), and the Drunk
+    // who thinks they are the Virgin never had it (TB-DRUNK-IS-THE-DRUNK), so
+    // the vote goes on with nothing recorded.
     if !nominee.is("virgin")
         || nominee.life == Life::Dead
         || state.spent_virgins.contains(&nominee.id)
@@ -3252,6 +3238,19 @@ impl Ruleset for Tb {
                         }),
                         rule,
                     ));
+                }
+                // With two alive and a Demon again, evil wins (D97,
+                // GEN-END-EVIL-WINS), and nothing follows the win (D72).
+                if alive(state) == 2 {
+                    let mut win = EventDraft::new(
+                        Event::GameEnd(GameEndEvent::GameWon {
+                            team: Alignment::Evil,
+                        }),
+                        "GEN-END-TEAM-WINS",
+                    );
+                    win.rules.push(RuleId::new("GEN-END-EVIL-WINS"));
+                    events.push(win);
+                    return Ok(events);
                 }
                 // A Poisoner who becomes the Imp leaves play (TB-POISONER-ENDS).
                 for poisoned in state
