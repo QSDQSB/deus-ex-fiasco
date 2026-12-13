@@ -311,6 +311,9 @@ A poisoning or protection set by override has no Poisoner or Monk behind it, so 
 **D94. What a win cites, and in what order. / 获胜事件引用哪些规则及其顺序。**
 A session's design call under D51, in the spirit of D89, on a gap the override review found (fixtures could not assert a GameWon's citations because no order was fixed). A `GameWon` cites, in this order: GEN-END-TEAM-WINS, then the rule of the condition met (GEN-END-GOOD-WINS, GEN-END-EVIL-WINS, GEN-END-BOTH-MET, or the character rule that ends the game, such as TB-SAINT-EXECUTED-TEAM-LOSES or TB-MAYOR-WIN). This is the order the engine already commits; a win after an override cites the same, never the override.
 
+**D95. The Drunk who becomes another character is no longer drunk. / 酒鬼变成其他角色后不再醉酒。**
+The owner's ruling, 2026-12-13, on a question the override review raised. GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER keeps a drunk player drunk when their character changes; the owner reads it as covering drunkenness from another cause, not the Drunk's own. The Drunk's drunkenness is the Drunk character itself (TB-DRUNK-IS-THE-DRUNK), so a player who stops being the Drunk (by an override, or any later rule) is no longer drunk, and their new ability works; drunkenness from any other cause is kept as that rule says.
+
 ## Sequencing
 
 The skeleton was merged on its own. The sources were pinned (M0) in a separate change, together with the comparison of the two languages (D23). The survey of community projects followed (`specs/community-survey.md`). The Tracking stage is built (D41 to D47), and the next work comes from `cargo next`: the M1a kernel items, with the findings of the characters ahead queued for the owner. After that is the M1 vertical slice: the design of corrections and overrides first (D5), then the characters of D14 in its order. A character's language findings are queued for the owner ahead of its work (D44), so they are ruled before its rules are registered.
