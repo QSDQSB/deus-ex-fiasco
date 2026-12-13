@@ -1,0 +1,203 @@
+id: tb.imp.self-kill-dead-minion-not-offered
+title: With the Baron executed on day 1 and the Poisoner alive, an Imp who kills themself on night 2 leaves only the Poisoner as the new Imp; choosing the dead Baron is refused
+ruleset: tb
+rules: [TB-IMP-CHOICE, TB-IMP-KILLS, TB-IMP-SELF-KILL, TB-IMP-NEW-IMP-LEARNS, TB-POISONER-ENDS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from the registry entries, the pinned passages and
+    specs/decisions.md, without reading implementation code or running the
+    engine. Ten players with the Baron (GEN-SETUP-TYPE-COUNTS, D75: 7, 0, 2, 1;
+    TB-BARON-PLUS-TWO-OUTSIDERS: 5, 2, 2, 1): p01 Poisoner, p02 Imp, p03 Soldier,
+    p04 Mayor, p05 Virgin, p06 Slayer, p07 Ravenkeeper, p08 Saint, p09 Recluse,
+    p10 Baron. Night 1 (zh-wiki-night-order 首个夜晚): dusk, Minion info and Demon
+    info (seven or more players; GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO),
+    whose options are the script's good characters not in play, then the
+    Poisoner (chooses p04); dawn, nobody died. Day 1: p03 nominates p10; five of
+    ten alive vote, so p10 is about to die, is executed at the close and dies;
+    nine are alive with a living Imp, so the day simply ends. Night 2: dusk,
+    p04's poisoning ends; the Poisoner chooses p04 again; the Imp chooses
+    themself and, sober, healthy and unprotected, dies (TB-IMP-CHOICE,
+    TB-IMP-KILLS). TB-IMP-SELF-KILL (en-wiki-imp, How to Run, second paragraph,
+    "choose an alive Minion"; zh-wiki-imp, 运作方式, "一名存活的爪牙玩家"; forbidden:
+    "Choosing a dead Minion"): ChooseNewImp offers only the alive Poisoner p01,
+    still asked of the Storyteller though only one is legal; naming the dead
+    Baron p10 is refused. Choosing p01 changes p01's character to the Imp; the
+    Poisoner has left play, so p04's poisoning ends at once, after the change
+    (TB-POISONER-ENDS, "When the Poisoner leaves play, for example by becoming
+    the Imp"; D68); the new Imp is then to be shown it (TB-IMP-NEW-IMP-LEARNS).
+    The fixture stops with that showing pending.
+assumptions:
+  - Ten players with the Baron (5 Townsfolk, 2 Outsiders, 2 Minions, 1 Demon) is an accepted setup (D75, TB-BARON-PLUS-TWO-OUTSIDERS); player ids sort in seat order; clockwise is increasing seat (D61), nothing here depends on direction.
+  - The Scarlet Woman is not in play, so D88 and TB-SCARLETWOMAN-IMP-KILLS-SELF do not arise although nine are alive when the Imp kills themself.
+  - The Soldier, Mayor, Virgin, Slayer, Ravenkeeper, Saint, Recluse and Baron have no night-order entry that wakes them on night 1 or before the Imp on night 2; the Ravenkeeper did not die, and the fixture stops before any later night-2 entry. Nothing that detects the Recluse acts, so no registration is asked (D65).
+  - Minion lists are in seat order; the options of ShowDemonInfo are listed in alphabetical order of the character id, as tb.imp.self-kill-scarlet-woman-only-choice assumes.
+  - Votes needed with ten alive is five (half, rounded up); RecordVote lists every player in seat order as may_vote; Died is matched without its cited rules; ExecutionAnnounced and DayEnded follow the death directly, as in tb.baron-executed-setup-not-reverted. The NominationsOpen prompt is matched by type and day only (the Slayer's day action, if offered, appears there).
+  - ImpChooses and PoisonerChooses are PlayerAction decisions listing every player, dead included, in seat order; ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL; ShowNewImp is a DeliveryConfirmation citing TB-IMP-NEW-IMP-LEARNS.
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+setup:
+  characters: { p01: poisoner, p02: imp, p03: soldier, p04: mayor, p05: virgin, p06: slayer, p07: ravenkeeper, p08: saint, p09: recluse, p10: baron }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p01, p10], demon: p02 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p01, p10], demon: p02 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-PHASE-DEMON-INFO
+          prompt:
+            type: ShowDemonInfo
+            demon: p02
+            minions: [p01, p10]
+            options: [butler, chef, drunk, empath, fortuneteller, investigator, librarian, monk, undertaker, washerwoman]
+  - input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chef, empath, washerwoman] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p02, minions: [p01, p10], bluffs: [chef, empath, washerwoman] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p04 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p04, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p03, nominee: p10 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p03, nominee: p10 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - kind: PlayerAction
+          rule: GEN-VOTE-COUNT
+          prompt: { type: RecordVote, nominee: p10, may_vote: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p03, p04, p05, p06, p07] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p10, voters: [p03, p04, p05, p06, p07], votes: 5, needed: 5 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p10, votes: 5 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Baron is executed and dies; one Minion is now dead.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p10 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p10 } }
+        - { event: { type: ExecutionAnnounced, player: p10, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p04, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p04 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p04 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p04, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p02, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10] } }
+  - note: The Imp kills themself; only the living Minion is offered, not the dead Baron.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p02, target: p02 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p02 }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p02, options: [p01] } }
+  - note: The dead Baron is a Minion but not an alive one.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p10 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Poisoner becomes the Imp; having left play, their poisoning ends; the new Imp is then to be shown it.
+    input:
+      decision: { rule: TB-IMP-SELF-KILL }
+      answer: { type: NewImpChosen, player: p01 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: BecameTheImp, player: p01 }, rules: [TB-IMP-SELF-KILL] }
+        - { event: { type: PoisonEnded, player: p04, reason: PoisonerLeftPlay }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: TB-IMP-NEW-IMP-LEARNS, prompt: { type: ShowNewImp, player: p01 } }
+      view:
+        players:
+          - { player: p01, character: imp, alignment: Evil, life: Alive }
+          - { player: p02, character: imp, alignment: Evil, life: Dead }
+          - { player: p03, character: soldier, alignment: Good, life: Alive }
+          - { player: p04, character: mayor, alignment: Good, life: Alive }
+          - { player: p05, character: virgin, alignment: Good, life: Alive }
+          - { player: p06, character: slayer, alignment: Good, life: Alive }
+          - { player: p07, character: ravenkeeper, alignment: Good, life: Alive }
+          - { player: p08, character: saint, alignment: Good, life: Alive }
+          - { player: p09, character: recluse, alignment: Good, life: Alive }
+          - { player: p10, character: baron, alignment: Evil, life: Dead }
