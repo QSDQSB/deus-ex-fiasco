@@ -1,7 +1,7 @@
 id: tb.washerwoman-librarian-investigator-not-woken-night-two
 title: The Washerwoman, Librarian and Investigator act on the first night only; on night 2 none of them is woken
 ruleset: tb
-rules: [TB-WASHERWOMAN-LEARNS, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO, TB-INVESTIGATOR-LEARNS, TB-IMP-CHOICE, TB-IMP-KILLS]
+rules: [TB-WASHERWOMAN-LEARNS, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO, TB-INVESTIGATOR-LEARNS, TB-IMP-CHOICE, TB-IMP-KILLS, TB-WASHERWOMAN-YBD-NOT-IN-PAIR]
 provenance:
   independent: true
   basis: >-
@@ -14,9 +14,12 @@ provenance:
     order (zh-wiki-night-order, 首个夜晚, D26) is 投毒者, 洗衣妇, 图书管理员, 调查员;
     the Imp has no first-night entry. The Poisoner chooses the Imp, which
     changes nothing for the three. Washerwoman: the Townsfolk are p1, p2, p3,
-    each shown only as their own character (TB-WASHERWOMAN-LEARNS; her own
-    player may be marked, permitted clause); p3 marked as the Investigator, p4
-    WRONG. Librarian: no player is or can register as an Outsider (no Spy or
+    each shown only as their own character (TB-WASHERWOMAN-LEARNS); her own
+    player p1 is not offered (revised for D103, the owner, 2026-12-13, a YBD
+    under D99, TB-WASHERWOMAN-YBD-NOT-IN-PAIR: she is not the only Townsfolk,
+    and a YBD choice is never offered), so the options are p2 and p3; p3
+    marked as the Investigator, p4 WRONG. Nothing else changed for D103: the
+    Investigator's WRONG player p1 is the Washerwoman, not the Investigator. Librarian: no player is or can register as an Outsider (no Spy or
     Recluse), so no player may be marked and "0" is the only answer
     (TB-LIBRARIAN-ZERO). Investigator: p4 is the only Minion, shown as the
     Poisoner, and "no Minions" is not legal (TB-INVESTIGATOR-ZERO, forbidden);
@@ -35,7 +38,7 @@ provenance:
 assumptions:
   - The night-1 and day-1 events and decisions not about the three characters (Poisoner, dawn, nominations, day end, dusk, poison ending, the Imp's attack and death) are written as in tb.imp.kills-alive-player-on-night-two and tb.executions-day-without-execution-ends-at-eyes-closed; their exact cited rules are as those fixtures assume.
   - The three information decisions are StorytellerDecisions; the Washerwoman's and Investigator's cite their LEARNS rule, as earlier fixtures assume; the Librarian's rule id is not asserted.
-  - Options lists are in seat order of the marked player, as in tb.washerwoman-own-player-marked-townsfolk.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong.
   - The NominationsOpen prompt is matched by type and day only.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -75,7 +78,6 @@ steps:
             type: WasherwomanLearns
             washerwoman: p1
             options:
-              - { marked: p1, characters: [washerwoman] }
               - { marked: p2, characters: [librarian] }
               - { marked: p3, characters: [investigator] }
   - input:

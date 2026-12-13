@@ -1,25 +1,29 @@
-id: tb.librarian-learns-wrong-may-be-the-librarian
-title: The player marked WRONG may be any other player, the Librarian included
+id: tb.librarian-learns-wrong-never-the-librarian
+title: A sober Librarian is never marked WRONG themself; another player as WRONG is accepted
 ruleset: tb
-rules: [TB-LIBRARIAN-LEARNS]
+rules: [TB-LIBRARIAN-YBD-NOT-IN-PAIR, TB-LIBRARIAN-LEARNS]
 provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent, which read only the registry,
-    the pinned sources, specs/decisions.md, language-differences.md, the
-    vocabulary and existing fixtures, never implementation code. Setup and
-    opening as in tb.librarian-learns-the-outsider-in-play: p1 Librarian,
-    p2 Empath, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp; CloseEyes, Dusk, the
-    Poisoner (who chooses the Imp), then the Librarian. TB-LIBRARIAN-LEARNS,
-    permitted: "any other player as WRONG ('any other character token')";
-    en-wiki-librarian, How to Run, "put the Librarian's WRONG reminder token by
-    any other character token"; zh-wiki-librarian, 提示标记, 错误, 放置条件,
-    "放置在未放置“外来者”提示标记的其他任意一个角色标记旁边". Neither text excepts the
-    Librarian's own token, so p3 as the Saint with p1, the Librarian, marked
-    WRONG is accepted and recorded as shown. The Empath p2 is then offered
-    only 0 (p3 clockwise, D61, and p1, both good).
+    specs/decisions.md, the vocabulary and existing fixtures, never
+    implementation code; the engine was not run. Revised for D103 from
+    tb.librarian-learns-wrong-may-be-the-librarian, whose point (p1, the
+    Librarian, accepted as WRONG) D103 reverses. Setup and opening as in
+    tb.librarian-learns-the-outsider-in-play: p1 Librarian, p2 Empath, p3
+    Saint, p4 Poisoner, p5 Mayor, p6 Imp; CloseEyes, Dusk, the Poisoner (who
+    chooses the Imp), then the Librarian. The official text puts WRONG "by any
+    other character token" (en-wiki-librarian, How to Run), the Librarian's
+    own included, but D103 (the owner, 2026-12-13, a YBD under D99;
+    TB-LIBRARIAN-YBD-NOT-IN-PAIR, required, "The Librarian's own player is
+    neither the player marked OUTSIDER nor the player marked WRONG";
+    forbidden, "the answer is refused (INVALID_INPUT)") makes that answer
+    impossible. So p3 as the Saint with p1 WRONG is refused, and p3 as the
+    Saint with p5 WRONG is accepted and recorded. The sober Librarian is not
+    an Outsider, so the only option is p3 as before; the options are
+    unchanged. The Empath p2 is then offered only 0 (p3 clockwise, D61, and
+    p1, both good).
 assumptions:
-  - '"Any other character token" includes the Librarian''s own; neither text says otherwise. A reviewer should check this reading.'
   - As in tb.librarian-learns-the-outsider-in-play for the decision kinds, the Poisoner's events and the setup counts.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -61,13 +65,18 @@ steps:
             options:
               - { marked: p3, characters: [saint] }
             zero: false
-  - note: The Librarian is shown themself and the Saint's player.
+  - note: The Librarian themself as WRONG is a YBD (D103).
     input:
       decision: { prompt: { type: LibrarianLearns } }
       answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Another player as WRONG; then the Empath.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p5, character: saint } }
     expect:
       status: SUSPENDED
       events:
-        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p1, character: saint } }
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p5, character: saint } }
       pending:
         - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }

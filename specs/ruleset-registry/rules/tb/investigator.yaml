@@ -28,7 +28,7 @@
     - The Investigator is shown both players and the character, not which of the two is that character.
     - The engine waits for the Storyteller to choose the two players and the character, and to confirm what was shown; it counts as delivered only once confirmed. A single legal choice is still a pending decision (D4).
   permitted:
-    - The Storyteller chooses which player is marked MINION among those allowed, and any other player as WRONG ("any other character token").
+    - The Storyteller chooses which player is marked MINION among those allowed, and any other player as WRONG ("any other character token"), never the Investigator themself (TB-INVESTIGATOR-YBD-NOT-IN-PAIR, D103).
   forbidden:
     - The engine choosing the players or the character in the Storyteller's place.
     - Waking the Investigator for this on a night other than the first.
@@ -193,3 +193,18 @@
       asserted in tb.investigator.poisoned-shown-wrong-players-and-minion,
       -shown-true and -shown-off-script-minion-refused, also read in full.
       Promotion unbuilt: no shell, so the fixtures were not run.
+
+- id: TB-INVESTIGATOR-YBD-NOT-IN-PAIR
+  ruleset: tb
+  title: "Yes But Don't: the Investigator is never shown as one of the two players themself"
+  source:
+    houseRule: D103 under D99, the owner, 2026-12-13
+  timing: On the first night, whenever TB-INVESTIGATOR-LEARNS is resolved, sober and healthy, drunk or poisoned, and for the Drunk who thinks they are the Investigator.
+  required:
+    - The Investigator's own player is neither the player marked MINION nor the player marked WRONG.
+  forbidden:
+    - Showing the Investigator themself as either of the two players; the answer is refused (INVALID_INPUT).
+  interactions:
+    - 'House rule (D99, "Yes But Don''t"; D103, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Investigator''s own included. A working Investigator shown themself and another player would know the other is the Minion, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs

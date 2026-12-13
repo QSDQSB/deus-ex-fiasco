@@ -1,7 +1,7 @@
 id: tb.washerwoman-spy-registers-as-townsfolk
 title: The Spy's registration to the Washerwoman is asked first; registered as the Ravenkeeper, the Spy is marked TOWNSFOLK as the Ravenkeeper
 ruleset: tb
-rules: [TB-WASHERWOMAN-LEARNS, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER]
+rules: [TB-WASHERWOMAN-LEARNS, TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER, TB-WASHERWOMAN-YBD-NOT-IN-PAIR]
 provenance:
   independent: true
   basis: >-
@@ -25,8 +25,12 @@ provenance:
     Ravenkeeper, a Trouble Brewing Townsfolk not in play, p4 may be marked
     TOWNSFOLK and shown only as the Ravenkeeper for this determination
     (TB-WASHERWOMAN-LEARNS, required, "the registered one where the player
-    registers"); the sober Washerwoman's options are p1, p2, p3 as their own
-    characters and p4 as the Ravenkeeper. Refused: p4 as the Mayor (neither
+    registers"); the sober Washerwoman's options are p2, p3 as their own
+    characters and p4 as the Ravenkeeper. Revised for D103 (the owner,
+    2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR): the
+    Washerwoman's own player p1 is no longer offered, since she is not the
+    only Townsfolk (p2 and p3 are) and a YBD choice is never offered (D99).
+    Nothing else changed. Refused: p4 as the Mayor (neither
     has nor registers as it; forbidden), the Imp marked as the Ravenkeeper.
     Accepted, as in the example: p4 marked as the Ravenkeeper, the other evil
     player p5 WRONG. Then the Spy, sober, is shown the Grimoire
@@ -96,7 +100,6 @@ steps:
             type: WasherwomanLearns
             washerwoman: p1
             options:
-              - { marked: p1, characters: [washerwoman] }
               - { marked: p2, characters: [soldier] }
               - { marked: p3, characters: [mayor] }
               - { marked: p4, characters: [ravenkeeper] }
