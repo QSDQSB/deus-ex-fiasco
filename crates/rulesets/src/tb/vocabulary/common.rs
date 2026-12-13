@@ -87,11 +87,82 @@ pub struct PlayerView {
     /// The Poisoner whose choice poisoned them, while they are poisoned
     /// (TB-POISONER-POISONS).
     pub poisoned_by: Option<PlayerId>,
+    /// The reminder tokens beside them in the Grimoire, in the order of
+    /// [`StatusKind`].
+    pub statuses: Vec<PlayerStatus>,
 }
 
-/// The Storyteller's ground truth: every player, in seat order.
+/// Where the game stands: `{ kind: Night, number: 2 }`. `Setup` is before the
+/// dusk of night 1.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub enum PhaseView {
+    Setup,
+    Night { number: u32 },
+    Day { number: u32 },
+}
+
+/// A reminder token on a player.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum StatusKind {
+    /// Poisoned by a Poisoner (TB-POISONER-POISONS).
+    Poisoned,
+    /// Protected by a Monk tonight (TB-MONK-PROTECTS).
+    Protected,
+    /// A Fortune Teller's Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP).
+    RedHerring,
+    /// A Butler's Master (TB-BUTLER-MASTER).
+    Master,
+    /// Their once-per-game ability is spent (TB-VIRGIN-LOSES-ABILITY,
+    /// TB-SLAYER-SPENT).
+    AbilitySpent,
+    /// Dead, with their vote token used (GEN-DEATH-ONE-VOTE).
+    DeadVoteUsed,
+}
+
+/// One reminder token: `character` is the character whose token it is, the
+/// one that caused it (the Poisoner for `Poisoned`), or the player's own for
+/// `AbilitySpent` and `DeadVoteUsed`; `by` is the player who caused it, if any.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlayerStatus {
+    pub kind: StatusKind,
+    pub by: Option<PlayerId>,
+    pub character: CharacterId,
+}
+
+/// Today's nominee about to die, with their votes (GEN-EXEC-ABOUT-TO-DIE).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Block {
+    pub player: PlayerId,
+    pub votes: u32,
+}
+
+/// Information delivered to `recipient` for `character`'s ability or setup
+/// step, during `phase`: `event` is the delivery event as committed.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Told {
+    pub recipient: PlayerId,
+    pub character: CharacterId,
+    pub phase: PhaseView,
+    pub event: crate::tb::Event,
+}
+
+/// The Storyteller's ground truth: every player, in seat order, and the
+/// board around them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct View {
     pub players: Vec<PlayerView>,
+    pub phase: PhaseView,
+    /// How many players are alive.
+    pub alive: u32,
+    /// Half the alive players, rounded up, as `VoteTallied.needed` counts it.
+    pub votes_needed: u32,
+    /// By day, the nominee about to die, if any.
+    pub block: Option<Block>,
+    /// Every piece of information delivered so far, in order.
+    pub told: Vec<Told>,
 }
