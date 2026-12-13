@@ -369,8 +369,26 @@
   interactions:
     - An ability works only while it works (GEN-DRUNK-POISON-NO-ABILITY, GEN-DEATH-LOSES-ABILITY); a lost or malfunctioning ability overrides nothing.
   # Implementer's note (2026-12-13): no code of its own: each character's rule is written as an exception where it applies, and only while its ability works; its fixture passed before this claim.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.abilities.over-core-rules-virgin-then-core-rules-once-lost
+      and tb.virgin.poisoned-first-nomination-spends-ability, and compared them
+      with en-inferred-important-details how-abilities-work-and-when-they-stop-working.3
+      with zh-wiki-important-details 一、规则特例, 3 ("角色能力与核心规则冲突时，以角色能力为准。"),
+      and en-wiki-virgin / zh-wiki-virgin ("executed immediately", "立即被处决"):
+      the working Virgin's ability takes precedence over the vote and the
+      execution at the close (the Townsfolk nominator is executed at once, the
+      day ends, and a vote on that nomination is refused), while the general
+      rules still apply where the Virgin's text is silent (the execution's
+      death, its announcement and the day ending); once the Virgin's ability is
+      lost (day 2 of both fixtures) or malfunctioning (poisoned, day 1 of the
+      second), it overrides nothing and the core rules hold the vote and
+      execute at the close. Not covered: any character other than the Virgin.
+      Unbuilt: no shell, so the fixtures were not run for this promotion.
 
 - id: GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN
   ruleset: tb
