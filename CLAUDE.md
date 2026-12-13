@@ -116,6 +116,14 @@ cargo pin                  # fetch every source in the pin plan again (network; 
 cargo pin inferred         # check the inferred English against the pinned Chinese text and record it (offline)
 ```
 
+## Branches and worktrees
+
+Work that exists only in a local worktree is lost when the worktree goes, and finished worktrees pile up (74 had by 2026-12-13). So:
+
+- Every session works on its own `claude/<short-name>` branch, pushes it and opens a pull request before it ends; a brief for a child session says so. Nothing is left only on this machine.
+- A session that merges a helper's (`isolation: "worktree"`) branch into its own then removes that helper's worktree and branch: `git worktree remove <path>` and `git branch -d <branch>`, both from the Agent tool result. `-d` refuses an unmerged branch; never force it.
+- A child session's own worktree goes when the session is archived, which the app does once its pull request merges ("Auto-archive after PR merge or close"). The coordinating session, which merges (D69), archives a worker it merged for if that is off.
+
 ## Working on rules
 
 A session starts with `/next` (`.claude/commands/next.md`): it lists the ready work, asks the owner what is open, and runs helpers by role.
