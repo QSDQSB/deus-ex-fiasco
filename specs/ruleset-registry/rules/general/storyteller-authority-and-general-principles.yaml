@@ -130,8 +130,29 @@
     - Setting the alignment the player already has (INVALID_INPUT).
     - Telling the player who else is on their new team (GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM).
     - "Making a Fortune Teller's Red Herring evil is refused (INVALID_INPUT) and says why: what follows, a new Red Herring chosen by the Storyteller (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), is not implemented."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.alignment-changed-and-shown,
+      tb.override.alignment-red-herring-evil-refused and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D37, D38 and D93, with the entries it names
+      (GEN-ALIGN-INDEPENDENT-OF-CHARACTER, GEN-ALIGN-LEARNS-CHANGE,
+      GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM, TB-FORTUNETELLER-RED-HERRING-ENDS) and
+      the override step format of specs/testing-standard.md. Each required
+      and forbidden line is exercised: AlignmentOverridden citing no rule with the
+      character unchanged in the view; ShowChange then ChangeShown citing
+      GEN-ALIGN-LEARNS-CHANGE before anything else, showing the Drunk the
+      character they think they are; nothing else asked after it (no team
+      told); the same alignment refused for good and evil; the Red Herring
+      made evil refused as an honest stop where TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
+      is not implemented, and accepted once the Red Herring has ended. Not
+      checked: a change from evil to good, and that the change is caused by
+      the override entry, which the fixture format cannot assert. This is a
+      house rule: a human should also review it before release (D13).
 
 - id: GEN-OVERRIDE-SET-LIFE
   ruleset: tb
@@ -167,8 +188,31 @@
     - "The view shows a Poisoned status with no player or character behind it for a poisoning by override."
   forbidden:
     - "`poisoned: true` for a player already poisoned by override, or `false` for a player not poisoned at all (INVALID_INPUT)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.poisoned-false-ends-every-poisoning,
+      tb.override.poisoned-outlasts-poisoner-death-and-dusk,
+      tb.override.refused-stale-blank-reason-unknown-player and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D37, D38 and D93, with TB-POISONER-ENDS, TB-SOLDIER-MALFUNCTION and the
+      override step format of specs/testing-standard.md. Each line is
+      exercised: PoisonOverridden citing no rule; the Soldier poisoned by
+      override dies to the Imp; the Poisoner's execution ends only their own
+      poisoning and the next dusk ends nothing (D93, the status lasts until an
+      override ends it); `false` ends the override's and the Poisoner's
+      poisoning together, so nothing ends at dusk; the view's Poisoned status
+      with no player or character; `true` twice and `false` for an unpoisoned
+      player refused, `true` on a player the Poisoner poisoned accepted. The
+      fixtures assume no PoisonEnded accompanies `false`; that is consistent
+      with D93, since no rule requires one when an override ends a poisoning.
+      Not checked: an override poisoning outlasting the Poisoner leaving play
+      by a change of character, and causation by the override entry, which
+      the fixture format cannot assert. This is a house rule: a human should
+      also review it before release (D13).
 
 - id: GEN-OVERRIDE-SET-PROTECTED
   ruleset: tb
@@ -182,5 +226,26 @@
     - "The view shows a Protected status with no player or character behind it for a protection by override."
   forbidden:
     - "`protected: true` for a player already protected by override, or `false` for a player not protected at all (INVALID_INPUT)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.protected-false-ends-monk-protection,
+      tb.override.protected-outlasts-dawn-and-monk-death and
+      tb.override.refused-when-nothing-changes against this house rule and
+      D37, D38 and D93, with TB-MONK-PROTECTS, TB-MONK-ENDS and the override
+      step format of specs/testing-standard.md. Each line is exercised:
+      ProtectionOverridden citing no rule; the view's Protected status with no
+      player or character; the protection survives two dawns and the Monk's
+      death (which ends only the Monk's own protection) and the Imp's attack
+      on night 3 kills nobody (D93, the status lasts until an override ends
+      it); `false` ends both the override's and the Monk's protection with the
+      Imp's choice withdrawn and asked again, and the attack then kills;
+      `true` twice and `false` for an unprotected player refused. The fixtures
+      assume no ProtectionEnded accompanies `false`; that is consistent with
+      D93, since no rule requires one when an override ends a protection. Not
+      checked: causation by the override entry, which the fixture format
+      cannot assert. This is a house rule: a human should also review it
+      before release (D13).
