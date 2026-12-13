@@ -52,7 +52,13 @@ const PREFIX = `${BRIEF}
 - note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。`
 
 function prompt(p, task) {
+  // Public first (the same for every seat at this moment, so cacheable across the round), then what is this seat's alone.
   return `${PREFIX}
+
+=== 之前各天的公开纪要（发言为原文）===
+${minutes.join('\n\n') || '（暂无）'}
+=== 今天到目前为止的公开记录 ===
+${today.join('\n') || '（暂无）'}
 
 === 你的角色 ===
 你是${p}号玩家。${card[p] || '（尚未得知）'}
@@ -60,10 +66,6 @@ function prompt(p, task) {
 ${told[p].join('\n') || '（暂无）'}
 === 你的私聊（全部，按时间）===
 ${whisper[p].join('\n') || '（暂无）'}
-=== 之前各天的公开纪要（发言为原文）===
-${minutes.join('\n\n') || '（暂无）'}
-=== 今天到目前为止的公开记录 ===
-${today.join('\n') || '（暂无）'}
 === 你之前留给自己的私人笔记 ===
 ${notes[p] || '（无）'}
 
