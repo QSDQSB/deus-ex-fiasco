@@ -144,8 +144,24 @@
   interactions:
     - en-wiki-empath and zh-wiki-empath (Summary, third bullet; "accurate at dawn, not at dusk") do not say what holds after the Empath acts; this local ruling settles it by the night order. Effects earlier that night are TB-EMPATH-AT-DAWN and TB-EMPATH-RESURRECTED-NEIGHBOR.
   # Implementer's note (2026-12-13): the number is resolved at the Empath's place in the night order and committed; nothing later in the night asks it again; its fixtures passed before this claim.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.empath.change-after-waking-neighbor-killed-number-stands
+      and tb.empath.change-after-waking-neighbor-turned-evil-number-stands, and
+      compared them with house rule D57 and the first-night order
+      (zh-wiki-night-order, 共情者 before 管家): the Empath is offered only the
+      count at their place (1) and shown it; a later death of a neighbour, and
+      a later change of a neighbour to evil, each by override before dawn,
+      leave only the Butler's choice asked again, with no second EmpathLearns
+      and no second EmpathShown. Not covered: a resurrection after the Empath
+      acts (reachable only by override) and a change of registration, both
+      named in the forbidden line. This is a house rule: a human should also
+      review it before release (D13). Unbuilt: no shell, so the fixtures were
+      not run for this promotion.
 
 
 - id: TB-EMPATH-ONE-ALIVE-NEIGHBOR

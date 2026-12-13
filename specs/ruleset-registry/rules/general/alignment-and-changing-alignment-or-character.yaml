@@ -267,5 +267,20 @@
   interactions:
     - Who wins at the end of the game is the rule of how the game ends; a dead player wins or loses with their team (GEN-DEATH-WINS-WITH-TEAM).
   # Implementer's note (2026-12-13): no code of its own: a win is committed for an alignment (GameEnded), never one player, so a Saint's or Mayor's "you" is their team; its fixtures passed before this claim.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.alignment-evil-mayor-team-wins-evil-wins and
+      tb.alignment-evil-saint-executed-team-loses-good-wins, and compared them
+      with en-wiki-alignment ("they mean your entire team"), zh-wiki-glossary
+      (获胜, "该阵营内的所有玩家均会获胜，不论这些玩家是否存活"), en-wiki-mayor and
+      zh-wiki-mayor ("an evil Mayor means "evil wins""), en-wiki-saint and
+      zh-wiki-saint ("If the evil Saint is executed, good wins") and D94: the
+      Mayor made evil wins for Evil (GameWon team Evil, the dead Scarlet Woman
+      included) and the Saint made evil loses for Evil (GameWon team Good); no
+      win or loss is committed for one player. GameWon's cited rules are not
+      asserted by either fixture. Unbuilt: no shell, so the fixtures were not
+      run for this promotion.
