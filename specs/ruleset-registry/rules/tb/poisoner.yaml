@@ -154,7 +154,9 @@
     - Revealing to the Poisoner that the choice had no effect.
   interactions:
     - An exception to TB-POISONER-POISONS.
-  status: UNIMPLEMENTED
+  # Implementer's note (2026-12-13): the choice is recorded as usual (citing this rule too) and marked resolved at once, so no PoisonedByPoisoner follows, and it stays so if the Poisoner is healthy again before dusk. In Trouble Brewing the Poisoner can only be poisoned (by override), never drunk.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: TB-POISONER-CHOOSES-SELF
   ruleset: tb

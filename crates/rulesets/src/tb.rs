@@ -226,12 +226,8 @@ fn poisoner_turn(state: &State, poisoner: &PlayerState) -> Option<TbStep> {
     if choice.resolved {
         return None;
     }
-    if poisoner.is_poisoned() {
-        return Some(unsupported(
-            Some("TB-POISONER-MALFUNCTION"),
-            "A poisoned Poisoner's choice is not implemented. / 中毒的投毒者的选择尚未实现。",
-        ));
-    }
+    // A poisoned Poisoner's choice was resolved as wasted when it was
+    // recorded (TB-POISONER-MALFUNCTION); a resolved choice returned above.
     let Some(target) = state.player(&choice.target) else {
         return Some(unsupported(
             None,
@@ -3024,10 +3020,14 @@ impl Ruleset for Tb {
             Event::Execution(ExecutionEvent::ExecutionAnnounced { .. })
             | Event::Death(DeathEvent::DeathAnnounced { .. }) => {}
             Event::Poisoner(PoisonerEvent::PoisonerChose { poisoner, target }) => {
+                // A poisoned Poisoner's choice is wasted for its whole
+                // duration, even if they are healthy again before dusk
+                // (TB-POISONER-MALFUNCTION): nothing is left to resolve.
+                let wasted = state.player(poisoner).is_some_and(|p| p.is_poisoned());
                 state.choices.push(Choice {
                     chooser: poisoner.clone(),
                     target: target.clone(),
-                    resolved: false,
+                    resolved: wasted,
                 });
             }
             Event::Poisoner(PoisonerEvent::PoisonedByPoisoner { player, poisoner }) => {
@@ -3469,10 +3469,18 @@ impl Ruleset for Tb {
                     return mismatched();
                 };
                 offered(options, target)?;
-                one(Event::Poisoner(PoisonerEvent::PoisonerChose {
-                    poisoner: poisoner.clone(),
-                    target: target.clone(),
-                }))
+                let mut draft = EventDraft::new(
+                    Event::Poisoner(PoisonerEvent::PoisonerChose {
+                        poisoner: poisoner.clone(),
+                        target: target.clone(),
+                    }),
+                    rule,
+                );
+                // Recorded as usual, poisoning nobody (TB-POISONER-MALFUNCTION).
+                if poisoned(state, poisoner) {
+                    draft.rules.push(RuleId::new("TB-POISONER-MALFUNCTION"));
+                }
+                Ok(vec![draft])
             }
             Prompt::Empath(EmpathPrompt::EmpathLearns {
                 empath, options, ..
