@@ -273,7 +273,18 @@ An evaluation returns:
 - `sources`: the external facts and groups consulted, each with the provenance the context holds for it.
 - `trace`: the tree of evaluated sub-expressions with their values, for explanation.
 
-An issue has a `code`, the unresolved `kind` it causes, the `path` of the node it arose at, a message in English and Chinese, and whichever of these apply: `player`, `name` (of a fact or group), `determination`, `aspect` (`character`, `type` or `alignment`), `options`, `at`.
+An issue has a `code`, the unresolved `kind` it causes, the `path` of the node it arose at, a message in English and Chinese, and whichever of these apply:
+
+| Field | On |
+| --- | --- |
+| `player` | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE`, `INCOMPLETE_GROUP` |
+| `aspect`: which fact about the player, one of `character`, `perceivedCharacter`, `type`, `alignment`, `alive`, `apparentlyAlive` | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE` |
+| `at`: the time reference as written, `now` included | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE`, and the four moment codes |
+| `determination` | `PENDING_DETERMINATION`, and the other two when the basis was `registered` |
+| `options`: the values the Storyteller may choose among, as their ids or names | `PENDING_DETERMINATION` |
+| `name`: of the fact or group | `MISSING_EXTERNAL_FACT`, `MISSING_GROUP`, `INCOMPLETE_GROUP` |
+
+The `aspect` is the fact the context was asked: a `typeOf` on basis `actual` asks the `character` (and a `perceived` one the `perceivedCharacter`), since the type follows from it; a `typeOf` on basis `registered` asks the `type`. A moment code (`MOMENT_NOT_REACHED`, `MOMENT_NOT_ON_BRANCH`, `AMBIGUOUS_MOMENT`, `HISTORY_UNAVAILABLE`) names no player: the moment is missing for everyone alike.
 
 | Kind | Codes |
 | --- | --- |
@@ -281,7 +292,7 @@ An issue has a `code`, the unresolved `kind` it causes, the `path` of the node i
 | `DECISION_REQUIRED` | `PENDING_DETERMINATION` |
 | `UNDEFINED` | `EMPTY_AGGREGATE`, `MODULO_BY_ZERO`, `ARITHMETIC_OVERFLOW`, `MOMENT_NOT_REACHED`, `MOMENT_NOT_ON_BRANCH`, `AMBIGUOUS_MOMENT`, `NOT_APPLICABLE` |
 
-Two issues are the same issue when they agree in code, player, name, determination, aspect and at; the first path is kept. `MISSING_GROUP` is one issue per group, with no player.
+Two issues are the same issue when they agree in code, player, name, determination, aspect and at; the first path is kept. So a fact that is needed in two places, or for a node evaluated once per player, is one issue. `EMPTY_AGGREGATE`, `MODULO_BY_ZERO` and `ARITHMETIC_OVERFLOW` name no subject, so for them the path is part of the identity: two different nodes that are undefined are two issues, and one node undefined for several bound players is one. `MISSING_GROUP` is one issue per group, with no player.
 
 Evaluation reads the context and changes nothing. The same proposition against the same context always gives the same result, byte for byte.
 
@@ -409,7 +420,9 @@ How a scenario answers:
 - **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` or `{ open: [options] }`. A player the determination does not list, or an aspect it does not list for them, registers as the actual value at the moment asked (for `type`, the script's type of the actual character).
 - **External facts and groups.** As listed, with `source` as their provenance.
 
-A scenario that contradicts itself (a player or seat twice, a character not in its script, moments out of order, a `seq` not below `stateVersion`, a mark that is not `dawn` or `dusk`) is refused when loaded.
+`game`, `stateVersion`, `historyComplete`, `script`, `players` and `moments` are required. `leftEntries`, `determinations`, `facts`, `groups`, a moment's `marks` and a group's `nonMembers` may be left out when empty.
+
+A scenario that contradicts itself (a player or seat twice, no moment, a player or character it does not have, moments out of order, a `seq` not below `stateVersion`, a mark that is not `dawn` or `dusk`, a determination twice, a player listed as both member and non-member of a group, an `open` registration with no option) is refused when loaded.
 
 ## 9. What the semantics deliberately do not do
 
