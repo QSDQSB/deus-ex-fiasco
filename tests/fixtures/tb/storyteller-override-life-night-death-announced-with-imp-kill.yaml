@@ -26,7 +26,7 @@ assumptions:
   - Nights 1 and 2 as in tb.override.life-imp-killed-four-alive-good-wins; Died of the Imp's kill and the DeathAnnounced events are matched without their rules.
   - The Imp's choice asked again lists every player in seat order, the dead p1 included, as in tb.override.life-poisoner-killed-at-night-announced-at-dawn.
   - "No source fixes the order of several DeathAnnounced at one dawn. This case is built so that the order of the deaths and the seat order agree (p1 died first and sits first), and the fixture expects p1 then p2. An implementation that announces in any other order would fail it; if so, that order question should be recorded rather than the expectation changed."
-  - The Mayor's rules do not apply: the Mayor is not attacked, and day 2 has not ended.
+  - "The Mayor's rules do not apply: the Mayor is not attacked, and day 2 has not ended."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
