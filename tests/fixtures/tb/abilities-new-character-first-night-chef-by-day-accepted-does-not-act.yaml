@@ -1,0 +1,178 @@
+id: tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act
+title: On day 1 a player made the Chef, and another made the Drunk thinking they are the Washerwoman, are accepted and shown the change; neither is woken on night 2
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), with
+    D93 and D95, from the registry entries, the pinned passages and the
+    vocabulary; no implementation code was read and the engine was not run.
+    It takes the "during a day" case of the old
+    tb.abilities.new-character-first-night-too-late-refused, now accepted.
+    Five players (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier,
+    p5 Scarlet Woman; night 1 and day 1 as in
+    tb.abilities.killed-empath-not-woken-later (the Empath is shown 1). At
+    the call for nominations of day 1 the Storyteller makes p4 the Chef, and
+    then p2 the Drunk thinking they are the Washerwoman (a Townsfolk of the
+    script no player has). GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, timing
+    "during a day", required: "The change is accepted, and the player is that
+    character from then on"; "The ability does not act: the player is not
+    woken for it, neither that night nor on any later night"; interactions:
+    the Drunk thinking they are one "is likewise not woken as that
+    Townsfolk". GEN-OVERRIDE-SET-CHARACTER, required, for each:
+    CharacterOverridden citing no rule (D93), `thinks` null for the Chef and
+    the Washerwoman for the Drunk; the Soldier and Virgin have no persistent
+    effect to end; the Imp lives; ShowChange of what the player now thinks
+    they are and Good, then ChangeShown citing GEN-ALIGN-LEARNS-CHANGE, before
+    anything else; then the withdrawn call for nominations is asked again
+    (GEN-OVERRIDE-ACT), as in tb.override.character-changed-and-shown. No
+    nominations; night 2 (zh-wiki-night-order, 其他夜晚: 小恶魔 before 共情者,
+    no Chef or Washerwoman): the Imp attacks the Empath p1, who dies at once
+    and is not woken (GEN-ABILITY-WORKS-AT-ONCE); nothing else acts and dawn
+    announces p1's death. Neither the Chef p4 nor the Drunk p2 is woken: no
+    ChefLearns and no WasherwomanLearns is pending at any point, by day, at
+    dusk or on night 2.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules."
+  - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
+  - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.killed-empath-not-woken-later and tb.override.character-changed-and-shown; Died and DeathAnnounced are matched without their cited rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: During a day; the change is accepted (D-rule-first-night-ability-only-at-its-place).
+    override:
+      reason: The Storyteller rules that p4 is the Chef.
+      change: { type: SetCharacter, player: p4, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: empath }
+          - { player: p2, character: virgin }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p5, character: scarletwoman }
+  - note: Shown; the call for nominations is asked again, and no Chef decision.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Drunk thinking they are the Washerwoman, by day; accepted and shown the Washerwoman.
+    override:
+      reason: The Storyteller rules that p2 is the Drunk who thinks they are the Washerwoman.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: drunk, thinks: washerwoman }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: empath }
+          - { player: p2, character: drunk, thinks: washerwoman, alignment: Good, life: Alive }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef }
+          - { player: p5, character: scarletwoman }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 begins with the Imp; neither the Chef nor the Drunk-Washerwoman is woken.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, character: drunk, thinks: washerwoman, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: chef, life: Alive }
+          - { player: p5, life: Alive }
