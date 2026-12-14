@@ -16,6 +16,18 @@ Inferred English:
 
 > (Even if the Snake Charmer ability was gained through another character's ability, the Snake Charmer's POISONED reminder token is still placed; but if there is no spare Snake Charmer POISONED reminder token, the corresponding reminder token of the corresponding character may be used to show that this character is now poisoned, and the effect that makes this character poisoned comes from this character itself.)
 
+## snakecharmer.3
+
+Kind: rule or clarification. The English text says otherwise; the project owner ruled that the Chinese text applies (ruling on snakecharmer.3, 2026-12-13)
+
+Chinese passage:
+
+> 移除时机：放置有此标记的角色死亡或离场时。
+
+Inferred English:
+
+> When to remove: when the character marked with this reminder dies or leaves play.
+
 ## snakecharmer.4
 
 Kind: rule or clarification
