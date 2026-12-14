@@ -1,0 +1,167 @@
+id: tb.fortuneteller.red-herring-rechoice-spy-offered-and-chosen
+title: On night 1, before the Fortune Teller acts, the Red Herring is made evil; the Spy is among the options for the new Red Herring, the old one and the Imp are refused, and the Spy chosen gives "yes"
+ruleset: tb
+rules: [TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS, TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    (specs/ruleset-registry/rules/tb/fortuneteller.yaml), the pinned sources,
+    specs/decisions.md, the tb vocabulary and existing fixtures; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Spy, p3 Imp, p4 Soldier, p5 Virgin.
+    The setup options are [p1, p2, p4, p5] (D83, as in
+    tb.fortuneteller.spy-chosen-as-red-herring-shown-yes); the Storyteller
+    chooses p4. Night 1: dusk, the Fortune Teller's choice is pending (first
+    night 占卜师 before 间谍, zh-wiki-night-order 首个夜晚, D26). The
+    Storyteller makes p4 evil (GEN-OVERRIDE-SET-ALIGNMENT, D93).
+    TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL (zh-wiki-fortuneteller 规则细节
+    first bullet, "一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记"):
+    p4 stops being the Red Herring at once (RedHerringEnded, TurnedEvil), is
+    shown the change, and the Storyteller is asked for the new one.
+    TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS under
+    D-rule-red-herring-rechoice-as-setup (the owner, 2026-12-14, refining
+    D83): the options are those of setup (the actually good players, the
+    Fortune Teller included, and the Spy) other than the old Red Herring, so
+    [p1, p2, p5]; permitted, "a dead player or the Spy included". p4 (the old
+    Red Herring) and the Imp p3 are refused. The Storyteller chooses the Spy;
+    the withdrawn Fortune Teller's choice is asked again. Interactions, "A Spy
+    chosen as the new Red Herring registers as a Demon to the Fortune Teller
+    as any Red Herring does (TB-FORTUNETELLER-LEARNS), as at setup": the
+    Fortune Teller chooses p2 and p4, "yes" is the only answer and "no" is
+    refused, with no Spy registration asked (as in
+    tb.fortuneteller.spy-chosen-as-red-herring-shown-yes, D65, D76). Then
+    the sober Spy is shown the Grimoire ("True" only), dawn, nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). Option lists of players are in seat order."
+  - The re-choice is asked as a ChooseRedHerring StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, and the new RedHerringChosen cites TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL alone, as in the reviewed fixture tb.fortuneteller.red-herring-turns-evil-new-one-chosen. If the implementer also cites TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS there, these citations need re-deriving, not the options.
+  - RedHerringEnded (TurnedEvil) is committed in the override's own step, right after AlignmentOverridden; the re-choice is asked after ChangeShown and before the withdrawn Fortune Teller's choice is asked again (as in tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked).
+  - Choosing the Spy as the new Red Herring commits only RedHerringChosen, with no Spy registration asked, as at setup (tb.fortuneteller.spy-chosen-as-red-herring-shown-yes).
+  - The Spy's Grimoire prompt, FortuneTellerShown (matched without cited rules) and the dawn events are as in tb.fortuneteller.spy-chosen-as-red-herring-shown-yes. The Spy's Grimoire shows the current state; this fixture does not assert what it contains.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: spy, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p2, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The Red Herring turns evil before the Fortune Teller acts.
+    override:
+      reason: The Storyteller rules that p4 is evil.
+      change: { type: SetAlignment, player: p4, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p4, from: Good, to: Evil }, rules: [] }
+        - { event: { type: RedHerringEnded, fortune_teller: p1, player: p4, reason: TurnedEvil }, rules: [TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: soldier, alignment: Evil } }
+  - note: The options are those of setup other than the old Red Herring; the Spy is among them.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: soldier, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p2, p5] }
+  - note: The old Red Herring is not an option.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp is actually evil and is not the Spy.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL }
+      answer: { type: RedHerringChosen, player: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller chooses the Spy; the withdrawn Fortune Teller's choice is asked again.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL }
+      answer: { type: RedHerringChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p2 }, rules: [TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+      view:
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2, character: spy, alignment: Evil, statuses: [{ kind: RedHerring }] }
+          - { player: p3 }
+          - { player: p4, alignment: Evil, statuses: [] }
+          - { player: p5, statuses: [] }
+  - note: The Fortune Teller chooses the Spy and the former Red Herring.
+    input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p4] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p4], options: ["Yes"] }
+  - note: The Spy is now the Red Herring.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] }
+  - input:
+      decision: { rule: TB-SPY-SEES-GRIMOIRE }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SpyShownGrimoire, spy: p2, shown: "True" }, rules: [TB-SPY-SEES-GRIMOIRE] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

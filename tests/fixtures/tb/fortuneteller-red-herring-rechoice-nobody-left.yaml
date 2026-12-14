@@ -1,0 +1,215 @@
+id: tb.fortuneteller.red-herring-rechoice-nobody-left
+title: With no Spy and every other good player already evil, the Red Herring is made evil; NoRedHerringLeft is committed and nothing is asked, the Fortune Teller then gets "no" for the former Red Herring, and a player turning good again later asks for no Red Herring
+ruleset: tb
+rules: [TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS, TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    (specs/ruleset-registry/rules/tb/fortuneteller.yaml), the pinned sources,
+    specs/decisions.md, the tb vocabulary and existing fixtures; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Fortune Teller, p2 Scarlet Woman, p3 Imp, p4 Soldier,
+    p5 Virgin; Red Herring p4 (D80). Night 1, while the Fortune Teller's
+    choice is pending, the Storyteller makes p5 evil, then p1 (the Fortune
+    Teller themself) evil: neither is the Red Herring, so only the change and
+    its showing follow (GEN-OVERRIDE-SET-ALIGNMENT, GEN-ALIGN-LEARNS-CHANGE),
+    and the withdrawn choice is asked again each time. A Fortune Teller's
+    alignment is not a cause in TB-FORTUNETELLER-RED-HERRING-ENDS (only death
+    or leaving play), so p4 stays the Red Herring. Then p4 is made evil:
+    TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL (zh-wiki-fortuneteller 规则细节
+    first bullet, "一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记")
+    ends p4 as the Red Herring at once (RedHerringEnded, TurnedEvil), and p4
+    is shown the change. TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS under
+    D-rule-red-herring-rechoice-as-setup (the owner, 2026-12-14, refining
+    D83): the options are the actually good players, the Fortune Teller
+    included, and the Spy, other than the old Red Herring, alive or dead.
+    Here every player is actually evil and there is no Spy, so there is none.
+    Required, "If there is no such player, the Fortune Teller has no Red
+    Herring from then on: the engine records that (NoRedHerringLeft) instead
+    of asking, and asks for none later"; forbidden, "Asking the Storyteller
+    for a Red Herring when there is no option". So NoRedHerringLeft is
+    committed and no ChooseRedHerring is pending; the withdrawn Fortune
+    Teller's choice is asked again. The Fortune Teller chooses p4 and p5:
+    neither is a Demon nor the Red Herring (TB-FORTUNETELLER-LEARNS; the
+    Fortune Teller is sober and healthy), so "no" is the only answer and "yes"
+    is refused. Day 1: p5 is made good again. p5 was never the Red Herring
+    and the Fortune Teller has none, so nothing about a Red Herring follows,
+    and the call for nominations is asked again ("asks for none later").
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - NoRedHerringLeft is committed where the re-choice would otherwise have been asked, that is in the ChangeShown step right after ChangeShown, and not in the override's own step. The entry says the engine records it "instead of asking", and the ask comes after the change is shown (tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked). If the engine records it in the override's step instead, that is a question about placement, to be settled from the entry, not from the engine.
+  - NoRedHerringLeft cites TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS alone, the rule its vocabulary comment names.
+  - An alignment override is accepted at night while the Fortune Teller's choice is pending, and the withdrawn choice is asked again once ShowChange is confirmed (as in tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked).
+  - A Fortune Teller made evil keeps their ability and their Red Herring; no entry ties either to the Fortune Teller's alignment. If one did, this fixture's route to "nobody left" would need another setup.
+  - Turning players evil, or back to good, does not end the game (no game-end rule names an alignment change), as in tb.override.alignment-red-herring-made-evil-new-one-chosen.
+  - FortuneTellerShown is matched without its cited rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fortuneteller, p2: scarletwoman, p3: imp, p4: soldier, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p1, options: [p1, p4, p5] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p1, player: p4 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: p5 is not the Red Herring; making them evil touches no Red Herring.
+    override:
+      reason: The Storyteller rules that p5 is evil.
+      change: { type: SetAlignment, player: p5, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p5, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p5, character: virgin, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p5, character: virgin, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The Fortune Teller is made evil; their Red Herring does not end.
+    override:
+      reason: The Storyteller rules that p1 is evil.
+      change: { type: SetAlignment, player: p1, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p1, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: fortuneteller, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: fortuneteller, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+      view:
+        players:
+          - { player: p1, alignment: Evil, statuses: [] }
+          - { player: p2, alignment: Evil }
+          - { player: p3, alignment: Evil }
+          - { player: p4, alignment: Good, statuses: [{ kind: RedHerring }] }
+          - { player: p5, alignment: Evil, statuses: [] }
+  - note: The Red Herring turns evil; they stop being the Red Herring at once, and are first shown the change.
+    override:
+      reason: The Storyteller rules that p4 is evil.
+      change: { type: SetAlignment, player: p4, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p4, from: Good, to: Evil }, rules: [] }
+        - { event: { type: RedHerringEnded, fortune_teller: p1, player: p4, reason: TurnedEvil }, rules: [TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: soldier, alignment: Evil } }
+  - note: Nobody can be the new Red Herring; the engine records that and asks nothing, and the Fortune Teller's choice is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: soldier, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+        - { event: { type: NoRedHerringLeft, fortune_teller: p1 }, rules: [TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-FORTUNETELLER-CHOICE
+          prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+      view:
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, alignment: Evil, statuses: [] }
+          - { player: p5, statuses: [] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-CHOICE }
+      answer: { type: FortuneTellerChose, players: [p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: FortuneTellerChose, fortune_teller: p1, players: [p4, p5] }, rules: [TB-FORTUNETELLER-CHOICE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-LEARNS
+          prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p4, p5], options: ["No"] }
+  - note: The Fortune Teller has no Red Herring, and neither chosen player is a Demon.
+    input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-FORTUNETELLER-LEARNS }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "No" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: A player turning good again later does not bring back a Red Herring or ask for one.
+    override:
+      reason: The Storyteller rules that p5 is good.
+      change: { type: SetAlignment, player: p5, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p5, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p5, character: virgin, alignment: Good } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p5, character: virgin, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4, statuses: [] }
+          - { player: p5, alignment: Good, statuses: [] }
