@@ -1,51 +1,57 @@
 id: tb.override.character-drunk-thinks-changed-only
-title: An override that keeps a player the Drunk and changes only the Townsfolk they think they are is accepted and shown; the same belief, or a first-night Townsfolk by day, is refused; on night 2 the Drunk is woken as the new Townsfolk
+title: An override that keeps a player the Drunk and changes only the Townsfolk they think they are is accepted and shown, a first-night Townsfolk by day included; the same belief is refused; on night 2 the Drunk is woken as the Townsfolk they last think they are
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT]
+rules: [GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT]
 provenance:
   independent: true
   basis: >-
-    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
-    (house rule on D37, D38, D84, D93), GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
-    TB-DRUNK-ACTS-AS-TOWNSFOLK and the vocabulary; no implementation code was
-    read and the engine was not run. Six players (3/1/1/1, D75): p1 the Drunk
-    who thinks they are the Soldier (TB-DRUNK-SETUP), p2 Virgin, p3 Mayor, p4
-    Slayer, p5 Scarlet Woman, p6 Imp. Nobody in play has a first-night entry
-    and six players get no Minion or Demon info, so night 1 passes to day 1.
-    GEN-OVERRIDE-SET-CHARACTER forbids "Setting the character the player
-    already has, with the same `thinks`", which leaves the same character with
-    a different `thinks` allowed, and requires "`thinks` is given exactly when
-    the new character is the Drunk: a Townsfolk of the script that is not
-    another player's character". Day 1: keeping p1 the Drunk thinking they are
-    the Soldier is refused (nothing changes). Keeping p1 the Drunk thinking
-    they are the Chef is refused, because "Making a player ... the Drunk
-    thinking they are one, during a day" is refused
-    (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE). Keeping p1 the Drunk
-    thinking they are the Monk (a Townsfolk of the script, no player's
-    character, no first-night ability) is accepted: CharacterOverridden from
-    drunk to drunk with `thinks: monk`, citing no rule; the Drunk has no
-    persistent effect to end and stays drunk ("one who becomes the Drunk is
-    drunk"); the Imp lives; "Before anything else is asked, the player is
-    shown the character they now think they are and their alignment"
-    (ShowChange with the Monk and good, then ChangeShown citing
-    GEN-ALIGN-LEARNS-CHANGE), and the withdrawn call for nominations is asked
-    again. Night 2: the Monk acts first among these characters
-    (zh-wiki-night-order, 其他夜晚), so p1 is woken with the Monk's prompt
-    (TB-DRUNK-ACTS-AS-TOWNSFOLK, "asked exactly as the Townsfolk they think
-    they are would be"), with every player but p1 as an option. D101 and
-    TB-DRUNK-BELIEF-SCOPE (permitted, drunk.3: telling the Drunk they have
-    become another Townsfolk) make this the one way to tell the Drunk so:
-    CharacterOverridden from the Drunk to the Drunk with the new `thinks`,
-    then ShowChange of that Townsfolk, with no character leaving play and so
-    no persistent effect ending. The two refusals are
-    GEN-OVERRIDE-SET-CHARACTER's "with the same `thinks`" and
-    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT's "during a day".
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100),
+    with D93, D95 and D101, from GEN-OVERRIDE-SET-CHARACTER (house rule on
+    D37, D38, D84, D93), GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, TB-DRUNK-ACTS-AS-TOWNSFOLK and the
+    vocabulary; no implementation code was read and the engine was not run.
+    What changed: the earlier version expected keeping p1 the Drunk thinking
+    they are the Chef, on day 1, to be refused (INVALID_INPUT), because
+    making a player "the Drunk thinking they are one, during a day" was
+    refused. The newer decision says such a player "is accepted as that
+    character, and the ability does not act: they are not woken for it", and
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, required: "The change is
+    accepted ... it is not refused"; interactions: the Drunk thinking they
+    are one "is likewise not woken as that Townsfolk". So that step is now an
+    accepted change, shown, followed by the withdrawn call for nominations
+    asked again; the other steps follow from the changed state. The game:
+    six players (3/1/1/1, D75): p1 the Drunk who thinks they are the Soldier
+    (TB-DRUNK-SETUP), p2 Virgin, p3 Mayor, p4 Slayer, p5 Scarlet Woman, p6
+    Imp. Nobody in play has a first-night entry and six players get no
+    Minion or Demon info, so night 1 passes to day 1. Day 1: keeping p1 the
+    Drunk thinking they are the Soldier is refused
+    (GEN-OVERRIDE-SET-CHARACTER, forbidden, "Setting the character the player
+    already has, with the same `thinks`"). Keeping p1 the Drunk thinking they
+    are the Chef (a Townsfolk of the script, no player's character) is
+    accepted: CharacterOverridden drunk to drunk with `thinks: chef`, citing
+    no rule (D93); no character leaves play, so no persistent effect ends;
+    p1 stays drunk (D95); the Imp lives; ShowChange of the Chef and Good,
+    then ChangeShown citing GEN-ALIGN-LEARNS-CHANGE, before anything else
+    (D101: "CharacterOverridden from the Drunk to the Drunk with the new
+    `thinks`, then ShowChange of that Townsfolk"); then the withdrawn call
+    for nominations is asked again (GEN-OVERRIDE-ACT). No ChefLearns is
+    pending. Keeping p1 the Drunk thinking they are the Monk (a Townsfolk of
+    the script, no player's character, not the Chef they now think they are)
+    is accepted the same way, drunk to drunk with `thinks: monk`, shown the
+    Monk and Good. Night 2: the Monk acts first among these characters
+    (zh-wiki-night-order, 其他夜晚, which has no Chef), so p1 is woken with
+    the Monk's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK, "asked exactly as the
+    Townsfolk they think they are would be"), with every player but p1 as an
+    option.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "That an override may change only `thinks` is now stated by GEN-OVERRIDE-SET-CHARACTER, required (D101): \"A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are\"; the forbidden clause's \"with the same `thinks`\" agrees."
-  - "The change is recorded as CharacterOverridden (the entry: \"The change is recorded as CharacterOverridden ... and what the player now thinks they are\"); by D101 this override is also the one way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, permitted), and no other event accompanies it."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists making a player the Drunk thinking they are a first-night Townsfolk during a day as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
+  - "That an override may change only `thinks` is stated by GEN-OVERRIDE-SET-CHARACTER, required (D101): \"A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are\"; the forbidden clause's \"with the same `thinks`\" agrees."
+  - "The change is recorded as CharacterOverridden (the entry: \"The change is recorded as CharacterOverridden ... and what the player now thinks they are\"); by D101 this override is the way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, permitted), and no other event accompanies it."
+  - "The night-2 step shows only the first pending decision; that the Drunk who once thought they were the Chef is never woken as the Chef is not discriminated here, since they think they are the Monk by then. That case is tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act."
   - "The Drunk's Monk prompt as in tb.override.character-made-drunk-monk-protects-nobody: MonkChooses naming p1 as `monk`, a PlayerAction citing TB-MONK-CHOICE."
-  - The refusals' explanations are diagnostic messages, not asserted; only the code is.
+  - The refusal's explanation is a diagnostic message, not asserted; only the code is.
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -78,12 +84,35 @@ steps:
       reason: The Storyteller rules that p1 is the Drunk who thinks they are the Soldier.
       change: { type: SetCharacter, player: p1, character: drunk, thinks: soldier }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: A first-night Townsfolk as the belief, during a day.
+  - note: A first-night Townsfolk as the belief, during a day; accepted (D-rule-first-night-ability-only-at-its-place).
     override:
       reason: The Storyteller rules that p1 is the Drunk who thinks they are the Chef.
       change: { type: SetCharacter, player: p1, character: drunk, thinks: chef }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Only the belief changes; the player is still the Drunk.
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: drunk, to: drunk, thinks: chef }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: chef, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: chef, alignment: Good, life: Alive }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
+  - note: Shown; the call for nominations is asked again, and no Chef decision.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: Only the belief changes again; the player is still the Drunk.
     override:
       reason: The Storyteller rules that p1 is the Drunk who thinks they are the Monk.
       change: { type: SetCharacter, player: p1, character: drunk, thinks: monk }

@@ -1,40 +1,76 @@
 id: tb.override.character-refused-off-script-first-night-drunk
-title: During day 1, an override making a player a character outside the script, a Traveller, a character with a first-night ability, or the Drunk with a missing or illegal belief, is refused and changes nothing
+title: During day 1, an override making a player a character outside the script, a Traveller, the Fortune Teller, or the Drunk with a missing or illegal belief, is refused and changes nothing; making them the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are the Investigator, is accepted and shown, and none of these is woken on night 2
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT]
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE]
 provenance:
   independent: true
   basis: >-
-    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-CHARACTER
-    and GEN-OVERRIDE-ACT (house rules on D37, D38, D84, D93), D84 ("Every
-    character the engine accepts ... and any character a player becomes ... is
-    a character of the script being played") and the vocabulary; no
-    implementation code was read and the engine was not run. Five players
-    (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp;
-    night 1 has begun and ended, and day 1 waits for the call for
-    nominations. Each override below is refused with INVALID_INPUT and changes
-    nothing (GEN-OVERRIDE-ACT, "A refused override changes nothing"):
-    the Zombuul, a character outside Trouble Brewing, and the Scapegoat, a
-    Traveller ("a character outside it, or a Traveller, is refused"); the
-    Washerwoman, Librarian, Investigator and Chef ("Making a player the
-    Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they
-    are one, during night 1 once a decision of the ability of a character
-    after that character's place in the first night's order has been
-    answered, a registration for it and the question whether the Chef was
-    told beforehand included (D100), during a day, or during
-    a later night, is refused"), and the Fortune Teller ("Making a player the
-    Fortune Teller, or the Drunk thinking they are the Fortune Teller, once
-    night 1 has begun (at any point of night 1, during a day, or during a
-    later night) is refused"); the Drunk with no `thinks`, thinking they are the Investigator, the
-    Soldier (p1's character), or the Butler (an Outsider), and the Slayer with
-    a `thinks` ("`thinks` is given exactly when the new character is the
-    Drunk: a Townsfolk of the script that is not another player's character;
-    otherwise the override is refused"); and a player not in the game
-    (GEN-OVERRIDE-ACT, forbidden).
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100),
+    with D84, D93, D95 and D101, from GEN-OVERRIDE-SET-CHARACTER and
+    GEN-OVERRIDE-ACT (house rules on D37, D38, D84, D93),
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE and the vocabulary; no
+    implementation code was read and the engine was not run. What changed:
+    the earlier version expected making p2 the Washerwoman, Librarian,
+    Investigator and Chef, and the Drunk thinking they are the Investigator,
+    on day 1 to be refused (INVALID_INPUT), under GEN-OVERRIDE-SET-CHARACTER's
+    forbidden "during a day ... is refused". The newer decision says such a
+    player "is accepted as that character, and the ability does not act:
+    they are not woken for it"; GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
+    required: "The change is accepted ... it is not refused" and "The
+    ability does not act: the player is not woken for it, neither that night
+    nor on any later night"; interactions: the Drunk thinking they are one
+    "is likewise not woken as that Townsfolk". So those five steps are now
+    accepted changes, kept in this file in their original order; each later
+    step is worked from the state the earlier ones leave, and night 2 is
+    added to show nobody is woken for them. The other refusals are unchanged:
+    the decision names only the Washerwoman, Librarian, Investigator and
+    Chef. The game: five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3
+    Mayor, p4 Scarlet Woman, p5 Imp; nobody has a first-night entry and five
+    players get no Minion or Demon info, so night 1 passes to day 1, which
+    waits for the call for nominations. Refused, changing nothing
+    (GEN-OVERRIDE-ACT, "A refused override changes nothing"): the Zombuul,
+    outside Trouble Brewing, and the Scapegoat, a Traveller ("a character
+    outside it, or a Traveller, is refused"). Accepted, one after the other
+    on p2: Virgin to Washerwoman, to Librarian, to Investigator, to Chef.
+    Each is CharacterOverridden citing no rule (D93) with `thinks` null; the
+    Virgin, Washerwoman, Librarian and Investigator have no persistent effect
+    to end (GEN-OVERRIDE-SET-CHARACTER lists those of the Poisoner, Monk,
+    Butler and Fortune Teller); the Imp lives, so no win; "Before anything
+    else is asked, the player is shown the character they now think they are
+    and their alignment" (ShowChange with the new character and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE); then the withdrawn call for
+    nominations is asked again (GEN-OVERRIDE-ACT), as in
+    tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act.
+    Refused: p2 the Fortune Teller ("Making a player the Fortune Teller ...
+    once night 1 has begun ... is refused"), and p2 the Drunk with no
+    `thinks` ("`thinks` is given exactly when the new character is the
+    Drunk"). Accepted: p2, now the Chef, made the Drunk thinking they are the
+    Investigator (a Townsfolk of the script; nobody's character, since p2
+    has just stopped being the Investigator): CharacterOverridden chef to
+    drunk with `thinks: investigator`; p2 is drunk from then on (D95); the
+    Chef has no persistent effect to end; ShowChange of the Investigator and
+    Good, ChangeShown, the call for nominations asked again. Refused, with p2
+    now the Drunk thinking they are the Investigator: the Drunk thinking
+    they are the Soldier (p1's character) or the Butler (an Outsider) ("a
+    Townsfolk of the script that is not another player's character"), the
+    Slayer with a `thinks`, and a player not in the game (GEN-OVERRIDE-ACT,
+    forbidden). No nominations; night 2 (zh-wiki-night-order, 其他夜晚: of
+    these characters only 小恶魔, and no Washerwoman, Librarian, Investigator
+    or Chef): the Imp's choice is the only thing asked; it attacks the
+    Scarlet Woman p4, who dies (GEN-ABILITY-WORKS-AT-ONCE); nothing else acts
+    and dawn announces p4's death. p2 is never woken, and no
+    WasherwomanLearns, LibrarianLearns, InvestigatorLearns or ChefLearns is
+    pending at any point.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "`zombuul` and `scapegoat` are the script tool's ids for the Zombuul (Bad Moon Rising) and the Scapegoat (a Traveller); either way neither is a non-Traveller character of Trouble Brewing, so the outcome does not depend on the id being exact."
-  - The refusal's explanation (the entry says the first-night refusal "says why") is a diagnostic message, not asserted; only the code is.
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during a day as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
+  - "A player changed again and again on the same day is shown each change in turn; no entry limits how many character overrides a day may hold."
+  - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
+  - "The Scarlet Woman's death changes nothing else: she becomes the Demon only when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), and four players stay alive with the Imp, so no win."
+  - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act; Died and DeathAnnounced are matched without their cited rules."
+  - The refusals' explanations are diagnostic messages, not asserted; only the code is.
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -70,24 +106,112 @@ steps:
       reason: Testing a Traveller.
       change: { type: SetCharacter, player: p2, character: scapegoat }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: First-night characters, once night 1 has begun.
+  - note: First-night characters during a day are accepted (D-rule-first-night-ability-only-at-its-place); the Virgin becomes the Washerwoman.
     override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: washerwoman }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - override:
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: washerwoman, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: washerwoman, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Washerwoman becomes the Librarian.
+    override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: librarian }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - override:
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: washerwoman, to: librarian, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: librarian, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: librarian, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: librarian, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Librarian becomes the Investigator.
+    override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: investigator }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - override:
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: librarian, to: investigator, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: investigator, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: investigator, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: investigator, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Investigator becomes the Chef.
+    override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: chef }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - override:
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: investigator, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: chef, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Fortune Teller is still refused once night 1 has begun.
+    override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: fortuneteller }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
@@ -96,11 +220,32 @@ steps:
       reason: Testing the Drunk without a belief.
       change: { type: SetCharacter, player: p2, character: drunk }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Drunk thinking they are a first-night character.
+  - note: The Drunk thinking they are a first-night character, during a day; accepted (D-rule-first-night-ability-only-at-its-place).
     override:
       reason: Testing the Drunk thinking they are a first-night character.
       change: { type: SetCharacter, player: p2, character: drunk, thinks: investigator }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: chef, to: drunk, thinks: investigator }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: investigator, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: drunk, thinks: investigator, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: investigator, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
   - note: The Drunk thinking they are another player's character.
     override:
       reason: Testing the Drunk thinking they are another player's character.
@@ -121,7 +266,7 @@ steps:
       reason: Testing a player not in the game.
       change: { type: SetCharacter, player: p9, character: slayer }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Nothing changed; the call for nominations is still pending.
+  - note: The refusals changed nothing; the call for nominations is still pending.
     input:
       decision: { rule: GEN-NOM-OPEN }
       answer: { type: OpenNominations }
@@ -131,3 +276,43 @@ steps:
         - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
       pending:
         - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 begins with the Imp; the Drunk thinking they are the Investigator is not woken.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: After the Imp nothing else acts; dawn follows with p2 never woken.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: drunk, thinks: investigator, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Dead }
+          - { player: p5, life: Alive }
