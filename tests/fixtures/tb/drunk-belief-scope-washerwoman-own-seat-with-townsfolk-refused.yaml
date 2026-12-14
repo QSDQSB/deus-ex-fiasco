@@ -1,0 +1,86 @@
+id: tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-refused
+title: The Drunk who thinks they are the Washerwoman is never shown their own seat beside a Townsfolk, and an answer naming it is refused even when it is true
+ruleset: tb
+rules: [TB-DRUNK-BELIEF-SCOPE, TB-WASHERWOMAN-YBD-NOT-IN-PAIR]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from TB-DRUNK-BELIEF-SCOPE,
+    TB-WASHERWOMAN-YBD-NOT-IN-PAIR, TB-DRUNK-FALSE-INFO, TB-WASHERWOMAN-LEARNS,
+    house rule D108 (under D104) and the vocabulary; no implementation code was
+    read and the engine was not run. Six players (3/1/1/1, D75), seats 1 to 6:
+    p1 the Drunk who thinks they are the Washerwoman (no player is the
+    Washerwoman, D56), p2 Soldier, p3 Mayor, p4 Virgin, p5 Scarlet Woman, p6
+    Imp. CloseEyes and Dusk (D70); six players, so no Minion or Demon info; of
+    these characters only the Washerwoman (洗衣妇) has a first-night entry
+    (zh-wiki-night-order, 首个夜晚, D26), so the Drunk is woken with the
+    Washerwoman's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK). D108 (the owner,
+    2026-12-13): the holder is never one of the two players shown, "neither
+    marked nor WRONG, whether or not they are drunk or poisoned, and the Drunk
+    who thinks they are one of them included"; its one exception is a sober
+    Washerwoman who is the only Townsfolk, and p1 is neither sober nor the
+    Washerwoman, and p2, p3, p4 are Townsfolk. TB-DRUNK-BELIEF-SCOPE, forbidden
+    (a pair "that includes their own seat, marked or WRONG, with any character,
+    true information included"), and TB-WASHERWOMAN-YBD-NOT-IN-PAIR, forbidden,
+    refused with INVALID_INPUT (D104: state unchanged). So refused: p2 marked
+    as the Soldier with p1 WRONG ("you or 2 is the Soldier", true); p1 marked
+    as the Soldier with p2 WRONG. Accepted: p2 as the Soldier with p3 WRONG
+    (true), recorded as shown; dawn follows with nobody dead.
+    Revised 2026-12-14 by the fixture-author agent: this fixture was
+    tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-accepted, which
+    rested on D99 ("The Washerwoman, whose character is a Townsfolk, is
+    unaffected") and accepted p2 as the Soldier with p1 WRONG. D108 supersedes
+    D99 in scope and forbids the holder's own seat beside a Townsfolk too, so
+    that answer is now refused and the accepted pair leaves p1 out.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The options of the Drunk's WasherwomanLearns prompt are not asserted (their order is fixed by no source); that p1 is never offered is shown in tb.washerwoman-ybd-drunk-thinks-washerwoman-not-in-pair. This fixture checks the refusals and the acceptance."
+  - "The Drunk's prompt and event name p1 as `washerwoman` (vocabulary/drunk.rs). Its decision kind and cited rules are not asserted."
+  - "Dawn and NobodyDiedAnnounced as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: soldier, p3: mayor, p4: virgin, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: washerwoman }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p1 }
+  - note: '"You or 2 is the Soldier": true, the Drunk''s own seat as WRONG beside a Townsfolk, refused (D108).'
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p2, wrong: p1, character: soldier } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The same pair with the Drunk's own seat marked is refused too (D108).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p2, character: soldier } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A true pair without the Drunk's seat is accepted; then dawn.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p2, wrong: p3, character: soldier } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p2, wrong: p3, character: soldier } }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
