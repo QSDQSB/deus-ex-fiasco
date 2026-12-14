@@ -1018,6 +1018,10 @@ fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
     }
 }
 
+/// Why the engine stops on a second alive Imp at night (TB-IMP-CHOICE): not
+/// implemented.
+const SECOND_IMP: &str = "A second alive Imp at night is not implemented. Storyteller, decide. / 夜晚有第二名存活的小恶魔尚未实现。请说书人裁定。";
+
 /// The Imp's choice of any player, alive or dead, themself included
 /// (TB-IMP-CHOICE), then what the attack does (TB-IMP-KILLS).
 fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
@@ -1030,6 +1034,14 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
         return None;
     }
     let Some((attacker, target)) = &state.attack else {
+        // Which of two alive Imps acts is not settled: stop before asking
+        // either (TB-IMP-CHOICE, an implementation gap; reached by override).
+        let waiting = |p: &PlayerState| state.new_imp.as_ref().is_some_and(|(new, _)| new == &p.id);
+        if state.players.iter().any(|p| {
+            p.id != imp.id && p.life == Life::Alive && p.wakes_as() == "imp" && !waiting(p)
+        }) {
+            return Some(unsupported(Some("TB-IMP-CHOICE"), SECOND_IMP));
+        }
         return Some(ask(
             DecisionKind::PlayerAction,
             Owner::Player {
@@ -1043,10 +1055,7 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
         ));
     };
     if attacker != &imp.id {
-        return Some(unsupported(
-            Some("TB-IMP-CHOICE"),
-            "A second alive Imp at night is not implemented. Storyteller, decide. / 夜晚有第二名存活的小恶魔尚未实现。请说书人裁定。",
-        ));
+        return Some(unsupported(Some("TB-IMP-CHOICE"), SECOND_IMP));
     }
     let Some(target) = state.player(target) else {
         return Some(unsupported(
@@ -2631,12 +2640,52 @@ fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     }
 }
 
-/// Why a RecordRuling is refused until GEN-ST-KEEP-RULING is implemented.
-const RULING_NOT_YET: &str = "Recording a ruling is not implemented yet (GEN-ST-KEEP-RULING). / 尚未实现记录裁定（GEN-ST-KEEP-RULING）。";
+/// GEN-ST-KEEP-RULING (D-arch-storyteller-rulings-recorded): the Storyteller's
+/// ruling, recorded only while the engine is stopped on `rule`, as one event
+/// citing no rule that changes nothing else; the engine stops again on the
+/// same gap. The caller has already refused it after a win.
+fn record_ruling(
+    state: &State,
+    status: Status,
+    rule: &str,
+    question: &str,
+    ruling: &str,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let stopped_on = match (status, Tb::step(state)) {
+        (Status::Blocked, Step::Unsupported { rule: Some(at), .. }) => Some(at),
+        (
+            Status::Blocked,
+            Step::Unsupported { rule: None, .. }
+            | Step::Commit(_)
+            | Step::Suspend(_)
+            | Step::Terminal(_),
+        )
+        | (Status::Suspended | Status::Terminal, _) => None,
+    };
+    if stopped_on.as_ref().is_none_or(|at| at.as_str() != rule) {
+        return Err(alloc::format!(
+            "A ruling is recorded only while the engine is stopped on the rule it names, and it is not stopped on {rule} (GEN-ST-KEEP-RULING). / 只有在引擎于所指规则处中止时才能记录裁定，而引擎并未中止于 {rule}（GEN-ST-KEEP-RULING）。"
+        ));
+    }
+    if question.trim().is_empty() || ruling.trim().is_empty() {
+        return Err(String::from(
+            "A ruling needs both its question and the ruling (GEN-ST-KEEP-RULING). / 裁定需要同时给出问题与裁定内容（GEN-ST-KEEP-RULING）。",
+        ));
+    }
+    Ok(vec![changed(OverrideEvent::Ruled {
+        rule: String::from(rule),
+        question: String::from(question),
+        ruling: String::from(ruling),
+    })])
+}
 
 /// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
 /// what the rules require of the changed state; or why it is refused.
-fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, String> {
+fn overridden(
+    state: &State,
+    status: Status,
+    change: &Change,
+) -> Result<Vec<EventDraft<Event>>, String> {
     let refuse = |message: &str| Err(String::from(message));
     if state.won.is_some() {
         return refuse(
@@ -2649,9 +2698,12 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
         | Change::SetLife { player, .. }
         | Change::SetPoisoned { player, .. }
         | Change::SetProtected { player, .. } => player,
-        // Registered (GEN-ST-KEEP-RULING) but not yet implemented: refused,
-        // so that nothing is recorded until the rule exists.
-        Change::RecordRuling { .. } => return refuse(RULING_NOT_YET),
+        // A ruling names no player (GEN-ST-KEEP-RULING).
+        Change::RecordRuling {
+            rule,
+            question,
+            ruling,
+        } => return record_ruling(state, status, rule, question, ruling),
     };
     let Some(player) = state.player(id) else {
         return Err(alloc::format!(
@@ -2764,7 +2816,11 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
                 protected: *protected,
             })])
         }
-        Change::RecordRuling { .. } => refuse(RULING_NOT_YET),
+        Change::RecordRuling {
+            rule,
+            question,
+            ruling,
+        } => record_ruling(state, status, rule, question, ruling),
     }
 }
 
@@ -4076,10 +4132,10 @@ impl Ruleset for Tb {
 
     fn manual_override(
         state: &State,
-        _status: Status,
+        status: Status,
         change: &Change,
     ) -> Result<Vec<EventDraft<Event>>, String> {
-        overridden(state, change)
+        overridden(state, status, change)
     }
 
     fn view(state: &State) -> View {
