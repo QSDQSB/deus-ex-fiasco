@@ -409,16 +409,27 @@ mod tests {
 
     #[test]
     fn an_unresolved_rule_keeps_the_row_waiting() {
-        let (_, report) = real();
+        let (real_suite, report) = real();
         let unresolved = ledger_row(RuleStatus::UnresolvedRuling, FixtureResult::Untested);
         assert_eq!(step_of(&[&unresolved], &|_| false, 0), Step::FindingsRuled);
-        let mut suite = Suite::default();
+        // The real decisions are checked against the suite, so it keeps the
+        // real rules and their rows; only the Chef's are replaced by the one here.
+        let mut suite = Suite {
+            rules: real_suite
+                .rules
+                .into_iter()
+                .filter(|(file, _)| !file.ends_with("rules/tb/chef.yaml"))
+                .collect(),
+            ..Suite::default()
+        };
+        let kept: Vec<String> = suite.rules.iter().map(|(_, r)| r.id.clone()).collect();
         suite.rules.push(rule(
             "specs/ruleset-registry/rules/tb/chef.yaml",
             "UNRESOLVED_RULING",
         ));
         let mut report = report;
-        report.rows = vec![unresolved];
+        report.rows.retain(|row| kept.contains(&row.id));
+        report.rows.push(unresolved);
         let found = rows(&root(), &suite, &report, "B/").expect("rows");
         let chef = found.iter().find(|r| r.id == "chef").expect("chef");
         assert!(chef.waiting_on_owner);

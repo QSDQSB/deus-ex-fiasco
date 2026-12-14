@@ -383,30 +383,29 @@
 
 - id: GEN-EXEC-THRESHOLD-CHANGES-MID-DAY
   ruleset: tb
-  title: Whether an earlier vote today meets the threshold again when the number of alive players changes mid-day is not settled
+  title: Each vote is judged once against half the players alive when it is tallied; a later death or revival that day does not change it
   source:
-    ref: en-wiki-glossary
-    locator: "Execution"
-    quote: "A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player."
-  sourceZh:
-    ref: zh-wiki-glossary
-    locator: "处决"
-    quote: "在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。"
+    houseRule: D-rule-threshold-counted-at-tally, the owner, 2026-12-14
   timing: >-
-    During a day, after at least one vote has been tallied (GEN-EXEC-ABOUT-TO-DIE),
-    when a player dies or is revived (for example the Slayer kills the Imp and
-    the Scarlet Woman becomes the Imp) so that half the alive players, rounded
-    up, changes.
+    During a day, once at least one vote has been tallied
+    (GEN-EXEC-ABOUT-TO-DIE), when a player dies or is revived (for example the
+    Slayer kills the Imp and the Scarlet Woman becomes the Imp) so that half the
+    alive players, rounded up, changes; and at every vote tallied after it that
+    day.
   required:
-    - Where the change would make an earlier vote today meet the threshold when it did not, or no longer meet it when it did, the engine stops and the Storyteller decides.
-  adjudication:
-    - "Whether \"half the number of alive players\" (\"当前存活玩家数量一半\") is counted when the vote was tallied or again later, for example when nominations close; so whether an earlier nominee is now, or is no longer, about to die."
-  unresolved: >-
-    Neither glossary says when the number of alive players is counted, and no
-    pinned passage covers a death between votes on the same day. Raised by a
-    fixture author (M2-11 fixture round, 2026-12-13). The engine stops
-    (Step::Unsupported) only where the answer would change an outcome.
-  status: UNRESOLVED_RULING
+    - A vote meets the threshold or not once, when it is tallied, against the players alive at that moment; that judgement stands for the rest of the day.
+    - A player who dies or is revived after a vote was tallied does not make that nominee about to die if the vote did not meet the threshold, and does not stop the player about to die from being so.
+    - A later vote that day is judged against the players alive when it is tallied, and makes its nominee about to die only with more votes than every other player nominated today, earlier nominees included whether or not their vote met the threshold (GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-TIE).
+    - The day goes on without a stop or a question to the Storyteller about the changed number of alive players.
+  forbidden:
+    - Judging an earlier vote today again against the players alive at a later moment, such as a later tally, the close of nominations or the end of the day.
+    - Making an earlier nominee about to die, or stopping the player about to die from being so, because a player died or was revived after that vote was tallied.
+    - Stopping the engine, or asking the Storyteller, because the number of alive players changed after a vote today.
+  interactions:
+    - GEN-EXEC-ABOUT-TO-DIE says what the threshold is; this rule says when its "half the alive players" is counted. Its comparison with every other player nominated today is unchanged and uses the vote counts as tallied.
+    - GEN-EXEC-TIE is decided by the vote counts alone, so a death or revival neither makes nor breaks a tie; a later nominee must still beat the tied count, and meet half the players alive at its own tally.
+    - "Neither glossary says when \"half the number of alive players\" is counted, and no pinned passage covers a death between votes on the same day (en-wiki-glossary, Execution, \"A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player.\"; zh-wiki-glossary, 处决, \"在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。\"). Raised by a fixture author (M2-11 fixture round, 2026-12-13); this local ruling settles it, and is not an official rule."
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXILE-THRESHOLD

@@ -1,0 +1,129 @@
+id: tb.exec-threshold-at-tally-slayer-death-during-vote-counted-at-tally
+title: The Slayer kills the Imp during a vote; the vote is judged against the 4 alive at its tally, 2 votes make the nominee about to die, and they are executed at the close
+ruleset: tb
+rules: [GEN-EXEC-THRESHOLD-CHANGES-MID-DAY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the house rule
+    GEN-EXEC-THRESHOLD-CHANGES-MID-DAY and its decision
+    D-rule-threshold-counted-at-tally ("Each vote is judged once, against half
+    the players alive when that vote is tallied"), with GEN-EXEC-ABOUT-TO-DIE,
+    GEN-EXEC-AT-CLOSE, GEN-EXEC-KILLS, GEN-EXEC-ANNOUNCED, GEN-EXEC-ENDS-DAY,
+    TB-SLAYER-KILLS-DEMON, TB-SCARLETWOMAN-BECOMES-DEMON and the vocabulary;
+    also D61 (seating), D71, D77 ("A shot is accepted ... during a vote") and
+    D81 (a shot answers the pending day decision, RecordVote included). No
+    implementation code was read and the engine was not run. Five players: p1
+    Slayer, p2 Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp; nobody acts on
+    night 1. Day 1: p1 nominates p2 with five alive, and while the vote is
+    under way p1 shoots the Imp p5, who dies; five were alive, so the Scarlet
+    Woman becomes the Imp and the game goes on (events as in
+    tb.scarletwoman.told-new-demon-after-slayer-kill). The vote on p2 has not
+    been tallied, so it is judged at its tally against the four then alive
+    (entry, required, first bullet, "when it is tallied, against the players
+    alive at that moment"), not against the five alive at the nomination:
+    half of four is 2. p3 and p4 vote: 2 votes, needed 2, and nobody else was
+    nominated today, so p2 is about to die with 2 (GEN-EXEC-ABOUT-TO-DIE). At
+    the close p2 is executed (GEN-EXEC-AT-CLOSE), dies (GEN-EXEC-KILLS; the
+    Soldier is safe only from the Demon), the execution is announced and the
+    day ends (GEN-EXEC-ENDS-DAY). Three remain alive, among them the new Imp
+    p4, so nobody wins.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The shot's events and their order are those of tb.scarletwoman.told-new-demon-after-slayer-kill; Died and DeathAnnounced are matched without their rules."
+  - "Not settled by D77 or D81, which say only that a shot that changes nothing leaves the same decision asked again: after a shot during a vote that kills the Demon without ending the game, the vote is still under way and RecordVote is asked again for the same nominee, with may_vote still every player, since the dead p5 keeps a vote token (voting.rs, GEN-DEATH-ONE-VOTE). If the reviewer finds the vote is ended or restarted instead, this fixture's later steps do not hold."
+  - "The VoteTallied and AboutToDie after the death are matched without their rules: the house rule may be cited beside GEN-VOTE-COUNT or GEN-EXEC-ABOUT-TO-DIE, and neither the entry nor the vocabulary says which."
+  - "NominationsOpen lists alive players who have not nominated today as nominators and players not yet nominated today, alive or dead, as nominees, in seat order. The close's events cite their rules as in tb.executions-about-to-die-executed-dies-and-day-ends."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2, may_vote: [p1, p2, p3, p4, p5] } }
+      view: { alive: 5, votes_needed: 3, block: null }
+  - note: During the vote the Slayer kills the Imp; the Scarlet Woman becomes the Imp and the vote is still waiting.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: DeathAnnounced, player: p5 } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2, may_vote: [p1, p2, p3, p4, p5] } }
+      view: { alive: 4, votes_needed: 2, block: null }
+  - note: Tallied with four alive, 2 votes meet the threshold; p2 is about to die.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: VoteTallied, nominee: p2, voters: [p3, p4], votes: 2, needed: 2 }
+        - event: { type: AboutToDie, player: p2, votes: 2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4], nominees: [p1, p3, p4, p5] } }
+      view: { alive: 4, votes_needed: 2, block: { player: p2, votes: 2 } }
+  - note: At the close p2 is executed and dies; the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        alive: 3
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Dead }
