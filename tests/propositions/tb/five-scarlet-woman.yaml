@@ -1,0 +1,635 @@
+# five-scarlet-woman.json: five players at seats 1 to 5, 78 log entries (seq 0 to 77), so the state version
+# is 78 and the present is the moment after entry 77. Worked from the setup and the log's events:
+#
+#   p1  ravenkeeper  Townsfolk  Good  dead   Died, seq 38 (died in the Mayor's place, MayorDeathRedirected seq 37)
+#   p2  imp          Demon      Evil  alive  set up as the scarletwoman; ScarletWomanBecameDemon, seq 23
+#   p3  librarian    Townsfolk  Good  dead   Died, seq 73 (the Imp's attack of night 3)
+#   p4  mayor        Townsfolk  Good  alive  attacked in night 2; the death was redirected, "the Mayor stays alive"
+#   p5  imp          Demon      Evil  dead   Died, seq 22 (executed on day 1)
+#
+# ScarletWomanBecameDemon (scarletwoman.rs): the Scarlet Woman's "character became demon, the Demon that
+# died ... A change of character only; her alignment is unchanged". So p2 is the Imp now and still Evil. No
+# event changes p5's character: the dead p5 is still the Imp. p5 is executed again at seq 64 while dead
+# (ExecutionAnnounced died: false): not a death.
+
+id: prop.tb.five-scarlet-woman.present
+title: 'Trouble Brewing, five players, the Scarlet Woman became the Demon: the present'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand, without reading or running the adapter or the evaluator, from the recording
+    tests/propositions/tb/recordings/five-scarlet-woman.json, specs/phase2/integration-contract.md §7
+    (actual character, alignment and life at the present are the ones the player has now, not always the
+    setup's; typeOf on basis actual is the script's type of the actual character; earlier entries, dawn N
+    and dusk N are not held; perceived character and apparent life are not held; no fact or group is
+    supplied; entry stateVersion - 1 is the present), specs/phase2/proposition-language.md §2.1, §4, §5.2
+    to §5.7, §6 and §7, and specs/phase2/testing.md ("Fixtures about a recorded game"). The present was
+    derived from the setup (p1 ravenkeeper, p2 scarletwoman, p3 librarian, p4 mayor, p5 imp) and the log's
+    events as the vocabulary's doc comments define them (crates/rulesets/src/tb/vocabulary/death.rs,
+    scarletwoman.rs, mayor.rs, executions.rs, overrides.rs): Died for p5 at seq 22;
+    ScarletWomanBecameDemon for p2 with demon imp at seq 23 (a change of character only);
+    MayorDeathRedirected from p4 to p1 at seq 37 and Died for p1 at seq 38; Died for p3 at seq 73; no Died
+    for p2 or p4; no Revived, no CharacterOverridden and no AlignmentOverridden anywhere in the log.
+    Character types are those of GEN-TYPE-TB-CHARACTERS and starting alignments those of
+    GEN-TYPE-STARTING-ALIGNMENT (specs/ruleset-registry/rules/general/character-types.yaml): the Scarlet
+    Woman is a Minion and started Evil. The log has 78 entries, so the state version is 78.
+assumptions:
+  - >-
+    A player is dead exactly when the log holds a Died event for them and no later Revived; a player's
+    character and alignment are the setup's unless an event of the log says they changed.
+  - >-
+    The dead p5 is still the Imp: ScarletWomanBecameDemon changes p2's character only, and no event of the
+    log changes p5's. The cases p5-is-still-the-imp, two-players-are-the-imp and every-demon-is-alive rest
+    on this; the others do not.
+  - >-
+    Alignment has not changed because no event says so, and for p2 because the doc comment of
+    ScarletWomanBecameDemon says it is unchanged: each player has the starting alignment of their setup
+    character.
+  - >-
+    A character is named in a proposition by the ruleset's own id, as the recording writes it (imp,
+    scarletwoman, mayor).
+  - >-
+    When the moment of a lookup is not resolved, the fact is not asked, so the lookup has the moment's
+    issue only (§5.2, §5.3).
+game: recordings/five-scarlet-woman.json
+cases:
+
+  # --- The changed character --------------------------------------------------------------------------------
+
+  # p2's character became the Imp at seq 23. The setup says scarletwoman.
+  - name: p2-is-the-imp-now
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: character, id: imp }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual character of player p2 now) = the character imp'
+        zh: '(玩家 p2 当前的实际角色) = 角色 imp'
+
+  - name: p2-is-no-longer-the-scarlet-woman
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: character, id: scarletwoman }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The type follows the actual character now: Demon, not Minion.
+  - name: p2-is-a-demon-now
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  - name: p2-is-no-longer-a-minion
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: characterType, value: Minion }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # Started Evil as the Scarlet Woman; the alignment is unchanged.
+  - name: p2-is-still-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the actual alignment of player p2 now) = evil', zh: '(玩家 p2 当前的实际阵营) = 邪恶' }
+
+  # Becoming the Demon did not make p2 good.
+  - name: p2-is-good
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: alignment, value: Good }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p2 has no Died event.
+  - name: the-new-demon-is-alive
+    proposition: { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p5 died at seq 22.
+  - name: the-first-imp-is-dead
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # No event changes p5's character (see assumptions).
+  - name: p5-is-still-the-imp
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+      right: { op: character, id: imp }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- Life -------------------------------------------------------------------------------------------------
+
+  # The Imp attacked the Mayor in night 2 (seq 34) and the Storyteller chose a substitute: the Mayor stays
+  # alive (MayorDeathRedirected, seq 37) and has no Died event. An attack is not a death.
+  - name: the-mayor-is-alive
+    proposition: { op: alive, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p1 died in the Mayor's place at seq 38.
+  - name: the-ravenkeeper-is-dead
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p3 died at seq 73.
+  - name: the-librarian-is-dead
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The living are p2 and p4.
+  - name: two-players-are-alive
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  - name: the-living-are-exactly-p2-and-p4
+    proposition:
+      op: and
+      of:
+        - op: forAll
+          var: a
+          in: { op: players, ids: [p2, p4] }
+          where: { op: alive, player: { op: var, name: a }, basis: actual, at: now }
+        - op: forAll
+          var: b
+          in:
+            op: filter
+            var: z
+            in: { op: allPlayers }
+            where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+          where: { op: in, player: { op: var, name: b }, set: { op: players, ids: [p2, p4] } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Townsfolk: p1, p3, p4. Dead among them: p1 and p3.
+  - name: two-dead-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: characterType, value: Townsfolk }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- Compositions over the present ------------------------------------------------------------------------
+
+  # Nobody's character is the Scarlet Woman any more.
+  - name: somebody-is-the-scarlet-woman
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: character, id: scarletwoman }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The only Minion of the setup is now the Imp: the count of Minions is 0.
+  - name: no-minions
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+      right: { op: int, value: 0 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p2 and p5.
+  - name: two-players-are-the-imp
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: character, id: imp }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p2 is a Demon and alive. From the setup the only Demon is p5; with the deaths and without the change of
+  # character there would be no living Demon.
+  - name: a-demon-is-alive
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The living Demons are {p2}: every one of them is p2.
+  - name: the-living-demon-is-p2
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: d
+        in: { op: allPlayers }
+        where:
+          op: and
+          of:
+            - op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+            - { op: alive, player: { op: var, name: d }, basis: actual, at: now }
+      where: { op: compare, cmp: eq, left: { op: var, name: x }, right: { op: player, id: p2 } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p5 is not among the living Demons: p5 is dead.
+  - name: p5-is-a-living-demon
+    proposition:
+      op: in
+      player: { op: player, id: p5 }
+      set:
+        op: filter
+        var: d
+        in: { op: allPlayers }
+        where:
+          op: and
+          of:
+            - op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+            - { op: alive, player: { op: var, name: d }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The Demons are p2 and p5, and p5 is dead.
+  - name: every-demon-is-alive
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: d
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+      where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # Evil: p2 and p5 (two). Evil and alive: p2 (one).
+  - name: two-evil-players-one-alive
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left:
+            op: count
+            of:
+              op: filter
+              var: a
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+          right: { op: int, value: 2 }
+        - op: compare
+          cmp: eq
+          left:
+            op: count
+            of:
+              op: filter
+              var: b
+              in: { op: allPlayers }
+              where:
+                op: and
+                of:
+                  - op: compare
+                    cmp: eq
+                    left: { op: alignmentOf, player: { op: var, name: b }, basis: actual, at: now }
+                    right: { op: alignment, value: Evil }
+                  - { op: alive, player: { op: var, name: b }, basis: actual, at: now }
+          right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- Seats --------------------------------------------------------------------------------------------------
+
+  # The living p2 and p4: positions 1 and 3, min(2, 5 - 2) = 2.
+  - name: the-two-living-players-sit-two-apart
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p2 }, b: { op: player, id: p4 } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The neighbours of p2 are p1 and p3, both dead. From the setup both would be alive.
+  - name: the-new-demon-has-a-living-neighbour
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: seatDistance, a: { op: var, name: x }, b: { op: player, id: p2 } }
+            right: { op: int, value: 1 }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The neighbours of the dead p5 are p4 (alive) and p1 (dead; positions 4 and 0, min(4, 1) = 1).
+  - name: the-first-imp-has-a-living-neighbour
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: seatDistance, a: { op: var, name: x }, b: { op: player, id: p5 } }
+            right: { op: int, value: 1 }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Seats 2 and 4: the sum is 6.
+  - name: the-seats-of-the-living-sum-to-6
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 6 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The least seat of a dead player: the dead are p1, p3, p5, so 1.
+  - name: the-lowest-dead-seat-is-1
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: z }, basis: actual, at: now } }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- What is not held -------------------------------------------------------------------------------------
+
+  # Entry 77 is stateVersion - 1, the present: p2 is a Demon there, as now.
+  - name: p2-is-a-demon-as-of-the-last-entry
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: { entry: 77 } }
+      right: { op: characterType, value: Demon }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { entry: 77 }, entry: 77 }] }
+
+  # Entry 73 is the last entry of the other five-player recordings, and here an earlier one (p3's death).
+  # It is below stateVersion - 1 = 77: not held.
+  - name: entry-73-is-history-here
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { entry: 73 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 73 } }], absorbed: [] }
+
+  # Entry 22 is p5's death, just before the Scarlet Woman changed (seq 23): not held. Neither the setup's
+  # answer nor the present's is given.
+  - name: p2-was-a-minion-before-the-change
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: { entry: 22 } }
+      right: { op: characterType, value: Minion }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 22 } }]
+      absorbed: []
+      moments: []
+
+  # Entry 78 is at the state version.
+  - name: the-entry-at-the-state-version-is-not-reached
+    proposition: { op: alive, player: { op: player, id: p2 }, basis: actual, at: { entry: 78 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 78 } }]
+      absorbed: []
+
+  # dawn 1 and dusk 2 (the log's Dawn of night 1 is seq 6, its Dusk of night 2 seq 28): not held. Two
+  # different time references are two issues.
+  - name: p5-was-alive-at-dawn-1-and-dead-at-dusk-2
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p5 }, basis: actual, at: { dawn: 1 } }
+        - { op: not, of: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { dusk: 2 } } }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 1 } }
+        - { code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 2 } }
+      absorbed: []
+
+  # A day far in the future: history the context does not hold (§7), not MOMENT_NOT_REACHED.
+  - name: a-far-dawn-is-not-held
+    proposition: { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dawn: 40 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 40 } }], absorbed: [] }
+
+  # p2 was shown the Imp token (ScarletWomanShownDemon, seq 31). Perceived character is still not held (G6).
+  - name: what-the-new-demon-thinks-they-are-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: perceived, at: now }
+      right: { op: character, id: imp }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # Every player's apparent life is not held: five issues, one per player (§6: the player is part of the
+  # issue's identity). forAll is the and of five UNKNOWN operands.
+  - name: everyone-appears-alive
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where: { op: alive, player: { op: var, name: x }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }
+      absorbed: []
+
+  # No fact is supplied, though the log holds the redirected death the name describes.
+  - name: a-fact-by-name-is-not-supplied
+    proposition: { op: fact, name: the-mayor-was-attacked }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: the-mayor-was-attacked }]
+      absorbed: []
+
+  # No group is supplied. Per player: not (UNKNOWN membership) or (seat >= 1), and the where is TRUE for
+  # everyone, so every operand is TRUE: TRUE, with the missing group absorbed.
+  - name: everyone-in-a-group-not-supplied-has-a-seat
+    proposition:
+      op: forAll
+      var: x
+      in: { op: group, name: voted-on-day-2 }
+      where: { op: compare, cmp: ge, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 1 } }
+    expect: { verdict: "TRUE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-on-day-2 }] }
+
+  # Per player: not (UNKNOWN membership) or (alive now). For the living p2 and p4 the operand is TRUE; for
+  # the dead p1, p3, p5 it is UNKNOWN or FALSE, UNKNOWN. The and is UNKNOWN on the one issue of the group.
+  - name: everyone-in-a-group-not-supplied-is-alive
+    proposition:
+      op: forAll
+      var: x
+      in: { op: group, name: voted-on-day-2 }
+      where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-on-day-2 }]
+      absorbed: []
+
+  # TRUE or UNKNOWN is TRUE: p2 is the Imp now. The perceived lookup is absorbed. From the setup the first
+  # operand would be FALSE and the verdict UNKNOWN.
+  - name: p2-is-the-imp-or-thinks-so
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+          right: { op: character, id: imp }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p2 }, basis: perceived, at: now }
+          right: { op: character, id: imp }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: perceivedCharacter, at: now }]
+
+  # FALSE and UNKNOWN is FALSE: p2 is not the Scarlet Woman now. The history lookup is absorbed. From the
+  # setup the first operand would be TRUE and the verdict UNKNOWN.
+  - name: p2-is-the-scarlet-woman-and-p5-was-alive-at-dawn-1
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+          right: { op: character, id: scarletwoman }
+        - { op: alive, player: { op: player, id: p5 }, basis: actual, at: { dawn: 1 } }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 1 } }]
+
+  # TRUE and UNKNOWN is UNKNOWN: the Mayor is alive now.
+  - name: the-mayor-is-alive-and-was-alive-at-dusk-2
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p4 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dusk: 2 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 2 } }]
+      absorbed: []
+
+  # --- Refused ------------------------------------------------------------------------------------------------
+
+  # The Ravenkeeper learned p3's character in night 2 (seq 47), but the context has no determination.
+  - name: registered-character-names-no-determination
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: { registered: { for: ravenkeeper-n2 } } }
+      right: { op: character, id: librarian }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  # The Gunslinger is one of the script's Travellers (GEN-TYPE-TB-CHARACTERS): not in the vocabulary.
+  - name: a-traveller-is-not-in-the-vocabulary
+    proposition:
+      op: compare
+      cmp: ne
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: character, id: gunslinger }
+    expect: { invalid: [UNKNOWN_CHARACTER] }

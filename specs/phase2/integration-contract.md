@@ -84,7 +84,7 @@ Built at stage P2.2: `crates/game-context`, type `TbContext`. This section is it
 | Apparent life | Not held (G7), and not copied from actual life |
 | A fact or a group by name | None supplied (G9) |
 
-"Not held" is the context answering `Unavailable`, which the evaluator reports as `UNKNOWN` with `MISSING_FACT` for a fact about a player and `HISTORY_UNAVAILABLE` for a moment; an entry not reached is `UNDEFINED` with `MOMENT_NOT_REACHED`; a fact or group not supplied is `UNKNOWN` with `MISSING_EXTERNAL_FACT` or `MISSING_GROUP` (`proposition-language.md` §5, §6). None of these is ever answered with a value.
+"Not held" is the context answering `Unavailable`, which the evaluator reports as `UNKNOWN` with `MISSING_FACT` for a fact about a player and `HISTORY_UNAVAILABLE` for a moment. The moment is resolved first (`proposition-language.md` §5.2), so a lookup at an earlier entry, a `dawn` or a `dusk` gives `HISTORY_UNAVAILABLE` alone, whatever fact it asked for, and the fact is not asked; an entry not reached is `UNDEFINED` with `MOMENT_NOT_REACHED`; a fact or group not supplied is `UNKNOWN` with `MISSING_EXTERNAL_FACT` or `MISSING_GROUP` (`proposition-language.md` §5, §6). None of these is ever answered with a value.
 
 `typeOf` on basis `actual` at the present is the script's type of the actual character (`proposition-language.md` §5.3).
 

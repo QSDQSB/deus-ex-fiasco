@@ -41,7 +41,7 @@ cases:
       issues: []                     # optional: the result's issues
       absorbed: []                   # optional: the result's absorbed issues
       moments: []                    # optional: each resolved time reference, as { at: { dawn: 1 }, entry: 4 }
-      rendering:                     # optional: the canonical rendering, exactly
+      rendering:                     # optional: the canonical rendering, exactly; both languages
         en: "..."
         zh: "..."
   - name: names-a-player-who-is-not-there

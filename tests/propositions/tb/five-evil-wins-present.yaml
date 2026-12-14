@@ -1,0 +1,567 @@
+# five-evil-wins.json: five players at seats 1 to 5, 74 log entries (seq 0 to 73), so the state version is 74
+# and the present is the moment after entry 73. Worked from the setup and the log's events:
+#
+#   p1  imp           Demon      Evil  alive
+#   p2  virgin        Townsfolk  Good  dead   Died, seq 34 (the Imp's attack of night 2)
+#   p3  slayer        Townsfolk  Good  alive
+#   p4  mayor         Townsfolk  Good  dead   Died, seq 69 (the Imp's attack of night 3; the answer was MayorDies)
+#   p5  scarletwoman  Minion     Evil  dead   Died, seq 25 (executed on day 1)
+#
+# No event changes a character or an alignment, and none revives anyone. p5 is executed a second time at seq
+# 58 while already dead (ExecutionAnnounced died: false, seq 59): an execution, not a death.
+
+id: prop.tb.five-evil-wins.present
+title: 'Trouble Brewing, five players, evil has won: who is alive, what and where they are, now'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand, without reading or running the adapter or the evaluator, from the recording
+    tests/propositions/tb/recordings/five-evil-wins.json, specs/phase2/integration-contract.md §7 (the
+    present is the moment after the last entry; actual character, alignment and life are what the game
+    shows now), specs/phase2/proposition-language.md §2.1, §5.3, §5.4 (seatOf, seatDistance, count, sum,
+    min, max, EMPTY_AGGREGATE), §5.6, §5.7 and §7, and specs/phase2/testing.md ("Fixtures about a recorded
+    game"). The present was derived from the setup (p1 imp, p2 virgin, p3 slayer, p4 mayor, p5
+    scarletwoman) and the log's events as the vocabulary's doc comments define them
+    (crates/rulesets/src/tb/vocabulary/death.rs, executions.rs, mayor.rs, imp.rs, scarletwoman.rs,
+    overrides.rs): Died for p5 at seq 25, for p2 at seq 34 and for p4 at seq 69; no Revived, no
+    BecameTheImp, no ScarletWomanBecameDemon, no CharacterOverridden and no AlignmentOverridden anywhere in
+    the log. Character types are those of GEN-TYPE-TB-CHARACTERS and starting alignments those of
+    GEN-TYPE-STARTING-ALIGNMENT (specs/ruleset-registry/rules/general/character-types.yaml). Seats are the
+    config's: p1 to p5 at seats 1 to 5.
+assumptions:
+  - >-
+    A player is dead exactly when the log holds a Died event for them and no later Revived; a player's
+    character and alignment are the setup's unless an event of the log says they changed. The log is the
+    game's whole history, so its present is the fold of these events.
+  - >-
+    Alignment has not changed because no event says so: each player has the starting alignment of their
+    setup character (Townsfolk and Outsiders Good, Minions and the Demon Evil).
+  - >-
+    A character is named in a proposition by the ruleset's own id, as the recording's setup writes it
+    (imp, scarletwoman, virgin). integration-contract.md §4 calls the conversion a plain mapping of names
+    and does not list the ids.
+game: recordings/five-evil-wins.json
+cases:
+
+  # p1, the Imp, never has a Died event.
+  - name: the-imp-is-alive
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: 'player p1 is actually alive now', zh: '玩家 p1 当前实际存活' }
+
+  # p3, the Slayer, never has a Died event.
+  - name: the-slayer-is-alive
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p2 died at seq 34. A context that read the setup, where nobody is dead, would say TRUE.
+  - name: the-virgin-is-dead
+    proposition: { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p4 died at seq 69: the Storyteller answered MayorDies, so no death was redirected.
+  - name: the-mayor-is-dead
+    proposition: { op: alive, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p5 died at seq 25.
+  - name: the-scarlet-woman-is-dead
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # not FALSE and not FALSE and not FALSE.
+  - name: p2-p4-and-p5-are-all-dead
+    proposition:
+      op: and
+      of:
+        - { op: not, of: { op: alive, player: { op: player, id: p2 }, basis: actual, at: now } }
+        - { op: not, of: { op: alive, player: { op: player, id: p4 }, basis: actual, at: now } }
+        - { op: not, of: { op: alive, player: { op: player, id: p5 }, basis: actual, at: now } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The living are p1 and p3.
+  - name: two-players-are-alive
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Five were alive at setup; two are now, so "at least three" does not hold.
+  - name: at-least-three-players-are-alive
+    proposition:
+      op: compare
+      cmp: ge
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 3 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The dead are p2, p4 and p5.
+  - name: three-players-are-dead
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+      right: { op: int, value: 3 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Both listed players are alive, and every living player is one of the two.
+  - name: the-living-are-exactly-p1-and-p3
+    proposition:
+      op: and
+      of:
+        - op: forAll
+          var: a
+          in: { op: players, ids: [p1, p3] }
+          where: { op: alive, player: { op: var, name: a }, basis: actual, at: now }
+        - op: forAll
+          var: b
+          in:
+            op: filter
+            var: z
+            in: { op: allPlayers }
+            where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+          where: { op: in, player: { op: var, name: b }, set: { op: players, ids: [p1, p3] } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p4 is not in the set of the living.
+  - name: p4-is-not-among-the-living
+    proposition:
+      op: in
+      player: { op: player, id: p4 }
+      set:
+        op: filter
+        var: z
+        in: { op: allPlayers }
+        where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p1 is the Imp, as set up; nothing changed it.
+  - name: p1-is-the-imp
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: character, id: imp }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual character of player p1 now) = the character imp'
+        zh: '(玩家 p1 当前的实际角色) = 角色 imp'
+
+  # The Scarlet Woman herself was executed (seq 25) while the Imp lived: the log has no
+  # ScarletWomanBecameDemon, so p5 is still the Scarlet Woman.
+  - name: p5-is-still-the-scarlet-woman
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+      right: { op: character, id: scarletwoman }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  - name: p5-is-not-the-imp
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+      right: { op: character, id: imp }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The Imp is the script's Demon (GEN-TYPE-TB-CHARACTERS).
+  - name: p1-is-a-demon
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual character type of player p1 now) = Demon'
+        zh: '(玩家 p1 当前的实际角色类型) = 恶魔'
+
+  # The Mayor is a Townsfolk; being dead does not change the type.
+  - name: p4-is-a-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Scarlet Woman is a Minion.
+  - name: p5-is-a-minion
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p5 }, basis: actual, at: now }
+      right: { op: characterType, value: Minion }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Slayer is a Townsfolk, not an Outsider.
+  - name: p3-is-not-an-outsider
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: characterType, value: Outsider }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # This game has no Outsider: virgin, slayer and mayor are Townsfolk.
+  - name: nobody-is-an-outsider
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: characterType, value: Outsider }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p2, p3 and p4.
+  - name: three-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Townsfolk }
+      right: { op: int, value: 3 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Demon starts evil and nothing changed it.
+  - name: p1-is-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the actual alignment of player p1 now) = evil', zh: '(玩家 p1 当前的实际阵营) = 邪恶' }
+
+  - name: p3-is-good
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: alignment, value: Good }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Mayor is a Townsfolk and good.
+  - name: p4-is-not-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: now }
+      right: { op: alignment, value: Evil }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p1 and p5, alive or dead.
+  - name: two-evil-players
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p1 is a Demon and alive: a witness.
+  - name: the-demon-is-alive
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The only Minion, p5, is dead. From the setup this would be TRUE.
+  - name: a-minion-is-alive
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The set of Minions is {p5}, and p5 is dead.
+  - name: every-minion-is-dead
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: m
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: m }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+      where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Living good: p3 only (1). Living evil: p1 only (1). 1 > 1 is false. From the setup it would be 3 > 2.
+  - name: the-living-good-outnumber-the-living-evil
+    proposition:
+      op: compare
+      cmp: gt
+      left:
+        op: count
+        of:
+          op: filter
+          var: a
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: a }, basis: actual, at: now }
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: alignment, value: Good }
+      right:
+        op: count
+        of:
+          op: filter
+          var: b
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: b }, basis: actual, at: now }
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: b }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The living are p1 (Evil) and p3 (Good): p1 refutes it.
+  - name: every-living-player-is-good
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: z
+        in: { op: allPlayers }
+        where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: alignment, value: Good }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The config seats p4 at seat 4.
+  - name: p4-sits-at-seat-4
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatOf, player: { op: player, id: p4 } }
+      right: { op: int, value: 4 }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '(the seat number of player p4) = 4', zh: '(玩家 p4 的座位号) = 4' } }
+
+  # Five seats: p1 and p5 are at positions 0 and 4, min(4, 5 - 4) = 1. They are neighbours around the circle.
+  - name: p1-and-p5-are-neighbours
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p1 }, b: { op: player, id: p5 } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p2 and p5: positions 1 and 4, min(3, 2) = 2, not 3.
+  - name: p2-and-p5-are-three-apart
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p2 }, b: { op: player, id: p5 } }
+      right: { op: int, value: 3 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The neighbours of p1 are p2 and p5 (distance 1), and both are dead.
+  - name: both-neighbours-of-p1-are-dead
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: nb
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: nb }, b: { op: player, id: p1 } }
+          right: { op: int, value: 1 }
+      where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Demon is p1; its neighbours p2 and p5 are dead, so no d and x fit. From the setup this would be TRUE.
+  - name: the-demon-has-a-living-neighbour
+    proposition:
+      op: exists
+      var: d
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - op: exists
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: x } }
+                  right: { op: int, value: 1 }
+                - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The living are p1 and p3: positions 0 and 2, distance 2; a player's distance to themself is 0. No pair
+  # of living players is at distance 1.
+  - name: two-living-players-are-neighbours
+    proposition:
+      op: exists
+      var: a
+      in:
+        op: filter
+        var: z
+        in: { op: allPlayers }
+        where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+      where:
+        op: exists
+        var: b
+        in:
+          op: filter
+          var: w
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: w }, basis: actual, at: now }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: a }, b: { op: var, name: b } }
+          right: { op: int, value: 1 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # Seats 1 and 3: the sum is 4. Over all five it would be 15.
+  - name: the-seats-of-the-living-sum-to-4
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 4 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The greatest seat among the living (p1, p3) is 3.
+  - name: the-highest-living-seat-is-3
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: max
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 3 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The living Minions are the empty set (p5 is dead): min over it is UNDEFINED with EMPTY_AGGREGATE (§5.4),
+  # and compare is strict. From the setup the minimum would be 5 and the verdict TRUE.
+  - name: the-lowest-seat-of-a-living-minion
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in:
+          op: filter
+          var: m
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: m }, basis: actual, at: now }
+                right: { op: characterType, value: Minion }
+              - { op: alive, player: { op: var, name: m }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 5 }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }
