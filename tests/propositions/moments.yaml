@@ -1,0 +1,309 @@
+# Five moments. Entry 2 is dusk 1 and entry 5 dawn 1: everyone is alive, and p1 has no alignment recorded.
+# Entry 9 is dusk 2: p2 is dead. Entry 14 is dawn 2: p5 is dead too, p4 has become the ghoul (a second Demon
+# character) and p3 has turned Evil. Entry 17 is now, the same as entry 14. The facts differ between the
+# moments, so a case fails if the wrong moment is read.
+
+id: prop.two-moments
+title: 'Two moments: dawn, dusk and entry on a complete history'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. And from specs/phase2/testing.md as amended there (the moments expectation). Sections:
+    §2.3 (at), §5.2 (moments), §5.4, §5.6, §6 (moments; the at of an issue; a moment code names no player),
+    §7 (the at forms), §8.1 (how a scenario resolves now, dawn, dusk and entry). Class 7 of examples.md.
+assumptions:
+  - >-
+    A resolved { entry: S } is recorded in the result's moments like a resolved dawn or dusk (§6: "each at
+    other than now that was resolved"). The two cases alive-as-of-an-entry and dead-as-of-a-later-entry rest
+    on that reading for their moments expectation; their verdicts do not.
+scenario:
+  game: mock-moments
+  stateVersion: 20
+  historyComplete: true
+  leftEntries: [11, 12]
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon, ghoul: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 2
+      marks: [{ dusk: 1 }]
+      players:
+        p1: { character: baker, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 5
+      marks: [{ dawn: 1 }]
+      players:
+        p1: { character: baker, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 9
+      marks: [{ dusk: 2 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: false }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 14
+      marks: [{ dawn: 2 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: false }
+        p3: { character: hermit, alignment: Evil, alive: true }
+        p4: { character: ghoul, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: false }
+    - seq: 17
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: false }
+        p3: { character: hermit, alignment: Evil, alive: true }
+        p4: { character: ghoul, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: false }
+cases:
+
+  # Class 7, the reading "alive at the start of yesterday" on day 2. dawn 1 is the moment marked with it,
+  # entry 5; now is the last moment, entry 17. p2 was alive at entry 5 and is dead now: a witness.
+  - name: alive-at-dawn-1-and-dead-now
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 1 } }
+          - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dawn: 1 }, entry: 5 }]
+      rendering:
+        en: 'at least one player x among all players satisfies ((x is actually alive at the dawn of day 1) and (not (x is actually alive now)))'
+        zh: '所有玩家 中至少有一名玩家 x 满足 ((x 第 1 天黎明时实际存活) 并且 (并非 (x 当前实际存活)))'
+
+  # The other reading, "alive at the end of yesterday": dusk 2 is entry 9. p2 was already dead then; p5 was
+  # alive at entry 9 and is dead now: a witness.
+  - name: alive-at-dusk-2-and-dead-now
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: { dusk: 2 } }
+          - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dusk: 2 }, entry: 9 }] }
+
+  # The two readings differ in who they count. Alive at entry 5 and dead now: p2 and p5, 2.
+  - name: two-died-since-dawn-1
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 1 } }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dawn: 1 }, entry: 5 }] }
+
+  # Alive at entry 9 and dead now: p5 only (p2 died before dusk 2), 1. An evaluator that read the wrong
+  # moment, or the present, would not give 1.
+  - name: one-died-since-dusk-2
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: { dusk: 2 } }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dusk: 2 }, entry: 9 }] }
+
+  # p2 at entry 5 is alive and at entry 9 dead: TRUE and not FALSE. Both moments are recorded.
+  - name: p2-alive-at-dawn-1-and-dead-at-dusk-2
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: { dawn: 1 } }
+        - { op: not, of: { op: alive, player: { op: player, id: p2 }, basis: actual, at: { dusk: 2 } } }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dawn: 1 }, entry: 5 }, { at: { dusk: 2 }, entry: 9 }] }
+
+  # entry 9 is the moment with that seq: p5 is alive there (and dead now).
+  - name: alive-as-of-an-entry
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { entry: 9 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { entry: 9 }, entry: 9 }]
+      rendering: { en: 'player p5 is actually alive as of log entry 9', zh: '玩家 p5 截至日志条目 9 时实际存活' }
+
+  # At entry 14 p5 is dead.
+  - name: dead-as-of-a-later-entry
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { entry: 14 } }
+    expect: { verdict: "FALSE", absorbed: [], moments: [{ at: { entry: 14 }, entry: 14 }] }
+
+  # Entry 11 is no moment of this scenario and is listed in leftEntries: it exists but is not on this
+  # snapshot's branch (§8.1): UNDEFINED, MOMENT_NOT_ON_BRANCH (§5.2). A moment issue names no player.
+  # Nothing was resolved, so no moment is recorded.
+  - name: entry-on-a-branch-that-was-left
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 11 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_ON_BRANCH, kind: UNDEFINED, at: { entry: 11 } }]
+      absorbed: []
+      moments: []
+
+  # Entry 10 is no moment, is not in leftEntries and is below stateVersion 20: by the last branch of §8.1 it
+  # is history the context does not hold, whatever historyComplete says: UNKNOWN.
+  - name: entry-below-the-state-version-that-the-scenario-does-not-list
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 10 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 10 } }]
+      absorbed: []
+      moments: []
+
+  # No moment is marked dawn 3 and the history is complete: the moment has not happened (§8.1): UNDEFINED,
+  # MOMENT_NOT_REACHED. The present is not substituted (p1 is alive now).
+  - name: dawn-not-reached
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { dawn: 3 } }]
+      absorbed: []
+      moments: []
+      rendering: { en: 'player p1 is actually alive at the dawn of day 3', zh: '玩家 p1 第 3 天黎明时实际存活' }
+
+  # p4 was the thug at entry 5 and is the ghoul now: the two characters differ.
+  - name: character-changed-since-dawn-1
+    proposition:
+      op: compare
+      cmp: ne
+      left: { op: characterOf, player: { op: player, id: p4 }, basis: actual, at: { dawn: 1 } }
+      right: { op: characterOf, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dawn: 1 }, entry: 5 }]
+      rendering:
+        en: '(the actual character of player p4 at the dawn of day 1) != (the actual character of player p4 now)'
+        zh: '(玩家 p4 第 1 天黎明时的实际角色) != (玩家 p4 当前的实际角色)'
+
+  # At entry 9 p4 is still the thug, a Minion (now it would be Demon).
+  - name: type-at-dusk-2
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: { dusk: 2 } }
+      right: { op: characterType, value: Minion }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dusk: 2 }, entry: 9 }]
+      rendering:
+        en: '(the actual character type of player p4 at the dusk of night 2) = Minion'
+        zh: '(玩家 p4 第 2 夜黄昏时的实际角色类型) = 爪牙'
+
+  # p3 is Good at entry 9 (dusk 2) and Evil at entry 14 (dawn 2): not equal.
+  - name: alignment-changed-overnight
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: { dusk: 2 } }
+      right: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: { dawn: 2 } }
+    expect: { verdict: "FALSE", absorbed: [], moments: [{ at: { dusk: 2 }, entry: 9 }, { at: { dawn: 2 }, entry: 14 }] }
+
+  # p1 has no alignment at entry 5, though it has one now. The moment resolves; the fact is missing there:
+  # UNKNOWN, MISSING_FACT with the at as written. The present value is not used.
+  - name: a-past-fact-the-scenario-does-not-hold
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: { dawn: 1 } }
+      right: { op: alignment, value: Good }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: alignment, at: { dawn: 1 } }]
+      absorbed: []
+      moments: [{ at: { dawn: 1 }, entry: 5 }]
+
+  # p1's alignment is missing at entry 2 (dusk 1) and at entry 5 (dawn 1). The two issues differ in at, so
+  # they are two issues (§6).
+  - name: the-same-fact-missing-at-two-moments
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: { dusk: 1 } }
+      right: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: { dawn: 1 } }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: alignment, at: { dusk: 1 } }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: alignment, at: { dawn: 1 } }
+      absorbed: []
+      moments: [{ at: { dusk: 1 }, entry: 2 }, { at: { dawn: 1 }, entry: 5 }]
+
+  # UNDEFINED or TRUE is TRUE; the moment issue is absorbed.
+  - name: an-unreached-moment-beside-a-true-disjunct
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { dawn: 3 } }] }
+
+  # Left: p1's alignment at dawn 1 is UNKNOWN (missing). Right: dawn 3 has not been reached, UNDEFINED.
+  # compare is strict and UNDEFINED is settled (§5.4): UNDEFINED, with the issues of the undefined operand
+  # only; the missing fact is absorbed.
+  - name: an-unreached-moment-wins-in-a-comparison
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: { dawn: 1 } }
+      right: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: { dawn: 3 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { dawn: 3 } }]
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: alignment, at: { dawn: 1 } }]
+      moments: [{ at: { dawn: 1 }, entry: 5 }]
+
+  # Everyone is asked at dawn 3. Each operand of the forAll is UNDEFINED, so the forAll is UNDEFINED. A
+  # moment code names no player: the moment is missing for everyone alike, one issue (§6).
+  - name: one-moment-issue-however-many-players
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where: { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 3 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { dawn: 3 } }]
+      absorbed: []

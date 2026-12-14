@@ -1,0 +1,262 @@
+# Seat numbers are not consecutive and the players are not listed in seat order. In seat order the players are
+# p5 (1), p2 (3), p3 (7), p4 (12), p6 (15), p1 (20): positions 0 to 5.
+
+id: prop.seats-and-adjacency
+title: 'Seat numbers, circular distance and adjacency'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (seatOf, seatDistance, max, sum, arith sub), §5.4 (seatDistance: order by
+    seat number, min(|i - j|, n - |i - j|), every seat counts, distance to self 0, seat numbers need not be
+    consecutive), §5.7, §7. Class 3 of examples.md and its difficult case "a dead player's seat".
+assumptions: []
+scenario:
+  game: mock-seats
+  stateVersion: 3
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 20, name: Ann }
+    - { id: p2, seat: 3, name: Bo }
+    - { id: p3, seat: 7, name: Cy }
+    - { id: p4, seat: 12, name: Di }
+    - { id: p5, seat: 1, name: Ed }
+    - { id: p6, seat: 15, name: Flo }
+  moments:
+    - seq: 2
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: false }
+        p4: { character: fiend, alignment: Evil, alive: true }
+        p5: { character: thug, alignment: Evil, alive: true }
+        p6: { character: weaver, alignment: Good, alive: true }
+cases:
+
+  # Class 3. The only Minion is p5 (position 0). The Townsfolk are p1 (position 5), p2 (1) and p6 (4). p5 to
+  # p1: |0 - 5| = 5, 6 - 5 = 1, distance 1. So the inner exists is true for m = p5.
+  - name: a-minion-next-to-a-townsfolk
+    proposition:
+      op: exists
+      var: m
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+      where:
+        op: exists
+        var: t
+        in:
+          op: filter
+          var: b
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+            right: { op: characterType, value: Townsfolk }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: m }, b: { op: var, name: t } }
+          right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'at least one player m among (the players a among all players such that ((the actual character type of a now) = Minion)) satisfies (at least one player t among (the players b among all players such that ((the actual character type of b now) = Townsfolk)) satisfies ((the circular seat distance (every seat counted) between m and t) = 1))'
+        zh: '(所有玩家 中满足 ((a 当前的实际角色类型) = 爪牙) 的玩家 a) 中至少有一名玩家 m 满足 ((所有玩家 中满足 ((b 当前的实际角色类型) = 镇民) 的玩家 b) 中至少有一名玩家 t 满足 ((m 与 t 的环形座位距离（计入所有座位）) = 1))'
+
+  # Minion p5 is at position 0 and Demon p4 at position 3: distance min(3, 3) = 3, not 1.
+  - name: no-minion-next-to-the-demon
+    proposition:
+      op: exists
+      var: m
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+      where:
+        op: exists
+        var: d
+        in:
+          op: filter
+          var: b
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: m }, b: { op: var, name: d } }
+          right: { op: int, value: 1 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # Outsider p3 (position 2) is dead; the Demon p4 is at position 3. The distance counts every seat, alive
+  # or dead (§5.4): 1.
+  - name: dead-outsider-still-sits-next-to-the-demon
+    proposition:
+      op: exists
+      var: o
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Outsider }
+      where:
+        op: exists
+        var: d
+        in:
+          op: filter
+          var: b
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: d } }
+          right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p5 has the lowest seat number (1) and p1 the highest (20): positions 0 and 5 of 6, min(5, 6 - 5) = 1.
+  - name: wrap-around-neighbours
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p5 }, b: { op: player, id: p1 } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the circular seat distance (every seat counted) between player p5 and player p1) = 1'
+        zh: '(玩家 p5 与 玩家 p1 的环形座位距离（计入所有座位）) = 1'
+
+  # p2 (position 1) and p4 (position 3) have the dead p3 between them. The seat still counts: the distance
+  # is 2, so "neighbours" is false. A difficult case of examples.md.
+  - name: dead-player-between-is-not-skipped
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p2 }, b: { op: player, id: p4 } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # A player's distance to themself is 0 (§5.4).
+  - name: distance-to-self-is-zero
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p3 }, b: { op: player, id: p3 } }
+      right: { op: int, value: 0 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p5 (position 0) and p6 (position 4): |0 - 4| = 4 and 6 - 4 = 2; the fewest steps is 2.
+  - name: the-shorter-way-round
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p5 }, b: { op: player, id: p6 } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p2 has seat 3 and p3 seat 7; they are next to each other in seat order (positions 1 and 2), so the
+  # distance is 1, not 4.
+  - name: distance-follows-order-not-numbers
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatDistance, a: { op: player, id: p2 }, b: { op: player, id: p3 } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # seatOf gives the number in the game config: p1 has seat 20 (not its position, 5).
+  - name: seat-number-as-recorded
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatOf, player: { op: player, id: p1 } }
+      right: { op: int, value: 20 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the seat number of player p1) = 20', zh: '(玩家 p1 的座位号) = 20' }
+
+  # 20 - 1 = 19, though p1 and p5 are at distance 1.
+  - name: seat-number-difference-is-not-distance
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: arith
+        fn: sub
+        left: { op: seatOf, player: { op: player, id: p1 } }
+        right: { op: seatOf, player: { op: player, id: p5 } }
+      right: { op: int, value: 19 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((the seat number of player p1) - (the seat number of player p5)) = 19'
+        zh: '((玩家 p1 的座位号) - (玩家 p5 的座位号)) = 19'
+
+  # With 6 players the distance is at most 3 (opposite seats, such as p5 and p4), and every player has
+  # someone opposite; the maximum over all pairs is 3.
+  - name: greatest-distance-at-the-table
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: max
+        var: a
+        in: { op: allPlayers }
+        of:
+          op: max
+          var: b
+          in: { op: allPlayers }
+          of: { op: seatDistance, a: { op: var, name: a }, b: { op: var, name: b } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the maximum over players a among all players of (the maximum over players b among all players of (the circular seat distance (every seat counted) between a and b))) = 3'
+        zh: '(对 所有玩家 中的玩家 a，(对 所有玩家 中的玩家 b，(a 与 b 的环形座位距离（计入所有座位）) 的最大值) 的最大值) = 3'
+
+  # From p5 (position 0), in seat order p5, p2, p3, p4, p6, p1: 0 + 1 + 2 + 3 + 2 + 1 = 9.
+  - name: sum-of-distances-from-p5
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: allPlayers }
+        of: { op: seatDistance, a: { op: player, id: p5 }, b: { op: var, name: x } }
+      right: { op: int, value: 9 }
+    expect: { verdict: "TRUE", absorbed: [] }

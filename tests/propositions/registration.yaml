@@ -1,0 +1,423 @@
+# Two determinations. seer-n2: p2 settled (Evil, Demon); p3 alignment settled Evil, type open between Outsider
+# and Demon, character unasked; p4 alignment open; p1 and p5 not listed. census-d1: a type settled for p1, p2,
+# p4, p5; for p3 a character (fiend) and no type; for p4 the character open; no alignment for anyone.
+
+id: prop.registration
+title: 'What a player registers as for one determination'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.2 (basis registered), §2.3 (no at on basis registered), §5.3 (settled,
+    pending, unasked, not applicable; never a fallback to the actual value; the three aspects are separate),
+    §5.4, §5.6, §6 (fields of PENDING_DETERMINATION, and of MISSING_FACT and NOT_APPLICABLE on basis
+    registered), §7 (the registered templates), §8.1, §9 (no supervaluation). Class 10 of examples.md,
+    except its sentence that a player the determination does not concern has the actual alignment, which the
+    amended §5.3 replaces.
+assumptions:
+  - >-
+    The options of a PENDING_DETERMINATION are expected in the order the scenario lists them. §6 says they
+    are "the values the Storyteller may choose among" and does not give an order.
+scenario:
+  game: mock-registration
+  stateVersion: 12
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 11
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: fiend, alignment: Evil, alive: true }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: true }
+  determinations:
+    - id: seer-n2
+      label: { en: "The Seer's reading, night 2", zh: '先知的查验，第 2 夜' }
+      registers:
+        p2: { alignment: { decided: Evil }, type: { decided: Demon } }
+        p3: { alignment: { decided: Evil }, type: { open: [Outsider, Demon] }, character: unasked }
+        p4: { alignment: { open: [Good, Evil] } }
+    - id: census-d1
+      label: { en: 'The census, day 1', zh: '人口普查，第 1 天' }
+      registers:
+        p1: { type: { decided: Townsfolk } }
+        p2: { type: { decided: Demon } }
+        p3: { character: { decided: fiend } }
+        p4: { type: { decided: Townsfolk }, character: { open: [baker, thug] } }
+        p5: { type: { decided: Townsfolk } }
+cases:
+
+  # Class 10. For the determination seer-n2, p3's alignment was settled as Evil.
+  - name: decided-registration
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the alignment player p3 registers as for "seer-n2") = evil'
+        zh: '(玩家 p3 针对 "seer-n2" 被当作的阵营) = 邪恶'
+
+  # p3 registers as Evil for seer-n2 and is actually Good: the two differ. A registered and an actual value
+  # are different facts.
+  - name: registered-and-actual-side-by-side-decided
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering:
+        en: '(the alignment player p3 registers as for "seer-n2") = (the actual alignment of player p3 now)'
+        zh: '(玩家 p3 针对 "seer-n2" 被当作的阵营) = (玩家 p3 当前的实际阵营)'
+
+  # p4's alignment for seer-n2 is open: DECISION_REQUIRED, with PENDING_DETERMINATION carrying the player,
+  # the aspect, the determination and the options. The evaluator does not choose (§5.3).
+  - name: open-registration
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+      absorbed: []
+
+  # A difficult case of examples.md: whether the determination shows the truth about p4 is DECISION_REQUIRED
+  # while it is open. compare is strict.
+  - name: registered-and-actual-side-by-side-open
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+      absorbed: []
+
+  # p2 is actually Evil and the determination settled Evil for p2: a registered value like any other.
+  - name: registering-as-what-one-is-is-a-registration
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignment, value: Evil }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # seer-n2 lists nothing for p1: the determination settles nothing about p1, UNDEFINED with NOT_APPLICABLE
+  # (§5.3, §8.1). It is not FALSE, although p1 is actually Good: a registered value never falls back to the
+  # actual one. The issue has the determination and no at.
+  - name: unlisted-player-is-not-applicable
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: NOT_APPLICABLE, kind: UNDEFINED, player: p1, aspect: alignment, determination: seer-n2 }]
+      absorbed: []
+
+  # census-d1 lists p2 but not p2's alignment. p2 is actually Evil; the answer is still UNDEFINED, not TRUE.
+  - name: unlisted-aspect-is-not-applicable
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: census-d1 } } }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: NOT_APPLICABLE, kind: UNDEFINED, player: p2, aspect: alignment, determination: census-d1 }]
+      absorbed: []
+
+  # p3's type for seer-n2 is open between Outsider and Demon. A typeOf on basis registered asks the type
+  # (§6).
+  - name: open-type
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p3 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p3
+          aspect: type
+          determination: seer-n2
+          options: [Outsider, Demon]
+      absorbed: []
+
+  # p3's character for seer-n2 is unasked: nothing settled yet, and it may still be. UNKNOWN with
+  # MISSING_FACT, which on basis registered has the determination and no at (§6). p3 is actually the hermit;
+  # that is not used.
+  - name: unasked-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: character, id: hermit }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: character, determination: seer-n2 }]
+      absorbed: []
+
+  # For census-d1, p4's type was settled as Townsfolk while the character is still open: type is its own
+  # fact (§5.3). p4 is actually a Minion.
+  - name: type-decided-while-character-is-open
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: { registered: { for: census-d1 } } }
+      right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the character type player p4 registers as for "census-d1") = Townsfolk'
+        zh: '(玩家 p4 针对 "census-d1" 被当作的角色类型) = 镇民'
+
+  # The character of p4 for census-d1 is open between baker and thug.
+  - name: character-open
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p4 }, basis: { registered: { for: census-d1 } } }
+      right: { op: character, id: baker }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: character
+          determination: census-d1
+          options: [baker, thug]
+      absorbed: []
+      rendering:
+        en: '(the character player p4 registers as for "census-d1") = the character baker'
+        zh: '(玩家 p4 针对 "census-d1" 被当作的角色) = 角色 baker'
+
+  # For census-d1, p3's character was settled as the fiend and no type is listed. "A settled character says
+  # nothing here about type" (§5.3): the registered type is not Demon by inference and not Outsider by
+  # fallback; it is UNDEFINED.
+  - name: a-settled-character-says-nothing-about-type
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p3 }, basis: { registered: { for: census-d1 } } }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: NOT_APPLICABLE, kind: UNDEFINED, player: p3, aspect: type, determination: census-d1 }]
+      absorbed: []
+
+  # p4 registers as Evil or p4 registers as Good, with the registration open: DECISION_REQUIRED or
+  # DECISION_REQUIRED. True under every option, and still DECISION_REQUIRED (§9). One issue.
+  - name: no-supervaluation
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+          right: { op: alignment, value: Good }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+      absorbed: []
+
+  # Membership per player: p1 and p5 are not listed, UNDEFINED; p2 and p3 TRUE; p4 pending. count is strict
+  # and UNDEFINED wins (§5.4): UNDEFINED, with the issues of the undefined memberships only; the pending
+  # determination is absorbed.
+  - name: count-of-those-registering-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: seer-n2 } } }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNDEFINED
+      issues:
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p1, aspect: alignment, determination: seer-n2 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p5, aspect: alignment, determination: seer-n2 }
+      absorbed:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+
+  # Restricted to p2, p3, p4, the where is not evaluated for p1 and p5 (§5.7), so nothing is undefined: two
+  # TRUE and one pending. DECISION_REQUIRED.
+  - name: count-of-those-registering-evil-among-the-listed
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: players, ids: [p2, p3, p4] }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: seer-n2 } } }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+      absorbed: []
+
+  # p2's type for seer-n2 is settled as Demon: a witness, TRUE. Everything else that arose is absorbed: p3's
+  # open type, and the type that seer-n2 does not settle for p1, p4 and p5.
+  - name: someone-registers-as-a-demon
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: typeOf, player: { op: var, name: x }, basis: { registered: { for: seer-n2 } } }
+        right: { op: characterType, value: Demon }
+    expect:
+      verdict: "TRUE"
+      absorbed:
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p1, aspect: type, determination: seer-n2 }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p3
+          aspect: type
+          determination: seer-n2
+          options: [Outsider, Demon]
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p4, aspect: type, determination: seer-n2 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p5, aspect: type, determination: seer-n2 }
+
+  # forAll over everyone: p2 and p3 TRUE, p4 DECISION_REQUIRED, p1 and p5 UNDEFINED. No operand is FALSE and
+  # none UNKNOWN, one is DECISION_REQUIRED: DECISION_REQUIRED comes before UNDEFINED (§5.6), with the issues
+  # of all the unresolved operands.
+  - name: everyone-registers-evil
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: seer-n2 } } }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p1, aspect: alignment, determination: seer-n2 }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p5, aspect: alignment, determination: seer-n2 }
+      absorbed: []
+
+  # p4's alignment for seer-n2 is pending; for census-d1 it is not listed, UNDEFINED. compare is strict:
+  # UNDEFINED, on the NOT_APPLICABLE only; the pending determination is absorbed.
+  - name: two-determinations-compared
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+      right: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: census-d1 } } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: NOT_APPLICABLE, kind: UNDEFINED, player: p4, aspect: alignment, determination: census-d1 }]
+      absorbed:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+
+  # UNKNOWN (p3's unasked character) and DECISION_REQUIRED (p4's open alignment): UNKNOWN comes first
+  # (§5.6), with both issues.
+  - name: unasked-beside-pending
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p3 }, basis: { registered: { for: seer-n2 } } }
+          right: { op: character, id: hermit }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p4 }, basis: { registered: { for: seer-n2 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: character, determination: seer-n2 }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p4
+          aspect: alignment
+          determination: seer-n2
+          options: [Good, Evil]
+      absorbed: []

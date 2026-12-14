@@ -1,0 +1,230 @@
+# Six players. p2 is dead and appears alive; p3 is alive and appears dead; p4 is the hermit and thinks they
+# are the baker. p5 has no apparentlyAlive and no perceivedCharacter; p6 has no alive and no character.
+
+id: prop.life-and-perception
+title: 'Actually alive and apparently alive; actual and perceived character'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.2 (alive on basis actual or apparent; perceived), §5.3, §5.4, §5.6, §5.7,
+    §6 (the aspects alive, apparentlyAlive, character, perceivedCharacter), §7, §8.1 (nothing is filled in:
+    perceivedCharacter does not default to character, nor apparentlyAlive to alive).
+assumptions: []
+scenario:
+  game: mock-life
+  stateVersion: 9
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 8
+      players:
+        p1: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+        p2: { character: thug, alignment: Evil, alive: false, apparentlyAlive: true, perceivedCharacter: thug }
+        p3: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: false, perceivedCharacter: fiend }
+        p4: { character: hermit, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: baker }
+        p5: { character: smith, alignment: Good, alive: true }
+        p6: { alignment: Good, apparentlyAlive: true, perceivedCharacter: baker }
+cases:
+
+  # p3 is actually alive and appears dead to the table: the apparent fact is false.
+  - name: apparently-alive-is-false-for-p3
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: apparent, at: now }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering: { en: 'player p3 is apparently alive now', zh: '玩家 p3 当前看似存活' }
+
+  # The actual fact for the same player is true.
+  - name: actually-alive-is-true-for-p3
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: 'player p3 is actually alive now', zh: '玩家 p3 当前实际存活' } }
+
+  # p2 is actually dead and appears alive: not FALSE and TRUE.
+  - name: dead-but-appears-alive
+    proposition:
+      op: and
+      of:
+        - { op: not, of: { op: alive, player: { op: player, id: p2 }, basis: actual, at: now } }
+        - { op: alive, player: { op: player, id: p2 }, basis: apparent, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p5 has alive: true and no apparentlyAlive. Nothing is filled in (§8.1): UNKNOWN, MISSING_FACT on the
+  # aspect apparentlyAlive.
+  - name: apparent-life-is-not-defaulted-from-actual
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }]
+      absorbed: []
+
+  # p6 has apparentlyAlive: true and no alive: the actual fact is missing.
+  - name: actual-life-is-not-defaulted-from-apparent
+    proposition: { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alive, at: now }]
+      absorbed: []
+
+  # UNKNOWN or TRUE is TRUE; the missing actual fact is absorbed.
+  - name: actual-or-apparent-life-of-p6
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p6 }, basis: apparent, at: now }
+    expect: { verdict: "TRUE", absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alive, at: now }] }
+
+  # p5 is the smith and has no perceivedCharacter: UNKNOWN on the aspect perceivedCharacter. It does not
+  # default to the actual character.
+  - name: perceived-character-is-not-defaulted-from-actual
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: perceived, at: now }
+      right: { op: character, id: smith }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # The perceived type is the script type of the perceived character; that character is missing, so the type
+  # is unresolved with the same issue (§5.3), whose aspect is perceivedCharacter (§6).
+  - name: perceived-type-follows-the-perceived-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p5 }, basis: perceived, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # p6 thinks they are the baker (TRUE); p6's actual character is missing, so the actual type is UNKNOWN.
+  # TRUE and UNKNOWN is UNKNOWN.
+  - name: perceived-known-where-actual-is-missing
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p6 }, basis: perceived, at: now }
+          right: { op: character, id: baker }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p6 }, basis: actual, at: now }
+          right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: character, at: now }]
+      absorbed: []
+
+  # p4 is the hermit (Outsider) and thinks they are the baker (Townsfolk).
+  - name: perceived-type-differs-from-actual-type
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: perceived, at: now }
+      right: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering:
+        en: '(the perceived character type of player p4 now) = (the actual character type of player p4 now)'
+        zh: '(玩家 p4 当前的自己以为的角色类型) = (玩家 p4 当前的实际角色类型)'
+
+  # For each of p2 and p3 exactly one of the two holds: p2 (dead, appears alive) satisfies the second
+  # disjunct, p3 (alive, appears dead) the first. The where is not evaluated for the others, so the missing
+  # facts of p5 and p6 never arise.
+  - name: actual-and-apparent-life-disagree-for-p2-and-p3
+    proposition:
+      op: forAll
+      var: x
+      in: { op: players, ids: [p2, p3] }
+      where:
+        op: or
+        of:
+          - op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: apparent, at: now } }
+          - op: and
+            of:
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+              - { op: alive, player: { op: var, name: x }, basis: apparent, at: now }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # p4's perceived and actual characters differ: a witness, TRUE. For p5 the perceived character is missing
+  # and for p6 the actual one: both comparisons are UNKNOWN and absorbed.
+  - name: someone-misperceives-their-character
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: ne
+        left: { op: characterOf, player: { op: var, name: x }, basis: perceived, at: now }
+        right: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: perceivedCharacter, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: character, at: now }
+
+  # Membership is (not actually alive) and (apparently alive). p2: TRUE. p1, p3, p4: FALSE. p5: not TRUE is
+  # FALSE, and FALSE and UNKNOWN is FALSE (absorbed). p6: not UNKNOWN is UNKNOWN, and UNKNOWN and TRUE is
+  # UNKNOWN. The count is UNKNOWN on p6's actual life.
+  - name: count-of-the-dead-who-appear-alive
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+              - { op: alive, player: { op: var, name: x }, basis: apparent, at: now }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alive, at: now }]
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }]
+
+  # Membership is (actually alive) and not (apparently alive). p3: TRUE. p1, p2, p4: FALSE. p5: TRUE and not
+  # UNKNOWN is UNKNOWN. p6: UNKNOWN and not TRUE is FALSE (absorbed). The count is UNKNOWN on p5's apparent
+  # life.
+  - name: count-of-the-living-who-appear-dead
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: apparent, at: now } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }]
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alive, at: now }]

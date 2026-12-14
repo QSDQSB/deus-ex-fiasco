@@ -1,0 +1,176 @@
+# Evaluation fixtures for the proposition language, written by the independent fixture author. Every
+# expectation is derived by hand from the specification; none was obtained by running an evaluator. The
+# scenario is a made-up world (proposition-language.md §8.1) and says nothing about the real game.
+#
+# All optional scenario keys are written out here, empty; other files leave them out (§8.1 allows both).
+
+id: prop.identity
+title: 'Identity of one player: character, type and alignment'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (literals, characterOf, typeOf, alignmentOf, compare eq and ne, exists,
+    filter), §2.2 (actual and perceived), §5.3, §5.7, §7. Class 1 of examples.md.
+assumptions: []
+scenario:
+  game: mock-identity
+  stateVersion: 6
+  historyComplete: true
+  leftEntries: []
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 3
+      marks: []
+      players:
+        p1: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+        p2: { character: hermit, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+        p3: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+        p4: { character: thug, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: thug }
+        p5: { character: smith, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: smith }
+  determinations: []
+  facts: {}
+  groups: {}
+cases:
+
+  # Class 1. p3 is the fiend and the script makes the fiend a Demon, so the type is Demon. The rendering is
+  # the worked example of §7.
+  - name: p3-is-the-demon
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the actual character type of player p3 now) = Demon', zh: '(玩家 p3 当前的实际角色类型) = 恶魔' }
+
+  # p1 is the baker, a Townsfolk; Townsfolk = Demon is false.
+  - name: p1-is-not-the-demon
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # not of TRUE is FALSE (§5.6). not ‹of›: the compare is not atomic, so it is parenthesised (§7).
+  - name: negated-identity
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+        right: { op: characterType, value: Demon }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering: { en: 'not ((the actual character type of player p3 now) = Demon)', zh: '并非 ((玩家 p3 当前的实际角色类型) = 恶魔)' }
+
+  # eq over Character: actual character fiend = the character fiend.
+  - name: p3-is-the-fiend
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: character, id: fiend }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual character of player p3 now) = the character fiend'
+        zh: '(玩家 p3 当前的实际角色) = 角色 fiend'
+
+  # eq over Alignment: p4 is Evil.
+  - name: p4-is-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: now }
+      right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the actual alignment of player p4 now) = evil', zh: '(玩家 p4 当前的实际阵营) = 邪恶' }
+
+  # ne over CharacterType: p2 is the hermit, an Outsider; Outsider != Townsfolk holds.
+  - name: p2-is-not-a-townsfolk
+    proposition:
+      op: compare
+      cmp: ne
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the actual character type of player p2 now) != Townsfolk', zh: '(玩家 p2 当前的实际角色类型) != 镇民' }
+
+  # The paraphrase of class 1: exists x in Demons where x = p3. The filter holds only for p3 (the only
+  # Demon); for p3 the where is p3 = p3, true. eq over Player.
+  - name: the-demon-is-player-3
+    proposition:
+      op: exists
+      var: x
+      in:
+        op: filter
+        var: d
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+      where: { op: compare, cmp: eq, left: { op: var, name: x }, right: { op: player, id: p3 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'at least one player x among (the players d among all players such that ((the actual character type of d now) = Demon)) satisfies (x = player p3)'
+        zh: '(所有玩家 中满足 ((d 当前的实际角色类型) = 恶魔) 的玩家 d) 中至少有一名玩家 x 满足 (x = 玩家 p3)'
+
+  # ne over Player literals.
+  - name: two-different-players
+    proposition: { op: compare, cmp: ne, left: { op: player, id: p1 }, right: { op: player, id: p2 } }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: 'player p1 != player p2', zh: '玩家 p1 != 玩家 p2' } }
+
+  # Two alignment literals; good = evil is false. Literals are not parenthesised.
+  - name: literal-alignments-differ
+    proposition: { op: compare, cmp: eq, left: { op: alignment, value: Good }, right: { op: alignment, value: Evil } }
+    expect: { verdict: "FALSE", absorbed: [], rendering: { en: 'good = evil', zh: '善良 = 邪恶' } }
+
+  # p2 is the hermit and thinks they are the baker: perceived baker = actual hermit is false. Perceived and
+  # actual are separate facts (§2.2).
+  - name: perceived-character-differs-from-actual
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: perceived, at: now }
+      right: { op: characterOf, player: { op: player, id: p2 }, basis: actual, at: now }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering:
+        en: '(the perceived character of player p2 now) = (the actual character of player p2 now)'
+        zh: '(玩家 p2 当前的自己以为的角色) = (玩家 p2 当前的实际角色)'
+
+  # typeOf on basis perceived is the script type of the perceived character (§5.3): baker, Townsfolk. The
+  # actual type, Outsider, would make this false.
+  - name: p2-thinks-they-are-a-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: perceived, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the perceived character type of player p2 now) = Townsfolk', zh: '(玩家 p2 当前的自己以为的角色类型) = 镇民' }
