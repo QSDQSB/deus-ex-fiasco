@@ -1,0 +1,26 @@
+id: map.kitchen-goers-none-evil
+split: heldout
+provenance: { independent: true, basis: "examples.md classes 8 and 11; C1, C11 (none is `not exists`), C14 (a declared group), C15 (in Chinese “都不” is none is, and is not ambiguous)." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: zh, text: "去过厨房的玩家都不是邪恶的。" }
+  - { lang: zh, text: "所有去过厨房的玩家都不是邪恶的。" }
+  - { lang: zh, text: "第1天休息时去过厨房的玩家全都不是邪恶的。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of:
+          op: exists
+          var: x
+          in: { op: group, name: went-to-kitchen }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      reading: "None is: it is not the case that some player of the declared group \"went-to-kitchen\" is actually evil now."
+  lacks: []
+notes: "The Chinese counterpart of the first reading of map.all-kitchen-goers-not-evil, which is ambiguous in English only (C15, the owner's ruling of 2026-12-14). The tree is written as C11 and C15 give it, `not exists`; that item writes the same meaning as `forAll` over a `not`. The other Chinese wording is map.kitchen-goers-not-all-evil. With the group supplied as empty this is true."
