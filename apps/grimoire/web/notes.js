@@ -55,13 +55,17 @@ const CHANGE_FIELDS = {
   protected: () => [true, false],
 };
 
+const OVERRIDE_ORDER = ['SetCharacter', 'SetAlignment', 'SetLife', 'SetPoisoned', 'SetProtected'];
+
 function openOverride() {
   const dialog = $('#override-dialog');
   const available = S.state.features.override;
-  const changes = Object.entries(S.strings.overrides || {});
+  // The catalogue's order is lost on the way (a JSON object); list the changes in D37's order, the rest after.
+  const rank = key => { const i = OVERRIDE_ORDER.indexOf(key); return i < 0 ? OVERRIDE_ORDER.length : i; };
+  const changes = Object.entries(S.strings.overrides || {}).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
   let type = changes.length ? changes[0][0] : '';
   const values = {};
-  const reason = el('textarea', { placeholder: t('ui.override_reason'), required: true });
+  const reason = el('textarea', { 'aria-label': t('ui.override_reason'), required: true });
   const replaces = el('input', { type: 'text', placeholder: t('ui.override_replaces') });
   const draw = () => {
     const fields = (S.strings.overrides[type] || {}).fields || [];

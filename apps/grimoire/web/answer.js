@@ -58,6 +58,7 @@ const FORMS = {
   RecluseAlignmentRegistration: [{ type: 'RecluseRegisteredAlignment', fields: { alignment: { pick: 'options' } } }],
   RecluseCharacterRegistration: [{ type: 'RecluseRegisteredCharacter', fields: { character: { pick: 'options', as: 'char' } } }],
   ShowScarletWomanDemon: [{ type: 'ScarletWomanShownDemon' }],
+  ShowChange: [{ type: 'ChangeShown' }],
   ShowSpyGrimoire: [{ type: 'SpyShownGrimoire', fields: { shown: { pick: 'options' } } }],
   SpyAlignmentRegistration: [{ type: 'SpyRegisteredAlignment', fields: { alignment: { pick: 'options' } } }],
   SpyCharacterRegistration: [{ type: 'SpyRegisteredCharacter', fields: { character: { pick: 'options', as: 'char' } } }],
@@ -261,8 +262,13 @@ function banners(now) {
   }
   if (report.status === 'BLOCKED') {
     now.append(el('div', { class: 'banner stop', role: 'alert' }, el('h3', {}, t('ui.stopped')),
-      ...(report.diagnostics || []).map(d => el('p', {}, diagnosticText(d), d.rule ? el('span', { class: 'rule' }, ` ${d.rule}`) : null)),
-      el('p', { class: 'quiet' }, t('ui.stopped_help'))));
+      // The engine's own words, both languages, stay on hover: the page shows one half of them.
+      ...(report.diagnostics || []).map(d => el('p', { title: d.message }, diagnosticText(d), d.rule ? el('span', { class: 'rule' }, ` ${d.rule}`) : null)),
+      el('p', { class: 'quiet' }, t('ui.stopped_help')),
+      // The two ways on, where the eye already is (the menu holds them too).
+      el('div', { class: 'actions' },
+        el('button', { class: 'primary', onclick: openOverride }, t('ui.override')),
+        el('button', { onclick: openBack }, t('ui.go_back')))));
   }
   if (report.status === 'TERMINAL') {
     const team = report.outcome && report.outcome.Won ? report.outcome.Won.team : null;

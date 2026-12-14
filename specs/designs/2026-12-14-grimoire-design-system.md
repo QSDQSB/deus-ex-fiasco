@@ -19,7 +19,7 @@ A Storyteller runs a live game at a table, in a dim room, with players waiting. 
 9. **Legible on texture.** Text over parchment, paint or noise is black with a white halo (`--halo`), or white on a dark disc. It must read at arm's length in a dim room.
 10. **Made, not decorated.** Texture (parchment stains, the printed rim, ink hatching) makes the objects feel real; it never carries meaning and never sits behind small text without a halo. All art is original (D49 covers only the character icons).
 11. **Both languages are equal** (D31). Every string ships in English and Chinese; layouts fit the longer of the two (labels shrink to fit or wrap, never clip).
-12. **The page decides nothing.** It draws the engine's view and committed events; a player is shown only what the engine has accepted.
+12. **The page decides nothing.** It draws the engine's view and committed events; a player is shown only what the engine has committed, or what a pending delivery confirmation asks the Storyteller to show (so it is shown before "Shown" is confirmed, never after).
 
 To review a change, ask of every element: what question does it answer, is it said elsewhere already, and is it the brightest thing only when it is the most important?
 
@@ -70,4 +70,4 @@ Sizes: 12, 13, 15 (body), 18 (card titles), 23 (sheet titles); token names and b
 
 ## Showing a player
 
-The player screen (Show to player) is the one place the page speaks to a player, not the Storyteller. It fills the window, black, with one message in large type in the current language: an instruction (choose a player), or what the engine has committed them to learn (a number, yes or no, a character, one of two players). It never shows who the player is or anything beyond the delivered information, lists seats in seat order so that order reveals nothing, and closes on any tap or key.
+The player screen (Show to player) is the one place the page speaks to a player, not the Storyteller. It fills the window, black, with one message in large type in the current language: an instruction (choose a player), or what the engine has committed them to learn or asks, in a pending delivery confirmation, to have shown to them (a number, yes or no, a character, one of two players, their Demon and fellow Minions, a new character). It never shows who the player is or anything beyond the delivered information, lists seats in seat order so that order reveals nothing, and closes on any tap or key.
