@@ -62,15 +62,15 @@ function reminders() {
     const short = e && e.short ? fill(e.short[S.lang], ev) : title;
     if (ev.shown && ev.shown.marked) {
       // "One of these two is the X": the X on the marked player, Wrong on the other.
-      add(ev.shown.marked, { kind: 'told', icon: told.character, caption: charName(ev.shown.character), title });
-      add(ev.shown.wrong, { kind: 'told', icon: told.character, caption: t('reminders.Wrong'), title });
+      add(ev.shown.marked, { kind: 'told', icon: told.character, caption: charName(ev.shown.character), title, told });
+      add(ev.shown.wrong, { kind: 'told', icon: told.character, caption: t('reminders.Wrong'), title, told });
     } else if (Array.isArray(ev.bluffs)) {
-      for (const bluff of ev.bluffs) add(told.recipient, { kind: 'told', icon: bluff, caption: t('reminders.Bluff'), title });
+      for (const bluff of ev.bluffs) add(told.recipient, { kind: 'told', icon: bluff, caption: t('reminders.Bluff'), title, told });
     } else if (short.length <= 3) {
       // A number or a yes / no: the value itself, large, on the recipient.
-      add(told.recipient, { kind: 'told', icon: told.character, value: short, caption: charName(told.character), title });
+      add(told.recipient, { kind: 'told', icon: told.character, value: short, caption: charName(told.character), title, told });
     } else {
-      add(told.recipient, { kind: 'told', icon: told.character, caption: short, title });
+      add(told.recipient, { kind: 'told', icon: told.character, caption: short, title, told });
     }
   }
   for (const e of phaseEvents()) {
@@ -112,6 +112,9 @@ function reminderTokens(player, list, angle, size) {
     // Below the token, clear of the seat plaque.
     const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a) + 20 * Math.max(0, Math.sin(a)));
     const attrs = { class: `rem ${r.kind}${r.value ? ' valued' : ''}`, title: r.title, style: `--d:${d}px;transform:translate(${x}px,${y}px)` };
+    // A told reminder shows its player again what they learned.
+    const screen = r.told && learnedScreen(r.told.event, r.told.recipient);
+    if (screen) Object.assign(attrs, { role: 'button', tabindex: '0', onclick: e => { e.stopPropagation(); openShow(screen); } });
     if (r.note) {
       Object.assign(attrs, {
         draggable: 'true',

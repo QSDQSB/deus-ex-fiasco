@@ -88,6 +88,8 @@ ui:
   other_nights: { en: "Other nights: wakes at place {n} of the characters in play", zh: "其他夜晚：在场角色中第{n}位被唤醒" }
   awake: { en: "Their turn now", zh: "正轮到其行动" }
   tonight: { en: "Tonight's order", zh: "今夜行动顺序" }
+  show_choose: { en: "Show Player {seat} what to do", zh: "向{seat}号展示行动" }
+  show_learned: { en: "Show Player {seat} what they learn", zh: "向{seat}号展示所得信息" }
   hide_card: { en: "Hide the decision", zh: "收起决定" }
   show_card: { en: "Show the decision", zh: "展开决定" }
 
@@ -96,6 +98,22 @@ teams:
   outsider: { en: "Outsiders", zh: "外来者" }
   minion: { en: "Minions", zh: "爪牙" }
   demon: { en: "Demon", zh: "恶魔" }
+
+# The player screen (Show to player): words a player reads, never the Storyteller's.
+display:
+  learn: { en: "You learn", zh: "你得知了" }
+  choose_player: { en: "Choose a player", zh: "请选择一名玩家" }
+  choose_player_not_you: { en: "Choose a player other than yourself", zh: "请选择除你以外的一名玩家" }
+  choose_two: { en: "Choose two players", zh: "请选择两名玩家" }
+  one_of: { en: "One of these two players is", zh: "这两名玩家中有一名是" }
+  no_outsiders: { en: "There are no Outsiders in play", zh: "场上没有外来者" }
+  no_minions: { en: "There are no Minions in play", zh: "场上没有爪牙" }
+  your_demon: { en: "Your Demon is", zh: "你的恶魔是" }
+  fellow_minions: { en: "Your fellow Minions are", zh: "你的爪牙同伴是" }
+  your_minions: { en: "Your Minions are", zh: "你的爪牙是" }
+  not_in_play: { en: "These characters are not in play", zh: "这些角色不在场" }
+  you_are: { en: "You are", zh: "你是" }
+  close_hint: { en: "Tap anywhere to close", zh: "点击任意处关闭" }
 
 # The header card's counts by type, one short word each.
 teams_short:

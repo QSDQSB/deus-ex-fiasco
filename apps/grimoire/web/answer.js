@@ -315,6 +315,8 @@ function renderNow() {
     now.append(el('div', { class: 'who' }, t('ui.asked_of', { player: decision.owner.player })));
   }
   now.append(el('div', { class: 'meta' }, t(`kinds.${decision.kind}`), ' ', el('span', { class: 'rule' }, decision.rule)));
+  const showRow = showButtons(decision);
+  if (showRow) now.append(showRow);
   const forms = (FORMS[prompt.type] || []).filter(alt => !alt.if || prompt[alt.if]);
   for (const alt of forms) now.append(altCard(decision, alt, false, forms.length === 1));
 
