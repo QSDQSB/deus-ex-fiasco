@@ -247,7 +247,7 @@ ANSWERS = {
     "WasherwomanLearns": '{"type":"WasherwomanShown","shown":TWO}',
     "UndertakerLearns": '{"type":"UndertakerShown","character":one of options}',
     "RavenkeeperLearns": '{"type":"RavenkeeperShown","character":one of options}',
-    "ShowSpyGrimoire": '{"type":"SpyShownGrimoire","shown":one of options}; before showing a false Grimoire run st.py spyfake \'TEXT\'',
+    "ShowSpyGrimoire": '{"type":"SpyShownGrimoire","shown":"True"} (the true Grimoire; a string, not a boolean) or {"type":"SpyShownGrimoire","shown":"False"} (first run st.py spyfake \'TEXT\')',
     "SpyMinionRegistration": '{"type":"SpyRegisteredMinion","registered":one of options}',
     "SpyAlignmentRegistration": '{"type":"SpyRegisteredAlignment","alignment":one of options}',
     "SpyCharacterRegistration": '{"type":"SpyRegisteredCharacter","character":one of options}',

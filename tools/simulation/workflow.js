@@ -62,14 +62,16 @@ ${SHEET}
 === 你的处境 ===
 你在这局12人《血染钟楼·暗流涌动》中扮演一个座位，下面会告诉你是几号。不要使用任何工具、不要读取任何文件：你知道的一切就是本提示里写的，按时间顺序。
 像一个认真的真人玩家那样玩，完全按你的角色和阵营行事：善良玩家要找出并处决恶魔，可以坦白也可以出于策略隐藏身份；邪恶玩家知道队友，要伪装（恶魔可用说书人给的伪装角色）、撒谎、误导、保护恶魔。你得到的信息可能因中毒或醉酒而是假的。私聊的内容别人听不到，但全桌会看到谁和谁私聊了。
-每天分三步：私聊（想找谁、找几个人都可以）；回复私聊并公开发言；提名和投票。投票时你一次性写下意向，由说书人按座位顺序执行：
-- nominate：你要提名的玩家号；只有存活玩家能提名，每天每人最多提名一次、每人最多被提名一次；不提名填 null。
+每天依次是：私聊（想找谁、找几个人都可以）；回复私聊并轮流公开发言（第N天从N号座位起按座位顺序，每人一次，你能看到在你之前发言的人说了什么）；提名；被提名者辩护；投票。
+提名时所有人同时写下：
+- nominate：你要提名的玩家号；只有存活玩家能提名，每天每人最多提名一次、每人最多被提名一次；不提名填 null。提名按发言的座位顺序处理，同一名玩家被几人提名时只有第一个提名有效。
+- slayerShot：只有当你要在白天公开宣称自己是猎手并对某人开枪时填目标号，否则 null。开枪在提名之前，按座位顺序进行。
+- speech：你的提名理由，全桌会看到（不提名可为空）。
+有效提名公开后，每名被提名者公开辩护一次。然后所有人看着全部提名、理由和辩护，一次性写下投票意向，由说书人按提名顺序执行：
 - voteFor：你存活时，如果这些玩家被提名，你会举手投票处决他们（按你的偏好排序）。
 - onlyIfVotes：填一个玩家号 P 时，你只在 P 也对同一名被提名者举手时才举手（被提名者仍须在 voteFor 里；想只要 P 举手就跟，就把所有可能的人都写进 voteFor）。管家通常填自己的主人。不需要条件填 null。
 - deadVoteOn：你已死亡时，整局只剩一张票；填你要把这张票投给的那一名被提名者，他被提名时你才投；不投或你还活着填 null。死亡时 voteFor 和 onlyIfVotes 不起作用。
-- slayerShot：只有当你要在白天公开宣称自己是猎手并对某人开枪时填目标号，否则 null。开枪在提名之前，按座位顺序进行。
-- speech：提名和投票时你想公开说的一句话（可为空）。
-- note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。`
+每一步都返回 note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。`
 
 let table = null  // the driver's public table: alive, dead, whose dead vote is spent
 function tableText() {
@@ -106,10 +108,12 @@ const MSGS = { type: 'array', items: { type: 'object', properties: { to: { type:
 const WHISPER = { type: 'object', properties: { whispers: MSGS, note: { type: 'string' } }, required: ['whispers', 'note'] }
 const SAY = { type: 'object', properties: { replies: MSGS, statement: { type: 'string' }, note: { type: 'string' } }, required: ['replies', 'statement', 'note'] }
 const NUM = { type: ['integer', 'null'] }
+const NOMINATE = { type: 'object', properties: { nominate: NUM, slayerShot: NUM, speech: { type: 'string' }, note: { type: 'string' } },
+  required: ['nominate', 'slayerShot', 'speech', 'note'] }
+const DEFEND = { type: 'object', properties: { defense: { type: 'string' }, note: { type: 'string' } }, required: ['defense', 'note'] }
 const VOTE = { type: 'object', properties: {
-  nominate: NUM, voteFor: { type: 'array', items: { type: 'integer' } }, onlyIfVotes: NUM, deadVoteOn: NUM,
-  slayerShot: NUM, speech: { type: 'string' }, note: { type: 'string' } },
-  required: ['nominate', 'voteFor', 'onlyIfVotes', 'deadVoteOn', 'slayerShot', 'speech', 'note'] }
+  voteFor: { type: 'array', items: { type: 'integer' } }, onlyIfVotes: NUM, deadVoteOn: NUM, note: { type: 'string' } },
+  required: ['voteFor', 'onlyIfVotes', 'deadVoteOn', 'note'] }
 const NIGHT = { type: 'object', properties: { choice: { type: 'string' }, note: { type: 'string' } }, required: ['choice', 'note'] }
 
 // The tiny runner: runs one command and hands back its stdout (the Workflow script itself cannot run commands).
@@ -121,7 +125,7 @@ const ST_BASE = `${BRIEF}
 
 You are the Storyteller of a 12-player Blood on the Clocktower: Trouble Brewing game run in the grimoire (server at 127.0.0.1:7878, already running: never start or stop it, never edit repository files). Players are p1..p12. Setup: ${DIR}/setup.json.
 A deterministic driver does the clerical work: \`${ST} night CHOICES\` and \`${ST} day - <<'EOF' … EOF\` answer phase steps, confirmations, the players' own choices and votes, and stop only where a Storyteller is needed. Each prints one JSON object with a status:
-- decide: a decision that is yours. It gives decision.id, decision.text, options, answer (the exact answer JSON shape) and grimoire (the true Grimoire, tonight's choices so far). Decide as a fair, experienced Storyteller aiming for a close, fun game: false but credible information for the drunk or poisoned, how the Spy or Recluse registers, the Demon's bluffs, the Fortune Teller's Red Herring, the Mayor's redirect, the new Imp, the Spy's Grimoire (to show a drunk or poisoned Spy a false Grimoire, first run \`${ST} spyfake '<the false Grimoire>'\`, then answer False). Append the choice and why to your notebook ${DIR}/st-notes.md (read it first, so you stay consistent), then run \`${ST} answer ID 'JSON'\` and run the same driver command again.
+- decide: a decision that is yours. It gives decision.id, decision.text, options, answer (the exact answer JSON shape) and grimoire (the true Grimoire, tonight's choices so far). Decide as a fair, experienced Storyteller aiming for a close, fun game: false but credible information for the drunk or poisoned, how the Spy or Recluse registers, the Demon's bluffs, the Fortune Teller's Red Herring, the Mayor's redirect, the new Imp, the Spy's Grimoire (to show a drunk or poisoned Spy a false Grimoire, first run \`${ST} spyfake '<the false Grimoire>'\`, then answer False). Append the choice and why to your notebook ${DIR}/st-notes.md (read it first, so you stay consistent), then run \`${ST} answer ID 'JSON'\` (each value copied from options exactly as written there: a string such as "True" stays a string) and run the same driver command again.
 - reask: the engine refused a player's choice (or none was given). Do nothing else; return.
 - stopped: the engine stopped. Do not work around it; return, and say what it said in the summary.
 - day / night / over: the stretch is done.
@@ -180,17 +184,34 @@ Return: last = the final night command's stdout, verbatim; delivery = the delive
     pairs.add([x.player, m.to].sort((a, b) => a - b).join('号和') + '号') } }))
   const pairText = pairs.size ? `私下交谈过的：${[...pairs].join('，')}` : '今天没有人私聊'
   today.push(pairText)
-  const s = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：私聊时间结束。你可以回复私聊过你的人（每条≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑别人、提出处决方向；死亡玩家也可以发言）。返回 replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))))).filter(Boolean)
-  s.forEach(x => { notes[x.player] = x.note; (x.replies || []).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
-    whisper[m.to].push(`[第${day}天] ${x.player}号回复你：「${m.text}」`); whisper[x.player].push(`[第${day}天] 你回复${m.to}号：「${m.text}」`) } }) })
-  const said = s.filter(x => x.statement).map(x => `${x.player}号发言：「${x.statement}」`)
-  said.forEach(l => today.push(l))
-  const v = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：所有人都发完言了。进入提名和投票。按开头“你的处境”里的说明返回 nominate、voteFor、onlyIfVotes、deadVoteOn、slayerShot、speech、note。`, `${p}号·第${day}天投票`, VOTE, '白天'))))).filter(Boolean)
+  // Statements in turn, in the seat order st.py uses for today's nominations: each speaker hears everyone before them.
+  const order = P.map((_, i) => (day - 1 + i) % P.length + 1)
+  const s = [], said = []
+  for (const p of order) {
+    const x = await part('players', () => pAgent(p, `第${day}天：私聊时间结束，轮到你了。你可以回复私聊过你的人（每条≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑或回应别人、提出处决方向；死亡玩家也可以发言）。返回 replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))
+    if (!x) continue
+    s.push(x); notes[p] = x.note; (x.replies || []).forEach(m => { if (P.includes(m.to) && m.to !== p) {
+      whisper[m.to].push(`[第${day}天] ${p}号回复你：「${m.text}」`); whisper[p].push(`[第${day}天] 你回复${m.to}号：「${m.text}」`) } })
+    if (x.statement) { const l = `${p}号发言：「${x.statement}」`; said.push(l); today.push(l) }
+  }
+  // Nominations, then each nominee's defence, then the votes, as at a real table (one nominee defends before the hands go up).
+  const nm = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：所有人都发完言了。进入提名：按开头“你的处境”里的说明返回 nominate、slayerShot、speech、note。`, `${p}号·第${day}天提名`, NOMINATE, '白天'))))).filter(Boolean)
+  nm.forEach(x => { notes[x.player] = x.note })
+  // The nominations st.py will make, in its order: a living nominator, a nominee not yet nominated today.
+  const byP = Object.fromEntries(nm.map(x => [x.player, x])), noms = [], taken = new Set()
+  order.forEach(k => { const t = byP[k] && byP[k].nominate
+    if (P.includes(t) && (table ? table.alive : P).includes(k) && !taken.has(t)) { taken.add(t); noms.push(byP[k]) } })
+  const pleas = noms.map(x => `${x.player}号提名${x.nominate}号` + (x.speech ? `：「${x.speech}」` : ''))
+  pleas.forEach(l => today.push(l))
+  const df = noms.length ? (await part('players', () => parallel(noms.map(x => () => pAgent(x.nominate, `第${day}天：${x.player}号提名了你。投票前你可以公开为自己辩护一次（≤100字）。返回 defense 和 note。`, `${x.nominate}号·第${day}天辩护`, DEFEND, '白天'))))).filter(Boolean) : []
+  df.forEach(x => { notes[x.player] = x.note; if (x.defense) { const l = `${x.player}号辩护：「${x.defense}」`; pleas.push(l); today.push(l) } })
+  const v = noms.length ? (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：提名和辩护结束，今天的提名依次是：${noms.map(x => `${x.player}号提名${x.nominate}号`).join('，')}。按开头“你的处境”里的说明返回 voteFor、onlyIfVotes、deadVoteOn、note。`, `${p}号·第${day}天投票`, VOTE, '白天'))))).filter(Boolean) : []
   v.forEach(x => { notes[x.player] = x.note })
-  const speeches = v.filter(x => x.speech).map(x => `${x.player}号在提名投票时说：「${x.speech}」`)
   const intents = {}
-  v.forEach(x => { intents[x.player] = { nominate: x.nominate, voteFor: x.voteFor || [], onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn, slayerShot: x.slayerShot } })
-  timeline.push({ who: 'players', when: `第${day}天`, whispers: w.map(x => ({ player: x.player, whispers: x.whispers })), statements: s.map(x => ({ player: x.player, replies: x.replies, statement: x.statement, note: x.note })), votes: v.map(x => ({ player: x.player, ...intents[x.player], speech: x.speech, note: x.note })) })
+  nm.forEach(x => { intents[x.player] = { nominate: x.nominate, slayerShot: x.slayerShot, voteFor: [], onlyIfVotes: null, deadVoteOn: null } })
+  v.forEach(x => { intents[x.player] = { ...intents[x.player], voteFor: x.voteFor || [], onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn } })
+  timeline.push({ who: 'players', when: `第${day}天`, whispers: w.map(x => ({ player: x.player, whispers: x.whispers })), statements: s.map(x => ({ player: x.player, replies: x.replies, statement: x.statement, note: x.note })),
+    votes: Object.entries(intents).map(([p, it]) => ({ player: Number(p), ...it, speech: (byP[p] || {}).speech, defense: (df.find(x => x.player === Number(p)) || {}).defense, note: notes[p] })) })
   const dayCmd = `${ST} day - <<'EOF'\n${JSON.stringify(intents)}\nEOF`
   let d = parse(await part('runner', () => runner(dayCmd, `第${day}天·结算`, '白天')), `day ${day}`)
   for (let tries = 0; d && d.status === 'decide' && tries < 6; tries++) {
@@ -202,7 +223,7 @@ Answer it as above, then run that same command again (exactly as given), and rep
   // Close the day: its minutes keep the engine's record plus every statement verbatim; tomorrow starts a fresh public record.
   const eng = (d && d.minutes) || [], k = eng.findIndex(l => !l.startsWith('宣布：'))
   const dawn = k < 0 ? eng : eng.slice(0, k), rest = k < 0 ? [] : eng.slice(k)
-  minutes.push([`【第${day}天】`, ...dawn, pairText, ...said, ...speeches, ...rest].join('\n'))
+  minutes.push([`【第${day}天】`, ...dawn, pairText, ...said, ...pleas, ...rest].join('\n'))
   today = []
   if (!d || d.status !== 'night') { end = d ? d.status : 'stopped'; winner = d ? JSON.stringify(d.winner || '') : ''; if (d) absorb(d.delivery, false); log(`第${day}天结束于 ${end} ${winner}`); break }
   absorb(d.delivery, false); table = d.table || table  // the day's public events are already in the minutes
