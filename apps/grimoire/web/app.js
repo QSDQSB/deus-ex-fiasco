@@ -7,6 +7,9 @@ const S = {
   state: null,      // the last GET /api/state
   strings: null,    // the catalogue, strings.yaml
   lang: localStorage.getItem('grimoire.lang') || 'en',
+  layout: localStorage.getItem('grimoire.layout') || 'circle', // circle or ellipse
+  panel: null,      // the open side tab: 'log-panel', 'menu-panel' or null
+  cardHidden: false, // the decision card folded to its title
   chars: {},        // character id -> { en, zh, team, ... }
   form: null,       // the answer being built: { decision, alt, values, field }
   filter: { channel: 'all', recipient: '' },
@@ -137,12 +140,13 @@ function render() {
   $('#override').disabled = !game;
   $('#override').title = overrideOk ? '' : t('ui.override_unavailable');
   const phase = game && S.state.view && S.state.view.phase;
-  $('#phase').textContent = phase ? phaseText(phase) : '';
-  const main = $('main');
-  main.classList.toggle('night', !!phase && phase.kind === 'Night');
-  main.classList.toggle('day', !!phase && phase.kind === 'Day');
+  $('#script').textContent = game && entry(`scripts.${S.state.ruleset}`) ? t(`scripts.${S.state.ruleset}`) : t('ui.title');
+  const night = !!phase && phase.kind === 'Night';
+  document.body.classList.toggle('night', night);
   document.body.classList.toggle('day', !!phase && phase.kind === 'Day');
+  document.body.dataset.layout = S.layout;
   renderStats();
+  renderPanels();
   ensureForm();
   renderBoard();
   renderNow();
@@ -150,14 +154,20 @@ function render() {
   if (!game && !S.setupShown) openSetup();
 }
 
-/** The header's counts, read from the engine's view: alive, who can still vote, votes to execute, the characters in play by type. */
+/** The header card's counts, read from the engine's view: the characters in play by type, alive, who can still vote, votes to execute. */
 function renderStats() {
+  const counts = $('#counts');
   const bar = $('#stats');
+  counts.replaceChildren();
   bar.replaceChildren();
   const view = S.state && S.state.game && S.state.view;
   if (!view) return;
   const players = view.players || [];
-  const stat = (value, label, cls) => el('span', { class: `stat ${cls || ''}` }, el('b', {}, value), ' ', label);
+  for (const team of ['townsfolk', 'outsider', 'minion', 'demon']) {
+    const n = players.filter(p => S.chars[p.character] && S.chars[p.character].team === team).length;
+    counts.append(el('span', { class: `team t-${team}`, title: `${t(`teams.${team}`)}: ${n}` }, t(`teams_short.${team}`), el('b', {}, n)));
+  }
+  const stat = (value, label) => el('span', { class: 'stat' }, el('b', {}, value), label);
   if (view.alive !== undefined) bar.append(stat(`${view.alive}/${players.length}`, t('ui.alive')));
   // A dead player votes while their vote token is unspent; without statuses the view cannot say.
   if (players.length && players.every(p => Array.isArray(p.statuses))) {
@@ -165,12 +175,23 @@ function renderStats() {
     bar.append(stat(voters, t('ui.can_vote')));
   }
   if (view.votes_needed !== undefined) bar.append(stat(view.votes_needed, t('ui.votes_needed')));
-  const teams = el('span', { class: 'teams' });
-  for (const team of ['townsfolk', 'outsider', 'minion', 'demon']) {
-    const n = players.filter(p => S.chars[p.character] && S.chars[p.character].team === team).length;
-    teams.append(el('span', { class: `team t-${team}`, title: t(`teams.${team}`) }, el('b', {}, n), el('span', {}, t(`teams.${team}`))));
+}
+
+/** The side tabs: one drawer open at a time; the menu holds the tools and the layout choice. */
+function renderPanels() {
+  for (const tab of document.querySelectorAll('.rail .tab')) {
+    const id = tab.getAttribute('aria-controls');
+    tab.setAttribute('aria-expanded', String(S.panel === id));
+    $(`#${id}`).hidden = S.panel !== id;
   }
-  bar.append(teams);
+  const layouts = $('#layouts');
+  layouts.replaceChildren();
+  for (const layout of ['circle', 'ellipse']) {
+    layouts.append(el('button', {
+      role: 'radio', 'aria-checked': String(S.layout === layout), 'aria-pressed': String(S.layout === layout),
+      onclick: () => { S.layout = layout; localStorage.setItem('grimoire.layout', layout); render(); },
+    }, t(`ui.layout_${layout}`)));
+  }
 }
 
 function phaseText(phase) {
@@ -295,8 +316,18 @@ async function start() {
     render();
   });
   $('#games').addEventListener('click', openSetup);
+  for (const tab of document.querySelectorAll('.rail .tab')) {
+    tab.addEventListener('click', () => {
+      const id = tab.getAttribute('aria-controls');
+      S.panel = S.panel === id ? null : id;
+      renderPanels();
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.panel && !document.querySelector('dialog[open]')) { S.panel = null; renderPanels(); } });
   $('#back').addEventListener('click', openBack);
   $('#override').addEventListener('click', openOverride);
   window.addEventListener('resize', () => renderBoard());
   await refresh();
+  // The painting changes slowly between night and day, but not on the first draw.
+  requestAnimationFrame(() => document.body.classList.add('settled'));
 }

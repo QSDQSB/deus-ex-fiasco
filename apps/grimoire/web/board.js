@@ -18,13 +18,6 @@ const CHOICES = {
   ButlerChose: ['butler', 'target', 'Chosen'],
 };
 
-/** Where seat `index` of `count` sits, in percent of the square. */
-function seatPosition(index, count) {
-  const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
-  const radius = 39;
-  return { x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) };
-}
-
 function viewOf(id) {
   return ((S.state.view && S.state.view.players) || []).find(p => p.player === id);
 }
@@ -55,7 +48,7 @@ function reminders() {
         title: t('ui.status_by', { status: t('statuses.Poisoned'), by: view.poisoned_by }) });
     }
     if (view.thinks) {
-      add(view.player, { kind: 'status', icon: view.thinks, caption: t('statuses.Thinks', { character: view.thinks }),
+      add(view.player, { kind: 'status', icon: view.thinks, caption: t('reminders.Thinks'),
         title: t('statuses.Thinks', { character: view.thinks }) });
     }
   }
@@ -92,30 +85,33 @@ function reminders() {
     }
     if (e.event.type === 'Nominated') add(actor, { kind: 'choice', icon: actorView && actorView.character, caption: t('reminders.Nominator'), title });
   }
+  for (const { player, night } of recentDeaths()) {
+    const caption = t(night ? 'reminders.DiedNight' : 'reminders.DiedDay');
+    add(player, { kind: 'status', glyph: '✝', caption, title: caption });
+  }
   for (const note of S.state.notes || []) {
     add(note.player, { kind: 'note', icon: note.icon, caption: note.label, title: t('ui.note_hint'), note });
   }
   return out;
 }
 
-/** A player's reminder tokens, fanned out on the side of the token facing the centre. */
+/** A player's reminder tokens: dark discs with the cause's icon and a short label, fanned beside the token toward the centre. */
 function reminderTokens(player, list, angle, size) {
-  const d = Math.round(Math.max(22, Math.min(50, size * 0.55)));
-  // Too little room for captions: the disc alone, its words on hover.
-  const small = d < 34;
+  const d = Math.round(Math.max(26, Math.min(60, size * 0.5)));
   const inward = angle + Math.PI;
   const out = [];
   let ring = 0, placed = 0;
   list.forEach((r, i) => {
-    const radius = size / 2 + d / 2 + 12 + ring * (d + 14);
-    const step = (d * (small ? 1.1 : 1.55)) / radius;
-    const perRing = Math.max(1, Math.floor((Math.PI * 1.1) / step) + 1);
+    const radius = size / 2 + d / 2 + 4 + ring * (d + 6);
+    const step = (d * 1.08) / radius;
+    const perRing = Math.max(1, Math.floor((Math.PI * 1.2) / step) + 1);
     const inRing = Math.min(perRing, list.length - placed);
     const k = i - placed;
     const a = inward + (k - (inRing - 1) / 2) * step;
     if (k + 1 >= perRing) { ring += 1; placed = i + 1; }
-    const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a));
-    const attrs = { class: `rem ${r.kind}${small ? ' small' : ''}`, title: r.title, style: `--d:${d}px;transform:translate(${x}px,${y}px)` };
+    // Below the token, clear of the seat plaque.
+    const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a) + 20 * Math.max(0, Math.sin(a)));
+    const attrs = { class: `rem ${r.kind}${r.value ? ' valued' : ''}`, title: r.title, style: `--d:${d}px;transform:translate(${x}px,${y}px)` };
     if (r.note) {
       Object.assign(attrs, {
         draggable: 'true',
@@ -123,68 +119,150 @@ function reminderTokens(player, list, angle, size) {
         onclick: e => { e.stopPropagation(); openSeat(player); },
       });
     }
+    // The label shrinks to fit the disc; the whole text is in the title.
+    // A number speaks for itself beside its icon; other labels may take two lines, sized by their longest word.
+    const cap = r.value ? '' : r.caption || '';
+    const width = w => [...w].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.56), 0);
+    const wide = Math.max(1, ...cap.split(' ').map(width));
+    const font = Math.max(7, Math.min(d * 0.22, (d * 0.72) / wide));
     out.push(el('span', attrs,
-      el('span', { class: 'disc' }, r.icon ? icon(r.icon) : el('span', { class: 'glyph' }, '✎')),
-      r.value ? el('b', { class: 'value' }, r.value) : null,
-      r.caption ? el('span', { class: 'cap' }, r.caption) : null));
+      el('span', { class: 'disc' },
+        r.icon ? icon(r.icon) : el('span', { class: 'glyph' }, r.glyph || '✎'),
+        r.value ? el('b', { class: 'value' }, r.value) : null,
+        cap ? el('span', { class: 'lab', style: `font-size:${font.toFixed(1)}px` }, cap) : null)));
   });
   return out;
+}
+
+/** Each player's place in a night order, counted among the characters in play: the engine gives the script's places, the page numbers them densely. */
+function nightRanks(players, key) {
+  const places = [...new Set(players.map(p => p[key]).filter(n => typeof n === 'number'))].sort((a, b) => a - b);
+  return value => (typeof value === 'number' ? places.indexOf(value) + 1 : null);
+}
+
+/** At night, whose turn the pending decision is: the player it asks, the one whose ability a registration serves, or the actor its prompt names after their character. */
+function awakePlayers() {
+  const phase = S.state.view && S.state.view.phase;
+  const decision = phase && phase.kind === 'Night' ? selectedDecision() : null;
+  if (!decision) return [];
+  const prompt = decision.prompt;
+  if (prompt.context && prompt.context.ability_of) return [prompt.context.ability_of];
+  if (decision.owner && decision.owner.role === 'player') return [decision.owner.player];
+  return Object.entries(prompt)
+    .filter(([field, value]) => S.chars[field.replace(/_/g, '')] && typeof value === 'string' && playerById(value))
+    .map(([, value]) => value);
+}
+
+/** The seats' box in the window, and each seat's centre in it, in pixels: a circle, or an ellipse that uses a wide screen. */
+function layoutSeats(count) {
+  const board = $('#board');
+  const W = board.clientWidth, H = board.clientHeight;
+  const narrow = W < 700;
+  const ellipse = S.layout === 'ellipse' && !narrow;
+  // The open decision card keeps the room at the right; folded, the board takes the whole window.
+  const reserve = narrow || S.cardHidden ? 0 : 380 + 64;
+  // A phone in portrait gets a tall oval that uses its height.
+  const full = narrow || ellipse;
+  const boxW = narrow ? W : ellipse ? Math.max(H, W - reserve) : Math.min(W, H), boxH = full ? H : Math.min(W, H);
+  const angleOf = i => -Math.PI / 2 + (2 * Math.PI * i) / count;
+  const at = (rx, ry) => Array.from({ length: count }, (_, i) => ({ x: boxW / 2 + rx * Math.cos(angleOf(i)), y: boxH / 2 + ry * Math.sin(angleOf(i)) }));
+  const gap = list => Math.min(...list.map((p, i) => { const q = list[(i + 1) % list.length]; return Math.hypot(p.x - q.x, p.y - q.y); }));
+  // The token's size follows the room between neighbours; the radius then leaves room for the token and its plaque.
+  const pad = narrow ? 8 : 18;
+  let size = Math.min(150, Math.min(boxW, boxH) / 4.2, gap(at(boxW / 2 - pad, boxH / 2 - pad)) * 0.66);
+  let points;
+  for (let pass = 0; pass < 2; pass++) {
+    const rx = boxW / 2 - size / 2 - pad - (ellipse ? 40 : 0), ry = boxH / 2 - size / 2 - pad - (narrow ? 8 : 22);
+    points = at(rx, ry);
+    size = Math.min(size, gap(points) * (narrow ? 0.72 : 0.8));
+  }
+  // The seats move left of the open decision card when the window is wide enough, but no further than keeps the header card clear.
+  let shift = Math.max(0, Math.min(reserve, W - boxW - (ellipse ? 0 : 24)));
+  const head = $('.head').getBoundingClientRect();
+  const r = size / 2;
+  const hits = left => points.some(p => p.x + left - r < head.right + 6 && p.y + (H - boxH) / 2 - r < head.bottom + 6);
+  while (shift > 0 && hits((W - shift - boxW) / 2)) shift -= 8;
+  return { boxW, boxH, shift, size: Math.max(34, Math.round(size)), points, angleOf };
 }
 
 function renderBoard() {
   const seats = $('#seats');
   const centre = $('#centre');
+  const square = $('#square');
   seats.replaceChildren();
   centre.replaceChildren();
   const state = S.state;
   if (!state || !state.game) return;
   const players = [...state.players].sort((a, b) => a.seat - b.seat);
-  const size = Math.max(40, Math.min(92, Math.round($('#square').clientWidth / (players.length * 0.62 + 2))));
-  const options = seatOptions(); // set by the answer being built, or null
+  const { boxW, boxH, shift, size, points, angleOf } = layoutSeats(players.length);
+  square.style.marginRight = `${shift}px`;
+  square.style.width = `${boxW}px`;
+  square.style.height = `${boxH}px`;
+  // Seats are marked as choices only when some are not: marking every seat tells nothing.
+  const offered = seatOptions(); // set by the answer being built, or null
+  const options = offered && players.some(p => !offered.includes(p.id)) ? offered : null;
   const chosen = chosenSeats();
   const marks = reminders();
+  const views = state.view.players || [];
+  const firstRank = nightRanks(views, 'first_night');
+  const otherRank = nightRanks(views, 'other_nights');
+  const phase = state.view.phase || {};
+  // A badge is grey when its night order does not apply now: the first night's once it is over, the others' during it.
+  const firstOver = phase.kind === 'Day' || (phase.kind === 'Night' && phase.number > 1);
+  const firstNow = phase.kind === 'Night' && phase.number === 1;
+  const awake = awakePlayers();
   players.forEach((player, index) => {
     const view = viewOf(player.id) || {};
-    const pos = seatPosition(index, players.length);
+    const pos = points[index];
     const classes = ['seat'];
     if (view.alignment) classes.push(view.alignment.toLowerCase());
-    if (view.life === 'Dead') classes.push('dead');
+    const dead = view.life === 'Dead';
+    if (dead) classes.push('dead');
     if (options) classes.push(options.includes(player.id) ? 'option' : 'inactive');
     if (chosen.includes(player.id)) classes.push('chosen');
+    if (awake.includes(player.id)) classes.push('awake');
     const usedVote = Array.isArray(view.statuses) && view.statuses.some(s => s.kind === 'DeadVoteUsed');
-    const showVote = view.life === 'Dead' && Array.isArray(view.statuses) && !usedVote;
+    const showVote = dead && Array.isArray(view.statuses) && !usedVote;
     const block = state.view.block && state.view.block.player === player.id;
     const name = state.names && state.names[player.id];
+    const badge = (cls, rank, grey, key) => (rank ? el('span', { class: `badge ${cls}${grey ? ' off' : ''}`, title: t(key, { n: rank }) }, rank) : null);
     const token = el('button', {
       class: 'token',
-      'aria-label': `${playerLabel(player.id)} · ${charName(view.character)}`,
+      'aria-label': `${playerLabel(player.id)} · ${charName(view.character)}${awake.includes(player.id) ? ` · ${t('ui.awake')}` : ''}`,
       title: S.chars[view.character] ? S.chars[view.character][`ability_${S.lang}`] : null,
-      onclick: () => (options ? pickSeat(player.id) : openSeat(player.id)),
+      onclick: () => (offered ? pickSeat(player.id) : openSeat(player.id)),
     },
       view.character ? icon(view.character) : null,
-      view.character ? el('span', { class: 'cname' }, charName(view.character)) : null,
+      view.character ? tokenName(charName(view.character)) : null,
       el('span', { class: 'shroud', title: t('ui.dead') }),
-      showVote ? el('span', { class: 'vote', title: t('ui.vote_token') }) : null,
       block ? el('span', { class: 'block-mark' }, t('ui.on_block', { votes: state.view.block.votes })) : null);
     const seat = el('div', {
-      class: classes.join(' '), style: `left:${pos.x}%;top:${pos.y}%;--size:${size}px`, 'data-player': player.id,
+      class: classes.join(' '), style: `left:${pos.x}px;top:${pos.y}px;--size:${size}px`, 'data-player': player.id,
       ondragover: e => { e.preventDefault(); seat.classList.add('drop'); },
       ondragleave: () => seat.classList.remove('drop'),
       ondrop: e => { e.preventDefault(); seat.classList.remove('drop'); moveNote(e.dataTransfer.getData('text/note'), player.id); },
     },
+      el('div', { class: 'rems' }, reminderTokens(player.id, marks.get(player.id) || [], angleOf(index), size)),
       token,
-      el('b', { class: 'plaque' }, player.seat, name ? el('i', {}, name) : null),
-      el('div', { class: 'rems' }, reminderTokens(player.id, marks.get(player.id) || [], -Math.PI / 2 + (2 * Math.PI * index) / players.length, size)));
+      badge('first', firstRank(view.first_night), dead || firstOver, 'ui.first_night'),
+      badge('other', otherRank(view.other_nights), dead || firstNow, 'ui.other_nights'),
+      el('b', { class: 'plaque' }, t('ui.seat', { seat: player.seat }), name ? el('i', {}, name) : null),
+      showVote ? el('span', { class: 'vote', title: t('ui.vote_token'), role: 'img', 'aria-label': t('ui.vote_token') }) : null);
     seats.append(seat);
   });
   renderCentre(centre);
 }
 
+/** The character's name, straight across the bottom of the token, shrunk to fit. */
+function tokenName(text) {
+  const wide = [...text].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 1 : 0.55), 0);
+  return el('span', { class: 'cname', style: `--fit:${Math.min(0.2, 0.74 / Math.max(1, wide)).toFixed(3)}` }, text);
+}
+
 function renderCentre(centre) {
   const view = S.state.view || {};
   const report = S.state.report || {};
-  // The counts live in the header's stat bar; the centre keeps the phase and the block.
-  if (view.phase) centre.append(el('div', { class: 'big' }, phaseText(view.phase)));
+  // The phase and the counts live in the cards; the centre keeps the block and the win.
   if (view.block) centre.append(el('div', { class: 'facts' }, t('ui.block', { player: view.block.player, votes: view.block.votes })));
   if (report.status === 'TERMINAL' && report.outcome && report.outcome.Won) {
     centre.append(el('div', { class: 'won' }, t('ui.team_wins', { team: report.outcome.Won.team })));
@@ -203,4 +281,45 @@ function phaseEvents() {
     else events.push(e);
   }
   return events;
+}
+
+/** Deaths in this phase and the one before it, each with whether it came by night. */
+function recentDeaths() {
+  const log = S.state.log || [];
+  const out = [];
+  // Walking back, a dusk is crossed into the day before it, a dawn into the night before it.
+  let night = (S.state.view.phase || {}).kind === 'Night';
+  let phases = 0;
+  for (const seq of [...(S.state.active || [])].reverse()) {
+    const e = log[seq];
+    if (!e || e.kind !== 'event') continue;
+    if (e.event.type === 'Dusk' || e.event.type === 'Dawn') {
+      phases += 1;
+      if (phases === 2) break;
+      night = e.event.type === 'Dawn';
+    } else if (e.event.type === 'Died') {
+      out.push({ player: e.event.player, night });
+    }
+  }
+  return out;
+}
+
+/** Tonight's order as a strip: each character in play that has a place tonight, the current one lit, those before it done. */
+function nightStrip() {
+  const phase = S.state.view && S.state.view.phase;
+  if (!phase || phase.kind !== 'Night') return null;
+  const key = phase.number === 1 ? 'first_night' : 'other_nights';
+  const views = (S.state.view.players || []).filter(p => typeof p[key] === 'number');
+  if (!views.length) return null;
+  const rank = nightRanks(S.state.view.players, key);
+  const awake = awakePlayers();
+  const now = Math.min(...views.filter(p => awake.includes(p.player)).map(p => p[key]));
+  const strip = el('ol', { class: 'strip', 'aria-label': t('ui.tonight') });
+  for (const p of [...views].sort((a, b) => a[key] - b[key])) {
+    const state = p[key] === now ? 'current' : p[key] < now ? 'done' : 'ahead';
+    const seat = (playerById(p.player) || {}).seat;
+    strip.append(el('li', { class: `${state}${p.life === 'Dead' ? ' dead' : ''}`, title: `${rank(p[key])}. ${charName(p.character)} · ${playerLabel(p.player)}` },
+      el('b', {}, rank(p[key])), icon(p.thinks || p.character), el('span', {}, t('ui.seat', { seat }))));
+  }
+  return strip;
 }

@@ -92,6 +92,12 @@ pub struct PlayerView {
     /// The reminder tokens beside them in the Grimoire, in the order of
     /// [`StatusKind`].
     pub statuses: Vec<PlayerStatus>,
+    /// Their place, counted from 1, in the first night's order and in every
+    /// other night's (GEN-PHASE-NIGHT-ORDER, D26), as the character they wake
+    /// as (TB-DRUNK-ACTS-AS-TOWNSFOLK); absent when that character has no
+    /// entry. Whether they wake at it tonight is not said here.
+    pub first_night: Option<u32>,
+    pub other_nights: Option<u32>,
 }
 
 /// Where the game stands: `{ kind: Night, number: 2 }`. `Setup` is before the

@@ -31,7 +31,6 @@ ui:
   status_BLOCKED: { en: "stopped", zh: "已中止" }
   asked_of: { en: "Asked of {player}", zh: "询问对象：{player}" }
   several_pending: { en: "Several decisions are waiting: choose one", zh: "有多个待处理的决定：请选择一个" }
-  choose_on_circle: { en: "Choose on the circle or here.", zh: "在圆桌上或此处选择。" }
   choose_first: { en: "Choose the player above first.", zh: "请先选择上面的玩家。" }
   confirm: { en: "Confirm", zh: "确认" }
   clear: { en: "Clear", zh: "清除" }
@@ -80,12 +79,34 @@ ui:
   n_players: { en: "{n} players", zh: "{n}名玩家" }
   drunk_thinks: { en: "thinks they are…", zh: "以为自己是……" }
   start: { en: "Start", zh: "开始" }
+  menu: { en: "Menu", zh: "菜单" }
+  layout: { en: "Layout", zh: "布局" }
+  layout_circle: { en: "Circle", zh: "标准圆形" }
+  layout_ellipse: { en: "Ellipse", zh: "椭圆布局" }
+  seat: { en: "{seat}", zh: "{seat}号" }
+  first_night: { en: "First night: wakes at place {n} of the characters in play", zh: "首个夜晚：在场角色中第{n}位被唤醒" }
+  other_nights: { en: "Other nights: wakes at place {n} of the characters in play", zh: "其他夜晚：在场角色中第{n}位被唤醒" }
+  awake: { en: "Their turn now", zh: "正轮到其行动" }
+  tonight: { en: "Tonight's order", zh: "今夜行动顺序" }
+  hide_card: { en: "Hide the decision", zh: "收起决定" }
+  show_card: { en: "Show the decision", zh: "展开决定" }
 
 teams:
   townsfolk: { en: "Townsfolk", zh: "镇民" }
   outsider: { en: "Outsiders", zh: "外来者" }
   minion: { en: "Minions", zh: "爪牙" }
   demon: { en: "Demon", zh: "恶魔" }
+
+# The header card's counts by type, one short word each.
+teams_short:
+  townsfolk: { en: "Town", zh: "民" }
+  outsider: { en: "Out", zh: "外" }
+  minion: { en: "Min", zh: "爪" }
+  demon: { en: "Dem", zh: "恶" }
+
+# The script's name, by ruleset id, for the header card.
+scripts:
+  tb: { en: "Trouble Brewing", zh: "暗流涌动" }
 
 # Reminder tokens the page places beside a player, as on a physical grimoire.
 reminders:
@@ -96,6 +117,9 @@ reminders:
   Nominator: { en: "Has nominated", zh: "已提名" }
   Wrong: { en: "Wrong", zh: "错误" }
   Bluff: { en: "Bluff", zh: "伪装" }
+  Thinks: { en: "Thinks", zh: "自认为" }
+  DiedNight: { en: "Died tonight", zh: "死于今夜" }
+  DiedDay: { en: "Died today", zh: "死于今日" }
 
 channels:
   public: { en: "Public", zh: "公开信息" }
