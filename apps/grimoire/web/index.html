@@ -7,55 +7,57 @@
 <link rel="stylesheet" href="/web/style.css">
 </head>
 <body>
-<header>
-  <svg class="logo" width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="20" y1="20" x2="20" y2="9"/><line x1="20" y1="20" x2="27" y2="25"/></g><circle cx="20" cy="20" r="2" fill="currentColor"/></svg>
-  <h1 data-t="ui.title"></h1>
-  <span id="phase" class="phase"></span>
-  <div id="stats" class="stats"></div>
-  <nav>
-    <button id="back" data-t="ui.go_back"></button>
-    <button id="override" data-t="ui.override"></button>
-    <button id="games" data-t="ui.games"></button>
-    <button id="lang"></button>
-  </nav>
-</header>
-<main id="square-wrap">
-  <div class="sky" aria-hidden="true">
-    <svg class="orb" viewBox="0 0 200 200"><defs><radialGradient id="glow"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="100" fill="url(#glow)"/><circle cx="100" cy="100" r="26" fill="currentColor"/><circle class="crater" cx="90" cy="94" r="5"/><circle class="crater" cx="110" cy="110" r="3.5"/></svg>
-    <svg class="town" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
-      <path class="far" d="M0 400V300H60V262L100 228L140 262V290H220V250H236V272H300L340 238L380 272V300H470V282L520 240L570 282V306H660V270L700 236L740 270V300H860V276L905 236L950 276V304H1040V258L1080 226L1120 258V290H1200V266H1216V286H1290L1335 246L1380 286V302H1470V276L1510 244L1550 276V300H1600V400Z"/>
-      <path class="near" d="M0 400V350H90V320L130 290L170 320V340H260V300L300 268L340 300V345H440V330L480 298L520 330V350H640V300L680 268L720 300V340H758V172H768V150L800 52L832 150V172H842V340H880V290L920 258L960 290V350H1080V320L1120 284L1160 320V345H1260V300L1300 268L1340 300V340H1430V310L1470 278L1510 310V350H1600V400Z"/>
-      <circle class="dial" cx="800" cy="206" r="19"/>
-      <g class="windows"><rect x="292" y="312" width="7" height="10"/><rect x="474" y="318" width="6" height="9"/><rect x="912" y="300" width="7" height="10"/><rect x="1296" y="310" width="7" height="10"/><rect x="1116" y="326" width="6" height="9"/><rect x="796" y="262" width="8" height="14"/></g>
-    </svg>
-    <div class="fog"></div><div class="fog two"></div>
-  </div>
+<main id="board">
+  <div class="scene" aria-hidden="true"><div class="painting"></div><div class="lights"></div><div class="fog"></div><div class="fog two"></div></div>
   <div id="square">
     <div id="seats"></div>
     <div id="centre" class="centre"></div>
   </div>
 </main>
-<aside>
-  <section id="now" class="now" aria-live="polite"></section>
-  <section class="log-wrap">
-    <div class="log-head">
-      <h2 class="eyebrow" data-t="ui.log"></h2>
-      <div id="filters" class="filters" role="group"></div>
-    </div>
-    <ol id="log" class="log"></ol>
-  </section>
+<header class="card head">
+  <svg class="logo" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="20" y1="20" x2="20" y2="9"/><line x1="20" y1="20" x2="27" y2="25"/></g><circle cx="20" cy="20" r="2" fill="currentColor"/></svg>
+  <div class="head-text">
+    <h1 id="script" data-t="ui.title"></h1>
+    <div id="counts" class="counts"></div>
+    <div id="stats" class="stats"></div>
+  </div>
+</header>
+<nav class="rail" aria-label="Panels">
+  <button id="tab-log" class="tab" aria-controls="log-panel" aria-expanded="false" data-t="ui.log"></button>
+  <button id="tab-menu" class="tab" aria-controls="menu-panel" aria-expanded="false" data-t="ui.menu"></button>
+</nav>
+<aside id="log-panel" class="drawer" hidden>
+  <div class="log-head">
+    <h2 data-t="ui.log"></h2>
+    <div id="filters" class="filters" role="group"></div>
+  </div>
+  <ol id="log" class="log"></ol>
 </aside>
+<aside id="menu-panel" class="drawer menu" hidden>
+  <h2 data-t="ui.menu"></h2>
+  <div class="tools">
+    <button id="back" data-t="ui.go_back"></button>
+    <button id="override" data-t="ui.override"></button>
+    <button id="games" data-t="ui.games"></button>
+    <button id="lang"></button>
+  </div>
+  <h3 data-t="ui.layout"></h3>
+  <div id="layouts" class="layouts" role="radiogroup"></div>
+</aside>
+<section id="now" class="card now" aria-live="polite"></section>
 
 <dialog id="setup" class="sheet"></dialog>
 <dialog id="seat-dialog" class="sheet small"></dialog>
 <dialog id="back-dialog" class="sheet"></dialog>
 <dialog id="override-dialog" class="sheet"></dialog>
+<dialog id="show-dialog" class="show"></dialog>
 
 <script src="/web/app.js"></script>
 <script src="/web/board.js"></script>
 <script src="/web/answer.js"></script>
 <script src="/web/log.js"></script>
 <script src="/web/notes.js"></script>
+<script src="/web/show.js"></script>
 <script>start();</script>
 </body>
 </html>

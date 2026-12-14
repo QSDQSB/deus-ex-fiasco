@@ -206,9 +206,10 @@ function choiceButton(leaf, value, pressed, onclick) {
   return el('button', { 'aria-pressed': pressed ? 'true' : 'false', onclick }, label);
 }
 
-function altCard(decision, alt, slayer) {
+/** One answer's controls; `solo`: the prompt's only answer, whose title would repeat the prompt. */
+function altCard(decision, alt, slayer, solo) {
   const prompt = decision.prompt;
-  const card = el('div', { class: 'alt' });
+  const card = el('div', { class: solo ? 'alt solo' : 'alt' });
   const editing = S.form && S.form.decision === decision.id && S.form.type === alt.type && !!S.form.slayer === !!slayer;
   const values = editing ? S.form.values : {};
   const all = leaves(alt, prompt, values);
@@ -218,7 +219,7 @@ function altCard(decision, alt, slayer) {
     card.append(el('button', { class: 'primary', onclick: () => send(decision, { type: alt.type }) }, t(`answers.${alt.type}`)));
     return card;
   }
-  card.append(el('h3', {}, t(`answers.${alt.type}`)));
+  if (!solo) card.append(el('h3', {}, t(`answers.${alt.type}`)));
   const active = editing ? formParts().active : null;
   for (const leaf of all) {
     const field = el('div', { class: 'field' }, el('span', { class: 'eyebrow' },
@@ -241,7 +242,6 @@ function altCard(decision, alt, slayer) {
   card.append(el('div', { class: 'actions' },
     el('button', { class: 'primary', disabled: !ready, onclick: () => send(decision, build(alt, values)) }, t('ui.confirm')),
     editing ? el('button', { onclick: () => { S.form = null; render(); } }, t('ui.clear')) : null));
-  if (active) card.append(el('p', { class: 'quiet' }, t('ui.choose_on_circle')));
   return card;
 }
 
@@ -273,11 +273,29 @@ function banners(now) {
 function renderNow() {
   const now = $('#now');
   now.replaceChildren();
-  banners(now);
   const state = S.state;
+  const phase = state && state.game && state.view && state.view.phase;
+  now.classList.toggle('folded', S.cardHidden);
+  now.classList.toggle('n1', !!phase && phase.kind === 'Night' && phase.number === 1);
+  // The card's head: the phase, and a fold that keeps the board clear.
+  now.append(el('div', { class: 'card-head' },
+    el('h2', { class: 'phase-title' }, phase ? phaseText(phase) : t('ui.title')),
+    el('button', {
+      class: 'fold', 'aria-expanded': String(!S.cardHidden), title: t(S.cardHidden ? 'ui.show_card' : 'ui.hide_card'),
+      'aria-label': t(S.cardHidden ? 'ui.show_card' : 'ui.hide_card'),
+      onclick: () => { S.cardHidden = !S.cardHidden; render(); },
+    }, S.cardHidden ? '«' : '»')));
+  banners(now);
   if (!state || !state.game) return;
+  const strip = nightStrip();
+  if (strip) now.append(strip);
   const pending = state.pending || [];
   if (!pending.length) return;
+  if (S.cardHidden) {
+    const d = selectedDecision();
+    now.append(el('p', { class: 'folded-prompt' }, t(`prompts.${d.prompt.type}`, d.prompt)));
+    return;
+  }
   if (pending.length > 1) {
     const list = el('div', { class: 'decisions', role: 'radiogroup' }, el('span', { class: 'eyebrow' }, t('ui.several_pending')));
     for (const d of pending) {
@@ -290,14 +308,17 @@ function renderNow() {
   }
   const decision = selectedDecision();
   const prompt = decision.prompt;
-  now.append(el('div', { class: 'eyebrow' }, t(`kinds.${decision.kind}`)));
-  now.append(el('h2', {}, t(`prompts.${prompt.type}`, prompt)));
-  if (decision.owner && decision.owner.role === 'player') {
+  const asked = t(`prompts.${prompt.type}`, prompt);
+  now.append(el('h3', { class: 'prompt' }, asked));
+  // Who is asked, only when the prompt does not already name them; then who decides and the rule, quietly.
+  if (decision.owner && decision.owner.role === 'player' && !asked.includes(playerLabel(decision.owner.player))) {
     now.append(el('div', { class: 'who' }, t('ui.asked_of', { player: decision.owner.player })));
   }
-  now.append(el('div', { class: 'rule' }, decision.rule));
+  now.append(el('div', { class: 'meta' }, t(`kinds.${decision.kind}`), ' ', el('span', { class: 'rule' }, decision.rule)));
+  const showRow = showButtons(decision);
+  if (showRow) now.append(showRow);
   const forms = (FORMS[prompt.type] || []).filter(alt => !alt.if || prompt[alt.if]);
-  for (const alt of forms) now.append(altCard(decision, alt, false));
+  for (const alt of forms) now.append(altCard(decision, alt, false, forms.length === 1));
 
   // Any answer as JSON: the fallback for prompts without a control.
   const raw = el('textarea', { spellcheck: 'false' }, JSON.stringify({ type: (forms[0] || {}).type || '' }));
@@ -314,10 +335,9 @@ function renderNow() {
     }, t('ui.send')))));
 
   // The Slayer shot is offered all day (or always, while the view has no phase); the engine decides.
-  const phase = state.view && state.view.phase;
   if (!phase || phase.kind === 'Day') {
     const editing = S.form && S.form.slayer;
-    now.append(el('details', { class: 'slayer', open: phase || editing ? true : null },
+    now.append(el('details', { class: 'slayer', open: editing ? true : null },
       el('summary', { class: 'eyebrow' }, t('ui.slayer_title')),
       altCard(decision, SLAYER, true)));
   }

@@ -118,3 +118,26 @@ fn delivered_information_is_kept_with_its_recipient() {
     assert_eq!(told[1]["event"]["number"], 1);
     assert_eq!(told[1]["phase"], json!({ "kind": "Night", "number": 1 }));
 }
+
+#[test]
+fn each_player_carries_their_places_in_the_night_orders() {
+    // Chef, Empath, Investigator, Poisoner, Imp.
+    let view = view_after(0);
+    let places: Vec<(Value, Value)> = ["p1", "p2", "p3", "p4", "p5"]
+        .iter()
+        .map(|id| {
+            let p = player(&view, id);
+            (p["first_night"].clone(), p["other_nights"].clone())
+        })
+        .collect();
+    assert_eq!(
+        places,
+        vec![
+            (json!(5), Value::Null),
+            (json!(6), json!(6)),
+            (json!(4), Value::Null),
+            (json!(1), json!(1)),
+            (Value::Null, json!(4)),
+        ]
+    );
+}

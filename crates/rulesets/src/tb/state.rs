@@ -623,6 +623,8 @@ impl State {
                     life: player.life,
                     poisoned_by: player.poisoned_by.clone(),
                     statuses: self.statuses(player),
+                    first_night: place(&super::FIRST_NIGHT, player.wakes_as()),
+                    other_nights: place(&super::OTHER_NIGHTS, player.wakes_as()),
                 })
                 .collect(),
             phase: self.phase_view(),
@@ -642,6 +644,14 @@ impl State {
             told: self.told.clone(),
         }
     }
+}
+
+/// `character`'s place in `order`, counted from 1.
+fn place(order: &[&str], character: &str) -> Option<u32> {
+    order
+        .iter()
+        .position(|c| *c == character)
+        .and_then(|i| u32::try_from(i + 1).ok())
 }
 
 /// GEN-SETUP-TYPE-COUNTS (D75): Townsfolk, Outsiders, Minions and Demons for
