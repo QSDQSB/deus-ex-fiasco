@@ -1,0 +1,54 @@
+id: map.good-pair-or-odd-dead-demon
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 5; C1, C5, C7 (the Demon is ... is `exists` over Demons), C8, C12 (inclusive or)."
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Players 1 and 2 are both good, or the Demon is in an odd-numbered seat and is dead." }
+  - { lang: en, text: "The Demon is dead and sits in an odd-numbered seat, or players 1 and 2 are both good." }
+  - { lang: zh, text: "1号和2号玩家都是善良的，或者恶魔坐在奇数号座位上并且已经死亡。" }
+  - { lang: zh, text: "恶魔已经死亡且坐在奇数号座位上，或者1号和2号玩家都是善良的。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: or
+        of:
+          - op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+                right: { op: alignment, value: Good }
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: now }
+                right: { op: alignment, value: Good }
+          - op: exists
+            var: d
+            in:
+              op: filter
+              var: x
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left:
+                    op: arith
+                    fn: mod
+                    left: { op: seatOf, player: { op: var, name: d } }
+                    right: { op: int, value: 2 }
+                  right: { op: int, value: 1 }
+                - { op: not, of: { op: alive, player: { op: var, name: d }, basis: actual, at: now } }
+      reading: "Players 1 and 2 are both actually good; or some actual Demon has an odd seat number and is actually dead."
+  lacks: []
+notes: "One Demon must be both in an odd seat and dead: with two Demons, one odd and alive and the other even and dead, the second disjunct is false. A probe has exactly that."

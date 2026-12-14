@@ -1,0 +1,35 @@
+id: map.at-most-one-living-outsider
+split: dev
+provenance: { independent: true, basis: "examples.md class 2; C1, C6, C8, C11 (at most n is <= on a count)." }
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "At most one Outsider is alive." }
+  - { lang: en, text: "No more than one Outsider is still alive." }
+  - { lang: en, text: "The number of living Outsiders is at most one." }
+  - { lang: zh, text: "最多有一名外来者存活。" }
+  - { lang: zh, text: "存活的外来者不超过一人。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: le
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: characterType, value: Outsider }
+                - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: int, value: 1 }
+      reading: "The number of players who are actually Outsiders and actually alive, now, is at most 1."
+  lacks: []
+notes: "True with no Outsider in play, and with two Outsiders of whom one is dead."

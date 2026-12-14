@@ -1,0 +1,35 @@
+id: map.demon-two-from-player-one
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 5 (C7); C5, C6, C7 (the Demon is ... is `exists` over Demons), C10."
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "The Demon is at a seat distance of 2 from player 1." }
+  - { lang: en, text: "The Demon sits at distance 2 from player 1." }
+  - { lang: zh, text: "恶魔与1号玩家的座位距离是2。" }
+  - { lang: zh, text: "恶魔坐在离1号玩家距离为2的位置。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: exists
+        var: d
+        in:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: var, name: d }, b: { op: player, id: p1 } }
+          right: { op: int, value: 2 }
+      reading: "Some actual Demon is at seat distance 2 from player 1."
+  lacks: []
+notes: "With two Demons it holds if either fits; with none it is false (C7). Dead Demons count."

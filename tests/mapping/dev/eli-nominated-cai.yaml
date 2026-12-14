@@ -1,0 +1,17 @@
+id: map.eli-nominated-cai
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 11 (history of events); proposition-language.md §10 (`nominated` is reserved)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Eli nominated Cai today." }
+  - { lang: en, text: "Cai was nominated by Eli today." }
+  - { lang: zh, text: "今天Eli提名了Cai。" }
+  - { lang: zh, text: "Cai今天被Eli提名了。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [nominated]
+notes: ""

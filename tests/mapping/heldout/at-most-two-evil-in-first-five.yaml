@@ -1,0 +1,33 @@
+id: map.at-most-two-evil-in-first-five
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 2; C1, C5 (seats 1 to 5 are those five players), C11."
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "There are at most two evil players among seats 1 to 5." }
+  - { lang: en, text: "No more than two of players 1, 2, 3, 4 and 5 are evil." }
+  - { lang: zh, text: "1号到5号玩家中最多有两人是邪恶的。" }
+  - { lang: zh, text: "1至5号座位上，邪恶玩家不超过两名。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: le
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: players, ids: [p1, p2, p3, p4, p5] }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: alignment, value: Evil }
+        right: { op: int, value: 2 }
+      reading: "The number of players among p1 to p5 who are actually evil now is at most 2."
+  lacks: []
+notes: "A filter on the seat number (at most 5) in place of the list is equivalent on probes."

@@ -1,0 +1,138 @@
+# Phase II evidence: fixtures and the mapping benchmark
+
+This applies the project's evidence policy (`specs/testing-standard.md`, `tests/CLAUDE.md`) to propositions. Three questions are kept apart, because an answer to one says little about the others:
+
+| Question | Evidence | Where |
+| --- | --- | --- |
+| **Expressibility**: can the language say what the statement means? | The benchmark's accepted propositions validate, or the item says what the language lacks | `tests/mapping/` |
+| **Mapping**: does a mapper produce the intended proposition? | The benchmark, scored per mapper | `tests/mapping/` |
+| **Evaluation**: does the evaluator give the right result for a proposition and a context? | Evaluation fixtures | `tests/propositions/` |
+
+Neither directory is under `tests/fixtures/`, which holds rule fixtures only.
+
+## Roles
+
+The same separation as for rules, for the same reason: one reader who writes both a behaviour and its test from the same misreading produces a passing test of the wrong behaviour.
+
+- The source of an evaluation fixture is `proposition-language.md`. Its author works each case by hand from that file and does not read `crates/propositions`, `crates/mapper` or `apps/prop`, and does not run them. Whoever implements the evaluator does not write its independent fixtures.
+- A fixture made by running the evaluator and copying what it printed is a regression case: `independent: false`.
+- A third reader reviews the fixtures against the specification, as the `rule-reviewer` does for a rule, before an operator is called verified. In version 0.1 no operator is: the fixtures gate the build as unreviewed independent evidence, and a per-operator status with a recorded reviewer is a later stage (`roadmap.md`).
+- When a fixture and the evaluator disagree, the specification decides which is wrong. An expectation is never edited to make a test pass. If the specification itself is unclear on the point, that is a finding against the specification, recorded and settled there first.
+
+## Evaluation fixtures
+
+One YAML file per scenario under `tests/propositions/`, each with one or more cases. Unknown keys are refused.
+
+```yaml
+id: prop.living-evil-count          # unique, lower case
+title: Counting the living evil players
+provenance:
+  independent: true
+  basis: Worked by hand from proposition-language.md §5.4 and §5.7.
+assumptions: []
+scenario:                            # a mock context, proposition-language.md §8.1
+  game: mock-1
+  # ...
+cases:
+  - name: exactly-two
+    proposition: { op: compare, cmp: eq, left: { ... }, right: { op: int, value: 2 } }
+    expect:
+      verdict: "TRUE"                # TRUE, FALSE, UNKNOWN, DECISION_REQUIRED or UNDEFINED
+      issues: []                     # optional: the result's issues
+      absorbed: []                   # optional: the result's absorbed issues
+      moments: []                    # optional: each resolved time reference, as { at: { dawn: 1 }, entry: 4 }
+      rendering:                     # optional: the canonical rendering, exactly
+        en: "..."
+        zh: "..."
+  - name: names-a-player-who-is-not-there
+    proposition: { ... }
+    expect:
+      invalid: [UNKNOWN_PLAYER]      # the diagnostic codes, as a set; nothing is evaluated
+```
+
+A case expects either a verdict or `invalid`, never both. `issues` and `absorbed`, when given, must account for every issue of the result: each expected item is an object matched as a subset (the keys it lists must be equal; `code`, `kind`, `player`, `name`, `determination`, `aspect`, `options` and `at` are available), each against a different actual issue, in any order, and none may be left over. `moments`, when given, is compared as a set with the result's. A case whose answer depends on which moment was read should give facts that differ between the moments, so that an evaluator that ignored `at` would fail it. Quote `"TRUE"` and `"FALSE"` so YAML does not read them as booleans.
+
+A case may instead give its proposition as text that is not valid JSON for the language, to check that it is refused: `raw: '{"op": "frobnicate"}'` in place of `proposition`.
+
+### What the runner checks without being asked
+
+On every case:
+
+- the proposition survives being serialised to JSON and read back, and renders the same after;
+- evaluating twice gives the same result, byte for byte;
+- the scenario is unchanged by evaluation;
+- an invalid proposition has no verdict;
+- a `TRUE` or `FALSE` verdict has no issues;
+- no issue is in both `issues` and `absorbed`.
+
+And over all the fixtures together: two propositions with different trees never have the same rendering in either language (`proposition-language.md` §7).
+
+## The mapping benchmark
+
+One YAML file per item under `tests/mapping/dev/` or `tests/mapping/heldout/`. An item is one meaning, with the ways it may be said.
+
+```yaml
+id: map.demon-at-seat-three
+split: dev                           # dev or heldout; must agree with the directory
+provenance:
+  independent: true
+  basis: Read under the conventions of examples.md.
+vocabulary: seven                    # a file of tests/mapping/vocabularies/: the players and the script
+now: { day: 2 }                      # optional: the public phase, for words such as "yesterday"
+statements:
+  - { lang: en, text: "Player 3 is the Demon." }
+  - { lang: zh, text: "3号玩家是恶魔。" }
+expected:
+  outcome: mapped                    # mapped, ambiguous, unsupported or unresolvedReference
+  accepted:                          # mapped: the one meaning; ambiguous: every reading that must be offered
+    - proposition: { ... }
+      reading: The actual character type, now.
+  lacks: []                          # unsupported: what the language would need, if it is a gap of the language
+notes: ""
+```
+
+`outcome` is what a faithful mapper must return for every statement of the item:
+
+| `outcome` | The mapper must |
+| --- | --- |
+| `mapped` | Return one proposition equivalent to the accepted one |
+| `ambiguous` | Return the materially different readings, not one of them |
+| `unsupported` | Decline: the statement is outside the language, or is not a statement about the game state at all |
+| `unresolvedReference` | Decline and name the reference it could not bind to a player, character, group, fact or determination. The item lists the phrases under `expected.references` |
+
+### Development and held-out items
+
+`dev` items may be read by anyone building a mapper, and used as examples in its prompt or its phrasebook. `heldout` items may not: a mapper's author does not read them, and they are never given to a mapper as examples. They are written by someone other than the mapper's author. A held-out item that has been used to tune a mapper is moved to `dev` and replaced.
+
+### How a mapper's answer is scored
+
+Each statement is scored on its own.
+
+A returned proposition is first validated; one that fails validation is an invalid answer, never a match. A valid one is compared with the accepted proposition:
+
+1. **Identical**: the same tree.
+2. **Equivalent on probes**: not identical, but the same verdict and the same issue codes in every probe scenario of `tests/mapping/probes/` that fits the item's vocabulary. Probes are scenarios chosen to tell readings apart (a dead Demon, a misregistering player, an empty type, a missing fact). Agreement on probes is evidence of equivalence, not proof, so it is reported apart from identity.
+3. **Different**: any probe on which they differ. The report names the probe.
+
+A single final verdict is never the measure: two different propositions can agree in one game state.
+
+An `ambiguous` answer is scored as a set: it is correct when every accepted reading is matched (identically or on probes) by a returned one and no returned reading is different from all of them. A returned set that misses an accepted reading, or adds one that matches none, is not correct; returning several readings for a `mapped` item is a clarification, never a correct answer, so a mapper cannot avoid incorrect acceptance by always asking.
+
+Reported per split and per language, each as a count over the statements:
+
+| Measure | Counts |
+| --- | --- |
+| Expressible | Items whose expected outcome is `mapped` or `ambiguous` (the language can say them); `unsupported` items with `lacks` name the gaps |
+| Correct | The expected outcome, with identical or probe-equivalent propositions (reported separately) |
+| Incorrect acceptance | A proposition returned as the meaning when it is different from the accepted one, or when the item is `ambiguous`, `unsupported` or `unresolvedReference`. The failure that matters most |
+| Abstention | Declined (`unsupported`) where `mapped` or `ambiguous` was expected. Safe, and a cost |
+| Clarification | `ambiguous` returned: the Storyteller is asked to choose. Expected for `ambiguous` items, a cost elsewhere |
+| Invalid | An answer that fails validation |
+
+A vocabulary file (`tests/mapping/vocabularies/<name>.yaml`) holds what a mapper may be given and nothing else: `players`, `script`, the display `names` of the script's characters in both languages, and the `facts` and `groups` the Storyteller has declared, each with a `name` and a bilingual `description`. Probe scenarios for it are the files of `tests/mapping/probes/<name>/`, each a scenario of `proposition-language.md` §8.1 over the same players and script.
+
+No target is set before a baseline is measured (`architecture.md` §9 of the baseline specification).
+
+## What gates the build
+
+`cargo test` runs every evaluation fixture and fails on any case that does not meet its expectation or any invariant above. It also checks that every benchmark item is well formed and that every accepted proposition validates against its vocabulary, and scores the reference phrasebook mapper on the `dev` split. A mapper's score on `heldout` is a measurement, reported by `cargo prop bench`; it does not gate the build.

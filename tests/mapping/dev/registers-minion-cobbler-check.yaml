@@ -1,0 +1,18 @@
+id: map.registers-minion-cobbler-check
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 10; C3 (registers as needs a determination, which a mapper is not given), C5, C6."
+vocabulary: seven
+now: { night: 2 }
+statements:
+  - { lang: en, text: "Player 2 registers as a Minion to the Cobbler's check tonight." }
+  - { lang: en, text: "For the Cobbler's check tonight, player 2 registers as a Minion." }
+  - { lang: zh, text: "在今晚鞋匠的查验中，2号玩家被当作爪牙。" }
+  - { lang: zh, text: "2号玩家在今晚鞋匠的查验中被视为爪牙。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["the Cobbler's check tonight", "今晚鞋匠的查验"]
+notes: "The unresolved reference is the determination. Once the Storyteller supplies its id d, the reading is typeOf(player p2, registered for d) = Minion, with no `at` (proposition-language.md §2.3)."

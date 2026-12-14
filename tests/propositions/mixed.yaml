@@ -1,0 +1,220 @@
+# Six players. At dawn 1 (entry 3) only p6 is dead; now (entry 8) p3, the only Demon, is dead too. The group
+# "cloaked" is incomplete: p2 and p5 are members, p1 and p3 are not, p4 and p6 are unlisted. The determination
+# oracle-n1 settles Good for p1 and Evil for p5, is open for p2, and lists nobody else. The fact "bell-rang"
+# is true; "vow-was-kept" is not supplied.
+
+id: prop.mixed-sources
+title: 'A group, a determination, a fact and two moments in one proposition'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §5.2, §5.3 (registration), §5.4, §5.5, §5.6, §5.7, §6. Compositions over
+    several kinds of source at once; each sub-result is worked in the comment of its case.
+assumptions:
+  - >-
+    The options of a PENDING_DETERMINATION are expected in the order the scenario lists them.
+scenario:
+  game: mock-mixed
+  stateVersion: 9
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 3
+      marks: [{ dawn: 1 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+        p6: { character: weaver, alignment: Good, alive: false }
+    - seq: 8
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: false }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+        p6: { character: weaver, alignment: Good, alive: false }
+  determinations:
+    - id: oracle-n1
+      label: { en: 'The oracle, night 1', zh: '神谕，第 1 夜' }
+      registers:
+        p1: { alignment: { decided: Good } }
+        p2: { alignment: { open: [Good, Evil] } }
+        p5: { alignment: { decided: Evil } }
+  facts: { bell-rang: { value: true, source: 'Storyteller, day 1' } }
+  groups: { cloaked: { members: [p2, p5], nonMembers: [p1, p3], complete: false, source: 'Storyteller, day 1' } }
+cases:
+
+  # First disjunct, per player, (cloaked) and (registers as Evil for the oracle): p1 and p3 are known not
+  # cloaked, FALSE; p2 is cloaked and pending, DECISION_REQUIRED; p5 is cloaked and settled Evil, TRUE; p4
+  # and p6 have unknown membership and the oracle settles nothing about them: UNKNOWN and UNDEFINED is
+  # UNKNOWN. p5 makes the exists TRUE. The fact "vow-was-kept" was never supplied, UNKNOWN. TRUE or UNKNOWN
+  # is TRUE, and everything that arose is absorbed.
+  - name: a-cloaked-player-registers-evil-or-the-vow-was-kept
+    proposition:
+      op: or
+      of:
+        - op: exists
+          var: x
+          in: { op: group, name: cloaked }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: oracle-n1 } } }
+            right: { op: alignment, value: Evil }
+        - { op: fact, name: vow-was-kept }
+    expect:
+      verdict: "TRUE"
+      absorbed:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: oracle-n1
+          options: [Good, Evil]
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p4 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p4, aspect: alignment, determination: oracle-n1 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p6 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p6, aspect: alignment, determination: oracle-n1 }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: vow-was-kept }
+
+  # forAll, per player, not (cloaked) or (registers Evil): p1, p3 TRUE; p5 TRUE; p2 is FALSE or
+  # DECISION_REQUIRED, DECISION_REQUIRED; p4 and p6 are UNKNOWN or UNDEFINED, UNKNOWN. No operand is FALSE:
+  # UNKNOWN (before DECISION_REQUIRED), with the issues of every unresolved operand.
+  - name: every-cloaked-player-registers-evil
+    proposition:
+      op: forAll
+      var: x
+      in: { op: group, name: cloaked }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: oracle-n1 } } }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: oracle-n1
+          options: [Good, Evil]
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p4 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p4, aspect: alignment, determination: oracle-n1 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p6 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p6, aspect: alignment, determination: oracle-n1 }
+      absorbed: []
+
+  # Three conjuncts. The fact "bell-rang" is true. Someone alive at dawn 1 (entry 3) is dead now: p3. No
+  # Demon is alive now: the only Demon is p3, dead, so the exists is FALSE and its negation TRUE. Read at
+  # the wrong moment the second conjunct would fail: nobody is both alive now and dead now.
+  - name: bell-and-a-death-since-dawn-1-and-no-living-demon
+    proposition:
+      op: and
+      of:
+        - { op: fact, name: bell-rang }
+        - op: exists
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 1 } }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+        - op: not
+          of:
+            op: exists
+            var: d
+            in:
+              op: filter
+              var: a
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where: { op: alive, player: { op: var, name: d }, basis: actual, at: now }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dawn: 1 }, entry: 3 }] }
+
+  # Left, the living among the cloaked: p2 and p5 TRUE; p4 UNKNOWN and TRUE, UNKNOWN; p6 UNKNOWN and FALSE
+  # (dead), FALSE: the count is UNKNOWN on p4's membership. Right, those registering Evil: p1 FALSE, p5
+  # TRUE, p2 pending, and p3, p4, p6 not listed, UNDEFINED: the count is UNDEFINED on the three
+  # NOT_APPLICABLE, p2's pending determination absorbed. compare is strict: UNDEFINED, with the issues of
+  # the undefined operand only; the rest is absorbed.
+  - name: living-cloaked-count-against-registered-evil-count
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: group, name: cloaked }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right:
+        op: count
+        of:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: z }, basis: { registered: { for: oracle-n1 } } }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNDEFINED
+      issues:
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p3, aspect: alignment, determination: oracle-n1 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p4, aspect: alignment, determination: oracle-n1 }
+        - { code: NOT_APPLICABLE, kind: UNDEFINED, player: p6, aspect: alignment, determination: oracle-n1 }
+      absorbed:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p4 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: cloaked, player: p6 }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: oracle-n1
+          options: [Good, Evil]
+
+  # (p2 registers Evil, pending) or (not "bell-rang", FALSE) is DECISION_REQUIRED; and p2 is alive, TRUE:
+  # DECISION_REQUIRED.
+  - name: pending-or-no-bell-and-p2-alive
+    proposition:
+      op: and
+      of:
+        - op: or
+          of:
+            - op: compare
+              cmp: eq
+              left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: oracle-n1 } } }
+              right: { op: alignment, value: Evil }
+            - { op: not, of: { op: fact, name: bell-rang } }
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: oracle-n1
+          options: [Good, Evil]
+      absorbed: []

@@ -1,0 +1,334 @@
+# Seven players at seats 1 to 7. p4 has no character in the scenario, so every question about p4's type is
+# UNKNOWN, with the issue MISSING_FACT on the aspect character (§6: a typeOf on basis actual asks the
+# character).
+
+id: prop.seat-parity-or-listed-minion
+title: 'Nested Boolean structure with seat parity'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (or, and, not, exists, forAll, filter, players, arith mod and sub,
+    seatOf), §5.4 (mod), §5.6 (Kleene, absorbed), §5.7 (quantifiers as Kleene or/and over the players; an
+    unresolved membership beside a determinate where), §6 (one issue for a fact needed in several places;
+    issues and absorbed never share one), §7 (or, and). Class 5 of examples.md.
+assumptions: []
+scenario:
+  game: mock-seat-parity
+  stateVersion: 10
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+    - { id: p7, seat: 7, name: Gus }
+  moments:
+    - seq: 9
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+        p6: { character: thug, alignment: Evil, alive: true }
+        p7: { character: weaver, alignment: Good, alive: true }
+cases:
+
+  # Class 5 as written. First disjunct, per player: p3 is a Demon and 3 mod 2 = 0 is false, FALSE; p4 has no
+  # character, so its membership in the Demons is UNKNOWN, and 4 mod 2 = 0 is true: UNKNOWN and TRUE is
+  # UNKNOWN; the others are not Demons. So the first disjunct is UNKNOWN. Second disjunct: p6 is listed and
+  # is the thug, a Minion: TRUE (p4, listed, is UNKNOWN beside it). TRUE or UNKNOWN is TRUE; p4's missing
+  # character, met in both disjuncts, is one absorbed issue.
+  - name: even-demon-or-listed-minion
+    proposition:
+      op: or
+      of:
+        - op: exists
+          var: d
+          in:
+            op: filter
+            var: a
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+          where:
+            op: compare
+            cmp: eq
+            left:
+              op: arith
+              fn: mod
+              left: { op: seatOf, player: { op: var, name: d } }
+              right: { op: int, value: 2 }
+            right: { op: int, value: 0 }
+        - op: exists
+          var: x
+          in: { op: players, ids: [p1, p2, p4, p6] }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+      rendering:
+        en: 'at least one of: (at least one player d among (the players a among all players such that ((the actual character type of a now) = Demon)) satisfies (((the seat number of d) mod 2) = 0)); (at least one player x among the players {p1, p2, p4, p6} satisfies ((the actual character type of x now) = Minion))'
+        zh: '以下至少一项成立：((所有玩家 中满足 ((a 当前的实际角色类型) = 恶魔) 的玩家 a) 中至少有一名玩家 d 满足 (((d 的座位号) mod 2) = 0))；(玩家 {p1、p2、p4、p6} 中至少有一名玩家 x 满足 ((x 当前的实际角色类型) = 爪牙))'
+
+  # The list is now p1, p2, p4, p7. Second disjunct: p1, p2 and p7 are Townsfolk, false; p4 is UNKNOWN:
+  # UNKNOWN. First disjunct UNKNOWN as before. UNKNOWN or UNKNOWN is UNKNOWN, resting on the one missing
+  # fact; it reaches the verdict by every path, so nothing is absorbed.
+  - name: even-demon-or-listed-minion-without-p6
+    proposition:
+      op: or
+      of:
+        - op: exists
+          var: d
+          in:
+            op: filter
+            var: a
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+          where:
+            op: compare
+            cmp: eq
+            left:
+              op: arith
+              fn: mod
+              left: { op: seatOf, player: { op: var, name: d } }
+              right: { op: int, value: 2 }
+            right: { op: int, value: 0 }
+        - op: exists
+          var: x
+          in: { op: players, ids: [p1, p2, p4, p7] }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+      absorbed: []
+
+  # p3 is a Demon at seat 3, odd: a witness, TRUE. For p4 the membership is UNKNOWN and 4 mod 2 = 1 is
+  # false: UNKNOWN and FALSE is FALSE. The missing character is absorbed.
+  - name: a-demon-at-an-odd-seat
+    proposition:
+      op: exists
+      var: d
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: arith, fn: mod, left: { op: seatOf, player: { op: var, name: d } }, right: { op: int, value: 2 } }
+        right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+
+  # seat > 4 is false for p3 and for p4 (4 > 4 is false), and the players at seats 5 to 7 are not Demons.
+  # For p4: UNKNOWN and FALSE is FALSE. Every operand is FALSE, so the exists is FALSE although one
+  # membership is unknown.
+  - name: no-demon-above-seat-four
+    proposition:
+      op: exists
+      var: d
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+      where: { op: compare, cmp: gt, left: { op: seatOf, player: { op: var, name: d } }, right: { op: int, value: 4 } }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+
+  # forAll is the and over players of not (member) or where (§5.7). p3: not TRUE or TRUE = TRUE. p4: not
+  # UNKNOWN is UNKNOWN, 4 mod 2 = 1 is FALSE, UNKNOWN or FALSE is UNKNOWN. The rest are not members: TRUE.
+  # The and is UNKNOWN.
+  - name: every-demon-at-an-odd-seat
+    proposition:
+      op: forAll
+      var: d
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: arith, fn: mod, left: { op: seatOf, player: { op: var, name: d } }, right: { op: int, value: 2 } }
+        right: { op: int, value: 1 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+      absorbed: []
+
+  # TRUE (a Demon at an odd seat, as above) and not (FALSE or FALSE): p6 is the thug, a Minion. TRUE.
+  - name: odd-demon-and-p6-neither-townsfolk-nor-outsider
+    proposition:
+      op: and
+      of:
+        - op: exists
+          var: d
+          in:
+            op: filter
+            var: a
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+          where:
+            op: compare
+            cmp: eq
+            left:
+              op: arith
+              fn: mod
+              left: { op: seatOf, player: { op: var, name: d } }
+              right: { op: int, value: 2 }
+            right: { op: int, value: 1 }
+        - op: not
+          of:
+            op: or
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p6 }, basis: actual, at: now }
+                right: { op: characterType, value: Townsfolk }
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p6 }, basis: actual, at: now }
+                right: { op: characterType, value: Outsider }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+
+  # "But not both" is composed (C12): (A or B) and not (A and B), with A "p3 is a Demon" and B "p6 is a
+  # Minion", both true: TRUE and not TRUE is FALSE.
+  - name: one-or-the-other-but-not-both
+    proposition:
+      op: and
+      of:
+        - op: or
+          of:
+            - op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+            - op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: player, id: p6 }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+        - op: not
+          of:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p6 }, basis: actual, at: now }
+                right: { op: characterType, value: Minion }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # (0 - 3) mod 2: the remainder r with 0 <= r < 2 is 1 (§5.4: "-1 mod 2 is 1"; -3 = 2 * -2 + 1).
+  - name: negative-left-operand-of-mod
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: arith
+        fn: mod
+        left: { op: arith, fn: sub, left: { op: int, value: 0 }, right: { op: seatOf, player: { op: player, id: p3 } } }
+        right: { op: int, value: 2 }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '((0 - (the seat number of player p3)) mod 2) = 1', zh: '((0 - (玩家 p3 的座位号)) mod 2) = 1' }
+
+  # A deeper composition that stays unresolved: (a Demon at an even seat) or ((no player of p1, p2, p4 is a
+  # Minion) and (p4 is an Outsider)). The first disjunct is UNKNOWN (above). The forAll: p1 and p2 give
+  # TRUE; for p4, not (type = Minion) is UNKNOWN; the unlisted players give TRUE: UNKNOWN. "p4 is an
+  # Outsider" is UNKNOWN. UNKNOWN and UNKNOWN, then UNKNOWN or UNKNOWN: UNKNOWN, all on the one missing
+  # fact.
+  - name: even-demon-or-no-listed-minion-and-p4-outsider
+    proposition:
+      op: or
+      of:
+        - op: exists
+          var: d
+          in:
+            op: filter
+            var: a
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+              right: { op: characterType, value: Demon }
+          where:
+            op: compare
+            cmp: eq
+            left:
+              op: arith
+              fn: mod
+              left: { op: seatOf, player: { op: var, name: d } }
+              right: { op: int, value: 2 }
+            right: { op: int, value: 0 }
+        - op: and
+          of:
+            - op: forAll
+              var: x
+              in: { op: players, ids: [p1, p2, p4] }
+              where:
+                op: not
+                of:
+                  op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: characterType, value: Minion }
+            - op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+              right: { op: characterType, value: Outsider }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: character, at: now }]
+      absorbed: []

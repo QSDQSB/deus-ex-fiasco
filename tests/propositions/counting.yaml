@@ -1,0 +1,302 @@
+id: prop.counting
+title: 'Counting with a filter, and the other aggregates over a filtered set'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (count, filter, sum, min, in, players, allPlayers, compare lt le gt ge),
+    §5.4 (count and sum are strict), §5.6 (FALSE and UNKNOWN), §5.7, §6 (absorbed), §7, §9. Class 2 of
+    examples.md and its convention C11.
+assumptions: []
+scenario:
+  game: mock-counting
+  stateVersion: 8
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 7
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: false }
+        p5: { character: hermit, alignment: Good, alive: true }
+        p6: { character: weaver, alive: false }
+cases:
+
+  # Class 2. Membership per player is alive and (alignment = Evil): p2 and p3 are true; p1 and p5 are alive
+  # and good, false; p4 is dead and good, false; p6 is dead with no alignment in the scenario: FALSE and
+  # UNKNOWN is FALSE (§5.6), so p6 is not a member and the missing alignment is absorbed. The count is 2.
+  - name: exactly-two-living-evil
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      rendering:
+        en: '(the number of (the players x among all players such that ((x is actually alive now) and ((the actual alignment of x now) = evil)))) = 2'
+        zh: '((所有玩家 中满足 ((x 当前实际存活) 并且 ((x 当前的实际阵营) = 邪恶)) 的玩家 x) 的人数) = 2'
+
+  # The same count, 2, is not >= 3.
+  - name: at-least-three-living-evil
+    proposition:
+      op: compare
+      cmp: ge
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # count is strict and needs the membership of every player (§5.4). p6 has no alignment, so p6's membership
+  # is UNKNOWN and so is the count; the comparison is UNKNOWN with that one issue.
+  - name: evil-count-needs-every-alignment
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # Two players are known evil, so ">= 2" would hold whatever p6 is; the count is UNKNOWN all the same.
+  # Strict operators have no value while an operand is unresolved, and nothing is inferred (§5.4, §9).
+  - name: at-least-two-evil-is-still-unknown
+    proposition:
+      op: compare
+      cmp: ge
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # The quantifier beside the count: exists is a Kleene or over the players, p2 is a witness, and the
+  # UNKNOWN operand for p6 is absorbed (§5.6, §5.7).
+  - name: some-player-is-evil-needs-only-a-witness
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # allPlayers has every player, alive or dead: 6.
+  - name: everyone-is-counted
+    proposition: { op: compare, cmp: eq, left: { op: count, of: { op: allPlayers } }, right: { op: int, value: 6 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the number of all players) = 6', zh: '(所有玩家 的人数) = 6' }
+
+  # A players list may be empty; count of the empty set is 0 (§5.4). Rendering of the empty list is given in
+  # §7.
+  - name: empty-list-counts-zero
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: players, ids: [] } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: '(the number of the players {}) = 0', zh: '(玩家 {} 的人数) = 0' }
+
+  # Exactly the listed players are members: 3 > 1.
+  - name: three-listed-against-one
+    proposition:
+      op: compare
+      cmp: gt
+      left: { op: count, of: { op: players, ids: [p1, p3, p6] } }
+      right: { op: count, of: { op: players, ids: [p2] } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of the players {p1, p3, p6}) > (the number of the players {p2})'
+        zh: '(玩家 {p1、p3、p6} 的人数) > (玩家 {p2} 的人数)'
+
+  # The living are p1, p2, p3, p5: 4 <= 4.
+  - name: living-at-most-four
+    proposition:
+      op: compare
+      cmp: le
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 4 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of (the players x among all players such that (x is actually alive now))) <= 4'
+        zh: '((所有玩家 中满足 (x 当前实际存活) 的玩家 x) 的人数) <= 4'
+
+  # 4 < 4 is false.
+  - name: living-fewer-than-four
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 4 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # in: p2 is listed.
+  - name: p2-among-the-listed
+    proposition: { op: in, player: { op: player, id: p2 }, set: { op: players, ids: [p1, p2] } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: 'player p2 is among the players {p1, p2}', zh: '玩家 p2 属于 玩家 {p1、p2}' }
+
+  # in: p3 is not listed, so not a member (§5.7).
+  - name: p3-not-among-the-listed
+    proposition: { op: in, player: { op: player, id: p3 }, set: { op: players, ids: [p1, p2] } }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # sum of the seat numbers of the living: 1 + 2 + 3 + 5 = 11.
+  - name: sum-of-living-seats
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 11 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among (the players z among all players such that (z is actually alive now)) of (the seat number of x)) = 11'
+        zh: '(对 (所有玩家 中满足 (z 当前实际存活) 的玩家 z) 中的玩家 x，(x 的座位号) 之和) = 11'
+
+  # min of the seat numbers of the dead (p4 and p6): 4.
+  - name: lowest-dead-seat
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: z }, basis: actual, at: now } }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 4 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the minimum over players x among (the players z among all players such that (not (z is actually alive now))) of (the seat number of x)) = 4'
+        zh: '(对 (所有玩家 中满足 (并非 (z 当前实际存活)) 的玩家 z) 中的玩家 x，(x 的座位号) 的最小值) = 4'
+
+  # sum needs the membership of every player (§5.4); p6's membership in the evil set is UNKNOWN, so the sum
+  # is UNKNOWN. of is not evaluated for p6.
+  - name: evil-seat-sum-unknown
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: z }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 5 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []

@@ -1,0 +1,15 @@
+id: map.gus-most-trustworthy
+split: dev
+provenance: { independent: true, basis: "examples.md class 11 (a judgement, not a state of the game)." }
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Gus is the most trustworthy player at the table." }
+  - { lang: en, text: "Nobody here is more trustworthy than Gus." }
+  - { lang: zh, text: "Gus是全场最可信的玩家。" }
+  - { lang: zh, text: "在座的没有人比Gus更值得信任。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: []
+notes: "An opinion about a player; nothing the language lacks."

@@ -1,0 +1,32 @@
+id: map.minions-none-alive
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 11; C6, C8, C11 (none is `not exists`), C15 (in Chinese “都不” is none is, and is not ambiguous)."
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: zh, text: "所有的爪牙都不是活着的。" }
+  - { lang: zh, text: "爪牙全都不是活着的。" }
+  - { lang: zh, text: "每个爪牙都不是存活的。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of:
+          op: exists
+          var: m
+          in:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          where: { op: alive, player: { op: var, name: m }, basis: actual, at: now }
+      reading: "None is: it is not the case that some actual Minion is actually alive now."
+  lacks: []
+notes: "The Chinese counterpart of the first reading of map.all-minions-not-alive, which is ambiguous in English only (C15, the owner's ruling of 2026-12-14); the same tree. The other Chinese wording is map.minions-not-all-alive."

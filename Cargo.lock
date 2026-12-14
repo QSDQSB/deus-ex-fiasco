@@ -108,6 +108,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "clocktower-mapper"
+version = "0.0.0"
+dependencies = [
+ "clocktower-propositions",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "clocktower-pin"
 version = "0.0.0"
 dependencies = [
@@ -117,6 +126,27 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2",
+]
+
+[[package]]
+name = "clocktower-prop"
+version = "0.0.0"
+dependencies = [
+ "clocktower-domain",
+ "clocktower-mapper",
+ "clocktower-propositions",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+]
+
+[[package]]
+name = "clocktower-propositions"
+version = "0.0.0"
+dependencies = [
+ "clocktower-domain",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

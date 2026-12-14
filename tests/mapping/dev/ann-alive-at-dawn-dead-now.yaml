@@ -1,0 +1,24 @@
+id: map.ann-alive-at-dawn-dead-now
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 7; C5, C8, C13 (\"at dawn today\" on day 3 is the one moment dawn 3)."
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: en, text: "At dawn today Ann was alive, but she is dead now." }
+  - { lang: en, text: "Ann was still alive at dawn this morning and is now dead." }
+  - { lang: en, text: "Ann, who was alive when today dawned, is dead now." }
+  - { lang: zh, text: "今天天亮时Ann还活着，但现在已经死了。" }
+  - { lang: zh, text: "Ann在今天黎明时还存活，现在却已经死亡。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+          - { op: not, of: { op: alive, player: { op: player, id: p1 }, basis: actual, at: now } }
+      reading: "Ann was actually alive at the dawn of day 3 and is not actually alive now."
+  lacks: []
+notes: "The words pin one moment, so this is not ambiguous under C13."

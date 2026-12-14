@@ -103,6 +103,8 @@ The first five are the core and are `no_std`. The harness never depends on `rule
 
 `crates/synthetic` is the smallest complete example of a ruleset, its registry and its fixtures. It says nothing about Blood on the Clocktower; do not use it as a source for the real rules.
 
+Phase II (propositions about a game and their deterministic evaluation, D-proc-phase2-parallel-track) is a separate track: `crates/propositions` (`no_std`, depends on domain only), `crates/mapper` and `apps/prop`, specified in `specs/phase2/` with evidence in `tests/propositions/` and `tests/mapping/`. No crate in the table above depends on them, and they read a game only through a read-only context. Read `specs/phase2/architecture.md` before working there.
+
 ## Commands
 
 ```sh
@@ -114,6 +116,7 @@ cargo ledger               # coverage ledger: each rule with its status and evid
 cargo next                 # the ready work, by role, read from the repository (--json, --lang zh)
 cargo dashboard            # write the project dashboard to target/dashboard/index.html
 cargo play <ruleset> '<setup json>'   # play a game from the terminal
+cargo prop fixtures     # Phase II: run the proposition fixtures (also eval, check, bench)
 cargo pin                  # fetch every source in the pin plan again (network; the owner decides)
 cargo pin inferred         # check the inferred English against the pinned Chinese text and record it (offline)
 ```

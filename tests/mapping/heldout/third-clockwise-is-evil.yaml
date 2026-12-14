@@ -1,0 +1,17 @@
+id: map.third-clockwise-is-evil
+split: heldout
+provenance:
+  independent: true
+  basis: "proposition-language.md §10 (`clockwiseDistance` is reserved); C10 (distance has no direction)."
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "The player three seats clockwise from player 2 is evil." }
+  - { lang: en, text: "Counting clockwise from player 2, the third player is evil." }
+  - { lang: zh, text: "从2号玩家顺时针数第三位玩家是邪恶的。" }
+  - { lang: zh, text: "2号玩家顺时针方向的第三名玩家属于邪恶阵营。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [clockwiseDistance]
+notes: "The language does not say which way the seat numbers run."

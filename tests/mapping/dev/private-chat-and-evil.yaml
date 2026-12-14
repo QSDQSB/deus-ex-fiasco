@@ -1,0 +1,30 @@
+id: map.private-chat-and-evil
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 9 (a declared fact) and class 5; C1, C5, C11 (at least one is `exists`)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Players 2 and 5 talked in private during day 1, and at least one of them is evil." }
+  - { lang: en, text: "Bo and Eli had a private chat on day 1, and at least one of the two is evil." }
+  - { lang: zh, text: "2号和5号玩家第1天私聊过，而且两人中至少有一个是邪恶的。" }
+  - { lang: zh, text: "Bo和Eli在第1天私下交谈过，其中至少一人属于邪恶阵营。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - { op: fact, name: p2-p5-private-chat-day-1 }
+          - op: exists
+            var: x
+            in: { op: players, ids: [p2, p5] }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: alignment, value: Evil }
+      reading: "The declared fact \"p2-p5-private-chat-day-1\" holds, and player 2 or player 5 is actually evil now."
+  lacks: []
+notes: "The conversation is not something the engine holds; it is the declared fact or nothing."

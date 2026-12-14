@@ -1,0 +1,230 @@
+id: prop.arithmetic-and-comparison
+title: 'Integer arithmetic and the six comparisons'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (int, arith, compare, sum, count), §5.4 (add, sub, mul; mod with 0 <= r <
+    |right|; MODULO_BY_ZERO; ARITHMETIC_OVERFLOW), §5.6, §6, §7 (arith and compare; literals are not
+    parenthesised).
+assumptions: []
+scenario:
+  game: mock-arithmetic
+  stateVersion: 3
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 2
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+cases:
+
+  # 2 + 3 = 5.
+  - name: add
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: add, left: { op: int, value: 2 }, right: { op: int, value: 3 } }
+      right: { op: int, value: 5 }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '(2 + 3) = 5', zh: '(2 + 3) = 5' } }
+
+  # 2 - 5 = -3.
+  - name: sub-with-a-negative-result
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: sub, left: { op: int, value: 2 }, right: { op: int, value: 5 } }
+      right: { op: int, value: -3 }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '(2 - 5) = -3', zh: '(2 - 5) = -3' } }
+
+  # 4 * -3 = -12.
+  - name: mul
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mul, left: { op: int, value: 4 }, right: { op: int, value: -3 } }
+      right: { op: int, value: -12 }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '(4 * -3) = -12', zh: '(4 * -3) = -12' } }
+
+  # -7 mod 3 is the r with 0 <= r < 3 and -7 - r divisible by 3: 2 (-7 = 3 * -3 + 2).
+  - name: mod-with-a-negative-left-operand
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: -7 }, right: { op: int, value: 3 } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '(-7 mod 3) = 2', zh: '(-7 mod 3) = 2' } }
+
+  # The example of §5.4: -1 mod 2 is 1.
+  - name: mod-minus-one-by-two
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: -1 }, right: { op: int, value: 2 } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # -1 mod 2 is 1, so it is not -1.
+  - name: mod-is-never-negative
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: -1 }, right: { op: int, value: 2 } }
+      right: { op: int, value: -1 }
+    expect: { verdict: "FALSE", absorbed: [], rendering: { en: '(-1 mod 2) = -1', zh: '(-1 mod 2) = -1' } }
+
+  # 7 mod -3: 0 <= r < |-3| = 3 with 7 - r divisible by 3: 1.
+  - name: mod-with-a-negative-right-operand
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: 7 }, right: { op: int, value: -3 } }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # mod with right operand 0 is UNDEFINED, MODULO_BY_ZERO; compare is strict.
+  - name: mod-by-zero
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right: { op: int, value: 0 }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # 9223372036854775807 + 1 is outside the 64-bit range: UNDEFINED, ARITHMETIC_OVERFLOW. It does not wrap to
+  # a negative number.
+  - name: overflow-on-add
+    proposition:
+      op: compare
+      cmp: gt
+      left: { op: arith, fn: add, left: { op: int, value: 9223372036854775807 }, right: { op: int, value: 1 } }
+      right: { op: int, value: 0 }
+    expect: { verdict: UNDEFINED, issues: [{ code: ARITHMETIC_OVERFLOW, kind: UNDEFINED }], absorbed: [] }
+
+  # 9223372036854775806 + 1 is the largest 64-bit value, in range.
+  - name: no-overflow-at-the-edge
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: add, left: { op: int, value: 9223372036854775806 }, right: { op: int, value: 1 } }
+      right: { op: int, value: 9223372036854775807 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The difficult case of examples.md: TRUE or (1 mod 0 = 0) is TRUE, the undefined part absorbed.
+  - name: true-or-undefined
+    proposition:
+      op: or
+      of:
+        - { op: bool, value: true }
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      rendering: { en: 'at least one of: true; ((1 mod 0) = 0)', zh: '以下至少一项成立：真；((1 mod 0) = 0)' }
+
+  # Both operands are UNDEFINED, for different reasons: the issues of both undefined operands.
+  - name: two-undefined-operands-of-different-codes
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right: { op: arith, fn: add, left: { op: int, value: 9223372036854775807 }, right: { op: int, value: 1 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }, { code: ARITHMETIC_OVERFLOW, kind: UNDEFINED }]
+      absorbed: []
+
+  # 3 < 5.
+  - name: less-than
+    proposition: { op: compare, cmp: lt, left: { op: int, value: 3 }, right: { op: int, value: 5 } }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: '3 < 5', zh: '3 < 5' } }
+
+  # 4 >= 5 is false.
+  - name: ge-fails
+    proposition: { op: compare, cmp: ge, left: { op: int, value: 4 }, right: { op: int, value: 5 } }
+    expect: { verdict: "FALSE", absorbed: [], rendering: { en: '4 >= 5', zh: '4 >= 5' } }
+
+  # Each operand is true: 3 < 5, 5 <= 5, 5 >= 5, 5 > 4, 5 != 4, 5 = 5. An and of trues.
+  - name: comparisons-that-hold
+    proposition:
+      op: and
+      of:
+        - { op: compare, cmp: lt, left: { op: int, value: 3 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: le, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: ge, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: gt, left: { op: int, value: 5 }, right: { op: int, value: 4 } }
+        - { op: compare, cmp: ne, left: { op: int, value: 5 }, right: { op: int, value: 4 } }
+        - { op: compare, cmp: eq, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Each operand is false: 5 < 5, 6 <= 5, 4 >= 5, 5 > 5, 5 != 5, 5 = 4. An or of falses.
+  - name: comparisons-that-fail
+    proposition:
+      op: or
+      of:
+        - { op: compare, cmp: lt, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: le, left: { op: int, value: 6 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: ge, left: { op: int, value: 4 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: gt, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: ne, left: { op: int, value: 5 }, right: { op: int, value: 5 } }
+        - { op: compare, cmp: eq, left: { op: int, value: 5 }, right: { op: int, value: 4 } }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # ((seat of p2 + seat of p3) * 2) - 1 = (2 + 3) * 2 - 1 = 9. Each arith operand that is not a literal is
+  # parenthesised.
+  - name: nested-arithmetic
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: arith
+        fn: sub
+        left:
+          op: arith
+          fn: mul
+          left:
+            op: arith
+            fn: add
+            left: { op: seatOf, player: { op: player, id: p2 } }
+            right: { op: seatOf, player: { op: player, id: p3 } }
+          right: { op: int, value: 2 }
+        right: { op: int, value: 1 }
+      right: { op: int, value: 9 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((((the seat number of player p2) + (the seat number of player p3)) * 2) - 1) = 9'
+        zh: '((((玩家 p2 的座位号) + (玩家 p3 的座位号)) * 2) - 1) = 9'
+
+  # Seats 1 to 5: 1 + 0 + 1 + 0 + 1 = 3.
+  - name: sum-of-seat-parities
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: allPlayers }
+        of: { op: arith, fn: mod, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 2 } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among all players of ((the seat number of x) mod 2)) = 3'
+        zh: '(对 所有玩家 中的玩家 x，((x 的座位号) mod 2) 之和) = 3'

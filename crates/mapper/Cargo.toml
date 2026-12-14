@@ -1,0 +1,13 @@
+[package]
+name = "clocktower-mapper"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+clocktower-propositions = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

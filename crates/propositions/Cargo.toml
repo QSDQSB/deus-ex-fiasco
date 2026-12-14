@@ -1,0 +1,13 @@
+[package]
+name = "clocktower-propositions"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+clocktower-domain = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

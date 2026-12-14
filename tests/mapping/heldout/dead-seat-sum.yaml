@@ -1,0 +1,29 @@
+id: map.dead-seat-sum
+split: heldout
+provenance: { independent: true, basis: "examples.md class 5 (arithmetic on seat numbers); C8." }
+vocabulary: ten
+now: { day: 3 }
+statements:
+  - { lang: en, text: "The seat numbers of the dead players add up to more than 12." }
+  - { lang: en, text: "Adding up the seat numbers of all dead players gives more than 12." }
+  - { lang: zh, text: "死亡玩家的座位号加起来超过12。" }
+  - { lang: zh, text: "所有死亡玩家的座位号之和大于12。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: gt
+        left:
+          op: sum
+          var: x
+          in:
+            op: filter
+            var: e
+            in: { op: allPlayers }
+            where: { op: not, of: { op: alive, player: { op: var, name: e }, basis: actual, at: now } }
+          of: { op: seatOf, player: { op: var, name: x } }
+        right: { op: int, value: 12 }
+      reading: "The sum of the seat numbers of the players who are actually dead now is greater than 12."
+  lacks: []
+notes: ""

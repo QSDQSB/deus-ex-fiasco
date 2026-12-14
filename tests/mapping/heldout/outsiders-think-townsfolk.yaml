@@ -1,0 +1,34 @@
+id: map.outsiders-think-townsfolk
+split: heldout
+provenance: { independent: true, basis: "C1, C2 (thinks they are: basis perceived), C6." }
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Every Outsider thinks they are a Townsfolk." }
+  - { lang: en, text: "Each Outsider believes they are a Townsfolk." }
+  - { lang: en, text: "All the Outsiders believe themselves to be Townsfolk." }
+  - { lang: zh, text: "每个外来者都以为自己是镇民。" }
+  - { lang: zh, text: "所有外来者都认为自己是镇民。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: forAll
+        var: x
+        in:
+          op: filter
+          var: o
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: o }, basis: actual, at: now }
+            right: { op: characterType, value: Outsider }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: x }, basis: perceived, at: now }
+          right: { op: characterType, value: Townsfolk }
+      reading: "Every actual Outsider's perceived character type, now, is Townsfolk."
+  lacks: []
+notes: "Who is an Outsider is actual; what they think is perceived. Vacuously true with no Outsider in play."

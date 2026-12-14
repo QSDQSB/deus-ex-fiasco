@@ -1,0 +1,22 @@
+id: map.opposite-alignments
+split: dev
+provenance: { independent: true, basis: "examples.md class 4; C1, C5." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Players 2 and 9 have different alignments." }
+  - { lang: en, text: "Player 2 and player 9 are on opposite sides." }
+  - { lang: en, text: "Player 2's alignment is not the same as player 9's." }
+  - { lang: zh, text: "2号和9号玩家阵营不同。" }
+  - { lang: zh, text: "2号玩家和9号玩家不在同一阵营。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: ne
+        left: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: now }
+        right: { op: alignmentOf, player: { op: player, id: p9 }, basis: actual, at: now }
+      reading: "The actual alignments of players 2 and 9, now, are not equal."
+  lacks: []
+notes: "Strict: unresolved if either alignment is."

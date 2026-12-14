@@ -1,0 +1,40 @@
+id: map.evil-dead-or-even-seat
+split: heldout
+provenance: { independent: true, basis: "examples.md class 5; C1, C8, C12 (inclusive or)." }
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Every evil player is dead or sits in an even-numbered seat." }
+  - { lang: en, text: "Each evil player is in an even seat or is dead." }
+  - { lang: zh, text: "每个邪恶玩家或者已经死亡，或者坐在偶数号座位上。" }
+  - { lang: zh, text: "所有邪恶玩家不是坐在偶数号座位，就是已经死了。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: forAll
+        var: x
+        in:
+          op: filter
+          var: e
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: e }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+        where:
+          op: or
+          of:
+            - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+            - op: compare
+              cmp: eq
+              left:
+                op: arith
+                fn: mod
+                left: { op: seatOf, player: { op: var, name: x } }
+                right: { op: int, value: 2 }
+              right: { op: int, value: 0 }
+      reading: "Every actually evil player is actually dead now or has an even seat number."
+  lacks: []
+notes: "The second Chinese statement uses “不是……就是……” (either ... or ...), which is not a negation and not the pattern of C15."

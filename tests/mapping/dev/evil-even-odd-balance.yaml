@@ -1,0 +1,63 @@
+id: map.evil-even-odd-balance
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md classes 2 and 5 (seat parity is `mod` on the seat number); C1."
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "As many evil players sit in even-numbered seats as in odd-numbered seats." }
+  - { lang: en, text: "The number of evil players in even seats equals the number in odd seats." }
+  - { lang: zh, text: "坐在偶数号座位的邪恶玩家和坐在奇数号座位的邪恶玩家一样多。" }
+  - { lang: zh, text: "偶数号座位上的邪恶玩家人数与奇数号座位上的相等。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: alignment, value: Evil }
+                - op: compare
+                  cmp: eq
+                  left:
+                    op: arith
+                    fn: mod
+                    left: { op: seatOf, player: { op: var, name: x } }
+                    right: { op: int, value: 2 }
+                  right: { op: int, value: 0 }
+        right:
+          op: count
+          of:
+            op: filter
+            var: c
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: c }, basis: actual, at: now }
+                  right: { op: alignment, value: Evil }
+                - op: compare
+                  cmp: eq
+                  left:
+                    op: arith
+                    fn: mod
+                    left: { op: seatOf, player: { op: var, name: c } }
+                    right: { op: int, value: 2 }
+                  right: { op: int, value: 1 }
+      reading: "The number of actually evil players with an even seat number equals the number with an odd seat number."
+  lacks: []
+notes: "Evil is the alignment, not being a Minion or Demon: a probe has an evil Outsider and a good Minion."

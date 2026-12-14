@@ -1,0 +1,16 @@
+id: map.ivy-and-gus-good
+split: dev
+provenance: { independent: true, basis: "examples.md class 11; C5 (no player has that display name)." }
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Ivy and Gus are both good." }
+  - { lang: en, text: "Both Ivy and Gus are good." }
+  - { lang: zh, text: "Ivy和Gus都是善良的。" }
+  - { lang: zh, text: "Ivy跟Gus两个人都属于善良阵营。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: [Ivy]
+notes: "Gus exists; Ivy does not. The half that could be bound is not returned as the meaning."
