@@ -128,7 +128,7 @@ Work that exists only in a local worktree is lost when the worktree goes, and fi
 
 ## Decisions across parallel sessions
 
-A new decision gets a named id (`D-rule-…`, `D-arch-…`, `D-proc-…`), never the next number, so parallel branches cannot collide; D1 to D108 keep theirs. A decision that changes an earlier one says `Supersedes:` or `Refines:` it, and a rule decision lists the rules it changes; the build checks the ids, the links and the verified rules they touch, and `cargo next` lists the fixtures a supersession left stale. Before landing, merge `origin/main` and read the decisions that arrived: a clean Git merge says nothing about whether two rulings agree. The format is in the header of `specs/decisions.md`.
+A new decision gets a named id (`D-rule-…`, `D-arch-…`, `D-proc-…`), never the next number, so parallel branches cannot collide; D1 to D108 keep theirs. A decision that changes an earlier one says `Supersedes:` or `Refines:` it, and a rule decision lists the rules it changes; the build checks the ids, the links and the verified rules they touch, and `cargo next` lists the fixtures a supersession left stale. Several coordinating sessions are allowed but take independent work and send each other a short note of what they take (D-proc-several-coordinators); before landing, each merges `origin/main` and reads the decisions that arrived: a clean Git merge says nothing about whether two rulings agree. The format is in the header of `specs/decisions.md`.
 
 ## Working on rules
 
