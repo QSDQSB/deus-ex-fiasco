@@ -223,3 +223,93 @@ fn a_chinese_ability_keeps_every_paragraph() {
     assert!(ability("spy").contains("即使你已死亡"));
     assert!(ability("fortuneteller").contains("始终被你的能力当作恶魔"));
 }
+
+/// Every catalogue key the page names literally (`t('ui.x')`, `entry('…')`,
+/// `data-t="…"`, or a quoted `'ui.x'` passed on) has an entry, so a text added
+/// to the page without both languages fails the build (D31). A floor, not
+/// full coverage: keys the page builds from engine words (`prompts.${type}`,
+/// `events.${type}`) are checked against the vocabulary above instead.
+#[test]
+fn every_key_the_page_names_exists() {
+    let catalogue = catalogue();
+    let web = root().join("apps/grimoire/web");
+    let mut files: Vec<_> = std::fs::read_dir(&web)
+        .expect("web")
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "js" || e == "html"))
+        .collect();
+    files.sort();
+    let sections = [
+        "ui",
+        "display",
+        "reminders",
+        "statuses",
+        "errors",
+        "values",
+        "fields",
+        "channels",
+    ];
+    let mut problems = Vec::new();
+    for file in files {
+        let source = std::fs::read_to_string(&file).expect("read");
+        for quote in ['\'', '"'] {
+            for section in sections {
+                let opening = format!("{quote}{section}.");
+                for (at, _) in source.match_indices(&opening) {
+                    let rest = &source[at + opening.len()..];
+                    let key: String = rest
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                        .collect();
+                    // Only a whole quoted key: `'ui.x'`, not `'ui.x' + y` or a template.
+                    if key.is_empty() || !rest[key.len()..].starts_with(quote) {
+                        continue;
+                    }
+                    let text = &catalogue[section][key.as_str()];
+                    if !(text["en"].is_string() && text["zh"].is_string()) {
+                        problems.push(format!("{}: {section}.{key}", file.display()));
+                    }
+                }
+            }
+        }
+        // A page error is named bare (`error: 'reloaded'`) and shown as `errors.<name>`.
+        for (at, _) in source.match_indices("error: '") {
+            let rest = &source[at + "error: '".len()..];
+            let key: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
+            let text = &catalogue["errors"][key.as_str()];
+            if !(text["en"].is_string() && text["zh"].is_string()) {
+                problems.push(format!("{}: errors.{key}", file.display()));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
+/// Every Trouble Brewing prompt has a control in the page (`FORMS` in
+/// `web/answer.js`), so a whole game runs by clicking; the raw JSON box stays
+/// a fallback for other rulesets, not a step of a Trouble Brewing game.
+#[test]
+fn every_tb_prompt_has_a_control() {
+    let answer = std::fs::read_to_string(root().join("apps/grimoire/web/answer.js")).expect("read");
+    let forms = answer
+        .split_once("const FORMS = {")
+        .and_then(|(_, rest)| rest.split_once("\n};"))
+        .map(|(forms, _)| forms)
+        .expect("FORMS in answer.js");
+    let mut missing = Vec::new();
+    for (name, variants) in vocabulary() {
+        if !name.ends_with("Prompt") {
+            continue;
+        }
+        for variant in variants {
+            if !forms.contains(&format!("\n  {variant}: [")) {
+                missing.push(format!("{name}::{variant}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "no control for {missing:#?}");
+}

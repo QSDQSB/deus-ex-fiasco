@@ -112,6 +112,7 @@ stages:
     exit:
       en: "A whole Trouble Brewing game runs in the grimoire from setup to a win by clicking, survives a restart, and can be overridden past a gap; every text in both languages."
       zh: "一局暗流涌动可在魔典中仅凭点击从开局设置进行到分出胜负，重启后可恢复，遇到规则空缺时可手动覆盖；所有文字均为双语。"
+    done: true
 
   - id: M2-1
     en: "M2-1: poison that kills, protection and the 1st-death exception"
