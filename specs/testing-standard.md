@@ -55,6 +55,8 @@ An accepted step must list all of its `events` and all decisions `pending` after
 
 Expected values are matched as deep subsets. An object matches when every key it lists matches, so unlisted keys are ignored. A list must have the same length and match item by item. Anything else must be equal. `outcome` is compared exactly.
 
+A step may expect the engine to stop at a gap: `expect: { status: BLOCKED, stop: { rule: RULE-ID }, events, pending }` (D-arch-storyteller-rulings-recorded). The runner then checks the stop like any outcome instead of reporting the fixture `UNSUPPORTED`; a stop at another rule, or none, is still `UNSUPPORTED` or a failure. A fixture may not cite a rule it expects a stop on: a stop is never evidence for its rule.
+
 To write a case about a stale or unknown input, an input may set `stateVersion` explicitly, or give a literal `decisionId` instead of `decision`.
 
 A later step may make a manual override (D38, D54, D93) in place of an input: `override: { reason, replaces: [RULE-ID, ...], change, stateVersion }`, where `change` is in the ruleset's own words, `replaces` is optional and may name only rules an event or decision of the game has cited (the engine refuses others, D38), and `stateVersion` is optional, for a stale override. Its events are listed like any step's: the changes themselves cite no rule (`rules: []`) and are caused by the override entry; what the rules then require cites those rules.

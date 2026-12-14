@@ -222,6 +222,17 @@ pub struct Expect {
     pub pending: Option<Vec<Value>>,
     /// Compared with the ruleset's view.
     pub view: Option<Value>,
+    /// The engine stops here (BLOCKED) at a gap citing this rule. Without it a
+    /// stop makes the fixture UNSUPPORTED. A fixture is never evidence for a rule
+    /// it expects a stop on (D-arch-storyteller-rulings-recorded).
+    pub stop: Option<ExpectedStop>,
+}
+
+/// A stop a fixture step expects: the rule the engine's UNSUPPORTED diagnostic cites.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExpectedStop {
+    pub rule: String,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -331,6 +342,25 @@ impl Fixture {
                 }
             }
             let expect = &step.expect;
+            if let Some(stop) = &expect.stop {
+                if !expect.accepted {
+                    found.push(format!(
+                        "{at}: a rejected step changes nothing, so it cannot expect a stop"
+                    ));
+                }
+                if expect
+                    .status
+                    .is_some_and(|status| status != clocktower_domain::Status::Blocked)
+                {
+                    found.push(format!("{at}: a step that expects a stop is BLOCKED"));
+                }
+                if self.rules.contains(&stop.rule) {
+                    found.push(format!(
+                        "{at}: the fixture cites {}, which it expects the engine to stop on; a stop is never evidence for its rule",
+                        stop.rule
+                    ));
+                }
+            }
             if expect.accepted {
                 if expect.events.is_none() || expect.pending.is_none() {
                     found.push(format!(
