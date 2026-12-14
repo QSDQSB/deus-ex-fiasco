@@ -1,0 +1,41 @@
+id: map.quinn-good-last-night-evil-now
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 7; C1, C5, C13 (on day 2 \"last night\" is night 2, which fits its start, dusk 2, and its end, dawn 2)."
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Quinn was good last night but is evil now." }
+  - { lang: en, text: "Last night Quinn was good; now Quinn is evil." }
+  - { lang: zh, text: "Quinn昨晚还是善良的，现在却是邪恶的了。" }
+  - { lang: zh, text: "昨晚Quinn属于善良阵营，现在是邪恶阵营了。" }
+expected:
+  outcome: ambiguous
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: { dusk: 2 } }
+            right: { op: alignment, value: Good }
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      reading: "Good when last night began (the dusk of night 2), evil now."
+    - proposition:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: { dawn: 2 } }
+            right: { op: alignment, value: Good }
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+      reading: "Good when last night ended (the dawn of day 2), evil now."
+  lacks: []
+notes: "The readings differ when the alignment changed during the night."

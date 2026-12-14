@@ -1,0 +1,37 @@
+id: map.exactly-three-dead-good
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 2; C1, C8 (dead is actually dead, now), C11 (exactly n is = on a count)."
+vocabulary: ten
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Exactly three of the dead players are good." }
+  - { lang: en, text: "Among the dead, exactly three are good." }
+  - { lang: en, text: "There are exactly three dead good players." }
+  - { lang: zh, text: "死亡玩家中恰好有三人是善良的。" }
+  - { lang: zh, text: "恰好有三名已死亡的玩家属于善良阵营。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+                - op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: alignment, value: Good }
+        right: { op: int, value: 3 }
+      reading: "The number of players who are actually dead now and actually good now is 3."
+  lacks: []
+notes: ""

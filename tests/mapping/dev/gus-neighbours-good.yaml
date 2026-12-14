@@ -1,0 +1,36 @@
+id: map.gus-neighbours-good
+split: dev
+provenance:
+  independent: true
+  basis: "C1, C5, C9 (neighbours are the players at distance 1, every seat counted)."
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Both of Gus's neighbours are good." }
+  - { lang: en, text: "The two players next to Gus are both good." }
+  - { lang: en, text: "The players adjacent to Gus are both good." }
+  - { lang: zh, text: "Gus两边的玩家都是善良的。" }
+  - { lang: zh, text: "与Gus相邻的两名玩家都属于善良阵营。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: forAll
+        var: x
+        in:
+          op: filter
+          var: c
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: seatDistance, a: { op: var, name: c }, b: { op: player, id: p7 } }
+            right: { op: int, value: 1 }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+          right: { op: alignment, value: Good }
+      reading: "Every player at seat distance 1 from Gus is actually good now."
+  lacks: []
+notes: "Gus is in the last seat, so his neighbours are seats 6 and 1. Naming those two players outright is equivalent on probes."

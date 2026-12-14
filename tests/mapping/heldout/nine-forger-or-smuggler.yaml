@@ -1,0 +1,28 @@
+id: map.nine-forger-or-smuggler
+split: heldout
+provenance: { independent: true, basis: "examples.md class 1; C1, C5, C6 (a character's own name), C12." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Player 9 is the Forger or the Smuggler." }
+  - { lang: en, text: "Seat 9 is the Forger or the Smuggler." }
+  - { lang: en, text: "Player 9's character is the Forger or the Smuggler." }
+  - { lang: zh, text: "9号玩家是伪造者或者走私贩。" }
+  - { lang: zh, text: "9号玩家的角色是伪造者或走私贩。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: or
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: player, id: p9 }, basis: actual, at: now }
+            right: { op: character, id: forger }
+          - op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: player, id: p9 }, basis: actual, at: now }
+            right: { op: character, id: smuggler }
+      reading: "Player 9's actual character, now, is the Forger, or it is the Smuggler."
+  lacks: []
+notes: "Two named characters, not the Minion type: a probe has player 9 as the third Minion."

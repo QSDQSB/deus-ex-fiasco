@@ -1,0 +1,67 @@
+id: map.three-odd-seats-good
+split: heldout
+provenance: { independent: true, basis: "examples.md classes 2 and 11; C1, C11 (a bare numeral)." }
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Three players in odd-numbered seats are good." }
+  - { lang: en, text: "There are three good players sitting in odd seats." }
+  - { lang: zh, text: "奇数号座位上有三名玩家是善良的。" }
+  - { lang: zh, text: "有三名善良玩家坐在奇数号座位。" }
+expected:
+  outcome: ambiguous
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left:
+                    op: arith
+                    fn: mod
+                    left: { op: seatOf, player: { op: var, name: x } }
+                    right: { op: int, value: 2 }
+                  right: { op: int, value: 1 }
+                - op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: alignment, value: Good }
+        right: { op: int, value: 3 }
+      reading: "Exactly three players with an odd seat number are actually good now."
+    - proposition:
+        op: compare
+        cmp: ge
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left:
+                    op: arith
+                    fn: mod
+                    left: { op: seatOf, player: { op: var, name: x } }
+                    right: { op: int, value: 2 }
+                  right: { op: int, value: 1 }
+                - op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+                  right: { op: alignment, value: Good }
+        right: { op: int, value: 3 }
+      reading: "At least three players with an odd seat number are actually good now."
+  lacks: []
+notes: "Seven players have four odd seats; the readings differ when all four are good."

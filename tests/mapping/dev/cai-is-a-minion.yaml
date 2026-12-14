@@ -1,0 +1,21 @@
+id: map.cai-is-a-minion
+split: dev
+provenance: { independent: true, basis: "examples.md class 1; C1 (actual, now), C5 (display name), C6 (type)." }
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Cai is a Minion." }
+  - { lang: en, text: "Cai is one of the Minions." }
+  - { lang: zh, text: "Cai是爪牙。" }
+  - { lang: zh, text: "Cai是爪牙之一。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+        right: { op: characterType, value: Minion }
+      reading: "Cai's actual character type, now, is Minion."
+  lacks: []
+notes: "Not the same as Cai being evil, and not the same as Cai being one particular Minion character."

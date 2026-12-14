@@ -1,0 +1,102 @@
+# Probe scenario for the vocabulary "seven" (proposition-language.md §8.1).
+# Alignment apart from type: Ann is an evil Townsfolk, Cai a good Minion, Eli an evil Outsider.
+# Perceived apart from actual: Cai (Forger) thinks he is the Beekeeper, Dev (Sleepwalker) the Baker,
+# Eli (Vagabond) the Cobbler, Gus (the Fiend) the Lamplighter. Fay executed on day 1 (dead when night 2 began), Eli executed on day 2,
+# Gus dies in night 3, Ann during day 3 (alive at dawn 3, dead now). The private-chat fact is supplied as false.
+# A made-up world: it follows no rule of the game. Every moment mark an accepted proposition of this
+# vocabulary can name is present: dusk and dawn of nights and days 1 to 3.
+game: probe-seven-4
+stateVersion: 16
+historyComplete: true
+script:
+  id: mock
+  characters: {
+    baker: Townsfolk, cobbler: Townsfolk, weaver: Townsfolk, beekeeper: Townsfolk, lamplighter: Townsfolk, cartographer: Townsfolk,
+    vagabond: Outsider, sleepwalker: Outsider, stowaway: Outsider,
+    forger: Minion, smuggler: Minion, arsonist: Minion,
+    fiend: Demon, nightmare: Demon
+  }
+players:
+  - { id: p1, seat: 1, name: Ann }
+  - { id: p2, seat: 2, name: Bo }
+  - { id: p3, seat: 3, name: Cai }
+  - { id: p4, seat: 4, name: Dev }
+  - { id: p5, seat: 5, name: Eli }
+  - { id: p6, seat: 6, name: Fay }
+  - { id: p7, seat: 7, name: Gus }
+moments:
+  - seq: 1
+    marks: [{ dusk: 1 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: lamplighter }
+  - seq: 3
+    marks: [{ dawn: 1 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: lamplighter }
+  - seq: 6
+    marks: [{ dusk: 2 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: lamplighter }
+  - seq: 8
+    marks: [{ dawn: 2 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: lamplighter }
+  - seq: 11
+    marks: [{ dusk: 3 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: lamplighter }
+  - seq: 13
+    marks: [{ dawn: 3 }]
+    players:
+      p1: { character: baker, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: lamplighter }
+  - seq: 15
+    players:
+      p1: { character: baker, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: baker }
+      p2: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p3: { character: forger, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+      p4: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p5: { character: vagabond, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: cobbler }
+      p6: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
+      p7: { character: fiend, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: lamplighter }
+facts:
+  p2-p5-private-chat-day-1: { value: false, source: "Storyteller, day 1" }
+  fay-left-room-night-1: { value: false, source: "Storyteller, day 1" }
+groups:
+  wearing-hats: { members: [p1, p3], complete: true, source: "Storyteller, day 1" }
+  first-time-players: { members: [p2, p5, p7], complete: true, source: "Storyteller, day 1" }

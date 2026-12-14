@@ -1,0 +1,43 @@
+id: map.one-of-two-demon-not-both
+split: dev
+provenance:
+  independent: true
+  basis: "C1, C5, C6, C12 (or is inclusive; \"but not both\" is composed with `and` and `not`)."
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Player 4 or player 7 is the Demon, but not both." }
+  - { lang: en, text: "One or the other of players 4 and 7 is the Demon, but not both of them." }
+  - { lang: zh, text: "4号玩家或7号玩家是恶魔，但两人不都是。" }
+  - { lang: zh, text: "4号和7号玩家中有人是恶魔，但不是两个都是恶魔。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - op: or
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: player, id: p7 }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+          - op: not
+            of:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+                  right: { op: characterType, value: Demon }
+                - op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: player, id: p7 }, basis: actual, at: now }
+                  right: { op: characterType, value: Demon }
+      reading: "Player 4 or player 7 is actually a Demon now, and it is not the case that both are."
+  lacks: []
+notes: ""

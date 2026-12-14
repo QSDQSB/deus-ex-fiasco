@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/cli", "apps/grimoire", "apps/pin", "apps/randsim"]
+members = ["crates/*", "apps/cli", "apps/grimoire", "apps/pin", "apps/prop", "apps/randsim"]
 
 [workspace.package]
 version = "0.0.0"
@@ -14,6 +14,8 @@ clocktower-runtime = { path = "crates/runtime" }
 clocktower-rulesets = { path = "crates/rulesets" }
 clocktower-synthetic = { path = "crates/synthetic" }
 clocktower-harness = { path = "crates/harness" }
+clocktower-propositions = { path = "crates/propositions" }
+clocktower-mapper = { path = "crates/mapper" }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 serde-saphyr = "3"

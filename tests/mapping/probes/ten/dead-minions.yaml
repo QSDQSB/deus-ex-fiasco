@@ -1,0 +1,126 @@
+# Probe scenario for the vocabulary "ten" (proposition-language.md §8.1).
+# All three Minions dead (Mei executed on day 1, Omar in night 2, Sol executed on day 2): "exactly two" and
+# "at least two" dead Minions differ. Nothing happens after dusk 3, so as many are alive now as then.
+# Quinn, a Townsfolk, is good until night 2 and evil from dawn 2: good at dusk 2, evil at dawn 2 and now.
+# With Quinn the evil players are all in odd seats, and three of players 1 to 5 are evil.
+# A made-up world: it follows no rule of the game. Every moment mark an accepted proposition of this
+# vocabulary can name is present: dusk and dawn of nights and days 1 to 3.
+game: probe-ten-3
+stateVersion: 16
+historyComplete: true
+script:
+  id: mock
+  characters: {
+    baker: Townsfolk, cobbler: Townsfolk, weaver: Townsfolk, beekeeper: Townsfolk, lamplighter: Townsfolk, cartographer: Townsfolk,
+    vagabond: Outsider, sleepwalker: Outsider, stowaway: Outsider,
+    forger: Minion, smuggler: Minion, arsonist: Minion,
+    fiend: Demon, nightmare: Demon
+  }
+players:
+  - { id: p1, seat: 1, name: Mei }
+  - { id: p2, seat: 2, name: Noor }
+  - { id: p3, seat: 3, name: Omar }
+  - { id: p4, seat: 4, name: Pia }
+  - { id: p5, seat: 5, name: Quinn }
+  - { id: p6, seat: 6, name: Raj }
+  - { id: p7, seat: 7, name: Sol }
+  - { id: p8, seat: 8, name: Tess }
+  - { id: p9, seat: 9, name: Uma }
+  - { id: p10, seat: 10, name: Vik }
+moments:
+  - seq: 1
+    marks: [{ dusk: 1 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 3
+    marks: [{ dawn: 1 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 6
+    marks: [{ dusk: 2 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 8
+    marks: [{ dawn: 2 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 11
+    marks: [{ dusk: 3 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 13
+    marks: [{ dawn: 3 }]
+    players:
+      p1: { character: forger, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+  - seq: 15
+    players:
+      p1: { character: forger, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: forger }
+      p2: { character: baker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p3: { character: smuggler, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: smuggler }
+      p4: { character: cobbler, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: cobbler }
+      p5: { character: weaver, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: weaver }
+      p6: { character: sleepwalker, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: baker }
+      p7: { character: arsonist, alignment: Evil, alive: false, apparentlyAlive: false, perceivedCharacter: arsonist }
+      p8: { character: vagabond, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: vagabond }
+      p9: { character: fiend, alignment: Evil, alive: true, apparentlyAlive: true, perceivedCharacter: fiend }
+      p10: { character: beekeeper, alignment: Good, alive: true, apparentlyAlive: true, perceivedCharacter: beekeeper }
+facts:
+  p6-peeked-night-2: { value: false, source: "Storyteller, day 2" }
+  vik-left-table-day-1: { value: false, source: "Storyteller, day 1" }
+groups:
+  standing-up: { members: [p3, p7, p9, p10], complete: true, source: "Storyteller, day 2" }
+  went-to-kitchen: { members: [p2, p8], complete: true, source: "Storyteller, day 1" }

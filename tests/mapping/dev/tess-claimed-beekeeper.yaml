@@ -1,0 +1,17 @@
+id: map.tess-claimed-beekeeper
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 11; C4 (a claim is a social event; `claimed` is reserved)."
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Tess claimed to be the Beekeeper." }
+  - { lang: en, text: "Tess said she was the Beekeeper." }
+  - { lang: zh, text: "Tess自称是养蜂人。" }
+  - { lang: zh, text: "Tess说过自己是养蜂人。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [claimed]
+notes: ""

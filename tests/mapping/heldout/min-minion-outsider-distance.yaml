@@ -1,0 +1,45 @@
+id: map.min-minion-outsider-distance
+split: heldout
+provenance: { independent: true, basis: "examples.md class 6; C1, C6, C10." }
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "The smallest seat distance between a Minion and an Outsider is at least 2." }
+  - { lang: en, text: "The minimum distance between any Minion and any Outsider is 2 or more." }
+  - { lang: zh, text: "爪牙与外来者之间的最小座位距离至少为2。" }
+  - { lang: zh, text: "任何一名爪牙和任何一名外来者之间的座位距离，最小也不低于2。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: ge
+        left:
+          op: min
+          var: m
+          in:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          of:
+            op: min
+            var: o
+            in:
+              op: filter
+              var: c
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: c }, basis: actual, at: now }
+                right: { op: characterType, value: Outsider }
+            of: { op: seatDistance, a: { op: var, name: m }, b: { op: var, name: o } }
+        right: { op: int, value: 2 }
+      reading: "The minimum, over an actual Minion and an actual Outsider, of their seat distance is at least 2."
+  lacks: []
+notes: "With no Minion or no Outsider the minimum is UNDEFINED (EMPTY_AGGREGATE); \"every Minion is at least 2 from every Outsider\" would be vacuously true there, and a probe with no Outsider tells them apart."

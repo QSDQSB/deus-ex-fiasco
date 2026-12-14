@@ -1,0 +1,514 @@
+# Seven players at seats 1 to 7, so a position is the seat number minus 1. One Demon (p4), two Minions (p2,
+# p7), two Outsiders (p3, p6), two Townsfolk (p1, p5).
+
+id: prop.minimum-distance-over-pairs
+title: 'Nested minima over pairs of players'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (min, filter, compare ne over Player, lt, gt), §5.4 (min,
+    EMPTY_AGGREGATE, nested aggregates are strict, seatDistance with an odd number of players), §5.6, §7.
+    Class 6 of examples.md.
+assumptions: []
+scenario:
+  game: mock-pair-distances
+  stateVersion: 6
+  historyComplete: true
+  script:
+    id: mock
+    characters:
+      baker: Townsfolk
+      smith: Townsfolk
+      hermit: Outsider
+      tramp: Outsider
+      thug: Minion
+      crook: Minion
+      fiend: Demon
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+    - { id: p7, seat: 7, name: Gus }
+  moments:
+    - seq: 5
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: fiend, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: true }
+        p6: { character: tramp, alignment: Good, alive: true }
+        p7: { character: crook, alignment: Evil, alive: true }
+cases:
+
+  # Class 6. Positions are seat - 1, n = 7. Demon p4 (3) to Minion p2 (1) is 2, to Minion p7 (6) is min(3,
+  # 4) = 3: the left minimum is 2. Outsiders p3 (2) and p6 (5) are at min(3, 4) = 3 from each other, and
+  # each has only the other as a distinct Outsider: the right minimum is 3. 2 < 3.
+  - name: demon-minion-minimum-below-outsider-minimum
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: min
+        var: d
+        in:
+          op: filter
+          var: a
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: m
+          in:
+            op: filter
+            var: b
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+      right:
+        op: min
+        var: o
+        in:
+          op: filter
+          var: u
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+            right: { op: characterType, value: Outsider }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Outsider }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # 2 > 3 is false.
+  - name: demon-minion-minimum-not-above-outsider-minimum
+    proposition:
+      op: compare
+      cmp: gt
+      left:
+        op: min
+        var: d
+        in:
+          op: filter
+          var: a
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: m
+          in:
+            op: filter
+            var: b
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+      right:
+        op: min
+        var: o
+        in:
+          op: filter
+          var: u
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+            right: { op: characterType, value: Outsider }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Outsider }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The left side alone: 2.
+  - name: demon-minion-minimum-is-two
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: d
+        in:
+          op: filter
+          var: a
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: m
+          in:
+            op: filter
+            var: b
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the minimum over players d among (the players a among all players such that ((the actual character type of a now) = Demon)) of (the minimum over players m among (the players b among all players such that ((the actual character type of b now) = Minion)) of (the circular seat distance (every seat counted) between d and m))) = 2'
+        zh: '(对 (所有玩家 中满足 ((a 当前的实际角色类型) = 恶魔) 的玩家 a) 中的玩家 d，(对 (所有玩家 中满足 ((b 当前的实际角色类型) = 爪牙) 的玩家 b) 中的玩家 m，(d 与 m 的环形座位距离（计入所有座位）) 的最小值) 的最小值) = 2'
+
+  # Minions p2 (position 1) and p7 (position 6): min(5, 7 - 5) = 2, the wrap-around with an odd number of
+  # players.
+  - name: two-distinct-minions
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: o
+        in:
+          op: filter
+          var: u
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Minion }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # There is one Demon, p4. For o = p4 the inner set {z in Demons | z != p4} is empty, so the inner min is
+  # UNDEFINED with EMPTY_AGGREGATE (§5.4); the outer min needs that value, so it is UNDEFINED, and so is the
+  # comparison. Not false, not "infinitely far".
+  - name: a-single-demon-has-no-distinct-partner
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: min
+        var: o
+        in:
+          op: filter
+          var: u
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+      right: { op: int, value: 3 }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }
+
+  # Class 6 with the Demons on the right: the left side is 2, the right side is UNDEFINED as above. compare
+  # is strict: UNDEFINED.
+  - name: defined-left-undefined-right
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: min
+        var: d
+        in:
+          op: filter
+          var: a
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: m
+          in:
+            op: filter
+            var: b
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+      right:
+        op: min
+        var: o
+        in:
+          op: filter
+          var: u
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }
+
+  # UNDEFINED or TRUE is TRUE (§5.6); the empty aggregate is absorbed.
+  - name: undefined-beside-a-true-disjunct
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: lt
+          left:
+            op: min
+            var: o
+            in:
+              op: filter
+              var: u
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            of:
+              op: min
+              var: q
+              in:
+                op: filter
+                var: z
+                in:
+                  op: filter
+                  var: w
+                  in: { op: allPlayers }
+                  where:
+                    op: compare
+                    cmp: eq
+                    left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                    right: { op: characterType, value: Demon }
+                where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+              of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+          right: { op: int, value: 3 }
+        - op: compare
+          cmp: eq
+          left:
+            op: min
+            var: d
+            in:
+              op: filter
+              var: a
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            of:
+              op: min
+              var: m
+              in:
+                op: filter
+                var: b
+                in: { op: allPlayers }
+                where:
+                  op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+                  right: { op: characterType, value: Minion }
+              of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+          right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }] }
+
+  # UNDEFINED and TRUE: TRUE does not settle an and, no operand is UNKNOWN or DECISION_REQUIRED, so the
+  # result is UNDEFINED (§5.6).
+  - name: undefined-beside-a-true-conjunct
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: lt
+          left:
+            op: min
+            var: o
+            in:
+              op: filter
+              var: u
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: u }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            of:
+              op: min
+              var: q
+              in:
+                op: filter
+                var: z
+                in:
+                  op: filter
+                  var: w
+                  in: { op: allPlayers }
+                  where:
+                    op: compare
+                    cmp: eq
+                    left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                    right: { op: characterType, value: Demon }
+                where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+              of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+          right: { op: int, value: 3 }
+        - op: compare
+          cmp: eq
+          left:
+            op: min
+            var: d
+            in:
+              op: filter
+              var: a
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            of:
+              op: min
+              var: m
+              in:
+                op: filter
+                var: b
+                in: { op: allPlayers }
+                where:
+                  op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: b }, basis: actual, at: now }
+                  right: { op: characterType, value: Minion }
+              of: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+          right: { op: int, value: 2 }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }
+
+  # min over o in {p2, p4, p7} of (min over the Demons other than o of the distance). For p2 the inner value
+  # is 2 and for p7 it is 3, but for p4 the inner set is empty. Nested aggregates are strict (§5.4): the
+  # whole is UNDEFINED; p4 is not skipped to give 2.
+  - name: no-element-is-dropped
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: min
+        var: o
+        in: { op: players, ids: [p2, p4, p7] }
+        of:
+          op: min
+          var: q
+          in:
+            op: filter
+            var: z
+            in:
+              op: filter
+              var: w
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: w }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where: { op: compare, cmp: ne, left: { op: var, name: z }, right: { op: var, name: o } }
+          of: { op: seatDistance, a: { op: var, name: o }, b: { op: var, name: q } }
+      right: { op: int, value: 3 }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }

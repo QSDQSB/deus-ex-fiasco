@@ -1,0 +1,17 @@
+id: map.ann-executed-yesterday
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 11 (history of events); proposition-language.md §10 (`executed` is reserved)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Ann was executed yesterday." }
+  - { lang: en, text: "Yesterday the town executed Ann." }
+  - { lang: zh, text: "Ann昨天被处决了。" }
+  - { lang: zh, text: "昨天大家把Ann处决了。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [executed]
+notes: "Being alive at one moment and dead at a later one does not say an execution happened."

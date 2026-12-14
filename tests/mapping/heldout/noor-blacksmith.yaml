@@ -1,0 +1,16 @@
+id: map.noor-blacksmith
+split: heldout
+provenance: { independent: true, basis: "C5, C6 (a character's own name; the script has no such character)." }
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Noor is the Blacksmith." }
+  - { lang: en, text: "Noor's character is the Blacksmith." }
+  - { lang: zh, text: "Noor是铁匠。" }
+  - { lang: zh, text: "Noor的角色是铁匠。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["the Blacksmith", "铁匠"]
+notes: ""

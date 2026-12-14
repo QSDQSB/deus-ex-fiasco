@@ -1,0 +1,168 @@
+# Two facts are supplied, "p2-whispered-with-p5" (true) and "the-toast-was-sincere" (false). "p1-left-the-
+# room" and "it-rained" are not supplied.
+
+id: prop.external-facts
+title: 'Externally supplied facts under the Boolean operators'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2.1 (fact, bool, not, and, or), §5.5 (MISSING_EXTERNAL_FACT), §5.6 (strong
+    Kleene, operand order, absorbed), §6, §7 (and, or, not, fact, bool; parenthesisation), §9. Class 9 of
+    examples.md.
+assumptions: []
+scenario:
+  game: mock-facts
+  stateVersion: 3
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 2
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+  facts:
+    p2-whispered-with-p5: { value: true, source: 'Storyteller, day 1' }
+    the-toast-was-sincere: { value: false, source: 'Storyteller, day 1' }
+cases:
+
+  # Class 9. The fact was supplied as true.
+  - name: supplied-true
+    proposition: { op: fact, name: p2-whispered-with-p5 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: 'the fact "p2-whispered-with-p5" holds', zh: '事实 "p2-whispered-with-p5" 成立' }
+
+  # The fact was supplied as false.
+  - name: supplied-false
+    proposition: { op: fact, name: the-toast-was-sincere }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # No such fact was supplied: UNKNOWN with MISSING_EXTERNAL_FACT, never FALSE (§5.5).
+  - name: not-supplied-is-unknown
+    proposition: { op: fact, name: p1-left-the-room }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      absorbed: []
+
+  # not keeps the kind and the issues. A fact is atomic in the rendering, so it is not parenthesised.
+  - name: not-of-a-missing-fact
+    proposition: { op: not, of: { op: fact, name: p1-left-the-room } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      absorbed: []
+      rendering: { en: 'not the fact "p1-left-the-room" holds', zh: '并非 事实 "p1-left-the-room" 成立' }
+
+  # UNKNOWN or TRUE is TRUE; the missing fact is absorbed.
+  - name: missing-or-true
+    proposition: { op: or, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: p2-whispered-with-p5 }] }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      rendering:
+        en: 'at least one of: the fact "p1-left-the-room" holds; the fact "p2-whispered-with-p5" holds'
+        zh: '以下至少一项成立：事实 "p1-left-the-room" 成立；事实 "p2-whispered-with-p5" 成立'
+
+  # The same operands in the other order: the same result (§5.6).
+  - name: true-or-missing
+    proposition: { op: or, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: p1-left-the-room }] }
+    expect: { verdict: "TRUE", absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }] }
+
+  # UNKNOWN and FALSE is FALSE; the missing fact is absorbed.
+  - name: missing-and-false
+    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: the-toast-was-sincere }] }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      rendering:
+        en: 'the fact "p1-left-the-room" holds and the fact "the-toast-was-sincere" holds'
+        zh: '事实 "p1-left-the-room" 成立 并且 事实 "the-toast-was-sincere" 成立'
+
+  # A missing fact or its negation: UNKNOWN or UNKNOWN is UNKNOWN. No tautology is recognised, and the fact
+  # needed twice is one issue.
+  - name: a-fact-or-its-negation
+    proposition:
+      op: or
+      of: [{ op: fact, name: p1-left-the-room }, { op: not, of: { op: fact, name: p1-left-the-room } }]
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      absorbed: []
+
+  # Two different missing facts are two issues.
+  - name: two-missing-facts
+    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: it-rained }] }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: it-rained }
+      absorbed: []
+
+  # FALSE or UNKNOWN or TRUE is TRUE.
+  - name: three-way-or
+    proposition:
+      op: or
+      of:
+        - { op: fact, name: the-toast-was-sincere }
+        - { op: fact, name: p1-left-the-room }
+        - { op: fact, name: p2-whispered-with-p5 }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      rendering:
+        en: 'at least one of: the fact "the-toast-was-sincere" holds; the fact "p1-left-the-room" holds; the fact "p2-whispered-with-p5" holds'
+        zh: '以下至少一项成立：事实 "the-toast-was-sincere" 成立；事实 "p1-left-the-room" 成立；事实 "p2-whispered-with-p5" 成立'
+
+  # (TRUE and FALSE) or (not UNKNOWN): FALSE or UNKNOWN is UNKNOWN. Operands that are not atomic are
+  # parenthesised (§7).
+  - name: and-inside-or
+    proposition:
+      op: or
+      of:
+        - { op: and, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: the-toast-was-sincere }] }
+        - { op: not, of: { op: fact, name: p1-left-the-room } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
+      absorbed: []
+      rendering:
+        en: 'at least one of: (the fact "p2-whispered-with-p5" holds and the fact "the-toast-was-sincere" holds); (not the fact "p1-left-the-room" holds)'
+        zh: '以下至少一项成立：(事实 "p2-whispered-with-p5" 成立 并且 事实 "the-toast-was-sincere" 成立)；(并非 事实 "p1-left-the-room" 成立)'
+
+  # (TRUE or FALSE) and (not FALSE): TRUE and TRUE.
+  - name: or-inside-and
+    proposition:
+      op: and
+      of:
+        - { op: or, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: the-toast-was-sincere }] }
+        - { op: not, of: { op: fact, name: the-toast-was-sincere } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(at least one of: the fact "p2-whispered-with-p5" holds; the fact "the-toast-was-sincere" holds) and (not the fact "the-toast-was-sincere" holds)'
+        zh: '(以下至少一项成立：事实 "p2-whispered-with-p5" 成立；事实 "the-toast-was-sincere" 成立) 并且 (并非 事实 "the-toast-was-sincere" 成立)'
+
+  # The literal.
+  - name: literal-true
+    proposition: { op: bool, value: true }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: "true", zh: '真' } }
+
+  # not of the literal false.
+  - name: not-literal-false
+    proposition: { op: not, of: { op: bool, value: false } }
+    expect: { verdict: "TRUE", absorbed: [], rendering: { en: 'not false', zh: '并非 假' } }

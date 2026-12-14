@@ -1,0 +1,35 @@
+id: map.not-no-outsider-alive
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md classes 1 and 2 (negation is `not`); C6, C8, C11 (no is `not exists`)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "It is not the case that no Outsider is alive." }
+  - { lang: en, text: "It's not true that there are no living Outsiders." }
+  - { lang: zh, text: "并不是没有外来者活着。" }
+  - { lang: zh, text: "不是没有存活的外来者。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of:
+          op: not
+          of:
+            op: exists
+            var: x
+            in:
+              op: filter
+              var: c
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: c }, basis: actual, at: now }
+                right: { op: characterType, value: Outsider }
+            where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      reading: "The negation of: no actual Outsider is actually alive now."
+  lacks: []
+notes: "Both negations are kept, as said; the bare `exists` is equivalent on probes. False with no Outsider in play."

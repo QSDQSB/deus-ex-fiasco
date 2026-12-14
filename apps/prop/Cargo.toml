@@ -1,0 +1,20 @@
+[package]
+name = "clocktower-prop"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+clocktower-domain = { workspace = true }
+clocktower-propositions = { workspace = true }
+clocktower-mapper = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde-saphyr = { workspace = true }
+
+[[bin]]
+name = "clocktower-prop"
+path = "src/main.rs"

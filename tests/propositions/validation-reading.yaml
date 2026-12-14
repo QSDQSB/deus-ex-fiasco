@@ -1,0 +1,109 @@
+id: prop.validation-when-reading
+title: 'Texts that are refused when the JSON is read'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. And testing.md (the raw form of a case). Sections: §1, §2.2, §4 (the diagnostics of
+    "Reading the JSON"; a proposition that cannot be read reports only that; JSON nested more than 128
+    deep), §10 (reserved ops).
+assumptions:
+  - >-
+    The fields a reserved op would take are not defined (§10 lists names only). The reserved-op cases assume
+    the op is recognised by its name and refused whatever fields accompany it.
+  - >-
+    Every case here is given as raw text, since each is refused when reading (testing.md: "text that is not
+    valid JSON for the language").
+scenario:
+  game: mock-validation-reading
+  stateVersion: 5
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 4
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+        p6: { character: weaver, alignment: Good, alive: true }
+cases:
+
+  # An op that is neither defined nor reserved (§4).
+  - name: unknown-op
+    raw: '{"op": "frobnicate"}'
+    expect: { invalid: [MALFORMED] }
+
+  # not without its of: a missing field.
+  - name: missing-field
+    raw: '{"op": "not"}'
+    expect: { invalid: [MALFORMED] }
+
+  # typeOf without a basis: the basis is never defaulted (§2.2), and the field is missing.
+  - name: missing-basis
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "typeOf", "player": {"op": "player", "id": "p3"}, "at": "now"}, "right": {"op": "characterType", "value": "Demon"}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown field is refused (§1).
+  - name: extra-field
+    raw: '{"op": "bool", "value": true, "comment": "anything"}'
+    expect: { invalid: [MALFORMED] }
+
+  # The value of an int must be an integer, not a string.
+  - name: ill-typed-field
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "int", "value": "three"}, "right": {"op": "int", "value": 3}}'
+    expect: { invalid: [MALFORMED] }
+
+  # Every node is an object with an op key (§1).
+  - name: node-without-op
+    raw: '{"value": true}'
+    expect: { invalid: [MALFORMED] }
+
+  # The text is cut off and is not JSON.
+  - name: not-json
+    raw: '{"op": "bool", "value": tru'
+    expect: { invalid: [MALFORMED] }
+
+  # One operand has an unknown op and the other names a player who is not there. A proposition that cannot
+  # be read reports only that (§4): MALFORMED alone, no UNKNOWN_PLAYER.
+  - name: unreadable-text-reports-only-that
+    raw: '{"op": "and", "of": [{"op": "frobnicate"}, {"op": "alive", "player": {"op": "player", "id": "p9"}, "basis": "actual", "at": "now"}]}'
+    expect: { invalid: [MALFORMED] }
+
+  # JSON nested more than 128 deep cannot be read (§4): MALFORMED, and only that, not TOO_DEEP.
+  - name: json-nested-130-deep
+    raw: '{"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "not", "of": {"op": "bool", "value": true}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}'
+    expect: { invalid: [MALFORMED] }
+
+  # implies is reserved for a later version (§10): recognised and refused with UNSUPPORTED_CONSTRUCT, not
+  # MALFORMED.
+  - name: reserved-implies
+    raw: '{"op": "implies", "left": {"op": "bool", "value": true}, "right": {"op": "bool", "value": true}}'
+    expect: { invalid: [UNSUPPORTED_CONSTRUCT] }
+
+  # A reserved op below the root.
+  - name: reserved-poisoned-inside-not
+    raw: '{"op": "not", "of": {"op": "poisoned", "player": {"op": "player", "id": "p2"}}}'
+    expect: { invalid: [UNSUPPORTED_CONSTRUCT] }
+
+  # Set algebra is reserved.
+  - name: reserved-union-inside-count
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "count", "of": {"op": "union", "of": [{"op": "allPlayers"}, {"op": "players", "ids": []}]}}, "right": {"op": "int", "value": 6}}'
+    expect: { invalid: [UNSUPPORTED_CONSTRUCT] }
+
+  # basis perceived is allowed in characterOf and typeOf only (§2.2); on alignmentOf it is
+  # UNSUPPORTED_CONSTRUCT (§4).
+  - name: perceived-alignment
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "alignmentOf", "player": {"op": "player", "id": "p1"}, "basis": "perceived", "at": "now"}, "right": {"op": "alignment", "value": "Good"}}'
+    expect: { invalid: [UNSUPPORTED_CONSTRUCT] }

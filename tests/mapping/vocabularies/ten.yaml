@@ -1,0 +1,43 @@
+# Vocabulary "ten": what a mapper is given for the items that name it, and nothing else.
+# The characters are made up for the benchmark; they are not characters of Blood on the Clocktower
+# and say nothing about its rules.
+players:
+  - { id: p1, seat: 1, name: Mei }
+  - { id: p2, seat: 2, name: Noor }
+  - { id: p3, seat: 3, name: Omar }
+  - { id: p4, seat: 4, name: Pia }
+  - { id: p5, seat: 5, name: Quinn }
+  - { id: p6, seat: 6, name: Raj }
+  - { id: p7, seat: 7, name: Sol }
+  - { id: p8, seat: 8, name: Tess }
+  - { id: p9, seat: 9, name: Uma }
+  - { id: p10, seat: 10, name: Vik }
+script:
+  id: mock
+  characters: {
+    baker: Townsfolk, cobbler: Townsfolk, weaver: Townsfolk, beekeeper: Townsfolk, lamplighter: Townsfolk, cartographer: Townsfolk,
+    vagabond: Outsider, sleepwalker: Outsider, stowaway: Outsider,
+    forger: Minion, smuggler: Minion, arsonist: Minion,
+    fiend: Demon, nightmare: Demon
+  }
+names:
+  baker: { en: Baker, zh: "面包师" }
+  cobbler: { en: Cobbler, zh: "鞋匠" }
+  weaver: { en: Weaver, zh: "织布工" }
+  beekeeper: { en: Beekeeper, zh: "养蜂人" }
+  lamplighter: { en: Lamplighter, zh: "点灯人" }
+  cartographer: { en: Cartographer, zh: "制图师" }
+  vagabond: { en: Vagabond, zh: "流浪汉" }
+  sleepwalker: { en: Sleepwalker, zh: "梦游者" }
+  stowaway: { en: Stowaway, zh: "偷渡客" }
+  forger: { en: Forger, zh: "伪造者" }
+  smuggler: { en: Smuggler, zh: "走私贩" }
+  arsonist: { en: Arsonist, zh: "纵火犯" }
+  fiend: { en: Fiend, zh: "恶鬼" }
+  nightmare: { en: Nightmare, zh: "梦魇" }
+facts:
+  - { name: p6-peeked-night-2, description: { en: "Player 6 peeked during night 2", zh: "6号玩家在第2夜偷看了" } }
+  - { name: vik-left-table-day-1, description: { en: "Vik left the table during day 1", zh: "Vik在第1天离开过桌子" } }
+groups:
+  - { name: standing-up, description: { en: "The players who are standing", zh: "站着的玩家" } }
+  - { name: went-to-kitchen, description: { en: "The players who went to the kitchen during the day 1 break", zh: "第1天休息时去过厨房的玩家" } }

@@ -1,0 +1,15 @@
+id: map.mistake-to-execute-pia
+split: heldout
+provenance: { independent: true, basis: "examples.md class 11 (a judgement, not a state of the game)." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "It would be a mistake to execute Pia." }
+  - { lang: en, text: "Executing Pia would be the wrong call." }
+  - { lang: zh, text: "处决Pia是个错误的决定。" }
+  - { lang: zh, text: "不应该处决Pia。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: []
+notes: "Advice, not a state; nothing the language lacks."
