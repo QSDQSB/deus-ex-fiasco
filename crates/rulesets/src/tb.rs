@@ -969,7 +969,9 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
 
 /// The Undertaker is shown the character of the player who died by execution
 /// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
-/// (TB-UNDERTAKER-NOTHING-TO-LEARN).
+/// (TB-UNDERTAKER-NOTHING-TO-LEARN). A drunk or poisoned Undertaker after a
+/// death by execution is offered every character of the script by
+/// `token_options` and never nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION).
 fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
     // Whatever the Undertaker's state at the execution
     // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
@@ -3556,11 +3558,18 @@ impl Ruleset for Tb {
                 executed,
                 options,
             }) => {
+                // A drunk or poisoned Undertaker, the Drunk included (D95), is
+                // offered every character of the script and never shown
+                // nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION, a YBD).
+                let impaired = poisoned(state, undertaker)
+                    || state.player(undertaker).is_some_and(|p| p.is("drunk"));
                 let Answer::Undertaker(UndertakerAnswer::UndertakerShown { character }) = answer
                 else {
-                    return Err(String::from(
-                        "A player died by execution today; confirm the token shown. / 今天有玩家死于处决；请确认展示的角色标记。",
-                    ));
+                    return Err(String::from(if impaired {
+                        "A player died by execution today; a drunk or poisoned Undertaker is always shown a character token, never nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION). / 今天有玩家死于处决；醉酒或中毒的送葬者总会被展示一个角色标记，不能不展示。"
+                    } else {
+                        "A player died by execution today; confirm the token shown. / 今天有玩家死于处决；请确认展示的角色标记。"
+                    }));
                 };
                 offered(options, character)?;
                 let mut draft = EventDraft::new(
@@ -3579,6 +3588,11 @@ impl Ruleset for Tb {
                             .rules
                             .push(RuleId::new("TB-UNDERTAKER-ACTUAL-CHARACTER"));
                     }
+                }
+                if impaired {
+                    draft
+                        .rules
+                        .push(RuleId::new("TB-UNDERTAKER-DRUNK-AFTER-EXECUTION"));
                 }
                 Ok(vec![draft])
             }

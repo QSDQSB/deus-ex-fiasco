@@ -232,4 +232,5 @@
     - 'House rule D-rule-undertaker-never-shown-nothing (the owner, 2026-12-14, "Yes But Don''t", D104 test (2)), the mirror of D98 (TB-UNDERTAKER-NOTHING-TO-LEARN): GEN-DRUNK-POISON-FALSE-INFO would allow a drunk or poisoned Undertaker false information, which might include no token, but after a public death by execution no token would tell them for certain that they are drunk or poisoned, so it is not offered. This is a local ruling, not an official rule.'
     - Narrows GEN-DRUNK-POISON-FALSE-INFO as applied to TB-UNDERTAKER-LEARNS; it does not change which characters may be shown. Whether the Undertaker is drunk or poisoned is judged when woken, not at the execution (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
     - A sober and healthy Undertaker is TB-UNDERTAKER-LEARNS and TB-UNDERTAKER-ACTUAL-CHARACTER; with no death by execution today, TB-UNDERTAKER-NOTHING-TO-LEARN.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
