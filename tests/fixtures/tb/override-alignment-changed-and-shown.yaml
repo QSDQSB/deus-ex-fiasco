@@ -1,7 +1,7 @@
 id: tb.override.alignment-changed-and-shown
 title: The Storyteller turns two good players evil by override; each keeps their character, is shown what they think they are and their new alignment before anything else is asked, and learns nothing of their new team
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-ACT]
+rules: [GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-ACT, GEN-ALIGN-LEARNS-CHANGE]
 provenance:
   independent: true
   basis: >-
@@ -25,6 +25,26 @@ provenance:
     Then the same for p1, the Drunk: shown the Soldier, "the character they
     think they are", and evil. Setting p2 evil again is refused
     (forbidden, "Setting the alignment the player already has").
+    GEN-ALIGN-LEARNS-CHANGE was added to `rules` by the fixture-author agent
+    on 2026-12-14, with no expectation changed, after each step was compared
+    with that entry's passages; no implementation code was read. en-wiki-states,
+    Alignment and Character: "If a player’s alignment or character changes,
+    they learn this at the earliest opportunity, in secret. You will usually
+    show the YOU ARE info token and then their new character or alignment."
+    (zh-wiki-important-details, 三、状态, 2: "该玩家会在第一时间秘密得知这一变化内容").
+    No Trouble Brewing character changes alignment, so the override is the
+    only change of alignment there is, and this is the "or alignment" half of
+    the entry's first required line: the change (AlignmentOverridden, the view
+    already Evil) is apart from the showing, which is the only decision
+    pending, for the changed player alone, and ChangeShown is committed only
+    when the Storyteller confirms. "Players know their own alignment."
+    (en-wiki-glossary, Alignment; zh-wiki-glossary, 阵营:
+    "玩家始终会得知其当前的阵营。"): each is shown their actual new alignment, the
+    Drunk too. By the exception (en-wiki-states, "...with a few exceptions.",
+    "the Drunk and the Lunatic are designed to not know who they really are.")
+    the Drunk is shown the Soldier they think they are and not the Drunk; their
+    alignment really changed, so telling them is not the deception that
+    zh-wiki-drunk (规则细节, second bullet; en-inferred-drunk, drunk.3) forbids.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Six players of three Townsfolk, one Outsider, one Minion and one Demon is an accepted setup (D75).

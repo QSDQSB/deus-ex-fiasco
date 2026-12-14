@@ -1,7 +1,7 @@
 id: tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes
 title: The Drunk who thinks they are the Ravenkeeper chooses themself and is shown the Washerwoman; they now think they are the Washerwoman, still the Drunk, with no ShowChange
 ruleset: tb
-rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, TB-DRUNK-BELIEF-SCOPE]
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, TB-DRUNK-BELIEF-SCOPE, GEN-ALIGN-LEARNS-CHANGE]
 provenance:
   independent: true
   basis: >-
@@ -33,6 +33,21 @@ provenance:
     announces p1's death; five remain alive with the Imp, so no win. The view
     shows p1 thinking they are the Washerwoman, which is TB-DRUNK-BELIEF-SCOPE's
     required "The Drunk keeps thinking they are a Townsfolk character".
+    GEN-ALIGN-LEARNS-CHANGE was added to `rules` by the fixture-author agent
+    on 2026-12-14, with no expectation changed, after the last step was
+    compared with that entry's first interaction; no implementation code was
+    read. This is the second of the entry's two ways
+    (D-rule-drunk-shown-any-townsfolk, which refines D101): "where the Drunk's
+    information is their own character, by showing them another Townsfolk as
+    that information ..., where the token shown is the telling and no
+    ShowChange follows". The one record is CharacterOverridden from the Drunk
+    to the Drunk; every event and every pending decision of the step is
+    listed, so no ShowChange is pending and no ChangeShown is committed. That
+    no ShowChange follows rests on the decision's reading (a session's call
+    under D51), not on the pinned text, which says only that the Storyteller
+    can tell the Drunk they have become the Townsfolk (zh-wiki-drunk, 规则细节,
+    second bullet; en-inferred-drunk, drunk.3). The first way is
+    tb.override.character-drunk-thinks-changed-only.
 assumptions:
   - "CharacterOverridden cites exactly TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (the entry says \"citing this rule\", and overrides.rs says the event \"cites TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK\"). If the engine also cites TB-DRUNK-BELIEF-SCOPE, the citation list is a question for the reviewer, not a reason to copy it."
   - "CharacterOverridden immediately follows RavenkeeperShown and precedes Dawn (entry: \"After the token shown is recorded\")."

@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries, the
-    pinned passages, specs/decisions.md (D74, D99, D100, D101) and the
+    pinned passages, specs/decisions.md (D74, D100, D101, D108) and the
     vocabulary; no implementation code was read and the engine was not run.
     Five players (3/0/1/1, D75), seats 1 to 5: p1 Soldier, p2 Virgin, p3
     Empath, p4 Poisoner, p5 Imp. The game opens waiting for CloseEyes of
@@ -31,11 +31,19 @@ provenance:
     then p2 is asked with WasherwomanLearns (TB-DRUNK-ACTS-AS-TOWNSFOLK, "with
     that Townsfolk's prompt"). The Storyteller shows p3 and p1 as including
     the Empath: of the Washerwoman's form ("1 of 2 players is a particular
-    Townsfolk"), a Townsfolk of the script, two different players, and not
-    the Drunk's own seat (D99), so accepted (TB-DRUNK-FALSE-INFO allows true
-    or false). Then the Empath p3, sober: alive neighbours p4 (clockwise,
-    D61, evil) and p2 (good: the Drunk's alignment is unchanged), so 1. Dawn:
-    nobody died; p2 is still the Drunk thinking they are the Washerwoman.
+    Townsfolk"), a Townsfolk of the script, two different players, and
+    neither of them the Drunk's own seat, p2, which D108 forbids as either of
+    the two for the Drunk who thinks they are the Washerwoman
+    (TB-DRUNK-BELIEF-SCOPE, forbidden; TB-WASHERWOMAN-YBD-NOT-IN-PAIR), so
+    accepted (TB-DRUNK-FALSE-INFO allows true or false). Then the Empath p3,
+    sober: alive neighbours p4 (clockwise, D61, evil) and p2 (good: the
+    Drunk's alignment is unchanged), so 1. Dawn: nobody died; p2 is still the
+    Drunk thinking they are the Washerwoman.
+    Revised 2026-12-14 by the fixture-author agent: the basis named D99 for
+    the own-seat condition. D108 supersedes D99 in scope and is what that
+    condition rests on (D99 left the Washerwoman's own seat beside a
+    Townsfolk allowed). The pair shown, p3 and p1, never included p2, so no
+    expectation changed; only this basis did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "\"Before night 1\" is read as before the dusk of night 1 (GEN-PHASE-DUSK), while CloseEyes for night 1 is pending."

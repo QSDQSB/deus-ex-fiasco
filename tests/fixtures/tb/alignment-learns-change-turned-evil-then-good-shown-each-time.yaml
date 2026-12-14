@@ -1,0 +1,135 @@
+id: tb.alignment-learns-change-turned-evil-then-good-shown-each-time
+title: A player turned evil by override is to be shown it before anything else, and nothing else can be answered until the Storyteller confirms the showing; turned good again, they are shown that too, so they know their current alignment each time
+ruleset: tb
+rules: [GEN-ALIGN-LEARNS-CHANGE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-ALIGN-LEARNS-CHANGE,
+    its pinned passages, GEN-OVERRIDE-SET-ALIGNMENT and GEN-OVERRIDE-ACT (house
+    rules on D37, D38 and D93) and the vocabulary (overrides.rs); no
+    implementation code was read and the engine was not run. No Trouble
+    Brewing character changes a player's alignment, so the only change of
+    alignment is the Storyteller's override. Five players (3/0/1/1, D75), the
+    table of tb.override.refused-when-nothing-changes: p1 Soldier, p2 Virgin,
+    p3 Mayor, p4 Scarlet Woman, p5 Imp; nobody acts on night 1. At the call
+    for nominations of day 1 the Storyteller makes p1 evil. en-wiki-states,
+    Alignment and Character: "If a player’s alignment or character changes,
+    they learn this at the earliest opportunity, in secret. You will usually
+    show the YOU ARE info token and then their new character or alignment."
+    (zh-wiki-important-details, 三、状态, 2: "该玩家会在第一时间秘密得知这一变化内容").
+    So the change is one event (AlignmentOverridden, citing no rule, D93; the
+    view is Evil at once) and the showing another: the only decision pending
+    is ShowChange for p1 alone, a delivery the Storyteller confirms (entry,
+    required: "the showing is delivered information, confirmed by the
+    Storyteller, and separate from the change"). Forbidden, "Treating the
+    change as delivered before the Storyteller confirms it": no ChangeShown is
+    committed with the change, and the withdrawn call for nominations cannot
+    be answered in place of the confirmation (GEN-OVERRIDE-SET-ALIGNMENT,
+    "Before anything else is asked"); the same answer is accepted at the end,
+    once nothing is left to show. Forbidden, "Telling any other player of the
+    change": no decision or event names another player. Then p1 is made good
+    again. "Players know their own alignment." (en-wiki-glossary, Alignment;
+    zh-wiki-glossary, 阵营: "玩家始终会得知其当前的阵营。"): a second change is
+    a change like the first, so p1 is shown Good the same way, and at each
+    point where anything else is asked the alignment p1 was last shown is
+    their actual one.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE and names the character the player thinks they are with the alignment (overrides.rs); ChangeShown cites GEN-ALIGN-LEARNS-CHANGE alone, as in tb.override.alignment-changed-and-shown.
+  - An answer of another decision's type sent to the pending ShowChange is refused with INVALID_INPUT, as the Imp's answer is in tb.alignment-scarlet-woman-keeps-alignment-learns-at-night.
+  - "No rule follows a change of alignment here: no Fortune Teller's Red Herring is in play, and alignment decides no win while a Demon is alive and more than two are alive."
+  - Night 1 and the open call for nominations are as in tb.override.refused-when-nothing-changes.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Soldier turns evil. The change is made at once; the showing is a separate decision, for p1 alone.
+    override:
+      reason: The Storyteller rules that p1 is evil.
+      change: { type: SetAlignment, player: p1, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p1, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: soldier, alignment: Evil } }
+      view:
+        players:
+          - { player: p1, character: soldier, alignment: Evil, life: Alive }
+          - { player: p2, alignment: Good }
+          - { player: p3, alignment: Good }
+          - { player: p4, alignment: Evil }
+          - { player: p5, alignment: Evil }
+  - note: Nothing else is answered before p1 has been shown the change.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: OpenNominations }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller confirms p1 was shown evil; only then is the call for nominations asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: soldier, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: p1 turns good again, and must be shown that as well.
+    override:
+      reason: The Storyteller rules that p1 is good again.
+      change: { type: SetAlignment, player: p1, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p1, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: soldier, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: soldier, alignment: Good, life: Alive }
+          - { player: p2, alignment: Good }
+          - { player: p3, alignment: Good }
+          - { player: p4, alignment: Evil }
+          - { player: p5, alignment: Evil }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: soldier, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: Nothing is left to show, so the answer refused above is now accepted.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }

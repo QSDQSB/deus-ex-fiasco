@@ -217,8 +217,47 @@
     - The only exception to TB-FORTUNETELLER-RED-HERRING-STAYS. What changes a player's alignment is the general rule of alignment.
     - 'D83 (owner, 2026-12-12): the Spy may be chosen as the Red Herring at setup; this rule concerns only a good Red Herring whose alignment changes later.'
   # Implementer's note (2026-12-14): the only way a player turns evil in Trouble Brewing is the override (GEN-OVERRIDE-SET-ALIGNMENT): RedHerringEnded (TurnedEvil) follows AlignmentOverridden at once, and after the change is shown the Storyteller is asked for a new Red Herring from the options of TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS (the actually good players, the Fortune Teller included, and the Spy, alive or dead, in seat order); with none, NoRedHerringLeft is committed instead (D-rule-red-herring-rechoice-as-setup).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.red-herring-turns-evil-new-one-chosen,
+      tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked,
+      tb.fortuneteller.red-herring-turns-evil-fortune-teller-own-red-herring,
+      tb.override.alignment-red-herring-made-evil-new-one-chosen,
+      tb.fortuneteller.red-herring-rechoice-dead-good-player-chosen,
+      tb.fortuneteller.red-herring-rechoice-spy-offered-and-chosen and
+      tb.fortuneteller.red-herring-rechoice-nobody-left against
+      zh-wiki-fortuneteller 规则细节 first bullet ("一旦被他标记为“干扰项”的那名玩家变为邪恶阵营，说书人就需要重新选择另一名善良玩家并放置“干扰项”标记"),
+      en-wiki-fortuneteller Summary ability line ("a good player"), the owner's
+      ruling on fortuneteller.1 (language-differences.md, Follow Chinese),
+      D-rule-red-herring-rechoice-as-setup, D83, D4, D80 and D93, with the
+      entries named (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS,
+      TB-FORTUNETELLER-RED-HERRING-STAYS, TB-FORTUNETELLER-RED-HERRING-ENDS,
+      TB-FORTUNETELLER-LEARNS, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-ACT,
+      GEN-ALIGN-LEARNS-CHANGE). Each line is exercised:
+      RedHerringEnded (TurnedEvil) at once in the override's step, by day and
+      at night, the token gone from the view, and the former Red Herring with
+      a Minion then giving "no"; after the change is shown, ChooseRedHerring
+      pending with the other actually good players (the Fortune Teller, a dead
+      player and the Spy included), asked before the withdrawn Fortune
+      Teller's choice so the new one counts that night; a single option still
+      asked; the player who turned evil, the Imp, the Scarlet Woman and a
+      Townsfolk made evil refused; NoRedHerringLeft instead of asking when
+      nobody is left; a Spy chosen staying the Red Herring; a player other
+      than the Red Herring made evil, the Fortune Teller made evil, and a
+      player made good again moving nothing; nothing asked once the Fortune
+      Teller has left play. The four fixtures written before
+      D-rule-red-herring-rechoice-as-setup have no Spy and nobody dead, so
+      their options are the same under it; they name no superseded decision.
+      Not exercised: a second Red Herring turning evil in turn, and a Spy Red
+      Herring made good and then evil again. Not checked: causation by the
+      override entry, which the fixture format cannot assert. The Spy, the
+      dead and none being left rest on a house ruling: a human should also
+      review this before release (D13). Promotion unbuilt: no shell, so the
+      fixtures were not run.
 
 - id: TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
   ruleset: tb
@@ -322,5 +361,33 @@
       dead players or none being left; the owner's ruling settles those.
     - A Spy chosen as the new Red Herring registers as a Demon to the Fortune Teller as any Red Herring does (TB-FORTUNETELLER-LEARNS), as at setup.
   # Implementer's note (2026-12-14): the options are listed in seat order; ChooseRedHerring and RedHerringChosen cite TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL, and NoRedHerringLeft cites this rule, committed right after the former Red Herring is shown the change.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.fortuneteller.red-herring-rechoice-dead-good-player-chosen,
+      tb.fortuneteller.red-herring-rechoice-spy-offered-and-chosen and
+      tb.fortuneteller.red-herring-rechoice-nobody-left against
+      D-rule-red-herring-rechoice-as-setup (basis house, refining D83), D83
+      and D4, and against zh-wiki-fortuneteller 规则细节 first bullet
+      ("重新选择另一名善良玩家") and en-wiki-fortuneteller Summary ability line,
+      which give only "another good player"; the Spy, the dead and none being
+      left are the owner's ruling, as the entry says. Each line is exercised:
+      the options are exactly the actually good players, the Fortune Teller
+      included, and the Spy, other than the old Red Herring ([p1, p5] with p5
+      dead, [p1, p2, p5] with the Spy p2), pending for the Storyteller; the
+      old Red Herring, the Imp and the Scarlet Woman refused; a dead player
+      chosen and the Spy chosen each becoming the Red Herring and giving
+      "yes" (the Spy with no registration asked, as at setup); with every
+      other player evil and no Spy, NoRedHerringLeft and no ChooseRedHerring,
+      the former Red Herring then giving "no", and no Red Herring asked when
+      a player is later made good again. The single legal option still being
+      asked is shown by
+      tb.fortuneteller.red-herring-turns-evil-at-night-only-option-asked
+      (options [p1], another player refused), which exercises this same
+      decision but lists only TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL. Not
+      checked: causation by the override entry. This rests on a house ruling:
+      a human should also review it before release (D13). Promotion unbuilt:
+      no shell, so the fixtures were not run.
