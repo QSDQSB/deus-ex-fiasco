@@ -1843,22 +1843,9 @@ fn day_step(state: &State, day: u32, nominations: Nominations) -> TbStep {
     if let Some((slayer, target)) = &today.shot {
         return slayer_step(state, slayer, target);
     }
-    // A death or revival since a vote today would change whether that vote
-    // met the threshold; whether the earlier nominee is now (or no longer)
-    // about to die is not settled (GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
-    let needed = u32::try_from(alive(state)).unwrap_or(u32::MAX).div_ceil(2);
-    if today.executed.is_none()
-        && !today.ended
-        && today
-            .tallies
-            .iter()
-            .any(|(votes, then)| (votes >= then) != (*votes >= needed))
-    {
-        return unsupported(
-            Some("GEN-EXEC-THRESHOLD-CHANGES-MID-DAY"),
-            "The number of alive players changed after a vote today, so an earlier vote would now meet the threshold differently; whether that nominee is now about to die is not settled. Storyteller, decide. / 今天投票之后存活玩家人数发生了变化，之前的某次投票现在达到处决门槛的结果会不同；该被提名者现在是否即将被处决尚无定论。请说书人裁定。",
-        );
-    }
+    // A death or revival since a vote today changes nothing about that vote:
+    // it was judged once, at its tally, and the day goes on without a stop
+    // (GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
     match nominations {
         Nominations::NotOpened => phase_control(
             "GEN-NOM-OPEN",
@@ -2129,7 +2116,20 @@ fn tally(
     // Half the alive players, rounded up; dead players' votes count toward
     // the total (GEN-EXEC-ABOUT-TO-DIE).
     let needed = count(alive(state)).div_ceil(2);
-    let mut events = vec![EventDraft::new(
+    let today = &state.today;
+    // Counted now, at this tally, even when a death or revival since an
+    // earlier vote today makes it differ from that vote's threshold; the
+    // earlier vote is not judged again (GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
+    let threshold_changed = today.tallies.iter().any(|(_, then)| *then != needed);
+    let counted_at_tally = |mut draft: EventDraft<Event>| {
+        if threshold_changed {
+            draft
+                .rules
+                .push(RuleId::new("GEN-EXEC-THRESHOLD-CHANGES-MID-DAY"));
+        }
+        draft
+    };
+    let mut events = vec![counted_at_tally(EventDraft::new(
         Event::Vote(VoteEvent::VoteTallied {
             nominee: nominee.clone(),
             voters: voters.to_vec(),
@@ -2137,7 +2137,7 @@ fn tally(
             needed,
         }),
         "GEN-VOTE-COUNT",
-    )];
+    ))];
     // The token is removed after the count (GEN-DEATH-ONE-VOTE).
     for voter in voters {
         if state.player(voter).is_some_and(|p| p.life == Life::Dead) {
@@ -2149,7 +2149,6 @@ fn tally(
             ));
         }
     }
-    let today = &state.today;
     let no_longer = |player: &PlayerId, rule: &str| {
         EventDraft::new(
             Event::Execution(ExecutionEvent::NoLongerAboutToDie {
@@ -2158,14 +2157,16 @@ fn tally(
             rule,
         )
     };
+    // More than every count today, judged at its own threshold or not
+    // (GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-THRESHOLD-CHANGES-MID-DAY).
     if votes >= needed && today.highest.is_none_or(|highest| votes > highest) {
-        events.push(EventDraft::new(
+        events.push(counted_at_tally(EventDraft::new(
             Event::Execution(ExecutionEvent::AboutToDie {
                 player: nominee.clone(),
                 votes,
             }),
             "GEN-EXEC-ABOUT-TO-DIE",
-        ));
+        )));
         if let Some((before, _)) = &today.about_to_die {
             events.push(no_longer(before, "GEN-EXEC-ABOUT-TO-DIE"));
         }

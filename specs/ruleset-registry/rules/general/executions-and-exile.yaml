@@ -405,7 +405,8 @@
     - GEN-EXEC-ABOUT-TO-DIE says what the threshold is; this rule says when its "half the alive players" is counted. Its comparison with every other player nominated today is unchanged and uses the vote counts as tallied.
     - GEN-EXEC-TIE is decided by the vote counts alone, so a death or revival neither makes nor breaks a tie; a later nominee must still beat the tied count, and meet half the players alive at its own tally.
     - "Neither glossary says when \"half the number of alive players\" is counted, and no pinned passage covers a death between votes on the same day (en-wiki-glossary, Execution, \"A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player.\"; zh-wiki-glossary, 处决, \"在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。\"). Raised by a fixture author (M2-11 fixture round, 2026-12-13); this local ruling settles it, and is not an official rule."
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-EXILE-THRESHOLD
   ruleset: tb
