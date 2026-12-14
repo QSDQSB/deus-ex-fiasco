@@ -1,27 +1,26 @@
 id: map.all-kitchen-goers-not-evil
 split: heldout
-provenance: { independent: true, basis: "examples.md classes 8 and 11; C1, C14 (a declared group), C15." }
+provenance: { independent: true, basis: "examples.md classes 8 and 11; C1, C11 (none is `not exists`), C14 (a declared group), C15 (in English)." }
 vocabulary: ten
 now: { day: 2 }
 statements:
   - { lang: en, text: "All the players who went to the kitchen are not evil." }
   - { lang: en, text: "All of those who went to the kitchen during the day 1 break are not evil." }
-  - { lang: zh, text: "所有去过厨房的玩家并不是邪恶的。" }
 expected:
   outcome: ambiguous
   accepted:
     - proposition:
-        op: forAll
-        var: x
-        in: { op: group, name: went-to-kitchen }
-        where:
-          op: not
-          of:
+        op: not
+        of:
+          op: exists
+          var: x
+          in: { op: group, name: went-to-kitchen }
+          where:
             op: compare
             cmp: eq
             left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
             right: { op: alignment, value: Evil }
-      reading: "None is: every player of the declared group \"went-to-kitchen\" is not actually evil now."
+      reading: "None is: it is not the case that some player of the declared group \"went-to-kitchen\" is actually evil now."
     - proposition:
         op: not
         of:
@@ -35,4 +34,4 @@ expected:
             right: { op: alignment, value: Evil }
       reading: "Not all are: it is not the case that every player of the declared group \"went-to-kitchen\" is actually evil now."
   lacks: []
-notes: "C15 is written for the English pattern. Chinese marks the scope by word order (“都不” is \"none\", “不都” is \"not all\"); the Chinese statement leaves out “都”, the nearest form whose scope may be taken either way. Whether C15 applies to it is for the owner to settle. With the group supplied as empty the first reading is true and the second false."
+notes: "C15 applies to English only, by the owner's ruling of 2026-12-14, so this item holds English statements only. The Chinese wordings are not ambiguous and are their own items: map.kitchen-goers-none-evil (“都不”, none is) and map.kitchen-goers-not-all-evil (“不都”, “并非都”, not all are). With the group supplied as empty the first reading is true and the second false."
