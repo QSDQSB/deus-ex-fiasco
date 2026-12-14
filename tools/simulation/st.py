@@ -307,7 +307,8 @@ def asks():
     while True:
         s = st(); d = pending(s)
         if d is None or d["prompt"]["type"] in ("AnnounceWin", "OpenNominations") or not clerical(s, d): break
-    v = s["view"]; night = v["phase"].get("number") if v["phase"]["kind"] == "Night" else None
+    # A Storyteller decision in Setup (the Red Herring) comes before night 1: night 1's Storyteller call answers it.
+    v = s["view"]; ph = v["phase"]; night = ph.get("number") if ph["kind"] == "Night" else 1 if ph["kind"] == "Setup" else None
     ask = [] if night is None else [{"player": int(p["player"][1:]), "as": thinks(p), "ask": ASK[thinks(p)]}
            for p in v["players"] if p["life"] == "Alive" and thinks(p) in ASK and not (night == 1 and thinks(p) in NOT_NIGHT_1)]
     return {"night": night, "asks": ask, "delivery": deliver(), "table": table(s)}

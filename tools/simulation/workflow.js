@@ -149,7 +149,8 @@ function noteNight(x, night, again) {
 phase('开局')
 let r = parse(await part('runner', () => runner(`${ST} asks`, '开局·唤醒名单', '开局')), 'asks')
 if (r) { absorb(r.delivery, true); table = r.table || table }
-let night = r ? r.night : 0, day = 0, end = r ? 'night' : 'stopped', winner = ''
+let night = r ? r.night : 0, day = 0, end = r && night ? 'night' : 'stopped', winner = ''
+if (r && !night) log(`开局：asks 没有给出第1夜（night=${r.night}）`)
 while (r && night && night < 20) {
   // Night: the players' choices first, all at once, then one Storyteller call for the whole night.
   phase('夜晚')
@@ -230,6 +231,10 @@ Answer it as above, then run that same command again (exactly as given), and rep
   r = d; night = d.night
 }
 log(`游戏结束：${end} ${winner}，共 ${day} 天`)
+if (!timeline.length) {  // nobody played: nothing to audit or replay
+  Object.entries(cost).forEach(([k, n]) => log(`output tokens · ${k}: ${n}`))
+  return { reached: end, winner, days: day, cost, audit: `the game never reached night 1; asks returned ${JSON.stringify(r && { night: r.night, asks: r.asks })}`, replay: '', timeline }
+}
 
 phase('复盘')
 const [audit, replay] = await part('review', () => parallel([
