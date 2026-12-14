@@ -69,8 +69,7 @@ ${SHEET}
 - deadVoteOn：你已死亡时，整局只剩一张票；填你要把这张票投给的那一名被提名者，他被提名时你才投；不投或你还活着填 null。死亡时 voteFor 和 onlyIfVotes 不起作用。
 - slayerShot：只有当你要在白天公开宣称自己是猎手并对某人开枪时填目标号，否则 null。开枪在提名之前，按座位顺序进行。
 - speech：提名和投票时你想公开说的一句话（可为空）。
-- note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。
-每次回答都先写 reasoning：你此刻的目标，能做的选择，每种选择的后果（包括别人会从中看出什么），再给出决定。reasoning 只有你自己看得到。`
+- note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。`
 
 let table = null  // the driver's public table: alive, dead, whose dead vote is spent
 function tableText() {
@@ -104,14 +103,14 @@ ${task}`
 const pAgent = (p, task, label, schema, ph) => agent(prompt(p, task), { label, phase: ph, schema, model: 'sonnet', agentType: 'botc-player' }).then(x => x && ({ player: p, ...x }))
 
 const MSGS = { type: 'array', items: { type: 'object', properties: { to: { type: 'integer' }, text: { type: 'string' } }, required: ['to', 'text'] } }
-const WHISPER = { type: 'object', properties: { reasoning: { type: 'string' }, whispers: MSGS, note: { type: 'string' } }, required: ['reasoning', 'whispers', 'note'] }
-const SAY = { type: 'object', properties: { reasoning: { type: 'string' }, replies: MSGS, statement: { type: 'string' }, note: { type: 'string' } }, required: ['reasoning', 'replies', 'statement', 'note'] }
+const WHISPER = { type: 'object', properties: { whispers: MSGS, note: { type: 'string' } }, required: ['whispers', 'note'] }
+const SAY = { type: 'object', properties: { replies: MSGS, statement: { type: 'string' }, note: { type: 'string' } }, required: ['replies', 'statement', 'note'] }
 const NUM = { type: ['integer', 'null'] }
 const VOTE = { type: 'object', properties: {
-  reasoning: { type: 'string' }, nominate: NUM, voteFor: { type: 'array', items: { type: 'integer' } }, onlyIfVotes: NUM, deadVoteOn: NUM,
+  nominate: NUM, voteFor: { type: 'array', items: { type: 'integer' } }, onlyIfVotes: NUM, deadVoteOn: NUM,
   slayerShot: NUM, speech: { type: 'string' }, note: { type: 'string' } },
-  required: ['reasoning', 'nominate', 'voteFor', 'onlyIfVotes', 'deadVoteOn', 'slayerShot', 'speech', 'note'] }
-const NIGHT = { type: 'object', properties: { reasoning: { type: 'string' }, choice: { type: 'string' }, note: { type: 'string' } }, required: ['reasoning', 'choice', 'note'] }
+  required: ['nominate', 'voteFor', 'onlyIfVotes', 'deadVoteOn', 'slayerShot', 'speech', 'note'] }
+const NIGHT = { type: 'object', properties: { choice: { type: 'string' }, note: { type: 'string' } }, required: ['choice', 'note'] }
 
 // The tiny runner: runs one command and hands back its stdout (the Workflow script itself cannot run commands).
 const runner = (cmd, label, ph) => agent(`Run exactly this one shell command, once, and reply with its stdout verbatim and nothing else (no code fence, no comment):\n\n${cmd}`,
@@ -136,7 +135,7 @@ async function stAgent(task, label, ph) {
 }
 
 const askNight = (a, night, extra) => pAgent(a.player, `第${night}夜，说书人唤醒你，对你说：「${a.ask}」${extra || ''}
-返回 reasoning、choice（用玩家号表达，比如 "3" 或 "3,7"）和 note（更新后的私人笔记，≤400字）。`, `${a.player}号·第${night}夜`, NIGHT, '夜晚')
+返回 choice（用玩家号表达，比如 "3" 或 "3,7"）和 note（更新后的私人笔记，≤400字）。`, `${a.player}号·第${night}夜`, NIGHT, '夜晚')
   .then(x => x && ({ ...x, ask: a.ask, nums: (String(x.choice).match(/\d+/g) || []).map(Number) }))
 function noteNight(x, night, again) {
   notes[x.player] = x.note
@@ -153,7 +152,7 @@ while (r && night && night < 20) {
   const ans = (await part('players', () => parallel(r.asks.map(a => () => askNight(a, night))))).filter(Boolean)
   const choices = {}
   ans.forEach(x => { noteNight(x, night); choices[x.player] = x.nums })
-  timeline.push({ who: 'players', when: `第${night}夜`, answers: ans.map(x => ({ player: x.player, ask: x.ask, reasoning: x.reasoning, choice: x.choice, note: x.note })) })
+  timeline.push({ who: 'players', when: `第${night}夜`, answers: ans.map(x => ({ player: x.player, ask: x.ask, choice: x.choice, note: x.note })) })
   let n = null
   for (let tries = 0; tries < 4; tries++) {
     n = await stAgent(`night ${night}. The players' choices tonight, keyed by seat (theirs, never change them): ${JSON.stringify(choices)}.
@@ -173,7 +172,7 @@ Return: last = the final night command's stdout, verbatim; delivery = the delive
   // Day: whispers, replies and statements, then intents; the driver resolves the votes.
   day = night
   phase('白天')
-  const w = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天白天开始了。先是私聊时间：你可以私下找任意多名玩家，对每人说一段话（≤100字），用来交换信息、试探、结盟、撒谎或隐藏身份；也可以不私聊。返回 reasoning、whispers（[{to, text}]）和 note。`, `${p}号·第${day}天私聊`, WHISPER, '白天'))))).filter(Boolean)
+  const w = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天白天开始了。先是私聊时间：你可以私下找任意多名玩家，对每人说一段话（≤100字），用来交换信息、试探、结盟、撒谎或隐藏身份；也可以不私聊。返回 whispers（[{to, text}]）和 note。`, `${p}号·第${day}天私聊`, WHISPER, '白天'))))).filter(Boolean)
   w.forEach(x => { notes[x.player] = x.note })
   const pairs = new Set()
   w.forEach(x => (x.whispers || []).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
@@ -181,17 +180,17 @@ Return: last = the final night command's stdout, verbatim; delivery = the delive
     pairs.add([x.player, m.to].sort((a, b) => a - b).join('号和') + '号') } }))
   const pairText = pairs.size ? `私下交谈过的：${[...pairs].join('，')}` : '今天没有人私聊'
   today.push(pairText)
-  const s = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：私聊时间结束。你可以回复私聊过你的人（每条≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑别人、提出处决方向；死亡玩家也可以发言）。返回 reasoning、replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))))).filter(Boolean)
+  const s = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：私聊时间结束。你可以回复私聊过你的人（每条≤100字），然后在全桌公开发言一次（≤150字：可以声明角色和信息、质疑别人、提出处决方向；死亡玩家也可以发言）。返回 replies（[{to, text}]）、statement 和 note。`, `${p}号·第${day}天发言`, SAY, '白天'))))).filter(Boolean)
   s.forEach(x => { notes[x.player] = x.note; (x.replies || []).forEach(m => { if (P.includes(m.to) && m.to !== x.player) {
     whisper[m.to].push(`[第${day}天] ${x.player}号回复你：「${m.text}」`); whisper[x.player].push(`[第${day}天] 你回复${m.to}号：「${m.text}」`) } }) })
   const said = s.filter(x => x.statement).map(x => `${x.player}号发言：「${x.statement}」`)
   said.forEach(l => today.push(l))
-  const v = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：所有人都发完言了。进入提名和投票。按开头“你的处境”里的说明返回 reasoning、nominate、voteFor、onlyIfVotes、deadVoteOn、slayerShot、speech、note。`, `${p}号·第${day}天投票`, VOTE, '白天'))))).filter(Boolean)
+  const v = (await part('players', () => parallel(P.map(p => () => pAgent(p, `第${day}天：所有人都发完言了。进入提名和投票。按开头“你的处境”里的说明返回 nominate、voteFor、onlyIfVotes、deadVoteOn、slayerShot、speech、note。`, `${p}号·第${day}天投票`, VOTE, '白天'))))).filter(Boolean)
   v.forEach(x => { notes[x.player] = x.note })
   const speeches = v.filter(x => x.speech).map(x => `${x.player}号在提名投票时说：「${x.speech}」`)
   const intents = {}
   v.forEach(x => { intents[x.player] = { nominate: x.nominate, voteFor: x.voteFor || [], onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn, slayerShot: x.slayerShot } })
-  timeline.push({ who: 'players', when: `第${day}天`, whispers: w.map(x => ({ player: x.player, reasoning: x.reasoning, whispers: x.whispers })), statements: s.map(x => ({ player: x.player, reasoning: x.reasoning, replies: x.replies, statement: x.statement, note: x.note })), votes: v.map(x => ({ player: x.player, reasoning: x.reasoning, ...intents[x.player], speech: x.speech, note: x.note })) })
+  timeline.push({ who: 'players', when: `第${day}天`, whispers: w.map(x => ({ player: x.player, whispers: x.whispers })), statements: s.map(x => ({ player: x.player, replies: x.replies, statement: x.statement, note: x.note })), votes: v.map(x => ({ player: x.player, ...intents[x.player], speech: x.speech, note: x.note })) })
   const dayCmd = `${ST} day - <<'EOF'\n${JSON.stringify(intents)}\nEOF`
   let d = parse(await part('runner', () => runner(dayCmd, `第${day}天·结算`, '白天')), `day ${day}`)
   for (let tries = 0; d && d.status === 'decide' && tries < 6; tries++) {

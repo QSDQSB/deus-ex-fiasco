@@ -37,7 +37,7 @@ const FIXED = { type: 'object', properties: {
 const PREP = { type: 'object', properties: { ok: { type: 'boolean' }, error: { type: 'string' }, setup: { type: 'string' }, texts: { type: 'string' } },
   required: ['ok', 'error', 'setup', 'texts'] }
 
-// One lens's share of the timeline: what the given seats did and wrote (with their reasoning), plus the Storyteller's summaries.
+// One lens's share of the timeline: what the given seats did, said and noted, plus the Storyteller's summaries.
 function slice(timeline, seats) {
   const mine = xs => (xs || []).filter(x => !seats || seats.has(x.player))
   return timeline.map(t => t.who !== 'players' ? t : ({ ...t, answers: t.answers && mine(t.answers), whispers: t.whispers && mine(t.whispers),
@@ -82,8 +82,8 @@ Your lens: ${l.ask}.
 
 ${PRINCIPLES}
 
-Material: the replay ${dir}/replay.md; the true Grimoire \`${ST(dir)} grimoire\`; the engine record \`curl -s 127.0.0.1:7878/api/state\`; the Storyteller's notebook ${dir}/st-notes.md; the code that builds every player prompt ${REPO}/tools/simulation/workflow.js (to see exactly what players were given) and the driver ${REPO}/tools/simulation/st.py; and below, the timeline for your lens: each player's reasoning (written before each answer), whispers, statements, votes and notes.
-Report at most 5 findings, most damaging first; nothing that a strong human might well have done too. For each: the play, what a strong player would do and why, the evidence (quote the reasoning or notes), the cause (prompt, structure, skill, model, engine), a concrete general fix (what to change, in which allowed file) and why it is general. Write title, play, strong, evidence, fix and general in Chinese.${again}
+Material: the replay ${dir}/replay.md; the true Grimoire \`${ST(dir)} grimoire\`; the engine record \`curl -s 127.0.0.1:7878/api/state\`; the Storyteller's notebook ${dir}/st-notes.md; the code that builds every player prompt ${REPO}/tools/simulation/workflow.js (to see exactly what players were given) and the driver ${REPO}/tools/simulation/st.py; and below, the timeline for your lens: each player's whispers, statements, votes, night choices and private notes.
+Report at most 5 findings, most damaging first; nothing that a strong human might well have done too. For each: the play, what a strong player would do and why, the evidence (quote the notes or what was said), the cause (prompt, structure, skill, model, engine), a concrete general fix (what to change, in which allowed file) and why it is general. Write title, play, strong, evidence, fix and general in Chinese.${again}
 
 Timeline: ${JSON.stringify(slice(game.timeline || [], seatsOf[l.key]))}`,
     { label: `第${round}轮·诊断·${l.key}`, phase: '诊断', schema: FINDINGS })))))

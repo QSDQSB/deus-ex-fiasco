@@ -47,7 +47,7 @@ Every player prompt begins with the same fixed prefix, so it can be cached: what
 1. Start the grimoire with `cargo grimoire`.
 2. Make a run directory outside the repository and write `setup.json` in it (`SIM_DIR=<run dir> python3 tools/simulation/st.py deal SEED` deals a random legal one), e.g. `{"characters": {"p1": "librarian", …}, "drunk": [{"player": "p5", "townsfolk": "empath"}]}`.
 3. Run `SIM_DIR=<run dir> python3 tools/simulation/st.py new`.
-4. Run the Workflow tool with `scriptPath: tools/simulation/workflow.js` and `args: {dir: <run dir>, general, script, deduction}`, where the three texts come from the skill files. The Storyteller gets all three; players get only the rules and the script sheet cut from them. Every answer starts with a `reasoning` field, kept in the timeline for the replay. This prints them as JSON:
+4. Run the Workflow tool with `scriptPath: tools/simulation/workflow.js` and `args: {dir: <run dir>, general, script, deduction}`, where the three texts come from the skill files. The Storyteller gets all three; players get only the rules and the script sheet cut from them. This prints them as JSON:
 
    ```sh
    python3 -c 'import json; r=lambda f: open(".claude/skills/"+f).read(); print(json.dumps({"general": r("botc-general/SKILL.md"), "script": r("botc-trouble-brewing/SKILL.md") + r("botc-trouble-brewing/characters.md"), "deduction": r("social-deduction/SKILL.md")}, ensure_ascii=False))'
@@ -62,7 +62,7 @@ Every player prompt begins with the same fixed prefix, so it can be cached: what
 
 1. **Prepare.** Deal a new setup (`st.py deal` with seed + round), start the grimoire if it is not running, start the game.
 2. **Play.** Run `workflow.js` from the same checkout, so the round plays with every fix committed so far.
-3. **Diagnose.** Three critics, one per lens (the evil team, the good team, the simulation itself: structure, prompt, Storyteller, engine), read the replay, the Grimoire, the engine record, the code that builds the player prompts, and the players' reasoning. Each reports up to five plays a strong human would not make, with the evidence, the cause (prompt, structure, skill, model or engine) and a general fix.
+3. **Diagnose.** Three critics, one per lens (the evil team, the good team, the simulation itself: structure, prompt, Storyteller, engine), read the replay, the Grimoire, the engine record, the code that builds the player prompts, and what the players said, chose and noted. Each reports up to five plays a strong human would not make, with the evidence, the cause (prompt, structure, skill, model or engine) and a general fix.
 4. **Verify.** Two skeptics try to refute each finding: one asks whether a strong human might play the same way, the other whether the cause and fix are right and general. A finding survives only if neither refutes it.
 5. **Fix.** One agent applies the surviving prompt, structure and skill fixes, checks `st.py selftest` and that both scripts parse, and commits on the branch. Engine and model findings are reported, never fixed here.
 
