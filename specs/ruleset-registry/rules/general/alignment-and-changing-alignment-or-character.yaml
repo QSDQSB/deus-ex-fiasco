@@ -142,17 +142,8 @@
   interactions:
     - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION). Telling the Drunk they have become another Townsfolk is the character override that changes only what they think they are (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, D101), shown to them with ShowChange.
     - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.alignment-scarlet-woman-keeps-alignment-learns-at-night
-      and tb.imp.self-kill-poisoner-becomes-imp and compared them with the cited
-      passage. Not reachable in Trouble
-      Brewing, so not covered: a change of alignment. Unbuilt: the build has not
-      run this promotion.
 
 - id: GEN-ALIGN-CHANGE-NOT-INFORMATION
   ruleset: tb
