@@ -52,6 +52,7 @@ ui:
   go_back_title: { en: "Go back", zh: "回退" }
   go_back_help: { en: "Return to a point where the game rested and answer again from there. What came after stays in the log, marked as left.", zh: "回到游戏曾停驻的时点，并从那里重新回答。之后发生的内容保留在记录中，标记为已弃分支。" }
   back_to: { en: "Back to: {what}", zh: "回到：{what}" }
+  back_before_override: { en: "Back to before the override: {what}", zh: "回到手动覆盖之前：{what}" }
   nothing_to_go_back_to: { en: "No earlier point to go back to yet.", zh: "暂无可以回退到的时点。" }
   cancel: { en: "Cancel", zh: "取消" }
   close: { en: "Close", zh: "关闭" }
@@ -137,6 +138,7 @@ reminders:
   Bluff: { en: "Bluff", zh: "伪装" }
   Thinks: { en: "Thinks", zh: "自认为" }
   DiedNight: { en: "Died tonight", zh: "死于今夜" }
+  DiedLastNight: { en: "Died last night", zh: "死于昨夜" }
   DiedDay: { en: "Died today", zh: "死于今日" }
 
 channels:
@@ -170,6 +172,7 @@ errors:
   not_found: { en: "Not found", zh: "未找到" }
   bad_json: { en: "Malformed request", zh: "请求格式错误" }
   no_game: { en: "No game is open", zh: "没有打开的对局" }
+  reloaded: { en: "The grimoire restarted, so this game was reloaded from its file. Nothing was sent: do that again.", zh: "魔典已重启，本局已从其文件重新载入。刚才的操作未发送：请再做一次。" }
   reason_required: { en: "An override needs a reason", zh: "手动覆盖必须附上理由" }
   file_refused: { en: "The saved game was refused and left unchanged", zh: "已保存的对局被拒绝，文件未作改动" }
   forbidden: { en: "Refused: the request did not come from the grimoire's own page", zh: "已拒绝：请求并非来自魔典自身的页面" }

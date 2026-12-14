@@ -5,17 +5,21 @@
 // owner's notes.
 'use strict';
 
-/** Choices the engine committed this phase, drawn on their targets: [actor field, target field, reminder]. */
+/**
+ * Choices the engine committed this phase, drawn on their targets: [actor field, target field, reminder,
+ * and the status the choice causes, whose reminder already says it]. Only that status hides the choice:
+ * a Fortune Teller's Red Herring does not hide their nomination of the same player.
+ */
 const CHOICES = {
-  PoisonerChose: ['poisoner', 'target', 'Chosen'],
-  MonkChose: ['monk', 'target', 'Chosen'],
+  PoisonerChose: ['poisoner', 'target', 'Chosen', 'Poisoned'],
+  MonkChose: ['monk', 'target', 'Chosen', 'Protected'],
   ImpAttacked: ['imp', 'target', 'Attacked'],
   FortuneTellerChose: ['fortune_teller', 'players', 'Chosen'],
   SlayerChose: ['slayer', 'target', 'Shot'],
   SlayerClaimWithoutAbility: ['player', 'target', 'Shot'],
   Nominated: ['nominator', 'nominee', 'Nominee'],
   RavenkeeperChose: ['ravenkeeper', 'target', 'Chosen'],
-  ButlerChose: ['butler', 'target', 'Chosen'],
+  ButlerChose: ['butler', 'target', 'Chosen', 'Master'],
 };
 
 function viewOf(id) {
@@ -29,12 +33,12 @@ function viewOf(id) {
 function reminders() {
   const out = new Map(S.state.players.map(p => [p.id, []]));
   const add = (player, r) => { if (out.has(player)) out.get(player).push(r); };
-  const causes = new Set(); // "actor>target" already shown by a status, so its choice is not repeated
+  const causes = new Set(); // "kind:actor>target" already shown by a status, so the choice causing it is not repeated
   for (const view of S.state.view.players || []) {
     if (Array.isArray(view.statuses)) {
       for (const s of view.statuses) {
         if (s.kind === 'DeadVoteUsed') continue; // drawn as the missing vote token
-        if (s.by) causes.add(`${s.by}>${view.player}`);
+        if (s.by) causes.add(`${s.kind}:${s.by}>${view.player}`);
         // A status set by override has no causing player or character (D93).
         const cause = s.by ? s.by : (s.character ? null : t('statuses.ByOverride'));
         add(view.player, { kind: 'status', icon: s.character, caption: t(`statuses.${s.kind}`),
@@ -43,7 +47,7 @@ function reminders() {
     } else if (view.poisoned_by) {
       // Before the view lists statuses, the poisoning it already carries.
       const poisoner = viewOf(view.poisoned_by);
-      causes.add(`${view.poisoned_by}>${view.player}`);
+      causes.add(`Poisoned:${view.poisoned_by}>${view.player}`);
       add(view.player, { kind: 'status', icon: poisoner ? poisoner.character : 'poisoner', caption: t('statuses.Poisoned'),
         title: t('ui.status_by', { status: t('statuses.Poisoned'), by: view.poisoned_by }) });
     }
@@ -80,13 +84,15 @@ function reminders() {
     const actorView = viewOf(actor);
     const title = t(`events.${e.event.type}`, e.event);
     for (const target of [].concat(e.event[spec[1]])) {
-      if (causes.has(`${actor}>${target}`)) continue;
+      if (spec[3] && causes.has(`${spec[3]}:${actor}>${target}`)) continue;
       add(target, { kind: 'choice', icon: actorView && actorView.character, caption: t(`reminders.${spec[2]}`), title });
     }
     if (e.event.type === 'Nominated') add(actor, { kind: 'choice', icon: actorView && actorView.character, caption: t('reminders.Nominator'), title });
   }
   for (const { player, night } of recentDeaths()) {
-    const caption = t(night ? 'reminders.DiedNight' : 'reminders.DiedDay');
+    // A night's death seen by the day after it is last night's; a day's death seen that night is still today's.
+    const nowNight = (S.state.view.phase || {}).kind === 'Night';
+    const caption = t(night ? (nowNight ? 'reminders.DiedNight' : 'reminders.DiedLastNight') : 'reminders.DiedDay');
     add(player, { kind: 'status', glyph: '✝', caption, title: caption });
   }
   for (const note of S.state.notes || []) {

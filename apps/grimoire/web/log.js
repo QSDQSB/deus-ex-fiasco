@@ -103,11 +103,13 @@ function openBack() {
   const list = el('ul', { class: 'list' });
   for (const { to, next } of restingPoints()) {
     let what = '';
+    let label = 'ui.back_to';
     if (next.kind === 'input') {
       const asked = log.find(e => e.kind === 'decision' && e.decision.id === next.input.decision);
       what = asked ? t(`prompts.${asked.decision.prompt.type}`, asked.decision.prompt) : '';
     } else if (next.kind === 'override') {
-      what = t('ui.log_override', { reason: next.manual.reason });
+      what = next.manual.reason;
+      label = 'ui.back_before_override';
     } else {
       what = t('ui.log_branch', { to: next.branch.to });
     }
@@ -116,7 +118,7 @@ function openBack() {
         dialog.close();
         await act('/api/branch', { stateVersion: S.state.stateVersion, to });
       },
-    }, t('ui.back_to', { what }), ' ', el('span', { class: 'rule' }, `#${to}`),
+    }, t(label, { what }), ' ', el('span', { class: 'rule' }, `#${to}`),
     active.has(to) ? null : el('span', { class: 'quiet' }, ` · ${t('ui.left')}`))));
   }
   if (!list.children.length) list.append(el('li', { class: 'quiet' }, t('ui.nothing_to_go_back_to')));

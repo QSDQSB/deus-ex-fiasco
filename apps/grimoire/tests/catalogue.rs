@@ -223,3 +223,54 @@ fn a_chinese_ability_keeps_every_paragraph() {
     assert!(ability("spy").contains("即使你已死亡"));
     assert!(ability("fortuneteller").contains("始终被你的能力当作恶魔"));
 }
+
+/// Every catalogue key the page names literally (`t('ui.x')`, `entry('…')`,
+/// `data-t="…"`, or a quoted `'ui.x'` passed on) has an entry, so a text added
+/// to the page without both languages fails the build (D31).
+#[test]
+fn every_key_the_page_names_exists() {
+    let catalogue = catalogue();
+    let web = root().join("apps/grimoire/web");
+    let mut files: Vec<_> = std::fs::read_dir(&web)
+        .expect("web")
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "js" || e == "html"))
+        .collect();
+    files.sort();
+    let sections = [
+        "ui",
+        "display",
+        "reminders",
+        "statuses",
+        "errors",
+        "values",
+        "fields",
+        "channels",
+    ];
+    let mut problems = Vec::new();
+    for file in files {
+        let source = std::fs::read_to_string(&file).expect("read");
+        for quote in ['\'', '"'] {
+            for section in sections {
+                let opening = format!("{quote}{section}.");
+                for (at, _) in source.match_indices(&opening) {
+                    let rest = &source[at + opening.len()..];
+                    let key: String = rest
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                        .collect();
+                    // Only a whole quoted key: `'ui.x'`, not `'ui.x' + y` or a template.
+                    if key.is_empty() || !rest[key.len()..].starts_with(quote) {
+                        continue;
+                    }
+                    let text = &catalogue[section][key.as_str()];
+                    if !(text["en"].is_string() && text["zh"].is_string()) {
+                        problems.push(format!("{}: {section}.{key}", file.display()));
+                    }
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{problems:#?}");
+}

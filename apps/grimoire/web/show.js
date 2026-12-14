@@ -52,6 +52,24 @@ function learnedScreen(ev, recipient) {
   }
 }
 
+/**
+ * A confirmation that something was shown, read before it is confirmed: what the prompt says will be shown,
+ * to whom, as [{ recipient, parts }]. The Storyteller shows it, then confirms.
+ */
+function promptScreens(prompt) {
+  switch (prompt.type) {
+    case 'ShowMinionInfo':
+      return prompt.minions.map(m => ({ recipient: m, parts: learnedScreen({ type: 'MinionInfoShown', demon: prompt.demon, minions: prompt.minions }, m) }));
+    case 'ShowScarletWomanDemon':
+      return [{ recipient: prompt.player, parts: learnedScreen({ type: 'ScarletWomanShownDemon', demon: prompt.demon }, prompt.player) }];
+    case 'ShowNewImp':
+      return [{ recipient: prompt.player, parts: learnedScreen({ type: 'NewImpShown' }, prompt.player) }];
+    case 'ShowChange':
+      return [{ recipient: prompt.player, parts: [t('display.you_are'), showChars(prompt.character), showLine(show(prompt.alignment, 'alignment'))] }];
+    default: return [];
+  }
+}
+
 function openShow(parts) {
   const dialog = $('#show-dialog');
   dialog.replaceChildren(
@@ -72,6 +90,12 @@ function showButtons(decision) {
     const p = playerById(decision.owner.player);
     buttons.push(el('button', { class: 'show-btn', onclick: () => openShow([t(CHOOSE[prompt.type])]) },
       t('ui.show_choose', { seat: p ? p.seat : '?' })));
+  }
+  if (prompt && decision.kind === 'DeliveryConfirmation') {
+    for (const { recipient, parts } of promptScreens(prompt)) {
+      const p = playerById(recipient);
+      if (p) buttons.push(el('button', { class: 'show-btn', onclick: () => openShow(parts) }, t('ui.show_learned', { seat: p.seat })));
+    }
   }
   // Information the last act committed: each fresh event is the latest entry of what the view says was told.
   const told = (S.state.view && S.state.view.told) || [];

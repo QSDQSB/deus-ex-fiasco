@@ -262,7 +262,11 @@ function banners(now) {
   if (report.status === 'BLOCKED') {
     now.append(el('div', { class: 'banner stop', role: 'alert' }, el('h3', {}, t('ui.stopped')),
       ...(report.diagnostics || []).map(d => el('p', {}, diagnosticText(d), d.rule ? el('span', { class: 'rule' }, ` ${d.rule}`) : null)),
-      el('p', { class: 'quiet' }, t('ui.stopped_help'))));
+      el('p', { class: 'quiet' }, t('ui.stopped_help')),
+      // The two ways on, where the eye already is (the menu holds them too).
+      el('div', { class: 'actions' },
+        el('button', { class: 'primary', onclick: openOverride }, t('ui.override')),
+        el('button', { onclick: openBack }, t('ui.go_back')))));
   }
   if (report.status === 'TERMINAL') {
     const team = report.outcome && report.outcome.Won ? report.outcome.Won.team : null;

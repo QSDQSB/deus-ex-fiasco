@@ -110,6 +110,18 @@ async function api(path, body) {
 /** Send an act; the reply is the new state, a refusal included. */
 async function act(path, body) {
   const { data, failed } = await api(path, body);
+  if (failed && failed.error === 'no_game' && S.state && S.state.game) {
+    // The grimoire restarted while this page stayed open: reload the game it
+    // shows from its file. The act is not sent again; the owner repeats it.
+    const reloaded = await api('/api/resume', { file: S.state.game });
+    if (reloaded.data) {
+      S.state = reloaded.data;
+      S.form = null;
+      S.error = { error: 'reloaded', detail: '' };
+      render();
+      return false;
+    }
+  }
   if (failed) {
     S.error = failed;
   } else {
@@ -133,6 +145,13 @@ async function refresh() {
 function render() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh' : 'en';
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(node.dataset.t);
+  // The side tabs run down the edge: Latin text turned on its side, Chinese characters stacked upright
+  // (vertical writing measures CJK glyphs unreliably with some fonts, and they then overflow the tab).
+  for (const tab of document.querySelectorAll('.rail .tab')) {
+    const upright = S.lang === 'zh';
+    tab.classList.toggle('upright', upright);
+    if (upright) tab.replaceChildren(...[...tab.textContent].map(c => el('span', {}, c)));
+  }
   $('#lang').textContent = S.lang === 'zh' ? 'English' : '中文';
   const game = S.state && S.state.game;
   $('#back').disabled = !game;
@@ -301,7 +320,19 @@ async function resume(file) {
 
 function diagnosticText(d) {
   const code = d.code && entry(`diagnostics.${d.code}`) ? t(`diagnostics.${d.code}`) : (d.code ? t(`errors.${d.code}`) : '');
-  return [code, d.message].filter(Boolean).join(': ');
+  return [code, oneLanguage(d.message)].filter(Boolean).join(S.lang === 'zh' ? '：' : ': ');
+}
+
+/**
+ * The engine writes the reason it stopped in both languages, "English. / 中文。";
+ * the page shows the half in the current language. A message not in that form
+ * is shown whole.
+ */
+function oneLanguage(message) {
+  if (typeof message !== 'string') return message;
+  const halves = message.split(' / ');
+  if (halves.length !== 2 || !/[\u3400-\u9fff]/.test(halves[1]) || /[\u3400-\u9fff]/.test(halves[0])) return message;
+  return halves[S.lang === 'zh' ? 1 : 0].trim();
 }
 
 // ---- Start ---------------------------------------------------------------
