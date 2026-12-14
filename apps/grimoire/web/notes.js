@@ -55,7 +55,7 @@ const CHANGE_FIELDS = {
   protected: () => [true, false],
 };
 
-const OVERRIDE_ORDER = ['SetCharacter', 'SetAlignment', 'SetLife', 'SetPoisoned', 'SetProtected'];
+const OVERRIDE_ORDER = ['SetCharacter', 'SetAlignment', 'SetLife', 'SetPoisoned', 'SetProtected', 'RecordRuling'];
 
 function openOverride() {
   const dialog = $('#override-dialog');

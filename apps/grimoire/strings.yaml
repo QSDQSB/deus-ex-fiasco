@@ -203,6 +203,9 @@ fields:
   poisoned: { en: "Poisoned", zh: "中毒" }
   protected: { en: "Protected", zh: "受保护" }
   thinks: { en: "Thinks they are (the Drunk only)", zh: "以为自己是（仅酒鬼）" }
+  rule: { en: "Rule stopped on", zh: "中止所在的规则" }
+  question: { en: "Question", zh: "问题" }
+  ruling: { en: "Ruling", zh: "裁定" }
 
 # Named values of the engine's words. values.<field>.<true|false> names a
 # boolean field; anything else is looked up by the value itself.
@@ -421,6 +424,7 @@ events:
   Revived: { en: "Override: {player} is alive again", zh: "手动覆盖：{player}复活", channel: actual }
   PoisonOverridden: { en: "Override: {player} is {poisoned}", zh: "手动覆盖：{player}{poisoned}", channel: actual }
   ProtectionOverridden: { en: "Override: {player} is {protected}", zh: "手动覆盖：{player}{protected}", channel: actual }
+  Ruled: { en: "Ruling on {rule}: {question}: {ruling}", zh: "关于{rule}的裁定：{question}：{ruling}", channel: actual }
   ChangeShown: { en: "{player} was shown they are now the {character}, {alignment}", zh: "{player}被告知其现在是{character}，{alignment}阵营", channel: told, recipient: player, short: { en: "Now: {character}", zh: "现在：{character}" } }
 
 # The changes an override may make (plan E3, D37), with the fields each takes.
@@ -430,3 +434,4 @@ overrides:
   SetLife: { en: "Set a player alive or dead", zh: "设置玩家存活或死亡", fields: [player, life] }
   SetPoisoned: { en: "Set a player poisoned or healthy", zh: "设置玩家中毒或健康", fields: [player, poisoned] }
   SetProtected: { en: "Set a player protected or not", zh: "设置玩家是否受保护", fields: [player, protected] }
+  RecordRuling: { en: "Record a ruling at this stop", zh: "记录在此中止处的裁定", fields: [rule, question, ruling] }

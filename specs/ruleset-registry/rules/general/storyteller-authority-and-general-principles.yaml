@@ -28,10 +28,25 @@
     quote: "说书人会持有魔典，遵从游戏规则，且对需要进行判断的状况做出最终决定。"
   timing: Whenever a situation needs adjudication.
   required:
-    - Where a situation needs adjudication, the engine asks the Storyteller and applies their answer.
+    - >-
+      Where the engine can apply the judgement, it asks for it as a typed
+      decision, a HumanAdjudication or a StorytellerDecision whose prompt
+      states the legal answers (for example whether the Chef's players were
+      told beforehand, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, or how the Recluse
+      registers, TB-RECLUSE-REGISTERS-EVIL), and applies the answer
+      (D-arch-storyteller-rulings-recorded).
     - The Storyteller's answer supplies the judgement only; every other mechanical rule that applies still applies.
+    - >-
+      Where the engine cannot apply the judgement, because no rule it
+      implements covers the situation, it stops (Step::Unsupported, status
+      BLOCKED) citing the rule, and the Storyteller moves past by a status
+      override (GEN-OVERRIDE-ACT, D37, D38), never by the engine's choice.
   forbidden:
     - The engine making the judgement itself, or continuing past it on a default.
+    - The engine treating an answer as leave to skip a mechanical rule that still applies.
+  interactions:
+    - A ruling the Storyteller gives at a stop is recorded under GEN-ST-KEEP-RULING.
+    - Moving past a stop is GEN-OVERRIDE-ACT and the GEN-OVERRIDE-SET-* changes.
   status: UNIMPLEMENTED
 
 - id: GEN-ST-KEEP-RULING
@@ -51,14 +66,32 @@
     storyteller-authority-and-general-principles.1); cited through the English
     inferred from it (D25).
   required:
-    - Each ruling the Storyteller gives on an unresolved point is kept in the log with the question it answered.
-    - When the engine asks the same question again in the same game, it shows the earlier ruling with it.
+    - >-
+      A ruling is recorded by the override RecordRuling { rule, question,
+      ruling } (D-arch-storyteller-rulings-recorded), with a reason and the
+      state version like any override (GEN-OVERRIDE-ACT).
+    - >-
+      It is accepted only while the engine is stopped on `rule`
+      (Step::Unsupported citing it, status BLOCKED) and before a team has won;
+      otherwise it is refused (INVALID_INPUT). `question` and `ruling` are not
+      blank.
+    - >-
+      It commits one event, Ruled with the rule, question and ruling, that
+      cites no rule and is caused by the override entry, and changes nothing
+      else: the engine stops again on the same gap until a status override or
+      an answer carries the outcome.
+    - >-
+      The view lists every recorded ruling, in order, with its rule, question
+      and ruling, so that when the engine stops on that rule again later in
+      the game the earlier ruling is shown with the stop.
   adjudication:
     - Whether a later situation is the same question as an earlier ruling is the Storyteller's judgement.
   forbidden:
-    - The engine applying an earlier ruling to a new situation on its own.
+    - The engine applying a ruling itself, to the stop it was made at or to any later situation.
+    - A RecordRuling while the engine is not stopped on the rule it names, or once a team has won (INVALID_INPUT).
   interactions:
     - Rulings are made under GEN-ST-FINAL-DECISION.
+    - RecordRuling is the one override that records rather than changes a status (GEN-OVERRIDE-ACT).
   status: UNIMPLEMENTED
 
 # Manual overrides (below): the Storyteller's explicit change to the actual state of
@@ -77,7 +110,7 @@
   ruleset: tb
   title: An override is an explicit act with a reason, against the current state, that changes something while the game has not been won
   source:
-    houseRule: D38 with D35, D54, D93 and D96, the owner and design calls under D51, 2026-12-13
+    houseRule: D38 with D35, D54, D93, D96 and D-arch-storyteller-rulings-recorded, the owner and design calls under D51, 2026-12-13 and 2026-12-14
   timing: At any point at which no team has won, suspended or blocked.
   required:
     - The override names the state version it was made against; any other is refused as stale (STALE_INPUT).
@@ -91,49 +124,15 @@
     - An override that changes nothing, such as setting a status a player already has (INVALID_INPUT).
     - An override once a team has won, whether or not the win has been announced (INVALID_INPUT); the game has ended (GEN-END-TEAM-WINS), and going back to before the win is the way to change it.
   interactions:
-    - The kind of change is one of GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses).
+    - >-
+      The kind of change is one of GEN-OVERRIDE-SET-CHARACTER,
+      GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE,
+      GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses),
+      or the one record that changes no status, RecordRuling
+      (GEN-ST-KEEP-RULING, D-arch-storyteller-rulings-recorded).
     - A refused override changes nothing.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.override.act-minion-made-by-override-becomes-imp,
-      tb.override.act-replaces-only-cited-rules,
-      tb.override.act-revived-player-killed-by-imp,
-      tb.override.alignment-changed-and-shown,
-      tb.override.character-changed-and-shown,
-      tb.override.character-monk-leaves-play-protection-ends,
-      tb.override.character-refused-off-script-first-night-drunk,
-      tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused,
-      tb.override.life-poisoner-killed-at-night-announced-at-dawn,
-      tb.override.poisoned-outlasts-poisoner-death-and-dusk,
-      tb.override.protected-false-ends-monk-protection,
-      tb.override.protected-outlasts-dawn-and-monk-death,
-      tb.override.refused-stale-blank-reason-unknown-player and
-      tb.override.refused-when-nothing-changes against this house rule and
-      D35, D37, D38, D54, D93, D94 and D96, with GEN-END-TEAM-WINS, D89 and the
-      "Manual override" sections of specs/execution-semantics.md and
-      specs/testing-standard.md, which now agree with the entry on `replaces`.
-      Each line is exercised: a stale version refused (STALE_INPUT), an empty
-      and a spaces-only reason refused; pending decisions withdrawn and asked
-      again from the changed state (the Imp's choice after a change of
-      character, a death and an ended protection at night; the call for
-      nominations by day); every change citing no rule and its consequences
-      citing theirs; override poisoning and protection outlasting dusk, dawn
-      and their character's death; a revived player killed by the Imp and a
-      Minion made by override becoming the Imp; `replaces` naming a registered
-      rule the game never cited, and an id that is no rule, refused, and the
-      rule the Imp's kill cited (D89) accepted; a player not in the game, an
-      override changing nothing, and overrides after a win before and after
-      its announcement refused; all five kinds of change. Not checked: a
-      rule cited only by a decision named in `replaces`, that `replaces` is
-      recorded and that events are caused by the override entry (the fixture
-      format cannot assert either), an override while BLOCKED, and returning
-      to before a win by a branch. This is a house rule: a human should also
-      review it before release (D13). Promotion unbuilt: no shell, so the
-      fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb

@@ -9,9 +9,11 @@
 //! is the ordinary `DeathEvent::Died`.
 
 use super::common::{Alignment, CharacterId, Life, PlayerId};
+use alloc::string::String;
 use serde::{Deserialize, Serialize};
 
-/// What a manual override may change: a status the grimoire shows (D37).
+/// What a manual override may change: a status the grimoire shows (D37), or
+/// the one record that changes none, a ruling (D-arch-storyteller-rulings-recorded).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Change {
@@ -38,6 +40,15 @@ pub enum Change {
     /// `player` is protected as the Monk protects, by the override, or no
     /// longer protected by anything (GEN-OVERRIDE-SET-PROTECTED).
     SetProtected { player: PlayerId, protected: bool },
+    /// Records the Storyteller's `ruling` on `question` while the engine is
+    /// stopped on `rule` (a rule id), so that it is shown with every later
+    /// stop on that rule (GEN-ST-KEEP-RULING). It changes no status, and the
+    /// engine never applies it.
+    RecordRuling {
+        rule: String,
+        question: String,
+        ruling: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -65,6 +76,14 @@ pub enum OverrideEvent {
     /// `player` became protected by the override (`protected: true`), or is no
     /// longer protected by anything (`false`) (GEN-OVERRIDE-SET-PROTECTED).
     ProtectionOverridden { player: PlayerId, protected: bool },
+    /// The Storyteller's `ruling` on `question`, given while the engine was
+    /// stopped on `rule`, was recorded (GEN-ST-KEEP-RULING). Nothing else
+    /// changed.
+    Ruled {
+        rule: String,
+        question: String,
+        ruling: String,
+    },
     /// `player`, whose character or alignment an override changed, was shown
     /// the character they now think they are and their alignment
     /// (GEN-ALIGN-LEARNS-CHANGE). Information delivered, as the Storyteller
