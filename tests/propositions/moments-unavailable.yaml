@@ -1,0 +1,161 @@
+# historyComplete is false, and two moments (entries 13 and 18) are both marked dawn 2. p3 is dead from entry
+# 13, p4 from entry 18.
+
+id: prop.moments-ambiguous-or-not-held
+title: 'Moments that are ambiguous, or that an incomplete history does not hold'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §5.2 (AMBIGUOUS_MOMENT, HISTORY_UNAVAILABLE, MOMENT_NOT_REACHED), §5.4, §5.6,
+    §6, §8.1 (historyComplete: false; several moments with one mark; the order of the tests for entry S).
+assumptions:
+  - >-
+    A resolved { entry: S } is recorded in the result's moments (§6); only the moments expectation of entry-
+    is-exact-where-dawn-is-ambiguous rests on it.
+scenario:
+  game: mock-moments-unavailable
+  stateVersion: 30
+  historyComplete: false
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 6
+      marks: [{ dawn: 1 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: true }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 13
+      marks: [{ dawn: 2 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: false }
+        p4: { character: thug, alignment: Evil, alive: true }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 18
+      marks: [{ dawn: 2 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: false }
+        p4: { character: thug, alignment: Evil, alive: false }
+        p5: { character: fiend, alignment: Evil, alive: true }
+    - seq: 25
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: smith, alignment: Good, alive: true }
+        p3: { character: hermit, alignment: Good, alive: false }
+        p4: { character: thug, alignment: Evil, alive: false }
+        p5: { character: fiend, alignment: Evil, alive: true }
+cases:
+
+  # Two moments are marked dawn 2 (entries 13 and 18): more than one moment fits, UNDEFINED with
+  # AMBIGUOUS_MOMENT (§5.2, §8.1). p4 is alive at one and dead at the other; the evaluator never picks.
+  - name: ambiguous-dawn
+    proposition: { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dawn: 2 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: AMBIGUOUS_MOMENT, kind: UNDEFINED, at: { dawn: 2 } }]
+      absorbed: []
+      moments: []
+
+  # p3 is dead at both entries marked dawn 2. It is still ambiguous: the moment is resolved first (§5.2),
+  # and no fact is asked.
+  - name: ambiguous-dawn-even-where-both-moments-agree
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { dawn: 2 } }
+    expect: { verdict: UNDEFINED, issues: [{ code: AMBIGUOUS_MOMENT, kind: UNDEFINED, at: { dawn: 2 } }], absorbed: [] }
+
+  # No moment is marked dawn 3, and historyComplete is false: the scenario does not know whether it
+  # happened. That is history the context does not hold: UNKNOWN, HISTORY_UNAVAILABLE, not
+  # MOMENT_NOT_REACHED (§8.1).
+  - name: unmarked-dawn-on-an-incomplete-history
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 3 } }]
+      absorbed: []
+      moments: []
+
+  # dawn 1 has one moment, entry 6: p3 is alive there (and dead now).
+  - name: resolved-dawn
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { dawn: 1 } }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { dawn: 1 }, entry: 6 }] }
+
+  # Entry 30 is no moment, not in leftEntries, and at stateVersion 30: it has not been reached (§8.1), even
+  # on an incomplete history.
+  - name: entry-at-the-state-version
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 30 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 30 } }]
+      absorbed: []
+
+  # Entry 7 is below the state version and not listed: history the context does not hold.
+  - name: entry-below-the-state-version-not-listed
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 7 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 7 } }], absorbed: [] }
+
+  # The two entries marked dawn 2 can each be named exactly: p4 is alive at entry 13 and dead at entry 18.
+  - name: entry-is-exact-where-dawn-is-ambiguous
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p4 }, basis: actual, at: { entry: 13 } }
+        - { op: not, of: { op: alive, player: { op: player, id: p4 }, basis: actual, at: { entry: 18 } } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { entry: 13 }, entry: 13 }, { at: { entry: 18 }, entry: 18 }]
+
+  # UNKNOWN or UNDEFINED is UNKNOWN (§5.6: UNKNOWN before UNDEFINED), with the issues of both.
+  - name: unknown-history-or-ambiguous-moment
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+        - { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dawn: 2 } }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 3 } }
+        - { code: AMBIGUOUS_MOMENT, kind: UNDEFINED, at: { dawn: 2 } }
+      absorbed: []
+
+  # The same two kinds under a strict operator: UNDEFINED, with the issue of the undefined operand only; the
+  # unavailable history is absorbed (§5.4).
+  - name: ambiguous-moment-wins-in-a-comparison
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+      right: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: { dawn: 2 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: AMBIGUOUS_MOMENT, kind: UNDEFINED, at: { dawn: 2 } }]
+      absorbed: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 3 } }]
+
+  # Each player's membership is TRUE and UNDEFINED, which is UNDEFINED; count is strict: UNDEFINED. The
+  # moment issue names no player, so five undefined memberships are one issue.
+  - name: count-of-those-alive-at-an-ambiguous-dawn
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 2 } }
+      right: { op: int, value: 3 }
+    expect: { verdict: UNDEFINED, issues: [{ code: AMBIGUOUS_MOMENT, kind: UNDEFINED, at: { dawn: 2 } }], absorbed: [] }

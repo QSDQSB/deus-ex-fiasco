@@ -1,0 +1,449 @@
+# Six players at seats 1 to 6. Two Minions (p2, p4), one Demon (p3), three Townsfolk (p1, p5, p6), no
+# Outsider. p5 is dead. p6 has no alignment in the scenario.
+
+id: prop.quantifiers-and-filters
+title: 'Quantifiers, nested filters and what is not evaluated'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §2 (scope of a binder), §2.1 (exists, forAll, filter, in, players), §5.4 (of
+    is not evaluated for a non-member; min needs every membership), §5.6, §5.7 (quantifiers as Kleene
+    operators; where is not evaluated for a non-member; the empty set), §6, §7, §9. Difficult cases of
+    examples.md: double negation and De Morgan; same verdict, different meaning.
+assumptions: []
+scenario:
+  game: mock-quantifiers
+  stateVersion: 6
+  historyComplete: true
+  script:
+    id: mock
+    characters:
+      baker: Townsfolk
+      smith: Townsfolk
+      weaver: Townsfolk
+      hermit: Outsider
+      thug: Minion
+      crook: Minion
+      fiend: Demon
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 5
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: crook, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: false }
+        p6: { character: weaver, alive: true }
+cases:
+
+  # Two Minions are alive (p2 and p4): the count is 2, not 1.
+  - name: exactly-one-minion-alive
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: characterType, value: Minion }
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 1 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The same count is at least 1. "Exactly one" and "at least one" part company with two living Minions (a
+  # difficult case of examples.md).
+  - name: at-least-one-minion-alive
+    proposition:
+      op: compare
+      cmp: ge
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+                right: { op: characterType, value: Minion }
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # De Morgan, first form. p5 is dead (FALSE) and p6's alignment is missing (UNKNOWN): not (FALSE and
+  # UNKNOWN) is not FALSE, TRUE.
+  - name: not-of-and-settled
+    proposition:
+      op: not
+      of:
+        op: and
+        of:
+          - { op: alive, player: { op: player, id: p5 }, basis: actual, at: now }
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # De Morgan, second form: (not FALSE) or (not UNKNOWN) is TRUE or UNKNOWN, TRUE. A different tree, the
+  # same verdict and the same absorbed issue.
+  - name: or-of-nots-settled
+    proposition:
+      op: or
+      of:
+        - { op: not, of: { op: alive, player: { op: player, id: p5 }, basis: actual, at: now } }
+        - op: not
+          of:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # With the living p1 in place of p5: not (TRUE and UNKNOWN) is UNKNOWN.
+  - name: not-of-and-unresolved
+    proposition:
+      op: not
+      of:
+        op: and
+        of:
+          - { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # The second form: FALSE or (not UNKNOWN) is UNKNOWN.
+  - name: or-of-nots-unresolved
+    proposition:
+      op: or
+      of:
+        - { op: not, of: { op: alive, player: { op: player, id: p1 }, basis: actual, at: now } }
+        - op: not
+          of:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # not (not TRUE) is TRUE.
+  - name: double-negation
+    proposition:
+      op: not
+      of:
+        op: not
+        of:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'not (not ((the actual character type of player p3 now) = Demon))'
+        zh: '并非 (并非 ((玩家 p3 当前的实际角色类型) = 恶魔))'
+
+  # exists over the list {p1, p2}: p2 is Evil, TRUE. The where is not evaluated for a player who is not in
+  # the set (§5.7), so p6's missing alignment never arises: nothing is absorbed.
+  - name: where-is-not-evaluated-outside-the-list
+    proposition:
+      op: exists
+      var: x
+      in: { op: players, ids: [p1, p2] }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: alignment, value: Evil }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Townsfolk are p1, p5 (both Good) and p6, whose alignment is missing: for p6, not TRUE or UNKNOWN is
+  # UNKNOWN. No operand is FALSE: UNKNOWN.
+  - name: every-townsfolk-is-good
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: a
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: a }, basis: actual, at: now }
+          right: { op: characterType, value: Townsfolk }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: alignment, value: Good }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # sum over {p1, p2} of 12 mod (6 - seat): 12 mod 5 = 2 and 12 mod 4 = 0, sum 2. For p6 the term would be
+  # 12 mod 0; p6 is not a member, so it is not evaluated (§5.4) and no issue arises.
+  - name: of-is-not-evaluated-outside-the-list
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: players, ids: [p1, p2] }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 12 }
+          right:
+            op: arith
+            fn: sub
+            left: { op: int, value: 6 }
+            right: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The same sum over everyone: p6 is a member and its term is 12 mod 0: UNDEFINED.
+  - name: of-is-evaluated-for-every-member
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: allPlayers }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 12 }
+          right:
+            op: arith
+            fn: sub
+            left: { op: int, value: 6 }
+            right: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 2 }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # The Minions among the living: the inner filter keeps p1, p2, p3, p4, p6; of these p2 and p4 are Minions.
+  # 2.
+  - name: nested-filter
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in:
+            op: filter
+            var: z
+            in: { op: allPlayers }
+            where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of (the players x among (the players z among all players such that (z is actually alive now)) such that ((the actual character type of x now) = Minion))) = 2'
+        zh: '(((所有玩家 中满足 (z 当前实际存活) 的玩家 z) 中满足 ((x 当前的实际角色类型) = 爪牙) 的玩家 x) 的人数) = 2'
+
+  # Innermost, the Evil: p2, p3, p4 TRUE, p6 UNKNOWN. Middle, the living among them: p6 is alive, UNKNOWN
+  # and TRUE, still UNKNOWN. Outermost, the Minions among those: p6 is the weaver, UNKNOWN and FALSE is
+  # FALSE. The members are p2 and p4: the count is 2, and the unknown is absorbed.
+  - name: three-nested-filters-absorb-an-unknown-membership
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in:
+            op: filter
+            var: w
+            in:
+              op: filter
+              var: z
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: z }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+            where: { op: alive, player: { op: var, name: w }, basis: actual, at: now }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # Is an Evil player at seat 6? Only p6 sits there, and p6's membership is UNKNOWN: UNKNOWN and TRUE.
+  # UNKNOWN.
+  - name: unknown-membership-reaches-the-exists
+    proposition:
+      op: exists
+      var: x
+      in:
+        op: filter
+        var: z
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: z }, basis: actual, at: now }
+          right: { op: alignment, value: Evil }
+      where: { op: compare, cmp: eq, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 6 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # Is an Evil player at seat 5? p5 is Good, not a member. For p6: UNKNOWN and FALSE is FALSE. FALSE.
+  - name: unknown-membership-absorbed-by-a-false-where
+    proposition:
+      op: exists
+      var: x
+      in:
+        op: filter
+        var: z
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: z }, basis: actual, at: now }
+          right: { op: alignment, value: Evil }
+      where: { op: compare, cmp: eq, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 5 } }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+
+  # The lowest seat among the Evil. p2 (seat 2) is a member and p6 (seat 6) could not lower the minimum, but
+  # min needs every membership and nothing is inferred (§5.4, §9): UNKNOWN.
+  - name: minimum-with-one-unresolved-membership
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: z }, basis: actual, at: now }
+            right: { op: alignment, value: Evil }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p6, aspect: alignment, at: now }]
+      absorbed: []
+
+  # Two exists side by side both bind x. Neither is in the scope of the other, so nothing is shadowed (§2).
+  # There is a Demon (p3) and a Minion (p2).
+  - name: sibling-binders-may-share-a-name
+    proposition:
+      op: and
+      of:
+        - op: exists
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+        - op: exists
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # exists over the empty set is FALSE, even of the literal true (§5.7).
+  - name: exists-over-the-empty-list
+    proposition: { op: exists, var: x, in: { op: players, ids: [] }, where: { op: bool, value: true } }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering: { en: 'at least one player x among the players {} satisfies true', zh: '玩家 {} 中至少有一名玩家 x 满足 真' }
+
+  # forAll over the empty set is TRUE, even of the literal false.
+  - name: forall-over-the-empty-list
+    proposition: { op: forAll, var: x, in: { op: players, ids: [] }, where: { op: bool, value: false } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: 'every player x among the players {} satisfies false', zh: '玩家 {} 中每一名玩家 x 都满足 假' }
+
+  # in with a filtered set: p2 is the thug, a Minion. Every character is known, so no issue can arise.
+  - name: p2-among-the-minions
+    proposition:
+      op: in
+      player: { op: player, id: p2 }
+      set:
+        op: filter
+        var: x
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'player p2 is among (the players x among all players such that ((the actual character type of x now) = Minion))'
+        zh: '玩家 p2 属于 (所有玩家 中满足 ((x 当前的实际角色类型) = 爪牙) 的玩家 x)'

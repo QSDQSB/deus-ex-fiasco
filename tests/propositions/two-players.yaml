@@ -1,0 +1,214 @@
+id: prop.comparing-two-players
+title: 'Comparing two players, and what a missing fact does to a comparison'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §5.3 (MISSING_FACT; the type follows the character), §5.4 (compare is strict),
+    §5.6, §6 (issue fields; when two issues are one), §8.1 (a player absent from a moment, a field absent
+    from a player), §9 (no inference). Class 4 of examples.md.
+assumptions: []
+scenario:
+  game: mock-two-players
+  stateVersion: 5
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 4
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: hermit, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+cases:
+
+  # Class 4. p1 and p4 are both Good.
+  - name: same-alignment
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual alignment of player p1 now) = (the actual alignment of player p4 now)'
+        zh: '(玩家 p1 当前的实际阵营) = (玩家 p4 当前的实际阵营)'
+
+  # p1 is Good, p2 Evil.
+  - name: different-alignment
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: alignmentOf, player: { op: player, id: p2 }, basis: actual, at: now }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # p3 has no alignment in the scenario: a fact the context does not hold (§8.1). compare is strict, so the
+  # result is UNKNOWN with that issue. The issue carries player, aspect and the at as written (§6).
+  - name: one-alignment-missing
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: alignment, at: now }]
+      absorbed: []
+
+  # The same two operands in the other order give the same result.
+  - name: one-alignment-missing-operands-swapped
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: alignment, at: now }]
+      absorbed: []
+
+  # Both operands are the same missing fact. Nothing is inferred, "however obvious" (§9): UNKNOWN. The fact
+  # is needed in two places and is one issue (§6).
+  - name: a-missing-alignment-is-not-known-to-equal-itself
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: alignment, at: now }]
+      absorbed: []
+
+  # p5 is absent from the moment, so each of p5's facts is one the context does not hold (§8.1).
+  - name: absent-player-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+      right: { op: character, id: baker }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: character, at: now }]
+      absorbed: []
+
+  # Actual and apparent life are two facts, each missing for p5: UNKNOWN and UNKNOWN is UNKNOWN, with two
+  # issues that differ in aspect (§6).
+  - name: absent-player-both-life-facts
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p5 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p5 }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: alive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }
+      absorbed: []
+
+  # typeOf on basis actual asks the character (§6: "the type follows from it"), so the type and the
+  # character of p5 are the same missing fact: one issue.
+  - name: type-and-character-are-one-missing-fact
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: character, id: fiend }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: character, at: now }]
+      absorbed: []
+
+  # The actual type asks the character and the perceived type the perceivedCharacter: two issues.
+  - name: actual-and-perceived-type-are-two-missing-facts
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p5 }, basis: perceived, at: now }
+          right: { op: characterType, value: Demon }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: character, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: perceivedCharacter, at: now }
+      absorbed: []
+
+  # A player's missing character and missing alignment are two issues (§6).
+  - name: character-and-alignment-are-two-missing-facts
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: character, id: baker }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: alignment, value: Good }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: character, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: alignment, at: now }
+      absorbed: []
+
+  # p1 is the baker and p4 the smith, both Townsfolk: the types are equal and the characters differ. TRUE
+  # and TRUE.
+  - name: same-type-but-not-same-character
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p1 }, basis: actual, at: now }
+          right: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+        - op: compare
+          cmp: ne
+          left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+          right: { op: characterOf, player: { op: player, id: p4 }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((the actual character type of player p1 now) = (the actual character type of player p4 now)) and ((the actual character of player p1 now) != (the actual character of player p4 now))'
+        zh: '((玩家 p1 当前的实际角色类型) = (玩家 p4 当前的实际角色类型)) 并且 ((玩家 p1 当前的实际角色) != (玩家 p4 当前的实际角色))'
+
+  # A difficult case of examples.md: "it is not the case that p3 is evil", with the alignment missing, is
+  # UNKNOWN, not TRUE. not keeps the kind and the issues (§5.6).
+  - name: negation-over-an-unknown
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: now }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: alignment, at: now }]
+      absorbed: []
+      rendering: { en: 'not ((the actual alignment of player p3 now) = evil)', zh: '并非 ((玩家 p3 当前的实际阵营) = 邪恶)' }

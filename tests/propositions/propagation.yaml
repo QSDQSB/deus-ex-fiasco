@@ -1,0 +1,614 @@
+# The three kinds are produced by the same three ingredients throughout. UNKNOWN: the fact "lamp-lit", never
+# supplied (Bool), or the count of the group "choir", never supplied (Int). DECISION_REQUIRED: p2's alignment
+# for reading-n1, which is open, or the count of those registering as Evil for it (everyone else is settled,
+# so only p2 is pending). UNDEFINED: 1 mod 0.
+
+id: prop.propagation-of-unresolved-kinds
+title: 'How the three unresolved kinds pass through strict and Kleene operators'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
+    later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
+    implementation. Sections: §5.4 (the strict rule: UNDEFINED is settled and wins, then UNKNOWN before
+    DECISION_REQUIRED; what count, min and sum need), §5.6 (the Kleene rule: a settling operand wins,
+    otherwise UNKNOWN before DECISION_REQUIRED before UNDEFINED; operand order; not), §6 (issues and
+    absorbed; identity of MODULO_BY_ZERO by path).
+assumptions: []
+scenario:
+  game: mock-propagation
+  stateVersion: 7
+  historyComplete: true
+  script: { id: mock, characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon } }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+  moments:
+    - seq: 6
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alignment: Good, alive: true }
+  determinations:
+    - id: reading-n1
+      label: { en: 'The reading, night 1', zh: '查验，第 1 夜' }
+      registers:
+        p1: { alignment: { decided: Good } }
+        p2: { alignment: { open: [Good, Evil] } }
+        p3: { alignment: { decided: Evil } }
+        p4: { alignment: { decided: Good } }
+        p5: { alignment: { decided: Good } }
+  facts:
+    bell-rang: { value: true, source: 'Storyteller, day 1' }
+    door-locked: { value: false, source: 'Storyteller, day 1' }
+cases:
+
+  # Kleene and with no operand FALSE: UNKNOWN if any operand is UNKNOWN (§5.6). Its issues are those of all
+  # its unresolved operands.
+  - name: and-unknown-decision
+    proposition:
+      op: and
+      of:
+        - { op: fact, name: lamp-lit }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # The same operands in the other order: the same result.
+  - name: and-decision-unknown
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: fact, name: lamp-lit }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # UNKNOWN and UNDEFINED is UNKNOWN: UNDEFINED is reported only when nothing still open could settle the
+  # result otherwise (the fact, once supplied as false, would make this FALSE).
+  - name: and-unknown-undefined
+    proposition:
+      op: and
+      of:
+        - { op: fact, name: lamp-lit }
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+      absorbed: []
+
+  # DECISION_REQUIRED and UNDEFINED is DECISION_REQUIRED.
+  - name: and-decision-undefined
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+      absorbed: []
+
+  # A FALSE operand settles an and: FALSE, with the undefined part absorbed.
+  - name: and-undefined-false
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - { op: fact, name: door-locked }
+    expect: { verdict: "FALSE", absorbed: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }] }
+
+  # UNDEFINED and DECISION_REQUIRED and UNKNOWN: UNKNOWN first, with the issues of all three.
+  - name: and-of-all-three-kinds
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: fact, name: lamp-lit }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+      absorbed: []
+
+  # With a FALSE operand among them: FALSE, and all three issues are absorbed.
+  - name: and-of-all-three-kinds-and-false
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: fact, name: door-locked }
+        - { op: fact, name: lamp-lit }
+    expect:
+      verdict: "FALSE"
+      absorbed:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+
+  # Kleene or with no operand TRUE: UNKNOWN before DECISION_REQUIRED.
+  - name: or-decision-unknown
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: fact, name: lamp-lit }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # DECISION_REQUIRED before UNDEFINED.
+  - name: or-undefined-decision
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+      absorbed: []
+
+  # UNDEFINED or FALSE is UNDEFINED.
+  - name: or-undefined-false
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - { op: fact, name: door-locked }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # TRUE among UNKNOWN, DECISION_REQUIRED and UNDEFINED: TRUE, all three absorbed.
+  - name: or-of-all-three-kinds-and-true
+    proposition:
+      op: or
+      of:
+        - { op: fact, name: lamp-lit }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - { op: fact, name: bell-rang }
+    expect:
+      verdict: "TRUE"
+      absorbed:
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+
+  # not of an unresolved value keeps the kind and the issues (§5.6).
+  - name: not-unknown
+    proposition: { op: not, of: { op: fact, name: lamp-lit } }
+    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }], absorbed: [] }
+
+  # not of DECISION_REQUIRED.
+  - name: not-decision-required
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # not of UNDEFINED.
+  - name: not-undefined
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+        right: { op: int, value: 0 }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # Strict rule (§5.4). Left: the count of a group that was never supplied, UNKNOWN. Right: the count of
+  # those registering as Evil, where p2 is pending, DECISION_REQUIRED (the others are settled). No operand
+  # is UNDEFINED, one is UNKNOWN: UNKNOWN, with the issues of all the unresolved operands.
+  - name: compare-unknown-decision
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: group, name: choir } }
+      right:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_GROUP, kind: UNKNOWN, name: choir }
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # Only a pending determination: DECISION_REQUIRED. (The settled registrations give 1; p2 could make it 2.)
+  - name: compare-decision-alone
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+      absorbed: []
+
+  # Strict rule, first clause: any UNDEFINED operand makes the result UNDEFINED, and that is settled. Its
+  # issues are those of the undefined operand only; the missing group is absorbed (§5.4, §6).
+  - name: compare-undefined-unknown
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right: { op: count, of: { op: group, name: choir } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+
+  # The operands swapped: the same.
+  - name: compare-unknown-undefined
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: group, name: choir } }
+      right: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+
+  # UNDEFINED beside DECISION_REQUIRED under a strict operator: UNDEFINED; the pending determination is
+  # absorbed.
+  - name: compare-undefined-decision
+    proposition:
+      op: compare
+      cmp: lt
+      left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+
+  # arith is strict in the same way: UNKNOWN + UNDEFINED is UNDEFINED, and the comparison above it too.
+  - name: arith-unknown-plus-undefined
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: arith
+        fn: add
+        left: { op: count, of: { op: group, name: choir } }
+        right: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+
+  # The contrast with compare-undefined-unknown: (1 mod 0 = 0) and (count = 0) is UNDEFINED and UNKNOWN
+  # under a Kleene operator: UNKNOWN, with both issues and nothing absorbed.
+  - name: the-same-two-kinds-under-and
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: int, value: 0 }
+        - { op: compare, cmp: eq, left: { op: count, of: { op: group, name: choir } }, right: { op: int, value: 0 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }, { code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+      absorbed: []
+
+  # The comparison is UNDEFINED and carries only the modulo issue (the missing group is absorbed inside it).
+  # and with an UNKNOWN fact: UNKNOWN, with the issues of its two unresolved operands.
+  - name: an-undefined-comparison-under-and
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+          right: { op: count, of: { op: group, name: choir } }
+        - { op: fact, name: lamp-lit }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MODULO_BY_ZERO, kind: UNDEFINED }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+
+  # sum over everyone of seat mod (seat - 3). For p3 the right operand is 0: MODULO_BY_ZERO. sum needs the
+  # value of of for every member: UNDEFINED. (The other terms are defined: 1 mod -2 = 1, 2 mod -1 = 0, 4 mod
+  # 1 = 0, 5 mod 2 = 1.)
+  - name: sum-with-an-undefined-term
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: allPlayers }
+        of:
+          op: arith
+          fn: mod
+          left: { op: seatOf, player: { op: var, name: x } }
+          right:
+            op: arith
+            fn: sub
+            left: { op: seatOf, player: { op: var, name: x } }
+            right: { op: int, value: 3 }
+      right: { op: int, value: 2 }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # The where is UNDEFINED for each of the five players, at one node. For MODULO_BY_ZERO the path is part of
+  # the identity: one node undefined for several bound players is one issue (§6).
+  - name: one-undefined-node-for-every-player-is-one-issue
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left:
+              op: arith
+              fn: mod
+              left: { op: seatOf, player: { op: var, name: x } }
+              right: { op: int, value: 0 }
+            right: { op: int, value: 0 }
+      right: { op: int, value: 0 }
+    expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
+
+  # Two different nodes are each a modulo by zero: two issues (§6).
+  - name: two-undefined-nodes-are-two-issues
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
+      right: { op: arith, fn: mod, left: { op: int, value: 2 }, right: { op: int, value: 0 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }, { code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: []
+
+  # Membership is (registers as Evil) and (the missing fact). p1, p4, p5: FALSE and UNKNOWN, FALSE. p2:
+  # DECISION_REQUIRED and UNKNOWN, UNKNOWN. p3: TRUE and UNKNOWN, UNKNOWN. count: UNKNOWN, on the pending
+  # determination and the missing fact. The fact is also dropped for p1, p4 and p5, but an issue that
+  # reaches the verdict by one path is in issues only (§6).
+  - name: count-with-pending-and-unknown-memberships
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: and
+            of:
+              - op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+                right: { op: alignment, value: Evil }
+              - { op: fact, name: lamp-lit }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+      absorbed: []
+
+  # min over those registering as Evil of (seat mod 0). p3 is a member and its term is UNDEFINED; p2's
+  # membership is pending, and of is not evaluated for a player whose membership is unresolved (§5.4).
+  # UNDEFINED wins; the pending determination is absorbed.
+  - name: undefined-term-beside-a-pending-membership
+    proposition:
+      op: compare
+      cmp: lt
+      left:
+        op: min
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: z }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+        of: { op: arith, fn: mod, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 0 } }
+      right: { op: int, value: 9 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed:
+        - code: PENDING_DETERMINATION
+          kind: DECISION_REQUIRED
+          player: p2
+          aspect: alignment
+          determination: reading-n1
+          options: [Good, Evil]
