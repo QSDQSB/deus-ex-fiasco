@@ -23,4 +23,4 @@ expected:
             right: { op: alignment, value: Evil }
       reading: "None is: it is not the case that some player of the declared group \"went-to-kitchen\" is actually evil now."
   lacks: []
-notes: "The Chinese counterpart of the first reading of map.all-kitchen-goers-not-evil, which is ambiguous in English only (C15, the owner's ruling of 2026-12-14). The tree is written as C11 and C15 give it, `not exists`; that item writes the same meaning as `forAll` over a `not`. The other Chinese wording is map.kitchen-goers-not-all-evil. With the group supplied as empty this is true."
+notes: "The Chinese counterpart of the first reading of map.all-kitchen-goers-not-evil, which is ambiguous in English only (C15, the owner's ruling of 2026-12-14); the same tree. The other Chinese wording is map.kitchen-goers-not-all-evil. With the group supplied as empty this is true."
