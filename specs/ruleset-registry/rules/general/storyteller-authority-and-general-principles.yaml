@@ -47,7 +47,8 @@
   interactions:
     - A ruling the Storyteller gives at a stop is recorded under GEN-ST-KEEP-RULING.
     - Moving past a stop is GEN-OVERRIDE-ACT and the GEN-OVERRIDE-SET-* changes.
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ST-KEEP-RULING
   ruleset: tb
@@ -92,7 +93,8 @@
   interactions:
     - Rulings are made under GEN-ST-FINAL-DECISION.
     - RecordRuling is the one override that records rather than changes a status (GEN-OVERRIDE-ACT).
-  status: UNIMPLEMENTED
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 # Manual overrides (below): the Storyteller's explicit change to the actual state of
 # the game (D35, D37, D38, D54, D93). Registered under ruleset `tb` like the

@@ -41,6 +41,7 @@ ui:
   refused: { en: "The engine refused this", zh: "引擎拒绝了此操作" }
   stopped: { en: "The engine stopped", zh: "引擎已中止" }
   stopped_help: { en: "No rule covers this situation. Go back, or use Override with a reason.", zh: "没有规则覆盖这种情况。请回退，或附上理由使用手动覆盖。" }
+  earlier_rulings: { en: "Rulings recorded at earlier stops on this rule (shown, not applied)", zh: "此前在此规则中止时记录的裁定（仅显示，不会自动适用）" }
   save_failed: { en: "The game could not be saved", zh: "无法保存本局游戏" }
   all: { en: "All", zh: "全部" }
   everyone: { en: "Everyone", zh: "所有人" }
