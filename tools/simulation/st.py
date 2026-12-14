@@ -170,7 +170,7 @@ def sync(s=None, only=None):
     pub.sort(key=lambda x: x[0])
     pubtext = "# 公开记录（全桌都看到或听到的）\n\n" + "\n".join(l for _, l in pub) + "\n"
     if only == "public": return pubtext
-    if only is None: open(f"{D}/public.md", "w").write(pubtext)
+    if only is None: open(f"{D}/public.md", "w").write(pubtext); os.makedirs(f"{D}/players", exist_ok=True)
     told = {}
     for t in s["view"].get("told", []):
         told.setdefault(t["recipient"], []).append(f"[{phase_zh(t['phase'])}] {render(t['event'], cz)}")
