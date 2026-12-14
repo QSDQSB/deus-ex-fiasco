@@ -172,7 +172,7 @@ errors:
   not_found: { en: "Not found", zh: "未找到" }
   bad_json: { en: "Malformed request", zh: "请求格式错误" }
   no_game: { en: "No game is open", zh: "没有打开的对局" }
-  reloaded: { en: "The grimoire restarted, so this game was reloaded from its file. Nothing was sent: do that again.", zh: "魔典已重启，本局已从其文件重新载入。刚才的操作未发送：请再做一次。" }
+  reloaded: { en: "The grimoire restarted, so this game was reloaded from its file. Nothing was sent: check the board, then do that again.", zh: "魔典已重启，本局已从文件重新载入。刚才的操作未发送：请先核对场上情况，再做一次。" }
   reason_required: { en: "An override needs a reason", zh: "手动覆盖必须附上理由" }
   file_refused: { en: "The saved game was refused and left unchanged", zh: "已保存的对局被拒绝，文件未作改动" }
   forbidden: { en: "Refused: the request did not come from the grimoire's own page", zh: "已拒绝：请求并非来自魔典自身的页面" }

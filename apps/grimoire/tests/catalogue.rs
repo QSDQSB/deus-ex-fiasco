@@ -226,7 +226,9 @@ fn a_chinese_ability_keeps_every_paragraph() {
 
 /// Every catalogue key the page names literally (`t('ui.x')`, `entry('…')`,
 /// `data-t="…"`, or a quoted `'ui.x'` passed on) has an entry, so a text added
-/// to the page without both languages fails the build (D31).
+/// to the page without both languages fails the build (D31). A floor, not
+/// full coverage: keys the page builds from engine words (`prompts.${type}`,
+/// `events.${type}`) are checked against the vocabulary above instead.
 #[test]
 fn every_key_the_page_names_exists() {
     let catalogue = catalogue();
@@ -269,6 +271,18 @@ fn every_key_the_page_names_exists() {
                         problems.push(format!("{}: {section}.{key}", file.display()));
                     }
                 }
+            }
+        }
+        // A page error is named bare (`error: 'reloaded'`) and shown as `errors.<name>`.
+        for (at, _) in source.match_indices("error: '") {
+            let rest = &source[at + "error: '".len()..];
+            let key: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
+            let text = &catalogue["errors"][key.as_str()];
+            if !(text["en"].is_string() && text["zh"].is_string()) {
+                problems.push(format!("{}: errors.{key}", file.display()));
             }
         }
     }

@@ -121,6 +121,10 @@ async function act(path, body) {
       render();
       return false;
     }
+    // The file was refused (it failed to rebuild or audit): its reason is the one that matters.
+    S.error = reloaded.failed;
+    render();
+    return false;
   }
   if (failed) {
     S.error = failed;

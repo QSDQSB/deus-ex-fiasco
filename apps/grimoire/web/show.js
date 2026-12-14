@@ -48,6 +48,7 @@ function learnedScreen(ev, recipient) {
     case 'DemonInfoShown': return [t('display.your_minions'), showSeats(ev.minions), t('display.not_in_play'), showChars(ev.bluffs)];
     case 'NewImpShown': return [t('display.you_are'), showChars('imp')];
     case 'ScarletWomanShownDemon': return [t('display.you_are'), showChars(ev.demon)];
+    case 'ChangeShown': return [t('display.you_are'), showChars(ev.character), showLine(show(ev.alignment, 'alignment'))];
     default: return null;
   }
 }
@@ -65,7 +66,7 @@ function promptScreens(prompt) {
     case 'ShowNewImp':
       return [{ recipient: prompt.player, parts: learnedScreen({ type: 'NewImpShown' }, prompt.player) }];
     case 'ShowChange':
-      return [{ recipient: prompt.player, parts: [t('display.you_are'), showChars(prompt.character), showLine(show(prompt.alignment, 'alignment'))] }];
+      return [{ recipient: prompt.player, parts: learnedScreen({ type: 'ChangeShown', character: prompt.character, alignment: prompt.alignment }, prompt.player) }];
     default: return [];
   }
 }
