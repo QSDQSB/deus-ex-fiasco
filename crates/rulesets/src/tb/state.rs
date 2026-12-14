@@ -204,6 +204,12 @@ pub struct State {
     pub choices: Vec<Choice>,
     /// Players whose night action is done this night.
     pub acted: BTreeSet<PlayerId>,
+    /// Players made by override a character with a first-night ability only
+    /// (or the Drunk thinking they are one) once its place on night 1 had
+    /// passed, by day or on a later night: that ability does not act, and
+    /// they are not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+    /// Kept until their character changes again.
+    pub first_night_ability_lapsed: BTreeSet<PlayerId>,
     /// Each Spy or Recluse alignment registration this night, with the
     /// determination it was for.
     pub registrations: Vec<(PlayerId, RegistrationContext, RegisteredAlignment)>,
@@ -362,6 +368,7 @@ impl State {
                 demon_info_shown: false,
                 choices: Vec::new(),
                 acted: BTreeSet::new(),
+                first_night_ability_lapsed: BTreeSet::new(),
                 registrations: Vec::new(),
                 minion_registrations: Vec::new(),
                 character_registrations: Vec::new(),
