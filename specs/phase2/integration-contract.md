@@ -1,6 +1,8 @@
 # Phase II integration contract with Phase I
 
-A proposal. Nothing in this file is built, and nothing in Phase I was changed for it. It says what a `SemanticContext` over the real runtime must answer, what the runtime's public surface can answer today, and which concrete additions to Phase I would be needed, so that each can be decided in Phase I's own workflow (a decision, a review) when its turn comes. No addition is asked for now.
+It says what a `SemanticContext` over the real runtime must answer, what the runtime's public surface can answer today, and which concrete additions to Phase I would be needed, so that each can be decided in Phase I's own workflow (a decision, a review) when its turn comes.
+
+Sections 1 to 6 are a proposal. One part of it is built: the context over a Trouble Brewing game, the present only (§7, stage P2.2), and with it the one addition to Phase I it needed, G2 for Trouble Brewing (D-arch-tb-script-table). Nothing else in Phase I was changed, and no other addition is asked for now.
 
 The contract is the trait `SemanticContext` (`crates/propositions/src/context.rs`, `proposition-language.md` §8). An adapter implements it for one snapshot of one game. It lives in its own crate, depends on `clocktower-propositions` and on the runtime, and is depended on by neither.
 
@@ -18,7 +20,7 @@ The contract is the trait `SemanticContext` (`crates/propositions/src/context.rs
 | --- | --- | --- | --- |
 | Which snapshot | A history id and the state version | State version exists (D53). `GameConfig` has no history id | **G1** |
 | Players and seats | `Player { id, seat, name }` | In `GameConfig` | None |
-| The script and each character's type | A public table | The Trouble Brewing table is private to the ruleset | **G2** |
+| The script and each character's type | A public table | Trouble Brewing's is public since P2.2: `tb::characters()` (D-arch-tb-script-table). Other scripts have none yet | **G2**, closed for Trouble Brewing |
 | Which entry is `dawn` N, `dusk` N | To recognise the entry at which a day or a night began | The entries exist as the ruleset's own events in the log | **G3** |
 | Whether an entry is on this branch | The active path at this state version | The kernel knows (`active`); the runtime's session does not expose it | **G4** |
 | A player's actual character, alignment and life, now | The ground-truth view | `view()` | None for `now` |
@@ -56,3 +58,34 @@ An evaluation names the snapshot it is about. If its verdict is shown to a Story
 ## 6. Order of work
 
 A thin adapter for Trouble Brewing can start with G2 (public script table) and the present view only: `now`, actual character, alignment and life. Everything else it answers `Unavailable` or `NotReached`, which the evaluator already reports honestly. G3 to G5 open history; G6 to G8 follow Phase I's own schedule for delivery and for other scripts. `roadmap.md` places these.
+
+## 7. The Trouble Brewing context, present only
+
+Built at stage P2.2: `crates/game-context`, type `TbContext`. This section is its contract; a fixture about a recorded game is worked from this section, the language's specification and the recording, and from nothing else.
+
+**How it is built.** From a game's config, its setup, and the ruleset's view at one state version. Two constructors give it those: one takes a recorded game (config, setup and log, as the Grimoire saves them), replays the log into a private copy of the game, reads that copy and drops it; the other reads a game in progress through a shared reference. Neither appends to a history or answers a decision. Both give the same context for the same history. The context keeps a copy of what it read and no handle on the game: when the game moves on, it is an earlier snapshot.
+
+**When it is refused.** No context is built, and the reasons are given in both languages, when: the config's ruleset is not Trouble Brewing; the log is empty (there is no entry for the present to be the moment after); a player id is not of the form the language can name (`proposition-language.md` §2); the config lists a player or a seat twice; the config and the view do not have the same players; a player's character is not one of the script's Townsfolk, Outsiders, Minions or Demons; or, for a recorded game, the ruleset does not rebuild the log.
+
+**What it answers.**
+
+| Question | Answer |
+| --- | --- |
+| Snapshot | The state version is the length of the log (D53). The history id is derived here, since the engine gives none (G1): `derived.` and sixteen hexadecimal digits, a digest of the config and the setup. Two games with the same players and setup share it |
+| Players | The config's players, with their seats |
+| Script | Id `tb`; the characters of `tb::characters()` whose type is Townsfolk, Outsider, Minion or Demon, each with that type. The script's Travellers are not in the vocabulary, so a proposition naming one is refused with `UNKNOWN_CHARACTER` |
+| Determinations | None. A proposition on basis `registered` names a determination the vocabulary does not have and is refused with `UNKNOWN_DETERMINATION`; it is never evaluated |
+| `now` | The moment after the last entry of the log: entry `stateVersion - 1` |
+| `entry` S | S equal to `stateVersion - 1` is the present. S at or above `stateVersion` has not been reached. Any earlier S is history the context does not hold |
+| `dawn` N, `dusk` N | History the context does not hold, for every N, including a day or night that has not begun: it does not place the present among days and nights |
+| Actual character, actual alignment, actual life at the present | What the view shows for that player: the character and alignment they have now, which is not always the one the setup gave them, and whether they are alive |
+| Those three at any other moment | Not held |
+| Perceived character | Not held (G6). The view's own note of what a player thinks they are is not read |
+| Apparent life | Not held (G7), and not copied from actual life |
+| A fact or a group by name | None supplied (G9) |
+
+"Not held" is the context answering `Unavailable`, which the evaluator reports as `UNKNOWN` with `MISSING_FACT` for a fact about a player and `HISTORY_UNAVAILABLE` for a moment; an entry not reached is `UNDEFINED` with `MOMENT_NOT_REACHED`; a fact or group not supplied is `UNKNOWN` with `MISSING_EXTERNAL_FACT` or `MISSING_GROUP` (`proposition-language.md` §5, §6). None of these is ever answered with a value.
+
+`typeOf` on basis `actual` at the present is the script's type of the actual character (`proposition-language.md` §5.3).
+
+**What it adds to no rule.** Every answer above is copied from the config, the view or the ruleset's table. The context computes nothing a rule decides.

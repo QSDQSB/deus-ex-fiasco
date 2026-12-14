@@ -79,6 +79,27 @@ pub fn is_outsider(character: &CharacterId) -> bool {
     team(character) == Some(Team::Outsider)
 }
 
+/// Every character of the script with its type, by id, sorted
+/// (GEN-TYPE-TB-CHARACTERS). Read-only, and about the script alone: it says
+/// nothing of any game, of who has a character, or of how a player registers.
+pub fn characters() -> Vec<(CharacterId, CharacterType)> {
+    let mut characters: Vec<(CharacterId, CharacterType)> = SCRIPT
+        .iter()
+        .map(|(id, team)| {
+            let kind = match team {
+                Team::Townsfolk => CharacterType::Townsfolk,
+                Team::Outsider => CharacterType::Outsider,
+                Team::Minion => CharacterType::Minion,
+                Team::Demon => CharacterType::Demon,
+                Team::Traveller => CharacterType::Traveller,
+            };
+            (CharacterId(String::from(*id)), kind)
+        })
+        .collect();
+    characters.sort();
+    characters
+}
+
 /// The script's characters of the `wanted` types, and `plus`, by id, sorted.
 fn script_characters(wanted: &[Team], plus: Option<&str>) -> Vec<CharacterId> {
     let mut characters: Vec<CharacterId> = SCRIPT

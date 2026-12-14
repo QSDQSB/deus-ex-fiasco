@@ -3,6 +3,7 @@
 //! them. An expectation is compared, never adjusted; the invariants are
 //! checked on every case whether or not it asks.
 
+use crate::world::World;
 use clocktower_propositions::{
     Bilingual, DiagnosticCode, Evaluation, Expr, Issue, Limits, Scenario, Verdict, evaluate, parse,
     parse_value, render_both,
@@ -20,15 +21,31 @@ pub struct Provenance {
     pub basis: String,
 }
 
+/// A fixture file as written: exactly one of `scenario` and `game`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+struct FixtureFile {
+    id: String,
+    title: String,
+    provenance: Provenance,
+    #[serde(default)]
+    assumptions: Vec<String>,
+    #[serde(default)]
+    scenario: Option<Scenario>,
+    /// A saved game, by its path from the fixture's own directory.
+    #[serde(default)]
+    game: Option<String>,
+    cases: Vec<Case>,
+}
+
+#[derive(Clone, Debug)]
 pub struct Fixture {
     pub id: String,
     pub title: String,
     pub provenance: Provenance,
-    #[serde(default)]
     pub assumptions: Vec<String>,
-    pub scenario: Scenario,
+    /// The scenario, or the recorded game read through the adapter.
+    pub world: World,
     pub cases: Vec<Case>,
 }
 
@@ -94,15 +111,38 @@ pub fn yaml_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
 
 pub fn load(path: &Path) -> Result<Fixture, String> {
     let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
-    let fixture: Fixture =
+    let file: FixtureFile =
         serde_saphyr::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
-    fixture.scenario.check().map_err(|found| {
-        format!(
-            "{}: the scenario contradicts itself: {}",
-            path.display(),
-            found.join("; ")
-        )
-    })?;
+    let world = match (file.scenario, file.game) {
+        (Some(scenario), None) => {
+            scenario.check().map_err(|found| {
+                format!(
+                    "{}: the scenario contradicts itself: {}",
+                    path.display(),
+                    found.join("; ")
+                )
+            })?;
+            World::Scenario(Box::new(scenario))
+        }
+        (None, Some(game)) => {
+            let saved = path.parent().unwrap_or(Path::new(".")).join(game);
+            World::game(&saved).map_err(|error| format!("{}: {error}", path.display()))?
+        }
+        (Some(_), Some(_)) | (None, None) => {
+            return Err(format!(
+                "{}: a fixture needs exactly one of scenario and game",
+                path.display()
+            ));
+        }
+    };
+    let fixture = Fixture {
+        id: file.id,
+        title: file.title,
+        provenance: file.provenance,
+        assumptions: file.assumptions,
+        world,
+        cases: file.cases,
+    };
     for case in &fixture.cases {
         if case.proposition.is_some() == case.raw.is_some() {
             return Err(format!(
@@ -206,13 +246,13 @@ fn codes(found: &[clocktower_propositions::Diagnostic]) -> BTreeSet<DiagnosticCo
 
 /// The checks every case gets without asking (`testing.md`).
 fn invariants(
-    scenario: &Scenario,
+    world: &World,
     expr: &Expr,
     first: &Evaluation,
     limits: &Limits,
     failures: &mut Vec<String>,
 ) {
-    let before = scenario.clone();
+    let before = world.clone();
     match serde_json::to_string(expr) {
         Ok(text) => match parse(&text, limits) {
             Ok(back) => {
@@ -234,7 +274,7 @@ fn invariants(
             "invariant: the proposition does not serialise: {error}"
         )),
     }
-    match evaluate(scenario, expr, limits) {
+    match evaluate(world.context(), expr, limits) {
         Ok(second) => {
             let same = serde_json::to_string(first).ok() == serde_json::to_string(&second).ok();
             if !same {
@@ -245,8 +285,8 @@ fn invariants(
         }
         Err(_) => failures.push(String::from("invariant: the second evaluation was refused")),
     }
-    if &before != scenario {
-        failures.push(String::from("invariant: evaluation changed the scenario"));
+    if &before != world {
+        failures.push(String::from("invariant: evaluation changed the context"));
     }
     if matches!(first.verdict, Verdict::True | Verdict::False) && !first.issues.is_empty() {
         failures.push(String::from("invariant: a determinate verdict has issues"));
@@ -280,7 +320,7 @@ pub fn run_case(fixture: &Fixture, case: &Case, limits: &Limits) -> CaseReport {
         (None, None) => Err(Vec::new()),
     };
     let outcome = parsed.and_then(|expr| {
-        evaluate(&fixture.scenario, &expr, limits).map(|evaluation| (expr, evaluation))
+        evaluate(fixture.world.context(), &expr, limits).map(|evaluation| (expr, evaluation))
     });
     match (outcome, &case.expect.invalid, case.expect.verdict) {
         (Err(found), Some(expected), _) => {
@@ -348,7 +388,7 @@ pub fn run_case(fixture: &Fixture, case: &Case, limits: &Limits) -> CaseReport {
                     expected.en, expected.zh, rendering.en, rendering.zh
                 ));
             }
-            invariants(&fixture.scenario, &expr, &evaluation, limits, &mut failures);
+            invariants(&fixture.world, &expr, &evaluation, limits, &mut failures);
             rendered = Some((serde_json::to_string(&expr).unwrap_or_default(), rendering));
         }
     }

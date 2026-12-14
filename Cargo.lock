@@ -82,6 +82,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "clocktower-game-context"
+version = "0.0.0"
+dependencies = [
+ "clocktower-domain",
+ "clocktower-propositions",
+ "clocktower-rulesets",
+ "clocktower-runtime",
+ "serde_json",
+]
+
+[[package]]
 name = "clocktower-grimoire"
 version = "0.0.0"
 dependencies = [
@@ -133,8 +144,12 @@ name = "clocktower-prop"
 version = "0.0.0"
 dependencies = [
  "clocktower-domain",
+ "clocktower-game-context",
  "clocktower-mapper",
  "clocktower-propositions",
+ "clocktower-randsim",
+ "clocktower-rulesets",
+ "clocktower-runtime",
  "serde",
  "serde-saphyr",
  "serde_json",

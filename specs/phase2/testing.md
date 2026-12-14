@@ -54,6 +54,14 @@ A case expects either a verdict or `invalid`, never both. `issues` and `absorbed
 
 A case may instead give its proposition as text that is not valid JSON for the language, to check that it is refused: `raw: '{"op": "frobnicate"}'` in place of `proposition`.
 
+### Fixtures about a recorded game
+
+A fixture may be about a game the engine ran, in place of a mock scenario: `game: recordings/<name>.json` in place of `scenario:`, the path taken from the fixture's own directory. These are under `tests/propositions/tb/`.
+
+A recorded game is a saved game as the Grimoire writes it: a JSON object with `config`, `setup` and `log`. Those under `tests/propositions/tb/recordings/` were written by `cargo run -p clocktower-prop --example record -- --seed S --players N [--entries K] <out.json>`, which plays one seeded random game and writes down what the engine did, cut to its first entries where asked. The recorder holds no expectation.
+
+The runner replays the log into a private copy of the game and evaluates against the context of `integration-contract.md` §7. The author of such a fixture reads the recording (the setup, and the events of the log in the ruleset's own vocabulary, `crates/rulesets/src/tb/vocabulary/`), that section and the language's specification, works out by hand what the game's present is, and writes the expectation. The author does not read the adapter or the evaluator and does not run them. A case that asks for something the context does not hold expects the result that section gives, never a value.
+
 ### What the runner checks without being asked
 
 On every case:
@@ -135,4 +143,4 @@ No target is set before a baseline is measured (`architecture.md` §9 of the bas
 
 ## What gates the build
 
-`cargo test` runs every evaluation fixture and fails on any case that does not meet its expectation or any invariant above. It also checks that every benchmark item is well formed and that every accepted proposition validates against its vocabulary, and scores the reference phrasebook mapper on the `dev` split. A mapper's score on `heldout` is a measurement, reported by `cargo prop bench`; it does not gate the build.
+`cargo test` runs every evaluation fixture and fails on any case that does not meet its expectation or any invariant above. For the recorded games it also checks what the adapter owes whatever the game (`crates/game-context/tests/`): building and using a context leaves the game's log, pending decisions and view as they were, and the log still replays to the same game; the recorded log and the live game give the same context; the context repeats the view's character, alignment and life for every player; and nothing it does not hold comes back as a value. Those checks are the implementer's and verify no particular answer. It also checks that every benchmark item is well formed and that every accepted proposition validates against its vocabulary, and scores the reference phrasebook mapper on the `dev` split. A mapper's score on `heldout` is a measurement, reported by `cargo prop bench`; it does not gate the build.
