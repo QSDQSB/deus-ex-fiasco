@@ -25,9 +25,11 @@ An acceptance criterion is a thing the build or a named reader checks. "Implemen
 
 ## P2.2 A context over Trouble Brewing, the present only
 
-**Needs.** G2 (public script metadata) from Phase I, decided there.
+**Needs.** G2 (public script metadata). The owner's choice, 2026-12-14 (D-arch-proposition-adapter-plan): the Trouble Brewing ruleset exposes its characters with their types through one small read-only function; the generic runtime boundary is not widened. That is the one Phase I change of this stage, recorded as its own decision when it is made.
 
-**Delivers.** An adapter crate implementing `SemanticContext` over a runtime session: the vocabulary, `now`, and actual character, alignment and life. Every other question answers that the context does not hold it. `cargo prop eval` accepts a recorded game log in place of a scenario.
+**Starts.** After the P2.0 pull request has merged, as its own pull request.
+
+**Delivers.** An adapter crate implementing `SemanticContext` from a game's config and view, with two thin constructors: one that replays a recorded log into a private copy, and one that reads a live runtime session. It answers the vocabulary, `now`, and actual character, alignment and life. Every other question answers that the context does not hold it. `cargo prop eval` accepts a recorded game log in place of a scenario.
 
 **Accepted when.** The adapter appends nothing (a test replays the log before and after and compares); fixtures written from recorded Trouble Brewing games agree with the view; a proposition about a past moment, a perceived character, an apparent death or a registration evaluates to `UNKNOWN` or `UNDEFINED` with the right issue and never to a value; Phase I's crates do not depend on the adapter.
 

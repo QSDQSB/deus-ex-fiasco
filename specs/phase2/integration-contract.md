@@ -34,7 +34,7 @@ The contract is the trait `SemanticContext` (`crates/propositions/src/context.rs
 Each is the smallest thing that would close the gap. None is requested in this milestone.
 
 - **G1, a history id.** A stable id for one game's log, set at creation and never reused, so that a result can say which history it is about. Until it exists an adapter derives one outside the kernel (for example from a digest of the config and the first entries) and says that it did.
-- **G2, public script metadata.** The script's id and its characters with their types, readable without the ruleset's state. Every script will need it. Travellers and Fabled need the type list to grow first (`proposition-language.md` §2).
+- **G2, public script metadata.** The script's id and its characters with their types, readable without the ruleset's state. Every script will need it. The owner's choice, 2026-12-14: each ruleset exposes its own table through a small read-only function, starting with Trouble Brewing at stage P2.2; the generic runtime boundary is not widened for it. Travellers and Fabled need the type list to grow first (`proposition-language.md` §2).
 - **G3, phase marks.** A ruleset-independent way to say "this entry began day N" or "night N": a small function from a log entry to an optional mark, provided by each ruleset. The adapter must not parse a ruleset's event names.
 - **G4, the active path.** Read access from the runtime to which entries are on the active branch at a state version.
 - **G5, the view at an entry.** A way to get the ruleset's view after entry S of the active branch, by replaying to S. Where S falls inside a resolution the game never rested in, the adapter answers `Unavailable` unless the ruleset says the view there is meaningful.

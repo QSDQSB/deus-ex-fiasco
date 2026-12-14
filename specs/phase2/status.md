@@ -39,8 +39,8 @@ For the owner. Each is implemented one way now, recorded here because another wa
 
 | # | Question | Now | The other reading |
 | --- | --- | --- | --- |
-| O1 | "The Demon is alive", when the speaker means the one Demon (C7) | `exists` over players of that type: false with none, true if any of several fits | Offer it as ambiguous with an exactly-one reading, or make uniqueness part of the meaning (`UNDEFINED` when there is not exactly one) |
-| O2 | Counting when some memberships are unknown | Strict: "at least two are evil" is `UNKNOWN` if any membership is unknown, even with two already known | A threshold-aware comparison that is settled as soon as the known members suffice. "At least one" already behaves this way through `exists` (C11), so the two differ at n = 1 and n = 2 |
+| O1 | "The Demon is alive", when the speaker means the one Demon (C7) | **Decided by the owner, 2026-12-14:** `exists` over players of that type: false with none, true if any of several fits | (Was: offer it as ambiguous, or make uniqueness part of the meaning) |
+| O2 | Counting when some memberships are unknown | Strict: a count is `UNKNOWN` if any membership is unknown. **The owner, 2026-12-14:** over a real game this does not arise for mechanical facts, since the engine always holds every player's alignment and character; so the rule stays. It bites only for a Storyteller-supplied group that is not complete, a registration that is pending, and facts Phase I does not model yet | A threshold-aware comparison that is settled as soon as the known members suffice, if those cases prove to matter |
 | O3 | A proposition true under every option of a pending determination | `DECISION_REQUIRED` | Evaluate under each option and report agreement (supervaluation). Sound today, loses answers |
 | O4 | The order of the unresolved kinds in `and` and `or` | `UNKNOWN` before `DECISION_REQUIRED` before `UNDEFINED` | Report `UNDEFINED` first, as strict operators do |
 | O5 | A registered lookup for a player the determination never concerned | `UNDEFINED`, `NOT_APPLICABLE` | `UNKNOWN`, on the view that the engine could have asked |
@@ -49,7 +49,7 @@ For the owner. Each is implemented one way now, recorded here because another wa
 | O8 | Time on external facts and groups | None: a fact holds or not, whenever asked | Each fact records when it was supplied and is unknown before that |
 | O9 | What "now" means for a statement a player made earlier | The snapshot evaluated against; pinning on confirmation is specified, not built | Require an explicit moment in every kept proposition from the start |
 | O11 | "The end of yesterday" | Read as `dusk N`, the first moment the language can name after the day ended (`examples.md`, class 7) | A time reference for the end of a day, distinct from the dusk that follows it |
-| O12 | Whether C15 ("all … are not …" is ambiguous) applies to Chinese | The benchmark's two C15 items expect `ambiguous` in both languages, with one Chinese wording chosen for its uncertain scope | Chinese “都不” and “不都” are each unambiguous; expect `mapped` for them and keep C15 for English. This needs an item to hold a different outcome per language, which the format cannot |
+| O12 | Whether C15 ("all … are not …" is ambiguous) applies to Chinese | **Decided by the owner, 2026-12-14:** English only. Chinese “都不” and “不都” are each mapped to their one reading; the benchmark holds them as separate items | (Was: ambiguous in both languages) |
 | O10 | Which basis a rule intends for a particular character's statement | Not Phase II's: a rule question, settled from the pinned sources when that character is registered (D-arch-mapping-conventions) | |
 
 ### Conventions the benchmark's author found missing

@@ -21,7 +21,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 | C4 | "claims to be", "said they were" | Not expressible: a claim is a social event (`claimed` is reserved) |
 | C5 | "player 3", "3号玩家", "seat 3" | The player whose seat number is 3. A name refers to the player with that display name. No such player, or more than one, is an unresolved reference |
 | C6 | "the Demon", "a Minion", "an Outsider" | The character type. A character's own name ("the Imp") is that character |
-| C7 | "The Demon is …" with a singular type | `exists` over the players of that type. The reading does not say there is exactly one: with no such player it is `FALSE`, with two it holds if either fits. Whether such a sentence should instead be offered as ambiguous with an exactly-one reading is open (`status.md`) |
+| C7 | "The Demon is …" with a singular type | `exists` over the players of that type. The reading does not say there is exactly one: with no such player it is `FALSE`, with two it holds if either fits. The owner's ruling, 2026-12-14: this is the reading; it is not offered as ambiguous |
 | C8 | "alive", "living", "dead", with no qualifier | Actually alive or dead, now |
 | C9 | "next to", "adjacent", "neighbours" | `dist = 1`, counting every seat, alive or dead, as D61 does for the engine. "Living neighbours" is not expressible (`ringDistance` is reserved) |
 | C10 | "distance between" | `dist`: the fewest steps in either direction |
@@ -29,7 +29,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 | C12 | "or" | Inclusive. "but not both" is composed with `and` and `not` |
 | C13 | "yesterday", "last night", "earlier" | Turned into explicit moments from the public phase. Where a word fits more than one moment that could differ (the start of yesterday, the end of yesterday), the statement is ambiguous |
 | C14 | A named set the Storyteller declared ("the players wearing hats") | `group` of that name. A set nobody declared is an unresolved reference. A mapper never invents a group or a fact, and never infers a personal attribute |
-| C15 | "all … are not …" | Ambiguous between "none is" and "not all are" |
+| C15 | "all … are not …" | In English, ambiguous between "none is" and "not all are". In Chinese the two are said differently and neither is ambiguous: “都不” is "none is" (`not exists`), “不都” and “并非都” are "not all are" (`not forAll`). The owner's ruling, 2026-12-14. A sentence that is ambiguous in one language and not in the other is two benchmark items, one per language |
 
 ## The classes
 
