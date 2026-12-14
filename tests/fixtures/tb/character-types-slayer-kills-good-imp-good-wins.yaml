@@ -1,0 +1,128 @@
+id: tb.character-types-slayer-kills-good-imp-good-wins
+title: On day 1 the Imp is made good and is still the Demon; nobody wins on the change, and when the Slayer shoots the good Imp it dies and good wins
+ruleset: tb
+rules: [GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE, TB-SLAYER-KILLS-DEMON, GEN-END-GOOD-WINS, GEN-END-EVERY-DEMON]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, the vocabulary and existing fixtures (for format and
+    event order); no implementation code was read and the engine was not run.
+    GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE (en-wiki-states, Alignment and
+    Character, "Sometimes, a Demon will be good."; zh-wiki-important-details,
+    三、2, "同样的，恶魔也有可能会变成善良阵营。"; ruling under character-types.5):
+    required, "a change of alignment leaves it [the type] unchanged"; forbidden,
+    "Deriving a player's type from their alignment". Five players (3/0/1/1,
+    D75): p1 Slayer, p2 Soldier, p3 Mayor, p4 Poisoner, p5 Imp; night 1 runs
+    as in tb.slayer.kills-imp-good-wins (dusk, the Poisoner chooses p2, dawn,
+    nobody died). At the call for nominations of day 1 the Storyteller makes
+    p5 good (GEN-OVERRIDE-SET-ALIGNMENT): AlignmentOverridden citing no rule,
+    then ShowChange (GEN-ALIGN-LEARNS-CHANGE). p5 is still the Imp, a Demon,
+    and alive, so good has not won (GEN-END-EVERY-DEMON, "the good team can
+    only win the game when all Demons are dead", whatever their alignment;
+    forbidden, "Leaving a good Demon out of the count"): no GameWon follows
+    the change. After ChangeShown the call for nominations is asked again. p1,
+    the sober Slayer, then shoots p5 (D71, D77: before nominations open, the
+    shot answers the pending OpenNominations). TB-SLAYER-KILLS-DEMON
+    (en-wiki-slayer, How to Run, "If the chosen player is an alive Demon,
+    declare that the chosen player dies"): p5 is an alive Demon by character,
+    good though they are, so they die. No Scarlet Woman is in play, so no alive
+    player's actual character is a Demon and good wins (GEN-END-GOOD-WINS,
+    "Good wins once no alive player's actual character is a Demon"); the game
+    ends at once (D72). Had the type been derived from the good alignment,
+    either the change would already have won the game for good, or the shot
+    would have done nothing.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+  - "An alignment override at the call for nominations is recorded and shown before the call is asked again, as in tb.types-evil-townsfolk-nominates-virgin-executed; nothing else follows the change, because the Imp is alive, more than two are alive, and no Red Herring is in play."
+  - "The shot before nominations open answers OpenNominations (rule GEN-NOM-OPEN), and the event order SlayerChose, Died, GameWon, with no SlayerAbilitySpent or DeathAnnounced after GameWon, is taken from tb.slayer.shot-before-nominations-open-kills-imp; Died and GameWon are matched without their rules."
+  - "Who belongs to the winning team when a good Demon dies (whether the good Imp's player shares good's win) is not asserted; GameWon names only the team."
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, and once confirmed the game is TERMINAL with nothing pending, as in tb.slayer.kills-imp-good-wins.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Imp turns good and stays the Imp; a Demon is alive, so nobody wins.
+    override:
+      reason: The Storyteller rules that p5 is good.
+      change: { type: SetAlignment, player: p5, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p5, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p5, character: imp, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, alignment: Good, life: Alive }
+          - { player: p2, character: soldier, alignment: Good, life: Alive }
+          - { player: p3, character: mayor, alignment: Good, life: Alive }
+          - { player: p4, character: poisoner, alignment: Evil, life: Alive }
+          - { player: p5, character: imp, alignment: Good, life: Alive }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p5, character: imp, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Slayer shoots the good Imp, still an alive Demon; it dies and good wins at once.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, alignment: Good, life: Dead }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
