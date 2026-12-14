@@ -257,6 +257,9 @@ pub struct State {
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
     /// Every piece of information delivered, in order. Read only by the view.
     pub told: Vec<Told>,
+    /// Every ruling the Storyteller recorded, in order (GEN-ST-KEEP-RULING).
+    /// Read only by the view; no rule applies it.
+    pub rulings: Vec<Ruling>,
     /// Players whose character or alignment an override changed and who are
     /// still to be shown it, in order (GEN-ALIGN-LEARNS-CHANGE).
     pub changes_to_show: Vec<PlayerId>,
@@ -377,6 +380,7 @@ impl State {
                 red_herrings_to_rechoose: Vec::new(),
                 fortune_teller_choices: BTreeMap::new(),
                 told: Vec::new(),
+                rulings: Vec::new(),
                 changes_to_show: Vec::new(),
             })
         } else {
@@ -642,6 +646,7 @@ impl State {
                 Phase::Start | Phase::Night(_) => None,
             },
             told: self.told.clone(),
+            rulings: self.rulings.clone(),
         }
     }
 }

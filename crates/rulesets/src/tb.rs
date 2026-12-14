@@ -2567,7 +2567,8 @@ fn told(state: &State, event: &Event) -> Vec<Told> {
             | OverrideEvent::AlignmentOverridden { .. }
             | OverrideEvent::Revived { .. }
             | OverrideEvent::PoisonOverridden { .. }
-            | OverrideEvent::ProtectionOverridden { .. },
+            | OverrideEvent::ProtectionOverridden { .. }
+            | OverrideEvent::Ruled { .. },
         ) => Vec::new(),
     }
 }
@@ -2606,6 +2607,9 @@ fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     }
 }
 
+/// Why a RecordRuling is refused until GEN-ST-KEEP-RULING is implemented.
+const RULING_NOT_YET: &str = "Recording a ruling is not implemented yet (GEN-ST-KEEP-RULING). / 尚未实现记录裁定（GEN-ST-KEEP-RULING）。";
+
 /// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
 /// what the rules require of the changed state; or why it is refused.
 fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, String> {
@@ -2621,6 +2625,9 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
         | Change::SetLife { player, .. }
         | Change::SetPoisoned { player, .. }
         | Change::SetProtected { player, .. } => player,
+        // Registered (GEN-ST-KEEP-RULING) but not yet implemented: refused,
+        // so that nothing is recorded until the rule exists.
+        Change::RecordRuling { .. } => return refuse(RULING_NOT_YET),
     };
     let Some(player) = state.player(id) else {
         return Err(alloc::format!(
@@ -2733,6 +2740,7 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
                 protected: *protected,
             })])
         }
+        Change::RecordRuling { .. } => refuse(RULING_NOT_YET),
     }
 }
 
@@ -3171,6 +3179,15 @@ impl Ruleset for Tb {
             Event::Override(OverrideEvent::ChangeShown { player, .. }) => {
                 state.changes_to_show.retain(|p| p != player);
             }
+            Event::Override(OverrideEvent::Ruled {
+                rule,
+                question,
+                ruling,
+            }) => state.rulings.push(Ruling {
+                rule: rule.clone(),
+                question: question.clone(),
+                ruling: ruling.clone(),
+            }),
             Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
             Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
             Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
