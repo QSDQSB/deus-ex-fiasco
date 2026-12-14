@@ -32,7 +32,11 @@ Every expression has exactly one sort.
 
 A proposition is an expression of sort `Bool` with no free variable.
 
-Variables are bound by `filter`, `exists`, `forAll`, `min`, `max` and `sum`, range over the players of a set, and always have sort `Player`. A variable name is a non-empty string of ASCII letters, digits and `_` that starts with a letter. A binder may not reuse the name of a variable already in scope.
+Variables are bound by `filter`, `exists`, `forAll`, `min`, `max` and `sum`, range over the players of a set, and always have sort `Player`. A variable name is 1 to 32 ASCII letters, digits and `_`, starts with a letter, and is not the id of a player of the game. A binder may not reuse the name of a variable already in scope.
+
+A fact or group name is 1 to 64 characters, each an ASCII letter, a digit, `-`, `_` or `.`. The ids of a vocabulary (§3) have the same form. The names are restricted so that a rendering (§7) cannot be made to read as a different proposition.
+
+`CharacterType` has the four types a script's own characters have. Travellers and Fabled are outside this version: a game with one cannot be given as a vocabulary yet (`integration-contract.md`).
 
 ### 2.1 Operators
 
@@ -51,7 +55,7 @@ Variables are bound by `filter`, `exists`, `forAll`, `min`, `max` and `sum`, ran
 | `players` | `ids` | Players | Exactly the listed players; no id twice; may be empty |
 | `group` | `name` | Players | The externally supplied group of that name (§5.5) |
 | `filter` | `var`, `in`: S, `where`: B | Players | The players of `in` for whom `where` holds |
-| `characterOf` | `player`: P, `basis`, `at` | Character | The player's character, on that basis, at that moment |
+| `characterOf` | `player`: P, `basis`, `at` (§2.3) | Character | The player's character, on that basis, at that moment |
 | `typeOf` | `player`: P, `basis`, `at` | CharacterType | The player's character type |
 | `alignmentOf` | `player`: P, `basis`, `at` | Alignment | The player's alignment |
 | `alive` | `player`: P, `basis`: `actual` or `apparent`, `at` | Bool | Whether the player is alive |
@@ -66,7 +70,7 @@ Variables are bound by `filter`, `exists`, `forAll`, `min`, `max` and `sum`, ran
 | `arith` | `fn`: `add`, `sub`, `mul` or `mod`; `left`: I, `right`: I | Int | Integer arithmetic (§5.4) |
 | `compare` | `cmp`: `eq`, `ne`, `lt`, `le`, `gt` or `ge`; `left`, `right` | Bool | `eq` and `ne` take two expressions of the same sort, which may be Int, Player, Character, CharacterType or Alignment; the others take two Int |
 | `not` | `of`: B | Bool | Negation |
-| `and`, `or` | `of`: a list of one or more B | Bool | Conjunction, disjunction |
+| `and`, `or` | `of`: a list of two or more B | Bool | Conjunction, disjunction (inclusive) |
 | `fact` | `name` | Bool | The externally supplied fact of that name (§5.5) |
 
 There is no operator for a particular question. "Is the Demon", "is evil", "are neighbours" and "exactly two" are compositions: `typeOf … eq Demon`, `alignmentOf … eq Evil`, `seatDistance … eq 1`, `count … eq 2`.
@@ -87,16 +91,18 @@ What a player has claimed is not a basis in this version. A claim is a social ev
 
 ### 2.3 Time
 
-`characterOf`, `typeOf`, `alignmentOf` and `alive` take an `at`. It is never defaulted.
+`alive` takes an `at`, and so do `characterOf`, `typeOf` and `alignmentOf` on basis `actual` or `perceived`. It is never defaulted. On basis `registered` there is no `at`, and writing one is refused: a registration belongs to its determination, which happened when it happened (§5.3).
 
 | `at` | Meaning |
 | --- | --- |
 | `"now"` | The snapshot the proposition is evaluated against |
-| `{ "dawn": N }` | The state at the moment night N ended and day N began, N ≥ 1 |
-| `{ "dusk": N }` | The state at the moment night N began (for N > 1, the end of day N − 1), N ≥ 1 |
+| `{ "dawn": N }` | The state just after the log entry at which day N began, N ≥ 1 |
+| `{ "dusk": N }` | The state just after the log entry at which night N began, N ≥ 1 |
 | `{ "entry": S }` | The state just after entry S of the game's log |
 
-`dawn` and `dusk` are resolved by the context on the branch of the snapshot being evaluated, and the result records the log entry each resolved to (§6). `entry` is the exact form: a log position never repeats, on any branch. Words such as "yesterday", "last night" and "earlier" are not time references: a mapper turns them into one of the forms above, and where more than one is plausible it reports the statement as ambiguous (`architecture.md`).
+`dawn` and `dusk` are resolved by the context on the branch of the snapshot being evaluated, and the result records the log entry each resolved to (§6). Each names one entry and nothing after it: what is announced or decided after day N begins is not part of `dawn` N, and the end of a day is not the `dusk` of the next night. `entry` is the exact form: a log position never repeats, on any branch. It may name a point in the middle of a resolution, where the game never rested; a context that cannot say what held there answers that it does not hold that history (§5.2).
+
+`now` is the snapshot, so the same proposition evaluated against a later snapshot is about a later moment. A proposition that is kept (a confirmed reading of something a player said) is kept with `now` replaced by the `entry` it was confirmed at; that step belongs to whoever keeps it and is not implemented in this version (`roadmap.md`). Words such as "yesterday", "last night" and "earlier" are not time references: a mapper turns them into one of the forms above, and where more than one is plausible it reports the statement as ambiguous (`architecture.md`).
 
 Seats and the set of players do not vary with time in this version.
 
@@ -108,7 +114,9 @@ A proposition is validated and evaluated against a vocabulary, which the context
 - the script: its id, and each of its characters with its character type;
 - the determinations that exist in this game: id and a label.
 
-The players and the script are public. The determinations are not (a label may reveal who holds an ability), so a mapper is given only the public part.
+The players and the script are public. The determinations are not (a label may reveal who holds an ability), so a mapper is given only the public part, and whoever calls it may add the determinations they choose to disclose.
+
+A vocabulary is the snapshot's: a determination that has not arisen by this snapshot is not in it, and a proposition that names it is not valid against this snapshot (§4). This differs from a moment that has not been reached, which is a value of a proposition and so a matter for evaluation.
 
 ## 4. Validation
 
@@ -128,18 +136,18 @@ Checking the tree:
 | `TYPE_MISMATCH` | An operand of the wrong sort; `eq` or `ne` over different sorts or over Bool or Players; the root is not Bool |
 | `UNBOUND_VARIABLE` | A `var` with no enclosing binder of that name |
 | `SHADOWED_VARIABLE` | A binder reusing a name in scope |
-| `INVALID_NAME` | A variable name not of the form above; an empty fact or group name |
-| `EMPTY_OPERANDS` | `and` or `or` with no operand |
+| `INVALID_NAME` | A variable, fact or group name not of the form of §2 |
+| `TOO_FEW_OPERANDS` | `and` or `or` with fewer than two operands |
 | `DUPLICATE_PLAYER` | A `players` list naming a player twice |
 | `UNKNOWN_PLAYER` | A player id not in the vocabulary |
 | `UNKNOWN_CHARACTER` | A character id not in the script |
 | `UNKNOWN_DETERMINATION` | A determination id not in the vocabulary |
-| `INVALID_TIME` | `dawn` or `dusk` with N = 0 |
+| `INVALID_TIME` | `dawn` or `dusk` with N = 0; no `at` where one is required; an `at` on basis `registered` |
 | `TOO_DEEP` | Nesting deeper than the limit (default 24) |
-| `TOO_LARGE` | More nodes than the limit (default 400) |
-| `TOO_COSTLY` | Estimated evaluation cost above the limit (default 200 000): the sum over nodes of n^b, where n is the number of players and b the number of binders enclosing the node |
+| `TOO_LARGE` | More nodes than the limit (default 400), each id of a `players` list counting as one; or, when reading, a text longer than the limit (default 65 536 bytes) |
+| `TOO_COSTLY` | Estimated evaluation cost above the limit (default 200 000): the sum over nodes of n^b, where n is the number of players and b the number of binders whose `where` or `of` the node is inside (a binder's `in` is not inside it). The sum saturates instead of overflowing |
 
-Every diagnostic names the node by its path from the root (`/of/0/left`). All diagnostics of a proposition are reported, not only the first, except that a proposition that cannot be read reports only that.
+Every diagnostic names the node by its path from the root (`/of/0/left`). The diagnostics of a proposition are reported together, not only the first, up to 64 of them, except that a proposition that cannot be read reports only that. JSON nested more than 128 deep cannot be read (`MALFORMED`).
 
 A fact or group name is not checked against anything: an external fact may be supplied later, and until then it is missing (§5.5), not invalid.
 
@@ -186,11 +194,20 @@ After the moment, the fact is asked of the context, which answers one of:
 | The value | That value |
 | It does not hold this fact | `UNKNOWN`, issue `MISSING_FACT` |
 | It depends on a determination the Storyteller has not made, with the options | `DECISION_REQUIRED`, issue `PENDING_DETERMINATION` |
-| The question does not apply | `UNDEFINED`, issue `NOT_APPLICABLE` |
+| There is no such fact: the question does not apply | `UNDEFINED`, issue `NOT_APPLICABLE` |
 
 `typeOf` with basis `actual` or `perceived` is the script's character type of the actual or perceived character; if the character is unresolved, so is the type, with the same issue. With basis `registered` it is asked of the context as its own fact, because a player can register as a type without registering as a particular character.
 
-**Registration.** A registered value belongs to one determination: one use of one ability, or one other occasion on which the rules have the Storyteller decide how a player registers. It is not a property of the player. For a player the determination does not concern, the context answers with the actual value. For a player it concerns, the context answers with what was decided, or says a decision is pending. The evaluator does not decide, does not prefer an option, and does not evaluate "under every option".
+**Registration.** A registered value belongs to one determination: one use of one ability, or one other occasion on which the rules have the Storyteller decide how a player registers. It is not a property of the player, and it has no `at`: the determination is its own moment. A lookup on basis `registered` skips §5.2 and asks the context, which answers for that player and that aspect (character, type or alignment) one of:
+
+| The context says | Result |
+| --- | --- |
+| What was settled | That value |
+| A decision is pending, with the options | `DECISION_REQUIRED`, issue `PENDING_DETERMINATION` |
+| Nothing was settled yet, and it may still be | `UNKNOWN`, issue `MISSING_FACT` |
+| The determination settles nothing about this player in this aspect | `UNDEFINED`, issue `NOT_APPLICABLE` |
+
+A registered value never falls back to the actual one. Phase I asks a registration only when an outcome depends on it (D65), and records registering as what one is like any other registration (D76); so "was not asked" is not "registers as themself", and a context that answered the actual value would state a registration nobody made. A player who cannot register as anything but what they are still has a registered value only where the determination settled one. The three aspects are separate: a settled character says nothing here about type or alignment unless the context says it too. The evaluator does not decide, does not prefer an option, and does not evaluate "under every option".
 
 ### 5.4 Strict operators
 
@@ -198,7 +215,7 @@ After the moment, the fact is asked of the context, which answers one of:
 
 If anything a strict operator needs is unresolved, the result is unresolved, of kind:
 
-1. `UNDEFINED` if any of them is `UNDEFINED`. This is settled: no fact or decision can give it a value. Its issues are those of the undefined operands only.
+1. `UNDEFINED` if any of them is `UNDEFINED`. For this snapshot that is settled: no fact supplied and no decision made about it can give the operator a value. Its issues are those of the undefined operands only; those of the others are absorbed (§6).
 2. Otherwise `UNKNOWN` if any is `UNKNOWN`, otherwise `DECISION_REQUIRED`. Its issues are those of all the unresolved operands.
 
 What each one needs:
@@ -242,7 +259,7 @@ Otherwise the result is unresolved, of kind `UNKNOWN` if any operand is `UNKNOWN
 
 So an operand that settles the result settles it even beside an unresolved one: `FALSE and UNKNOWN` is `FALSE`, `TRUE or UNDEFINED` is `TRUE`. The unresolved operand is still evaluated, and its issues are reported as *absorbed* (§6), so nothing is hidden. The order of the kinds says what to do first: supply the facts; only then is a determination asked, since a fact may make it unnecessary (compare D65, which asks a registration only when the outcome depends on it); `UNDEFINED` is reported only when nothing still open could settle the result otherwise.
 
-A determinate verdict is stable: supplying a missing fact or making a pending determination never changes a `TRUE` to anything else, or a `FALSE` to anything else.
+A determinate verdict is stable for its snapshot: supplying a missing fact or making a pending determination never changes a `TRUE` to anything else, or a `FALSE` to anything else. A later snapshot is a different question (§6).
 
 ### 5.7 Sets and quantifiers
 
@@ -279,8 +296,8 @@ An issue has a `code`, the unresolved `kind` it causes, the `path` of the node i
 | --- | --- |
 | `player` | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE`, `INCOMPLETE_GROUP` |
 | `aspect`: which fact about the player, one of `character`, `perceivedCharacter`, `type`, `alignment`, `alive`, `apparentlyAlive` | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE` |
-| `at`: the time reference as written, `now` included | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE`, and the four moment codes |
-| `determination` | `PENDING_DETERMINATION`, and the other two when the basis was `registered` |
+| `at`: the time reference as written, `now` included | The four moment codes, and `MISSING_FACT` and `NOT_APPLICABLE` when the lookup had one |
+| `determination` | `PENDING_DETERMINATION`, and `MISSING_FACT` and `NOT_APPLICABLE` when the basis was `registered` (which then have no `at`) |
 | `options`: the values the Storyteller may choose among, as their ids or names | `PENDING_DETERMINATION` |
 | `name`: of the fact or group | `MISSING_EXTERNAL_FACT`, `MISSING_GROUP`, `INCOMPLETE_GROUP` |
 
@@ -293,6 +310,10 @@ The `aspect` is the fact the context was asked: a `typeOf` on basis `actual` ask
 | `UNDEFINED` | `EMPTY_AGGREGATE`, `MODULO_BY_ZERO`, `ARITHMETIC_OVERFLOW`, `MOMENT_NOT_REACHED`, `MOMENT_NOT_ON_BRANCH`, `AMBIGUOUS_MOMENT`, `NOT_APPLICABLE` |
 
 Two issues are the same issue when they agree in code, player, name, determination, aspect and at; the first path is kept. So a fact that is needed in two places, or for a node evaluated once per player, is one issue. `EMPTY_AGGREGATE`, `MODULO_BY_ZERO` and `ARITHMETIC_OVERFLOW` name no subject, so for them the path is part of the identity: two different nodes that are undefined are two issues, and one node undefined for several bound players is one. `MISSING_GROUP` is one issue per group, with no player.
+
+Which path is first is fixed: a node's operands are evaluated in the order of their fields in §2.1, the operands of `and` and `or` in the order written, and a binder's body for the players in seat order, after its `in`.
+
+`issues` and `absorbed` never share an issue. An issue is absorbed when it arose somewhere and is not among the issues the verdict rests on: under an operand that a Kleene operator did not need (§5.6), or under an operand of a strict operator that was `UNDEFINED` for another reason (§5.4). An issue that reaches the verdict by one path and is dropped on another is in `issues` only. With a `TRUE` or `FALSE` verdict every issue that arose is absorbed.
 
 Evaluation reads the context and changes nothing. The same proposition against the same context always gives the same result, byte for byte.
 
@@ -315,12 +336,12 @@ A valid proposition has one rendering in English and one in Chinese, fixed by it
 | `players` | `the players {p1, p2}` | `玩家 {p1、p2}` |
 | `group` | `the group "g"` | `玩家组 "g"` |
 | `filter` | `the players x among ‹in› such that ‹where›` | `‹in› 中满足 ‹where› 的玩家 x` |
-| `characterOf` | `the ‹basis› character of ‹player› ‹at›` | `‹player› ‹at›的‹basis›角色` |
-| `typeOf` | `the ‹basis› character type of ‹player› ‹at›` | `‹player› ‹at›的‹basis›角色类型` |
-| `alignmentOf` | `the ‹basis› alignment of ‹player› ‹at›` | `‹player› ‹at›的‹basis›阵营` |
+| `characterOf` | `the ‹basis› character of ‹player› ‹at›`; registered: `the character ‹player› registers as for "d"` | `‹player› ‹at›的‹basis›角色`; registered: `‹player› 针对 "d" 被当作的角色` |
+| `typeOf` | `the ‹basis› character type of ‹player› ‹at›`; registered: `the character type ‹player› registers as for "d"` | `‹player› ‹at›的‹basis›角色类型`; registered: `‹player› 针对 "d" 被当作的角色类型` |
+| `alignmentOf` | `the actual alignment of ‹player› ‹at›`; registered: `the alignment ‹player› registers as for "d"` | `‹player› ‹at›的实际阵营`; registered: `‹player› 针对 "d" 被当作的阵营` |
 | `alive` | `‹player› is actually alive ‹at›`, `‹player› is apparently alive ‹at›` | `‹player› ‹at›实际存活`, `‹player› ‹at›看似存活` |
 | `seatOf` | `the seat number of ‹player›` | `‹player› 的座位号` |
-| `seatDistance` | `the seat distance between ‹a› and ‹b›` | `‹a› 与 ‹b› 的座位距离` |
+| `seatDistance` | `the circular seat distance (every seat counted) between ‹a› and ‹b›` | `‹a› 与 ‹b› 的环形座位距离（计入所有座位）` |
 | `in` | `‹player› is among ‹set›` | `‹player› 属于 ‹set›` |
 | `exists` | `at least one player x among ‹in› satisfies ‹where›` | `‹in› 中至少有一名玩家 x 满足 ‹where›` |
 | `forAll` | `every player x among ‹in› satisfies ‹where›` | `‹in› 中每一名玩家 x 都满足 ‹where›` |
@@ -331,15 +352,14 @@ A valid proposition has one rendering in English and one in Chinese, fixed by it
 | `arith` | `‹left› + ‹right›`, with `-`, `*`, `mod` | the same |
 | `compare` | `‹left› = ‹right›`, with `!=`, `<`, `<=`, `>`, `>=` | the same |
 | `not` | `not ‹of›` | `并非 ‹of›` |
-| `and` | the operands joined by ` and ` | joined by ` 并且 ` |
-| `or` | the operands joined by ` or ` | joined by ` 或者 ` |
+| `and` | `‹a› and ‹b› and ‹c›` | `‹a› 并且 ‹b› 并且 ‹c›` |
+| `or` | `at least one of: ‹a›; ‹b›; ‹c›` | `以下至少一项成立：‹a›；‹b›；‹c›` |
 | `fact` | `the fact "f" holds` | `事实 "f" 成立` |
 
 | `basis` | English | Chinese |
 | --- | --- | --- |
 | `actual` | `actual` | `实际` |
 | `perceived` | `perceived` | `自认为的` |
-| `registered` for `d` | `registered (for "d")` | `被当作的（针对 "d"）` |
 
 | `at` | English | Chinese |
 | --- | --- | --- |
@@ -360,6 +380,8 @@ renders as `(the actual character type of player p3 now) = Demon` and `(玩家 p
 
 Two propositions with the same tree have the same rendering, and the JSON a proposition serialises to, with keys in the order of §2.1, is its canonical form.
 
+The rendering is the only thing a Storyteller sees of a proposition, so two valid propositions with different trees must not render alike. That is why every operand that is not atomic is parenthesised, `and` and `or` take at least two operands and read differently from each other, names and ids have a restricted form, and `or` and `seatDistance` say outright that they are inclusive and circular. It is a design aim that the fixtures test (`testing.md`), not a proved property.
+
 ## 8. The semantic context
 
 The evaluator reads the game only through one read-only interface. It has no other access to the engine, and the interface has no operation that changes anything. A context answers for one snapshot:
@@ -371,7 +393,7 @@ The evaluator reads the game only through one read-only interface. It has no oth
 | Which moment is `at` | §5.2 |
 | A player's actual character, perceived character, actual alignment, at a moment | §5.3 |
 | Whether a player is actually alive, apparently alive, at a moment | §5.3 |
-| What a player registers as, in character, type or alignment, for a determination | §5.3 |
+| What a player registers as, in character, type or alignment, for a determination (no moment) | §5.3 |
 | An external fact, an external group | §5.5, with provenance |
 
 `integration-contract.md` says how a context is built over the Phase I runtime, and what that needs.
@@ -406,7 +428,7 @@ determinations:
   - id: seer-n2
     label: { en: "The Seer's ability, night 2", zh: "先知的能力，第 2 夜" }
     registers:
-      p2: { alignment: { decided: Good }, type: { open: [Minion, Demon] } }
+      p2: { alignment: { decided: Good }, type: { open: [Minion, Demon] }, character: unasked }
 facts:
   the-toast-was-sincere: { value: true, source: "Storyteller, day 1" }
 groups:
@@ -417,12 +439,12 @@ How a scenario answers:
 
 - **Moments.** `now` is the last moment. `dawn` N or `dusk` N is the moment whose `marks` hold it: one such moment resolves; several are ambiguous; none has not been reached, or with `historyComplete: false` is history the context does not hold. `entry` S is the moment with that `seq`; else an S in `leftEntries` is not on the branch; else an S at or above `stateVersion` has not been reached; else it is history the context does not hold.
 - **Player facts.** `character`, `alignment`, `alive`, `perceivedCharacter` and `apparentlyAlive` are each optional. A player absent from a moment, or a field absent from a player, is a fact the context does not hold (`MISSING_FACT`). Nothing is filled in: `perceivedCharacter` does not default to `character`, nor `apparentlyAlive` to `alive`.
-- **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` or `{ open: [options] }`. A player the determination does not list, or an aspect it does not list for them, registers as the actual value at the moment asked (for `type`, the script's type of the actual character).
+- **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` (settled), `{ open: [options] }` (a decision is pending) or `unasked` (nothing settled yet, and it may still be: `MISSING_FACT`). For a player the determination does not list, or an aspect it does not list for them, the determination settles nothing: `NOT_APPLICABLE`. Nothing is taken from the player's actual facts.
 - **External facts and groups.** As listed, with `source` as their provenance.
 
 `game`, `stateVersion`, `historyComplete`, `script`, `players` and `moments` are required. `leftEntries`, `determinations`, `facts`, `groups`, a moment's `marks` and a group's `nonMembers` may be left out when empty.
 
-A scenario that contradicts itself (a player or seat twice, no moment, a player or character it does not have, moments out of order, a `seq` not below `stateVersion`, a mark that is not `dawn` or `dusk`, a determination twice, a player listed as both member and non-member of a group, an `open` registration with no option) is refused when loaded.
+A scenario that contradicts itself (a player or seat twice, no moment, a player or character it does not have, moments out of order, a `seq` not below `stateVersion`, a mark that is not `dawn` or `dusk`, a determination twice, a player listed as both member and non-member of a group, an `open` registration with no option, an id or name not of the form of §2) is refused when loaded.
 
 ## 9. What the semantics deliberately do not do
 

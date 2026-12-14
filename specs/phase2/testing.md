@@ -16,6 +16,7 @@ The same separation as for rules, for the same reason: one reader who writes bot
 
 - The source of an evaluation fixture is `proposition-language.md`. Its author works each case by hand from that file and does not read `crates/propositions`, `crates/mapper` or `apps/prop`, and does not run them. Whoever implements the evaluator does not write its independent fixtures.
 - A fixture made by running the evaluator and copying what it printed is a regression case: `independent: false`.
+- A third reader reviews the fixtures against the specification, as the `rule-reviewer` does for a rule, before an operator is called verified. In version 0.1 no operator is: the fixtures gate the build as unreviewed independent evidence, and a per-operator status with a recorded reviewer is a later stage (`roadmap.md`).
 - When a fixture and the evaluator disagree, the specification decides which is wrong. An expectation is never edited to make a test pass. If the specification itself is unclear on the point, that is a finding against the specification, recorded and settled there first.
 
 ## Evaluation fixtures
@@ -39,6 +40,7 @@ cases:
       verdict: "TRUE"                # TRUE, FALSE, UNKNOWN, DECISION_REQUIRED or UNDEFINED
       issues: []                     # optional: the result's issues
       absorbed: []                   # optional: the result's absorbed issues
+      moments: []                    # optional: each resolved time reference, as { at: { dawn: 1 }, entry: 4 }
       rendering:                     # optional: the canonical rendering, exactly
         en: "..."
         zh: "..."
@@ -48,7 +50,7 @@ cases:
       invalid: [UNKNOWN_PLAYER]      # the diagnostic codes, as a set; nothing is evaluated
 ```
 
-A case expects either a verdict or `invalid`, never both. `issues` and `absorbed`, when given, must account for every issue of the result: each expected item is an object matched as a subset (the keys it lists must be equal; `code`, `kind`, `player`, `name`, `determination`, `aspect`, `options` and `at` are available), each against a different actual issue, in any order, and none may be left over. Quote `"TRUE"` and `"FALSE"` so YAML does not read them as booleans.
+A case expects either a verdict or `invalid`, never both. `issues` and `absorbed`, when given, must account for every issue of the result: each expected item is an object matched as a subset (the keys it lists must be equal; `code`, `kind`, `player`, `name`, `determination`, `aspect`, `options` and `at` are available), each against a different actual issue, in any order, and none may be left over. `moments`, when given, is compared as a set with the result's. A case whose answer depends on which moment was read should give facts that differ between the moments, so that an evaluator that ignored `at` would fail it. Quote `"TRUE"` and `"FALSE"` so YAML does not read them as booleans.
 
 A case may instead give its proposition as text that is not valid JSON for the language, to check that it is refused: `raw: '{"op": "frobnicate"}'` in place of `proposition`.
 
@@ -60,7 +62,10 @@ On every case:
 - evaluating twice gives the same result, byte for byte;
 - the scenario is unchanged by evaluation;
 - an invalid proposition has no verdict;
-- a `TRUE` or `FALSE` verdict has no issues.
+- a `TRUE` or `FALSE` verdict has no issues;
+- no issue is in both `issues` and `absorbed`.
+
+And over all the fixtures together: two propositions with different trees never have the same rendering in either language (`proposition-language.md` §7).
 
 ## The mapping benchmark
 
@@ -93,7 +98,7 @@ notes: ""
 | `mapped` | Return one proposition equivalent to the accepted one |
 | `ambiguous` | Return the materially different readings, not one of them |
 | `unsupported` | Decline: the statement is outside the language, or is not a statement about the game state at all |
-| `unresolvedReference` | Decline and name the reference it could not bind to a player, character or group |
+| `unresolvedReference` | Decline and name the reference it could not bind to a player, character, group, fact or determination. The item lists the phrases under `expected.references` |
 
 ### Development and held-out items
 
@@ -111,6 +116,8 @@ A returned proposition is first validated; one that fails validation is an inval
 
 A single final verdict is never the measure: two different propositions can agree in one game state.
 
+An `ambiguous` answer is scored as a set: it is correct when every accepted reading is matched (identically or on probes) by a returned one and no returned reading is different from all of them. A returned set that misses an accepted reading, or adds one that matches none, is not correct; returning several readings for a `mapped` item is a clarification, never a correct answer, so a mapper cannot avoid incorrect acceptance by always asking.
+
 Reported per split and per language, each as a count over the statements:
 
 | Measure | Counts |
@@ -121,6 +128,8 @@ Reported per split and per language, each as a count over the statements:
 | Abstention | Declined (`unsupported`) where `mapped` or `ambiguous` was expected. Safe, and a cost |
 | Clarification | `ambiguous` returned: the Storyteller is asked to choose. Expected for `ambiguous` items, a cost elsewhere |
 | Invalid | An answer that fails validation |
+
+A vocabulary file (`tests/mapping/vocabularies/<name>.yaml`) holds what a mapper may be given and nothing else: `players`, `script`, the display `names` of the script's characters in both languages, and the `facts` and `groups` the Storyteller has declared, each with a `name` and a bilingual `description`. Probe scenarios for it are the files of `tests/mapping/probes/<name>/`, each a scenario of `proposition-language.md` §8.1 over the same players and script.
 
 No target is set before a baseline is measured (`architecture.md` §9 of the baseline specification).
 
