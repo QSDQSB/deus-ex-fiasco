@@ -1,0 +1,22 @@
+id: map.fay-dead-at-nightfall
+split: dev
+provenance:
+  independent: true
+  basis: "C5, C8, C13 (during night 2, \"when night fell tonight\" is the one moment dusk 2); proposition-language.md §2.3."
+vocabulary: seven
+now: { night: 2 }
+statements:
+  - { lang: en, text: "Fay was already dead when night fell tonight." }
+  - { lang: en, text: "When tonight began, Fay was already dead." }
+  - { lang: en, text: "At dusk tonight Fay was not alive." }
+  - { lang: zh, text: "今晚入夜时Fay已经死了。" }
+  - { lang: zh, text: "今晚天黑的那一刻，Fay就已经是死亡状态了。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of: { op: alive, player: { op: player, id: p6 }, basis: actual, at: { dusk: 2 } }
+      reading: "Fay was not actually alive at the dusk of night 2."
+  lacks: []
+notes: "A player who died during night 2 was alive at dusk 2: reading the dawn instead is told apart by a probe."

@@ -1,0 +1,35 @@
+id: map.more-alive-at-dusk-yesterday
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 7; C8, C13 (on day 3 \"at dusk yesterday\" is the one moment dusk 3)."
+vocabulary: ten
+now: { day: 3 }
+statements:
+  - { lang: en, text: "More players were alive at dusk yesterday than are alive now." }
+  - { lang: en, text: "Fewer players are alive now than were alive at dusk yesterday." }
+  - { lang: zh, text: "昨天黄昏时存活的玩家比现在多。" }
+  - { lang: zh, text: "现在存活的玩家人数少于昨天黄昏时的存活人数。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: gt
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where: { op: alive, player: { op: var, name: x }, basis: actual, at: { dusk: 3 } }
+        right:
+          op: count
+          of:
+            op: filter
+            var: c
+            in: { op: allPlayers }
+            where: { op: alive, player: { op: var, name: c }, basis: actual, at: now }
+      reading: "The number of players actually alive at the dusk of night 3 is greater than the number actually alive now."
+  lacks: []
+notes: "Yesterday's dusk is the dusk of the night that followed it: night 3, not night 2."

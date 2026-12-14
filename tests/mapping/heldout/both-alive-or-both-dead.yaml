@@ -1,0 +1,27 @@
+id: map.both-alive-or-both-dead
+split: heldout
+provenance: { independent: true, basis: "examples.md class 4; C5, C8, C12." }
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Players 3 and 6 are either both alive or both dead." }
+  - { lang: en, text: "Player 3 and player 6 are in the same state: both alive, or both dead." }
+  - { lang: zh, text: "3号和6号玩家要么都活着，要么都死了。" }
+  - { lang: zh, text: "3号玩家和6号玩家的生死状态相同。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: or
+        of:
+          - op: and
+            of:
+              - { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+              - { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+          - op: and
+            of:
+              - { op: not, of: { op: alive, player: { op: player, id: p3 }, basis: actual, at: now } }
+              - { op: not, of: { op: alive, player: { op: player, id: p6 }, basis: actual, at: now } }
+      reading: "Players 3 and 6 are both actually alive now, or neither is."
+  lacks: []
+notes: "`compare` does not take two Bool operands (proposition-language.md §2.1), so \"the same\" is composed. The two alternatives exclude each other, so inclusive or is exact."

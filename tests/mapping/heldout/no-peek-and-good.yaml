@@ -1,0 +1,26 @@
+id: map.no-peek-and-good
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 9 (a declared fact; its negation is `not`); C1, C5."
+vocabulary: ten
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Player 6 did not peek during night 2, and player 6 is good." }
+  - { lang: en, text: "Raj didn't peek on night 2, and he is good." }
+  - { lang: zh, text: "第2夜6号玩家没有偷看，而且他是善良的。" }
+  - { lang: zh, text: "Raj在第二个夜晚没有偷看，并且属于善良阵营。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - { op: not, of: { op: fact, name: p6-peeked-night-2 } }
+          - op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: alignment, value: Good }
+      reading: "The declared fact \"p6-peeked-night-2\" does not hold, and player 6 is actually good now."
+  lacks: []
+notes: "A fact that was not supplied is UNKNOWN, and so is its negation: never true for want of a record."

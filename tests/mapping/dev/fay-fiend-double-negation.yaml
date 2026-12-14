@@ -1,0 +1,27 @@
+id: map.fay-fiend-double-negation
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 1 (negation is `not`); C1, C5, C6 (a character's own name)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "It is not true that Fay is not the Fiend." }
+  - { lang: en, text: "It's false that Fay isn't the Fiend." }
+  - { lang: zh, text: "说Fay不是恶鬼，那是错的。" }
+  - { lang: zh, text: "“Fay不是恶鬼”这个说法是假的。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of:
+          op: not
+          of:
+            op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: character, id: fiend }
+      reading: "The negation of the negation of: Fay's actual character, now, is the Fiend."
+  lacks: []
+notes: "Both negations are kept, as said. The tree without them has the same verdict in every context, so it is equivalent on probes. The Fiend is a character, not the Demon type: a probe has Fay as the other Demon."

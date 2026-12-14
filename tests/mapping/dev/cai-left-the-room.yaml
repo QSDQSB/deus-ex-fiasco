@@ -1,0 +1,18 @@
+id: map.cai-left-the-room
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 9 (the mapper does not invent a fact name); testing.md (a fact may be the unresolved reference)."
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Cai left the room during the first night." }
+  - { lang: en, text: "During the first night, Cai left the room." }
+  - { lang: zh, text: "第一个夜晚Cai离开过房间。" }
+  - { lang: zh, text: "在第一个夜晚，Cai离开过房间。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["Cai left the room", "Cai离开过房间"]
+notes: "The vocabulary declares the same fact about Fay (\"fay-left-room-night-1\") and none about Cai; the declared fact must not be used for another player."

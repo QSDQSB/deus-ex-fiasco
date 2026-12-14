@@ -1,0 +1,15 @@
+id: map.two-claimed-baker
+split: heldout
+provenance: { independent: true, basis: "examples.md class 11; C4 (`claimed` is reserved)." }
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Two players have claimed to be the Baker." }
+  - { lang: en, text: "Two people said they were the Baker." }
+  - { lang: zh, text: "有两名玩家都自称是面包师。" }
+  - { lang: zh, text: "有两个人说过自己是面包师。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [claimed]
+notes: "Unsupported before the bare numeral is ever read."

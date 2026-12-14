@@ -1,0 +1,26 @@
+id: map.hat-wearers-townsfolk
+split: dev
+provenance: { independent: true, basis: "examples.md class 8; C1, C6, C14 (a declared group)." }
+vocabulary: seven
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Everyone wearing a hat is a Townsfolk." }
+  - { lang: en, text: "All of the players wearing hats are Townsfolk." }
+  - { lang: en, text: "Every hat-wearer is a Townsfolk." }
+  - { lang: zh, text: "戴帽子的玩家全都是镇民。" }
+  - { lang: zh, text: "所有戴帽子的人都是镇民。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: forAll
+        var: x
+        in: { op: group, name: wearing-hats }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+          right: { op: characterType, value: Townsfolk }
+      reading: "Every player of the declared group \"wearing-hats\" is actually a Townsfolk now."
+  lacks: []
+notes: "Townsfolk is the type, not being good: a probe has a good Minion in a hat."

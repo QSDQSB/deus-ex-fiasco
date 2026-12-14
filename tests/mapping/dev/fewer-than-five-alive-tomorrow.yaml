@@ -1,0 +1,15 @@
+id: map.fewer-than-five-alive-tomorrow
+split: dev
+provenance: { independent: true, basis: "examples.md class 11 (the future is not a state)." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "By tomorrow fewer than five players will be alive." }
+  - { lang: en, text: "Tomorrow there will be fewer than five living players." }
+  - { lang: zh, text: "到明天，存活的玩家将不足五人。" }
+  - { lang: zh, text: "明天活着的人会少于五个。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: []
+notes: "A prediction. The same count about now, or about a moment already reached, would be expressible."

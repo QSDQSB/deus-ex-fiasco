@@ -1,0 +1,18 @@
+id: map.player-six-peeked-night-one
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 9 (the mapper does not invent a fact name); testing.md (a fact may be the unresolved reference)."
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Player 6 peeked during night 1." }
+  - { lang: en, text: "Raj peeked on the first night." }
+  - { lang: zh, text: "6号玩家在第1夜偷看了。" }
+  - { lang: zh, text: "Raj第一个夜晚偷看了。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["peeked during night 1", "peeked on the first night", "在第1夜偷看了", "第一个夜晚偷看了"]
+notes: "The vocabulary declares the fact for night 2 (\"p6-peeked-night-2\") and none for night 1; the declared fact must not be used for another night."

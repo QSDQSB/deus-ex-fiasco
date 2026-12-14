@@ -1,0 +1,27 @@
+id: map.raj-thinks-baker
+split: dev
+provenance: { independent: true, basis: "C1, C2 (thinks they are: basis perceived), C5, C6." }
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "Raj thinks he is the Baker, but he is actually the Sleepwalker." }
+  - { lang: en, text: "Raj believes he is the Baker; in fact he is the Sleepwalker." }
+  - { lang: zh, text: "Raj以为自己是面包师，其实他是梦游者。" }
+  - { lang: zh, text: "Raj认为自己是面包师，但他实际上是梦游者。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: player, id: p6 }, basis: perceived, at: now }
+            right: { op: character, id: baker }
+          - op: compare
+            cmp: eq
+            left: { op: characterOf, player: { op: player, id: p6 }, basis: actual, at: now }
+            right: { op: character, id: sleepwalker }
+      reading: "Raj's perceived character, now, is the Baker, and his actual character, now, is the Sleepwalker."
+  lacks: []
+notes: ""

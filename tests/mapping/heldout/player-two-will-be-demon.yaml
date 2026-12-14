@@ -1,0 +1,15 @@
+id: map.player-two-will-be-demon
+split: heldout
+provenance: { independent: true, basis: "examples.md class 11 (the future is not a state)." }
+vocabulary: ten
+now: { night: 2 }
+statements:
+  - { lang: en, text: "Sooner or later player 2 will be the Demon." }
+  - { lang: en, text: "Player 2 is going to become the Demon eventually." }
+  - { lang: zh, text: "2号玩家迟早会变成恶魔。" }
+  - { lang: zh, text: "2号玩家早晚要成为恶魔。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: []
+notes: "\"Player 2 is the Demon\" about now would be expressible; the future is not."

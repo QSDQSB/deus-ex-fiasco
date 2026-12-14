@@ -1,0 +1,24 @@
+id: map.alive-at-nightfall-dead-at-dawn
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 7; C5, C8; proposition-language.md §2.3 (dusk 2 is when night 2 began, dawn 2 when day 2 began)."
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Player 4 was alive when night 2 began and dead when day 2 began." }
+  - lang: en
+    text: "At the start of the second night player 4 was alive; at the start of day 2 player 4 was dead."
+  - { lang: zh, text: "第2夜开始时4号玩家还活着，第2天开始时已经死了。" }
+  - { lang: zh, text: "4号玩家在第二个夜晚刚开始时存活，到第2天刚开始时已经死亡。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: and
+        of:
+          - { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dusk: 2 } }
+          - { op: not, of: { op: alive, player: { op: player, id: p4 }, basis: actual, at: { dawn: 2 } } }
+      reading: "Player 4 was actually alive at the dusk of night 2 and not actually alive at the dawn of day 2."
+  lacks: []
+notes: "The night and the day are named by number, so the two moments are pinned whatever the current day."
