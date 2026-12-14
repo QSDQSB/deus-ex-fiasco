@@ -1,0 +1,107 @@
+id: tb.storyteller.override-act-replaces-rule-cited-only-by-decision
+title: An override may name in `replaces` a rule that so far only a pending decision has cited; before that decision is issued the same override is refused
+ruleset: tb
+rules: [GEN-OVERRIDE-ACT, GEN-OVERRIDE-SET-POISONED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-ACT (house
+    rule on D38, D54, D93, D96: "The override carries the rules whose outcome
+    it replaced, if any (`replaces`, D38, D54) ... Each must be a rule an event
+    or a decision of the game has cited, since only there is an outcome to
+    replace; an override naming any other rule is refused (INVALID_INPUT)";
+    "Every decision pending before it is withdrawn, and the engine asks again
+    from the changed state"), GEN-OVERRIDE-SET-POISONED, the override line of
+    specs/testing-standard.md and the vocabulary; no implementation code was
+    read and the engine was not run. This covers the point the rule review
+    listed as not checked: a rule cited only by a decision named in
+    `replaces`. Five players (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier,
+    p4 Virgin, p5 Mayor. Before night 1 the only thing the game has cited is
+    the call to close eyes (GEN-PHASE-DUSK); an override poisoning p3 that
+    names TB-POISONER-CHOICE in `replaces` names a rule nothing has cited and
+    is refused, changing nothing. After dusk the Poisoner's choice is pending
+    and cites TB-POISONER-CHOICE, and no event has cited it yet; the same
+    override is now accepted: PoisonOverridden citing no rule, the
+    Poisoner's choice withdrawn and asked again with the same options (being
+    poisoned by override changes nothing about whom the Poisoner may choose).
+    The Poisoner then chooses p4 and night 1 ends as in
+    tb.override.poisoned-outlasts-poisoner-death-and-dusk.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - A decision that has been issued counts as having cited its rule for `replaces`, though no event cites that rule yet (GEN-OVERRIDE-ACT says "an event or a decision").
+  - The refusal before dusk is for `replaces` alone; the same change without it would be accepted then (an override is allowed at any point before a win, GEN-OVERRIDE-ACT timing).
+  - "`replaces` is recorded in the override entry, which a fixture cannot read; only acceptance and the resulting events are asserted."
+  - The Poisoner's choice asked again lists every player in seat order, as when first asked.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Nothing has cited TB-POISONER-CHOICE yet, so naming it is refused.
+    override:
+      reason: The Storyteller rules that p3 is poisoned instead of the Poisoner's choice.
+      replaces: [TB-POISONER-CHOICE]
+      change: { type: SetPoisoned, player: p3, poisoned: true }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: The pending Poisoner's choice has cited TB-POISONER-CHOICE; the same override is accepted and the choice is asked again.
+    override:
+      reason: The Storyteller rules that p3 is poisoned instead of the Poisoner's choice.
+      replaces: [TB-POISONER-CHOICE]
+      change: { type: SetPoisoned, player: p3, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p3, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4 }
+          - { player: p5 }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4, poisoned_by: p1 }
+          - { player: p5 }

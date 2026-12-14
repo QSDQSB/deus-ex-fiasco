@@ -1,0 +1,113 @@
+id: tb.storyteller.override-life-poisoner-death-wins-poisoning-not-ended
+title: The Poisoner killed by override leaves two alive; evil wins at once and the Poisoner's poisoning is not ended, because nothing follows a win
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93: "What follows is what follows any death, in
+    the same order, each citing its rule (D68): the Scarlet Woman becoming the
+    Demon ...; else a win (GEN-END-TEAM-WINS with ... GEN-END-EVIL-WINS ...),
+    after which nothing follows; else the dead player's poisonings ...
+    ending"; interactions, "A death that leaves two alive makes evil win"),
+    GEN-END-PENDING-AT-WIN (D72), D94 and the vocabulary; no implementation
+    code was read and the engine was not run. This covers the point the rule
+    review listed as not checked: a win taking precedence over an effect that
+    would otherwise end. Five players (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3
+    Soldier, p4 Monk, p5 Virgin. Night 1: the Poisoner poisons p5 (the Monk
+    does not act on night 1). Day 1, at the call for nominations, the
+    Storyteller kills p3 and then p4 by override: each Died citing no rule,
+    four and then three alive, no Demon dead, no effect of theirs to end, so
+    nothing follows. Then the Storyteller kills p1, the Poisoner: two are
+    left alive, and the Imp is alive, so evil wins (GameWon citing
+    [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS], D94). Because the win comes before
+    the effects in the entry's order and "nothing follows", no PoisonEnded is
+    committed for p5; only the announcement of the win is pending.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1 as in tb.override.character-poisoner-leaves-play-poison-ends with p5 chosen; the Monk is not woken on night 1, as in tb.override.protected-outlasts-dawn-and-monk-death.
+  - A death by override by day that does not win is not announced (GEN-OVERRIDE-SET-LIFE, adjudication), so Died is the only event of the first two overrides.
+  - AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.override.life-death-leaves-two-evil-wins.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: monk, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - override:
+      reason: The Storyteller rules that p3 dies.
+      change: { type: SetLife, player: p3, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p3 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        alive: 4
+  - override:
+      reason: The Storyteller rules that p4 dies.
+      change: { type: SetLife, player: p4, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p4 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        alive: 3
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Dead }
+          - { player: p4, life: Dead }
+          - { player: p5, life: Alive, poisoned_by: p1 }
+  - note: Two are left alive; evil wins, and the Poisoner's poisoning of p5 is not ended.
+    override:
+      reason: The Storyteller rules that the Poisoner dies.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 }, rules: [] }
+        - { event: { type: GameWon, team: Evil }, rules: [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+      view:
+        alive: 2
+        players:
+          - { player: p1, character: poisoner, life: Dead }
+          - { player: p2, character: imp, life: Alive }
+          - { player: p3, life: Dead }
+          - { player: p4, life: Dead }
+          - { player: p5, life: Alive }
