@@ -889,16 +889,24 @@ fn token_options(
     // (GEN-DRUNK-POISON-FALSE-INFO, TB-DRUNK-FALSE-INFO; a game is contained
     // within its script, D84); no registration changes that (D76).
     if of.is("drunk") {
-        // Shown their own character, the Drunk may be shown only the
-        // Townsfolk they think they are: the Drunk token tells them they are
-        // the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other answer takes them
-        // out of their belief (TB-DRUNK-BELIEF-SCOPE; the tips of
-        // en-wiki-drunk and zh-wiki-drunk on the Ravenkeeper choosing self).
+        // Shown their own character, the Drunk may be shown any Townsfolk of
+        // the script that is not another player's character, the one they
+        // think they are included; another one tells them they have become
+        // it (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK,
+        // D-rule-drunk-shown-any-townsfolk). The Drunk token would tell them
+        // they are the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other type
+        // takes them out of their belief (TB-DRUNK-BELIEF-SCOPE).
         if target.id == of.id {
-            return Ok((
-                "TB-DRUNK-BELIEF-SCOPE",
-                vec![CharacterId(String::from(of.wakes_as()))],
-            ));
+            let options = State::townsfolk_characters()
+                .into_iter()
+                .filter(|townsfolk| {
+                    !state
+                        .players
+                        .iter()
+                        .any(|p| p.id != of.id && &p.character == townsfolk)
+                })
+                .collect();
+            return Ok(("TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK", options));
         }
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
@@ -3139,6 +3147,22 @@ impl Ruleset for Tb {
             Event::Mayor(MayorEvent::MayorWon { .. }) => {}
             Event::Override(OverrideEvent::CharacterOverridden {
                 player, to, thinks, ..
+            }) if entry
+                .rules
+                .iter()
+                .any(|rule| rule.0 == "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK") =>
+            {
+                // Not an override: the Drunk was shown, for themself, another
+                // Townsfolk. Only what they think they are changes; what they
+                // did tonight stands, and the token shown was the telling, so
+                // no ShowChange is queued (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK).
+                if let Some(changed) = state.player_mut(player) {
+                    changed.character = to.clone();
+                    changed.thinks = thinks.clone().map(PerceivedCharacter);
+                }
+            }
+            Event::Override(OverrideEvent::CharacterOverridden {
+                player, to, thinks, ..
             }) => {
                 if let Some(changed) = state.player_mut(player) {
                     changed.character = to.clone();
@@ -3572,7 +3596,31 @@ impl Ruleset for Tb {
                 if rule == "TB-RAVENKEEPER-LEARNS" && poisoned(state, ravenkeeper) {
                     draft.rules.push(RuleId::new("GEN-DRUNK-POISON-FALSE-INFO"));
                 }
-                Ok(vec![draft])
+                let mut events = vec![draft];
+                // The Drunk shown, for themself, a Townsfolk other than the one
+                // they think they are now thinks they are it; still the Drunk,
+                // and the token shown was the telling, so no ShowChange
+                // (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, D101 as refined by
+                // D-rule-drunk-shown-any-townsfolk).
+                if rule == "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK" {
+                    let Some(drunk) = state.player(ravenkeeper) else {
+                        return Err(String::from(
+                            "The Ravenkeeper is not in the game. / 守鸦人不在游戏中。",
+                        ));
+                    };
+                    if drunk.thinks.as_ref().map(|t| &t.0) != Some(character) {
+                        events.push(EventDraft::new(
+                            Event::Override(OverrideEvent::CharacterOverridden {
+                                player: ravenkeeper.clone(),
+                                from: drunk.character.clone(),
+                                to: drunk.character.clone(),
+                                thinks: Some(character.clone()),
+                            }),
+                            "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK",
+                        ));
+                    }
+                }
+                Ok(events)
             }
             Prompt::Undertaker(UndertakerPrompt::UndertakerLearns {
                 undertaker,
