@@ -12,12 +12,12 @@ As of 2026-12-14, the end of stage P2.0 (`roadmap.md`). This file keeps apart fo
 | The runner's invariants: JSON round trip, the same result twice, the scenario unchanged, no verdict for an invalid tree, no issue both reached and absorbed | `apps/prop`, `fixtures` | Checked on every case | All pass |
 | Order independence of `and` and `or`, the limits, the 64-diagnostic cap, names that cannot carry a second proposition | `crates/propositions` | 7 regression tests by the implementer (`crates/propositions/tests/regression.rs`); not independent | All pass |
 | The mapper boundary: untrusted output, validation before anything is shown, declining | `crates/mapper` | 5 regression tests by the implementer; not independent | All pass |
-| The mapping benchmark is well formed and every accepted proposition validates | `apps/prop`, `bench` | `tests/mapping/`: 29 development items (123 statements) and 27 held-out items (109 statements), English and Chinese, over two vocabularies with six probe scenarios each | Passes |
-| The reference phrasebook mapper | `crates/mapper` | Scored by `cargo prop bench` | Development: 123 of 123 statements answered as expected, which is what a phrasebook built from them must do. Held-out: 0 incorrect acceptances; 73 abstentions on sentences the language can say; 20 statements of unsupported items correctly declined; 16 statements of unresolved-reference items declined as unsupported, the wrong reason |
+| The mapping benchmark is well formed and every accepted proposition validates | `apps/prop`, `bench` | `tests/mapping/`: 31 development items (128 statements) and 29 held-out items (114 statements), English and Chinese, over two vocabularies with six probe scenarios each | Passes |
+| The reference phrasebook mapper | `crates/mapper` | Scored by `cargo prop bench` | Development: 128 of 128 statements answered as expected, which is what a phrasebook built from them must do. Held-out: 0 incorrect acceptances; 78 abstentions on sentences the language can say; 20 statements of unsupported items correctly declined; 16 statements of unresolved-reference items declined as unsupported, the wrong reason |
 
 The evaluation fixtures (19 files, 294 cases) were written by a subagent from `proposition-language.md` alone, without reading or running the implementation. On their first complete run against the evaluator all 294 passed. That agreement was reached after the specification had been amended three times while the fixtures were being written (the issue fields, the design review's changes, one Chinese term); each time the author was told what had moved and worked the cases again from the text. No expectation was edited by the implementer.
 
-Expressibility on the benchmark: of the 56 items, 38 are expressible (30 with one reading, 8 ambiguous), 8 name a reference a mapper cannot bind, and 10 are outside the language, six of them for a reserved operator (`claimed` twice, `nominated`, `executed`, `ringDistance`, `clockwiseDistance`).
+Expressibility on the benchmark: of the 60 items, 42 are expressible (34 with one reading, 8 ambiguous), 8 name a reference a mapper cannot bind, and 10 are outside the language, six of them for a reserved operator (`claimed` twice, `nominated`, `executed`, `ringDistance`, `clockwiseDistance`).
 
 The phrasebook's score says nothing about how well natural language can be mapped: it knows the development sentences by heart and declines every other one. It shows that the boundary and the scoring work without a model, and that a mapper which declines is scored as abstaining, not as wrong.
 
@@ -78,6 +78,7 @@ Sentences left out of the benchmark because no convention settles how they are r
 - "Last night", "at dusk yesterday", "earlier": the author read the first two by extending C13, and left "earlier" out.
 - "Yesterday" said on day 1, and "registers as" with no determination named: declined, but as `unsupported` or as `unresolvedReference` is not said.
 - Where an undeclared fact (an unresolved reference) ends and a judgement that is no statement about the game (unsupported) begins.
+- Chinese “并不是” without “都” ("所有…并不是…"): the owner's ruling on C15 covers “都不” and “不都”, and this wording is in no item.
 - A bare "one" ("one of the Townsfolk is evil"); "N seats away" against "distance N" (Chinese “隔着三个座位” is distance 4).
 
 What the item format could not express: a different expected outcome per statement or per language; display names per language (Chinese statements use the Latin names); determinations in a vocabulary, so every "registers as" item is an unresolved reference and no probe has a misregistering player; and the item's own `now`, since a probe has one present.
