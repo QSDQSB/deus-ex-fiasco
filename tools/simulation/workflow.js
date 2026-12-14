@@ -68,7 +68,7 @@ ${SHEET}
 - slayerShot：只有当你要在白天公开宣称自己是猎手并对某人开枪时填目标号，否则 null。开枪在提名之前，按座位顺序进行。
 - speech：你的提名理由，全桌会看到（不提名可为空）。
 有效提名公开后，每名被提名者公开辩护一次。然后所有人看着全部提名、理由和辩护，一次性写下投票意向，由说书人按提名顺序执行：
-- voteFor：你存活时，如果这些玩家被提名，你会举手投票处决他们（按你的偏好排序）。
+- voteFor：你存活时，列出的每一名被提名者，你都会在对他投票时举手（与列出的顺序无关）。按提名顺序计票时，若某次投票前已有人即将被处决，说书人会先公布此前每次投票的结果，再逐一问会对这名被提名者举手的人（包括要投死人票的人）是否仍然举手。
 - onlyIfVotes：填一个玩家号 P 时，你只在 P 也对同一名被提名者举手时才举手（被提名者仍须在 voteFor 里；想只要 P 举手就跟，就把所有可能的人都写进 voteFor）。管家通常填自己的主人。不需要条件填 null。
 - deadVoteOn：你已死亡时，整局只剩一张票；填你要把这张票投给的那一名被提名者，他被提名时你才投；不投或你还活着填 null。死亡时 voteFor 和 onlyIfVotes 不起作用。
 每一步都返回 note：更新后的私人笔记（≤400字），写下你真实的判断和计划；下次你只会看到这份笔记，不会看到你之前的思考。`
@@ -114,6 +114,7 @@ const DEFEND = { type: 'object', properties: { defense: { type: 'string' }, note
 const VOTE = { type: 'object', properties: {
   voteFor: { type: 'array', items: { type: 'integer' } }, onlyIfVotes: NUM, deadVoteOn: NUM, note: { type: 'string' } },
   required: ['voteFor', 'onlyIfVotes', 'deadVoteOn', 'note'] }
+const HAND = { type: 'object', properties: { raise: { type: 'boolean' }, note: { type: 'string' } }, required: ['raise', 'note'] }
 const NIGHT = { type: 'object', properties: { choice: { type: 'string' }, note: { type: 'string' } }, required: ['choice', 'note'] }
 
 // The tiny runner: runs one command and hands back its stdout (the Workflow script itself cannot run commands).
@@ -128,7 +129,7 @@ A deterministic driver does the clerical work: \`${ST} night CHOICES\` and \`${S
 - decide: a decision that is yours. It gives decision.id, decision.text, options, answer (the exact answer JSON shape) and grimoire (the true Grimoire, tonight's choices so far). Decide as a fair, experienced Storyteller aiming for a close, fun game: false but credible information for the drunk or poisoned, how the Spy or Recluse registers, the Demon's bluffs, the Fortune Teller's Red Herring, the Mayor's redirect, the new Imp, the Spy's Grimoire (to show a drunk or poisoned Spy a false Grimoire, first run \`${ST} spyfake '<the false Grimoire>'\`, then answer False). Append the choice and why to your notebook ${DIR}/st-notes.md (read it first, so you stay consistent), then run \`${ST} answer ID 'JSON'\` (each value copied from options exactly as written there: a string such as "True" stays a string) and run the same driver command again.
 - reask: the engine refused a player's choice (or none was given). Do nothing else; return.
 - stopped: the engine stopped. Do not work around it; return, and say what it said in the summary.
-- day / night / over: the stretch is done.
+- tally / day / night / over: the stretch is done.
 A player's choice comes only from that player; never invent or change one. Avoid \`${ST} branch\`: what a player has been told cannot be unsaid.`
 const ST_OUT = { type: 'object', properties: { last: { type: 'string' }, delivery: { type: 'string' }, summary: { type: 'string' } }, required: ['last', 'delivery', 'summary'] }
 const publicRecord = () => `Public minutes of earlier days:\n${minutes.join('\n\n') || '(none)'}\nToday so far:\n${today.join('\n') || '(none)'}`
@@ -213,9 +214,20 @@ Return: last = the final night command's stdout, verbatim; delivery = the delive
   v.forEach(x => { intents[x.player] = { ...intents[x.player], voteFor: x.voteFor || [], onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn } })
   timeline.push({ who: 'players', when: `第${day}天`, whispers: w.map(x => ({ player: x.player, whispers: x.whispers })), statements: s.map(x => ({ player: x.player, replies: x.replies, statement: x.statement, note: x.note })),
     votes: Object.entries(intents).map(([p, it]) => ({ player: Number(p), ...it, speech: (byP[p] || {}).speech, defense: (df.find(x => x.player === Number(p)) || {}).defense, note: notes[p] })) })
-  const dayCmd = `${ST} day - <<'EOF'\n${JSON.stringify(intents)}\nEOF`
+  const cmd = () => `${ST} day - <<'EOF'\n${JSON.stringify(intents)}\nEOF`
+  let dayCmd = cmd()
   let d = parse(await part('runner', () => runner(dayCmd, `第${day}天·结算`, '白天')), `day ${day}`)
-  for (let tries = 0; d && d.status === 'decide' && tries < 6; tries++) {
+  for (let tries = 0; d && (d.status === 'decide' || d.status === 'tally') && tries < 12; tries++) {
+    if (d.status === 'tally') {
+      // Votes are taken one nominee at a time with hands raised in public: before this one, those who would raise a hand see the earlier votes.
+      const t = d, hs = (await part('players', () => parallel(t.ask.map(p => () => pAgent(p, `第${day}天投票进行中。今天到目前为止的提名和投票：\n${t.minutes.join('\n')}\n目前${t.block.player}号以${t.block.votes}票即将被处决。现在对${t.nominee}号投票，按你的投票意向你会对他举手${(table ? table.alive : P).includes(p) ? '' : '（用掉你的死人票）'}。你举手吗？返回 raise（true 举手，false 不举手）和 note。`, `${p}号·第${day}天对${t.nominee}号举手`, HAND, '白天'))))).filter(Boolean)
+      hs.forEach(x => { notes[x.player] = x.note; const it = intents[x.player]
+        if (!x.raise) { it.voteFor = (it.voteFor || []).filter(n => n !== t.nominee); if (it.deadVoteOn === t.nominee) it.deadVoteOn = null } })
+      timeline.push({ who: 'players', when: `第${day}天对${t.nominee}号举手`, hands: hs.map(x => ({ player: x.player, raise: x.raise, note: x.note })) })
+      dayCmd = cmd()
+      d = parse(await part('runner', () => runner(dayCmd, `第${day}天·结算`, '白天')), `day ${day}`)
+      continue
+    }
     const x = await stAgent(`the day is being resolved by this command:\n${dayCmd}\nIt stopped at a decision that is yours: ${JSON.stringify(d)}.
 Answer it as above, then run that same command again (exactly as given), and repeat until the status is not decide. Return: last = the final day command's stdout, verbatim; delivery = ''; summary (<=80 words).`, `说书人·第${day}天`, '白天')
     d = x && x.result
@@ -238,7 +250,7 @@ if (!timeline.length) {  // nobody played: nothing to audit or replay
 
 phase('复盘')
 const [audit, replay] = await part('review', () => parallel([
-  () => agent(`You are an independent rules auditor for a just-finished 12-player Blood on the Clocktower: Trouble Brewing game run by the Clocktower engine (repository ${REPO}). Read the whole game: \`curl -s 127.0.0.1:7878/api/state\` (log with every decision, input, event and cited rule ids; view; told), \`${ST} grimoire\`, \`${ST} minutes\`, the Storyteller's notebook ${DIR}/st-notes.md, and the players' day intents in this timeline: ${JSON.stringify(timeline.filter(t => t.votes || t.who === 'driver').map(t => ({ when: t.when, votes: t.votes && t.votes.map(x => ({ player: x.player, nominate: x.nominate, voteFor: x.voteFor, onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn, slayerShot: x.slayerShot })), driverLog: t.log })))}. Check every mechanical outcome against the pinned rules (specs/sources/, specs/ruleset-registry/rules/, specs/decisions.md): deaths, executions and vote counts, the information each player received (true unless drunk/poisoned or a registration applied), Spy registrations, the Butler, Virgin, Mayor, Soldier, Slayer, poisoning windows, the win. The votes were resolved by tools/simulation/st.py from the intents (a living player votes if the nominee is in voteFor, and with onlyIfVotes P only if P votes too; a dead player votes only on deadVoteOn; only players the engine lets vote): check each recorded vote matches the intents, and that no rule the engine cannot see was broken (a Butler voting without the Master). Classify each finding WRONG (cite the passage), QUESTIONABLE or COSMETIC, and say whether the fault is the engine, the grimoire app, the driver, or the Storyteller agent. Edit nothing. Return a concise Chinese report.`, { label: '规则审计', phase: '复盘', model: 'opus' }),
+  () => agent(`You are an independent rules auditor for a just-finished 12-player Blood on the Clocktower: Trouble Brewing game run by the Clocktower engine (repository ${REPO}). Read the whole game: \`curl -s 127.0.0.1:7878/api/state\` (log with every decision, input, event and cited rule ids; view; told), \`${ST} grimoire\`, \`${ST} minutes\`, the Storyteller's notebook ${DIR}/st-notes.md, and the players' day intents in this timeline: ${JSON.stringify(timeline.filter(t => t.votes || t.hands || t.who === 'driver').map(t => ({ when: t.when, hands: t.hands, votes: t.votes && t.votes.map(x => ({ player: x.player, nominate: x.nominate, voteFor: x.voteFor, onlyIfVotes: x.onlyIfVotes, deadVoteOn: x.deadVoteOn, slayerShot: x.slayerShot })), driverLog: t.log })))}. Check every mechanical outcome against the pinned rules (specs/sources/, specs/ruleset-registry/rules/, specs/decisions.md): deaths, executions and vote counts, the information each player received (true unless drunk/poisoned or a registration applied), Spy registrations, the Butler, Virgin, Mayor, Soldier, Slayer, poisoning windows, the win. The votes were resolved by tools/simulation/st.py from the intents (a living player votes if the nominee is in voteFor, and with onlyIfVotes P only if P votes too; a dead player votes only on deadVoteOn; only players the engine lets vote; a player asked mid-vote (hands) who answered raise=false does not vote on that nominee): check each recorded vote matches the intents, and that no rule the engine cannot see was broken (a Butler voting without the Master). Classify each finding WRONG (cite the passage), QUESTIONABLE or COSMETIC, and say whether the fault is the engine, the grimoire app, the driver, or the Storyteller agent. Edit nothing. Return a concise Chinese report.`, { label: '规则审计', phase: '复盘', model: 'opus' }),
   () => agent(`为刚结束的一局12人《血染钟楼·暗流涌动》写一份完整复盘（中文 Markdown），写入 ${DIR}/replay.md，然后返回一段≤150字的摘要。
 材料：魔典真相 \`${ST} grimoire\` 和 ${DIR}/setup.json；完整引擎记录 \`curl -s 127.0.0.1:7878/api/state\`（log 里每个决定、输入、事件及引用的规则；view.told 是每位玩家被私下告知的信息）；每天的公开纪要 \`${ST} minutes\`；说书人笔记 ${DIR}/st-notes.md；以及下面的流程记录（含每天的私聊、发言、提名投票意向、夜间选择和每位玩家的私人笔记）。
 结构：1) 角色分配（真实角色、酒鬼以为的角色、阵营、座位图）；2) 逐夜逐日：说书人的选择和原因；每位玩家被告知了什么、真相是什么（中毒/醉酒/间谍登记造成的假信息要标出）；私聊（谁对谁说了什么，谁在撒谎）、发言要点、提名、投票、处决和死亡；3) 每位玩家的视角弧线：他们相信什么、怎么推理、哪里对哪里错，邪恶方如何伪装（用他们的笔记）；4) 胜负的关键转折点；5) 对引擎和魔典本身的观察（任何拒绝、停止、覆盖、回退）；6) 保真度检查（这局模拟像不像真人对局，逐条回答并举出处）：邪恶方有没有私下协作？间谍有没有把魔典信息传给恶魔？一共说了多少次谎、其中多少被识破？善良玩家有没有在多个可能的世界之间推理？有没有人根据他不可能知道的信息行动（对照他当时被告知的内容）？尽量完整，宁长勿漏，但不要编造材料里没有的东西。

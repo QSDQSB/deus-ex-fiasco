@@ -17,7 +17,7 @@ The deterministic driver (each prints one JSON object; JSON arguments may be '-'
   st.py asks                answer clerical steps, deliver, then list who is woken tonight to choose (asks in Chinese)
   st.py night CHOICES       run the night with the players' choices {"3": [7], "9": [1, 2]}; stops at
                             {status: decide|reask|day|over|stopped}
-  st.py day INTENTS         resolve the day from the players' intents (README); stops at {status: night|decide|over|stopped}
+  st.py day INTENTS         resolve the day from the players' intents (README); stops at {status: night|decide|tally|over|stopped}
   st.py minutes             the public minutes of every day so far, engine boilerplate dropped
   st.py deal SEED           write a random legal 12-player setup.json from SEED (the same seed, the same setup)
   st.py selftest            check the vote resolution, the table and deal (no server needed)
@@ -132,9 +132,18 @@ def render(ev, cz):
         for k in path.split("."): x = x.get(k) if isinstance(x, dict) else None
         return fmt(x, cz, path.split(".")[-1]) if x is not None else "—"
     return re.sub(r"\{([\w.]+)\}", lambda m: get(m.group(1)), t["zh"])
-def grimoire_text(s, cz):
-    """The whole Grimoire as it stands: what a Spy who looks sees (TB-SPY-SEES-GRIMOIRE)."""
-    stz = S.get("statuses", {})
+# Reminder tokens an information character's ability leaves in the Grimoire: (whose token, marked token, wrong token).
+TOKENS = {"WasherwomanShown": ("washerwoman", "镇民", "错误"), "LibrarianShown": ("librarian", "外来者", "错误"),
+          "InvestigatorShown": ("investigator", "爪牙", "错误")}
+def grimoire_text(s, cz, for_player=False):
+    """The whole Grimoire as it stands. for_player: what a Spy who looks sees (TB-SPY-SEES-GRIMOIRE), only character and
+    reminder tokens; otherwise also tonight's choices so far, which are the Storyteller's record, not tokens."""
+    stz = S.get("statuses", {}); marks = {}
+    for t in s["view"].get("told", []):
+        ev = t["event"]; tok = TOKENS.get(ev.get("type"))
+        if tok and isinstance(ev.get("shown"), dict):
+            for k, label in (("marked", tok[1]), ("wrong", tok[2])):
+                marks.setdefault(ev["shown"][k], []).append(f"{cz.get(tok[0], tok[0])}提示：{label}")
     lines = []
     for p in s["view"]["players"]:
         bits = [f"{p['player'][1:]}号：{cz.get(p['character'], p['character'])}（{fmt(p['alignment'], cz)}，{fmt(p['life'], cz)}）"]
@@ -142,9 +151,11 @@ def grimoire_text(s, cz):
         for x in p.get("statuses", []):
             name = stz.get(x["kind"], {}).get("zh", x["kind"])
             bits.append(name + (f"（来自{x['by'][1:]}号{cz.get(x.get('character'), '')}）" if x.get("by") else ""))
+        bits += marks.get(p["player"], [])
         lines.append("，".join(bits))
     bluffs = [e["event"]["bluffs"] for e in s["log"] if e["kind"] == "event" and e["event"].get("type") == "DemonInfoShown"]
     if bluffs: lines.append("恶魔的伪装角色：" + fmt(bluffs[-1], cz))
+    if for_player: return "\n".join(lines)
     tonight, seen = [], False
     for e in s["log"]:
         if e["kind"] != "event": continue
@@ -341,6 +352,8 @@ def night(choices):
         decide(s, d)
 def day(intents):
     """Resolve the day: Slayer shots in seat order, then nominations from a seat that rotates with the day, votes from the intents.
+    Before a vote while someone is about to die, stops once at {status: tally} so those who would raise a hand on that nominee
+    can decide having seen the earlier votes, as at a real table; run it again with their answers in the intents.
     Safe to run again after a decide stop: what was already tried today is kept in day_state.json."""
     intents = {str(k): v for k, v in intents.items()}
     path = f"{D}/day_state.json"; ds = json.load(open(path)) if os.path.exists(path) else {}
@@ -350,7 +363,7 @@ def day(intents):
         if d is None: stop(s)
         t = d["prompt"]["type"]; n = len(s["players"])
         if v["phase"]["kind"] == "Day" and ds.get("day") != v["phase"]["number"]:
-            ds = {"day": v["phase"]["number"], "shot": [], "tried": [], "log": []}; save()
+            ds = {"day": v["phase"]["number"], "shot": [], "tried": [], "log": [], "asked": []}; save()
         dn = ds.get("day"); log = ds.get("log", [])
         if t == "CloseEyes":
             clerical(s, d)
@@ -383,11 +396,19 @@ def day(intents):
             log.append({"nominator": int(k), "nominee": intents[k]["nominate"], "refused": why}); save()
             continue
         if t == "RecordVote":
-            p = d["prompt"]; alive = {x["player"] for x in v["players"] if x["life"] == "Alive"}
-            voters = resolve_voters(int(p["nominee"][1:]), p["may_vote"], alive, intents)
+            p = d["prompt"]; alive = {x["player"] for x in v["players"] if x["life"] == "Alive"}; nominee = int(p["nominee"][1:])
+            if v.get("block") and nominee not in ds.setdefault("asked", []):
+                it = lambda x: intents.get(x[1:]) or {}
+                ask = [int(x[1:]) for x in p["may_vote"]
+                       if (nominee in (it(x).get("voteFor") or []) if x in alive else it(x).get("deadVoteOn") == nominee)]
+                if ask:
+                    ds["asked"].append(nominee); save()
+                    emit({"status": "tally", "nominee": nominee, "block": {"player": int(v["block"]["player"][1:]), "votes": v["block"]["votes"]},
+                          "minutes": minutes(s).get(str(dn), []), "ask": ask})
+            voters = resolve_voters(nominee, p["may_vote"], alive, intents)
             why = submit(s, d, {"type": "Voted", "voters": voters})
             if why: stop(s, why, d)
-            log.append({"votesOn": int(p["nominee"][1:]), "voters": [int(x[1:]) for x in voters]}); save()
+            log.append({"votesOn": nominee, "voters": [int(x[1:]) for x in voters]}); save()
             continue
         decide(s, d)
 a = sys.argv[1:]
@@ -401,7 +422,7 @@ elif a[0] == "answer":
     if d and d["prompt"].get("type") == "ShowSpyGrimoire":
         # The Grimoire as it stands at the moment the Spy looks; kept only if the engine accepts the answer.
         fake = open(f"{D}/spy_fake.txt").read() if os.path.exists(f"{D}/spy_fake.txt") else None
-        snap = grimoire_text(s, names(s)) if json.loads(a[2]).get("shown") == "True" else (fake or "（说书人给你看了一份魔典，内容未记录）")
+        snap = grimoire_text(s, names(s), for_player=True) if json.loads(a[2]).get("shown") == "True" else (fake or "（说书人给你看了一份魔典，内容未记录）")
     post("/api/answer", {"decision": int(a[1]), "stateVersion": s["stateVersion"], "answer": json.loads(a[2])})
     if any(x["id"] == int(a[1]) for x in st()["pending"]):
         print(f"REFUSED: decision {a[1]} is still pending; the engine did not accept this answer")
