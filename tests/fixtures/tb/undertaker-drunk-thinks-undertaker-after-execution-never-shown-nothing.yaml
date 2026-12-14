@@ -1,0 +1,158 @@
+id: tb.undertaker.drunk-thinks-undertaker-after-execution-never-shown-nothing
+title: After a death by execution, the Drunk who thinks they are the Undertaker is offered every character of the script; showing nothing is refused, the true token is accepted
+ruleset: tb
+rules: [TB-UNDERTAKER-DRUNK-AFTER-EXECUTION, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    TB-UNDERTAKER-DRUNK-AFTER-EXECUTION (as on claude/m1c-finish),
+    TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO and TB-DRUNK-BELIEF-SCOPE,
+    the decisions D-rule-undertaker-never-shown-nothing, D104, D98, D95, D84 and
+    D4, specs/yes-but-dont.md, the pinned passages and the vocabulary; no
+    implementation code was read and the engine was not run. Six players
+    (3/1/1/1, D75): p1 the Drunk, who thinks they are the Undertaker (no player
+    is the Undertaker), p2 Virgin, p3 Soldier, p4 Imp, p5 Scarlet Woman, p6
+    Slayer. Nobody acts on night 1 (six players get no Minion or Demon info;
+    the Undertaker acts "Each night except the first"). Day 1: p2 nominates
+    p3; p1, p2 and p4 vote (3, half of 6); p3 is executed and dies. Night 2:
+    the Imp kills p2, a night death not learned by the Undertaker. At the
+    Undertaker's place the Drunk wakes and is asked with the Undertaker's
+    prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK; en-wiki-drunk How to Run, "If that
+    character would wake to act at night, the Drunk wakes to act"; vocabulary
+    drunk.rs), about p3, who died by execution today (en-wiki-undertaker How to
+    Run). TB-DRUNK-FALSE-INFO offers every answer of the Undertaker's form, a
+    character token, true or false, limited to the script by D84: the 22
+    characters of en-wiki-script-tb. The entry's timing names the Drunk who
+    thinks they are the Undertaker (D95: the Drunk's drunkenness is the Drunk
+    itself), and D-rule-undertaker-never-shown-nothing (the owner, 2026-12-14,
+    YBD under D104 test (2), refining D98 and D104) removes showing nothing,
+    refused as INVALID_INPUT (D104). D4: a choice is pending even though the
+    Drunk's ability has no effect. The true token, the Soldier, is permitted
+    ("Showing any character of the script, true or false") and is accepted and
+    recorded as shown for p3. Dawn then announces p2's death; four alive with
+    the Imp, no win.
+assumptions:
+  - "`players` is the seating; nothing here depends on direction."
+  - "Six players with three Townsfolk, one Outsider (the Drunk), one Minion and one Demon is an accepted setup (D75), as in tb.undertaker.drunk-thinks-undertaker-nobody-executed-shown-nothing; the Virgin, Soldier and Slayer have no night entry, the Scarlet Woman's only for her triggered ability; p3 is not the Virgin, so the nomination triggers nothing."
+  - "The order of `options` is not fixed by any source or decision. It is written in ascending character id, the order other tb fixtures use for character options; if the engine offers the same 22 in another order, this assertion fails on order alone."
+  - "TB-DRUNK-BELIEF-SCOPE forbids telling the Drunk anything that would have them think they are not a Townsfolk. Showing a token for another player (the Drunk's token included) is read as not doing so, so all 22 characters are offered. A reviewer should confirm; if the Drunk's own token were to be excluded, the owner should rule."
+  - "The decision's kind and the rule ids cited by the decision and by UndertakerShown are not asserted; the decision is selected by its prompt. Died and DeathAnnounced are matched without their rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: soldier, p4: imp, p5: scarletwoman, p6: slayer }
+  drunk: [{ player: p1, townsfolk: undertaker }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p3 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p3 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p3, voters: [p1, p2, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p3, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: p3 dies by execution today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p3 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: ExecutionAnnounced, player: p3, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Imp kills p2; the Drunk is then woken as the Undertaker about p3 and offered every character of the script.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - prompt:
+            type: UndertakerLearns
+            undertaker: p1
+            executed: p3
+            options: [baron, butler, chef, drunk, empath, fortuneteller, imp, investigator, librarian, mayor, monk, poisoner, ravenkeeper, recluse, saint, scarletwoman, slayer, soldier, spy, undertaker, virgin, washerwoman]
+  - note: Showing nothing is refused (D-rule-undertaker-never-shown-nothing).
+    input:
+      decision: { prompt: { type: UndertakerLearns, undertaker: p1 } }
+      answer: { type: UndertakerShownNothing }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The true token is accepted.
+    input:
+      decision: { prompt: { type: UndertakerLearns, undertaker: p1 } }
+      answer: { type: UndertakerShown, character: soldier }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: UndertakerShown, undertaker: p1, executed: p3, character: soldier }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }
