@@ -1,0 +1,182 @@
+id: tb.exec-threshold-at-tally-revival-keeps-about-to-die-and-executed
+title: A nominee about to die with 2 of 4 alive stays about to die after a revival makes 5 alive, and is executed at the close
+ruleset: tb
+rules: [GEN-EXEC-THRESHOLD-CHANGES-MID-DAY]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the house rule
+    GEN-EXEC-THRESHOLD-CHANGES-MID-DAY and its decision
+    D-rule-threshold-counted-at-tally ("Each vote is judged once, against half
+    the players alive when that vote is tallied; a player who dies or is
+    revived later that day does not make an earlier nominee about to die, nor
+    does it stop one who already is. ... The engine no longer stops for
+    this."), with GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-AT-CLOSE, GEN-EXEC-KILLS,
+    GEN-EXEC-ANNOUNCED, GEN-EXEC-ENDS-DAY, GEN-OVERRIDE-SET-LIFE and the
+    vocabulary; also D38 and D93 (overrides), D61 (seating) and D71 (one day
+    decision). No implementation code was read and the engine was not run.
+    Five players (3/0/1/1): p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman,
+    p5 Imp. Nights 1 and 2 and day 1 as in tb.override.act-revived-player-killed-by-imp:
+    the Imp kills p2 on night 2, so day 2 starts with four alive. p3 nominates
+    p1 and p3 and p4 vote: 2 votes, and half of four alive is 2, so p1 is about
+    to die with 2 (GEN-EXEC-ABOUT-TO-DIE, en-wiki-glossary, Execution, "votes
+    equal to at least half the number of alive players"). The Storyteller then
+    makes p2 alive again by override (GEN-OVERRIDE-SET-LIFE: Revived, citing no
+    rule, nothing else follows). Five are alive and half of them, rounded up,
+    is now 3; but p1's vote was judged when it was tallied, so p1 stays about
+    to die (entry, required: "that judgement stands for the rest of the day";
+    forbidden: "stopping the player about to die from being so, because a
+    player died or was revived after that vote was tallied"), no
+    NoLongerAboutToDie is committed, and the engine neither stops nor asks
+    (entry, required, fourth bullet). The call for nominations is asked again
+    with p2, alive and not yet a nominator today, among the nominators. At the
+    close p1 is the player about to die and is executed (GEN-EXEC-AT-CLOSE),
+    dies (GEN-EXEC-KILLS; the Soldier is safe only from the Demon), the
+    execution is announced and day 2 ends (GEN-EXEC-ENDS-DAY). Four remain
+    alive and the Imp lives, so nobody wins.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Nights 1 and 2 and day 1 are as in tb.override.act-revived-player-killed-by-imp; Died and DeathAnnounced are matched without their rules."
+  - "NominationsOpen lists the alive players who have not nominated today as nominators, and every player not yet nominated today, alive or dead, as nominees, in seat order (GEN-NOM-ONCE-EACH, GEN-DEATH-CANNOT-NOMINATE); a player revived by day who has not nominated is a nominator again. RecordVote lists every alive player and every dead player with a vote token, in seat order."
+  - "After the override every pending decision is withdrawn and asked again (GEN-OVERRIDE-ACT), so the same NominationsOpen prompt with fresh lists is pending."
+  - "The view's `votes_needed` is half the players alive now, rounded up (common.rs), so it reads 3 after the revival while `block` still holds p1 with 2."
+  - "Events before the revival cite the rule their vocabulary doc comment names, as the executions fixtures assume. The close's events cite those rules as in tb.executions-about-to-die-executed-dies-and-day-ends."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills p2; day 2 starts with four alive.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+      view: { alive: 4, votes_needed: 2, block: null }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1, may_vote: [p1, p2, p3, p4, p5] } }
+  - note: Two votes with four alive meet the threshold; p1 is about to die.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p3, p4], votes: 2, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 2 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p4, p5], nominees: [p2, p3, p4, p5] } }
+      view: { alive: 4, votes_needed: 2, block: { player: p1, votes: 2 } }
+  - note: p2 is revived; five are alive, but p1's vote was judged at its tally and p1 stays about to die, with no stop and no question.
+    override:
+      reason: The Storyteller rules that p2 is alive again.
+      change: { type: SetLife, player: p2, life: Alive }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Revived, player: p2 }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p4, p5], nominees: [p2, p3, p4, p5] } }
+      view:
+        alive: 5
+        votes_needed: 3
+        block: { player: p1, votes: 2 }
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: At the close p1, still about to die, is executed and dies; the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
