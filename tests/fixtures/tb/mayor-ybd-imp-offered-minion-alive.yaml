@@ -1,0 +1,131 @@
+id: tb.mayor.ybd-imp-offered-minion-alive
+title: With a Minion alive to become the Imp, the Imp's attack on the Mayor still offers the Imp as the substitute; chosen, the Imp dies and a Minion is asked for
+ruleset: tb
+rules: [TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, TB-MAYOR-REDIRECT, TB-MAYOR-SUBSTITUTE, TB-IMP-SELF-KILL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D105) and the vocabulary; no implementation code
+    was read and the engine was not run. The contrast to
+    tb.mayor.ybd-imp-not-offered-no-minion-alive: the same five players (p1
+    Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman), but on day 1 p3
+    nominates the Soldier p2, p3, p4 and p5 vote (three of five, needed 3), and
+    p2 is executed and dies, so the Scarlet Woman is still alive. Night 2: the
+    Imp attacks the sober, healthy, unprotected Mayor with four alive; the
+    Storyteller is asked (TB-MAYOR-REDIRECT). The Mayor's own death would leave
+    three alive: no win. The Imp's death as substitute would be a self-kill
+    (TB-MAYOR-SUBSTITUTE) with a Minion alive, who becomes the Imp
+    (TB-IMP-SELF-KILL), so the Demon is not dead and nobody wins either. D105:
+    "Substitutes who cannot die of the attack ..., and the Imp while a Minion
+    is alive to become the Imp (TB-IMP-SELF-KILL), are still offered"
+    (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, required, second bullet). So the
+    options are every other player, p2 (dead) to p5, the Imp included, as
+    under TB-MAYOR-REDIRECT. The Storyteller chooses p4: the redirection is
+    recorded, p4 dies of their own attack, and with four alive before the
+    death the Scarlet Woman's five-or-more rule does not apply, so the Imp's
+    rule asks which alive Minion becomes the Imp, p5 the only option (as in
+    tb.scarletwoman.imp-self-kill-four-alive-imp-rule-applies). The fixture
+    stops at that decision, as tb.mayor.substitute-is-the-imp-self-kill does.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). The nominee p2 sits just before the voters p3, p4, p5, so they are in both seat order and the order of the count."
+  - "RecordVote and NominationsOpen are matched without their player lists where the order of those lists would be an assumption."
+  - MayorWouldDie cites TB-MAYOR-REDIRECT; its kind is not asserted; its options are in seat order. ChooseNewImp is a StorytellerDecision citing TB-IMP-SELF-KILL. Died is matched without its rules.
+  - "Order: MayorDeathRedirected, then the Imp's Died, then the pending choice of the new Imp, as in tb.mayor.substitute-is-the-imp-self-kill."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p4, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p4, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: A good player is executed; the Scarlet Woman stays alive.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: A Minion is alive to become the Imp, so the Imp's death would win nothing and the Imp is offered (D105).
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+  - note: The Imp dies in the Mayor's place, as if the Imp had chosen themself; the Scarlet Woman is asked for under the Imp's rule.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p1, substitute: p4 }, rules: [TB-MAYOR-REDIRECT] }
+        - { event: { type: Died, player: p4 } }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p4, options: [p5] } }

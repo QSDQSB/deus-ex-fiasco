@@ -1,0 +1,83 @@
+id: tb.washerwoman-ybd-only-townsfolk-still-marked-herself
+title: A sober Washerwoman who is the only Townsfolk is still offered and marked TOWNSFOLK herself, with another player WRONG; herself as WRONG is refused
+ruleset: tb
+rules: [TB-WASHERWOMAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-NEVER-NONE, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.washerwoman-only-townsfolk-shown-herself, the extreme case of
+    en-inferred-washerwoman washerwoman.1 (zh-wiki-washerwoman 规则细节, first
+    bullet, "洗衣妇会得知自己与任意一名玩家之中有洗衣妇"): five players with the Baron,
+    p1 Washerwoman, p2 the Drunk who thinks they are the Empath, p3 Baron, p4
+    Saint, p5 Imp, so p1 is the only Townsfolk and nobody can register as one.
+    Dusk (D70), no Minion or Demon info at five; the Washerwoman first, then
+    the Drunk as the Empath (zh-wiki-night-order, D26). D108 (the owner,
+    2026-12-13): the holder is never one of the two players, "The one
+    exception is a sober Washerwoman who is the only Townsfolk:
+    TB-WASHERWOMAN-NEVER-NONE requires that she be shown herself as the
+    Washerwoman, and a YBD never removes a required outcome (D104)".
+    TB-WASHERWOMAN-YBD-NOT-IN-PAIR, required: she "is still marked TOWNSFOLK
+    herself, and the WRONG player is another player". So the options are
+    still exactly p1 as the Washerwoman (a pending decision, D4), and p1
+    marked as the Washerwoman with p5 WRONG is accepted. Refused: herself as
+    both (two different players, TB-WASHERWOMAN-LEARNS), and herself as WRONG
+    with p3 marked as the Washerwoman. The exception covers her as marked
+    only, so the second is refused by D108 as well; it is also refused by
+    TB-WASHERWOMAN-LEARNS, since p3 is not a Townsfolk, so it is no separate
+    evidence for the YBD. Then the Drunk is woken as the Empath.
+assumptions:
+  - The setup is accepted, as in tb.washerwoman-only-townsfolk-shown-herself (the Baron's adjustment of 3/0/1/1 to 1/2/1/1).
+  - The rule ids cited by the Washerwoman's decision and event, and the decision kind, are not asserted.
+  - The Drunk's Empath prompt is asserted only by type and player.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: drunk, p3: baron, p4: saint, p5: imp }
+  drunk: [{ player: p2, townsfolk: empath }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The only Townsfolk is still offered as marked (D108's exception).
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options:
+              - { marked: p1, characters: [washerwoman] }
+  - note: Herself as WRONG; the exception does not reach WRONG (D108).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p1, character: washerwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Herself as both.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p1, character: washerwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Herself as the Washerwoman, the Imp WRONG; then the Drunk, woken as the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p5, character: washerwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p1, wrong: p5, character: washerwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }

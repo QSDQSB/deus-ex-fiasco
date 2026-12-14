@@ -375,9 +375,16 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
             "Fewer than three players: which pairs are neighbours is not settled. / 玩家少于三名：相邻关系无法确定。",
         );
     }
-    // Every number of pairs a table of this size could hold, for false
-    // information; the sources bound it no further ("0, 1, 2, etc.").
-    let every = || (0..=u8::try_from(count).unwrap_or(u8::MAX)).collect();
+    // False information: every number a working Chef could get at a table of
+    // this size, never one that tells them they are drunk or poisoned
+    // (TB-CHEF-YBD-POSSIBLE-NUMBER, D106).
+    let Some(most) = State::most_chef_pairs(count) else {
+        return unsupported(
+            Some("TB-CHEF-YBD-POSSIBLE-NUMBER"),
+            "No setup counts for this number of players. / 该人数没有开局配置。",
+        );
+    };
+    let every = || (0..=most).collect();
     if chef.is("drunk") {
         return storyteller("TB-DRUNK-FALSE-INFO", prompt(every()));
     }
@@ -621,58 +628,45 @@ fn one_of_two_options(
     }
 }
 
-/// Any player may be marked, as any of `characters`: a drunk or poisoned
-/// `taker`'s information. The Drunk's own seat is never offered with a
-/// character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+/// Any player but the holder may be marked, as any of `characters`: a drunk
+/// or poisoned player's information, the Drunk's included (D108, which also
+/// covers D99's Drunk's own seat).
 fn any_one_of_two(
     state: &State,
-    taker: &PlayerState,
+    holder: &PlayerState,
     characters: Vec<CharacterId>,
 ) -> Vec<OneOfTwoOption> {
     state
         .players
         .iter()
+        .filter(|p| p.id != holder.id)
         .map(|p| OneOfTwoOption {
             marked: p.id.clone(),
-            characters: characters
-                .iter()
-                .filter(|c| !drunk_own_seat_beside(taker, &p.id, c))
-                .cloned()
-                .collect(),
+            characters: characters.clone(),
         })
-        .filter(|option| !option.characters.is_empty())
         .collect()
 }
 
-/// Whether `seat` shown with `character` to `taker` pairs the Drunk's own
-/// seat with a character that is not a Townsfolk, which is never offered,
-/// true information included (TB-DRUNK-BELIEF-SCOPE, house rule D99).
-fn drunk_own_seat_beside(taker: &PlayerState, seat: &PlayerId, character: &CharacterId) -> bool {
-    taker.is("drunk") && &taker.id == seat && !is_townsfolk(character)
-}
-
 /// `shown` marks a player `options` allows, as a character allowed for them,
-/// and another player of the game as WRONG.
+/// and another player of the game, never the `holder`, as WRONG
+/// (TB-INVESTIGATOR-YBD-NOT-IN-PAIR and its Librarian and Washerwoman twins,
+/// D108).
 fn check_one_of_two(
     state: &State,
-    taker: &PlayerId,
+    holder: &PlayerId,
     options: &[OneOfTwoOption],
     shown: &OneOfTwo,
 ) -> Result<(), String> {
     let allowed = options.iter().any(|option| {
         option.marked == shown.marked && option.characters.contains(&shown.character)
     });
-    if !allowed || shown.marked == shown.wrong || state.player(&shown.wrong).is_none() {
-        return Err(String::from(
-            "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
-        ));
-    }
-    if state
-        .player(taker)
-        .is_some_and(|t| drunk_own_seat_beside(t, &shown.wrong, &shown.character))
+    if !allowed
+        || shown.marked == shown.wrong
+        || &shown.wrong == holder
+        || state.player(&shown.wrong).is_none()
     {
         return Err(String::from(
-            "The Drunk is not shown their own seat beside a character that is not a Townsfolk (TB-DRUNK-BELIEF-SCOPE, house rule D99). / 不向酒鬼展示其本人座位与非镇民角色的组合（TB-DRUNK-BELIEF-SCOPE，房规 D99）。",
+            "Show a player who may be marked with a character they may be shown as, and one other player. / 须展示一名可被标记的玩家及其可被展示的角色，以及另一名玩家。",
         ));
     }
     Ok(())
@@ -707,9 +701,15 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
     match one_of_two_options(state, washerwoman, "washerwoman", is_townsfolk, |p| {
         p.is("spy")
     }) {
-        // Never empty while she is a sober Townsfolk herself
-        // (TB-WASHERWOMAN-NEVER-NONE).
-        Ok(options) => storyteller("TB-WASHERWOMAN-LEARNS", prompt(options)),
+        // Never herself (TB-WASHERWOMAN-YBD-NOT-IN-PAIR, D108), unless she
+        // is the only Townsfolk: never empty while she is a sober Townsfolk
+        // herself (TB-WASHERWOMAN-NEVER-NONE).
+        Ok(mut options) => {
+            if options.iter().any(|o| o.marked != washerwoman.id) {
+                options.retain(|o| o.marked != washerwoman.id);
+            }
+            storyteller("TB-WASHERWOMAN-LEARNS", prompt(options))
+        }
         Err(asks) => asks,
     }
 }
@@ -1070,7 +1070,7 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
                 mayor: target.id.clone(),
                 options: every_player(state)
                     .into_iter()
-                    .filter(|p| p != &target.id)
+                    .filter(|p| p != &target.id && !decides_game(state, target, imp, p))
                     .collect(),
             }),
         ));
@@ -1086,6 +1086,39 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
             Err(stop) => stop,
         },
     )
+}
+
+/// Whether `substitute`'s death of the Imp's attack, in the Mayor's place,
+/// would make a team win that the Mayor's own death would not
+/// (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, D105). A substitute who cannot die of
+/// it (TB-MAYOR-REDIRECT-CANNOT-DIE) decides nothing.
+fn decides_game(
+    state: &State,
+    mayor: &PlayerState,
+    imp: &PlayerState,
+    substitute: &PlayerId,
+) -> bool {
+    let winner = |player: &PlayerState, self_kill: bool| {
+        died(state, player, "TB-IMP-KILLS", self_kill)
+            .ok()
+            .and_then(|(events, _)| {
+                events.into_iter().find_map(|e| {
+                    if let Event::GameEnd(GameEndEvent::GameWon { team }) = e.event {
+                        Some(team)
+                    } else {
+                        None
+                    }
+                })
+            })
+    };
+    let Some(sub) = state.player(substitute) else {
+        return false;
+    };
+    if sub.life == Life::Dead || (sub.is("soldier") && !sub.is_poisoned()) || sub.is_protected() {
+        return false;
+    }
+    let won = winner(sub, sub.id == imp.id);
+    won.is_some() && won != winner(mayor, false)
 }
 
 /// The Imp's attack this night as (Imp, target), the target being the
@@ -4038,7 +4071,7 @@ mod tests {
     }
 
     #[test]
-    fn the_drunk_is_never_offered_their_own_seat_beside_a_non_townsfolk() {
+    fn the_drunk_is_never_offered_their_own_seat() {
         let p = |i: usize| PlayerId(alloc::format!("p{i}"));
         let shown = |wrong: usize, character: &str| OneOfTwo {
             marked: p(1),
@@ -4059,7 +4092,7 @@ mod tests {
         assert_eq!(options.len(), 4);
         assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "saint")).is_err());
         assert!(check_one_of_two(&state, &p(0), &options, &shown(2, "saint")).is_ok());
-        // Townsfolk beside their own seat stay: the Washerwoman is unaffected.
+        // Nor beside a Townsfolk: D108 supersedes D99's Washerwoman exception.
         let Some(state) = game(
             ["drunk", "saint", "empath", "baron", "imp"],
             Some("washerwoman"),
@@ -4070,8 +4103,9 @@ mod tests {
             return;
         };
         let options = any_one_of_two(&state, drunk, State::townsfolk_characters());
-        assert_eq!(options.len(), 5);
-        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "monk")).is_ok());
+        assert!(options.iter().all(|o| o.marked != p(0)));
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "monk")).is_err());
+        assert!(check_one_of_two(&state, &p(0), &options, &shown(2, "monk")).is_ok());
     }
 
     #[test]

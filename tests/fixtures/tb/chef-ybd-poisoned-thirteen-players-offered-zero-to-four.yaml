@@ -1,0 +1,113 @@
+id: tb.chef-ybd-poisoned-thirteen-players-offered-zero-to-four
+title: At thirteen players a poisoned Chef is offered exactly 0 to 4; 5 is refused and 4 is accepted
+ruleset: tb
+rules: [TB-CHEF-YBD-POSSIBLE-NUMBER, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
+    was read and the engine was not run. Thirteen players with the Baron:
+    GEN-SETUP-TYPE-COUNTS gives 9/0/3/1 at thirteen, and the Baron's two
+    extra Outsiders make it 7/2/3/1 (TB-BARON-PLUS-TWO-OUTSIDERS, as in
+    tb.chef-ybd-poisoned-ten-players-offered-zero-to-three). Seats 1 to 13:
+    p01 Poisoner, p02 Chef, p03 Mayor, p04 Soldier, p05 Baron, p06 Slayer,
+    p07 Imp, p08 Virgin, p09 Saint, p10 Ravenkeeper, p11 Scarlet Woman, p12
+    Monk, p13 the Drunk who thinks they are the Undertaker. First night
+    (zh-wiki-night-order, 首个夜晚, D26): dusk, Minion info and Demon info
+    (seven or more players), the Poisoner, the Chef; nobody else here wakes
+    on the first night. The Poisoner chooses the Chef, who is poisoned.
+    D106 / TB-CHEF-YBD-POSSIBLE-NUMBER: the bound is one less than the most
+    players who could register as evil, "the Minions and Demons of
+    GEN-SETUP-TYPE-COUNTS plus one for a Recluse"; at thirteen that is 3 + 1
+    + 1 = 5, so 0 to 4 ("0 to 4 at 13 to 15"), and a larger number is
+    refused (INVALID_INPUT). The bound "holds whether or not a Baron, a
+    Recluse or a Spy is in play" (interactions); here a Baron is in play and
+    no Recluse or Spy. So ChefLearns offers exactly [0, 1, 2, 3, 4] and 5 is
+    refused. The true count is 0 (the evil p01, p05, p07, p11 have no evil
+    neighbour). The Storyteller shows 4, the bound itself, which is accepted
+    and recorded; dawn follows with nobody dead.
+assumptions:
+  - "The thirteen-player setup with the Baron (7 Townsfolk, 2 Outsiders, 3 Minions, 1 Demon) and the Drunk thinking they are a Townsfolk not in play is accepted, as the ten-player Baron setup is in tb.chef-ybd-poisoned-ten-players-offered-zero-to-three."
+  - "Player ids p01 to p13 sort in seat order; the minion lists of the Minion and Demon info are in seat order."
+  - "The opening steps (ShowMinionInfo, ShowDemonInfo with three not-in-play good bluffs, the Poisoner's options of every player) are written as in tb.chef-ybd-poisoned-ten-players-offered-zero-to-three; kinds and cited rules of those decisions and events are not asserted."
+  - "The Baron, Scarlet Woman, Imp, Mayor, Soldier, Slayer, Virgin, Saint, Ravenkeeper, Monk and the Drunk as Undertaker do not wake on the first night (none is in the first-night list of zh-wiki-night-order)."
+  - "The options are listed in increasing order."
+players:
+  - { id: p01, seat: 1, name: p01 }
+  - { id: p02, seat: 2, name: p02 }
+  - { id: p03, seat: 3, name: p03 }
+  - { id: p04, seat: 4, name: p04 }
+  - { id: p05, seat: 5, name: p05 }
+  - { id: p06, seat: 6, name: p06 }
+  - { id: p07, seat: 7, name: p07 }
+  - { id: p08, seat: 8, name: p08 }
+  - { id: p09, seat: 9, name: p09 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+  - { id: p13, seat: 13, name: p13 }
+setup:
+  characters: { p01: poisoner, p02: chef, p03: mayor, p04: soldier, p05: baron, p06: slayer, p07: imp, p08: virgin, p09: saint, p10: ravenkeeper, p11: scarletwoman, p12: monk, p13: drunk }
+  drunk: [{ player: p13, townsfolk: undertaker }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ShowMinionInfo, minions: [p01, p05, p11], demon: p07 }
+  - input:
+      decision: { prompt: { type: ShowMinionInfo } }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: MinionInfoShown, minions: [p01, p05, p11], demon: p07 }
+      pending:
+        - prompt: { type: ShowDemonInfo, demon: p07, minions: [p01, p05, p11] }
+  - input:
+      decision: { prompt: { type: ShowDemonInfo } }
+      answer: { type: DemonInfoShown, bluffs: [washerwoman, librarian, investigator] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DemonInfoShown, demon: p07, minions: [p01, p05, p11], bluffs: [washerwoman, librarian, investigator] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p01, options: [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10, p11, p12, p13] } }
+  - note: The Chef is poisoned.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p02 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p01, target: p02 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p02, options: [0, 1, 2, 3, 4] }
+  - note: No working Chef at thirteen players can get 5 (D106).
+    input:
+      decision: { prompt: { type: ChefLearns } }
+      answer: { type: ChefShown, number: 5 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 4, the bound itself, is allowed as false information.
+    input:
+      decision: { prompt: { type: ChefLearns } }
+      answer: { type: ChefShown, number: 4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p02, number: 4 }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

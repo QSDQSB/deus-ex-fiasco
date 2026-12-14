@@ -1,0 +1,87 @@
+id: tb.librarian-ybd-drunk-thinks-librarian-not-in-pair
+title: The Drunk who thinks they are the Librarian is never shown themself, not even truly as the Drunk, nor as WRONG
+ruleset: tb
+rules: [TB-LIBRARIAN-YBD-NOT-IN-PAIR, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
+    was read and the engine was not run. Six players (3/1/1/1, D75), seats 1
+    to 6: p1 the Drunk, who thinks they are the Librarian, p2 Empath, p3
+    Soldier, p4 Scarlet Woman, p5 Imp, p6 Mayor. Dusk (D70), no Minion or
+    Demon info at six; 图书管理员 then 共情者 (zh-wiki-night-order, D26), and no
+    other character here acts on the first night. The Drunk is woken with the
+    Librarian's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK) and offered every answer
+    of the form, true or false (TB-DRUNK-FALSE-INFO). The only Outsider in
+    play is p1, the Drunk (TB-LIBRARIAN-DRUNK-IS-AN-OUTSIDER), so without D108
+    the true answer would mark p1 as the Drunk. D108 (the owner, 2026-12-13, a
+    YBD under D104): the holder is never one of the two players shown, "and the
+    Drunk who thinks they are one of them included";
+    TB-LIBRARIAN-YBD-NOT-IN-PAIR, timing "for the Drunk who thinks they are
+    the Librarian", forbidden, refused with INVALID_INPUT. So refused: p1
+    marked as the Drunk with p3 WRONG; p6 marked as the Saint with p1 WRONG.
+    D104 never removes the last legal option, and false answers remain:
+    accepted is p6 marked as the Saint, a Trouble Brewing Outsider not in play
+    (D84), with p3 WRONG, recorded as shown to p1. Then the sober Empath p2:
+    alive neighbours p3 (clockwise, D61) and p1, both good, so 0. The options
+    offered (D104, "never offered"): every answer of the form, true or false
+    (TB-DRUNK-FALSE-INFO), so any player may be marked OUTSIDER, except p1
+    (D108); each leaves at least two other players for WRONG. So p2 to p6.
+    The Librarian's form includes "(Or that zero are in play.)"
+    (TB-LIBRARIAN-ZERO's quote of the ability), so zero is offered too.
+assumptions:
+  - A six-player game of three Townsfolk, one Outsider (the Drunk), one Minion and one Demon is accepted as a setup.
+  - The Drunk's prompt and event name the Drunk's player in the `librarian` field, as the Drunk has no prompt of its own (vocabulary/drunk.rs), following the Drunk's Investigator and Washerwoman fixtures.
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
+  - Kinds and cited rules after the opening are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: empath, p3: soldier, p4: scarletwoman, p5: imp, p6: mayor }
+  drunk: [{ player: p1, townsfolk: librarian }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Drunk is woken at the Librarian's place with the Librarian's prompt.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
+            zero: true
+  - note: The true answer marks the Drunk themself as the Drunk (D108).
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p1, wrong: p3, character: drunk } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk as WRONG (D108).
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p6, wrong: p1, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Mayor said to be the Saint, the Soldier WRONG; then the Empath.
+    input:
+      decision: { prompt: { type: LibrarianLearns, librarian: p1 } }
+      answer: { type: LibrarianShown, shown: { marked: p6, wrong: p3, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p6, wrong: p3, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [0] }
