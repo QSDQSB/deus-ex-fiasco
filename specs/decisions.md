@@ -410,8 +410,8 @@ The owner's ruling, 2026-12-14, asked in session. zh-wiki-fortuneteller (规则�
 Basis: house · Rules: TB-UNDERTAKER-DRUNK-AFTER-EXECUTION · Refines: D98, D104
 The owner's ruling, 2026-12-14, a YBD under D104 test (2), the mirror of D98. After a public death by execution, showing a drunk or poisoned Undertaker nothing would tell them for certain that they are drunk or poisoned. So the engine offers every character of the script (D84) and never nothing.
 
-**D-rule-first-night-ability-only-at-its-place. A first-night ability gained after its place in the first night does not act. / 在首个夜晚其位置之后获得的首夜能力不发动。**
-Basis: house · Rules: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT · Refines: D74, D100
+**D-rule-first-night-ability-only-at-its-place. A first-night ability gained after its place in the first night, or later, does not act. / 在首个夜晚其位置之后（含之后的白天与夜晚）获得的首夜能力不发动。**
+Basis: house · Rules: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER · Refines: D74, D100
 The owner's ruling, 2026-12-14, asked in session; in the owner's words, "always follow the night order, night order shouldn't be broken at any point", and "if it's beyond his night then nothing happens, he won't be woken up", he wakes with everyone the next morning. en-wiki-abilities says such an ability "functions tonight" and zh-wiki-important-details (二、7) "会在角色变化的当晚产生效果", but the other nights' order (zh-wiki-night-order, 其他夜晚) has no place for it. So a player made the Washerwoman, Librarian, Investigator or Chef (or the Drunk thinking they are one) during night 1 after that character's place (D100), during a day, or during a later night is accepted as that character, and the ability does not act: they are not woken for it. A local ruling over the official "tonight", never official.
 
 ## Sequencing
