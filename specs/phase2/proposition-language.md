@@ -126,15 +126,17 @@ Reading the JSON:
 
 | Diagnostic | When |
 | --- | --- |
-| `MALFORMED` | Not JSON; a node without `op`; a missing, extra or ill-typed field; an `op` that is neither defined nor reserved |
+| `MALFORMED` | Not JSON; a node without `op`; a missing, extra or ill-typed field (a missing `at` excepted, which is `INVALID_TIME` below); a field value outside the ones listed (an unknown `cmp`, `fn`, `basis` or form of `at`, an integer outside the 64-bit range); an `op` that is neither defined nor reserved |
 | `UNSUPPORTED_CONSTRUCT` | An `op` reserved for a later version (§10); `basis: "perceived"` on `alignmentOf` |
+
+A proposition that cannot be read reports its reading diagnostics alone: its tree is not checked.
 
 Checking the tree:
 
 | Diagnostic | When |
 | --- | --- |
 | `TYPE_MISMATCH` | An operand of the wrong sort; `eq` or `ne` over different sorts or over Bool or Players; the root is not Bool |
-| `UNBOUND_VARIABLE` | A `var` with no enclosing binder of that name |
+| `UNBOUND_VARIABLE` | A `var` with no enclosing binder of that name. A binder's variable is in scope in its `where` or `of`, not in its own `in`. The form of the name is checked where it is bound, not where it is used |
 | `SHADOWED_VARIABLE` | A binder reusing a name in scope |
 | `INVALID_NAME` | A variable, fact or group name not of the form of §2 |
 | `TOO_FEW_OPERANDS` | `and` or `or` with fewer than two operands |
@@ -143,7 +145,7 @@ Checking the tree:
 | `UNKNOWN_CHARACTER` | A character id not in the script |
 | `UNKNOWN_DETERMINATION` | A determination id not in the vocabulary |
 | `INVALID_TIME` | `dawn` or `dusk` with N = 0; no `at` where one is required; an `at` on basis `registered` |
-| `TOO_DEEP` | Nesting deeper than the limit (default 24) |
+| `TOO_DEEP` | Nesting deeper than the limit (default 24): the root is at depth 1 and each operand one deeper than its operator. Reported once, at the first node beyond the limit |
 | `TOO_LARGE` | More nodes than the limit (default 400), each id of a `players` list counting as one; or, when reading, a text longer than the limit (default 65 536 bytes) |
 | `TOO_COSTLY` | Estimated evaluation cost above the limit (default 200 000): the sum over nodes of n^b, where n is the number of players and b the number of binders whose `where` or `of` the node is inside (a binder's `in` is not inside it). The sum saturates instead of overflowing |
 
@@ -227,7 +229,7 @@ What each one needs:
 Their values:
 
 - `arith`: `add`, `sub`, `mul` are integer arithmetic; a result outside the 64-bit range is `UNDEFINED`, issue `ARITHMETIC_OVERFLOW`. `mod` with right operand 0 is `UNDEFINED`, issue `MODULO_BY_ZERO`; otherwise it is the remainder r with 0 ≤ r < |right| (so −1 mod 2 is 1). There is no division in this version.
-- `count` of the empty set is 0. `sum` over the empty set is 0.
+- `count` of the empty set is 0. `sum` over the empty set is 0; a `sum` outside the 64-bit range is `UNDEFINED`, issue `ARITHMETIC_OVERFLOW`, at the `sum`.
 - `min` and `max` over the empty set are `UNDEFINED`, issue `EMPTY_AGGREGATE`. An empty aggregate is not 0, not infinity and not false.
 - `seatOf` is the seat number in the game config.
 - `seatDistance`: order the players by seat number; with n players, and a and b at positions i and j of that order, the distance is min(|i − j|, n − |i − j|). It counts every seat, whether its player is alive or dead; a player's distance to themself is 0. Two players are neighbours exactly when it is 1. Seat numbers need not be consecutive: the distance follows the order, `seatOf` gives the number.
@@ -269,7 +271,7 @@ A set is evaluated to a membership for each player of the game, in seat order.
 - `players`: the listed players are members, the others are not.
 - `group`: §5.5.
 - `filter`: a player's membership is (membership in `in`) `and` (`where` with the variable standing for that player), by §5.6. `where` is not evaluated for a player who is not in `in`.
-- `in`: the membership of that player in the set.
+- `in`: the membership of that player in the set, and nothing else of the set: what is unresolved about another player's membership is neither an issue of the `in` nor absorbed by it.
 
 Quantifiers are the Kleene conjunction and disjunction over the players of the game:
 
@@ -284,7 +286,7 @@ An evaluation returns:
 
 - `verdict`: one of the five of §5.1.
 - `snapshot`: the game's history id and the state version (the length of its log) the evaluation was made against. A result is about that snapshot and no other; any later act on the game, a branch or an override included, makes a later state version, and the result does not carry over to it.
-- `moments`: each `at` other than `now` that was resolved, with the log entry it resolved to.
+- `moments`: each `at` other than `now` that was resolved, an `entry` included, with the log entry it resolved to.
 - `issues`: when the verdict is unresolved, the distinct issues it rests on, as §5.4 and §5.6 pass them up. Empty for `TRUE` and `FALSE`.
 - `absorbed`: the distinct issues that arose in sub-expressions and did not reach the verdict.
 - `sources`: the external facts and groups consulted, each with the provenance the context holds for it.
@@ -298,7 +300,7 @@ An issue has a `code`, the unresolved `kind` it causes, the `path` of the node i
 | `aspect`: which fact about the player, one of `character`, `perceivedCharacter`, `type`, `alignment`, `alive`, `apparentlyAlive` | `MISSING_FACT`, `PENDING_DETERMINATION`, `NOT_APPLICABLE` |
 | `at`: the time reference as written, `now` included | The four moment codes, and `MISSING_FACT` and `NOT_APPLICABLE` when the lookup had one |
 | `determination` | `PENDING_DETERMINATION`, and `MISSING_FACT` and `NOT_APPLICABLE` when the basis was `registered` (which then have no `at`) |
-| `options`: the values the Storyteller may choose among, as their ids or names | `PENDING_DETERMINATION` |
+| `options`: the values the Storyteller may choose among, as their ids or names, in the order the context gives them | `PENDING_DETERMINATION` |
 | `name`: of the fact or group | `MISSING_EXTERNAL_FACT`, `MISSING_GROUP`, `INCOMPLETE_GROUP` |
 
 The `aspect` is the fact the context was asked: a `typeOf` on basis `actual` asks the `character` (and a `perceived` one the `perceivedCharacter`), since the type follows from it; a `typeOf` on basis `registered` asks the `type`. A moment code (`MOMENT_NOT_REACHED`, `MOMENT_NOT_ON_BRANCH`, `AMBIGUOUS_MOMENT`, `HISTORY_UNAVAILABLE`) names no player: the moment is missing for everyone alike.
@@ -437,7 +439,7 @@ groups:
 
 How a scenario answers:
 
-- **Moments.** `now` is the last moment. `dawn` N or `dusk` N is the moment whose `marks` hold it: one such moment resolves; several are ambiguous; none has not been reached, or with `historyComplete: false` is history the context does not hold. `entry` S is the moment with that `seq`; else an S in `leftEntries` is not on the branch; else an S at or above `stateVersion` has not been reached; else it is history the context does not hold.
+- **Moments.** `now` is the last moment. `dawn` N or `dusk` N is the moment whose `marks` hold it: one such moment resolves; several are ambiguous; none has not been reached, or with `historyComplete: false` is history the context does not hold. `entry` S is the moment with that `seq`; else an S in `leftEntries` is not on the branch; else an S at or above `stateVersion` has not been reached; else it is history the context does not hold, whatever `historyComplete` says: a scenario lists the moments it has facts for, and an entry below the state version that it does not list exists and is not described.
 - **Player facts.** `character`, `alignment`, `alive`, `perceivedCharacter` and `apparentlyAlive` are each optional. A player absent from a moment, or a field absent from a player, is a fact the context does not hold (`MISSING_FACT`). Nothing is filled in: `perceivedCharacter` does not default to `character`, nor `apparentlyAlive` to `alive`.
 - **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` (settled), `{ open: [options] }` (a decision is pending) or `unasked` (nothing settled yet, and it may still be: `MISSING_FACT`). For a player the determination does not list, or an aspect it does not list for them, the determination settles nothing: `NOT_APPLICABLE`. Nothing is taken from the player's actual facts.
 - **External facts and groups.** As listed, with `source` as their provenance.

@@ -101,7 +101,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 > At least one of the players wearing a hat is evil. / 戴帽子的玩家中至少有一人是邪恶的。
 
 - **Reading:** `exists x in group "wearing-hats" where alignment(x) = Evil`, if the Storyteller declared that group (C14).
-- **Evaluates:** from the group as supplied. With a group marked incomplete, a known evil member makes it `TRUE`; otherwise it is `UNKNOWN`, since someone unlisted may be wearing one. With no such group supplied, `UNKNOWN`, `MISSING_GROUP`.
+- **Evaluates:** from the group as supplied. With a group marked incomplete, a known evil member makes it `TRUE`; if every player who is or may be a member is known not to be evil it is `FALSE`; otherwise it is `UNKNOWN`, since someone unlisted who is evil may be wearing one. With no such group supplied, `UNKNOWN`, `MISSING_GROUP`.
 - **Never:** inferred from names, pictures or anything else. If no such group is declared, the mapper reports an unresolved reference.
 
 ### 9. Information the engine does not have
@@ -117,7 +117,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 > Player 4 registers as evil to the Seer's reading tonight. / 今晚在先知的查验中，4号玩家被当作邪恶。
 
 - **Reading:** `alignment(p4, registered for d) = Evil`, where d is that determination; the mapper reports d as an unresolved reference, and the Storyteller picks it from the determinations of the game (C3).
-- **Evaluates:** the decided registration; `DECISION_REQUIRED` with the options while the Storyteller has not decided; the actual alignment for a player the determination does not concern.
+- **Evaluates:** the decided registration; `DECISION_REQUIRED` with the options while the Storyteller has not decided; `UNKNOWN` where nothing was asked yet; `UNDEFINED`, `NOT_APPLICABLE`, for a player the determination does not concern. Never the actual alignment in its place.
 - **Never:** a registered value with no determination. "Player 4 registers as evil" in general is not a proposition.
 
 ### 11. Ambiguous or unsupported

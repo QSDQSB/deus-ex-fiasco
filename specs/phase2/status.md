@@ -4,7 +4,22 @@ As of 2026-12-14, the end of stage P2.0 (`roadmap.md`). This file keeps apart fo
 
 ## 1. Implemented, with the evidence it has
 
-INTERIM: the evaluation fixtures are still being written by their author and are not yet in this tree; this section is completed when they are merged.
+| What | Implemented in | Evidence | Result on 2026-12-14 |
+| --- | --- | --- | --- |
+| Reading and validating a proposition (§4) | `crates/propositions`, `validate` | 46 independent cases that expect a refusal, with valid neighbours at the limits, mostly in `tests/propositions/validation-*.yaml`; all fifteen diagnostic codes | All pass |
+| Evaluation (§5, §6): the five verdicts, strict and Kleene propagation, sets and quantifiers, moments, registration, external facts and groups | `crates/propositions`, `eval`, `scenario` | 248 independent cases: 104 `TRUE`, 35 `FALSE`, 59 `UNKNOWN`, 38 `UNDEFINED`, 12 `DECISION_REQUIRED`; all thirteen issue codes; `issues`, `absorbed` and `moments` asserted where they matter | All pass |
+| Canonical rendering (§7) | `crates/propositions`, `render` | 70 of those cases assert both renderings exactly; the runner checks over all fixtures that no two different trees share a rendering | All pass |
+| The runner's invariants: JSON round trip, the same result twice, the scenario unchanged, no verdict for an invalid tree, no issue both reached and absorbed | `apps/prop`, `fixtures` | Checked on every case | All pass |
+| Order independence of `and` and `or`, the limits, the 64-diagnostic cap, names that cannot carry a second proposition | `crates/propositions` | 7 regression tests by the implementer (`crates/propositions/tests/regression.rs`); not independent | All pass |
+| The mapper boundary: untrusted output, validation before anything is shown, declining | `crates/mapper` | 5 regression tests by the implementer; not independent | All pass |
+| The mapping benchmark is well formed and every accepted proposition validates | `apps/prop`, `bench` | `tests/mapping/`: 29 development items (123 statements) and 27 held-out items (109 statements), English and Chinese, over two vocabularies with six probe scenarios each | Passes |
+| The reference phrasebook mapper | `crates/mapper` | Scored by `cargo prop bench` | Development: 123 of 123 statements answered as expected, which is what a phrasebook built from them must do. Held-out: 0 incorrect acceptances; 73 abstentions on sentences the language can say; 20 statements of unsupported items correctly declined; 16 statements of unresolved-reference items declined as unsupported, the wrong reason |
+
+The evaluation fixtures (19 files, 294 cases) were written by a subagent from `proposition-language.md` alone, without reading or running the implementation. On their first complete run against the evaluator all 294 passed. That agreement was reached after the specification had been amended three times while the fixtures were being written (the issue fields, the design review's changes, one Chinese term); each time the author was told what had moved and worked the cases again from the text. No expectation was edited by the implementer.
+
+Expressibility on the benchmark: of the 56 items, 38 are expressible (30 with one reading, 8 ambiguous), 8 name a reference a mapper cannot bind, and 10 are outside the language, six of them for a reserved operator (`claimed` twice, `nominated`, `executed`, `ringDistance`, `clockwiseDistance`).
+
+The phrasebook's score says nothing about how well natural language can be mapped: it knows the development sentences by heart and declines every other one. It shows that the boundary and the scoring work without a model, and that a mapper which declines is scored as abstaining, not as wrong.
 
 Nothing here is `verified` in the registry's sense. The fixtures are independent of the implementation, and no third reader has yet reviewed them against the specification (`testing.md`, Roles; stage P2.1). A passing fixture is evidence, not proof.
 
