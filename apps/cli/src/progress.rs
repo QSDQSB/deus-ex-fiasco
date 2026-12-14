@@ -414,7 +414,9 @@ mod tests {
         assert_eq!(step_of(&[&unresolved], &|_| false, 0), Step::FindingsRuled);
         // The real decisions are checked against the suite, so it keeps the
         // real rules and their rows; only the Chef's are replaced by the one here.
+        // The real sources too: a derived decision is checked to cite one.
         let mut suite = Suite {
+            sources: real_suite.sources,
             rules: real_suite
                 .rules
                 .into_iter()

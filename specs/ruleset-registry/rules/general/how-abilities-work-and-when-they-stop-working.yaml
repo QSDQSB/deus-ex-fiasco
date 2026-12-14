@@ -213,39 +213,8 @@
   interactions:
     - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
     - A change made too late for the night order to place the ability is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE (UNRESOLVED_RULING), which the engine refuses.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.abilities.new-character-first-night-chef-acts-at-its-place,
-      -chef-before-night-one-acts-at-its-place,
-      -drunk-thinks-chef-acts-at-its-place,
-      -drunk-thinks-washerwoman-before-night-one, -later-pending-withdrawn,
-      -later-registration-pending-withdrawn, -too-late-refused,
-      -late-after-registration-refused, -late-after-chef-told-beforehand-refused
-      and tb.override.character-drunk-thinks-changed-only against
-      en-wiki-abilities ("If the new ability normally only functions on the
-      first night, it functions tonight."), zh-wiki-important-details 二、7
-      ("那么它会在角色变化的当晚产生效果"), zh-wiki-night-order 首个夜晚 (投毒者,
-      洗衣妇, 图书管理员, 调查员, 厨师, 共情者, 占卜师, 管家), en-wiki-drunk How to Run
-      and D70, D74, D100, D101. Each line is exercised: the Chef made before
-      night 1 (while CloseEyes is pending, which GEN-PHASE-DUSK makes "before
-      night 1") and during night 1 with only an earlier character pending
-      learns the true number that night; the Drunk made to think they are the
-      Chef (night 1) or the Washerwoman (before night 1) is accepted, shown that
-      Townsfolk and woken with its prompt at its place, and the Drunk-Chef may
-      be shown a false 0; a later character's pending unanswered decision (the
-      Empath's) or registration (the Recluse's for the Investigator) is
-      withdrawn and asked again after the new character acts; once a later
-      decision, a registration for it, or the Chef's told-beforehand question
-      has been answered, and on day 1 and night 2, the four characters and the
-      Drunk thinking one are refused with the game unchanged. Not checked: an
-      accepted Librarian or Investigator (only the Chef and Washerwoman are
-      accepted in a fixture; the same line), and that a refusal "says why"
-      (messages are not asserted). Promotion unbuilt: no shell, so the fixtures
-      were not run.
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
