@@ -44,7 +44,12 @@ pub enum Change {
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum OverrideEvent {
     /// `player`'s actual character changed from `from` to `to`, and what they
-    /// think they are to `thinks` (GEN-OVERRIDE-SET-CHARACTER).
+    /// think they are to `thinks` (GEN-OVERRIDE-SET-CHARACTER). Also the one
+    /// record of a Drunk told they have become another Townsfolk without an
+    /// override (D101): where the Drunk's information is their own character
+    /// and the Storyteller shows them another Townsfolk, `from` and `to` are
+    /// the Drunk, and the event cites TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK and
+    /// is caused by that answer, not by an override.
     CharacterOverridden {
         player: PlayerId,
         from: CharacterId,
