@@ -6,8 +6,10 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from TB-DRUNK-BELIEF-SCOPE,
-    TB-DRUNK-FALSE-INFO, TB-INVESTIGATOR-LEARNS, TB-INVESTIGATOR-ZERO, house
-    rule D99 and the vocabulary; no implementation code was read and the
+    TB-DRUNK-FALSE-INFO, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-INVESTIGATOR-LEARNS,
+    TB-INVESTIGATOR-ZERO, TB-INVESTIGATOR-YBD-NOT-IN-PAIR, en-inferred-drunk
+    (drunk.3) with zh-wiki-drunk (规则细节, second bullet), house rule D108
+    (under D104) and the vocabulary; no implementation code was read and the
     engine was not run. Six players (3/1/1/1, D75), seats 1 to 6: p1 the Drunk
     who thinks they are the Investigator (no player is the Investigator, D56),
     p2 Soldier, p3 Mayor, p4 Virgin, p5 Scarlet Woman, p6 Imp. CloseEyes and
@@ -19,19 +21,38 @@ provenance:
     marked as any Trouble Brewing Minion (Poisoner, Spy, Scarlet Woman, Baron,
     en-wiki-script-tb), and "no Minions are in play", so no_minions is true as
     in tb.investigator.drunk-thinks-investigator-shown-true. No Spy or Recluse
-    is in play, so no registration is asked (D65, D76). TB-DRUNK-BELIEF-SCOPE,
-    forbidden (D99): no pair "that includes their own seat, marked or not,
-    with a character that is not a Townsfolk, true information included": the
-    engine leaves it out of the options and refuses it as an answer. Every
-    Investigator pair shows a Minion, so p1 is in no option (p2 to p6 are, each
-    with the four Minions), and these are refused: p5 with p1 as the Scarlet
-    Woman ("you or 5 is the Scarlet Woman", true, p1 as WRONG), p1 marked as
-    the Scarlet Woman with p5, and p3 with p1 as the Baron. The true pair
-    without p1, p5 as the Scarlet Woman with p2 WRONG, is accepted; dawn
-    follows with nobody dead.
+    is in play, so no registration is asked (D65, D76). drunk.3 says only that
+    the Drunk "cannot be deceived about anything outside the 'scope of
+    belief'" and does not speak of the two players shown; that is the house
+    rule's. TB-DRUNK-BELIEF-SCOPE, forbidden, as the entry reads now: "Offering
+    the Drunk, who thinks they are the Librarian, Investigator or Washerwoman,
+    a pair of players that includes their own seat, marked or WRONG, with any
+    character, true information included (house rule D108, Yes But Don't ...):
+    the engine leaves it out of the options and refuses it as an answer". D108
+    (the owner, 2026-12-13): the holder is never one of the two players shown,
+    "neither marked nor WRONG, whether or not they are drunk or poisoned, and
+    the Drunk who thinks they are one of them included"; its one exception is
+    a sober Washerwoman who is the only Townsfolk, which p1 is not. So p1 is
+    in no option (D104, never offered): p2 to p6 are, each leaving other
+    players than p1 for WRONG, each with the four Minions. And these are
+    refused with INVALID_INPUT (D104; TB-INVESTIGATOR-YBD-NOT-IN-PAIR,
+    forbidden): p5 with p1 as the Scarlet Woman ("you or 5 is the Scarlet
+    Woman", true, p1 as WRONG), p1 marked as the Scarlet Woman with p5, and p3
+    with p1 as the Baron. The true pair without p1, p5 as the Scarlet Woman
+    with p2 WRONG, is accepted (TB-DRUNK-FALSE-INFO, true information
+    permitted); dawn follows with nobody dead.
+    Re-derived 2026-12-14 by the fixture-author agent under D108, which
+    supersedes D99 in scope. The fixture rested on D99, which forbade the
+    Drunk's own seat only beside "a character that is not a Townsfolk", and
+    quoted the forbidden clause in that wording. Worked again from the entry,
+    drunk.3 and D108, every expectation comes out as it was, and none was
+    changed: every Investigator pair shows a Minion, so each case here was one
+    of D99's, and D108 covers "every case of D99". What changed is the ground:
+    the options and the refusals no longer depend on the character shown, only
+    on p1 being one of the two players.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "Options are listed in seat order, as in every Investigator fixture. Each option's `characters` is left out (deep-subset matching, specs/testing-standard.md): the order of the characters is a presentation convention that no source or decision fixes, and D99 is about which seats are offered. That each seat is offered the four Minions is in the basis but not asserted."
+  - "Options are listed in seat order, as in every Investigator fixture. Each option's `characters` is left out (deep-subset matching, specs/testing-standard.md): the order of the characters is a presentation convention that no source or decision fixes, and D108 is about which players are shown, not which characters. That each seat is offered the four Minions is in the basis but not asserted."
   - "The Drunk's prompt and event name p1 as `investigator` (vocabulary/drunk.rs). Its decision kind and cited rules are not asserted."
   - "Dawn and NobodyDiedAnnounced as in tb.investigator.recluse-registers-as-minion-shown-as-it."
 players:
@@ -50,7 +71,7 @@ steps:
       events: []
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
-  - note: The Drunk's own seat is in no option.
+  - note: The Drunk's own seat is in no option (D108).
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -69,17 +90,17 @@ steps:
               - { marked: p5 }
               - { marked: p6 }
             no_minions: true
-  - note: '"You or 5 is the Scarlet Woman": true, and refused (D99).'
+  - note: '"You or 5 is the Scarlet Woman": true, the Drunk''s own seat as WRONG, refused (D108).'
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p5, wrong: p1, character: scarletwoman } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The same pair with the Drunk's own seat marked is refused too.
+  - note: The same pair with the Drunk's own seat marked is refused too (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p1, wrong: p5, character: scarletwoman } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Their own seat with another Minion.
+  - note: Their own seat as WRONG with another Minion, false, refused as well (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: baron } }
