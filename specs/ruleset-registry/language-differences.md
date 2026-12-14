@@ -1976,12 +1976,14 @@ No difference found.
 - English: "If you do, no other executions may happen today by normal means, since there is only one execution per day."
 - Chinese: "如果你这样做，正常情况下这意味今天白天不会再有其他人被处决，因为每个白天只有一次处决。"
 - The English says no other execution may happen "by normal means". The Chinese says that "under normal circumstances" nobody else is executed today. The qualifier attaches to different things (the means of execution versus the circumstances).
+- 中文说明: 英文说“通过正常方式”今天不会再有其他处决；中文说“正常情况下”今天白天不会再有其他人被处决。限定语修饰的对象不同（处决的方式与所处的情况）。
 
 **mutant.2** · how to run · could change play: unsure
 
 - English: "They '''die'''—mark them with a shroud."
 - Chinese: "向所有人宣布他被处决。并在魔典中为他放置帷幕标记。"
 - The English how-to-run states explicitly that the executed Mutant dies. The Chinese how-to-run says to announce the execution and place the shroud marker, without a sentence saying that the player dies.
+- 中文说明: 英文的运作方式明确说被处决的畸形秀演员死亡；中文的运作方式说向所有人宣布他被处决，并在魔典中为他放置帷幕标记，但没有一句话说明该玩家死亡。
 
 ### witch (Witch / 女巫)
 
@@ -2158,36 +2160,42 @@ No difference found.
 - English: "The Evil Twin is paired with a good player, chosen by the Storyteller, called the Good Twin."
 - Chinese: "由说书人来选择镜像双子与一名对立阵营玩家配对，被选择的玩家是对立双子。"
 - The English bullet says the Evil Twin is paired with a good player (the "Good Twin"). The Chinese bullet says the Evil Twin is paired with a player of the opposing alignment (the "opposing twin"). These differ when the Evil Twin player is good.
+- 中文说明: 英文的角色简介说镜像双子与一名善良玩家（“善良双子”）配对；中文说镜像双子与一名对立阵营的玩家（“对立双子”）配对。当镜像双子玩家是善良阵营时，两者不同。
 
 **eviltwin.2** · how to run · could change play: possibly
 
 - English: "During the first night, wake both Twins. Let them make eye contact."
 - Chinese: "我们建议说书人在熟悉镜像双子的角色能力逻辑之后，分别单独唤醒镜像双子和其对立双子，并用原本的提示方式对两名玩家单独进行提示，而不是让他们进行眼神接触来确认。"
 - The English tells the Storyteller to wake both twins together and let them make eye contact. The Chinese how-to-run text wakes both together but leaves out the eye contact, and the Chinese rule details recommend waking the two twins separately instead of eye contact (it says the joint method can cause problems on mixed scripts).
+- 中文说明: 英文让说书人同时唤醒两名双子，并让他们进行眼神接触；中文的运作方式同样同时唤醒两人，但没有提到眼神接触，而中文的规则细节建议分别单独唤醒两名双子，而不是让他们通过眼神接触确认（并说在混合剧本中同时唤醒的方式可能引发问题）。
 
 **eviltwin.3** · example · could change play: possibly
 
 - English: "The Demon dies. The game continues, with no death at night from now on. Two days later, the Evil Twin dies. Good wins."
 - Chinese: "善良玩家稀里糊涂地处决了恶魔。游戏继续，从现在开始，夜晚没有人死亡。"
 - The English example continues until the Evil Twin dies and good wins. The Chinese example stops at "the game continues" and never shows the good win after the Evil Twin's later death (it also adds a detail about both twins claiming to be the Artist).
+- 中文说明: 英文的范例一直写到镜像双子死亡、善良阵营获胜；中文的范例停在“游戏继续”，没有写出镜像双子之后死亡时善良阵营获胜（中文还多了两名双子都声称自己是艺术家的细节）。
 
 **eviltwin.4** · how to run · could change play: unsure
 
 - English: "either make the other Twin the Demon player or a dead player, so that the good team is still able to win"
 - Chinese: "你可以选择恶魔或一名死亡的玩家作为对立双子，这样的话，善良玩家仍然有机会获胜。"
 - For an Evil Twin created by the Pit-Hag on the final night, the English is written as an instruction (make the other twin the Demon or a dead player). The Chinese is written as a permission ("you can choose").
+- 中文说明: 对于麻脸巫婆在最后一个夜晚创造的镜像双子，英文写成指示（让另一名双子是恶魔玩家或一名死亡玩家）；中文写成许可（“你可以选择”）。
 
 **eviltwin.5** · clarification · could change play: unsure
 
 - English: "Good will need to kill the Evil Twin as well as the Demon to win."
 - Chinese: "善良阵营要杀死镜像双子以取得胜利。"
 - The English says good must kill the Evil Twin as well as the Demon. The Chinese sentence says good must kill the Evil Twin to win and does not mention the Demon in that sentence.
+- 中文说明: 英文说善良阵营需要杀死镜像双子以及恶魔才能获胜；中文的这句话说善良阵营要杀死镜像双子以取得胜利，没有在这句话中提到恶魔。
 
 **eviltwin.6** · ability · could change play: unsure
 
 - English: "You & an opposing player know each other."
 - Chinese: "你与一名对立阵营的玩家互相知道对方是什么角色。"
 - The English ability line says the two players "know each other". The Chinese ability line says they know what character the other is.
+- 中文说明: 英文的能力描述说两名玩家“互相知道对方”；中文的能力描述说他们互相知道对方是什么角色。
 
 **eviltwin.7** · only in chinese · could change play: unsure
 
