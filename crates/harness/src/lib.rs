@@ -21,5 +21,6 @@ pub use matching::mismatches;
 pub use run::{FixtureRun, run_fixture};
 pub use schema::{
     Authority, Citation, Expect, Fixture, FixtureInput, FixtureStep, HouseRule, Language,
-    Provenance, Review, ReviewerKind, Rule, RuleSource, SourceDoc, SourcesFile,
+    OutOfReach, Provenance, ReachKind, Review, ReviewerKind, Rule, RuleSource, SourceDoc,
+    SourcesFile,
 };

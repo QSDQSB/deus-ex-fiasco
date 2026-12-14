@@ -130,6 +130,18 @@
   interactions:
     - An application of TB-EMPATH-ALIVE-NEIGHBORS and TB-EMPATH-AT-DAWN. A resurrection after the Empath acts ("usually" leaves that open) is TB-EMPATH-CHANGE-AFTER-WAKING.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      The rule needs a player revived during the night. No Trouble Brewing
+      ability revives anyone, and the one way in, a revival by override, is
+      refused during a night because announcing a night revival at dawn is not
+      built (GEN-OVERRIDE-SET-LIFE, forbidden). A gap stopped at its entry
+      point, not a fact of the script (D-proc-out-of-reach-rules); a revival by
+      day is reachable and covered under TB-EMPATH-ALIVE-NEIGHBORS.
+    closedBy: [GEN-OVERRIDE-SET-LIFE]
+    witnesses:
+      - tb.override.life-revive-at-night-refused
 
 - id: TB-EMPATH-CHANGE-AFTER-WAKING
   ruleset: tb
@@ -177,3 +189,13 @@
   interactions:
     - en-wiki-empath and zh-wiki-empath speak of two neighbours and do not say what holds when only one other player is alive; this local ruling settles it, and is not an official rule.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: script
+    because: >-
+      The Empath's two closest alive neighbours (TB-EMPATH-ALIVE-NEIGHBORS) are
+      one and the same player only when exactly two players are alive, and the
+      Empath acts only while alive. With two players alive evil wins and the
+      game ends (GEN-END-EVIL-WINS), so the Empath is never woken with one
+      alive neighbour. The engine still stops, citing this rule, if it ever
+      gets there.
+    closedBy: [TB-EMPATH-ALIVE-NEIGHBORS, GEN-END-EVIL-WINS]

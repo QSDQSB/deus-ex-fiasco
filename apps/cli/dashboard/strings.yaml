@@ -168,6 +168,8 @@ next:
   unresolved_why: {en: A rule of the row is UNRESOLVED_RULING., zh: 该行有规则为 UNRESOLVED_RULING。}
   main_what: {en: "Make origin/main readable (git fetch origin), so {row} can be reviewed", zh: "让 origin/main 可读（git fetch origin），以便复核 {row}"}
   main_why: {en: "git could not read origin/main, so it is unknown whether the implementation is merged.", zh: "git 无法读取 origin/main，因此不知道实现是否已合并。"}
+  out_of_reach_what: {en: "{row}: no case can be written for {rules} as the ruleset stands", zh: "{row}：按规则集现状，无法为 {rules} 编写用例"}
+  out_of_reach_why: {en: "Marked out of reach (D-proc-out-of-reach-rules): script means the script leaves no way for it to arise; refused means the engine refuses the way in, a gap until that is built. Not evidence.", zh: "已标为无法触及（D-proc-out-of-reach-rules）：script 表示剧本规则使其无从发生；refused 表示引擎拒绝其入口，在入口建成前是一处空缺。这不算证据。"}
   register_what: {en: "Register the rules of {row}", zh: "登记 {row} 的规则"}
   register_why: {en: Its findings are ruled., zh: 它的差异已裁定。}
   fixtures_what: {en: "Write fixtures for the rules of {row} that have none", zh: "为 {row} 中尚无用例的规则编写用例"}

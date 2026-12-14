@@ -99,6 +99,8 @@ The decisions are checked as well (`specs/decisions.md`, D-proc-stable-decision-
 
 A fixture that names a superseded decision and not the one that supersedes it is _stale_. That does not fail the build, so the decision can land first; `cargo next` lists it for a fixture author to re-derive, and holds back implementing and reviewing its rules until then. The order is always: the decision is recorded and reviewed, the affected rules and fixtures are found, a fixture author re-derives the expectations from the decision and the source, and only then is the implementation changed and checked against them. Nobody edits an expectation to follow the code.
 
+A rule marked `outOfReach` (D-proc-out-of-reach-rules, `specs/ruleset-registry/README.md`) is one its ruleset cannot reach. The build fails if such a rule claims an implementation, if any fixture cites it, if its `because` or `closedBy` is empty, if a rule in `closedBy` is unregistered, unimplemented or itself out of reach, if a `refused` mark names no witness, or if a witness is not an independent, gating, passing fixture of the ruleset. The mark is not evidence: the rule's evidence stays `UNTESTED`, and the ledger counts the marks apart. `cargo next` gives such a rule no fixture, implementer or reviewer work and lists it as information, and `cargo next --bar <stages>` counts it, with an `UNRESOLVED_RULING` rule, as meeting the prototype bar of the M1c exit.
+
 The ledger prints notes that do not fail the build: an `IMPLEMENTED_UNVERIFIED` rule with passing independent evidence is ready for review, and an `UNIMPLEMENTED` rule whose fixtures all pass probably has a stale status.
 
 ## Independence and review

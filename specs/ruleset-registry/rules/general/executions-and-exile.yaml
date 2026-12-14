@@ -345,6 +345,19 @@
     - Counting an exile as the day's execution, or letting an exile replace or prevent it.
     - Treating the exile process as a vote.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXILE-SUPPORT
   ruleset: tb
@@ -364,6 +377,19 @@
   forbidden:
     - Removing a dead player's vote token because they supported an exile.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXILE-NO-ABILITIES
   ruleset: tb
@@ -380,6 +406,19 @@
   forbidden:
     - Any ability changing whether a Traveller is exiled.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXEC-THRESHOLD-CHANGES-MID-DAY
   ruleset: tb
@@ -430,3 +469,16 @@
     death is recorded. Raised by a fixture author (M2-11 fixture round,
     2026-12-13). Only reachable once Travellers are implemented.
   status: UNRESOLVED_RULING
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused

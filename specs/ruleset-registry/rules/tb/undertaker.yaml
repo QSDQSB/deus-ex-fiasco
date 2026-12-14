@@ -127,6 +127,16 @@
   forbidden:
     - Showing the Undertaker the character of a player who died by execution at night.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: script
+    because: >-
+      In Trouble Brewing a player is executed only at the close of a day
+      (GEN-EXEC-AT-CLOSE) or by nominating the Virgin during the day
+      (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR); no Trouble Brewing ability
+      executes at night, and no override executes anyone (GEN-OVERRIDE-ACT,
+      D37). So no player dies by execution at night, and the Undertaker reads
+      only the day's execution (TB-UNDERTAKER-EXECUTION-ONLY).
+    closedBy: [GEN-EXEC-AT-CLOSE, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, GEN-OVERRIDE-ACT]
 
 - id: TB-UNDERTAKER-MARKED-WHEN-DRUNK
   ruleset: tb

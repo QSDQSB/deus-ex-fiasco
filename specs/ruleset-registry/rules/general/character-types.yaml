@@ -204,6 +204,19 @@
   forbidden:
     - The engine choosing either, or setting the alignment from the Traveller's type.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-TYPE-TRAVELLER-PUBLIC
   ruleset: tb
@@ -219,6 +232,19 @@
   required:
     - A Traveller's character and ability are public; their alignment is the Storyteller's choice (GEN-TYPE-TRAVELLER-CHOSEN).
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-TYPE-TRAVELLER-EVIL-LEARNS-DEMON
   ruleset: tb
@@ -236,6 +262,19 @@
   forbidden:
     - Showing an evil Traveller the Minions or any not-in-play characters.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
+      implemented. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-TYPE-FABLED
   ruleset: tb

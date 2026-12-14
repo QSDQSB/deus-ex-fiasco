@@ -708,3 +708,74 @@ fn a_step_gives_an_input_or_an_override_not_both() {
         ["steps[1]: give one of \"input\" and \"override\", not both"]
     );
 }
+
+/// `rules` with `block` appended to the entry `id`.
+fn with_block(id: &'static str, block: &'static str) -> impl Fn(String) -> String {
+    move |rules| {
+        with_entry(rules, id, |entry| {
+            entry.trim_end().to_string() + "\n" + block
+        })
+    }
+}
+
+#[test]
+fn an_out_of_reach_mark_is_refused_on_a_rule_a_fixture_tests() {
+    let violations = violations_after(
+        "reach-tested",
+        with_block(
+            "SYN-GAP",
+            "  outOfReach: { kind: script, because: test, closedBy: [SYN-AUTO] }\n",
+        ),
+        None,
+    );
+    assert_eq!(
+        violations,
+        [
+            "fixture synthetic.thirteen-drops-to-zero cites SYN-GAP, which is marked out of reach; a case would show it can be reached"
+        ]
+    );
+}
+
+#[test]
+fn an_out_of_reach_mark_claims_no_code_and_rests_on_built_rules_and_passing_witnesses() {
+    let violations = violations_after(
+        "reach-claims",
+        with_block(
+            "SYN-ADJUDICATE",
+            "  outOfReach: { kind: refused, because: ' ', closedBy: [SYN-GAP, SYN-NONE], witnesses: [synthetic.thirteen-drops-to-zero, synthetic.nothing] }\n",
+        ),
+        None,
+    );
+    for expected in [
+        "rule SYN-ADJUDICATE is IMPLEMENTED_UNVERIFIED but marked out of reach; an out-of-reach rule claims no implementation",
+        "rule SYN-ADJUDICATE is out of reach but says nothing in \"because\"",
+        "rule SYN-ADJUDICATE is closed off by SYN-GAP, which is not implemented or is itself out of reach",
+        "rule SYN-ADJUDICATE is closed off by SYN-NONE, which is not registered",
+        "rule SYN-ADJUDICATE names witness synthetic.thirteen-drops-to-zero, which is not an independent, gating, passing fixture of synthetic",
+        "rule SYN-ADJUDICATE names witness synthetic.nothing, which is not a fixture",
+    ] {
+        assert!(
+            violations.contains(&expected.to_string()),
+            "missing {expected:?} in {violations:?}"
+        );
+    }
+}
+
+#[test]
+fn a_refused_mark_needs_a_witness_and_is_never_evidence() {
+    let violations = violations_after(
+        "reach-witness",
+        |rules| {
+            // A fresh rule no fixture tests, so the missing witness is the only fault.
+            rules.trim_end().to_string()
+                + "\n\n- id: SYN-FAR\n  ruleset: synthetic\n  title: t\n  source: { houseRule: test }\n  status: UNIMPLEMENTED\n  outOfReach: { kind: refused, because: test, closedBy: [SYN-AUTO] }\n"
+        },
+        None,
+    );
+    assert_eq!(
+        violations,
+        [
+            "rule SYN-FAR is out of reach as refused but names no witness fixture showing the refusal"
+        ]
+    );
+}
