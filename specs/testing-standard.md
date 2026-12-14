@@ -95,6 +95,10 @@ A fixture is _gating_ once every rule it is evidence for claims an implementatio
 
 The build also fails on a malformed registry or fixture file, a duplicate id, a fixture citing an unregistered rule or a rule of another ruleset, a rule citing a source that is not pinned, that is only guidance or a cross-check copy, or that is in the wrong language, a rule citing inferred English without the Chinese passage it was inferred from, an inferred source that names no official Chinese source, a pinned source whose committed text no longer matches its recorded hash, a review recorded on a rule that is not verified, and any rule registered while `sources.yaml` pins no ruleset version.
 
+The decisions are checked as well (`specs/decisions.md`, D-proc-stable-decision-ids): the build fails on a decision id defined twice, a reference anywhere in the specs, registry, fixtures or instructions that names no decision, a supersession that does not point to an earlier decision, and a `VERIFIED_AGAINST_CASES` rule that a decision lists in its `Rules:` while its review does not name that decision. Such a rule goes back to `IMPLEMENTED_UNVERIFIED` in the change that records the decision.
+
+A fixture that names a superseded decision and not the one that supersedes it is _stale_. That does not fail the build, so the decision can land first; `cargo next` lists it for a fixture author to re-derive, and holds back implementing and reviewing its rules until then. The order is always: the decision is recorded and reviewed, the affected rules and fixtures are found, a fixture author re-derives the expectations from the decision and the source, and only then is the implementation changed and checked against them. Nobody edits an expectation to follow the code.
+
 The ledger prints notes that do not fail the build: an `IMPLEMENTED_UNVERIFIED` rule with passing independent evidence is ready for review, and an `UNIMPLEMENTED` rule whose fixtures all pass probably has a stale status.
 
 ## Independence and review

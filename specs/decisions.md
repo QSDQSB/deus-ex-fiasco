@@ -4,6 +4,14 @@
 
 Each entry says what was decided and why. To change one, add a new entry that supersedes it; do not edit the old one away.
 
+D1 to D108 keep their numbers for good. A new decision is named, not numbered (D-proc-stable-decision-ids): its author gives it `D-<kind>-<slug>`, lower case, where the kind is `arch` (the engine's design and contracts), `rule` (how a game rule is read, ruled or adjudicated) or `proc` (how the project works), and the slug says what it decides. The id never changes. Append it before Sequencing, with a bilingual title. Its first line may say, separated by ` · `:
+
+- `Basis: official | derived | house`, required for a `D-rule-` decision: the pinned text states it; it is read from pinned passages that do not state it outright; or it is a local ruling (a house rule, YBD included). An `official` or `derived` decision cites the source ids it rests on and says what it assumes.
+- `Rules: <rule ids>`, only for a `D-rule-` decision: the registered rules whose required, permitted or forbidden behaviour it changes. A rule it creates is registered afterwards and names the decision.
+- `Supersedes: <ids>`: where the two overlap, the earlier no longer holds. `Refines: <ids>`: the earlier still holds and this one adds to it or narrows it. Each names an earlier decision; the older entry is not edited.
+
+`cargo test` checks the ids, titles, fields and links, and every decision reference in the specs, registry, fixtures and instructions; `cargo next` lists the fixtures a supersession may have made wrong.
+
 ## 2026-12-11
 
 **D1. The engine is written in Rust. / 引擎用 Rust 编写。**
@@ -357,6 +365,12 @@ The owner's decision, 2026-12-13. It was first ruled as a YBD that a drunk or po
 
 **D108. YBD: the Investigator, Librarian and Washerwoman are never shown themselves as one of the two players. / 可以但不要：调查员、图书管理员和洗衣妇不会看到自己是两名玩家之一。**
 The owner's ruling, 2026-12-13, a YBD under D104 on the owner's own judgement of balance. The rules let the Storyteller put the WRONG reminder by "any other character token", the holder's own included. But a working Investigator shown "you or X is the Baron" knows they are not a Minion, so X is confirmed, and the same goes for the Librarian and the Washerwoman. That hands good a certainty and makes the ability too strong. So the holder of the ability is never one of the two players they are shown, neither marked nor WRONG, whether or not they are drunk or poisoned, and the Drunk who thinks they are one of them included. The one exception is a sober Washerwoman who is the only Townsfolk: TB-WASHERWOMAN-NEVER-NONE requires that she be shown herself as the Washerwoman, and a YBD never removes a required outcome (D104). Recorded as TB-INVESTIGATOR-YBD-NOT-IN-PAIR, TB-LIBRARIAN-YBD-NOT-IN-PAIR and TB-WASHERWOMAN-YBD-NOT-IN-PAIR. This covers the case D107 meant to cover, and every case of D99 (the Drunk's own seat beside a character that is not a Townsfolk), which it widens to a Townsfolk too.
+
+**D-proc-stable-decision-ids. New decisions are named, not numbered, and say what they supersede. / 新决定以名称而非编号标识，并写明所取代的决定。**
+Refines: D33, D58
+The owner's direction, 2026-12-14, after parallel sessions both took D99 to D103 and one side was renumbered to D104-D108 in a change of 32 files, and after D108 widened D99 so that a fixture derived under D99 was wrong and found by hand. Numbers handed out on separate branches collide, so a new decision gets a stable id its author chooses, as the header of this file describes; the numbered ones stay as they are, and nothing is migrated. The decisions stay in this one file: once ids cannot collide, a conflict where two branches append here is resolved by keeping both, and it is the useful moment to read the other side's decision. This replaces the coordination design's "assigns D-numbers"; who writes this file (D58) is unchanged.
+The build checks what can be checked mechanically: an id defined twice, a title without Chinese, a reference in the specs, registry, fixtures, instructions or rules code that names no decision, a `Supersedes:` or `Refines:` that does not name an earlier decision (so supersession cannot go in a circle), a `D-rule-` decision without its basis, naming an unregistered rule, or (official or derived) citing no pinned source, a later decision changing a rule an earlier one changed without linking it, and a rule `VERIFIED_AGAINST_CASES` that a decision changes while its review does not name that decision, which goes back to `IMPLEMENTED_UNVERIFIED` in the same change. It cannot tell whether two decisions agree in meaning; rule review and the owner do.
+A supersession does not fail the build for its fixtures, so the ruling can land before the evidence follows. An independent fixture that names a decision a later one supersedes, and not the later one, is listed by `cargo next` for a fixture author to re-derive from the new decision and the source, and its row gets no implementer or reviewer item until then. A fixture that goes red after a decision is the backstop for what this misses; it is re-derived by a fixture author, never edited to pass.
 
 ## Sequencing
 

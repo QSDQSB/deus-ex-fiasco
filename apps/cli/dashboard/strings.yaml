@@ -178,6 +178,8 @@ next:
   implement_some_why: {en: "Some of its rules have fixtures; fixtures for the rest wait on vocabulary, the implementer's step.", zh: "部分规则已有用例；其余规则的用例需要先补充词汇，这是实现者的步骤。"}
   review_what: {en: "Review the rules of {row}", zh: "复核 {row} 的规则"}
   review_why: {en: "Implemented with passing fixtures, and merged into origin/main.", zh: 已实现、用例通过，且已合并入 origin/main。}
+  stale_what: {en: "Re-derive the fixtures of {row} under the newer decision: {fixtures}", zh: "按较新的决定重新推导 {row} 的用例：{fixtures}"}
+  stale_why: {en: "They cite a decision that a later decision supersedes, and do not cite the later one; implementation and review of their rules wait until they are re-derived.", zh: "它们引用了已被后来的决定取代的决定，却没有引用该后来的决定；其规则的实现与复核需等它们重新推导后进行。"}
   kernel_why: {en: "Its prerequisites are done (stage {stage}).", zh: "它的前置项已完成（阶段 {stage}）。"}
   waits: {en: "Nothing else is ready: the rest waits on the owner.", zh: "没有其他可做的事：其余都在等所有者。"}
   all_done: {en: "Nothing is left to do: every stage is done.", zh: "没有待办：所有阶段均已完成。"}

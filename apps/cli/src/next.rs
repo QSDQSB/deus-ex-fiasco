@@ -252,7 +252,7 @@ pub fn next(
                 Step::Registered => {
                     add(Role::FixtureAuthor, "fixtures_what", "fixtures_why");
                     // Fixtures the vocabulary cannot yet express wait on the implementer (D59).
-                    if r.implementable {
+                    if r.implementable && r.stale.is_empty() {
                         add(
                             Role::Implementer,
                             "implement_some_what",
@@ -260,12 +260,16 @@ pub fn next(
                         );
                     }
                 }
-                Step::Fixtures => add(Role::Implementer, "implement_what", "implement_why"),
+                // A stale fixture is re-derived before anyone implements to it.
+                Step::Fixtures if r.stale.is_empty() => {
+                    add(Role::Implementer, "implement_what", "implement_why");
+                }
+                Step::Fixtures => {}
                 Step::Implemented => {
                     let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
                     if on_main.contains(&None) {
                         owner.push(owner_item(ItemKind::Info, "main_what", "main_why"));
-                    } else if on_main.iter().all(|m| *m == Some(true)) {
+                    } else if on_main.iter().all(|m| *m == Some(true)) && r.stale.is_empty() {
                         add(Role::Reviewer, "review_what", "review_why");
                     }
                 }
@@ -293,6 +297,27 @@ pub fn next(
                     Some(stage),
                 ));
             }
+        }
+    }
+    // Fixtures a newer decision may have made wrong, in any stage, done ones included.
+    for stage in stages {
+        for r in stage
+            .rows
+            .iter()
+            .filter_map(row)
+            .filter(|r| !r.stale.is_empty())
+        {
+            let fixtures = r.stale.join(", ");
+            let mut it = item(
+                Role::FixtureAuthor,
+                ItemKind::Work,
+                &r.id,
+                phrases.text("stale_what", &[("row", &r.id), ("fixtures", &fixtures)]),
+                phrases.text("stale_why", &[]),
+                Some(stage),
+            );
+            it.rules.clone_from(&r.rules);
+            work.push(it);
         }
     }
     owner.extend(work);
@@ -377,6 +402,7 @@ mod tests {
                 .collect(),
             rules: vec![format!("{id}-1")],
             implementable: false,
+            stale: Vec::new(),
         }
     }
 
@@ -560,6 +586,25 @@ mod tests {
             roles(&run(&[a], &stages, Some(true))),
             [(Role::FixtureAuthor, "a"), (Role::Implementer, "a")]
         );
+    }
+
+    #[test]
+    fn a_stale_fixture_is_re_derived_before_implementation_or_review() {
+        let mut done = row("c1", Kind::Character, Step::Implemented, &[]);
+        done.stale = vec!["f1 (D-rule-x)".into()];
+        let mut fixtures = row("c2", Kind::Character, Step::Fixtures, &[]);
+        fixtures.stale = vec!["f2 (D-rule-x)".into()];
+        let stages = [
+            stage("S1", true, &["c1"], vec![]),
+            stage("S2", false, &["c2"], vec![]),
+        ];
+        let items = run(&[done, fixtures], &stages, Some(true));
+        // Listed even in a done stage; no implementer or reviewer while it is stale.
+        assert_eq!(
+            roles(&items),
+            [(Role::FixtureAuthor, "c1"), (Role::FixtureAuthor, "c2")]
+        );
+        assert!(items[0].what.en.contains("f1 (D-rule-x)"));
     }
 
     #[test]

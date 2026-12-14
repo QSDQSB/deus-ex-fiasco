@@ -126,6 +126,10 @@ Work that exists only in a local worktree is lost when the worktree goes, and fi
 - A session that merges a helper's (`isolation: "worktree"`) branch into its own then removes that helper's worktree and branch: `git worktree remove <path>` and `git branch -d <branch>`, both from the Agent tool result. `-d` refuses an unmerged branch; never force it.
 - A child session's own worktree goes when the session is archived, which the app does once its pull request merges ("Auto-archive after PR merge or close"). The coordinating session, which merges (D69), archives a worker it merged for if that is off.
 
+## Decisions across parallel sessions
+
+A new decision gets a named id (`D-rule-…`, `D-arch-…`, `D-proc-…`), never the next number, so parallel branches cannot collide; D1 to D108 keep theirs. A decision that changes an earlier one says `Supersedes:` or `Refines:` it, and a rule decision lists the rules it changes; the build checks the ids, the links and the verified rules they touch, and `cargo next` lists the fixtures a supersession left stale. Before landing, merge `origin/main` and read the decisions that arrived: a clean Git merge says nothing about whether two rulings agree. The format is in the header of `specs/decisions.md`.
+
 ## Working on rules
 
 A session starts with `/next` (`.claude/commands/next.md`): it lists the ready work, asks the owner what is open, and runs helpers by role.
