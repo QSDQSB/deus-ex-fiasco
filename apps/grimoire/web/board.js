@@ -101,22 +101,63 @@ function reminders() {
   return out;
 }
 
+/**
+ * Where a seat's reminders go, relative to the token's centre: in rings around the token, nearest the
+ * centre of the square first, each spot clear of the token's own marks (the night-order badges at its
+ * sides, the seat plaque below, the dead vote), of the other tokens and the reminders already placed on
+ * any seat, of the centre's text and the header card, and inside the square. Layout only: it decides
+ * where a mark is drawn, never which marks there are.
+ */
+function reminderSpots(count, inward, size, d, room = {}) {
+  const s = size;
+  const marks = [
+    { x: -0.485 * s, y: 0, r: 0.145 * s + 2 }, // first night's badge
+    { x: 0.485 * s, y: 0, r: 0.145 * s + 2 }, // other nights' badge
+    { x: 0, y: 0.61 * s + 4, r: 0.13 * s + 4 }, // the seat plaque
+    { x: 0.44 * s, y: 0.56 * s, r: 0.12 * s }, // the dead vote
+  ];
+  const spots = [];
+  // The other tokens, and the edges of the square, as `room` gives them relative to this token.
+  for (const t of room.tokens || []) marks.push(t);
+  const inside = (x, y) => !room.box || (x - d / 2 >= room.box.left && x + d / 2 <= room.box.right
+    && y - d / 2 >= room.box.top && y + d / 2 <= room.box.bottom);
+  const at = room.at || { x: 0, y: 0 };
+  const h = room.header;
+  const offHeader = (x, y) => !h || x + at.x + d / 2 < h.left || x + at.x - d / 2 > h.right
+    || y + at.y + d / 2 < h.top || y + at.y - d / 2 > h.bottom;
+  // Reminders other seats placed already, relative to this token (`room.taken` holds them in the square's frame).
+  const taken = room.taken || [];
+  const clear = (x, y) => inside(x, y) && offHeader(x, y) && marks.every(m => Math.hypot(x - m.x, y - m.y) >= m.r + d / 2)
+    && spots.every(p => Math.hypot(x - p.x, y - p.y) >= d * 1.04)
+    && taken.every(p => Math.hypot(x + at.x - p.x, y + at.y - p.y) >= (d + p.d) / 2 + 2);
+  for (let ring = 0; spots.length < count && ring < 6; ring++) {
+    const radius = s / 2 + d / 2 + 4 + ring * (d + 6);
+    const step = (d * 0.55) / radius; // half a disc: a spot may sit between two that are taken
+    // Outward from the direction of the centre, alternately to each side, over at most three quarters of a turn.
+    const reach = Math.floor((Math.PI * 0.75) / step);
+    for (let k = 0; k <= 2 * reach && spots.length < count; k++) {
+      const off = k % 2 ? Math.ceil(k / 2) : -k / 2;
+      const a = inward + off * step;
+      const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a));
+      if (clear(x, y)) spots.push({ x, y });
+    }
+  }
+  // Never drop a reminder: any left over stack outside the last ring.
+  while (spots.length < count) {
+    const radius = s / 2 + d / 2 + 4 + (6 + spots.length) * (d + 6);
+    spots.push({ x: Math.round(radius * Math.cos(inward)), y: Math.round(radius * Math.sin(inward)) });
+  }
+  for (const p of spots) taken.push({ x: p.x + at.x, y: p.y + at.y, d });
+  return spots;
+}
+
 /** A player's reminder tokens: dark discs with the cause's icon and a short label, fanned beside the token toward the centre. */
-function reminderTokens(player, list, angle, size) {
+function reminderTokens(player, list, angle, size, room) {
   const d = Math.round(Math.max(26, Math.min(60, size * 0.5)));
-  const inward = angle + Math.PI;
+  const spots = reminderSpots(list.length, angle + Math.PI, size, d, room);
   const out = [];
-  let ring = 0, placed = 0;
   list.forEach((r, i) => {
-    const radius = size / 2 + d / 2 + 4 + ring * (d + 6);
-    const step = (d * 1.08) / radius;
-    const perRing = Math.max(1, Math.floor((Math.PI * 1.2) / step) + 1);
-    const inRing = Math.min(perRing, list.length - placed);
-    const k = i - placed;
-    const a = inward + (k - (inRing - 1) / 2) * step;
-    if (k + 1 >= perRing) { ring += 1; placed = i + 1; }
-    // Below the token, clear of the seat plaque.
-    const x = Math.round(radius * Math.cos(a)), y = Math.round(radius * Math.sin(a) + 20 * Math.max(0, Math.sin(a)));
+    const { x, y } = spots[i];
     const attrs = { class: `rem ${r.kind}${r.value ? ' valued' : ''}`, title: r.title, style: `--d:${d}px;transform:translate(${x}px,${y}px)` };
     // A told reminder shows its player again what they learned.
     const screen = r.told && learnedScreen(r.told.event, r.told.recipient);
@@ -207,6 +248,9 @@ function renderBoard() {
   square.style.marginRight = `${shift}px`;
   square.style.width = `${boxW}px`;
   square.style.height = `${boxH}px`;
+  // The header card floats over the square's corner: reminders keep out of it, in the square's frame.
+  const sq = square.getBoundingClientRect(), hd = $('.head').getBoundingClientRect();
+  const header = { left: hd.left - sq.left - 4, top: hd.top - sq.top - 4, right: hd.right - sq.left + 4, bottom: hd.bottom - sq.top + 4 };
   // Seats are marked as choices only when some are not: marking every seat tells nothing.
   const offered = seatOptions(); // set by the answer being built, or null
   const options = offered && players.some(p => !offered.includes(p.id)) ? offered : null;
@@ -220,6 +264,7 @@ function renderBoard() {
   const firstOver = phase.kind === 'Day' || (phase.kind === 'Night' && phase.number > 1);
   const firstNow = phase.kind === 'Night' && phase.number === 1;
   const awake = awakePlayers();
+  const taken = []; // every seat's reminders, so that one seat's do not cover another's
   players.forEach((player, index) => {
     const view = viewOf(player.id) || {};
     const pos = points[index];
@@ -251,7 +296,15 @@ function renderBoard() {
       ondragleave: () => seat.classList.remove('drop'),
       ondrop: e => { e.preventDefault(); seat.classList.remove('drop'); moveNote(e.dataTransfer.getData('text/note'), player.id); },
     },
-      el('div', { class: 'rems' }, reminderTokens(player.id, marks.get(player.id) || [], angleOf(index), size)),
+      el('div', { class: 'rems' }, reminderTokens(player.id, marks.get(player.id) || [], angleOf(index), size, {
+        tokens: [
+          ...points.filter((_, i) => i !== index).map(q => ({ x: q.x - pos.x, y: q.y - pos.y, r: size / 2 + 2 })),
+          // The centre, where the block and the win are written.
+          { x: boxW / 2 - pos.x, y: boxH / 2 - pos.y, r: Math.min(boxW, boxH) * 0.2 },
+        ],
+        box: { left: -pos.x, top: -pos.y, right: boxW - pos.x, bottom: boxH - pos.y },
+        at: pos, taken, header,
+      })),
       token,
       badge('first', firstRank(view.first_night), dead || firstOver, 'ui.first_night'),
       badge('other', otherRank(view.other_nights), dead || firstNow, 'ui.other_nights'),

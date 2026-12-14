@@ -121,6 +121,10 @@ async function override(type, fields, reason) {
   log('· end', end); await shot('good-wins-zh');
   await page.click('#tab-log'); await shot('log-zh');
   await lang('en'); await shot('log-en'); await page.click('#tab-log'); await shot('good-wins-en');
+  // The same board on a phone in portrait.
+  await page.click('#tab-log');
+  await page.setViewportSize({ width: 390, height: 844 }); await wait(400);
+  await page.screenshot({ path: `${OUT}${String(++n).padStart(2, '0')}-phone.png`, fullPage: true });
   log('page errors', errors);
   await browser.close();
 })().catch(async e => { console.error('FAILED', e.message); if (page) await page.screenshot({ path: OUT + 'failure.png' }); process.exit(1); });

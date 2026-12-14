@@ -95,13 +95,36 @@ function restingPoints() {
   return points.reverse();
 }
 
+/**
+ * The phase the game was in at entry `seq`, read from the record: the last dusk or dawn on the path that
+ * leads to it (each entry's parent is the one before it, a branch's the entry it returned to, D53).
+ */
+function phaseAt(seq) {
+  const log = S.state.log || [];
+  for (let at = seq; at >= 0;) {
+    const e = log[at];
+    if (!e) break;
+    if (e.kind === 'event' && e.event.type === 'Dawn') return { kind: 'Day', number: e.event.night };
+    if (e.kind === 'event' && e.event.type === 'Dusk') return { kind: 'Night', number: e.event.night };
+    at = e.kind === 'branch' && e.branch.to < at ? e.branch.to : at - 1;
+  }
+  return { kind: 'Setup' };
+}
+
 function openBack() {
   const dialog = $('#back-dialog');
   const log = S.state.log || [];
   const active = new Set(S.state.active || []);
   dialog.replaceChildren(el('h2', {}, t('ui.go_back_title')), el('p', { class: 'quiet' }, t('ui.go_back_help')));
   const list = el('ul', { class: 'list' });
+  let heading = null;
   for (const { to, next } of restingPoints()) {
+    // The points under the phase they rested in, newest first.
+    const phase = phaseText(phaseAt(to));
+    if (phase !== heading) {
+      heading = phase;
+      list.append(el('li', { class: 'eyebrow back-phase' }, phase));
+    }
     let what = '';
     let label = 'ui.back_to';
     if (next.kind === 'input') {
@@ -111,7 +134,8 @@ function openBack() {
       what = next.manual.reason;
       label = 'ui.back_before_override';
     } else {
-      what = t('ui.log_branch', { to: next.branch.to });
+      what = `#${next.branch.to}`;
+      label = 'ui.back_before_branch';
     }
     list.append(el('li', {}, el('button', {
       onclick: async () => {
@@ -121,7 +145,7 @@ function openBack() {
     }, t(label, { what }), ' ', el('span', { class: 'rule' }, `#${to}`),
     active.has(to) ? null : el('span', { class: 'quiet' }, ` · ${t('ui.left')}`))));
   }
-  if (!list.children.length) list.append(el('li', { class: 'quiet' }, t('ui.nothing_to_go_back_to')));
+  if (!restingPoints().length) list.append(el('li', { class: 'quiet' }, t('ui.nothing_to_go_back_to')));
   dialog.append(list, el('div', { class: 'actions' }, el('button', { onclick: () => dialog.close() }, t('ui.cancel'))));
   dialog.showModal();
 }
