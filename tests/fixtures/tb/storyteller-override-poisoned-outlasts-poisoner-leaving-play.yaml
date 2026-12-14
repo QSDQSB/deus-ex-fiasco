@@ -1,0 +1,171 @@
+id: tb.storyteller.override-poisoned-outlasts-poisoner-leaving-play
+title: A poisoning by override outlasts the Poisoner leaving play by a change of character, which ends only the Poisoner's own poisoning, and the poisoned Soldier dies to the Imp
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-POISONED
+    ("the player is poisoned by the override (PoisonOverridden), as far as
+    every rule that asks whether a player is poisoned is concerned, until an
+    override ends it"), GEN-OVERRIDE-ACT ("A poisoning or protection set by
+    override lasts until another override ends it; no rule ends it (D93)"),
+    GEN-OVERRIDE-SET-CHARACTER ("the old character's persistent effects end
+    at once, as that character leaving play ... the Poisoner's poisonings
+    (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS)"; ShowChange then
+    ChangeShown before anything else), D93 ("A status set by override lasts
+    until another override removes it ... one that came from an ability ends
+    as that ability's rule says"), TB-SOLDIER-MALFUNCTION and the vocabulary;
+    no implementation code was read and the engine was not run. This covers
+    the point the rule review listed as not checked: an override poisoning
+    outlasting the Poisoner leaving play by a change of character. Five
+    players (3/0/1/1, D75): p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5
+    Mayor. Night 1: the Poisoner poisons p4. Day 1: the Storyteller poisons p3
+    by override, then makes p1 the Scarlet Woman. The Poisoner leaves play, so
+    p4's poisoning ends (PoisonerLeftPlay); p3's is not the Poisoner's and is
+    untouched. p1, still evil, is shown the Scarlet Woman. Day 1 ends without
+    a nomination; on night 2 nobody is the Poisoner, the Scarlet Woman is not
+    the Demon, so only the Imp wakes; dusk ends nothing. The Imp attacks p3,
+    who is still poisoned and so has no ability (TB-SOLDIER-MALFUNCTION), and
+    dies; dawn announces it.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1 and the change of character as in tb.override.character-poisoner-leaves-play-poison-ends; the poisoned Soldier's death as in tb.override.poisoned-outlasts-poisoner-death-and-dusk. Died and DeathAnnounced are matched without their rules.
+  - The PoisonEnded of p4 is the only consequence of the change besides ShowChange; no event touches p3's poisoning.
+  - After ChangeShown the withdrawn call for nominations is the only decision asked again.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Soldier is poisoned by override.
+    override:
+      reason: The Storyteller rules that the Soldier is poisoned.
+      change: { type: SetPoisoned, player: p3, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p3, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4, poisoned_by: p1 }
+          - { player: p5 }
+  - note: The Poisoner leaves play; only the Poisoner's own poisoning ends.
+    override:
+      reason: The Storyteller rules that p1 is the Scarlet Woman.
+      change: { type: SetCharacter, player: p1, character: scarletwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: poisoner, to: scarletwoman, thinks: null }, rules: [] }
+        - { event: { type: PoisonEnded, player: p4, reason: PoisonerLeftPlay }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: scarletwoman, alignment: Evil } }
+      view:
+        players:
+          - { player: p1, character: scarletwoman, alignment: Evil }
+          - { player: p2 }
+          - { player: p3, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4, poisoned_by: null, statuses: [] }
+          - { player: p5 }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: scarletwoman, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Dusk ends nothing; no Poisoner wakes, and the Scarlet Woman is not the Demon.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p2, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1 }
+          - { player: p2 }
+          - { player: p3, statuses: [{ kind: Poisoned, by: null, character: null }] }
+          - { player: p4 }
+          - { player: p5 }
+  - note: The Soldier, still poisoned by override, has no ability and dies.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p2, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, character: scarletwoman, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: soldier, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

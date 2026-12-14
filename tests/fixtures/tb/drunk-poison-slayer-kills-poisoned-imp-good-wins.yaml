@@ -1,0 +1,107 @@
+id: tb.drunk-poison.slayer-kills-poisoned-imp-good-wins
+title: A sober Slayer shoots the Imp the Poisoner poisoned; the Imp dies all the same and good wins
+ruleset: tb
+rules: [GEN-DRUNK-POISON-TARGET-NORMAL, GEN-DRUNK-POISON-STATES]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages and the vocabulary; no implementation code was read and
+    the engine was not run. Five players (3/0/1/1, D75): p1 Slayer, p2
+    Soldier, p3 Mayor, p4 Poisoner, p5 Imp. Night 1 (zh-wiki-night-order,
+    首个夜晚): dusk, no Minion or Demon info with five players, the Poisoner
+    chooses the Imp p5, who is poisoned; dawn, nobody died. Day 1: the sober
+    and healthy Slayer shoots p5. "Abilities used on a drunk or poisoned
+    player work normally." (GEN-DRUNK-POISON-TARGET-NORMAL; en-wiki-states,
+    Drunkenness and Poisoning; zh-wiki-important-details, 三、3,
+    "对醉酒或中毒的玩家所使用的能力仍然会正常生效。"), and the entry forbids
+    "Weakening or falsifying an ability because the player it is used on is
+    drunk or poisoned". So the Slayer's shot at the poisoned Demon kills it,
+    exactly as at a healthy one (tb.slayer.kills-imp-good-wins, where the
+    Poisoner chose someone else): the Imp dies, no Scarlet Woman is in play,
+    and good wins at once. The dead Imp is still poisoned (GEN-DRUNK-POISON-STATES,
+    "Alive and dead players alike can be drunk or poisoned"; its death is not
+    one of the ends TB-POISONER-ENDS lists).
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); the Soldier and the Mayor have no night-1 entry."
+  - "The shot answers the NominationsOpen decision (D71), and the events of the winning shot (SlayerChose, Died, GameWon, then only the AnnounceWin confirmation) are those of tb.slayer.kills-imp-good-wins; Died and GameWon are matched without their cited rules."
+  - "The view's poisoned_by still names the Poisoner for the dead Imp once the game is won; no rule ends a poisoning at a win."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: mayor, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Imp.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p5 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p5, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: slayer, poisoned_by: null }
+          - { player: p2, poisoned_by: null }
+          - { player: p3, poisoned_by: null }
+          - { player: p4, poisoned_by: null }
+          - { player: p5, character: imp, life: Alive, poisoned_by: p4 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The shot at the poisoned Imp works normally; the Imp dies and good wins.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: GameWon, team: Good } }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, character: imp, life: Dead, poisoned_by: p4 }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

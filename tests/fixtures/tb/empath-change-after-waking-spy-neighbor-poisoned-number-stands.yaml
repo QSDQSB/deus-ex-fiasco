@@ -1,0 +1,122 @@
+id: tb.empath.change-after-waking-spy-neighbor-poisoned-number-stands
+title: The Spy beside the Empath registered good and the Empath was shown 0; the Spy is then poisoned by override, but the number stands and neither the Empath nor the registration is asked again
+ruleset: tb
+rules: [TB-EMPATH-CHANGE-AFTER-WAKING, GEN-OVERRIDE-SET-POISONED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D54, D57, D65, D76, D78, D93), the pinned night order
+    and the vocabulary; no implementation code was read and the engine was not
+    run. Five players (3/0/1/1, D75): p1 Empath, p2 Spy, p3 Soldier, p4 Imp,
+    p5 Virgin; clockwise is increasing seat (D61). Night 1
+    (zh-wiki-night-order, 首个夜晚: 共情者, then 间谍; no Minion or Demon info
+    with five players): the Empath's alive neighbours are p2, the Spy, and p5,
+    good. The Spy may register as good to the Empath, which changes the
+    Empath's options, so the registration is asked first as its own decision
+    (D76, TB-SPY-REGISTERS-GOOD); the Storyteller answers Good, so the only
+    legal number is 0 (TB-EMPATH-COUNT, D4), and it is shown. The Spy's
+    Grimoire is then pending, True only for a sober and healthy Spy
+    (TB-SPY-SEES-GRIMOIRE). The Storyteller now poisons the Spy by override
+    (GEN-OVERRIDE-SET-POISONED: PoisonOverridden citing no rule). A poisoned
+    Spy registers as itself, evil (D78), so the count at dawn would be 1. But
+    D57 ("a later death, resurrection or change of alignment or registration
+    that night does not revise it") and TB-EMPATH-CHANGE-AFTER-WAKING
+    (required, "The number is resolved from the state of the game at the
+    Empath's place in the night order, and stands as shown."; forbidden,
+    "Revising the number, or asking the Storyteller to, because a death, a
+    resurrection or a change of alignment or registration later that night
+    makes it no longer match the state at dawn") mean the number 0 stands. So
+    GEN-OVERRIDE-ACT withdraws the Spy's Grimoire decision and asks it again
+    from the changed state, now with False allowed for the poisoned Spy
+    (TB-SPY-GRIMOIRE-MALFUNCTION; vocabulary, "False only for a drunk or
+    poisoned Spy"); no EmpathLearns and no SpyAlignmentRegistration is pending
+    and no second EmpathShown is committed. The Storyteller shows the true
+    Grimoire and dawn comes with nobody dead.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating and clockwise is increasing seat (D61)."
+  - "The Soldier, Imp and Virgin have no first-night entry."
+  - "The registration decision and its event are as in tb.empath-spy-neighbor-registers-good: a StorytellerDecision citing TB-SPY-REGISTERS-GOOD, options Good then Evil, and the event citing TB-SPY-REGISTERS-GOOD."
+  - "A Spy poisoned by override is poisoned for TB-SPY-GRIMOIRE-MALFUNCTION and D78 like any poisoned Spy (GEN-OVERRIDE-SET-POISONED, 'as far as every rule that asks whether a player is poisoned is concerned')."
+  - "The re-asked ShowSpyGrimoire is a StorytellerDecision citing TB-SPY-SEES-GRIMOIRE with options True then False, as in tb.spy.poisoned-shown-false-grimoire; the cited rules of SpyShownGrimoire are not asserted, since TB-SPY-GRIMOIRE-MALFUNCTION may be cited alongside."
+  - "The override commits PoisonOverridden alone: the Spy's poisoning ends no effect and decides no win."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: spy, p3: soldier, p4: imp, p5: virgin }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-REGISTERS-GOOD
+          prompt:
+            type: SpyAlignmentRegistration
+            spy: p2
+            context: { ability_of: p1, character: empath }
+            options: [Good, Evil]
+  - input:
+      decision: { rule: TB-SPY-REGISTERS-GOOD }
+      answer: { type: SpyRegisteredAlignment, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: SpyRegisteredAlignment
+            spy: p2
+            context: { ability_of: p1, character: empath }
+            alignment: Good
+          rules: [TB-SPY-REGISTERS-GOOD]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [0] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 0 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True"] }
+  - note: The Spy is poisoned after the Empath was shown 0, so it would now register as evil; only the Spy's Grimoire is asked again.
+    override:
+      reason: The Storyteller rules that the Spy is poisoned.
+      change: { type: SetPoisoned, player: p2, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p2, poisoned: true }, rules: [] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-SPY-SEES-GRIMOIRE
+          prompt: { type: ShowSpyGrimoire, spy: p2, options: ["True", "False"] }
+  - note: Dawn comes with no new number for the Empath.
+    input:
+      decision: { prompt: { type: ShowSpyGrimoire, spy: p2 } }
+      answer: { type: SpyShownGrimoire, shown: "True" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: SpyShownGrimoire, spy: p2, shown: "True" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

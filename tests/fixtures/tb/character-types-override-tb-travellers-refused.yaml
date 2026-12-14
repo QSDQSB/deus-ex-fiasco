@@ -1,0 +1,101 @@
+id: tb.character-types-override-tb-travellers-refused
+title: Before night 1 and on day 1, overrides making a player the Bureaucrat, the Beggar, the Gunslinger or the Scapegoat, or a Drunk who thinks they are the Scapegoat, are refused and change nothing
+ruleset: tb
+rules: [GEN-TYPE-SIX-TYPES, GEN-TYPE-TB-CHARACTERS, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, the vocabulary and existing fixtures (for format); no
+    implementation code was read and the engine was not run.
+    GEN-TYPE-TB-CHARACTERS (script-tool-roles, edition tb, team): Bureaucrat,
+    Gunslinger, Beggar and Scapegoat are of edition "tb" and team "traveller"
+    (roles.json), so they are Travellers and not Townsfolk, Outsiders, Minions
+    or the Demon. GEN-TYPE-SIX-TYPES (en-wiki-glossary, Type; zh-wiki-glossary,
+    角色类型), interaction: a character of a type the engine does not run
+    cannot be entered, and "an override that would make a player one is
+    refused (INVALID_INPUT, GEN-OVERRIDE-SET-CHARACTER). Neither is an
+    UNSUPPORTED stop". GEN-OVERRIDE-SET-CHARACTER, required: "a character
+    outside it, or a Traveller, is refused (INVALID_INPUT)", and `thinks` is
+    given only as "a Townsfolk of the script"; the Scapegoat is not a
+    Townsfolk, so the Drunk thinking they are the Scapegoat is refused too.
+    tb.types-override-fabled-traveller-no-type-refused covers the Thief before
+    night 1; this covers the other four Travellers of the edition, and the
+    day, when a Traveller would ordinarily join. Five players (3/0/1/1, D75):
+    p1 Soldier, p2 Virgin, p3 Mayor, p4 Scarlet Woman, p5 Imp. Nobody in play
+    acts on night 1 (zh-wiki-night-order, 首个夜晚; no Minion or Demon info with
+    five players), so night 1 runs from dusk straight to dawn. Each refusal
+    leaves the game unchanged, so p2 is still the good Virgin when nominations
+    open.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "All four are of edition tb, so none is refused as off the script (D84); their type is what stops them. That a Traveller id is refused cannot by itself tell a Traveller from an id the engine does not know (as `nocharacter` in tb.types-override-fabled-traveller-no-type-refused); the fixture shows only that none of the four is taken for a character the engine runs."
+  - "Making a player the Drunk before night 1 is otherwise accepted under GEN-OVERRIDE-SET-CHARACTER; the refusal here rests on `thinks` not being a Townsfolk."
+  - The refusals' explanations are diagnostic messages, not asserted; only the code is.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Bureaucrat is a Traveller.
+    override:
+      reason: Testing the Bureaucrat as a player's character.
+      change: { type: SetCharacter, player: p2, character: bureaucrat }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Beggar is a Traveller.
+    override:
+      reason: Testing the Beggar as a player's character.
+      change: { type: SetCharacter, player: p2, character: beggar }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Scapegoat is a Traveller, not a Townsfolk, so the Drunk cannot think they are it.
+    override:
+      reason: Testing the Drunk thinking they are the Scapegoat.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: scapegoat }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: By day, the Gunslinger is still a Traveller.
+    override:
+      reason: Testing the Gunslinger as a player's character.
+      change: { type: SetCharacter, player: p2, character: gunslinger }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: By day, the Scapegoat is still a Traveller.
+    override:
+      reason: Testing the Scapegoat as a player's character.
+      change: { type: SetCharacter, player: p3, character: scapegoat }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nothing changed; nominations open with every player.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, character: soldier }
+          - { player: p2, character: virgin, thinks: null, alignment: Good }
+          - { player: p3, character: mayor, thinks: null, alignment: Good }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: imp }
