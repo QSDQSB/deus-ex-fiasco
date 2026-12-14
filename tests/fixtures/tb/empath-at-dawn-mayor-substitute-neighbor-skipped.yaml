@@ -1,0 +1,146 @@
+id: tb.empath.at-dawn-mayor-substitute-neighbor-skipped
+title: The evil neighbour who died that night in the Mayor's place is skipped, so the Empath's number falls from 1 to 0
+ruleset: tb
+rules: [TB-EMPATH-AT-DAWN, TB-EMPATH-ALIVE-NEIGHBORS, TB-EMPATH-COUNT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Empath, p2 Virgin, p3 Imp, p4 Mayor, p5 Scarlet Woman. Clockwise is
+    increasing seat (D61). Night 1 (zh-wiki-night-order, 首个夜晚; no Minion or
+    Demon info with five players; only the Empath has a first-night entry):
+    the alive neighbours are p2 (good, clockwise) and p5 (evil,
+    counterclockwise), so the only legal number is 1 (TB-EMPATH-COUNT, D4).
+    Day 1 passes with no nomination. Night 2 (其他夜晚, 小恶魔 before 共情者):
+    the Imp attacks the sober, healthy, unprotected Mayor; the Storyteller is
+    asked whether the Mayor dies or another player instead (TB-MAYOR-REDIRECT,
+    options every other player in seat order, as in
+    tb.mayor.redirect-substitute-dies) and chooses p5, who dies of the Imp's
+    attack (TB-MAYOR-SUBSTITUTE). TB-EMPATH-AT-DAWN, timing: the number is
+    resolved "after every effect earlier that night that killed a player",
+    not only the Demon's direct kill; required, "A neighbor who died earlier
+    that night is not counted; the closest alive player beyond them in that
+    direction is counted instead" (en-wiki-empath, Summary, third bullet, "The
+    Empath's information is accurate at dawn, not at dusk."; zh-wiki-empath,
+    角色简介, "共情者的信息以当晚黎明时的状态为基准，而非黄昏。"). So
+    counterclockwise p5 is skipped and the closest alive player is p4, the
+    Mayor, alive because p5 died in their place (TB-EMPATH-ALIVE-NEIGHBORS).
+    Both neighbours are good: the only legal number is 0, and 1, the count at
+    dusk, is refused (TB-EMPATH-AT-DAWN, forbidden, "Counting the alive
+    neighbors as they were at dusk"). Dawn announces p5's death.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating and clockwise is increasing seat (D61)."
+  - "The Virgin, Mayor and Scarlet Woman have no entry that wakes them on nights 1 or 2; the Scarlet Woman's other-nights entry is only for a triggered ability, and her own death triggers nothing."
+  - "The Imp's attack on the Mayor commits ImpAttacked alone and then asks MayorWouldDie (cites TB-MAYOR-REDIRECT, kind not asserted); answering SubstituteDies commits MayorDeathRedirected then Died, as in tb.mayor.redirect-substitute-dies. Died and DeathAnnounced are matched without their rules."
+  - "The Empath's decision is asked after the Mayor's question is answered, since the Empath's number depends on who died; that decision is selected by its prompt on night 2 and the cited rules of it and of its EmpathShown are not asserted, as in tb.empath.at-dawn-neighbor-killed-tonight-skipped."
+  - "NominationsOpen is matched by type and day only."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: mayor, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp attacks the Mayor; the Storyteller is asked before any death, and the Empath is not yet woken.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p4 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p4, options: [p1, p2, p3, p5] } }
+  - note: The Empath's evil counterclockwise neighbour dies in the Mayor's place; the Empath then counts the Mayor.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MayorDeathRedirected, mayor: p4, substitute: p5 }, rules: [TB-MAYOR-REDIRECT] }
+        - event: { type: Died, player: p5 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p4, options: [0] }
+  - note: 1 is the count as it stood at dusk, with p5 alive.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 0 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: empath, life: Alive }
+          - { player: p2, character: virgin, life: Alive }
+          - { player: p3, character: imp, life: Alive }
+          - { player: p4, character: mayor, life: Alive }
+          - { player: p5, character: scarletwoman, life: Dead }
