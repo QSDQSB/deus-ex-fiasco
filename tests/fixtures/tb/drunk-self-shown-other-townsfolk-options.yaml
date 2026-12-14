@@ -1,0 +1,125 @@
+id: tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk
+title: The Drunk who thinks they are the Ravenkeeper chooses themself; the options are every Townsfolk of the script that is not another player's character, the Ravenkeeper included
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. The game and
+    opening steps of tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk
+    (six players, 3/1/1/1, D75): p1 the Drunk who thinks they are the
+    Ravenkeeper, p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp. The
+    Imp kills p1 on night 2, the Storyteller takes the night-order place, and
+    p1 chooses themself, so the Drunk's information is their own character.
+    TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, required: "The engine offers every
+    Townsfolk character of the script (D84) that is not another player's
+    character, the one the Drunk thinks they are included, and waits for the
+    Storyteller to choose (D-rule-drunk-shown-any-townsfolk)"; forbidden, a
+    Townsfolk that is another player's character and any non-Townsfolk are
+    left out of the options. The Townsfolk of Trouble Brewing are read from
+    en-wiki-script-tb (Townsfolk column: Washerwoman, Librarian, Investigator,
+    Chef, Empath, Fortune Teller, Undertaker, Monk, Ravenkeeper, Virgin,
+    Slayer, Soldier, Mayor), which zh-wiki-script-tb (镇民) lists alike. The
+    Virgin (p2), Mayor (p3) and Soldier (p4) are other players' characters and
+    are left out; p1's own character is the Drunk, so the Ravenkeeper is not
+    another player's character and is offered. That leaves ten: Chef, Empath,
+    Fortune Teller, Investigator, Librarian, Monk, Ravenkeeper, Slayer,
+    Undertaker, Washerwoman. Nothing is chosen for the Storyteller; the
+    fixture ends with the decision pending. Under D-rule-drunk-shown-any-townsfolk,
+    which refines D101.
+assumptions:
+  - "The options are written in ascending order of character id, the order the other tb fixtures use for lists of characters (for example the Demon's bluffs). No source fixes the order of options; if the engine lists them in another order (such as the script sheet's), this fixture fails on order alone and the set should be rechecked, not the order copied. The other fixtures for this rule deliberately do not assert the options so that their evidence does not rest on this assumption."
+  - "Opening, timing question and choice as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk, including not asserting the kind and rule of RavenkeeperLearns and the cited rules of Died."
+  - "Character ids are the lower-case names without spaces used elsewhere in tb fixtures (fortuneteller)."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk chooses themself; every Townsfolk of the script except the Virgin, Mayor and Soldier (other players' characters) is offered, the Ravenkeeper included.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt:
+            type: RavenkeeperLearns
+            ravenkeeper: p1
+            target: p1
+            options: [chef, empath, fortuneteller, investigator, librarian, monk, ravenkeeper, slayer, undertaker, washerwoman]

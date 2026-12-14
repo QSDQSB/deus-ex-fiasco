@@ -1,0 +1,148 @@
+id: tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes
+title: The Drunk who thinks they are the Ravenkeeper chooses themself and is shown the Washerwoman; they now think they are the Washerwoman, still the Drunk, with no ShowChange
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, TB-DRUNK-BELIEF-SCOPE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. The game and
+    opening steps of tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk
+    (six players, 3/1/1/1, D75): p1 the Drunk who thinks they are the
+    Ravenkeeper, p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp; the
+    Imp kills p1 on night 2 and p1 chooses themself. The Washerwoman is a
+    Townsfolk of the script (en-wiki-script-tb, zh-wiki-script-tb; D84) that no
+    other player has, so it may be shown (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK,
+    permitted). The passage: en-inferred-drunk drunk.3, "the Storyteller can
+    deceive the Drunk and tell them they have become the 农夫, because the 农夫
+    is still a Townsfolk character", rendering zh-wiki-drunk 规则细节 second
+    bullet; adopted over the tips of en-wiki-drunk and zh-wiki-drunk by
+    D-rule-drunk-shown-any-townsfolk, which refines D101. Required: after the
+    token shown is recorded (RavenkeeperShown, the information delivered), the
+    Townsfolk the Drunk thinks they are becomes the one shown, recorded as
+    D101's one record, CharacterOverridden from the Drunk to the Drunk with
+    thinks Washerwoman, citing TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK; "The token
+    shown is itself the telling; no ShowChange follows it", so no ShowChange
+    decision is pending and no ChangeShown is committed. Their character stays
+    the Drunk and alignment, life and poisoning are unchanged (forbidden,
+    "Changing the Drunk's character, or any state other than what they think
+    they are"): p1 is still the Drunk, Good, Dead. The Washerwoman was chosen
+    because her ability is "You start knowing", so nothing in the rest of
+    night 2 could wake her even if p1 were alive. Night 2 then ends: dawn
+    announces p1's death; five remain alive with the Imp, so no win. The view
+    shows p1 thinking they are the Washerwoman, which is TB-DRUNK-BELIEF-SCOPE's
+    required "The Drunk keeps thinking they are a Townsfolk character".
+assumptions:
+  - "CharacterOverridden cites exactly TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (the entry says \"citing this rule\", and overrides.rs says the event \"cites TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK\"). If the engine also cites TB-DRUNK-BELIEF-SCOPE, the citation list is a question for the reviewer, not a reason to copy it."
+  - "CharacterOverridden immediately follows RavenkeeperShown and precedes Dawn (entry: \"After the token shown is recorded\")."
+  - "The view's `thinks` for p1 is the Townsfolk they now think they are, as the earlier fixtures' view shows `thinks: ravenkeeper`."
+  - "The RavenkeeperLearns options are not asserted here (their order is not fixed by a source); tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk asserts them."
+  - "Opening, timing question, choice and dawn as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk, whose cited-rule omissions (RavenkeeperShown, Died, DeathAnnounced) are kept."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1 }
+  - note: The Washerwoman, a Townsfolk no player has, is shown; that tells the Drunk they have become her. No ShowChange follows.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperShown, ravenkeeper: p1, target: p1, character: washerwoman }
+        - event: { type: CharacterOverridden, player: p1, from: drunk, to: drunk, thinks: washerwoman }
+          rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: washerwoman, alignment: Good, life: Dead }
+          - { player: p2, character: virgin }
+          - { player: p3, character: mayor }
+          - { player: p4, character: soldier }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }
