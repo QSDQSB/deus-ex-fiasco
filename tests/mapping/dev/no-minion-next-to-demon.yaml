@@ -1,0 +1,50 @@
+id: map.no-minion-next-to-demon
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 3; C1, C6, C9 (next to is distance 1, every seat counted), C11 (no is `not exists`)."
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "No Minion is adjacent to a Demon." }
+  - { lang: en, text: "There is no Minion sitting next to a Demon." }
+  - { lang: en, text: "No Minion and Demon are neighbours." }
+  - { lang: zh, text: "没有爪牙与恶魔相邻。" }
+  - { lang: zh, text: "没有任何一个爪牙挨着恶魔。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: not
+        of:
+          op: exists
+          var: m
+          in:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: characterType, value: Minion }
+          where:
+            op: exists
+            var: d
+            in:
+              op: filter
+              var: c
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: typeOf, player: { op: var, name: c }, basis: actual, at: now }
+                right: { op: characterType, value: Demon }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: seatDistance, a: { op: var, name: m }, b: { op: var, name: d } }
+              right: { op: int, value: 1 }
+      reading: "It is not the case that some actual Minion and some actual Demon are at seat distance 1."
+  lacks: []
+notes: ""

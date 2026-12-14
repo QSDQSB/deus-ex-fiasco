@@ -1,0 +1,44 @@
+id: map.dead-next-to-living-minion
+split: heldout
+provenance: { independent: true, basis: "examples.md class 3; C1, C6, C8, C9, C11 (at least one is `exists`)." }
+vocabulary: ten
+now: { day: 3 }
+statements:
+  - { lang: en, text: "At least one dead player is next to a living Minion." }
+  - { lang: en, text: "Some dead player is adjacent to a Minion who is still alive." }
+  - { lang: zh, text: "至少有一名死亡玩家与一名存活的爪牙相邻。" }
+  - { lang: zh, text: "至少有一个已经死亡的玩家挨着一个还活着的爪牙。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: exists
+        var: a
+        in:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+        where:
+          op: exists
+          var: m
+          in:
+            op: filter
+            var: c
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: c }, basis: actual, at: now }
+                  right: { op: characterType, value: Minion }
+                - { op: alive, player: { op: var, name: c }, basis: actual, at: now }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: seatDistance, a: { op: var, name: a }, b: { op: var, name: m } }
+            right: { op: int, value: 1 }
+      reading: "Some actually dead player is at seat distance 1 from some actual Minion who is actually alive, now."
+  lacks: []
+notes: ""

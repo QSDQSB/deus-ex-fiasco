@@ -1,0 +1,18 @@
+id: map.player-eight-dead-two-alive
+split: heldout
+provenance:
+  independent: true
+  basis: "examples.md class 11 and the difficult cases; C5 (no player has seat 8 among seven)."
+vocabulary: seven
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Player 8 is dead and player 2 is alive." }
+  - { lang: en, text: "Player 2 is alive, and player 8 is dead." }
+  - { lang: zh, text: "8号玩家已经死了，2号玩家还活着。" }
+  - { lang: zh, text: "2号玩家存活，8号玩家已死亡。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["Player 8", "player 8", "8号玩家"]
+notes: "A proposition naming p8 would be refused by validation; it is not false."

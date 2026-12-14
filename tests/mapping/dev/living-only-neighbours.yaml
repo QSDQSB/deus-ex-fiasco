@@ -1,0 +1,17 @@
+id: map.living-only-neighbours
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 11; C9 (neighbours over the living only are not expressible; `ringDistance` is reserved)."
+vocabulary: seven
+now: { day: 3 }
+statements:
+  - { lang: en, text: "Counting only the living players, Ann and Dev are neighbours." }
+  - { lang: en, text: "If you skip the dead players, Ann sits next to Dev." }
+  - { lang: zh, text: "只算存活玩家的话，Ann和Dev是相邻的。" }
+  - { lang: zh, text: "跳过死亡玩家，Ann就挨着Dev。" }
+expected:
+  outcome: unsupported
+  accepted: []
+  lacks: [ringDistance]
+notes: ""

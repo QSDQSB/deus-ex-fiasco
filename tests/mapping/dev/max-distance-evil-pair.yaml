@@ -1,0 +1,51 @@
+id: map.max-distance-evil-pair
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 6 (an aggregate over pairs; \"different\" filters the inner set); C1, C10."
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "The greatest seat distance between two different evil players is 4." }
+  - { lang: en, text: "Taking any two different evil players, the largest distance between them is 4." }
+  - { lang: zh, text: "两名不同的邪恶玩家之间的最大座位距离是4。" }
+  - { lang: zh, text: "在所有两两不同的邪恶玩家之间，最远的座位距离是4。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left:
+          op: max
+          var: a
+          in:
+            op: filter
+            var: x
+            in: { op: allPlayers }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+              right: { op: alignment, value: Evil }
+          of:
+            op: max
+            var: b
+            in:
+              op: filter
+              var: c
+              in:
+                op: filter
+                var: e
+                in: { op: allPlayers }
+                where:
+                  op: compare
+                  cmp: eq
+                  left: { op: alignmentOf, player: { op: var, name: e }, basis: actual, at: now }
+                  right: { op: alignment, value: Evil }
+              where: { op: compare, cmp: ne, left: { op: var, name: c }, right: { op: var, name: a } }
+            of: { op: seatDistance, a: { op: var, name: a }, b: { op: var, name: b } }
+        right: { op: int, value: 4 }
+      reading: "The maximum, over an actually evil player a and a different actually evil player b, of their seat distance is 4."
+  lacks: []
+notes: "With fewer than two evil players the inner set is empty: UNDEFINED (EMPTY_AGGREGATE), not false. Without the filter for \"different\" a lone evil player would give 0 and FALSE; a probe has one evil player."

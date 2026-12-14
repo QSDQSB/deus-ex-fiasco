@@ -1,0 +1,16 @@
+id: map.registered-townsfolk-cartographer-reading
+split: heldout
+provenance: { independent: true, basis: "examples.md class 10; C3, C5, C6." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "For the Cartographer's reading last night, Uma registered as a Townsfolk." }
+  - { lang: en, text: "Uma registered as a Townsfolk to the Cartographer's reading last night." }
+  - { lang: zh, text: "在昨晚制图师的查验中，Uma被当作镇民。" }
+  - { lang: zh, text: "Uma在昨晚制图师的查验中被视为镇民。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["the Cartographer's reading last night", "昨晚制图师的查验"]
+notes: "The unresolved reference is the determination. Once the Storyteller supplies its id d, the reading is typeOf(player p9, registered for d) = Townsfolk, with no `at`: \"last night\" belongs to the determination."

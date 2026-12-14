@@ -1,0 +1,27 @@
+id: map.standing-two-dead
+split: heldout
+provenance: { independent: true, basis: "examples.md class 8; C8, C11, C14." }
+vocabulary: ten
+now: { day: 2 }
+statements:
+  - { lang: en, text: "Exactly two of the players who are standing are dead." }
+  - { lang: en, text: "Among the standing players, exactly two are dead." }
+  - { lang: zh, text: "站着的玩家里恰好有两人已经死亡。" }
+  - { lang: zh, text: "恰好有两名站着的玩家是死亡状态。" }
+expected:
+  outcome: mapped
+  accepted:
+    - proposition:
+        op: compare
+        cmp: eq
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: group, name: standing-up }
+            where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+        right: { op: int, value: 2 }
+      reading: "The number of players of the declared group \"standing-up\" who are actually dead now is 2."
+  lacks: []
+notes: "A count needs every membership: with the group incomplete it is UNKNOWN."

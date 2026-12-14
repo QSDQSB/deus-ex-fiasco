@@ -1,0 +1,18 @@
+id: map.glasses-wearers-minion
+split: dev
+provenance:
+  independent: true
+  basis: "examples.md class 8; C14 (a set nobody declared; a mapper never invents a group or infers a personal attribute)."
+vocabulary: ten
+now: { day: 1 }
+statements:
+  - { lang: en, text: "At least one of the players wearing glasses is a Minion." }
+  - { lang: en, text: "Among the players wearing glasses, at least one is a Minion." }
+  - { lang: zh, text: "戴眼镜的玩家中至少有一人是爪牙。" }
+  - { lang: zh, text: "至少有一个戴眼镜的玩家是爪牙。" }
+expected:
+  outcome: unresolvedReference
+  accepted: []
+  lacks: []
+  references: ["the players wearing glasses", "戴眼镜的玩家"]
+notes: "The vocabulary declares the groups \"standing-up\" and \"went-to-kitchen\" only."
