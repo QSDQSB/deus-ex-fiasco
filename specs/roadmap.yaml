@@ -101,6 +101,10 @@ stages:
     exit:
       en: "A Trouble Brewing game runs from setup to a win with `cargo play tb`; every rule of these rows and of M1b is implemented with passing independent fixtures, or is registered and makes the engine stop and ask the Storyteller. Review may follow."
       zh: "使用 `cargo play tb` 可以把一局暗流涌动从开局设置进行到分出胜负；这些行和 M1b 的每条规则，要么已实现且独立用例通过，要么已登记并使引擎停下来询问说书人。复核可以随后进行。"
+    # Done 2026-12-14 (PR claude/m1c-finish): `cargo next --bar M1b,M1c` lists no rule
+    # below the bar (D-proc-out-of-reach-rules), and `cargo play tb` reached a good
+    # win and an evil win; the transcripts are in that pull request.
+    done: true
     rows: [washerwoman, librarian, investigator, chef, fortuneteller, undertaker, monk, ravenkeeper, slayer, soldier, mayor, butler, saint, baron, imp, setup, voting, character-types, how-abilities-work-and-when-they-stop-working, how-the-game-ends-and-who-wins, alignment-and-changing-alignment-or-character, storyteller-authority-and-general-principles]
 
   - id: UI

@@ -1,0 +1,95 @@
+id: tb.abilities.new-character-first-night-late-after-chef-told-beforehand-accepted
+title: Once only the Chef's "told beforehand" question has been answered, making a player the Investigator is accepted and the player is shown the change first, with no Investigator decision pending
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), with
+    D100, from the registry entries and the vocabulary; no implementation
+    code was read and the engine was not run. What changed: this fixture
+    replaces tb.abilities.new-character-first-night-late-after-chef-told-beforehand-refused,
+    which expected the Washerwoman, Librarian, Investigator and
+    Drunk-as-Investigator changes refused (INVALID_INPUT) under D100. Under
+    the newer decision such a change is "accepted as that character, and the
+    ability does not act", so the one change kept here is accepted; the id
+    changed to match. The boundary is unchanged: the table and first steps
+    of tb.chef-recluse-between-evil-not-told-registers-good (six players,
+    3/1/1/1, D75): p1 Chef, p2 Imp, p3 Recluse, p4 Scarlet Woman, p5 Empath,
+    p6 Soldier. The Chef's ChefToldBeforehand question is asked first and
+    answered "not told"; the Recluse's alignment registration for the Chef
+    is then pending, unanswered. The Investigator (调查员) sits before the
+    Chef (厨师) on the first-night side (zh-wiki-night-order, 首个夜晚, D26),
+    and the "told beforehand" question counts as an answered decision of the
+    Chef's ability (D100), so making p6 the Investigator is
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE: "The change is accepted, and
+    the player is that character from then on". GEN-OVERRIDE-SET-CHARACTER,
+    required: CharacterOverridden soldier to investigator, thinks null,
+    citing no rule (D93); the Soldier has no persistent effect to end; the
+    Imp lives; "Before anything else is asked" ShowChange of the Investigator
+    and Good, a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE, is the
+    only pending decision, so no Investigator decision is pending (the
+    ability does not act "at once", forbidden). The fixture stops there; see
+    the assumptions for why it does not confirm the showing.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules."
+  - "Not asserted, because no entry or decision settles it: what is pending after ChangeShown. The override withdraws the pending Recluse registration and the engine asks again from the changed state (GEN-OVERRIDE-ACT); D102 says an answered registration holds when its ability's decision is withdrawn, but nothing says whether the answered ChefToldBeforehand question of the same Chef reading holds or is asked again. So the next pending decision may be the Recluse's alignment registration or ChefToldBeforehand, and the fixture does not guess. The rest of the night (the Chef, the Empath, dawn, and the Investigator never woken) is therefore not asserted here; the not-woken outcome is asserted in tb.abilities.new-character-first-night-too-late-accepted-does-not-act and -late-after-registration-accepted-does-not-act."
+  - "Prompts and events as in tb.chef-recluse-between-evil-not-told-registers-good; their kinds and cited rules are not asserted there or here."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: ChefToldBeforehand, chef: p1 }
+  - note: Only the Chef's "told beforehand" question is answered.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: false }
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - note: The Investigator's place is before the Chef's, whose question was answered; the change is accepted and shown first, and no Investigator decision is pending.
+    override:
+      reason: The Storyteller rules that p6 is the Investigator.
+      change: { type: SetCharacter, player: p6, character: investigator }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p6, from: soldier, to: investigator, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p6, character: investigator, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: chef }
+          - { player: p2, character: imp }
+          - { player: p3, character: recluse }
+          - { player: p4, character: scarletwoman }
+          - { player: p5, character: empath }
+          - { player: p6, character: investigator, thinks: null, alignment: Good, life: Alive }

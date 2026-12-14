@@ -100,6 +100,32 @@ pub struct Review {
     pub basis: String,
 }
 
+/// Why a ruleset cannot reach a rule's situation (D-proc-out-of-reach-rules).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReachKind {
+    /// The pinned rules of the script leave no way for it to arise.
+    Script,
+    /// The engine refuses the way in, because what it needs is not built: a
+    /// gap, shown to the Storyteller at its entry point.
+    Refused,
+}
+
+/// A claim that a rule's situation cannot arise in its ruleset. Never evidence
+/// for the rule: its evidence stays as its fixtures make it, and it may have none.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OutOfReach {
+    pub kind: ReachKind,
+    /// How the situation is closed off.
+    pub because: String,
+    /// The registered, implemented rules that close it off.
+    pub closed_by: Vec<String>,
+    /// Independent, gating, passing fixtures that show the refusal. Required for `refused`.
+    #[serde(default)]
+    pub witnesses: Vec<String>,
+}
+
 /// One entry of the rule registry (architecture §6).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -134,6 +160,9 @@ pub struct Rule {
     pub unresolved: Option<String>,
     /// Required for `VERIFIED_AGAINST_CASES`.
     pub review: Option<Review>,
+    /// The ruleset cannot reach the rule's situation (D-proc-out-of-reach-rules).
+    #[serde(rename = "outOfReach")]
+    pub out_of_reach: Option<OutOfReach>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -193,6 +222,17 @@ pub struct Expect {
     pub pending: Option<Vec<Value>>,
     /// Compared with the ruleset's view.
     pub view: Option<Value>,
+    /// The engine stops here (BLOCKED) at a gap citing this rule. Without it a
+    /// stop makes the fixture UNSUPPORTED. A fixture is never evidence for a rule
+    /// it expects a stop on (D-arch-storyteller-rulings-recorded).
+    pub stop: Option<ExpectedStop>,
+}
+
+/// A stop a fixture step expects: the rule the engine's UNSUPPORTED diagnostic cites.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExpectedStop {
+    pub rule: String,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -302,6 +342,25 @@ impl Fixture {
                 }
             }
             let expect = &step.expect;
+            if let Some(stop) = &expect.stop {
+                if !expect.accepted {
+                    found.push(format!(
+                        "{at}: a rejected step changes nothing, so it cannot expect a stop"
+                    ));
+                }
+                if expect
+                    .status
+                    .is_some_and(|status| status != clocktower_domain::Status::Blocked)
+                {
+                    found.push(format!("{at}: a step that expects a stop is BLOCKED"));
+                }
+                if self.rules.contains(&stop.rule) {
+                    found.push(format!(
+                        "{at}: the fixture cites {}, which it expects the engine to stop on; a stop is never evidence for its rule",
+                        stop.rule
+                    ));
+                }
+            }
             if expect.accepted {
                 if expect.events.is_none() || expect.pending.is_none() {
                     found.push(format!(

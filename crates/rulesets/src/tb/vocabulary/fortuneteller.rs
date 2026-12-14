@@ -41,6 +41,12 @@ pub enum FortuneTellerEvent {
         player: PlayerId,
         reason: RedHerringEndReason,
     },
+    /// After the Red Herring of `fortune_teller` turned evil, no player was
+    /// left who could be chosen as the new one, so `fortune_teller` has no
+    /// Red Herring from then on, and no new one is asked for
+    /// (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS,
+    /// D-rule-red-herring-rechoice-as-setup).
+    NoRedHerringLeft { fortune_teller: PlayerId },
     /// The Fortune Teller's player chose `players` (TB-FORTUNETELLER-CHOICE).
     /// Recorded whether or not the choice has an effect.
     FortuneTellerChose {
@@ -60,7 +66,11 @@ pub enum FortuneTellerEvent {
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum FortuneTellerPrompt {
     /// Choose the Red Herring of `fortune_teller`. `options` are the good
-    /// players, the Fortune Teller included, and the Spy (D83).
+    /// players, the Fortune Teller included, and the Spy (D83). When the
+    /// previous Red Herring turned evil, the same players other than the
+    /// previous Red Herring, alive or dead
+    /// (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS,
+    /// D-rule-red-herring-rechoice-as-setup).
     ChooseRedHerring {
         fortune_teller: PlayerId,
         options: Vec<PlayerId>,

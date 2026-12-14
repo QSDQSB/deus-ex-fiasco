@@ -1,6 +1,8 @@
 use crate::load::{SuiteLocation, load_suite};
 use crate::run::{FixtureRun, run_fixture};
-use crate::schema::{Authority, Citation, Language, ReviewerKind, Rule, RuleSource, SourceDoc};
+use crate::schema::{
+    Authority, Citation, Language, ReachKind, ReviewerKind, Rule, RuleSource, SourceDoc,
+};
 use clocktower_domain::{FixtureResult, RuleStatus};
 use clocktower_runtime::Playable;
 use serde_json::json;
@@ -47,6 +49,9 @@ pub struct LedgerRow {
     pub evidence: FixtureResult,
     /// Ids of the fixtures that are evidence for this rule.
     pub fixtures: Vec<String>,
+    /// The ruleset cannot reach the rule's situation, and why (D-proc-out-of-reach-rules).
+    /// Not evidence: `evidence` is unchanged by it.
+    pub out_of_reach: Option<ReachKind>,
 }
 
 #[derive(Clone, Debug)]
@@ -376,9 +381,11 @@ pub fn run_conformance(
                 reviewed_by: rule.review.as_ref().map(|review| review.by),
                 evidence,
                 fixtures: own.iter().map(|f| f.id.clone()).collect(),
+                out_of_reach: rule.out_of_reach.as_ref().map(|o| o.kind),
             }
         })
         .collect();
+    violations.extend(reach_problems(&rules, &fixtures));
 
     ConformanceReport {
         ruleset_version: suite.sources.ruleset_version,
@@ -387,6 +394,84 @@ pub fn run_conformance(
         violations,
         notes,
     }
+}
+
+/// What is wrong with the out-of-reach claims (D-proc-out-of-reach-rules): a
+/// claim is never evidence, so it may not sit on a rule that claims code or
+/// that a fixture tests, and what it rests on must itself be built and passing.
+fn reach_problems(rules: &BTreeMap<&String, &Rule>, fixtures: &[FixtureReport]) -> Vec<String> {
+    let mut found = Vec::new();
+    for (id, rule) in rules {
+        let Some(claim) = &rule.out_of_reach else {
+            continue;
+        };
+        if claims_implementation(rule.status) {
+            found.push(format!(
+                "rule {id} is {} but marked out of reach; an out-of-reach rule claims no implementation",
+                shown(rule.status)
+            ));
+        }
+        if claim.because.trim().is_empty() {
+            found.push(format!(
+                "rule {id} is out of reach but says nothing in \"because\""
+            ));
+        }
+        if claim.closed_by.is_empty() {
+            found.push(format!(
+                "rule {id} is out of reach but names no rule in \"closedBy\""
+            ));
+        }
+        for closer in &claim.closed_by {
+            match rules.get(closer) {
+                None => found.push(format!(
+                    "rule {id} is closed off by {closer}, which is not registered"
+                )),
+                Some(other)
+                    if other.out_of_reach.is_some() || !claims_implementation(other.status) =>
+                {
+                    found.push(format!(
+                        "rule {id} is closed off by {closer}, which is not implemented or is itself out of reach"
+                    ));
+                }
+                Some(_) => {}
+            }
+        }
+        if claim.kind == ReachKind::Refused && claim.witnesses.is_empty() {
+            found.push(format!(
+                "rule {id} is out of reach as refused but names no witness fixture showing the refusal"
+            ));
+        }
+        for witness in &claim.witnesses {
+            match fixtures.iter().find(|f| &f.id == witness) {
+                None => found.push(format!(
+                    "rule {id} names witness {witness}, which is not a fixture"
+                )),
+                Some(f) => {
+                    let same_ruleset = f
+                        .rules
+                        .iter()
+                        .all(|r| rules.get(r).is_some_and(|r| r.ruleset == rule.ruleset));
+                    if !(f.independent
+                        && f.gating
+                        && same_ruleset
+                        && f.run.result == FixtureResult::Pass)
+                    {
+                        found.push(format!(
+                            "rule {id} names witness {witness}, which is not an independent, gating, passing fixture of {}",
+                            rule.ruleset
+                        ));
+                    }
+                }
+            }
+        }
+        for fixture in fixtures.iter().filter(|f| f.rules.contains(id)) {
+            found.push(format!(
+                "fixture {} cites {id}, which is marked out of reach; a case would show it can be reached",
+                fixture.id
+            ));
+        }
+    }
+    found
 }
 
 fn tally(values: impl Iterator<Item = String>) -> String {
@@ -401,6 +486,13 @@ fn tally(values: impl Iterator<Item = String>) -> String {
     parts.join(", ")
 }
 
+fn reach(kind: ReachKind) -> &'static str {
+    match kind {
+        ReachKind::Script => "script",
+        ReachKind::Refused => "refused",
+    }
+}
+
 /// The coverage ledger as plain text.
 pub fn format_ledger(report: &ConformanceReport) -> String {
     let mut out = vec![
@@ -413,10 +505,16 @@ pub fn format_ledger(report: &ConformanceReport) -> String {
     if report.rows.is_empty() {
         out.push(String::from("No rules are registered."));
     } else {
-        let status = |row: &LedgerRow| match row.reviewed_by {
-            Some(ReviewerKind::Human) => format!("{} (human)", shown(row.status)),
-            Some(ReviewerKind::Agent) => format!("{} (agent)", shown(row.status)),
-            None => shown(row.status),
+        let status = |row: &LedgerRow| {
+            let status = match row.reviewed_by {
+                Some(ReviewerKind::Human) => format!("{} (human)", shown(row.status)),
+                Some(ReviewerKind::Agent) => format!("{} (agent)", shown(row.status)),
+                None => shown(row.status),
+            };
+            match row.out_of_reach {
+                Some(kind) => format!("{status}, out of reach ({})", reach(kind)),
+                None => status,
+            }
         };
         let cites = |row: &LedgerRow| {
             String::from(match row.cites {
@@ -454,6 +552,18 @@ pub fn format_ledger(report: &ConformanceReport) -> String {
             "Sources:  {}",
             tally(report.rows.iter().map(cites))
         ));
+        let marked: Vec<String> = report
+            .rows
+            .iter()
+            .filter_map(|row| row.out_of_reach.map(|kind| String::from(reach(kind))))
+            .collect();
+        if !marked.is_empty() {
+            // Not evidence: these rules are counted UNTESTED above as well.
+            out.push(format!(
+                "Out of reach (not evidence): {}",
+                tally(marked.into_iter())
+            ));
+        }
     }
 
     let not_passing: Vec<&FixtureReport> = report

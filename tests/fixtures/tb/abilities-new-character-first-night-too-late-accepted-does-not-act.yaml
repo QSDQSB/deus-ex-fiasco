@@ -1,0 +1,221 @@
+id: tb.abilities.new-character-first-night-too-late-accepted-does-not-act
+title: A player made the Chef by override during night 1 after a later character (the Empath) has answered is accepted and shown the change, and is not woken as the Chef that night nor on night 2; the Fortune Teller is still refused
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), from
+    that decision, the registry entries, the pinned passages and the
+    vocabulary; no implementation code was read and the engine was not run.
+    What changed: this fixture replaces
+    tb.abilities.new-character-first-night-too-late-refused, which expected
+    the change refused (INVALID_INPUT) under D100's "which the engine
+    refuses". The newer decision says such a player "is accepted as that
+    character, and the ability does not act: they are not woken for it", so
+    the change is now accepted and shown, and the fixture asserts instead
+    that no Chef decision is ever pending; the id changed to match. The
+    other refused overrides of the old fixture (Washerwoman, Librarian,
+    Investigator, Drunk-as-Chef on night 1; by day; on night 2) are now
+    accepted changes and are covered in
+    tb.abilities.new-character-first-night-late-after-registration-accepted-does-not-act,
+    -chef-by-day-accepted-does-not-act and
+    -chef-later-night-accepted-does-not-act; the Fortune Teller refusal is
+    unchanged and kept here. The game: six players (3/1/1/1, D75): p1
+    Butler, p2 Empath, p3 Imp, p4 Soldier, p5 Mayor, p6 Scarlet Woman. The
+    first night's order (zh-wiki-night-order, 首个夜晚) runs 投毒者, 洗衣妇,
+    图书管理员, 调查员, 厨师, 共情者, 占卜师, 管家: the Chef comes before the
+    Empath. Six players get no Minion or Demon info. Night 1: the Empath is
+    shown 1 (p3 evil, p1 good), so a decision of a character after the
+    Chef's place has been answered (D100), and the Butler's choice is
+    pending. The Storyteller makes p4 the Chef.
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, required: "The change is
+    accepted, and the player is that character from then on"; "The ability
+    does not act: the player is not woken for it, neither that night nor on
+    any later night"; forbidden: "Waking the player for the ability out of
+    the night order: at once, at another place that night, or on a later
+    night." GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, second required line, the
+    same. GEN-OVERRIDE-SET-CHARACTER, required: CharacterOverridden soldier
+    to chef with thinks null, citing no rule (D93); the Soldier has no
+    persistent effect to end; the Imp lives, so no win; "Before anything
+    else is asked, the player is shown the character they now think they are
+    and their alignment" (ShowChange, then ChangeShown citing
+    GEN-ALIGN-LEARNS-CHANGE). GEN-OVERRIDE-ACT: the pending Butler choice is
+    withdrawn and asked again from the changed state, with the same options.
+    No ChefLearns is pending at any point. The Butler chooses p4
+    (TB-BUTLER-CHOICE, TB-BUTLER-MASTER); dawn, nobody died. Day 1: no
+    nominations; at the dusk of night 2 the Master ends
+    (TB-BUTLER-MASTER-ENDS) and the Imp's choice is the first pending
+    (zh-wiki-night-order, 其他夜晚, which has no Chef). Night 2: making p4
+    the Fortune Teller is still refused (GEN-OVERRIDE-SET-CHARACTER,
+    forbidden, "Making a player the Fortune Teller ... once night 1 has
+    begun ... is refused"; the newer decision names only the Washerwoman,
+    Librarian, Investigator and Chef). The Imp attacks the Empath p2, who
+    dies (GEN-ABILITY-WORKS-AT-ONCE) and is not woken; the Butler, after the
+    Imp, chooses again, the dead p2 among the options as in
+    tb.butler-master-ends-at-dusk-dead-master-chosen; dawn announces p2's
+    death. The Chef p4, alive, is never woken.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden), and its required line on night 1 says \"until\" the D100 point; this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
+  - "Decision kinds and cited rules of the Empath and the Butler as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen; the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler.chooses-same-master-two-nights; ShowChange and ChangeShown as in tb.abilities.new-character-first-night-chef-acts-at-its-place."
+  - "Died and DeathAnnounced are matched without their cited rules, as in tb.abilities.killed-empath-not-woken-later."
+  - "The Fortune Teller refusal's explanation is a diagnostic message, not asserted; only the code is."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: butler, p2: empath, p3: imp, p4: soldier, p5: mayor, p6: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [1] }
+  - note: The Empath, after the Chef in the first night's order, answers.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p2, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - note: Night 1, after the Chef's place has passed; the change is accepted (D-rule-first-night-ability-only-at-its-place).
+    override:
+      reason: The Storyteller rules that p4 is the Chef.
+      change: { type: SetCharacter, player: p4, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: butler }
+          - { player: p2, character: empath }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p5, character: mayor }
+          - { player: p6, character: scarletwoman }
+  - note: After the showing, the withdrawn Butler choice is asked again; no Chef decision, neither now nor later tonight.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - note: The Butler is the last of the night; dawn follows with no Chef woken.
+    input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p1, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p1 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: butler }
+          - { player: p2, character: empath }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef, thinks: null }
+          - { player: p5, character: mayor }
+          - { player: p6, character: scarletwoman }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MasterEnded, master: p4, butler: p1, reason: Dusk }, rules: [TB-BUTLER-MASTER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Fortune Teller is still refused at any point once night 1 has begun; the decision does not touch it.
+    override:
+      reason: The Storyteller rules that p4 is the Fortune Teller.
+      change: { type: SetCharacter, player: p4, character: fortuneteller }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp kills the Empath; then the Butler; the Chef is not woken on a later night.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p1, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p1 }, rules: [TB-BUTLER-MASTER] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, character: chef, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }

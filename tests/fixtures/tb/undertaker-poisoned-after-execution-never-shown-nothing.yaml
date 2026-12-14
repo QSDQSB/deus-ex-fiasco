@@ -1,0 +1,191 @@
+id: tb.undertaker.poisoned-after-execution-never-shown-nothing
+title: After a death by execution, a poisoned Undertaker is offered every character of the script; showing nothing and an off-script character are refused, a false token is accepted
+ruleset: tb
+rules: [TB-UNDERTAKER-DRUNK-AFTER-EXECUTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entry
+    TB-UNDERTAKER-DRUNK-AFTER-EXECUTION (as on claude/m1c-finish), the
+    decisions D-rule-undertaker-never-shown-nothing, D104, D98, D84, D89 and D4,
+    specs/yes-but-dont.md, the pinned passages and the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75): p1 Undertaker, p2 Poisoner, p3 Virgin, p4 Imp, p5 Soldier.
+    Night 1: the Undertaker does not act ("Each night except the first",
+    en-wiki-undertaker How to Run; zh-wiki-undertaker 运作方式); the Poisoner
+    chooses p3. Day 1: p2 nominates p5; p1, p2 and p4 vote (3, half of 5
+    rounded up); p5 is executed and dies. Night 2 (zh-wiki-night-order,
+    其他夜晚: 投毒者, 小恶魔, then 送葬者): dusk ends p3's poisoning; the Poisoner
+    poisons the Undertaker p1; the Imp kills p3, a night death that is not an
+    execution and is not what the Undertaker learns (TB-UNDERTAKER-EXECUTION-ONLY).
+    A player died by execution today, so the Undertaker is woken
+    (en-wiki-undertaker How to Run, "if any player died by execution today,
+    wake the Undertaker"), and being poisoned when woken
+    (TB-UNDERTAKER-MARKED-WHEN-DRUNK interactions) GEN-DRUNK-POISON-FALSE-INFO
+    lets the Storyteller show any token, true or false. D84 limits that to the
+    22 characters of the script, read from en-wiki-script-tb (13 Townsfolk,
+    4 Outsiders, 4 Minions, the Imp). D-rule-undertaker-never-shown-nothing
+    (the owner, 2026-12-14, YBD under D104 test (2), refining D98 and D104)
+    removes showing nothing: the entry requires every character of the script
+    to be offered and forbids no token, refused as INVALID_INPUT (D104: "an
+    answer naming it is refused"). So the pending UndertakerLearns for p1 about
+    p5 offers all 22 characters (the true one, soldier, among them);
+    UndertakerShownNothing and the off-script Grandmother are refused; the
+    Baron, a character of the script not in play, is accepted and recorded as
+    shown for p5. Dawn then announces p3's death; three players alive, the
+    Imp among them, so no win.
+assumptions:
+  - "`players` is the seating; nothing here depends on direction."
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); the Virgin and the Soldier have no night entry; p5 is not the Virgin, so the nomination triggers nothing. Night 1, day 1 and the execution commit the events of tb.drunk-poison.undertaker-poisoned-at-wake-shown-false-character, from which these steps are taken."
+  - "The order of `options` is not fixed by any source or decision. It is written in ascending character id, the order other tb fixtures use for character options; if the engine offers the same 22 in another order, this assertion fails on order alone, and a reviewer should settle the order rather than read it as a rule failure."
+  - "The decision's kind and the rule ids cited by the decision and by UndertakerShown are not asserted (whether they cite TB-UNDERTAKER-LEARNS, TB-UNDERTAKER-DRUNK-AFTER-EXECUTION or GEN-DRUNK-POISON-FALSE-INFO is fixed by no decision); the decision is selected by its prompt. Died events are matched without their rules."
+  - "That the Grandmother is not a Trouble Brewing character is read from en-wiki-script-tb; that `grandmother` is the id the engine recognises as an off-script character is assumed (the script tool's id), as in tb.washerwoman-drunk-shown-off-script-townsfolk-refused."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: undertaker, p2: poisoner, p3: virgin, p4: imp, p5: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p3 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p3, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: p5 dies by execution today.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p5 }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: PoisonEnded, player: p3, reason: Dusk }, rules: [TB-POISONER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Poisoner poisons the Undertaker before the Undertaker's place.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p2, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills p3; the poisoned Undertaker is then woken about p5, the executed player, and offered every character of the script.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+      pending:
+        - prompt:
+            type: UndertakerLearns
+            undertaker: p1
+            executed: p5
+            options: [baron, butler, chef, drunk, empath, fortuneteller, imp, investigator, librarian, mayor, monk, poisoner, ravenkeeper, recluse, saint, scarletwoman, slayer, soldier, spy, undertaker, virgin, washerwoman]
+      view:
+        players:
+          - { player: p1, character: undertaker, life: Alive, poisoned_by: p2 }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Dead, poisoned_by: null }
+          - { player: p4, life: Alive }
+          - { player: p5, character: soldier, life: Dead }
+  - note: Showing nothing is refused (D-rule-undertaker-never-shown-nothing).
+    input:
+      decision: { prompt: { type: UndertakerLearns, undertaker: p1 } }
+      answer: { type: UndertakerShownNothing }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A character not on the script is refused (D84).
+    input:
+      decision: { prompt: { type: UndertakerLearns, undertaker: p1 } }
+      answer: { type: UndertakerShown, character: grandmother }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A false token of the script, not in play, is accepted and recorded as shown for p5.
+    input:
+      decision: { prompt: { type: UndertakerLearns, undertaker: p1 } }
+      answer: { type: UndertakerShown, character: baron }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: UndertakerShown, undertaker: p1, executed: p5, character: baron }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: undertaker, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Dead }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Dead }

@@ -1,0 +1,219 @@
+id: tb.storyteller.keep-ruling-shown-with-later-stop-on-same-rule
+title: A ruling recorded at a stop on night 2 is still listed when the engine stops on the same rule on night 3, and a second ruling there is listed after it, in order
+ruleset: tb
+rules: [GEN-ST-KEEP-RULING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-ST-KEEP-RULING
+    (en-inferred-important-details, storyteller-authority-and-general-principles.1,
+    with zh-wiki-important-details 一、规则特例, 2: a ruling is kept "for the
+    rest of the game"), D-arch-storyteller-rulings-recorded ("The view lists
+    every recorded ruling with its rule and question, so when the engine
+    stops on that rule again the earlier ruling is shown with it, and the
+    Storyteller judges whether it is the same question"), D37, D38, D93,
+    GEN-OVERRIDE-SET-CHARACTER and the vocabulary (overrides.rs, common.rs).
+    No implementation code was read and the engine was not run.
+    The table and night 2 are those of
+    tb.storyteller.keep-ruling-recorded-at-stop-then-override-past: p4, the
+    Scarlet Woman, is made a second Imp on day 1; the engine stops at night 2;
+    the ruling is recorded (Ruled, citing no rule; still BLOCKED); p4 is made
+    the Scarlet Woman again; p5 kills p2. On day 2 the Storyteller makes p4
+    the Imp again (allowed by day, GEN-OVERRIDE-SET-CHARACTER), so night 3 has
+    two alive Imps and the engine stops on the same gap. GEN-ST-KEEP-RULING,
+    required: "The view lists every recorded ruling, in order, with its rule,
+    question and ruling, so that when the engine stops on that rule again
+    later in the game the earlier ruling is shown with the stop"; forbidden:
+    "The engine applying a ruling itself, to the stop it was made at or to
+    any later situation", so the earlier ruling does not carry night 3 past
+    the gap: the engine is BLOCKED with nothing pending, and only the
+    Storyteller judges it is the same question (adjudication). A second
+    RecordRuling at the night-3 stop is accepted and listed after the first.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "As in tb.storyteller.keep-ruling-recorded-at-stop-then-override-past: two alive Imps stop the engine on TB-IMP-CHOICE once night's dusk is committed, with nothing pending; if the engine stops on another rule this fixture must be re-derived on that rule."
+  - "A second ruling on the same rule is accepted: the entry limits RecordRuling only to a stop on the rule it names and before a win, and does not limit how many."
+  - "Died and DeathAnnounced are matched without their rules; ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE."
+  - "Unrun. Each BLOCKED step expects the stop at TB-IMP-CHOICE (`stop`, testing-standard.md); the coordinating session reports that the engine's diagnostic at the two-Imp stop cites that rule. TB-IMP-CHOICE is therefore not among this fixture's rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - override:
+      reason: The Storyteller rules that p4 is the Imp.
+      change: { type: SetCharacter, player: p4, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: scarletwoman, to: imp, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: imp, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: imp, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: First stop, night 2.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: BLOCKED
+      stop: { rule: TB-IMP-CHOICE }
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending: []
+      view:
+        rulings: []
+  - override:
+      reason: The Storyteller rules on the two Imps.
+      change: { type: RecordRuling, rule: TB-IMP-CHOICE, question: "Two players are the Imp tonight. Which of them wakes to attack?", ruling: "Only p5, the Imp from the start, attacks." }
+    expect:
+      status: BLOCKED
+      stop: { rule: TB-IMP-CHOICE }
+      events:
+        - { event: { type: Ruled, rule: TB-IMP-CHOICE, question: "Two players are the Imp tonight. Which of them wakes to attack?", ruling: "Only p5, the Imp from the start, attacks." }, rules: [] }
+      pending: []
+      view:
+        rulings:
+          - { rule: TB-IMP-CHOICE, question: "Two players are the Imp tonight. Which of them wakes to attack?", ruling: "Only p5, the Imp from the start, attacks." }
+  - override:
+      reason: Carrying out the ruling on the two Imps; p4 is the Scarlet Woman again.
+      change: { type: SetCharacter, player: p4, character: scarletwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: imp, to: scarletwoman, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: scarletwoman, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: scarletwoman, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: Day 2, p4 is made the Imp again.
+    override:
+      reason: The Storyteller rules that p4 is the Imp again.
+      change: { type: SetCharacter, player: p4, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: scarletwoman, to: imp, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: imp, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: imp, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: Second stop on the same gap, night 3. The earlier ruling is listed with it and is not applied by the engine.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: BLOCKED
+      stop: { rule: TB-IMP-CHOICE }
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending: []
+      view:
+        phase: { kind: Night, number: 3 }
+        rulings:
+          - { rule: TB-IMP-CHOICE, question: "Two players are the Imp tonight. Which of them wakes to attack?", ruling: "Only p5, the Imp from the start, attacks." }
+  - note: A second ruling on the same rule is listed after the first.
+    override:
+      reason: The Storyteller rules on the two Imps again.
+      change: { type: RecordRuling, rule: TB-IMP-CHOICE, question: "The two Imps again: is this the same question as on night 2?", ruling: "Yes; only p5 attacks, and p4 is the Scarlet Woman again." }
+    expect:
+      status: BLOCKED
+      stop: { rule: TB-IMP-CHOICE }
+      events:
+        - { event: { type: Ruled, rule: TB-IMP-CHOICE, question: "The two Imps again: is this the same question as on night 2?", ruling: "Yes; only p5 attacks, and p4 is the Scarlet Woman again." }, rules: [] }
+      pending: []
+      view:
+        rulings:
+          - { rule: TB-IMP-CHOICE, question: "Two players are the Imp tonight. Which of them wakes to attack?", ruling: "Only p5, the Imp from the start, attacks." }
+          - { rule: TB-IMP-CHOICE, question: "The two Imps again: is this the same question as on night 2?", ruling: "Yes; only p5 attacks, and p4 is the Scarlet Woman again." }

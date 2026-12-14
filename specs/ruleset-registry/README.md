@@ -91,6 +91,18 @@ Any `.yaml` file under `rules/` holds a list of entries. Group them as is conven
     basis: What was compared with what.
 ```
 
+A rule whose situation the ruleset cannot reach carries `outOfReach` (D-proc-out-of-reach-rules):
+
+```yaml
+  outOfReach:
+    kind: refused # or script
+    because: How the situation is closed off.
+    closedBy: [GEN-TYPE-SIX-TYPES] # registered, implemented rules that close it off
+    witnesses: [tb.types-traveller-in-setup-refused] # required for refused
+```
+
+`script` means the pinned rules of the script leave no way for it to arise. `refused` means the engine refuses the way in, at setup or by override, because what it needs is not built: a gap, stopped at its entry point. Witnesses are independent, gating, passing fixtures that show the refusal. The mark is written by a coordinating session and reviewed by a subagent; it claims no implementation, no fixture may cite the marked rule, and it is never evidence: the ledger shows it beside an evidence of `UNTESTED`. When the way in is built, the mark is removed and the rule goes through the roles.
+
 `source` must be an official or inferred English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language. A rule citing inferred English must cite, as `sourceZh`, the Chinese source that English was inferred from; locate both by the finding id that heads the passage in the inferred file. The ledger shows what each rule rests on:
 
 | Ledger | Meaning |

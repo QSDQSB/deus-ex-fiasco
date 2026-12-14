@@ -1,36 +1,49 @@
 id: tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused
-title: The Drunk who thinks they are the Ravenkeeper chooses themself; only the Ravenkeeper is offered, and being shown another Townsfolk, in play or not, is refused until the open ruling is settled
+title: The Drunk who thinks they are the Ravenkeeper chooses themself; a Townsfolk another player has is refused, and being shown the Ravenkeeper changes nothing
 ruleset: tb
 rules: [TB-DRUNK-BELIEF-SCOPE, TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
 provenance:
   independent: true
   basis: >-
-    Worked by hand by the fixture-author agent from the registry entries, the
-    pinned passages and the vocabulary; no implementation code was read and the
-    engine was not run. The game and steps of
-    tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk (six
-    players, 3/1/1/1, D75: p1 the Drunk who thinks they are the Ravenkeeper,
-    p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp) up to the
-    Storyteller's choice of what to show: the Imp kills p1 on night 2, the
-    Storyteller chooses the night-order place, and p1 chooses themself.
-    TB-DRUNK-BELIEF-SCOPE, permitted: "Where the Drunk's information is their
-    own character (the Ravenkeeper choosing themself), the engine does not
-    permit it yet; it offers only the Townsfolk they think they are and
-    refuses any other until TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
-    (UNRESOLVED_RULING) is settled"; TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK,
-    required, "The engine offers only the Townsfolk the Drunk thinks they are
-    (TB-DRUNK-BELIEF-SCOPE) and refuses any other; the Storyteller decides if
-    they want another." So the RavenkeeperLearns options are exactly the
-    Ravenkeeper; the Empath (a Townsfolk of the script no player has) and the
-    Soldier (p4's character) are refused, each leaving the game unchanged;
-    the Ravenkeeper is accepted. Dawn announces p1's death; five remain alive
-    with the Imp, so no win; p1 is still the Drunk and still thinks they are
-    the Ravenkeeper (no CharacterOverridden changing what they think, the
-    one way the Drunk is told they became another Townsfolk, D101).
+    Re-derived by the fixture-author agent under D-rule-drunk-shown-any-townsfolk
+    (the owner, 2026-12-14, refining D101), from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. The game and
+    steps of tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk
+    (six players, 3/1/1/1, D75: p1 the Drunk who thinks they are the
+    Ravenkeeper, p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp) up
+    to the Storyteller's choice of what to show: the Imp kills p1 on night 2,
+    the Storyteller takes the night-order place, and p1 chooses themself.
+    What changed: the earlier version asserted the interim ruling that only
+    the Ravenkeeper is offered and every other Townsfolk refused, while
+    TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK was open. The decision settles it the
+    other way: every Townsfolk of the script that is not another player's
+    character is offered (en-inferred-drunk drunk.3, rendering zh-wiki-drunk
+    规则细节 second bullet, chosen over the tips of en-wiki-drunk and
+    zh-wiki-drunk). So the Empath, a Townsfolk no player has, is no longer
+    refused and its step is removed (its acceptance is the case of
+    tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes, shown there
+    with the Washerwoman), and the single-option list `[ravenkeeper]` is
+    removed (the full list is asserted in
+    tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk). What
+    stays: a Townsfolk that is another player's character is still refused,
+    now on the entry's forbidden clause "Showing there a Townsfolk that is
+    another player's character, as the override that changes `thinks` does
+    not allow it either (GEN-OVERRIDE-SET-CHARACTER,
+    D-rule-drunk-shown-any-townsfolk)"; the Soldier (p4), the Virgin (p2) and
+    the Mayor (p3) are each refused with the game unchanged. And showing the
+    Ravenkeeper is accepted and "changes nothing about what they think they
+    are" (required): RavenkeeperShown is committed and no CharacterOverridden
+    follows (the event is the record of a change of thinks, D101, and here
+    there is none), no ShowChange is pending, and dawn announces p1's death;
+    five remain alive with the Imp, so no win. p1 is still the Drunk, Good,
+    Dead, and thinks they are the Ravenkeeper. The id and file name are kept,
+    since a Townsfolk other than the Ravenkeeper is still refused when another
+    player has it; the title says which.
 assumptions:
-  - "Opening, timing question, choice and dawn as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk, whose cited-rule omissions are kept."
-  - "The single option is asserted as `[ravenkeeper]`: with one option, its order is not in question."
-  - "This fixture asserts the engine's interim refusal, which the entries record while TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK is open; the sources themselves pull both ways (drunk.3 permits telling the Drunk they became another Townsfolk; the tips of en-wiki-drunk and zh-wiki-drunk say the Drunk Ravenkeeper choosing themself is shown the Ravenkeeper). If the owner rules the other way, this fixture must change with the entry."
+  - "Opening, timing question, choice and dawn as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk, whose cited-rule omissions (the kind and rule of RavenkeeperLearns, the cited rules of RavenkeeperShown, Died and DeathAnnounced) are kept."
+  - "The RavenkeeperLearns options are not asserted here, since no source fixes their order; see tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk."
+  - "Showing the Townsfolk the Drunk already thinks they are commits no CharacterOverridden (from drunk to drunk with the same thinks): the entry says it \"changes nothing\", and the event records a change."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
@@ -107,7 +120,7 @@ steps:
         - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
       pending:
         - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
-  - note: The Drunk chooses themself; only the Townsfolk they think they are is offered.
+  - note: The Drunk chooses themself.
     input:
       decision: { prompt: { type: RavenkeeperChooses } }
       answer: { type: RavenkeeperChose, target: p1 }
@@ -116,18 +129,23 @@ steps:
       events:
         - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
       pending:
-        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1, options: [ravenkeeper] }
-  - note: Another Townsfolk that no player has is refused while the ruling is open.
-    input:
-      decision: { prompt: { type: RavenkeeperLearns } }
-      answer: { type: RavenkeeperShown, character: empath }
-    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Another Townsfolk that is in play is refused too.
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1 }
+  - note: The Soldier is p4's character, so it is refused.
     input:
       decision: { prompt: { type: RavenkeeperLearns } }
       answer: { type: RavenkeeperShown, character: soldier }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Ravenkeeper is accepted, and the belief is unchanged.
+  - note: The Virgin is p2's character, so it is refused.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: virgin }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Mayor is p3's character, so it is refused.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: mayor }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Ravenkeeper is accepted and changes nothing about what the Drunk thinks; no CharacterOverridden and no ShowChange.
     input:
       decision: { prompt: { type: RavenkeeperLearns } }
       answer: { type: RavenkeeperShown, character: ravenkeeper }

@@ -1,0 +1,223 @@
+id: tb.abilities.new-character-first-night-late-after-registration-accepted-does-not-act
+title: Once a registration for the Investigator has been answered, making a player the Washerwoman, then the Librarian, then the Drunk thinking they are the Washerwoman is accepted each time and shown; the Investigator is asked again each time and the player is never woken that night
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), with
+    D76, D95, D100 and D102, from the registry entries and the vocabulary; no
+    implementation code was read and the engine was not run. What changed:
+    this fixture replaces
+    tb.abilities.new-character-first-night-late-after-registration-refused,
+    which expected each change refused (INVALID_INPUT) under D100. The newer
+    decision has the player "accepted as that character, and the ability does
+    not act: they are not woken for it", so each change is now accepted and
+    shown, and the fixture asserts that no Washerwoman or Librarian decision
+    is ever pending; the id changed to match. The boundary is unchanged: the
+    table and first steps of tb.investigator.recluse-registers-as-minion-shown-as-it
+    (six players, 3/1/1/1, D75): p1 Investigator, p2 Soldier, p3 Mayor, p4
+    Recluse, p5 Scarlet Woman, p6 Imp. After dusk the Recluse's character
+    registration for p1's ability as the Investigator is asked first (D76)
+    and answered (the Poisoner); the Investigator's decision is pending. The
+    Washerwoman (洗衣妇) and Librarian (图书管理员) sit before the Investigator
+    (调查员) on the first-night side (zh-wiki-night-order, 首个夜晚, D26), and
+    a registration for the Investigator counts as an answered decision
+    (D100), so each change is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE:
+    "The change is accepted"; "The ability does not act: the player is not
+    woken for it, neither that night nor on any later night"; and
+    interactions, "The Drunk thinking they are one of these characters ...
+    is likewise not woken as that Townsfolk". Each override:
+    CharacterOverridden citing no rule (D93), with `thinks` null except for
+    the Drunk; no character changed has a persistent effect to end; the Imp
+    lives; ShowChange of what the player now thinks they are and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE (GEN-OVERRIDE-SET-CHARACTER,
+    required). The override withdraws the Investigator's decision; it is
+    asked again with the same options, the answered registration holding and
+    not asked again (D102, GEN-OVERRIDE-SET-CHARACTER, interactions). Third
+    change: from the Librarian to the Drunk thinking they are the
+    Washerwoman, a Townsfolk of the script no other player has
+    (GEN-OVERRIDE-SET-CHARACTER, required); shown as the Washerwoman. The
+    Investigator is then shown p4 as the Poisoner with p6 WRONG (as in the
+    fixture of D102). No other character on this table acts on night 1 and
+    six players get no Minion or Demon info, so dawn follows, nobody died,
+    and p2 was never woken as the Washerwoman or the Librarian.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules."
+  - "Kinds, rules and the InvestigatorLearns prompt as in tb.investigator.recluse-registers-as-minion-shown-as-it and tb.abilities.new-character-first-night-answered-registration-stands; the re-asked decision is expected identical to the first each time."
+  - "Overrides changing one player's character twice more in the same night are each accepted as the first was; no entry limits their number."
+  - "The dawn events and the day-1 decision as in tb.investigator.recluse-registers-as-minion-shown-as-it."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: mayor, p4: recluse, p5: scarletwoman, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON
+          prompt:
+            type: RecluseCharacterRegistration
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+  - note: Only the registration for the Investigator is answered.
+    input:
+      decision: { rule: TB-RECLUSE-REGISTERS-MINION-OR-DEMON }
+      answer: { type: RecluseRegisteredCharacter, character: poisoner }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredCharacter
+            recluse: p4
+            context: { ability_of: p1, character: investigator }
+            character: poisoner
+          rules: [TB-RECLUSE-REGISTERS-MINION-OR-DEMON]
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Washerwoman's place has passed (the Investigator's registration was answered); accepted.
+    override:
+      reason: The Storyteller rules that p2 is the Washerwoman.
+      change: { type: SetCharacter, player: p2, character: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: soldier, to: washerwoman, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: investigator }
+          - { player: p2, character: washerwoman, thinks: null, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: recluse }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }
+  - note: The Investigator is asked again, not the new Washerwoman; the registration is not asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Librarian's place has passed too; accepted.
+    override:
+      reason: The Storyteller rules that p2 is the Librarian.
+      change: { type: SetCharacter, player: p2, character: librarian }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: washerwoman, to: librarian, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: librarian, alignment: Good } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: librarian, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Drunk thinking they are the Washerwoman, late; accepted and shown the Washerwoman.
+    override:
+      reason: The Storyteller rules that p2 is the Drunk who thinks they are the Washerwoman.
+      change: { type: SetCharacter, player: p2, character: drunk, thinks: washerwoman }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: librarian, to: drunk, thinks: washerwoman }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: washerwoman, alignment: Good } }
+      view:
+        players:
+          - { player: p1, character: investigator }
+          - { player: p2, character: drunk, thinks: washerwoman, alignment: Good, life: Alive }
+          - { player: p3, character: mayor }
+          - { player: p4, character: recluse }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: washerwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-INVESTIGATOR-LEARNS
+          prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options:
+              - { marked: p4, characters: [poisoner] }
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Investigator is shown the Recluse as the Poisoner; dawn follows, with the Drunk never woken as the Washerwoman.
+    input:
+      decision: { rule: TB-INVESTIGATOR-LEARNS }
+      answer: { type: InvestigatorShown, shown: { marked: p4, wrong: p6, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p4, wrong: p6, character: poisoner } }
+          rules: [TB-INVESTIGATOR-LEARNS]
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: investigator }
+          - { player: p2, character: drunk, thinks: washerwoman }
+          - { player: p3, character: mayor }
+          - { player: p4, character: recluse }
+          - { player: p5, character: scarletwoman }
+          - { player: p6, character: imp }

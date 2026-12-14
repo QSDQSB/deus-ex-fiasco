@@ -162,6 +162,16 @@ pub struct Told {
     pub event: crate::tb::Event,
 }
 
+/// A ruling the Storyteller recorded at a stop on `rule`: the `question` it
+/// answered and the `ruling` (GEN-ST-KEEP-RULING).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ruling {
+    pub rule: String,
+    pub question: String,
+    pub ruling: String,
+}
+
 /// The Storyteller's ground truth: every player, in seat order, and the
 /// board around them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -177,4 +187,6 @@ pub struct View {
     pub block: Option<Block>,
     /// Every piece of information delivered so far, in order.
     pub told: Vec<Told>,
+    /// Every ruling recorded so far, in order (GEN-ST-KEEP-RULING).
+    pub rulings: Vec<Ruling>,
 }

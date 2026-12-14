@@ -1,0 +1,135 @@
+id: tb.drunk.self-shown-non-townsfolk-refused
+title: The Drunk who thinks they are the Ravenkeeper chooses themself; the Drunk, another Outsider, a Minion not in play and an off-script Townsfolk are refused
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, TB-DRUNK-BELIEF-SCOPE]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. The game and
+    opening steps of tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk
+    (six players, 3/1/1/1, D75); the Imp kills p1, the Drunk who thinks they
+    are the Ravenkeeper, on night 2 and p1 chooses themself.
+    TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, forbidden: "Showing there a character
+    that is not a Townsfolk (an Outsider, the Drunk included, a Minion or a
+    Demon), or a character not on the script (TB-DRUNK-BELIEF-SCOPE,
+    forbidden, unchanged; D84). The engine leaves it out of the options and
+    refuses it as an answer." D-rule-drunk-shown-any-townsfolk (refining D101)
+    widens the options only to Townsfolk and "Assumes the Drunk is not told
+    anything outside the Townsfolk form". So the Drunk (p1's actual
+    character, an Outsider), the Recluse (an Outsider of the script no player
+    has), the Baron (a Minion of the script no player has) and the Grandmother
+    (a Townsfolk, but not on en-wiki-script-tb or zh-wiki-script-tb) are each
+    refused with the game unchanged. Characters in play that are not
+    Townsfolk (the Imp, the Scarlet Woman) and the Saint are already refused
+    in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk; these
+    are the cases it does not cover, now checked against the new rule.
+assumptions:
+  - "The off-script Townsfolk is written `grandmother`, as in tb.washerwoman-drunk-shown-off-script-townsfolk-refused; whether an id outside the script is refused at reading or by the rule, the result expected is INVALID_INPUT with the game unchanged."
+  - "Opening, timing question and choice as in tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk; the RavenkeeperLearns options are not asserted here."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1 }
+  - note: The Drunk is p1's actual character, an Outsider; showing it would tell them they are the Drunk.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: drunk }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Recluse is an Outsider of the script that no player has.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: recluse }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Baron is a Minion of the script that no player has.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: baron }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Grandmother is a Townsfolk, but not of this script (D84).
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: grandmother }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }

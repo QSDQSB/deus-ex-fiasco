@@ -41,6 +41,7 @@ ui:
   refused: { en: "The engine refused this", zh: "引擎拒绝了此操作" }
   stopped: { en: "The engine stopped", zh: "引擎已中止" }
   stopped_help: { en: "No rule covers this situation. Go back, or use Override with a reason.", zh: "没有规则覆盖这种情况。请回退，或附上理由使用手动覆盖。" }
+  earlier_rulings: { en: "Rulings recorded at earlier stops on this rule (shown, not applied)", zh: "此前在此规则中止时记录的裁定（仅显示，不会自动适用）" }
   save_failed: { en: "The game could not be saved", zh: "无法保存本局游戏" }
   all: { en: "All", zh: "全部" }
   everyone: { en: "Everyone", zh: "所有人" }
@@ -203,6 +204,9 @@ fields:
   poisoned: { en: "Poisoned", zh: "中毒" }
   protected: { en: "Protected", zh: "受保护" }
   thinks: { en: "Thinks they are (the Drunk only)", zh: "以为自己是（仅酒鬼）" }
+  rule: { en: "Rule stopped on", zh: "中止所在的规则" }
+  question: { en: "Question", zh: "问题" }
+  ruling: { en: "Ruling", zh: "裁定" }
 
 # Named values of the engine's words. values.<field>.<true|false> names a
 # boolean field; anything else is looked up by the value itself.
@@ -378,6 +382,7 @@ events:
   EmpathShown: { en: "The Empath, {empath}, was shown {number}", zh: "共情者{empath}得知了{number}", channel: told, recipient: empath, short: { en: "{number}", zh: "{number}" } }
   RedHerringChosen: { en: "{player} is the Red Herring of the Fortune Teller, {fortune_teller}", zh: "{player}是占卜师{fortune_teller}的干扰项", channel: actual }
   RedHerringEnded: { en: "{player} is no longer the Red Herring of the Fortune Teller, {fortune_teller} ({reason})", zh: "{player}不再是占卜师{fortune_teller}的干扰项（{reason}）", channel: actual }
+  NoRedHerringLeft: { en: "Nobody is left to be the Red Herring of the Fortune Teller, {fortune_teller}: there is none from now on", zh: "无人可成为占卜师{fortune_teller}的干扰项：此后再无干扰项", channel: actual }
   FortuneTellerChose: { en: "The Fortune Teller, {fortune_teller}, chose {players}", zh: "占卜师{fortune_teller}选择了{players}", channel: actual }
   FortuneTellerShown: { en: "The Fortune Teller, {fortune_teller}, was shown: {result}", zh: "占卜师{fortune_teller}得知：{result}", channel: told, recipient: fortune_teller, short: { en: "{result}", zh: "{result}" } }
   ImpAttacked: { en: "The Imp, {imp}, attacked {target}", zh: "小恶魔{imp}攻击了{target}", channel: actual }
@@ -421,6 +426,7 @@ events:
   Revived: { en: "Override: {player} is alive again", zh: "手动覆盖：{player}复活", channel: actual }
   PoisonOverridden: { en: "Override: {player} is {poisoned}", zh: "手动覆盖：{player}{poisoned}", channel: actual }
   ProtectionOverridden: { en: "Override: {player} is {protected}", zh: "手动覆盖：{player}{protected}", channel: actual }
+  Ruled: { en: "Ruling on {rule}: {question}: {ruling}", zh: "关于{rule}的裁定：{question}：{ruling}", channel: actual }
   ChangeShown: { en: "{player} was shown they are now the {character}, {alignment}", zh: "{player}被告知其现在是{character}，{alignment}阵营", channel: told, recipient: player, short: { en: "Now: {character}", zh: "现在：{character}" } }
 
 # The changes an override may make (plan E3, D37), with the fields each takes.
@@ -430,3 +436,4 @@ overrides:
   SetLife: { en: "Set a player alive or dead", zh: "设置玩家存活或死亡", fields: [player, life] }
   SetPoisoned: { en: "Set a player poisoned or healthy", zh: "设置玩家中毒或健康", fields: [player, poisoned] }
   SetProtected: { en: "Set a player protected or not", zh: "设置玩家是否受保护", fields: [player, protected] }
+  RecordRuling: { en: "Record a ruling at this stop", zh: "记录在此中止处的裁定", fields: [rule, question, ruling] }

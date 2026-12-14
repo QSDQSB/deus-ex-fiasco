@@ -28,11 +28,27 @@
     quote: "说书人会持有魔典，遵从游戏规则，且对需要进行判断的状况做出最终决定。"
   timing: Whenever a situation needs adjudication.
   required:
-    - Where a situation needs adjudication, the engine asks the Storyteller and applies their answer.
+    - >-
+      Where the engine can apply the judgement, it asks for it as a typed
+      decision, a HumanAdjudication or a StorytellerDecision whose prompt
+      states the legal answers (for example whether the Chef's players were
+      told beforehand, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, or how the Recluse
+      registers, TB-RECLUSE-REGISTERS-EVIL), and applies the answer
+      (D-arch-storyteller-rulings-recorded).
     - The Storyteller's answer supplies the judgement only; every other mechanical rule that applies still applies.
+    - >-
+      Where the engine cannot apply the judgement, because no rule it
+      implements covers the situation, it stops (Step::Unsupported, status
+      BLOCKED) citing the rule, and the Storyteller moves past by a status
+      override (GEN-OVERRIDE-ACT, D37, D38), never by the engine's choice.
   forbidden:
     - The engine making the judgement itself, or continuing past it on a default.
-  status: UNIMPLEMENTED
+    - The engine treating an answer as leave to skip a mechanical rule that still applies.
+  interactions:
+    - A ruling the Storyteller gives at a stop is recorded under GEN-ST-KEEP-RULING.
+    - Moving past a stop is GEN-OVERRIDE-ACT and the GEN-OVERRIDE-SET-* changes.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 - id: GEN-ST-KEEP-RULING
   ruleset: tb
@@ -51,15 +67,34 @@
     storyteller-authority-and-general-principles.1); cited through the English
     inferred from it (D25).
   required:
-    - Each ruling the Storyteller gives on an unresolved point is kept in the log with the question it answered.
-    - When the engine asks the same question again in the same game, it shows the earlier ruling with it.
+    - >-
+      A ruling is recorded by the override RecordRuling { rule, question,
+      ruling } (D-arch-storyteller-rulings-recorded), with a reason and the
+      state version like any override (GEN-OVERRIDE-ACT).
+    - >-
+      It is accepted only while the engine is stopped on `rule`
+      (Step::Unsupported citing it, status BLOCKED) and before a team has won;
+      otherwise it is refused (INVALID_INPUT). `question` and `ruling` are not
+      blank.
+    - >-
+      It commits one event, Ruled with the rule, question and ruling, that
+      cites no rule and is caused by the override entry, and changes nothing
+      else: the engine stops again on the same gap until a status override or
+      an answer carries the outcome.
+    - >-
+      The view lists every recorded ruling, in order, with its rule, question
+      and ruling, so that when the engine stops on that rule again later in
+      the game the earlier ruling is shown with the stop.
   adjudication:
     - Whether a later situation is the same question as an earlier ruling is the Storyteller's judgement.
   forbidden:
-    - The engine applying an earlier ruling to a new situation on its own.
+    - The engine applying a ruling itself, to the stop it was made at or to any later situation.
+    - A RecordRuling while the engine is not stopped on the rule it names, or once a team has won (INVALID_INPUT).
   interactions:
     - Rulings are made under GEN-ST-FINAL-DECISION.
-  status: UNIMPLEMENTED
+    - RecordRuling is the one override that records rather than changes a status (GEN-OVERRIDE-ACT).
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
 
 # Manual overrides (below): the Storyteller's explicit change to the actual state of
 # the game (D35, D37, D38, D54, D93). Registered under ruleset `tb` like the
@@ -77,7 +112,7 @@
   ruleset: tb
   title: An override is an explicit act with a reason, against the current state, that changes something while the game has not been won
   source:
-    houseRule: D38 with D35, D54, D93 and D96, the owner and design calls under D51, 2026-12-13
+    houseRule: D38 with D35, D54, D93, D96 and D-arch-storyteller-rulings-recorded, the owner and design calls under D51, 2026-12-13 and 2026-12-14
   timing: At any point at which no team has won, suspended or blocked.
   required:
     - The override names the state version it was made against; any other is refused as stale (STALE_INPUT).
@@ -91,49 +126,15 @@
     - An override that changes nothing, such as setting a status a player already has (INVALID_INPUT).
     - An override once a team has won, whether or not the win has been announced (INVALID_INPUT); the game has ended (GEN-END-TEAM-WINS), and going back to before the win is the way to change it.
   interactions:
-    - The kind of change is one of GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses).
+    - >-
+      The kind of change is one of GEN-OVERRIDE-SET-CHARACTER,
+      GEN-OVERRIDE-SET-ALIGNMENT, GEN-OVERRIDE-SET-LIFE,
+      GEN-OVERRIDE-SET-POISONED, GEN-OVERRIDE-SET-PROTECTED (D37's statuses),
+      or the one record that changes no status, RecordRuling
+      (GEN-ST-KEEP-RULING, D-arch-storyteller-rulings-recorded).
     - A refused override changes nothing.
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.override.act-minion-made-by-override-becomes-imp,
-      tb.override.act-replaces-only-cited-rules,
-      tb.override.act-revived-player-killed-by-imp,
-      tb.override.alignment-changed-and-shown,
-      tb.override.character-changed-and-shown,
-      tb.override.character-monk-leaves-play-protection-ends,
-      tb.override.character-refused-off-script-first-night-drunk,
-      tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused,
-      tb.override.life-poisoner-killed-at-night-announced-at-dawn,
-      tb.override.poisoned-outlasts-poisoner-death-and-dusk,
-      tb.override.protected-false-ends-monk-protection,
-      tb.override.protected-outlasts-dawn-and-monk-death,
-      tb.override.refused-stale-blank-reason-unknown-player and
-      tb.override.refused-when-nothing-changes against this house rule and
-      D35, D37, D38, D54, D93, D94 and D96, with GEN-END-TEAM-WINS, D89 and the
-      "Manual override" sections of specs/execution-semantics.md and
-      specs/testing-standard.md, which now agree with the entry on `replaces`.
-      Each line is exercised: a stale version refused (STALE_INPUT), an empty
-      and a spaces-only reason refused; pending decisions withdrawn and asked
-      again from the changed state (the Imp's choice after a change of
-      character, a death and an ended protection at night; the call for
-      nominations by day); every change citing no rule and its consequences
-      citing theirs; override poisoning and protection outlasting dusk, dawn
-      and their character's death; a revived player killed by the Imp and a
-      Minion made by override becoming the Imp; `replaces` naming a registered
-      rule the game never cited, and an id that is no rule, refused, and the
-      rule the Imp's kill cited (D89) accepted; a player not in the game, an
-      override changing nothing, and overrides after a win before and after
-      its announcement refused; all five kinds of change. Not checked: a
-      rule cited only by a decision named in `replaces`, that `replaces` is
-      recorded and that events are caused by the override entry (the fixture
-      format cannot assert either), an override while BLOCKED, and returning
-      to before a win by a branch. This is a house rule: a human should also
-      review it before release (D13). Promotion unbuilt: no shell, so the
-      fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb
@@ -146,52 +147,21 @@
     - "`thinks` is given exactly when the new character is the Drunk: a Townsfolk of the script that is not another player's character (TB-DRUNK-SETUP, TB-DRUNK-TOWNSFOLK-ALSO-IN-PLAY); otherwise the override is refused (INVALID_INPUT). A player who was the Drunk and becomes another character no longer thinks they are anything else."
     - "The change is recorded as CharacterOverridden with the old and new character and what the player now thinks they are. Their alignment, life and poisoning are not changed by it, nor drunkenness from any cause other than being the Drunk (GEN-ABILITY-NEW-CHARACTER, GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER)."
     - "A player who stops being the Drunk is no longer drunk, and their new ability works; one who becomes the Drunk is drunk (D95, TB-DRUNK-IS-THE-DRUNK)."
-    - "A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are. This is the one way the engine tells the Drunk they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, D101): CharacterOverridden from the Drunk to the Drunk with the new `thinks`, then ShowChange of that Townsfolk. No character leaves play, so no persistent effect ends."
+    - "A Drunk set to the Drunk again with another `thinks` keeps their character and changes only the Townsfolk they think they are. This is how the Storyteller tells the Drunk at any time that they have become another Townsfolk (TB-DRUNK-BELIEF-SCOPE, D101): CharacterOverridden from the Drunk to the Drunk with the new `thinks`, then ShowChange of that Townsfolk. The other way is showing the Drunk another Townsfolk where their information is their own character (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, D-rule-drunk-shown-any-townsfolk), recorded with the same event and with no ShowChange. No character leaves play, so no persistent effect ends."
     - "If afterwards no alive player's actual character is a Demon, good wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-GOOD-WINS), and nothing else follows (D72)."
-    - "Otherwise the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
-    - "Before night 1 a player may be made any character of the script, and a new Fortune Teller's Red Herring is chosen as the first night is prepared (TB-FORTUNETELLER-RED-HERRING-SETUP). During night 1, a player may be made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, until a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100); the ability then works that night at its place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted."
+    - "Otherwise, if only two players are alive (as while an Imp's death waits for the Minion who becomes the Imp, TB-IMP-SELF-KILL), an alive player is a Demon and evil wins (GameWon, citing GEN-END-TEAM-WINS and GEN-END-EVIL-WINS; D97, D94), and nothing else follows (D72): the player is not shown the change and the withdrawn decision is not asked again."
+    - "Otherwise (no win) the old character's persistent effects end at once, as that character leaving play (GEN-ABILITY-NEW-CHARACTER): the Poisoner's poisonings (PoisonEnded, PoisonerLeftPlay, TB-POISONER-ENDS), the Monk's protection (ProtectionEnded, MonkLeftPlay, TB-MONK-ENDS), the Butler's Master (MasterEnded, ButlerLeftPlay, TB-BUTLER-MASTER-ENDS) and the Fortune Teller's Red Herring (RedHerringEnded, FortuneTellerLeftPlay, TB-FORTUNETELLER-RED-HERRING-ENDS)."
+    - "Before night 1 a player may be made any character of the script, and a new Fortune Teller's Red Herring is chosen as the first night is prepared (TB-FORTUNETELLER-RED-HERRING-SETUP). During night 1, a player made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, until a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), has the ability work that night at its place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted. Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it, that night or later (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, D-rule-first-night-ability-only-at-its-place)."
     - "A once-per-game ability of the new character is not spent, even if the player had spent one before (GEN-ABILITY-NEW-CHARACTER)."
     - "Before anything else is asked, the player is shown the character they now think they are and their alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
   forbidden:
     - "Setting the character the player already has, with the same `thinks` (INVALID_INPUT)."
-    - "Making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during night 1 once a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), during a day, or during a later night, is refused (INVALID_INPUT) and says why: where its first-night ability then works is not settled (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE)."
     - "Making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
     - "When an override during a night withdraws the pending decision of an ability use whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of
-      tb.abilities.new-character-first-night-answered-registration-stands
-      against D76, D100 and D102, with TB-RECLUSE-REGISTERS-MINION-OR-DEMON,
-      TB-RECLUSE-REGISTERS-EVIL, TB-CHEF-PAIRS,
-      TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, GEN-OVERRIDE-ACT and the first-night
-      side of zh-wiki-night-order (调查员 before 厨师, nothing in play after
-      厨师). The Recluse's registration for the Investigator is answered, so
-      by D100 only a later character's answered decision would bar the Chef,
-      and the override is accepted: CharacterOverridden citing no rule, then
-      ShowChange and ChangeShown before anything else. The new interaction
-      line is exercised: after ChangeShown the only pending decision is the
-      Investigator's, with the same options built from the Recluse as the
-      Poisoner, no registration is asked or committed again (D102, D76; the
-      lists match by length), and the Scarlet Woman shown for p4 is still
-      refused. The assumptions follow: the re-asked decision is identical
-      because the registration holds and nothing that sets its options
-      changed; the Chef's alignment registration is asked fresh, since a
-      registration holds for one ability use (D76) and another determination's
-      answer is not reused (TB-RECLUSE-REGISTERS-EVIL, forbidden); no
-      told-beforehand question, since the Recluse sits beside the good Mayor
-      (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, timing); registered evil, 2 is the
-      only count. Every other line is unchanged since #109 and rests on that
-      review's basis. Not checked here: #109's basis text itself, which the
-      reviewer could not read without a shell (no git log), so that the other
-      lines are unchanged was taken from the request. This is a house rule: a
-      human should also review it before release (D13). Promotion unbuilt: no
-      shell, so the fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb

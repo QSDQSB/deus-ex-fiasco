@@ -85,11 +85,21 @@ fn a_character_change_is_shown_before_anything_else() {
         json!({ "type": "SetCharacter", "player": "p1", "character": "pixie" }),
     );
     assert!(!off_script.accepted);
+    // By day a first-night character is accepted, and its ability does not
+    // act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE); a new Fortune Teller
+    // is still refused once night 1 has begun.
     let first_night = change(
         &mut game,
         json!({ "type": "SetCharacter", "player": "p2", "character": "chef" }),
     );
-    assert!(!first_night.accepted);
+    assert!(first_night.accepted, "{first_night:?}");
+    assert_eq!(types(&first_night), [json!("CharacterOverridden")]);
+    let fortune_teller = change(
+        &mut game,
+        json!({ "type": "SetCharacter", "player": "p3", "character": "fortuneteller" }),
+    );
+    assert!(!fortune_teller.accepted);
+    assert!(game.audit().is_empty(), "{:?}", game.audit());
 }
 
 #[test]
@@ -140,7 +150,9 @@ fn answer(session: &mut Box<dyn Session>, report: &Report, answer: Value) -> Rep
 
 /// D100: an override during night 1 while a later character's decision is
 /// pending withdraws it; the new character acts at its place, then the
-/// withdrawn decision is asked again. Once it is answered, it is too late.
+/// withdrawn decision is asked again. Once it is answered, the change is
+/// accepted but the ability does not act
+/// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
 #[test]
 fn a_pending_later_decision_is_withdrawn_and_asked_again() {
     // Night 1, the Poisoner has chosen; the Investigator's decision is pending.
@@ -157,11 +169,27 @@ fn a_pending_later_decision_is_withdrawn_and_asked_again() {
     assert_eq!(report.pending[0]["prompt"]["type"], "InvestigatorLearns");
     assert!(game.audit().is_empty(), "{:?}", game.audit());
 
-    // The Investigator has answered: a new Washerwoman comes too late.
+    // The Investigator has answered, the Chef's decision is pending: a new
+    // Washerwoman comes too late. The change is accepted and shown, the
+    // withdrawn decision is gone with the Chef, and the Washerwoman is never
+    // woken: the Empath is next, then dawn.
     let mut late = played(3);
-    let refused = change(
+    let report = change(
         &mut late,
         json!({ "type": "SetCharacter", "player": "p1", "character": "washerwoman" }),
     );
-    assert!(!refused.accepted, "{refused:?}");
+    assert!(report.accepted, "{report:?}");
+    assert_eq!(types(&report), [json!("CharacterOverridden")]);
+    assert_eq!(report.pending[0]["prompt"]["type"], "ShowChange");
+    let report = answer(&mut late, &report, json!({ "type": "ChangeShown" }));
+    assert_eq!(report.pending.len(), 1, "{report:?}");
+    assert_eq!(report.pending[0]["prompt"]["type"], "EmpathLearns");
+    let report = answer(
+        &mut late,
+        &report,
+        json!({ "type": "EmpathShown", "number": 0 }),
+    );
+    assert!(types(&report).contains(&json!("Dawn")), "{report:?}");
+    assert_eq!(report.pending[0]["prompt"]["type"], "OpenNominations");
+    assert!(late.audit().is_empty(), "{:?}", late.audit());
 }
