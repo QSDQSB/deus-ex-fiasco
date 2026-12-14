@@ -2540,6 +2540,7 @@ fn told(state: &State, event: &Event) -> Vec<Told> {
         Event::FortuneTeller(
             FortuneTellerEvent::RedHerringChosen { .. }
             | FortuneTellerEvent::RedHerringEnded { .. }
+            | FortuneTellerEvent::NoRedHerringLeft { .. }
             | FortuneTellerEvent::FortuneTellerChose { .. },
         ) => Vec::new(),
         Event::Nomination(_)
@@ -2934,6 +2935,13 @@ impl Ruleset for Tb {
                 if *reason == RedHerringEndReason::TurnedEvil {
                     state.red_herrings_to_rechoose.push(fortune_teller.clone());
                 }
+            }
+            // No new Red Herring is asked for once none is left
+            // (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+            Event::FortuneTeller(FortuneTellerEvent::NoRedHerringLeft { fortune_teller }) => {
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|f| f != fortune_teller);
             }
             Event::FortuneTeller(FortuneTellerEvent::FortuneTellerChose {
                 fortune_teller,

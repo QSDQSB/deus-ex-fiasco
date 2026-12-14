@@ -378,6 +378,7 @@ events:
   EmpathShown: { en: "The Empath, {empath}, was shown {number}", zh: "共情者{empath}得知了{number}", channel: told, recipient: empath, short: { en: "{number}", zh: "{number}" } }
   RedHerringChosen: { en: "{player} is the Red Herring of the Fortune Teller, {fortune_teller}", zh: "{player}是占卜师{fortune_teller}的干扰项", channel: actual }
   RedHerringEnded: { en: "{player} is no longer the Red Herring of the Fortune Teller, {fortune_teller} ({reason})", zh: "{player}不再是占卜师{fortune_teller}的干扰项（{reason}）", channel: actual }
+  NoRedHerringLeft: { en: "Nobody is left to be the Red Herring of the Fortune Teller, {fortune_teller}: there is none from now on", zh: "无人可成为占卜师{fortune_teller}的干扰项：此后再无干扰项", channel: actual }
   FortuneTellerChose: { en: "The Fortune Teller, {fortune_teller}, chose {players}", zh: "占卜师{fortune_teller}选择了{players}", channel: actual }
   FortuneTellerShown: { en: "The Fortune Teller, {fortune_teller}, was shown: {result}", zh: "占卜师{fortune_teller}得知：{result}", channel: told, recipient: fortune_teller, short: { en: "{result}", zh: "{result}" } }
   ImpAttacked: { en: "The Imp, {imp}, attacked {target}", zh: "小恶魔{imp}攻击了{target}", channel: actual }
