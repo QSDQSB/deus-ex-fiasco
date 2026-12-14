@@ -896,16 +896,24 @@ fn token_options(
     // (GEN-DRUNK-POISON-FALSE-INFO, TB-DRUNK-FALSE-INFO; a game is contained
     // within its script, D84); no registration changes that (D76).
     if of.is("drunk") {
-        // Shown their own character, the Drunk may be shown only the
-        // Townsfolk they think they are: the Drunk token tells them they are
-        // the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other answer takes them
-        // out of their belief (TB-DRUNK-BELIEF-SCOPE; the tips of
-        // en-wiki-drunk and zh-wiki-drunk on the Ravenkeeper choosing self).
+        // Shown their own character, the Drunk may be shown any Townsfolk of
+        // the script that is not another player's character, the one they
+        // think they are included; another one tells them they have become
+        // it (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK,
+        // D-rule-drunk-shown-any-townsfolk). The Drunk token would tell them
+        // they are the Drunk (TB-DRUNK-IS-THE-DRUNK), and any other type
+        // takes them out of their belief (TB-DRUNK-BELIEF-SCOPE).
         if target.id == of.id {
-            return Ok((
-                "TB-DRUNK-BELIEF-SCOPE",
-                vec![CharacterId(String::from(of.wakes_as()))],
-            ));
+            let options = State::townsfolk_characters()
+                .into_iter()
+                .filter(|townsfolk| {
+                    !state
+                        .players
+                        .iter()
+                        .any(|p| p.id != of.id && &p.character == townsfolk)
+                })
+                .collect();
+            return Ok(("TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK", options));
         }
         return Ok(("TB-DRUNK-FALSE-INFO", State::script_character_ids()));
     }
@@ -976,7 +984,9 @@ fn ravenkeeper_turn(state: &State, ravenkeeper: &PlayerState) -> Option<TbStep> 
 
 /// The Undertaker is shown the character of the player who died by execution
 /// today (TB-UNDERTAKER-LEARNS), or, with none, woken and shown nothing
-/// (TB-UNDERTAKER-NOTHING-TO-LEARN).
+/// (TB-UNDERTAKER-NOTHING-TO-LEARN). A drunk or poisoned Undertaker after a
+/// death by execution is offered every character of the script by
+/// `token_options` and never nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION).
 fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
     // Whatever the Undertaker's state at the execution
     // (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
@@ -1015,6 +1025,10 @@ fn undertaker_turn(state: &State, undertaker: &PlayerState) -> TbStep {
     }
 }
 
+/// Why the engine stops on a second alive Imp at night (TB-IMP-CHOICE): not
+/// implemented.
+const SECOND_IMP: &str = "A second alive Imp at night is not implemented. Storyteller, decide. / 夜晚有第二名存活的小恶魔尚未实现。请说书人裁定。";
+
 /// The Imp's choice of any player, alive or dead, themself included
 /// (TB-IMP-CHOICE), then what the attack does (TB-IMP-KILLS).
 fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
@@ -1027,6 +1041,14 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
         return None;
     }
     let Some((attacker, target)) = &state.attack else {
+        // Which of two alive Imps acts is not settled: stop before asking
+        // either (TB-IMP-CHOICE, an implementation gap; reached by override).
+        let waiting = |p: &PlayerState| state.new_imp.as_ref().is_some_and(|(new, _)| new == &p.id);
+        if state.players.iter().any(|p| {
+            p.id != imp.id && p.life == Life::Alive && p.wakes_as() == "imp" && !waiting(p)
+        }) {
+            return Some(unsupported(Some("TB-IMP-CHOICE"), SECOND_IMP));
+        }
         return Some(ask(
             DecisionKind::PlayerAction,
             Owner::Player {
@@ -1040,10 +1062,7 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
         ));
     };
     if attacker != &imp.id {
-        return Some(unsupported(
-            Some("TB-IMP-CHOICE"),
-            "A second alive Imp at night is not implemented. Storyteller, decide. / 夜晚有第二名存活的小恶魔尚未实现。请说书人裁定。",
-        ));
+        return Some(unsupported(Some("TB-IMP-CHOICE"), SECOND_IMP));
     }
     let Some(target) = state.player(target) else {
         return Some(unsupported(
@@ -1546,6 +1565,11 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 }
                 continue;
             }
+            // A first-night ability gained too late does not act, and its
+            // player is not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+            if state.first_night_ability_lapsed.contains(&player.id) {
+                continue;
+            }
             let turn = match *character {
                 "poisoner" => poisoner_turn(state, player),
                 "monk" => monk_turn(state, player),
@@ -1655,31 +1679,33 @@ fn start_step(state: &State) -> TbStep {
     )
 }
 
-/// The Storyteller's choice of another good player as the Red Herring of
-/// `fortune_teller`, whose Red Herring turned evil
-/// (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL): the actually good players. With
-/// the Spy in play, a dead good player, or no good player left, who may be
-/// chosen is open (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
-fn red_herring_rechoice(state: &State, fortune_teller: &PlayerId) -> TbStep {
-    let good: Vec<&PlayerState> = state
+/// The Storyteller's choice of a new Red Herring for `fortune_teller`, whose
+/// Red Herring `former` turned evil (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
+/// The options are those of setup, the actually good players (the Fortune
+/// Teller included) and the Spy (D83), other than `former`, alive or dead, in
+/// seat order; with none, the Fortune Teller has no Red Herring from then on
+/// and nothing is asked (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS,
+/// D-rule-red-herring-rechoice-as-setup).
+fn red_herring_rechoice(state: &State, fortune_teller: &PlayerId, former: &PlayerId) -> TbStep {
+    let options: Vec<PlayerId> = state
         .players
         .iter()
-        .filter(|p| p.alignment == Alignment::Good)
+        .filter(|p| (p.alignment == Alignment::Good || p.is("spy")) && &p.id != former)
+        .map(|p| p.id.clone())
         .collect();
-    if good.is_empty()
-        || good.iter().any(|p| p.life == Life::Dead)
-        || state.players.iter().any(|p| p.is("spy"))
-    {
-        return unsupported(
-            Some("TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS"),
-            "A new Red Herring is needed, but whether the Spy, a dead good player, or nobody may be chosen is not settled. Storyteller, decide. / 需要重新选择干扰项，但间谍、已死亡的善良玩家是否可选，或无人可选时如何处理，尚无定论。请说书人裁定。",
-        );
+    if options.is_empty() {
+        return Step::Commit(vec![EventDraft::new(
+            Event::FortuneTeller(FortuneTellerEvent::NoRedHerringLeft {
+                fortune_teller: fortune_teller.clone(),
+            }),
+            "TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS",
+        )]);
     }
     storyteller(
         "TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL",
         Prompt::FortuneTeller(FortuneTellerPrompt::ChooseRedHerring {
             fortune_teller: fortune_teller.clone(),
-            options: good.iter().map(|p| p.id.clone()).collect(),
+            options,
         }),
     )
 }
@@ -2547,6 +2573,7 @@ fn told(state: &State, event: &Event) -> Vec<Told> {
         Event::FortuneTeller(
             FortuneTellerEvent::RedHerringChosen { .. }
             | FortuneTellerEvent::RedHerringEnded { .. }
+            | FortuneTellerEvent::NoRedHerringLeft { .. }
             | FortuneTellerEvent::FortuneTellerChose { .. },
         ) => Vec::new(),
         Event::Nomination(_)
@@ -2571,7 +2598,8 @@ fn told(state: &State, event: &Event) -> Vec<Told> {
             | OverrideEvent::AlignmentOverridden { .. }
             | OverrideEvent::Revived { .. }
             | OverrideEvent::PoisonOverridden { .. }
-            | OverrideEvent::ProtectionOverridden { .. },
+            | OverrideEvent::ProtectionOverridden { .. }
+            | OverrideEvent::Ruled { .. },
         ) => Vec::new(),
     }
 }
@@ -2585,23 +2613,32 @@ fn changed(event: OverrideEvent) -> EventDraft<Event> {
     }
 }
 
-/// Characters with a first-night ability only (or, for the Fortune Teller,
-/// a Red Herring chosen at setup) that a player can be made once night 1 has
-/// begun only where [`first_night_place_ahead`] allows it.
-const NOT_MID_GAME: [&str; 5] = [
-    "washerwoman",
-    "librarian",
-    "investigator",
-    "chef",
-    "fortuneteller",
-];
+/// Characters whose ability works only on the first night. A player made one
+/// of them where [`first_night_place_ahead`] does not allow it is accepted,
+/// and the ability does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+const FIRST_NIGHT_ONLY: [&str; 4] = ["washerwoman", "librarian", "investigator", "chef"];
+
+/// Whether a player made `character`, or the Drunk thinking they are
+/// `thinks`, now has a first-night ability that does not act: the change
+/// comes after its place on night 1 (D100), by day, or on a later night
+/// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
+/// D-rule-first-night-ability-only-at-its-place). Read from the state before
+/// the change, as the override was validated.
+fn first_night_ability_lapses(
+    state: &State,
+    character: &CharacterId,
+    thinks: Option<&CharacterId>,
+) -> bool {
+    let wakes_as = thinks.unwrap_or(character);
+    FIRST_NIGHT_ONLY.contains(&wakes_as.0.as_str()) && !first_night_place_ahead(state, wakes_as)
+}
 
 /// Whether a player made `new` now gets its first-night ability at its place
 /// in the night order (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
 /// GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74): before night 1, or
-/// during night 1 before the night has passed that place. Where a new
-/// character acts once that place has passed, or on a later night, is not
-/// settled, and a new Fortune Teller's Red Herring has no rule.
+/// during night 1 before the night has passed that place. Later, the ability
+/// does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE), and a new
+/// Fortune Teller's Red Herring has no rule.
 fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     match state.phase {
         Phase::Start => true,
@@ -2610,9 +2647,52 @@ fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     }
 }
 
+/// GEN-ST-KEEP-RULING (D-arch-storyteller-rulings-recorded): the Storyteller's
+/// ruling, recorded only while the engine is stopped on `rule`, as one event
+/// citing no rule that changes nothing else; the engine stops again on the
+/// same gap. The caller has already refused it after a win.
+fn record_ruling(
+    state: &State,
+    status: Status,
+    rule: &str,
+    question: &str,
+    ruling: &str,
+) -> Result<Vec<EventDraft<Event>>, String> {
+    let stopped_on = match (status, Tb::step(state)) {
+        (Status::Blocked, Step::Unsupported { rule: Some(at), .. }) => Some(at),
+        (
+            Status::Blocked,
+            Step::Unsupported { rule: None, .. }
+            | Step::Commit(_)
+            | Step::Suspend(_)
+            | Step::Terminal(_),
+        )
+        | (Status::Suspended | Status::Terminal, _) => None,
+    };
+    if stopped_on.as_ref().is_none_or(|at| at.as_str() != rule) {
+        return Err(alloc::format!(
+            "A ruling is recorded only while the engine is stopped on the rule it names, and it is not stopped on {rule} (GEN-ST-KEEP-RULING). / 只有在引擎于所指规则处中止时才能记录裁定，而引擎并未中止于 {rule}（GEN-ST-KEEP-RULING）。"
+        ));
+    }
+    if question.trim().is_empty() || ruling.trim().is_empty() {
+        return Err(String::from(
+            "A ruling needs both its question and the ruling (GEN-ST-KEEP-RULING). / 裁定需要同时给出问题与裁定内容（GEN-ST-KEEP-RULING）。",
+        ));
+    }
+    Ok(vec![changed(OverrideEvent::Ruled {
+        rule: String::from(rule),
+        question: String::from(question),
+        ruling: String::from(ruling),
+    })])
+}
+
 /// The events of a manual override (GEN-OVERRIDE-*, D93): the change, then
 /// what the rules require of the changed state; or why it is refused.
-fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, String> {
+fn overridden(
+    state: &State,
+    status: Status,
+    change: &Change,
+) -> Result<Vec<EventDraft<Event>>, String> {
     let refuse = |message: &str| Err(String::from(message));
     if state.won.is_some() {
         return refuse(
@@ -2625,6 +2705,12 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
         | Change::SetLife { player, .. }
         | Change::SetPoisoned { player, .. }
         | Change::SetProtected { player, .. } => player,
+        // A ruling names no player (GEN-ST-KEEP-RULING).
+        Change::RecordRuling {
+            rule,
+            question,
+            ruling,
+        } => return record_ruling(state, status, rule, question, ruling),
     };
     let Some(player) = state.player(id) else {
         return Err(alloc::format!(
@@ -2737,6 +2823,11 @@ fn overridden(state: &State, change: &Change) -> Result<Vec<EventDraft<Event>>, 
                 protected: *protected,
             })])
         }
+        Change::RecordRuling {
+            rule,
+            question,
+            ruling,
+        } => record_ruling(state, status, rule, question, ruling),
     }
 }
 
@@ -2788,10 +2879,10 @@ fn override_character(
     if let Some(new) = [Some(character), thinks]
         .into_iter()
         .flatten()
-        .find(|c| NOT_MID_GAME.contains(&c.0.as_str()) && !first_night_place_ahead(state, c))
+        .find(|c| c.0 == "fortuneteller" && !first_night_place_ahead(state, c))
     {
         return refuse(alloc::format!(
-            "Becoming {} here is not implemented: a new character's first-night ability works tonight (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) at its place in the night order (D74), which is settled only on night 1 before that place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE); a new Fortune Teller's Red Herring has no rule. Storyteller, decide. / 在此时成为 {} 尚未实现：新角色的首夜能力在当晚生效（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT），并在其夜晚顺序位置结算（D74），这只在第一夜该位置之前有定论（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE）；新占卜师的干扰项没有规则。请说书人裁定。",
+            "Becoming {} once night 1 has begun is not implemented: a new Fortune Teller's Red Herring has no rule (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step). Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新占卜师的干扰项没有规则（TB-FORTUNETELLER-RED-HERRING-SETUP 是开局步骤）。请说书人裁定。",
             new.0,
             new.0
         ));
@@ -2826,6 +2917,22 @@ fn override_character(
             "GEN-END-TEAM-WINS",
         );
         win.rules.push(RuleId::new("GEN-END-GOOD-WINS"));
+        events.push(win);
+        return Ok(events);
+    }
+    // With only two alive and a living Demon, evil wins (GEN-END-EVIL-WINS),
+    // as when a Minion becomes the Imp at two alive (D97); nothing else
+    // follows the win (D72). The override changes nobody's life, so this is
+    // reached only while the game is still running with two alive: an Imp's
+    // death whose new Imp is still to be chosen (TB-IMP-SELF-KILL).
+    if alive(state) == 2 {
+        let mut win = EventDraft::new(
+            Event::GameEnd(GameEndEvent::GameWon {
+                team: Alignment::Evil,
+            }),
+            "GEN-END-TEAM-WINS",
+        );
+        win.rules.push(RuleId::new("GEN-END-EVIL-WINS"));
         events.push(win);
         return Ok(events);
     }
@@ -2924,12 +3031,12 @@ impl Ruleset for Tb {
                     .insert(fortune_teller.clone(), player.clone());
                 state
                     .red_herrings_to_rechoose
-                    .retain(|f| f != fortune_teller);
+                    .retain(|(f, _)| f != fortune_teller);
             }
             Event::FortuneTeller(FortuneTellerEvent::RedHerringEnded {
                 fortune_teller,
+                player,
                 reason,
-                ..
             }) => {
                 state.red_herrings.remove(fortune_teller);
                 // Only a Red Herring who turned evil is replaced
@@ -2937,10 +3044,19 @@ impl Ruleset for Tb {
                 // the Fortune Teller is not (TB-FORTUNETELLER-RED-HERRING-ENDS).
                 state
                     .red_herrings_to_rechoose
-                    .retain(|f| f != fortune_teller);
+                    .retain(|(f, _)| f != fortune_teller);
                 if *reason == RedHerringEndReason::TurnedEvil {
-                    state.red_herrings_to_rechoose.push(fortune_teller.clone());
+                    state
+                        .red_herrings_to_rechoose
+                        .push((fortune_teller.clone(), player.clone()));
                 }
+            }
+            // No new Red Herring is asked for once none is left
+            // (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+            Event::FortuneTeller(FortuneTellerEvent::NoRedHerringLeft { fortune_teller }) => {
+                state
+                    .red_herrings_to_rechoose
+                    .retain(|(f, _)| f != fortune_teller);
             }
             Event::FortuneTeller(FortuneTellerEvent::FortuneTellerChose {
                 fortune_teller,
@@ -3124,7 +3240,30 @@ impl Ruleset for Tb {
             Event::Mayor(MayorEvent::MayorWon { .. }) => {}
             Event::Override(OverrideEvent::CharacterOverridden {
                 player, to, thinks, ..
+            }) if entry
+                .rules
+                .iter()
+                .any(|rule| rule.0 == "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK") =>
+            {
+                // Not an override: the Drunk was shown, for themself, another
+                // Townsfolk. Only what they think they are changes; what they
+                // did tonight stands, and the token shown was the telling, so
+                // no ShowChange is queued (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK).
+                if let Some(changed) = state.player_mut(player) {
+                    changed.character = to.clone();
+                    changed.thinks = thinks.clone().map(PerceivedCharacter);
+                }
+            }
+            Event::Override(OverrideEvent::CharacterOverridden {
+                player, to, thinks, ..
             }) => {
+                // Decided before the change, as the override was validated
+                // (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+                if first_night_ability_lapses(state, to, thinks.as_ref()) {
+                    state.first_night_ability_lapsed.insert(player.clone());
+                } else {
+                    state.first_night_ability_lapsed.remove(player);
+                }
                 if let Some(changed) = state.player_mut(player) {
                     changed.character = to.clone();
                     changed.thinks = thinks.clone().map(PerceivedCharacter);
@@ -3168,6 +3307,15 @@ impl Ruleset for Tb {
             Event::Override(OverrideEvent::ChangeShown { player, .. }) => {
                 state.changes_to_show.retain(|p| p != player);
             }
+            Event::Override(OverrideEvent::Ruled {
+                rule,
+                question,
+                ruling,
+            }) => state.rulings.push(Ruling {
+                rule: rule.clone(),
+                question: question.clone(),
+                ruling: ruling.clone(),
+            }),
             Event::GameEnd(GameEndEvent::GameWon { team }) => state.won = Some(*team),
             Event::GameEnd(GameEndEvent::WinAnnounced { .. }) => state.win_announced = true,
             Event::Death(DeathEvent::VoteTokenRemoved { player }) => {
@@ -3320,8 +3468,8 @@ impl Ruleset for Tb {
         }
         // Then a new Red Herring for one who turned evil
         // (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL).
-        if let Some(fortune_teller) = state.red_herrings_to_rechoose.first() {
-            return red_herring_rechoice(state, fortune_teller);
+        if let Some((fortune_teller, former)) = state.red_herrings_to_rechoose.first() {
+            return red_herring_rechoice(state, fortune_teller, former);
         }
         match state.phase {
             // The game begins with night 1, at its dusk (GEN-PHASE-ALTERNATE),
@@ -3548,18 +3696,49 @@ impl Ruleset for Tb {
                 if rule == "TB-RAVENKEEPER-LEARNS" && poisoned(state, ravenkeeper) {
                     draft.rules.push(RuleId::new("GEN-DRUNK-POISON-FALSE-INFO"));
                 }
-                Ok(vec![draft])
+                let mut events = vec![draft];
+                // The Drunk shown, for themself, a Townsfolk other than the one
+                // they think they are now thinks they are it; still the Drunk,
+                // and the token shown was the telling, so no ShowChange
+                // (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, D101 as refined by
+                // D-rule-drunk-shown-any-townsfolk).
+                if rule == "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK" {
+                    let Some(drunk) = state.player(ravenkeeper) else {
+                        return Err(String::from(
+                            "The Ravenkeeper is not in the game. / 守鸦人不在游戏中。",
+                        ));
+                    };
+                    if drunk.thinks.as_ref().map(|t| &t.0) != Some(character) {
+                        events.push(EventDraft::new(
+                            Event::Override(OverrideEvent::CharacterOverridden {
+                                player: ravenkeeper.clone(),
+                                from: drunk.character.clone(),
+                                to: drunk.character.clone(),
+                                thinks: Some(character.clone()),
+                            }),
+                            "TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK",
+                        ));
+                    }
+                }
+                Ok(events)
             }
             Prompt::Undertaker(UndertakerPrompt::UndertakerLearns {
                 undertaker,
                 executed,
                 options,
             }) => {
+                // A drunk or poisoned Undertaker, the Drunk included (D95), is
+                // offered every character of the script and never shown
+                // nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION, a YBD).
+                let impaired = poisoned(state, undertaker)
+                    || state.player(undertaker).is_some_and(|p| p.is("drunk"));
                 let Answer::Undertaker(UndertakerAnswer::UndertakerShown { character }) = answer
                 else {
-                    return Err(String::from(
-                        "A player died by execution today; confirm the token shown. / 今天有玩家死于处决；请确认展示的角色标记。",
-                    ));
+                    return Err(String::from(if impaired {
+                        "A player died by execution today; a drunk or poisoned Undertaker is always shown a character token, never nothing (TB-UNDERTAKER-DRUNK-AFTER-EXECUTION). / 今天有玩家死于处决；醉酒或中毒的送葬者总会被展示一个角色标记，不能不展示。"
+                    } else {
+                        "A player died by execution today; confirm the token shown. / 今天有玩家死于处决；请确认展示的角色标记。"
+                    }));
                 };
                 offered(options, character)?;
                 let mut draft = EventDraft::new(
@@ -3578,6 +3757,11 @@ impl Ruleset for Tb {
                             .rules
                             .push(RuleId::new("TB-UNDERTAKER-ACTUAL-CHARACTER"));
                     }
+                }
+                if impaired {
+                    draft
+                        .rules
+                        .push(RuleId::new("TB-UNDERTAKER-DRUNK-AFTER-EXECUTION"));
                 }
                 Ok(vec![draft])
             }
@@ -3955,10 +4139,10 @@ impl Ruleset for Tb {
 
     fn manual_override(
         state: &State,
-        _status: Status,
+        status: Status,
         change: &Change,
     ) -> Result<Vec<EventDraft<Event>>, String> {
-        overridden(state, change)
+        overridden(state, status, change)
     }
 
     fn view(state: &State) -> View {

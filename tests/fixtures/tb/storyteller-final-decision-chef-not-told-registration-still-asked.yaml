@@ -1,0 +1,106 @@
+id: tb.storyteller.final-decision-chef-not-told-registration-still-asked
+title: The adjudication answered "not told" is applied, and the Chef's other rules still hold; the Recluse's one registration is still asked, and the number follows from it
+ruleset: tb
+rules: [GEN-ST-FINAL-DECISION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-ST-FINAL-DECISION
+    (en-wiki-glossary and zh-wiki-glossary, Storyteller / 说书人),
+    D-arch-storyteller-rulings-recorded, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND
+    (en-inferred-chef chef.1 with zh-wiki-chef 范例: "otherwise, the default
+    should be that in this situation the Chef learns either "0" or "2""),
+    TB-CHEF-ONE-ALIGNMENT-PER-READING (en-inferred-chef chef.2 with
+    zh-wiki-chef 规则细节), TB-RECLUSE-REGISTERS-EVIL, TB-CHEF-PAIRS and the
+    vocabulary. No implementation code was read and the engine was not run.
+    Same table as tb.storyteller.final-decision-chef-told-beforehand-answer-applied:
+    p1 Chef, p2 Imp, p3 Recluse, p4 Scarlet Woman, p5 Empath, p6 Soldier
+    (D75, D61). The HumanAdjudication is asked first; an answer of another
+    decision's type (the Recluse's registration) is refused, since the
+    statement is the judgement asked for. The answer "not told" supplies the
+    judgement only (GEN-ST-FINAL-DECISION, required, second line); it is not
+    leave to skip a rule (forbidden, second line). So
+    TB-CHEF-ONE-ALIGNMENT-PER-READING still applies: the Storyteller is asked
+    once what the Recluse registers as for this reading. With evil (the
+    Recluse may register as evil, TB-RECLUSE-REGISTERS-EVIL), both p2-p3 and
+    p3-p4 are evil pairs and no other pair is (p1, p5, p6 good), so 2 is the
+    only legal number: ChefLearns offers [2], and 1 (the per-pair answer
+    that only "told" allows) and 0 are refused; 2 is accepted. Then the
+    Empath (D26): neighbours p6 and p4, so 1.
+assumptions:
+  - "The ChefToldBeforehand decision is of kind HumanAdjudication and cites TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND (domain DecisionKind; the coordinating session's brief)."
+  - "The RecluseAlignmentRegistration prompt and event fields are as in tb.chef-recluse-between-evil-not-told-registers-good; its kind and rule, and those of ChefLearns and EmpathLearns, are not asserted."
+  - "The registration to the Chef does not carry into the Empath's reading; the Empath's neighbours here are not the Recluse anyway."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: HumanAdjudication, rule: TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, prompt: { type: ChefToldBeforehand, chef: p1 } }
+  - note: A registration does not answer the adjudication.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The answer is applied, and the one-alignment rule still asks the Recluse's registration.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: false }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: false }
+      pending:
+        - prompt:
+            type: RecluseAlignmentRegistration
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+  - input:
+      decision: { prompt: { type: RecluseAlignmentRegistration, recluse: p3 } }
+      answer: { type: RecluseRegisteredAlignment, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - event:
+            type: RecluseRegisteredAlignment
+            recluse: p3
+            context: { ability_of: p1, character: chef }
+            alignment: Evil
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [2] }
+  - note: One alignment for both pairs; 1 would need the players told.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }

@@ -39,7 +39,9 @@ pub enum RavenkeeperPrompt {
     },
     /// Confirm the character token shown to the Ravenkeeper for `target`.
     /// `options` are the characters the rules allow the Storyteller to show,
-    /// one when only the true character is legal.
+    /// one when only the true character is legal. For the Drunk who chose
+    /// themself they are the Townsfolk of the script that are not another
+    /// player's character (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK).
     RavenkeeperLearns {
         ravenkeeper: PlayerId,
         target: PlayerId,

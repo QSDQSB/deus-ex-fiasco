@@ -55,7 +55,18 @@ const CHANGE_FIELDS = {
   protected: () => [true, false],
 };
 
-const OVERRIDE_ORDER = ['SetCharacter', 'SetAlignment', 'SetLife', 'SetPoisoned', 'SetProtected'];
+const OVERRIDE_ORDER = ['SetCharacter', 'SetAlignment', 'SetLife', 'SetPoisoned', 'SetProtected', 'RecordRuling'];
+
+/** Fields typed as free text (RecordRuling, GEN-ST-KEEP-RULING), not picked. */
+const TEXT_FIELDS = { rule: 'input', question: 'textarea', ruling: 'textarea' };
+
+/** The rule the engine is stopped on, if it is stopped citing one. */
+function stoppedRule() {
+  const report = (S.state && S.state.report) || {};
+  if (report.status !== 'BLOCKED') return null;
+  const cited = (report.diagnostics || []).find(d => d.rule);
+  return cited ? cited.rule : null;
+}
 
 function openOverride() {
   const dialog = $('#override-dialog');
@@ -65,6 +76,9 @@ function openOverride() {
   const changes = Object.entries(S.strings.overrides || {}).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
   let type = changes.length ? changes[0][0] : '';
   const values = {};
+  // A ruling is recorded at the stop it answers: name that rule already.
+  const stop = stoppedRule();
+  if (stop) values.rule = stop;
   const reason = el('textarea', { 'aria-label': t('ui.override_reason'), required: true });
   const replaces = el('input', { type: 'text', placeholder: t('ui.override_replaces') });
   const draw = () => {
@@ -72,6 +86,15 @@ function openOverride() {
     const typePick = el('select', { disabled: !available, onchange: e => { type = e.target.value; draw(); } });
     for (const [key] of changes) typePick.append(el('option', { value: key, selected: key === type }, t(`overrides.${key}`)));
     const pickers = fields.map(field => {
+      if (TEXT_FIELDS[field]) {
+        const box = el(TEXT_FIELDS[field], {
+          type: TEXT_FIELDS[field] === 'input' ? 'text' : undefined,
+          disabled: !available, 'aria-label': t(`fields.${field}`),
+          oninput: e => { values[field] = e.target.value; },
+        });
+        box.value = values[field] || '';
+        return el('label', { class: 'row' }, el('span', { class: 'eyebrow' }, t(`fields.${field}`)), box);
+      }
       const pick = el('select', { disabled: !available, onchange: e => { values[field] = JSON.parse(e.target.value); } },
         el('option', { value: 'null' }, '—'));
       for (const v of (CHANGE_FIELDS[field] || (() => []))()) {

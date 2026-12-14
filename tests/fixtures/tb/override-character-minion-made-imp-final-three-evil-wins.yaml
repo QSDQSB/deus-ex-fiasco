@@ -1,0 +1,249 @@
+id: tb.override.character-minion-made-imp-final-three-evil-wins
+title: With three alive the Imp kills themself; instead of answering who becomes the Imp, the Storyteller makes the alive Minion the Imp by override, and with two alive and a living Demon evil wins at once, the Empath not woken
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT, GEN-END-EVIL-WINS, GEN-END-TEAM-WINS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-END-EVIL-WINS
+    (en-wiki-glossary, Win, "Evil wins when there are only two alive players,
+    not including Travellers."; zh-wiki-glossary, 获胜, "当仅有两名玩家存活时（旅行者的数量不计算在内），邪恶阵营获胜。"),
+    GEN-END-TEAM-WINS, GEN-END-GOOD-WINS, GEN-END-PENDING-AT-WIN,
+    GEN-OVERRIDE-ACT, GEN-OVERRIDE-SET-CHARACTER, TB-IMP-SELF-KILL,
+    TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS and specs/decisions.md D38,
+    D61, D72, D75, D89, D93, D94, D96 and D97, with the vocabulary; no
+    implementation code was read and the engine was not run. Five players
+    (3/0/1/1, D75), seated as in tb.empath.dead-neighbor-skipped-night-two:
+    p1 Empath, p2 Soldier, p3 Imp, p4 Virgin, p5 Scarlet Woman. Night 1: the
+    Empath's alive neighbours are p2 (clockwise, D61) and p5, one evil, so 1.
+    Day 1: p5 nominates p2, three of five vote, p2 is executed and dies; four
+    alive. Night 2 (其他夜晚, 小恶魔 then 共情者): the Imp kills the Virgin p4
+    (TB-IMP-KILLS); three alive (p1, p3, p5), the game goes on
+    (GEN-END-EVIL-WINS, ruling .7). The Empath is woken after the Imp: p2 is
+    dead, so the closest alive clockwise is p3, counterclockwise p5; both evil,
+    2. Dawn announces p4. Day 2: no nominations. Night 3: the Imp chooses
+    themself and dies (TB-IMP-KILLS; Died citing [TB-IMP-KILLS,
+    GEN-DEATH-DIES], D89). Three were alive before the death, fewer than
+    five, so the Scarlet Woman's own rules do not apply and the Imp's does
+    (TB-IMP-SELF-KILL, D88): ChooseNewImp with p5 the only alive Minion. Under
+    D97 the Minion becomes the Imp as part of the same death, so no team wins
+    at the death itself and the Empath, after the Imp in the night order, is
+    not yet asked. Instead of answering, the Storyteller makes p5 the Imp by
+    override, naming TB-IMP-SELF-KILL as the rule whose outcome it replaces
+    (cited by the pending ChooseNewImp, so accepted, GEN-OVERRIDE-ACT).
+    GEN-OVERRIDE-ACT: the pending ChooseNewImp is withdrawn and the engine
+    asks again from the changed state; "a Minion made by override becomes the
+    Imp" shows that a character set by override is the actual state like any
+    other (D93). GEN-OVERRIDE-SET-CHARACTER: CharacterOverridden from
+    scarletwoman to imp, thinks null, citing no rule. Afterwards an alive
+    player's actual character is a Demon (p5), so good has not won
+    (GEN-END-GOOD-WINS). Two players are alive (p1, p5), none a Traveller, so
+    evil's condition is met (GEN-END-EVIL-WINS, required, "Evil wins once only
+    two players who are not Travellers are alive"), exactly as D97 has it
+    once the Minion has become the Imp: "with two alive and a living Demon,
+    evil wins". GameWon Evil cites [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS]
+    (D94: "a win after an override cites the same, never the override"). The
+    game ends at once (D72, GEN-END-TEAM-WINS): no ShowChange is asked (as
+    with the good win of GEN-OVERRIDE-SET-CHARACTER, "nothing else follows",
+    and the new Imp's showing in D97's path), ChooseNewImp is not asked again,
+    the Empath is not woken and no dawn follows; only AnnounceWin for Evil is
+    pending. An answer to the Empath, and any override after the win (D96,
+    GEN-OVERRIDE-ACT forbidden), are refused.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). Five players of three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75)."
+  - "Steps up to night 3 follow tb.empath.dead-neighbor-skipped-night-two and tb.imp.self-kill-final-three-minion-becomes-imp-evil-wins: EmpathLearns is a StorytellerDecision citing TB-EMPATH-COUNT; ImpChooses a PlayerAction citing TB-IMP-CHOICE with every player in seat order; ChooseNewImp a StorytellerDecision citing TB-IMP-SELF-KILL; AnnounceWin a DeliveryConfirmation citing GEN-END-TEAM-WINS. Died and DeathAnnounced are matched without their rules except the Imp's own death (D89). NominationsOpen and RecordVote prompts after the first are matched by type, day and nominee only."
+  - "The Scarlet Woman is the Minion, not the Poisoner the brief named, because a Poisoner has always poisoned someone earlier that night, and whether that poisoning's ending (PoisonEnded, PoisonerLeftPlay) is committed before GameWon or not at all is not settled by GEN-OVERRIDE-SET-CHARACTER (its 'Otherwise' clause ends the old character's effects whenever a Demon is alive and does not mention evil's win), so the override step's full event list could not be written. The Scarlet Woman has no persistent effect to end, and her own rule needs five alive."
+  - "Evil's win is judged on the state after the override (two alive, a living Demon), not retroactively at the old Imp's death as if no Minion had become the Imp (which would be GEN-END-BOTH-MET, good). This follows D97 (the Demon is not counted as dead at the death when a Minion becomes the Imp) and GEN-OVERRIDE-ACT ('asks again from the changed state'); no text speaks of a Minion made the Imp by override in place of ChooseNewImp, so a reviewer should confirm it."
+  - "No ShowChange is asked after the win, by D72 and GEN-END-PENDING-AT-WIN, though GEN-OVERRIDE-SET-CHARACTER says the player is shown the change 'before anything else is asked'; the entry states the exception in words only for good's win."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: soldier, p3: imp, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p5, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p5, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3, p5], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The Soldier is executed and dies; four are alive and the Imp lives, so nobody wins.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p2 } }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Virgin; three are alive and the game goes on. The Empath is woken after the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p4 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p4 } }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [2] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 2 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p4 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills themself with three alive. Nobody wins at the death (D97); the Storyteller is asked which alive Minion becomes the Imp, and the Empath is not yet woken.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - { event: { type: Died, player: p3 }, rules: [TB-IMP-KILLS, GEN-DEATH-DIES] }
+      pending:
+        - { kind: StorytellerDecision, rule: TB-IMP-SELF-KILL, prompt: { type: ChooseNewImp, imp: p3, options: [p5] } }
+  - note: Instead of answering, the Storyteller makes the Scarlet Woman the Imp by override. Two are alive and one is the Demon, so evil wins at once; nothing else is asked.
+    override:
+      reason: The Storyteller makes the Scarlet Woman the Imp directly.
+      replaces: [TB-IMP-SELF-KILL]
+      change: { type: SetCharacter, player: p5, character: imp }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p5, from: scarletwoman, to: imp, thinks: null }, rules: [] }
+        - { event: { type: GameWon, team: Evil }, rules: [GEN-END-TEAM-WINS, GEN-END-EVIL-WINS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+      view:
+        players:
+          - { player: p1, character: empath, alignment: Good, life: Alive }
+          - { player: p2, character: soldier, life: Dead }
+          - { player: p3, character: imp, alignment: Evil, life: Dead }
+          - { player: p4, character: virgin, life: Dead }
+          - { player: p5, character: imp, alignment: Evil, life: Alive }
+  - note: The game is over; the Empath is not woken.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EmpathShown, number: 2 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor is the new Imp shown the change.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: ChangeShown }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Evil has won though it is not yet announced; no override is accepted (D96).
+    override:
+      reason: The Storyteller wants p5 back as the Scarlet Woman.
+      change: { type: SetCharacter, player: p5, character: scarletwoman }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []

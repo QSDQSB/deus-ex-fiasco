@@ -3,7 +3,7 @@
 
 use crate::dashboard::{STRINGS, findings, missing_language};
 use clocktower_domain::{FixtureResult, RuleStatus};
-use clocktower_harness::{ConformanceReport, LedgerRow, Suite};
+use clocktower_harness::{ConformanceReport, LedgerRow, ReachKind, Suite};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
@@ -56,6 +56,10 @@ pub struct Row {
     /// Independent fixtures of its rules that a newer decision may have made wrong,
     /// as `fixture (decision)`: a fixture author re-derives them (D-PROC-STABLE-DECISION-IDS).
     pub stale: Vec<String>,
+    /// Rules the ruleset cannot reach, as `RULE (script|refused)`
+    /// (D-proc-out-of-reach-rules). They neither raise nor lower the step, and
+    /// get no fixture, implementer or reviewer work.
+    pub out_of_reach: Vec<String>,
 }
 
 /// The lowest step any rule has reached; a row with no rules waits on its findings.
@@ -158,6 +162,7 @@ pub fn rows(
         rules: Vec::new(),
         implementable: false,
         stale: Vec::new(),
+        out_of_reach: Vec::new(),
     };
 
     for (script, title) in SCRIPTS {
@@ -229,10 +234,34 @@ pub fn rows(
                 None => problems.push(format!("{id}: a rule of {} has no ledger row", row.id)),
             }
         }
-        row.step = step_of(&ledger, &independent, row.pending_findings.len());
-        row.implementable = ledger
+        // An out-of-reach rule is not work for the row (D-proc-out-of-reach-rules);
+        // a row with nothing else keeps its marked rules so it is not shown done.
+        let reachable: Vec<&LedgerRow> = ledger
+            .iter()
+            .copied()
+            .filter(|r| r.out_of_reach.is_none())
+            .collect();
+        let counted = if reachable.is_empty() {
+            &ledger
+        } else {
+            &reachable
+        };
+        row.step = step_of(counted, &independent, row.pending_findings.len());
+        row.implementable = reachable
             .iter()
             .any(|r| step_of(&[r], &independent, 0) == Step::Fixtures);
+        row.out_of_reach = ledger
+            .iter()
+            .filter_map(|r| {
+                r.out_of_reach.map(|kind| {
+                    let kind = match kind {
+                        ReachKind::Script => "script",
+                        ReachKind::Refused => "refused",
+                    };
+                    format!("{} ({kind})", r.id)
+                })
+            })
+            .collect();
         row.stale = stale
             .iter()
             .filter(|s| s.rules.iter().any(|r| row.rules.contains(r)))
@@ -249,6 +278,61 @@ pub fn rows(
     } else {
         Err(problems)
     }
+}
+
+/// The rules of the rows of `stage_ids` below the prototype bar of the M1c exit
+/// (D47, D-proc-out-of-reach-rules): each rule is implemented with a passing
+/// independent fixture and no failing one, or is UNRESOLVED_RULING (the engine
+/// stops and asks), or is marked out of reach. Whether an UNRESOLVED_RULING rule
+/// really stops is not read here; the session checks it.
+pub fn bar_gaps(
+    report: &ConformanceReport,
+    rows: &[Row],
+    stages: &[Stage],
+    stage_ids: &[&str],
+) -> Result<Vec<String>, String> {
+    let mut gaps = Vec::new();
+    for id in stage_ids {
+        let stage = stages
+            .iter()
+            .find(|s| s.id == *id)
+            .ok_or_else(|| format!("no stage {id} in {ROADMAP}"))?;
+        for row_id in &stage.rows {
+            let row = rows
+                .iter()
+                .find(|r| &r.id == row_id)
+                .ok_or_else(|| format!("stage {id} names {row_id}, which is not a row"))?;
+            for rule in &row.rules {
+                let ledger = report
+                    .rows
+                    .iter()
+                    .find(|r| &r.id == rule)
+                    .ok_or_else(|| format!("{rule} has no ledger row"))?;
+                let independent_pass = report.fixtures.iter().any(|f| {
+                    f.independent
+                        && f.gating
+                        && f.run.result == FixtureResult::Pass
+                        && f.rules.contains(rule)
+                });
+                let at_bar = ledger.out_of_reach.is_some()
+                    || match ledger.status {
+                        RuleStatus::UnresolvedRuling => true,
+                        RuleStatus::ImplementedUnverified | RuleStatus::VerifiedAgainstCases => {
+                            independent_pass && ledger.evidence == FixtureResult::Pass
+                        }
+                        RuleStatus::Unimplemented => false,
+                    };
+                if !at_bar {
+                    let status = serde_json::to_value(ledger.status)
+                        .ok()
+                        .and_then(|v| v.as_str().map(String::from))
+                        .unwrap_or_default();
+                    gaps.push(format!("{id}  {row_id}  {rule}  {status}"));
+                }
+            }
+        }
+    }
+    Ok(gaps)
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -368,6 +452,7 @@ mod tests {
             reviewed_by: None,
             evidence,
             fixtures: Vec::new(),
+            out_of_reach: None,
         }
     }
 
@@ -414,7 +499,9 @@ mod tests {
         assert_eq!(step_of(&[&unresolved], &|_| false, 0), Step::FindingsRuled);
         // The real decisions are checked against the suite, so it keeps the
         // real rules and their rows; only the Chef's are replaced by the one here.
+        // The real sources too: a derived decision is checked to cite one.
         let mut suite = Suite {
+            sources: real_suite.sources,
             rules: real_suite
                 .rules
                 .into_iter()

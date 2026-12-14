@@ -110,11 +110,22 @@ pub fn run_fixture(
             Ok(report) => (report.accepted, report.diagnostics.as_slice()),
             Err(diagnostics) => (false, diagnostics.as_slice()),
         };
-        if let Some(gap) = diagnostics
+        let gap = diagnostics
             .iter()
-            .find(|d| d.code == DiagnosticCode::Unsupported)
-        {
-            return unsupported(format!("{at}: {}", gap.message));
+            .find(|d| d.code == DiagnosticCode::Unsupported);
+        // A stop the step expects, at the rule it names, is checked like any
+        // outcome; any other stop makes the fixture UNSUPPORTED.
+        let expected_stop = expect.stop.as_ref().map(|stop| stop.rule.as_str());
+        match (gap, expected_stop) {
+            (Some(gap), Some(rule)) if gap.rule.as_ref().map(|r| r.as_str()) == Some(rule) => {}
+            (Some(gap), _) => return unsupported(format!("{at}: {}", gap.message)),
+            (None, Some(rule)) => {
+                failures.push(format!(
+                    "{at}: expected the engine to stop citing {rule}, but it did not stop"
+                ));
+                break;
+            }
+            (None, None) => {}
         }
         if let Some(fault) = diagnostics
             .iter()

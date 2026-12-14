@@ -236,6 +236,19 @@ pub fn next(
                 it.rules.clone_from(&r.rules);
                 work.push(it);
             };
+            if !r.out_of_reach.is_empty() {
+                let rules = r.out_of_reach.join(", ");
+                let mut it = item(
+                    Role::Owner,
+                    ItemKind::Info,
+                    subject,
+                    phrases.text("out_of_reach_what", &[("row", subject), ("rules", &rules)]),
+                    phrases.text("out_of_reach_why", &[]),
+                    Some(stage),
+                );
+                it.rules = r.out_of_reach.clone();
+                owner.push(it);
+            }
             if r.waiting_on_owner {
                 if r.pending_findings.is_empty() {
                     owner.push(owner_item(
@@ -403,6 +416,7 @@ mod tests {
             rules: vec![format!("{id}-1")],
             implementable: false,
             stale: Vec::new(),
+            out_of_reach: Vec::new(),
         }
     }
 
@@ -452,6 +466,17 @@ mod tests {
 
     fn roles(items: &[WorkItem]) -> Vec<(Role, &str)> {
         items.iter().map(|i| (i.role, i.subject.as_str())).collect()
+    }
+
+    #[test]
+    fn an_out_of_reach_rule_is_information_not_work() {
+        let mut far = row("a", Kind::Topic, Step::Implemented, &[]);
+        far.out_of_reach = vec![String::from("a-2 (refused)")];
+        let stages = [stage("S", false, &["a"], Vec::new())];
+        let items = run(&[far], &stages, Some(false));
+        assert_eq!(roles(&items), [(Role::Owner, "a")]);
+        assert_eq!(items[0].kind, ItemKind::Info);
+        assert_eq!(items[0].rules, ["a-2 (refused)"]);
     }
 
     #[test]

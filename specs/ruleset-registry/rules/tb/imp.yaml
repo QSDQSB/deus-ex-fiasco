@@ -45,6 +45,12 @@
     - Treating the attack as a death; the death is a separate event, committed only under TB-IMP-KILLS.
   interactions:
     - What the attack does is TB-IMP-KILLS; choosing themself is also TB-IMP-SELF-KILL.
+    - >-
+      With a second alive Imp at night (reached only by override; a Minion
+      who became the Imp tonight waits, TB-IMP-NEW-IMP-WAITS), which of them
+      acts is not implemented: the engine stops (BLOCKED) citing TB-IMP-CHOICE
+      before asking either, an implementation gap the Storyteller moves past
+      by override (GEN-ST-FINAL-DECISION).
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:

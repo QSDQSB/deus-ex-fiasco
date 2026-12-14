@@ -24,6 +24,7 @@ D104 has the full policy.
 | 3 | D105 | The attacked Mayor's death redirected to a player whose death wins the game, e.g. the last evil player / 镇长被攻击时转移给死亡即决定胜负的玩家（如最后一名邪恶玩家） | Such a substitute is not offered / 不提供该替死者 | TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE | advice |
 | 4 | D106 | A drunk or poisoned Chef shown any number up to the player count / 醉酒或中毒的厨师得到不超过玩家数的任意数字 | Offered 0 to the most a working Chef could count at that table (2, 3 or 4) / 只提供正常厨师可能得到的数字 | TB-CHEF-YBD-POSSIBLE-NUMBER | certain tell |
 | 5 | D108 | The Investigator, Librarian or Washerwoman shown themself as one of the two, e.g. "you or X is the Baron", which confirms X / 调查员、图书管理员或洗衣妇看到自己是两名玩家之一（如“你或 X 是男爵”），等于确认 X | The holder is never one of the two, marked or WRONG, drunk or sober; except the sober Washerwoman who is the only Townsfolk (TB-WASHERWOMAN-NEVER-NONE) / 持有者不会是两人之一；唯一镇民的清醒洗衣妇除外 | TB-INVESTIGATOR-YBD-NOT-IN-PAIR, TB-LIBRARIAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-YBD-NOT-IN-PAIR | balance (owner) |
+| 6 | D-rule-undertaker-never-shown-nothing | Showing a drunk or poisoned Undertaker nothing after a death by execution / 有人死于处决后不给醉酒或中毒的送葬者看任何标记 | Always shown a character token, any of the script (D84) / 总会展示一个角色标记（剧本中任一角色，D84） | TB-UNDERTAKER-DRUNK-AFTER-EXECUTION | certain tell |
 
 D99 (the Drunk is never shown their own seat beside a character that is not a Townsfolk, TB-DRUNK-BELIEF-SCOPE) is superseded in scope by D108, which also forbids the holder's own seat beside a Townsfolk.
 

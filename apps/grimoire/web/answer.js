@@ -246,6 +246,16 @@ function altCard(decision, alt, slayer, solo) {
   return card;
 }
 
+/** The recorded rulings on any rule the stop cites, oldest first. */
+function earlierRulings(diagnostics) {
+  const rules = new Set(diagnostics.map(d => d.rule).filter(Boolean));
+  const rulings = ((S.state.view && S.state.view.rulings) || []).filter(r => rules.has(r.rule));
+  if (!rulings.length) return [];
+  return [el('h4', {}, t('ui.earlier_rulings')),
+    // The Storyteller's own words, as typed: not looked up in the catalogue.
+    ...rulings.map(r => el('p', {}, el('span', { class: 'rule' }, `${r.rule} `), el('strong', {}, r.question), ' ', r.ruling))];
+}
+
 function banners(now) {
   const state = S.state;
   if (S.error) {
@@ -264,6 +274,9 @@ function banners(now) {
     now.append(el('div', { class: 'banner stop', role: 'alert' }, el('h3', {}, t('ui.stopped')),
       // The engine's own words, both languages, stay on hover: the page shows one half of them.
       ...(report.diagnostics || []).map(d => el('p', { title: d.message }, diagnosticText(d), d.rule ? el('span', { class: 'rule' }, ` ${d.rule}`) : null)),
+      // Rulings recorded at earlier stops on the same rule (GEN-ST-KEEP-RULING):
+      // shown, never applied; whether it is the same question is the Storyteller's call.
+      ...earlierRulings(report.diagnostics || []),
       el('p', { class: 'quiet' }, t('ui.stopped_help')),
       // The two ways on, where the eye already is (the menu holds them too).
       el('div', { class: 'actions' },

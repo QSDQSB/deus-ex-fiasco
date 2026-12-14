@@ -1,0 +1,105 @@
+id: tb.storyteller.final-decision-chef-told-beforehand-answer-applied
+title: Whether the Chef's players were told beforehand is asked as a HumanAdjudication; other answers and a recorded ruling are refused, and the answer "told" is applied with the Chef's pair rules still bounding the number
+ruleset: tb
+rules: [GEN-ST-FINAL-DECISION, GEN-ST-KEEP-RULING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-ST-FINAL-DECISION
+    (en-wiki-glossary, Storyteller, "makes the final decision on what happens
+    when a situation needs adjudication"; zh-wiki-glossary, 说书人),
+    D-arch-storyteller-rulings-recorded ("Where the engine can apply a
+    judgement it asks for it as a typed decision (HumanAdjudication or
+    StorytellerDecision), and applies the answer with every other rule still
+    in force"), TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND (en-inferred-chef chef.1
+    with zh-wiki-chef 范例; adjudication: "Whether the Storyteller told the
+    players beforehand. The engine cannot observe it; the Storyteller states
+    it"), D86, TB-CHEF-PAIRS, GEN-ST-KEEP-RULING, and the domain's
+    DecisionKind (HumanAdjudication: "A human supplies meaning, behaviour or
+    a fact the engine cannot observe"). No implementation code was read and
+    the engine was not run.
+    Table of tb.chef-recluse-between-evil-told-beforehand-storyteller-picks-count:
+    six players (3/1/1/1, D75), p1 Chef, p2 Imp, p3 Recluse, p4 Scarlet Woman,
+    p5 Empath, p6 Soldier; the Recluse sits between two evil players. After
+    dusk (D70; six players, no Minion or Demon info) the Chef's turn
+    (zh-wiki-night-order, D26) needs the Storyteller's statement, so the only
+    pending decision is the HumanAdjudication ChefToldBeforehand citing
+    TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND (GEN-ST-FINAL-DECISION, required, first
+    line; forbidden: "The engine making the judgement itself, or continuing
+    past it on a default", so nothing else is committed or asked). An answer
+    that is not the statement (a number) is refused. A RecordRuling is refused
+    too: the engine is not stopped but asks a typed question
+    (GEN-ST-KEEP-RULING, required, "accepted only while the engine is stopped
+    on `rule`"). The answer "told" is applied (ChefToldBeforehand, told: true)
+    and GEN-ST-FINAL-DECISION, required, second line, "every other mechanical
+    rule that applies still applies": the number is still bounded by the
+    pairs per-pair registrations could make (D86, TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND
+    forbidden), here 0, 1 or 2 (pairs p2-p3 and p3-p4 only, D61), so 3 is
+    refused (forbidden: "The engine treating an answer as leave to skip a
+    mechanical rule that still applies"); 1 is accepted and the night goes
+    on to the Empath, whose neighbours p6 and p4 give 1 (TB-EMPATH-COUNT).
+assumptions:
+  - "The ChefToldBeforehand decision is of kind HumanAdjudication and cites TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND. GEN-ST-FINAL-DECISION allows either a HumanAdjudication or a StorytellerDecision; HumanAdjudication is taken from the domain's DecisionKind, since whether the players were told is a fact the engine cannot observe, and from the coordinating session's brief."
+  - "The ChefToldBeforehand event, the ChefLearns and EmpathLearns decisions and the ChefShown event are matched without kind or cited rules, as in tb.chef-recluse-between-evil-told-beforehand-storyteller-picks-count; ChefLearns lists its numbers in ascending order."
+  - "A refused override at a pending decision leaves that decision pending (the runner checks the game is unchanged)."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: chef, p2: imp, p3: recluse, p4: scarletwoman, p5: empath, p6: soldier }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Storyteller's statement is asked as a typed adjudication, and nothing else is committed or asked.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: HumanAdjudication, rule: TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, prompt: { type: ChefToldBeforehand, chef: p1 } }
+  - note: A number is not the statement.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A recorded ruling is not the answer either; the engine is asking, not stopped.
+    override:
+      reason: The Storyteller rules on telling the players.
+      change: { type: RecordRuling, rule: TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, question: "Were the players told that a player may register differently in each pair?", ruling: "Yes, at the start of the game." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The answer is applied.
+    input:
+      decision: { prompt: { type: ChefToldBeforehand, chef: p1 } }
+      answer: { type: ChefToldBeforehand, told: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefToldBeforehand, chef: p1, told: true }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
+      view:
+        rulings: []
+  - note: The answer does not lift the pair rules; no registrations give 3.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p6, counterclockwise: p4, options: [1] }

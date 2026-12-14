@@ -19,6 +19,7 @@ const USAGE: &str = "Usage:
   cargo ledger [--synthetic]          Coverage ledger: every rule with its status and evidence.
   cargo dashboard [<out dir>]         Write the bilingual progress page (default target/dashboard).
   cargo next [--json] [--lang zh]     The ready work, by role, read from the repository.
+  cargo next --bar <stage>[,<stage>]  The rules of those stages' rows below the prototype bar (M1c's exit).
   cargo play <ruleset> <setup>        Play a game. <setup> is JSON, with the seating as an optional key
                                       players: [{ id, seat, name }]; answers are read from stdin,
                                       one per line: [decision number] <answer JSON>";
@@ -123,6 +124,30 @@ fn next(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if let Some(i) = args.iter().position(|a| a == "--bar") {
+        let Some(ids) = args.get(i + 1) else {
+            eprintln!("! --bar takes stage ids, comma-separated\n{USAGE}");
+            return ExitCode::from(2);
+        };
+        let ids: Vec<&str> = ids.split(',').collect();
+        return match progress::bar_gaps(&report, &rows, &stages, &ids) {
+            Ok(gaps) => {
+                for gap in &gaps {
+                    println!("{gap}");
+                }
+                println!(
+                    "{} rule(s) of {} below the bar: implemented with a passing independent fixture, UNRESOLVED_RULING (the engine stops), or out of reach.",
+                    gaps.len(),
+                    ids.join(", ")
+                );
+                ExitCode::SUCCESS
+            }
+            Err(problem) => {
+                eprintln!("! {problem}");
+                ExitCode::from(2)
+            }
+        };
+    }
     let items = match next::next(&root, &rows, &stages, &on_main(&root, &suite)) {
         Ok(items) => items,
         Err(problems) => {

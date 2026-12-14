@@ -345,6 +345,19 @@
     - Counting an exile as the day's execution, or letting an exile replace or prevent it.
     - Treating the exile process as a vote.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXILE-SUPPORT
   ruleset: tb
@@ -364,6 +377,19 @@
   forbidden:
     - Removing a dead player's vote token because they supported an exile.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXILE-NO-ABILITIES
   ruleset: tb
@@ -380,6 +406,19 @@
   forbidden:
     - Any ability changing whether a Traveller is exiled.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused
 
 - id: GEN-EXEC-THRESHOLD-CHANGES-MID-DAY
   ruleset: tb
@@ -405,8 +444,29 @@
     - GEN-EXEC-ABOUT-TO-DIE says what the threshold is; this rule says when its "half the alive players" is counted. Its comparison with every other player nominated today is unchanged and uses the vote counts as tallied.
     - GEN-EXEC-TIE is decided by the vote counts alone, so a death or revival neither makes nor breaks a tie; a later nominee must still beat the tied count, and meet half the players alive at its own tally.
     - "Neither glossary says when \"half the number of alive players\" is counted, and no pinned passage covers a death between votes on the same day (en-wiki-glossary, Execution, \"A nominated player is executed if they got votes equal to at least half the number of alive players, and more votes than any other nominated player.\"; zh-wiki-glossary, 处决, \"在一天的处决提名中得到至少等同于当前存活玩家数量一半的票数，且得到比其他被提名的玩家更多票数的玩家会被处决。\"). Raised by a fixture author (M2-11 fixture round, 2026-12-13); this local ruling settles it, and is not an official rule."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Compared tb.exec-threshold-at-tally-slayer-death-during-vote-counted-at-tally,
+      slayer-death-earlier-vote-stays-short, later-vote-meets-lower-threshold-after-override-death,
+      later-vote-must-beat-earlier-short-count, revival-keeps-about-to-die-and-executed,
+      revival-later-vote-short-of-higher-threshold and tie-after-death-nobody-executed
+      with this entry, D-rule-threshold-counted-at-tally (no later decision
+      supersedes it), GEN-EXEC-ABOUT-TO-DIE, GEN-EXEC-TIE, and en-wiki-glossary /
+      zh-wiki-glossary (Execution / 处决), which do not say when the alive players
+      are counted. Each VoteTallied's needed is half the alive at that tally; a
+      short vote stays short after a death, the player about to die stays so after
+      a revival, a later vote is judged at its own tally and must beat every earlier
+      count, short ones and a tie included; no stop or question follows a death or
+      revival. Read against D38, D61, D71, D77, D81 and D93. Not settled by any
+      source and assumed by the first fixture only: that RecordVote is asked again
+      for the same nominee after a shot during the vote kills the Demon without
+      ending the game (D81 says so only for a shot that changes nothing). A house
+      rule, so a human reviews it for release (D13). Unbuilt: the build has not
+      run this promotion.
 
 - id: GEN-EXILE-THRESHOLD
   ruleset: tb
@@ -430,3 +490,16 @@
     death is recorded. Raised by a fixture author (M2-11 fixture round,
     2026-12-13). Only reachable once Travellers are implemented.
   status: UNRESOLVED_RULING
+  outOfReach:
+    kind: refused
+    because: >-
+      Only a Traveller can be exiled (en-wiki-glossary, Exile, "The group decision to kill a Traveller during the day."). The tb ruleset does not build Travellers: a setup that seats one
+      is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
+      are built (D-proc-out-of-reach-rules).
+    closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
+    witnesses:
+      - tb.types-traveller-in-setup-refused
+      - tb.types-override-fabled-traveller-no-type-refused
+      - tb.character-types-override-tb-travellers-refused

@@ -225,6 +225,12 @@ pub struct State {
     pub choices: Vec<Choice>,
     /// Players whose night action is done this night.
     pub acted: BTreeSet<PlayerId>,
+    /// Players made by override a character with a first-night ability only
+    /// (or the Drunk thinking they are one) once its place on night 1 had
+    /// passed, by day or on a later night: that ability does not act, and
+    /// they are not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+    /// Kept until their character changes again.
+    pub first_night_ability_lapsed: BTreeSet<PlayerId>,
     /// Each Spy or Recluse alignment registration this night, with the
     /// determination it was for.
     pub registrations: Vec<(PlayerId, RegistrationContext, RegisteredAlignment)>,
@@ -271,13 +277,18 @@ pub struct State {
     /// (TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-RED-HERRING-ENDS).
     pub red_herrings: BTreeMap<PlayerId, PlayerId>,
     /// Fortune Tellers whose Red Herring turned evil and who still need a new
-    /// one (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), in order.
-    pub red_herrings_to_rechoose: Vec<PlayerId>,
+    /// one (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), in order, each with the
+    /// player who was their Red Herring, who may not be chosen again
+    /// (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+    pub red_herrings_to_rechoose: Vec<(PlayerId, PlayerId)>,
     /// The two players each Fortune Teller chose this night
     /// (TB-FORTUNETELLER-CHOICE).
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
     /// Every piece of information delivered, in order. Read only by the view.
     pub told: Vec<Told>,
+    /// Every ruling the Storyteller recorded, in order (GEN-ST-KEEP-RULING).
+    /// Read only by the view; no rule applies it.
+    pub rulings: Vec<Ruling>,
     /// Players whose character or alignment an override changed and who are
     /// still to be shown it, in order (GEN-ALIGN-LEARNS-CHANGE).
     pub changes_to_show: Vec<PlayerId>,
@@ -378,6 +389,7 @@ impl State {
                 demon_info_shown: false,
                 choices: Vec::new(),
                 acted: BTreeSet::new(),
+                first_night_ability_lapsed: BTreeSet::new(),
                 registrations: Vec::new(),
                 minion_registrations: Vec::new(),
                 character_registrations: Vec::new(),
@@ -398,6 +410,7 @@ impl State {
                 red_herrings_to_rechoose: Vec::new(),
                 fortune_teller_choices: BTreeMap::new(),
                 told: Vec::new(),
+                rulings: Vec::new(),
                 changes_to_show: Vec::new(),
             })
         } else {
@@ -663,6 +676,7 @@ impl State {
                 Phase::Start | Phase::Night(_) => None,
             },
             told: self.told.clone(),
+            rulings: self.rulings.clone(),
         }
     }
 }

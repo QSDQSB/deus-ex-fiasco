@@ -127,6 +127,16 @@
   forbidden:
     - Showing the Undertaker the character of a player who died by execution at night.
   status: UNIMPLEMENTED
+  outOfReach:
+    kind: script
+    because: >-
+      In Trouble Brewing a player is executed only at the close of a day
+      (GEN-EXEC-AT-CLOSE) or by nominating the Virgin during the day
+      (TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR); no Trouble Brewing ability
+      executes at night, and no override executes anyone (GEN-OVERRIDE-ACT,
+      D37). So no player dies by execution at night, and the Undertaker reads
+      only the day's execution (TB-UNDERTAKER-EXECUTION-ONLY).
+    closedBy: [GEN-EXEC-AT-CLOSE, TB-VIRGIN-EXECUTES-TOWNSFOLK-NOMINATOR, GEN-OVERRIDE-ACT]
 
 - id: TB-UNDERTAKER-MARKED-WHEN-DRUNK
   ruleset: tb
@@ -200,23 +210,27 @@
 
 - id: TB-UNDERTAKER-DRUNK-AFTER-EXECUTION
   ruleset: tb
-  title: Whether a drunk or poisoned Undertaker may be shown nothing after a real death by execution is not settled
+  title: "Yes But Don't: after a death by execution, a drunk or poisoned Undertaker is always shown a character token, never nothing"
   source:
-    ref: en-wiki-undertaker
-    locator: How to Run, second paragraph
-    quote: "Each night except the first, if any player died by execution today, wake the Undertaker. Show the character token marked '''DIED TODAY''' to the Undertaker."
-  sourceZh:
-    ref: zh-wiki-undertaker
-    locator: 运作方式, second paragraph
-    quote: "除首个夜晚以外的每个夜晚，如果当天有任何玩家死于处决，唤醒送葬者。向他展示被标记了“死于今日”的角色标记。"
-  timing: The night after a player died by execution, for an Undertaker who is drunk or poisoned.
+    houseRule: D-rule-undertaker-never-shown-nothing under D104, the owner, 2026-12-14
+  timing: >-
+    Each night except the first, at the Undertaker's place in the night order,
+    when a player died by execution during the day just ended
+    (TB-UNDERTAKER-LEARNS, TB-UNDERTAKER-EXECUTION-ONLY), for an alive
+    Undertaker who is drunk or poisoned when woken, or the Drunk who thinks
+    they are the Undertaker (D95).
   required:
-    - The engine offers every character of the script (GEN-DRUNK-POISON-FALSE-INFO, D84) and refuses showing nothing; the Storyteller decides if they want to show nothing.
-  adjudication:
-    - Whether showing nothing is false information the rules allow (the mirror of D98, where a token on a day with no execution would give the player away), or is excluded because the Undertaker is shown a character token.
-  unresolved: >-
-    GEN-DRUNK-POISON-FALSE-INFO allows false information but neither text says
-    whether "no execution" is a form the Undertaker's information can take.
-    Raised by a fixture author (M2-11 fixture round, 2026-12-13).
-  status: UNRESOLVED_RULING
+    - The Undertaker is woken and the Storyteller is offered every character of the script (GEN-DRUNK-POISON-FALSE-INFO, D84), the executed player's true or registered character among them.
+    - The engine waits for the Storyteller to confirm which character token was shown; it counts as delivered only once confirmed.
+  permitted:
+    - Showing any character of the script, true or false.
+  forbidden:
+    - Showing the Undertaker no token on such a night; an answer that shows nothing is refused (INVALID_INPUT).
+    - Leaving the Undertaker asleep on such a night.
+    - Showing a character that is not on the script (D84).
+  interactions:
+    - 'House rule D-rule-undertaker-never-shown-nothing (the owner, 2026-12-14, "Yes But Don''t", D104 test (2)), the mirror of D98 (TB-UNDERTAKER-NOTHING-TO-LEARN): GEN-DRUNK-POISON-FALSE-INFO would allow a drunk or poisoned Undertaker false information, which might include no token, but after a public death by execution no token would tell them for certain that they are drunk or poisoned, so it is not offered. This is a local ruling, not an official rule.'
+    - Narrows GEN-DRUNK-POISON-FALSE-INFO as applied to TB-UNDERTAKER-LEARNS; it does not change which characters may be shown. Whether the Undertaker is drunk or poisoned is judged when woken, not at the execution (TB-UNDERTAKER-MARKED-WHEN-DRUNK).
+    - A sober and healthy Undertaker is TB-UNDERTAKER-LEARNS and TB-UNDERTAKER-ACTUAL-CHARACTER; with no death by execution today, TB-UNDERTAKER-NOTHING-TO-LEARN.
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs

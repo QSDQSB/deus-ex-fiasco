@@ -1,0 +1,120 @@
+id: tb.storyteller.keep-ruling-refused-when-not-stopped-or-won
+title: RecordRuling is refused while a decision is pending, even naming a rule the game has cited, and once a team has won, announced or not
+ruleset: tb
+rules: [GEN-ST-KEEP-RULING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-ST-KEEP-RULING,
+    D-arch-storyteller-rulings-recorded ("accepted only while the engine is
+    stopped on that rule and before a win"), GEN-OVERRIDE-ACT (no override
+    once a team has won), D38, D72, D93, D94 and the vocabulary (overrides.rs,
+    common.rs). No implementation code was read and the engine was not run.
+    The table and play are those of
+    tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused: five
+    players (3/0/1/1, D75), p1 Poisoner, p2 Imp, p3 Soldier, p4 Virgin, p5
+    Mayor; night 1 the Poisoner poisons p4; day 1 waits for the call for
+    nominations. GEN-ST-KEEP-RULING, required: RecordRuling "is accepted only
+    while the engine is stopped on `rule` (Step::Unsupported citing it,
+    status BLOCKED) and before a team has won; otherwise it is refused
+    (INVALID_INPUT)"; forbidden: "A RecordRuling while the engine is not
+    stopped on the rule it names, or once a team has won". At the call for
+    nominations the engine is suspended, not stopped, so a ruling naming the
+    pending decision's rule (GEN-NOM-OPEN) and one naming a rule an event
+    cited (TB-POISONER-CHOICE) are refused, and the view lists no ruling. The
+    Imp is then killed by override and good wins (GameWon citing
+    GEN-END-TEAM-WINS then GEN-END-GOOD-WINS, D94; nothing else follows, D72);
+    a RecordRuling before the announcement, naming the rule of the pending
+    announcement, is refused, and so is one after it, when the game is
+    TERMINAL.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "Events, decisions and their order up to the win are as in tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused; Died and GameWon are matched as there."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: poisoner, p2: imp, p3: soldier, p4: virgin, p5: mayor }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Before anything has happened, no ruling can be recorded.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: GEN-PHASE-DUSK, question: "Does the night begin now?", ruling: "Yes." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p1, options: [p1, p2, p3, p4, p5] } }
+  - note: A player's choice is pending, not a stop.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: TB-POISONER-CHOICE, question: "May the Poisoner choose themself?", ruling: "Yes, any player." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p1, target: p4 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p4, poisoner: p1 }, rules: [TB-POISONER-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        rulings: []
+  - note: Naming the pending decision's rule does not make it a stop.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: GEN-NOM-OPEN, question: "May nominations open now?", ruling: "Yes." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor does naming a rule an earlier event cited.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: TB-POISONER-CHOICE, question: "May the Poisoner choose themself?", ruling: "Yes, any player." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp dies by override; good wins at once.
+    override:
+      reason: The Storyteller rules that the Imp dies.
+      change: { type: SetLife, player: p2, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p2 }, rules: [] }
+        - { event: { type: GameWon, team: Good }, rules: [GEN-END-TEAM-WINS, GEN-END-GOOD-WINS] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        rulings: []
+  - note: Good has won though it is not announced; no ruling is recorded.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: GEN-END-TEAM-WINS, question: "Has good won?", ruling: "Yes." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+  - note: After the announcement the game has ended; no ruling is recorded.
+    override:
+      reason: The Storyteller records a ruling.
+      change: { type: RecordRuling, rule: GEN-END-TEAM-WINS, question: "Has good won?", ruling: "Yes." }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
