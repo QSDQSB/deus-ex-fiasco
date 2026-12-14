@@ -53,6 +53,9 @@ pub struct Row {
     /// Some rule has an independent fixture and is not yet implemented to pass it, so
     /// an implementer can start before every rule has a fixture (D59).
     pub implementable: bool,
+    /// Independent fixtures of its rules that a newer decision may have made wrong,
+    /// as `fixture (decision)`: a fixture author re-derives them (D-PROC-STABLE-DECISION-IDS).
+    pub stale: Vec<String>,
 }
 
 /// The lowest step any rule has reached; a row with no rules waits on its findings.
@@ -154,6 +157,7 @@ pub fn rows(
         pending_findings: pending(g),
         rules: Vec::new(),
         implementable: false,
+        stale: Vec::new(),
     };
 
     for (script, title) in SCRIPTS {
@@ -205,6 +209,11 @@ pub fn rows(
         }
     }
 
+    // The decisions must hold before anything is listed from them.
+    let (decided, refused) = crate::decisions::load(root, suite);
+    problems.extend(refused);
+    let stale = crate::decisions::stale(&decided, suite);
+
     let independent = |rule: &str| {
         report
             .fixtures
@@ -224,6 +233,11 @@ pub fn rows(
         row.implementable = ledger
             .iter()
             .any(|r| step_of(&[r], &independent, 0) == Step::Fixtures);
+        row.stale = stale
+            .iter()
+            .filter(|s| s.rules.iter().any(|r| row.rules.contains(r)))
+            .map(|s| format!("{} ({})", s.fixture, s.decision))
+            .collect();
         row.waiting_on_owner = !row.pending_findings.is_empty()
             || ledger
                 .iter()
