@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.librarian-poisoned-shown-true: six players (3/1/1/1, D75), p1
     Librarian, p2 Soldier, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp; dusk
@@ -14,18 +14,18 @@ provenance:
     (zh-wiki-night-order, D26). The Poisoner chooses p1, who is poisoned.
     TB-LIBRARIAN-MALFUNCTION alone would allow any wrong players
     (en-inferred-librarian librarian.2, "may learn the wrong players"), the
-    Librarian's own player included. D103 (the owner, 2026-12-13, a YBD under
-    D99): the holder is never one of the two players shown, "whether or not
+    Librarian's own player included. D108 (the owner, 2026-12-13, a YBD under
+    D104): the holder is never one of the two players shown, "whether or not
     they are drunk or poisoned"; TB-LIBRARIAN-YBD-NOT-IN-PAIR, timing "sober
     and healthy, drunk or poisoned", forbidden, refused with INVALID_INPUT. So
     refused: the true Outsider p3 as the Saint with p1 WRONG; p1 marked as the
     Saint with p3 WRONG. Accepted: p3 as the Saint with p2 WRONG (true
     information, TB-LIBRARIAN-MALFUNCTION permitted "or true information").
     Nothing else acts on night 1 here, so dawn follows, nobody dead. The
-    options offered (D99, "never offered"): any player may be marked
+    options offered (D104, "never offered"): any player may be marked
     OUTSIDER, since the poisoned Librarian may be shown "the wrong players
     (players who do not have the Librarian's reminder tokens)"
-    (TB-LIBRARIAN-MALFUNCTION), except p1 (D103); each leaves at least two
+    (TB-LIBRARIAN-MALFUNCTION), except p1 (D108); each leaves at least two
     other players for WRONG. So p2 to p6, and zero is offered
     (TB-LIBRARIAN-MALFUNCTION-ZERO).
 assumptions:
@@ -71,12 +71,12 @@ steps:
             librarian: p1
             options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
             zero: true
-  - note: The true Outsider with the Librarian as WRONG (D103).
+  - note: The true Outsider with the Librarian as WRONG (D108).
     input:
       decision: { prompt: { type: LibrarianLearns } }
       answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: saint } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Librarian as the player marked OUTSIDER (D103).
+  - note: The Librarian as the player marked OUTSIDER (D108).
     input:
       decision: { prompt: { type: LibrarianLearns } }
       answer: { type: LibrarianShown, shown: { marked: p1, wrong: p3, character: saint } }

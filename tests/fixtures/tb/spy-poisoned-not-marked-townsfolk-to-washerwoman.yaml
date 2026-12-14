@@ -26,10 +26,10 @@ provenance:
     may be marked TOWNSFOLK are the six Townsfolk other than the Washerwoman
     herself, each as their own character (TB-WASHERWOMAN-LEARNS; forbidden, a
     character the marked player neither has nor registers as), and not the
-    Spy. Revised for D103 (the owner, 2026-12-13, a YBD under D99;
+    Spy. Revised for D108 (the owner, 2026-12-13, a YBD under D104;
     TB-WASHERWOMAN-YBD-NOT-IN-PAIR): the Washerwoman's own player p01 is no
     longer offered, since she is not the only Townsfolk and a YBD choice is
-    never offered (D99). Nothing else changed. Marking p02 as
+    never offered (D104). Nothing else changed. Marking p02 as
     the Ravenkeeper is refused, and so is an answer registering the Spy as a
     Townsfolk; p05 marked as the Soldier with p02 WRONG ("any other
     character token") is accepted. Then the poisoned Spy is shown the
@@ -37,7 +37,7 @@ provenance:
 assumptions:
   - "`players` is the seat order, seats numbered 1 to 10; ids are zero-padded so seat order and id order coincide."
   - TB-SPY-REGISTERS-TOWNSFOLK-OR-OUTSIDER is cited because this fixture is evidence of when its registration is not asked; D78 has no registry entry of its own yet.
-  - The Washerwoman's own player is not among the options (D103), as in tb.washerwoman-spy-registers-as-townsfolk; options are in seat order of the marked player.
+  - The Washerwoman's own player is not among the options (D108), as in tb.washerwoman-spy-registers-as-townsfolk; options are in seat order of the marked player.
   - Minion info and Demon info list the Minions in seat order; Demon info options are in alphabetical order, as in the other Demon info fixtures.
   - Kinds and rules of the Poisoner's and Washerwoman's decisions and events are not asserted; ShowSpyGrimoire options are listed True, then False.
 players:

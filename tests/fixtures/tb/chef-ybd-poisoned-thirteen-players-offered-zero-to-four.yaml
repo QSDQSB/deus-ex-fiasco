@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
     was read and the engine was not run. Thirteen players with the Baron:
     GEN-SETUP-TYPE-COUNTS gives 9/0/3/1 at thirteen, and the Baron's two
     extra Outsiders make it 7/2/3/1 (TB-BARON-PLUS-TWO-OUTSIDERS, as in
@@ -17,7 +17,7 @@ provenance:
     (zh-wiki-night-order, 首个夜晚, D26): dusk, Minion info and Demon info
     (seven or more players), the Poisoner, the Chef; nobody else here wakes
     on the first night. The Poisoner chooses the Chef, who is poisoned.
-    D101 / TB-CHEF-YBD-POSSIBLE-NUMBER: the bound is one less than the most
+    D106 / TB-CHEF-YBD-POSSIBLE-NUMBER: the bound is one less than the most
     players who could register as evil, "the Minions and Demons of
     GEN-SETUP-TYPE-COUNTS plus one for a Recluse"; at thirteen that is 3 + 1
     + 1 = 5, so 0 to 4 ("0 to 4 at 13 to 15"), and a larger number is
@@ -94,7 +94,7 @@ steps:
         - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
       pending:
         - prompt: { type: ChefLearns, chef: p02, options: [0, 1, 2, 3, 4] }
-  - note: No working Chef at thirteen players can get 5 (D101).
+  - note: No working Chef at thirteen players can get 5 (D106).
     input:
       decision: { prompt: { type: ChefLearns } }
       answer: { type: ChefShown, number: 5 }

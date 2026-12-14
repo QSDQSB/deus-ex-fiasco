@@ -26,10 +26,10 @@ provenance:
     TOWNSFOLK and shown only as the Ravenkeeper for this determination
     (TB-WASHERWOMAN-LEARNS, required, "the registered one where the player
     registers"); the sober Washerwoman's options are p2, p3 as their own
-    characters and p4 as the Ravenkeeper. Revised for D103 (the owner,
-    2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR): the
+    characters and p4 as the Ravenkeeper. Revised for D108 (the owner,
+    2026-12-13, a YBD under D104; TB-WASHERWOMAN-YBD-NOT-IN-PAIR): the
     Washerwoman's own player p1 is no longer offered, since she is not the
-    only Townsfolk (p2 and p3 are) and a YBD choice is never offered (D99).
+    only Townsfolk (p2 and p3 are) and a YBD choice is never offered (D104).
     Nothing else changed. Refused: p4 as the Mayor (neither
     has nor registers as it; forbidden), the Imp marked as the Ravenkeeper.
     Accepted, as in the example: p4 marked as the Ravenkeeper, the other evil

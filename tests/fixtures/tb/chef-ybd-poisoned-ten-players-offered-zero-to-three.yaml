@@ -6,13 +6,13 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
     was read and the engine was not run. The night-1 opening of
     tb.drunkenness.poisoned-baron-becomes-imp-stays-poisoned: ten players, p01
     Poisoner, p02 Chef, p03 Virgin, p04 Slayer, p05 Baron, p06 Soldier, p07
     Imp, p08 Mayor, p09 Saint, p10 the Drunk who thinks they are the
     Ravenkeeper (5/2/2/1 with the Baron, D75). Dusk, Minion info, Demon info,
-    then the Poisoner, who here chooses the Chef p02, who is poisoned. D101 /
+    then the Poisoner, who here chooses the Chef p02, who is poisoned. D106 /
     TB-CHEF-YBD-POSSIBLE-NUMBER: at 10 to 12 players the numbers offered are 0
     to 3 (two Minions and a Demon of GEN-SETUP-TYPE-COUNTS plus a Recluse make
     four who could register as evil, one pair fewer than their number), and a
@@ -84,7 +84,7 @@ steps:
         - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
       pending:
         - prompt: { type: ChefLearns, chef: p02, options: [0, 1, 2, 3] }
-  - note: No working Chef at ten players can get 4 (D101).
+  - note: No working Chef at ten players can get 4 (D106).
     input:
       decision: { prompt: { type: ChefLearns } }
       answer: { type: ChefShown, number: 4 }

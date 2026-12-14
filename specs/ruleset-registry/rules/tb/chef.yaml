@@ -124,7 +124,7 @@
     - Offering, when the players were told, a number no choice of per-pair registrations could produce (D86).
   interactions:
     - An exception to TB-CHEF-ONE-ALIGNMENT-PER-READING.
-    - Applies only to a sober and healthy Chef; a drunk or poisoned Chef is offered false information (TB-CHEF-PAIRS, GEN-DRUNK-POISON-FALSE-INFO), every number a working Chef could get at that table (TB-CHEF-YBD-POSSIBLE-NUMBER, D101).
+    - Applies only to a sober and healthy Chef; a drunk or poisoned Chef is offered false information (TB-CHEF-PAIRS, GEN-DRUNK-POISON-FALSE-INFO), every number a working Chef could get at that table (TB-CHEF-YBD-POSSIBLE-NUMBER, D106).
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
@@ -150,14 +150,14 @@
   ruleset: tb
   title: "Yes But Don't: a drunk or poisoned Chef is never shown a number no working Chef could get at that table"
   source:
-    houseRule: D101 under D99, the owner, 2026-12-13
+    houseRule: D106 under D104, the owner, 2026-12-13
   timing: On the first night, when the Chef is drunk or poisoned, or is the Drunk who thinks they are the Chef.
   required:
     - The numbers offered are 0 up to one less than the most players who could register as evil at a table of that size, the Minions and Demons of GEN-SETUP-TYPE-COUNTS plus one for a Recluse; that is 0 to 2 at 5 to 9 players, 0 to 3 at 10 to 12, and 0 to 4 at 13 to 15.
   forbidden:
     - Offering or accepting a larger number (INVALID_INPUT).
   interactions:
-    - 'House rule (D99, "Yes But Don''t"): GEN-DRUNK-POISON-FALSE-INFO allows any false number; a number above that bound would tell the Chef for certain that they are drunk or poisoned. This is a local ruling, not an official rule.'
+    - 'House rule (D104, "Yes But Don''t"): GEN-DRUNK-POISON-FALSE-INFO allows any false number; a number above that bound would tell the Chef for certain that they are drunk or poisoned. This is a local ruling, not an official rule.'
     - The bound is what the Chef can know at the table, not the actual grimoire; it holds whether or not a Baron, a Recluse or a Spy is in play.
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
@@ -170,8 +170,8 @@
       chef-ybd-drunk-thinks-chef-nine-players-offered-zero-to-two,
       chef-ybd-poisoned-ten-players-offered-zero-to-three,
       chef-ybd-poisoned-twelve-players-offered-zero-to-three and
-      chef-ybd-poisoned-thirteen-players-offered-zero-to-four against D99 and
-      D101, with the Minion and Demon columns of GEN-SETUP-TYPE-COUNTS
+      chef-ybd-poisoned-thirteen-players-offered-zero-to-four against D104 and
+      D106, with the Minion and Demon columns of GEN-SETUP-TYPE-COUNTS
       (script-tool print template). Each tier is exercised at its ends where
       it changes (9 and 10, 12 and 13): exactly 0 to the bound is offered, the
       bound itself is accepted, and one above it is refused (INVALID_INPUT),

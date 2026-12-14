@@ -399,7 +399,7 @@ impl State {
     /// could count at a table of `count` players: the Minions and Demons of
     /// GEN-SETUP-TYPE-COUNTS (D75), plus a Recluse, whom the Baron can put in
     /// any game, in one run of seats, which is one pair fewer than their
-    /// number since the Chef is good (TB-CHEF-YBD-POSSIBLE-NUMBER, D101).
+    /// number since the Chef is good (TB-CHEF-YBD-POSSIBLE-NUMBER, D106).
     pub fn most_chef_pairs(count: usize) -> Option<u8> {
         let row = TYPE_COUNTS.get(count.checked_sub(MIN_PLAYERS)?)?;
         u8::try_from(row[2] + row[3]).ok()

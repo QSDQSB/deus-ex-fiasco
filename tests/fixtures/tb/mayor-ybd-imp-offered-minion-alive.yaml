@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D100) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D105) and the vocabulary; no implementation code
     was read and the engine was not run. The contrast to
     tb.mayor.ybd-imp-not-offered-no-minion-alive: the same five players (p1
     Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman), but on day 1 p3
@@ -16,7 +16,7 @@ provenance:
     Storyteller is asked (TB-MAYOR-REDIRECT). The Mayor's own death would leave
     three alive: no win. The Imp's death as substitute would be a self-kill
     (TB-MAYOR-SUBSTITUTE) with a Minion alive, who becomes the Imp
-    (TB-IMP-SELF-KILL), so the Demon is not dead and nobody wins either. D100:
+    (TB-IMP-SELF-KILL), so the Demon is not dead and nobody wins either. D105:
     "Substitutes who cannot die of the attack ..., and the Imp while a Minion
     is alive to become the Imp (TB-IMP-SELF-KILL), are still offered"
     (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, required, second bullet). So the
@@ -108,7 +108,7 @@ steps:
         - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
-  - note: A Minion is alive to become the Imp, so the Imp's death would win nothing and the Imp is offered (D100).
+  - note: A Minion is alive to become the Imp, so the Imp's death would win nothing and the Imp is offered (D105).
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p1 }

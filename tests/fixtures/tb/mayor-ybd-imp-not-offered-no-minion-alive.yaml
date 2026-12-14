@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D62, D99, D100) and the vocabulary; no implementation
+    specs/decisions.md (D62, D104, D105) and the vocabulary; no implementation
     code was read and the engine was not run. The game of
     tb.mayor.redirect-to-dead-player-nobody-dies: five players (3/0/1/1, D75),
     p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman. Day 1: p1
@@ -17,10 +17,10 @@ provenance:
     team wins. The Imp as substitute would be treated as the Imp's own target
     (TB-MAYOR-SUBSTITUTE) and die of it; with no Minion alive nobody becomes
     the Imp (TB-IMP-SELF-KILL-NO-MINION, D62), the Demon is dead and good
-    wins. D100 / TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE: "A player is not offered
+    wins. D105 / TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE: "A player is not offered
     as the substitute when their death of this attack would make a team win
     that the Mayor's own death would not have made win", and naming such a
-    player is refused (INVALID_INPUT; D99, "never offered, an answer naming it
+    player is refused (INVALID_INPUT; D104, "never offered, an answer naming it
     is refused"). So the options are p2 (the Soldier, who cannot die of it,
     still offered), p3, and the dead p5 (who cannot die again, still offered),
     not p4. The p2, p3 and p5 deaths, or non-deaths, win nothing either: p3's
@@ -107,7 +107,7 @@ steps:
         - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
-  - note: The Imp's death would win for good, the Mayor's would not; the Imp is not offered (D100).
+  - note: The Imp's death would win for good, the Mayor's would not; the Imp is not offered (D105).
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p1 }
@@ -117,7 +117,7 @@ steps:
         - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
       pending:
         - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p5] } }
-  - note: Naming the Imp is refused (D99, D100).
+  - note: Naming the Imp is refused (D104, D105).
     input:
       decision: { prompt: { type: MayorWouldDie } }
       answer: { type: SubstituteDies, player: p4 }

@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
     was read and the engine was not run. Nine players, 5/2/1/1 as
     GEN-SETUP-TYPE-COUNTS gives at nine. Seats 1 to 9: p1 the Drunk who
     thinks they are the Chef, p2 Imp, p3 Scarlet Woman, p4 Mayor, p5
@@ -14,7 +14,7 @@ provenance:
     (zh-wiki-night-order, 首个夜晚, D26): dusk, Minion info and Demon info
     (seven or more players), then the Chef's place, where the Drunk is woken
     with the Chef's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK); nobody else here
-    wakes on the first night. D101 / TB-CHEF-YBD-POSSIBLE-NUMBER, whose
+    wakes on the first night. D106 / TB-CHEF-YBD-POSSIBLE-NUMBER, whose
     timing names "the Drunk who thinks they are the Chef": at nine the
     Minion and Demon of GEN-SETUP-TYPE-COUNTS plus a Recluse are 1 + 1 + 1 =
     3, so the numbers offered are 0 to 2 ("0 to 2 at 5 to 9 players", the
@@ -75,7 +75,7 @@ steps:
         - event: { type: DemonInfoShown, demon: p2, minions: [p3], bluffs: [washerwoman, librarian, investigator] }
       pending:
         - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
-  - note: No working Chef at nine players can get 3 (D101).
+  - note: No working Chef at nine players can get 3 (D106).
     input:
       decision: { prompt: { type: ChefLearns, chef: p1 } }
       answer: { type: ChefShown, number: 3 }

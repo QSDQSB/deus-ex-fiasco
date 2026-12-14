@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.washerwoman-only-townsfolk-shown-herself, the extreme case of
     en-inferred-washerwoman washerwoman.1 (zh-wiki-washerwoman 规则细节, first
@@ -14,18 +14,18 @@ provenance:
     p1 Washerwoman, p2 the Drunk who thinks they are the Empath, p3 Baron, p4
     Saint, p5 Imp, so p1 is the only Townsfolk and nobody can register as one.
     Dusk (D70), no Minion or Demon info at five; the Washerwoman first, then
-    the Drunk as the Empath (zh-wiki-night-order, D26). D103 (the owner,
+    the Drunk as the Empath (zh-wiki-night-order, D26). D108 (the owner,
     2026-12-13): the holder is never one of the two players, "The one
     exception is a sober Washerwoman who is the only Townsfolk:
     TB-WASHERWOMAN-NEVER-NONE requires that she be shown herself as the
-    Washerwoman, and a YBD never removes a required outcome (D99)".
+    Washerwoman, and a YBD never removes a required outcome (D104)".
     TB-WASHERWOMAN-YBD-NOT-IN-PAIR, required: she "is still marked TOWNSFOLK
     herself, and the WRONG player is another player". So the options are
     still exactly p1 as the Washerwoman (a pending decision, D4), and p1
     marked as the Washerwoman with p5 WRONG is accepted. Refused: herself as
     both (two different players, TB-WASHERWOMAN-LEARNS), and herself as WRONG
     with p3 marked as the Washerwoman. The exception covers her as marked
-    only, so the second is refused by D103 as well; it is also refused by
+    only, so the second is refused by D108 as well; it is also refused by
     TB-WASHERWOMAN-LEARNS, since p3 is not a Townsfolk, so it is no separate
     evidence for the YBD. Then the Drunk is woken as the Empath.
 assumptions:
@@ -47,7 +47,7 @@ steps:
       events: []
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
-  - note: The only Townsfolk is still offered as marked (D103's exception).
+  - note: The only Townsfolk is still offered as marked (D108's exception).
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -61,7 +61,7 @@ steps:
             washerwoman: p1
             options:
               - { marked: p1, characters: [washerwoman] }
-  - note: Herself as WRONG; the exception does not reach WRONG (D103).
+  - note: Herself as WRONG; the exception does not reach WRONG (D108).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
       answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p1, character: washerwoman } }

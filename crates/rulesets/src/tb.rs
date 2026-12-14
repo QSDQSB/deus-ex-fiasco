@@ -381,7 +381,7 @@ fn chef_turn(state: &State, chef: &PlayerState) -> TbStep {
     }
     // False information: every number a working Chef could get at a table of
     // this size, never one that tells them they are drunk or poisoned
-    // (TB-CHEF-YBD-POSSIBLE-NUMBER, D101).
+    // (TB-CHEF-YBD-POSSIBLE-NUMBER, D106).
     let Some(most) = State::most_chef_pairs(count) else {
         return unsupported(
             Some("TB-CHEF-YBD-POSSIBLE-NUMBER"),
@@ -633,7 +633,7 @@ fn one_of_two_options(
 }
 
 /// Any player but the holder may be marked, as any of `characters`: a drunk
-/// or poisoned player's information (D103).
+/// or poisoned player's information (D108).
 fn any_one_of_two(
     state: &State,
     holder: &PlayerState,
@@ -653,7 +653,7 @@ fn any_one_of_two(
 /// `shown` marks a player `options` allows, as a character allowed for them,
 /// and another player of the game, never the `holder`, as WRONG
 /// (TB-INVESTIGATOR-YBD-NOT-IN-PAIR and its Librarian and Washerwoman twins,
-/// D103).
+/// D108).
 fn check_one_of_two(
     state: &State,
     holder: &PlayerId,
@@ -704,7 +704,7 @@ fn washerwoman_turn(state: &State, washerwoman: &PlayerState) -> TbStep {
     match one_of_two_options(state, washerwoman, "washerwoman", is_townsfolk, |p| {
         p.is("spy")
     }) {
-        // Never herself (TB-WASHERWOMAN-YBD-NOT-IN-PAIR, D103), unless she
+        // Never herself (TB-WASHERWOMAN-YBD-NOT-IN-PAIR, D108), unless she
         // is the only Townsfolk: never empty while she is a sober Townsfolk
         // herself (TB-WASHERWOMAN-NEVER-NONE).
         Ok(mut options) => {
@@ -1083,7 +1083,7 @@ fn imp_turn(state: &State, imp: &PlayerState) -> Option<TbStep> {
 
 /// Whether `substitute`'s death of the Imp's attack, in the Mayor's place,
 /// would make a team win that the Mayor's own death would not
-/// (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, D100). A substitute who cannot die of
+/// (TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, D105). A substitute who cannot die of
 /// it (TB-MAYOR-REDIRECT-CANNOT-DIE) decides nothing.
 fn decides_game(
     state: &State,

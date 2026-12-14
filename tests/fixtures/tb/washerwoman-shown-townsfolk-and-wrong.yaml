@@ -20,7 +20,7 @@ provenance:
     character token marked TOWNSFOLK"; zh-wiki-washerwoman 运作方式, same): the
     players who may be marked TOWNSFOLK are those whose character is a
     Townsfolk other than the Washerwoman herself, p1 (empath) and p4 (virgin)
-    (see the D103 revision below); nobody here can register as a Townsfolk (no Spy; the Imp and
+    (see the D108 revision below); nobody here can register as a Townsfolk (no Spy; the Imp and
     Scarlet Woman have no such ability), so each is offered only their own
     character. The Storyteller chooses, so the engine waits even though it
     could pick (forbidden: the engine choosing). Refused: the Imp marked
@@ -34,10 +34,10 @@ provenance:
     小艾). It is committed as delivered on the Storyteller's confirmation. Next
     on the sheet is the Empath, whose alive neighbours are p2 (clockwise, D61)
     and p5, both evil, so the sober Empath's only option is 2
-    (TB-EMPATH-COUNT, as in the existing Empath fixtures). Revised for D103
-    (the owner, 2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR):
+    (TB-EMPATH-COUNT, as in the existing Empath fixtures). Revised for D108
+    (the owner, 2026-12-13, a YBD under D104; TB-WASHERWOMAN-YBD-NOT-IN-PAIR):
     the Washerwoman's own player is never one of the two players shown unless
-    she is the only Townsfolk, and a YBD choice is never offered (D99). p1 and
+    she is the only Townsfolk, and a YBD choice is never offered (D104). p1 and
     p4 are Townsfolk here, so p3 is dropped from the options, which are now
     p1 and p4; the entry's permitted clause no longer offers her. Nothing
     else changed.

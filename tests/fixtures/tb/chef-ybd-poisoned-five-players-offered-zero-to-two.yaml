@@ -6,13 +6,13 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.chef-poisoned-chef-shown-false-number: five players (3/0/1/1, D75), p1
     Chef, p2 Poisoner, p3 Imp, p4 Soldier, p5 Empath; dusk (D70), no Minion or
     Demon info at five, first-night order 投毒者, 厨师, 共情者 (D26). The
     Poisoner chooses the Chef, who is poisoned. GEN-DRUNK-POISON-FALSE-INFO
-    allows a false number; D101 / TB-CHEF-YBD-POSSIBLE-NUMBER narrows it: "The
+    allows a false number; D106 / TB-CHEF-YBD-POSSIBLE-NUMBER narrows it: "The
     numbers offered are 0 up to one less than the most players who could
     register as evil at a table of that size ...; that is 0 to 2 at 5 to 9
     players", and a larger number is refused (INVALID_INPUT). So ChefLearns
@@ -58,7 +58,7 @@ steps:
         - event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }
       pending:
         - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
-  - note: No working Chef at five players can get 3 (D101).
+  - note: No working Chef at five players can get 3 (D106).
     input:
       decision: { prompt: { type: ChefLearns, chef: p1 } }
       answer: { type: ChefShown, number: 3 }

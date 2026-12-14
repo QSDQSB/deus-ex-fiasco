@@ -7,14 +7,14 @@ provenance:
   basis: >-
     Worked by hand by the fixture-author agent, which read only the registry,
     specs/decisions.md, the vocabulary and existing fixtures, never
-    implementation code; the engine was not run. Revised for D103 from
+    implementation code; the engine was not run. Revised for D108 from
     tb.librarian-learns-wrong-may-be-the-librarian, whose point (p1, the
-    Librarian, accepted as WRONG) D103 reverses. Setup and opening as in
+    Librarian, accepted as WRONG) D108 reverses. Setup and opening as in
     tb.librarian-learns-the-outsider-in-play: p1 Librarian, p2 Empath, p3
     Saint, p4 Poisoner, p5 Mayor, p6 Imp; CloseEyes, Dusk, the Poisoner (who
     chooses the Imp), then the Librarian. The official text puts WRONG "by any
     other character token" (en-wiki-librarian, How to Run), the Librarian's
-    own included, but D103 (the owner, 2026-12-13, a YBD under D99;
+    own included, but D108 (the owner, 2026-12-13, a YBD under D104;
     TB-LIBRARIAN-YBD-NOT-IN-PAIR, required, "The Librarian's own player is
     neither the player marked OUTSIDER nor the player marked WRONG";
     forbidden, "the answer is refused (INVALID_INPUT)") makes that answer
@@ -65,7 +65,7 @@ steps:
             options:
               - { marked: p3, characters: [saint] }
             zero: false
-  - note: The Librarian themself as WRONG is a YBD (D103).
+  - note: The Librarian themself as WRONG is a YBD (D108).
     input:
       decision: { prompt: { type: LibrarianLearns } }
       answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: saint } }

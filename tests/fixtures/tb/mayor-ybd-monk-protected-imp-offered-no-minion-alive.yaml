@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D100) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D105) and the vocabulary; no implementation code
     was read and the engine was not run. Five players (3/0/1/1, D75): p1
     Mayor, p2 Monk, p3 Slayer, p4 Imp, p5 Scarlet Woman. Night 1: nobody
     wakes (the Monk acts "Each night except the first", TB-MONK-CHOICE; five
@@ -23,7 +23,7 @@ provenance:
     (TB-MAYOR-SUBSTITUTE), and a protected Imp who attacks themself does not
     die (TB-MONK-PROTECTS, interactions; TB-MAYOR-REDIRECT-CANNOT-DIE: a
     player protected by the Monk "does not die tonight"), so the Demon lives
-    and nobody wins. D100: "Substitutes who cannot die of the attack
+    and nobody wins. D105: "Substitutes who cannot die of the attack
     (TB-MAYOR-REDIRECT-CANNOT-DIE) ... are still offered"; the exclusion is
     only for a death that would make a team win, and here there is no death.
     So the options are every other player, [p2, p3, p4, p5], the Imp
@@ -125,7 +125,7 @@ steps:
         - { event: { type: ProtectedByMonk, player: p4, monk: p2 }, rules: [TB-MONK-PROTECTS] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
-  - note: The protected Imp cannot die of the attack, so their choice wins nothing and they are offered (D100).
+  - note: The protected Imp cannot die of the attack, so their choice wins nothing and they are offered (D105).
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p1 }

@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.washerwoman-poisoned-shown-true: five players (3/0/1/1, D75), p1
     Washerwoman, p2 Empath, p3 Poisoner, p4 Virgin, p5 Imp; dusk (D70), no
@@ -14,7 +14,7 @@ provenance:
     D26). The Poisoner chooses p1, who is poisoned. TB-WASHERWOMAN-MALFUNCTION
     alone would allow any wrong players (en-inferred-washerwoman
     washerwoman.2), and TB-WASHERWOMAN-LEARNS lets her own token be marked
-    TOWNSFOLK. D103 (the owner, 2026-12-13, a YBD under D99): the holder is
+    TOWNSFOLK. D108 (the owner, 2026-12-13, a YBD under D104): the holder is
     never one of the two players shown, "whether or not they are drunk or
     poisoned"; the one exception is a sober Washerwoman who is the only
     Townsfolk, and she is neither (p2 and p4 are Townsfolk too). So, by
@@ -22,10 +22,10 @@ provenance:
     refused: p1 marked as the Washerwoman with p5 WRONG; p4 marked as the
     Virgin with p1 WRONG. Accepted: p4 as the Virgin with p5 WRONG (true
     information, TB-WASHERWOMAN-MALFUNCTION permitted "or true information").
-    Then the Empath, next on the sheet. The options offered (D99, "never
+    Then the Empath, next on the sheet. The options offered (D104, "never
     offered"): any player may be marked TOWNSFOLK, since the poisoned
     Washerwoman may be shown "the wrong players (players who are not the
-    Townsfolk shown)" (TB-WASHERWOMAN-MALFUNCTION), except p1 (D103; the
+    Townsfolk shown)" (TB-WASHERWOMAN-MALFUNCTION), except p1 (D108; the
     exception is for a sober Washerwoman only); each leaves at least two other
     players for WRONG. So p2 to p5. The prompt has no "none" option
     (TB-WASHERWOMAN-NEVER-NONE; vocabulary/washerwoman.rs).
@@ -69,12 +69,12 @@ steps:
             type: WasherwomanLearns
             washerwoman: p1
             options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }]
-  - note: Herself marked TOWNSFOLK as the Washerwoman (D103; she is poisoned and not the only Townsfolk).
+  - note: Herself marked TOWNSFOLK as the Washerwoman (D108; she is poisoned and not the only Townsfolk).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
       answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p5, character: washerwoman } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Herself as WRONG (D103).
+  - note: Herself as WRONG (D108).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
       answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p1, character: virgin } }

@@ -7,16 +7,16 @@ provenance:
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
     specs/decisions.md and the vocabulary; no implementation code was read and
-    the engine was not run. Revised for D103 from
+    the engine was not run. Revised for D108 from
     tb.washerwoman-own-player-marked-wrong, whose point (the Washerwoman's own
-    player accepted as WRONG) D103 reverses. Same table and opening as
+    player accepted as WRONG) D108 reverses. Same table and opening as
     tb.washerwoman-shown-townsfolk-and-wrong: five players, seats 1 to 5, p1
     Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5 Scarlet Woman; CloseEyes and
     Dusk for night 1 (D70), no Minion or Demon info with five players, and the
     Washerwoman first on the first-night sheet (zh-wiki-night-order, D26).
     en-wiki-washerwoman How to Run puts the WRONG token "by any other
-    character token", which would include her own; D103 (the owner,
-    2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR, required,
+    character token", which would include her own; D108 (the owner,
+    2026-12-13, a YBD under D104; TB-WASHERWOMAN-YBD-NOT-IN-PAIR, required,
     "The Washerwoman's own player is neither the player marked TOWNSFOLK nor
     the player marked WRONG"; forbidden, refused with INVALID_INPUT) excludes
     her. She is not the only Townsfolk (p1 and p4 are Townsfolk), so the
@@ -59,7 +59,7 @@ steps:
             options:
               - { marked: p1, characters: [empath] }
               - { marked: p4, characters: [virgin] }
-  - note: The Washerwoman's own player marked WRONG is a YBD (D103).
+  - note: The Washerwoman's own player marked WRONG is a YBD (D108).
     input:
       decision: { rule: TB-WASHERWOMAN-LEARNS }
       answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p3, character: empath } }

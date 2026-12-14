@@ -18,14 +18,14 @@ provenance:
     (TB-MAYOR-REDIRECT-CANNOT-DIE; zh-wiki-mayor, 角色简介, "则当晚不会有玩家死亡";
     GEN-DEATH-CANNOT-DIE-AGAIN). The Mayor does not die after all (forbidden).
     Dawn announces that nobody died.
-    Revised under D100 by the fixture-author agent, which read only the
+    Revised under D105 by the fixture-author agent, which read only the
     registry, specs/decisions.md, the vocabulary and fixtures, never
     implementation code; only the MayorWouldDie options changed. With the
     Scarlet Woman executed no Minion is alive, so the Imp p4 as substitute
     would die of their own attack with nobody to become the Imp
     (TB-IMP-SELF-KILL-NO-MINION, D62) and good would win, while the Mayor's own
-    death would leave three alive and win nothing. D100 /
-    TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE (house rule under D99) offers no such
+    death would leave three alive and win nothing. D105 /
+    TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE (house rule under D104) offers no such
     substitute, so the options are [p2, p3, p5], no longer [p2, p3, p4, p5];
     the dead p5 is still offered, as a substitute who cannot die of the attack.
 assumptions:

@@ -15,10 +15,10 @@ provenance:
     the Imp has no first-night entry. The Poisoner chooses the Imp, which
     changes nothing for the three. Washerwoman: the Townsfolk are p1, p2, p3,
     each shown only as their own character (TB-WASHERWOMAN-LEARNS); her own
-    player p1 is not offered (revised for D103, the owner, 2026-12-13, a YBD
-    under D99, TB-WASHERWOMAN-YBD-NOT-IN-PAIR: she is not the only Townsfolk,
+    player p1 is not offered (revised for D108, the owner, 2026-12-13, a YBD
+    under D104, TB-WASHERWOMAN-YBD-NOT-IN-PAIR: she is not the only Townsfolk,
     and a YBD choice is never offered), so the options are p2 and p3; p3
-    marked as the Investigator, p4 WRONG. Nothing else changed for D103: the
+    marked as the Investigator, p4 WRONG. Nothing else changed for D108: the
     Investigator's WRONG player p1 is the Washerwoman, not the Investigator. Librarian: no player is or can register as an Outsider (no Spy or
     Recluse), so no player may be marked and "0" is the only answer
     (TB-LIBRARIAN-ZERO). Investigator: p4 is the only Minion, shown as the

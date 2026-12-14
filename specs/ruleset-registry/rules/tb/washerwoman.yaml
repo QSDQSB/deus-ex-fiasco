@@ -28,7 +28,7 @@
     - The Washerwoman is shown both players and the character, not which of the two is that character.
     - The engine waits for the Storyteller to choose the two players and the character, and to confirm what was shown; it counts as delivered only once confirmed. A single legal choice is still a pending decision (D4).
   permitted:
-    - The Storyteller chooses which player is marked TOWNSFOLK among those allowed, and any other player as WRONG ("any other character token"). The official text would let the Washerwoman's own player be marked WRONG, as "any other" excludes only the player marked TOWNSFOLK, and marked TOWNSFOLK, as TB-WASHERWOMAN-NEVER-NONE shows; the house rule TB-WASHERWOMAN-YBD-NOT-IN-PAIR (D103) allows only the second, and only when she is the only Townsfolk.
+    - The Storyteller chooses which player is marked TOWNSFOLK among those allowed, and any other player as WRONG ("any other character token"). The official text would let the Washerwoman's own player be marked WRONG, as "any other" excludes only the player marked TOWNSFOLK, and marked TOWNSFOLK, as TB-WASHERWOMAN-NEVER-NONE shows; the house rule TB-WASHERWOMAN-YBD-NOT-IN-PAIR (D108) allows only the second, and only when she is the only Townsfolk.
   forbidden:
     - The engine choosing the players or the character in the Storyteller's place.
     - Waking the Washerwoman for this on a night other than the first.
@@ -126,7 +126,7 @@
   ruleset: tb
   title: "Yes But Don't: the Washerwoman is never shown as one of the two players themself"
   source:
-    houseRule: D103 under D99, the owner, 2026-12-13
+    houseRule: D108 under D104, the owner, 2026-12-13
   timing: On the first night, whenever TB-WASHERWOMAN-LEARNS is resolved, sober and healthy, drunk or poisoned, and for the Drunk who thinks they are the Washerwoman.
   required:
     - The Washerwoman's own player is neither the player marked TOWNSFOLK nor the player marked WRONG.
@@ -134,7 +134,7 @@
   forbidden:
     - Showing the Washerwoman themself as either of the two players; the answer is refused (INVALID_INPUT).
   interactions:
-    - 'House rule (D99, "Yes But Don''t"; D103, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Washerwoman''s own included. A working Washerwoman shown themself and another player would know the other is the Townsfolk, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
+    - 'House rule (D104, "Yes But Don''t"; D108, the owner''s judgement of balance): the official rule puts WRONG by "any other character token", the Washerwoman''s own included. A working Washerwoman shown themself and another player would know the other is the Townsfolk, a certainty the owner judges too strong for good. This is a local ruling, not an official rule.'
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
@@ -147,8 +147,8 @@
       -spy-registers-as-townsfolk, tb.spy.poisoned-not-marked-townsfolk-to-washerwoman,
       -ybd-poisoned-not-in-pair, -ybd-drunk-thinks-washerwoman-not-in-pair,
       -ybd-only-townsfolk-still-marked-herself and
-      tb.washerwoman-librarian-investigator-not-woken-night-two against D99,
-      D103 and en-wiki-washerwoman How to Run. The holder is not offered and is
+      tb.washerwoman-librarian-investigator-not-woken-night-two against D104,
+      D108 and en-wiki-washerwoman How to Run. The holder is not offered and is
       refused as marked or WRONG, sober, poisoned and as the Drunk; the sober
       only Townsfolk is still offered and accepted as marked with another
       player WRONG, herself as WRONG refused (that refusal also follows from

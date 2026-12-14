@@ -7,14 +7,14 @@ provenance:
   basis: >-
     Worked by hand by the fixture-author agent, which read only the registry,
     specs/decisions.md, the vocabulary and other fixtures, never implementation
-    code; the engine was not run. Revised for D103 from
+    code; the engine was not run. Revised for D108 from
     tb.investigator.wrong-may-be-the-investigator, whose point (p1, the
-    Investigator, accepted as WRONG) D103 reverses. The game is unchanged: p1
+    Investigator, accepted as WRONG) D108 reverses. The game is unchanged: p1
     Investigator, p2 Soldier, p3 Scarlet Woman, p4 Imp, p5 Empath, five
     players, so no Minion or Demon info. The official text puts WRONG "by any
     other character token" (en-wiki-investigator, How to Run), the
-    Investigator's own included, but D103 (the owner, 2026-12-13, a YBD under
-    D99; TB-INVESTIGATOR-YBD-NOT-IN-PAIR, required, "The Investigator's own
+    Investigator's own included, but D108 (the owner, 2026-12-13, a YBD under
+    D104; TB-INVESTIGATOR-YBD-NOT-IN-PAIR, required, "The Investigator's own
     player is neither the player marked MINION nor the player marked WRONG";
     forbidden, "the answer is refused (INVALID_INPUT)") makes that answer
     impossible. So p3 marked MINION with p1 WRONG is refused, and p3 with p2
@@ -50,7 +50,7 @@ steps:
             investigator: p1
             options: [{ marked: p3, characters: [scarletwoman] }]
             no_minions: false
-  - note: The Investigator themself as WRONG is a YBD (D103).
+  - note: The Investigator themself as WRONG is a YBD (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: scarletwoman } }

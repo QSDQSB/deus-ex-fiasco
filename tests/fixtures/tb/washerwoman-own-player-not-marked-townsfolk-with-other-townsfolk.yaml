@@ -7,20 +7,20 @@ provenance:
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
     specs/decisions.md and the vocabulary; no implementation code was read and
-    the engine was not run. Revised for D103 from
+    the engine was not run. Revised for D108 from
     tb.washerwoman-own-player-marked-townsfolk, whose point (her own player
-    accepted as TOWNSFOLK with other Townsfolk in play) D103 reverses. Same
+    accepted as TOWNSFOLK with other Townsfolk in play) D108 reverses. Same
     table and opening as tb.washerwoman-shown-townsfolk-and-wrong: five
     players, seats 1 to 5, p1 Empath, p2 Imp, p3 Washerwoman, p4 Virgin, p5
     Scarlet Woman; CloseEyes and Dusk for night 1 (D70), no Minion or Demon
     info with five players, the Washerwoman first on the first-night sheet
     (zh-wiki-night-order, D26). en-wiki-washerwoman How to Run puts the
-    TOWNSFOLK token "by any Townsfolk character token", her own included; D103
-    (the owner, 2026-12-13, a YBD under D99; TB-WASHERWOMAN-YBD-NOT-IN-PAIR,
+    TOWNSFOLK token "by any Townsfolk character token", her own included; D108
+    (the owner, 2026-12-13, a YBD under D104; TB-WASHERWOMAN-YBD-NOT-IN-PAIR,
     required, "The Washerwoman's own player is neither the player marked
     TOWNSFOLK nor the player marked WRONG", the one exception being
     TB-WASHERWOMAN-NEVER-NONE, a sober Washerwoman who is the only Townsfolk)
-    excludes her here, as p1 and p4 are Townsfolk too. Under D99 a YBD choice
+    excludes her here, as p1 and p4 are Townsfolk too. Under D104 a YBD choice
     is never offered, so the options are p1 as the Empath and p4 as the
     Virgin, without p3; p3 marked as the Washerwoman with p5 WRONG is refused
     (INVALID_INPUT). p4 marked as the Virgin with p5 WRONG is accepted and
@@ -43,7 +43,7 @@ steps:
       events: []
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
-  - note: Her own player is not offered as TOWNSFOLK while other Townsfolk are in play (D103).
+  - note: Her own player is not offered as TOWNSFOLK while other Townsfolk are in play (D108).
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -60,7 +60,7 @@ steps:
             options:
               - { marked: p1, characters: [empath] }
               - { marked: p4, characters: [virgin] }
-  - note: Her own player marked TOWNSFOLK as the Washerwoman is a YBD here (D103).
+  - note: Her own player marked TOWNSFOLK as the Washerwoman is a YBD here (D108).
     input:
       decision: { rule: TB-WASHERWOMAN-LEARNS }
       answer: { type: WasherwomanShown, shown: { marked: p3, wrong: p5, character: washerwoman } }

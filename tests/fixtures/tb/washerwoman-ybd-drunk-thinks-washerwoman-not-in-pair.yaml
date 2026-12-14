@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players: six players
     (3/1/1/1, D75), p1 the Drunk, who thinks they are the Washerwoman, p2
@@ -15,7 +15,7 @@ provenance:
     The Drunk is woken with the Washerwoman's prompt
     (TB-DRUNK-ACTS-AS-TOWNSFOLK) and offered every answer of the form, true or
     false (TB-DRUNK-FALSE-INFO), which alone would allow p1 among the two
-    players. D103 (the owner, 2026-12-13, a YBD under D99): the holder is
+    players. D108 (the owner, 2026-12-13, a YBD under D104): the holder is
     never one of the two players shown, "and the Drunk who thinks they are one
     of them included"; the TB-WASHERWOMAN-NEVER-NONE exception is for a sober
     Washerwoman who is the only Townsfolk, and the Drunk is neither.
@@ -23,9 +23,9 @@ provenance:
     the Washerwoman", forbidden, refused with INVALID_INPUT. So refused: p1
     marked as the Washerwoman with p3 WRONG; p4 marked as the Virgin with p1
     WRONG. Accepted: p4 as the Virgin with p3 WRONG, recorded as shown to p1.
-    Then the Empath. The options offered (D99, "never offered"): every answer
+    Then the Empath. The options offered (D104, "never offered"): every answer
     of the form, true or false (TB-DRUNK-FALSE-INFO), so any player may be
-    marked TOWNSFOLK, except p1 (D103); each leaves at least two other
+    marked TOWNSFOLK, except p1 (D108); each leaves at least two other
     players for WRONG. So p2 to p6.
 assumptions:
   - The Drunk's prompt and event name the Drunk's player in the `washerwoman` field, as in tb.washerwoman-drunk-thinks-washerwoman-shown-wrong-players.
@@ -59,12 +59,12 @@ steps:
             type: WasherwomanLearns
             washerwoman: p1
             options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
-  - note: The Drunk marked TOWNSFOLK as the Washerwoman they think they are (D103).
+  - note: The Drunk marked TOWNSFOLK as the Washerwoman they think they are (D108).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
       answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p3, character: washerwoman } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Drunk as WRONG (D103).
+  - note: The Drunk as WRONG (D108).
     input:
       decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
       answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p1, character: virgin } }

@@ -20,7 +20,7 @@ provenance:
     Storyteller shows 0, which is accepted and recorded as shown.
 assumptions:
   - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
-  - The options of the poisoned Chef's prompt are not asserted here. Neither Chef page bounds the Chef's numbers ("0, 1, 2, etc."), but house rule D101 (TB-CHEF-YBD-POSSIBLE-NUMBER) now bounds a drunk or poisoned Chef's options to 0 to 2 at five players, as tb.chef-ybd-poisoned-five-players-offered-zero-to-two asserts for this same game. Only that 0 is accepted is asserted.
+  - The options of the poisoned Chef's prompt are not asserted here. Neither Chef page bounds the Chef's numbers ("0, 1, 2, etc."), but house rule D106 (TB-CHEF-YBD-POSSIBLE-NUMBER) now bounds a drunk or poisoned Chef's options to 0 to 2 at five players, as tb.chef-ybd-poisoned-five-players-offered-zero-to-two asserts for this same game. Only that 0 is accepted is asserted.
   - The Poisoner's options and the rule ids cited by events are not asserted.
 players:
   - { id: p1, seat: 1, name: p1 }

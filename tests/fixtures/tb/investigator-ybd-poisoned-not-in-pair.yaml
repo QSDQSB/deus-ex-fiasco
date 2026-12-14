@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D103) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
     was read and the engine was not run. The game of
     tb.investigator.poisoned-shown-wrong-players-and-minion: five players
     (3/0/1/1, D75), p1 Investigator, p2 Soldier, p3 Poisoner, p4 Imp, p5
@@ -14,8 +14,8 @@ provenance:
     (zh-wiki-night-order, D26). The Poisoner chooses p1, who is poisoned.
     TB-INVESTIGATOR-MALFUNCTION alone would allow any wrong players
     (en-inferred-investigator investigator.4, "may learn the wrong players"),
-    the Investigator's own player included. D103 (the owner, 2026-12-13, a
-    YBD under D99): the holder is never one of the two players shown,
+    the Investigator's own player included. D108 (the owner, 2026-12-13, a
+    YBD under D104): the holder is never one of the two players shown,
     "whether or not they are drunk or poisoned"; TB-INVESTIGATOR-YBD-NOT-IN-PAIR,
     timing "sober and healthy, drunk or poisoned", forbidden, refused with
     INVALID_INPUT. So refused: the true Minion p3 as the Poisoner with p1
@@ -23,10 +23,10 @@ provenance:
     p1 WRONG. Accepted: p3 as the Poisoner with p2 WRONG (true information, an
     allowed choice, TB-INVESTIGATOR-MALFUNCTION permitted "or true
     information"). Then the sober Empath p5: alive neighbours p1 (clockwise,
-    D61) and p4, so 1. The options offered (D99, "never offered"): any player
+    D61) and p4, so 1. The options offered (D104, "never offered"): any player
     may be marked MINION, since the poisoned Investigator may be shown "the
     wrong players (players who do not have the Investigator's reminder
-    tokens)" (TB-INVESTIGATOR-MALFUNCTION), except p1 (D103); each leaves at
+    tokens)" (TB-INVESTIGATOR-MALFUNCTION), except p1 (D108); each leaves at
     least two other players for WRONG. So p2, p3, p4, p5, and no_minions is
     offered (TB-INVESTIGATOR-MALFUNCTION-ZERO).
 assumptions:
@@ -71,17 +71,17 @@ steps:
             investigator: p1
             options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }]
             no_minions: true
-  - note: The true Minion with the Investigator as WRONG (D103).
+  - note: The true Minion with the Investigator as WRONG (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: poisoner } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Investigator as the player marked MINION (D103).
+  - note: The Investigator as the player marked MINION (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p1, wrong: p2, character: baron } }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: Wrong players, one of them the Investigator (D103).
+  - note: Wrong players, one of them the Investigator (D108).
     input:
       decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
       answer: { type: InvestigatorShown, shown: { marked: p2, wrong: p1, character: baron } }

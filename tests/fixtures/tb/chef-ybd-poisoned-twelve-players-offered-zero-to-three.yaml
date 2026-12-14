@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D99, D101) and the vocabulary; no implementation code
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
     was read and the engine was not run. Twelve players, 7/2/2/1 as
     GEN-SETUP-TYPE-COUNTS gives at twelve, no Baron. Seats 1 to 12: p01
     Poisoner, p02 Chef, p03 Mayor, p04 Soldier, p05 Slayer, p06 Imp, p07
@@ -15,7 +15,7 @@ provenance:
     (zh-wiki-night-order, 首个夜晚, D26): dusk, Minion info and Demon info
     (seven or more players), the Poisoner, the Chef; nobody else here wakes
     on the first night. The Poisoner chooses the Chef, who is poisoned.
-    D101 / TB-CHEF-YBD-POSSIBLE-NUMBER: at twelve the Minions and Demon of
+    D106 / TB-CHEF-YBD-POSSIBLE-NUMBER: at twelve the Minions and Demon of
     GEN-SETUP-TYPE-COUNTS plus a Recluse are 2 + 1 + 1 = 4, so the numbers
     offered are 0 to 3 ("0 to 3 at 10 to 12", the top of that band), and a
     larger number is refused (INVALID_INPUT). So ChefLearns offers exactly
@@ -88,7 +88,7 @@ steps:
         - { event: { type: PoisonedByPoisoner, player: p02, poisoner: p01 }, rules: [TB-POISONER-POISONS] }
       pending:
         - prompt: { type: ChefLearns, chef: p02, options: [0, 1, 2, 3] }
-  - note: No working Chef at twelve players can get 4 (D101).
+  - note: No working Chef at twelve players can get 4 (D106).
     input:
       decision: { prompt: { type: ChefLearns } }
       answer: { type: ChefShown, number: 4 }

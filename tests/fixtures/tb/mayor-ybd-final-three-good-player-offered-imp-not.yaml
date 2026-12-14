@@ -6,7 +6,7 @@ provenance:
   independent: true
   basis: >-
     Worked by hand by the fixture-author agent from the registry entries,
-    specs/decisions.md (D62, D72, D99, D100) and the vocabulary; no
+    specs/decisions.md (D62, D72, D104, D105) and the vocabulary; no
     implementation code was read and the engine was not run. Five players
     (3/0/1/1, D75): p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman.
     Day 1 as in tb.mayor.ybd-imp-not-offered-no-minion-alive: p5, the only
@@ -19,7 +19,7 @@ provenance:
     the dusk of night 3 (TB-MAYOR-WIN, forbidden). Night 3: the Imp attacks
     the sober, healthy, unprotected Mayor, who would die, so the Storyteller
     is asked (TB-MAYOR-REDIRECT). The Mayor's own death would leave two alive
-    (p3, p4) with the Demon alive: evil wins (GEN-END-EVIL-WINS). D100 /
+    (p3, p4) with the Demon alive: evil wins (GEN-END-EVIL-WINS). D105 /
     TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE excludes only a substitute "whose death
     of this attack would make a team win that the Mayor's own death would not
     have made win". p3's death would also leave two alive with the Demon
@@ -30,7 +30,7 @@ provenance:
     the Demon is dead (TB-IMP-SELF-KILL-NO-MINION, D62) and good wins (by
     GEN-END-GOOD-WINS, or by GEN-END-BOTH-MET with two alive, good either
     way); good is a team the Mayor's death would not have made win, so p4 is
-    not offered and naming p4 is refused (D99, INVALID_INPUT). The dead p2
+    not offered and naming p4 is refused (D104, INVALID_INPUT). The dead p2
     and p5 cannot die again and are offered (required, second bullet). So the
     options are [p2, p3, p5]. The Storyteller chooses p3: the redirection is
     recorded (TB-MAYOR-REDIRECT), p3 dies of the Imp's attack citing
@@ -183,7 +183,7 @@ steps:
         - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
-  - note: The Mayor's death would win for evil; p3's would too, so p3 is offered. The Imp's would win for good, so the Imp is not (D100).
+  - note: The Mayor's death would win for evil; p3's would too, so p3 is offered. The Imp's would win for good, so the Imp is not (D105).
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p1 }
@@ -193,7 +193,7 @@ steps:
         - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
       pending:
         - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p5] } }
-  - note: Naming the Imp is refused (D99, D100).
+  - note: Naming the Imp is refused (D104, D105).
     input:
       decision: { prompt: { type: MayorWouldDie } }
       answer: { type: SubstituteDies, player: p4 }
