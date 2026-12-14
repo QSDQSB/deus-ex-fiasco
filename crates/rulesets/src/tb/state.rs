@@ -250,8 +250,10 @@ pub struct State {
     /// (TB-FORTUNETELLER-RED-HERRING-SETUP, TB-FORTUNETELLER-RED-HERRING-ENDS).
     pub red_herrings: BTreeMap<PlayerId, PlayerId>,
     /// Fortune Tellers whose Red Herring turned evil and who still need a new
-    /// one (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), in order.
-    pub red_herrings_to_rechoose: Vec<PlayerId>,
+    /// one (TB-FORTUNETELLER-RED-HERRING-TURNS-EVIL), in order, each with the
+    /// player who was their Red Herring, who may not be chosen again
+    /// (TB-FORTUNETELLER-RED-HERRING-RECHOICE-OPTIONS).
+    pub red_herrings_to_rechoose: Vec<(PlayerId, PlayerId)>,
     /// The two players each Fortune Teller chose this night
     /// (TB-FORTUNETELLER-CHOICE).
     pub fortune_teller_choices: BTreeMap<PlayerId, [PlayerId; 2]>,
