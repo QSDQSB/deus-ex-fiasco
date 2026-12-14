@@ -140,7 +140,7 @@
     - Telling any other player of the change.
     - Treating the change as delivered before the Storyteller confirms it.
   interactions:
-    - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION). Telling the Drunk they have become another Townsfolk is the character override that changes only what they think they are (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, D101), shown to them with ShowChange.
+    - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION). Telling the Drunk they have become another Townsfolk changes only what they think they are, recorded as CharacterOverridden from the Drunk to the Drunk (D101). It is done in two ways (D-rule-drunk-shown-any-townsfolk, which refines D101), by the character override (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE), shown to them with ShowChange; or, where the Drunk's information is their own character, by showing them another Townsfolk as that information (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK), where the token shown is the telling and no ShowChange follows.
     - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
