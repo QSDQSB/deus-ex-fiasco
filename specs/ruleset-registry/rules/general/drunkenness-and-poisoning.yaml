@@ -438,8 +438,9 @@
       zh-wiki-interference (生死状态干扰及相关交互) gives the life-and-death kind
       of interference as the 假死 and 活尸 states of characters such as 僵怖 and
       赶尸人; none of the 22 Trouble Brewing characters (GEN-TYPE-TB-CHARACTERS)
-      has such an ability. The Trouble Brewing characters that interfere, the
-      Recluse and the Spy, do so with character and alignment only. A character
+      has such an ability. The Trouble Brewing characters the page lists, the
+      Fortune Teller (its Red Herring), the Recluse and the Spy, interfere with
+      character and alignment only. A character
       off the script cannot be entered, at setup or by override
       (GEN-OVERRIDE-SET-CHARACTER).
     closedBy: [GEN-TYPE-TB-CHARACTERS, GEN-OVERRIDE-SET-CHARACTER]

@@ -209,8 +209,8 @@
     because: >-
       The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
       is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
-      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
-      implemented. The situation is stopped at its entry point until Travellers
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
       are built (D-proc-out-of-reach-rules).
     closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
     witnesses:
@@ -237,8 +237,8 @@
     because: >-
       The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
       is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
-      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
-      implemented. The situation is stopped at its entry point until Travellers
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
       are built (D-proc-out-of-reach-rules).
     closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
     witnesses:
@@ -267,8 +267,8 @@
     because: >-
       The rule is about a player who is a Traveller. The tb ruleset does not build Travellers: a setup that seats one
       is refused (GEN-TYPE-SIX-TYPES), and so is an override that would make a
-      player one (GEN-OVERRIDE-SET-CHARACTER), each saying the Traveller is not
-      implemented. The situation is stopped at its entry point until Travellers
+      player one (GEN-OVERRIDE-SET-CHARACTER), as a character this engine does
+      not run. The situation is stopped at its entry point until Travellers
       are built (D-proc-out-of-reach-rules).
     closedBy: [GEN-TYPE-SIX-TYPES, GEN-OVERRIDE-SET-CHARACTER]
     witnesses:
