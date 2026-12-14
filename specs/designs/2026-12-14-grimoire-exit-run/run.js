@@ -20,7 +20,7 @@ async function check(type) {
 }
 const seat = async s => { await page.click(`.seat[data-player=p${s}] .token`); await wait(120); };
 const btn = async text => { await page.locator('#now button', { hasText: text }).first().click(); await wait(250); };
-const confirm = () => btn(S_LANG === 'zh' ? '确认' : 'Confirm');
+const confirm = async () => { await page.locator('#now .alt .actions button.primary, #now .alt.solo .actions button.primary').first().click(); await wait(250); };
 let S_LANG = 'en';
 async function slayer(shooter, target) {
   await page.click('#now details.slayer summary');
@@ -37,6 +37,47 @@ async function override(type, fields, reason) {
   for (let i = 0; i < fields.length; i++) await sels.nth(i).selectOption(fields[i]);
   await page.fill('#override-dialog textarea', reason);
 }
+/** Click the answer of this type in the current language. */
+async function answer(type) {
+  const label = await page.evaluate(ty => t(`answers.${ty}`), type);
+  await page.locator('#now button', { hasText: label }).first().click(); await wait(300);
+}
+/** Answer each decision as a Storyteller might, by clicking, until `done()` says to stop. */
+async function play(done) {
+  for (let i = 0; i < 80; i++) {
+    if (await done()) return;
+    const { prompt, view } = await page.evaluate(() => ({ prompt: (S.state.pending[0] || {}).prompt, view: S.state.view }));
+    if (!prompt) throw new Error(`nothing pending: ${await now()}`);
+    log('·', prompt.type);
+    const alive = view.players.filter(p => p.life === 'Alive');
+    const n = id => Number(id.slice(1));
+    switch (prompt.type) {
+      case 'CloseEyes': await answer('EyesClosed'); break;
+      case 'OpenNominations': await answer('OpenNominations'); break;
+      case 'ShowScarletWomanDemon': await answer('ScarletWomanShownDemon'); break;
+      case 'ShowNewImp': await answer('NewImpShown'); break;
+      case 'ShowChange': await answer('ChangeShown'); break;
+      case 'MonkChooses': await seat(n(prompt.options[0])); await confirm(); break;
+      case 'ImpChooses': {
+        const target = alive.find(p => p.alignment === 'Good' && prompt.options.includes(p.player));
+        await seat(n(target.player)); await confirm(); break;
+      }
+      case 'ChooseNewImp': await seat(n(prompt.options[0])); await confirm(); break;
+      case 'FortuneTellerChooses': await seat(n(prompt.options[0])); await seat(n(prompt.options[1])); await confirm(); break;
+      case 'FortuneTellerLearns': await page.locator('#now .choices button').first().click(); await confirm(); break;
+      case 'NominationsOpen': {
+        const imp = alive.find(p => p.character === 'imp' && prompt.nominees.includes(p.player));
+        const by = imp && prompt.nominators.find(x => x !== imp.player);
+        if (by) { await seat(n(by)); await seat(n(imp.player)); await confirm(); } else await answer('CloseNominations');
+        break;
+      }
+      case 'RecordVote': for (const p of alive) if (prompt.may_vote.includes(p.player)) await seat(n(p.player)); await confirm(); break;
+      default: throw new Error(`no play for ${prompt.type}`);
+    }
+  }
+  throw new Error('the game did not end');
+}
+
 (async () => {
   const browser = await chromium.launch();
   page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -82,41 +123,55 @@ async function override(type, fields, reason) {
   await check('RecordVote'); await seat(3); await seat(5); await seat(6); await confirm();
   await check('NominationsOpen');
   // The Slayer kills the Imp; the Scarlet Woman becomes the Imp; 6 alive now: the engine stops.
+  // The Slayer kills the Imp after that vote; the Scarlet Woman becomes the Imp and 6 are alive. The vote was
+  // judged at its tally (D-rule-threshold-counted-at-tally), so the day goes on: no stop.
   await slayer(4, 8);
-  const status = await page.evaluate(() => S.state.report.status);
-  log('· status', status); if (status !== 'BLOCKED') throw new Error('expected a stop');
+  await check('NominationsOpen'); await shot('mid-day-death-no-stop');
+  // No stop is reachable in this game's normal play, so the Storyteller forces one: an override makes the Drunk
+  // a second Imp, which the engine cannot run at night (TB-IMP-CHOICE).
+  await page.click('#tab-menu'); await page.click('#override');
+  await override('SetCharacter', ['"p6"', '"imp"'], 'Exit run: force a gap, a second Imp at night');
+  await shot('override-dialog');
+  await page.click('#override-dialog button.primary'); await wait(400);
+  await page.click('#tab-menu'); // close the menu again
+  // An override that changes a character asks for the player to be shown it (GEN-ALIGN-LEARNS-CHANGE).
+  await check('ShowChange'); await btn('Show Player 6'); await shot('show-change'); await page.keyboard.press('Space'); await wait(200);
+  await answer('ChangeShown');
+  log('· forced', JSON.stringify(await page.evaluate(() => [S.state.report.accepted, (S.state.report.events || []).map(e => e.event.type).join(',')])));
+  // Go back: a nomination recorded by mistake is undone.
+  await check('NominationsOpen'); await seat(5); await seat(3); await confirm();
+  await check('RecordVote');
+  await page.click('#tab-menu'); await page.click('#back'); await wait(200); await shot('go-back-dialog');
+  await page.locator('#back-dialog li button').filter({ hasText: 'Day 2: nominations are open' }).first().click(); await wait(400);
+  await page.click('#tab-menu'); // close the menu again
+  await check('NominationsOpen'); await shot('after-go-back');
+  await answer('CloseNominations');
+  await play(() => page.evaluate(() => S.state.report.status === 'BLOCKED'));
+  log('· stopped', JSON.stringify(await page.evaluate(() => S.state.report.diagnostics)));
   await shot('engine-stopped');
   await lang('zh'); await shot('engine-stopped-zh'); await lang('en');
-  // Override from the stop: the Storyteller's ruling is that Player 1 is executed by the earlier vote.
+  // Past the gap: the Storyteller rules that one Imp acts tonight, the one who already chose, and the other
+  // goes back to what they were.
+  const back = await page.evaluate(() => {
+    const attack = [...S.state.log].reverse().find(e => e.kind === 'event' && e.event.type === 'ImpAttacked');
+    const other = S.state.view.players.find(p => p.character === 'imp' && p.life === 'Alive' && p.player !== attack.event.imp);
+    return other.player === 'p6' ? ['"p6"', '"drunk"', '"chef"'] : [`"${other.player}"`, '"scarletwoman"'];
+  });
   await page.click('#now .banner.stop button.primary'); await wait(200);
-  await override('SetLife', ['"p1"', '"Dead"'], 'Ruling: the earlier vote now puts Player 1 to death');
-  await shot('override-dialog');
+  await override('SetCharacter', back, 'Ruling: one Imp acts tonight; the other is what they were before');
   await page.click('#override-dialog button.primary'); await wait(400);
   const after = await page.evaluate(() => [S.state.report.status, S.state.report.accepted, (S.state.report.events || []).map(e => e.event.type).join(',')]);
   log('· after override', JSON.stringify(after));
+  if (after[0] === 'BLOCKED') throw new Error('still stopped after the override');
   await shot('after-override');
-  // Go back to before the Slayer's shot and play on without it.
-  await page.click('#now .banner.stop button:not(.primary)'); await wait(200);
-  await shot('go-back-dialog');
-  await page.locator('#back-dialog li button').filter({ hasText: 'Day 2: nominations are open' }).first().click(); await wait(400);
-  await check('NominationsOpen'); await shot('after-go-back');
-  await seat(4); await seat(8); await confirm();
-  await check('RecordVote'); for (const s of [1, 4, 5, 6]) await seat(s); await confirm();
-  await check('NominationsOpen'); await shot('on-the-block'); await btn('Close nominations');
-  await check('CloseEyes'); await btn('Eyes closed');
-  await check('MonkChooses'); await seat(4); await confirm();
-  await check('ShowScarletWomanDemon'); await btn('Show Player 7'); await shot('show-you-are-the-imp'); await page.keyboard.press('Space'); await wait(200);
-  await btn('Shown');
-  await check('ImpChooses'); await seat(6); await confirm();
-  await check('FortuneTellerChooses'); await seat(7); await seat(5); await confirm();
-  await check('FortuneTellerLearns'); await btn('Yes'); await confirm();
-  await check('OpenNominations');
-  await lang('zh'); await shot('day3-zh');
-  await btn('开放提名');
-  await check('NominationsOpen'); await seat(1); await seat(7); await confirm();
-  await check('RecordVote'); for (const s of [1, 3, 4, 5]) await seat(s); await confirm();
-  await check('NominationsOpen'); await btn('结束提名');
-  await check('AnnounceWin'); await shot('announce-win-zh'); await btn('已宣布');
+  // On to a win, by the same clicks; Chinese from the next day.
+  let switched = false;
+  await play(async () => {
+    const st = await page.evaluate(() => [S.state.report.status, (S.state.pending[0] || {}).prompt]);
+    if (!switched && st[1] && st[1].type === 'OpenNominations') { await lang('zh'); await shot('day-zh'); switched = true; }
+    return st[0] === 'TERMINAL' || (st[1] && st[1].type === 'AnnounceWin');
+  });
+  await check('AnnounceWin'); await shot('announce-win-zh'); await answer('WinAnnounced');
   const end = await page.evaluate(() => [S.state.report.status, JSON.stringify(S.state.report.outcome)]);
   log('· end', end); await shot('good-wins-zh');
   await page.click('#tab-log'); await shot('log-zh');

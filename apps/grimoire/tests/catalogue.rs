@@ -288,3 +288,28 @@ fn every_key_the_page_names_exists() {
     }
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+/// Every Trouble Brewing prompt has a control in the page (`FORMS` in
+/// `web/answer.js`), so a whole game runs by clicking; the raw JSON box stays
+/// a fallback for other rulesets, not a step of a Trouble Brewing game.
+#[test]
+fn every_tb_prompt_has_a_control() {
+    let answer = std::fs::read_to_string(root().join("apps/grimoire/web/answer.js")).expect("read");
+    let forms = answer
+        .split_once("const FORMS = {")
+        .and_then(|(_, rest)| rest.split_once("\n};"))
+        .map(|(forms, _)| forms)
+        .expect("FORMS in answer.js");
+    let mut missing = Vec::new();
+    for (name, variants) in vocabulary() {
+        if !name.ends_with("Prompt") {
+            continue;
+        }
+        for variant in variants {
+            if !forms.contains(&format!("\n  {variant}: [")) {
+                missing.push(format!("{name}::{variant}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "no control for {missing:#?}");
+}

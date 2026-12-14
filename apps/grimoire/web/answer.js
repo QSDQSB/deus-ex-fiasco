@@ -58,6 +58,7 @@ const FORMS = {
   RecluseAlignmentRegistration: [{ type: 'RecluseRegisteredAlignment', fields: { alignment: { pick: 'options' } } }],
   RecluseCharacterRegistration: [{ type: 'RecluseRegisteredCharacter', fields: { character: { pick: 'options', as: 'char' } } }],
   ShowScarletWomanDemon: [{ type: 'ScarletWomanShownDemon' }],
+  ShowChange: [{ type: 'ChangeShown' }],
   ShowSpyGrimoire: [{ type: 'SpyShownGrimoire', fields: { shown: { pick: 'options' } } }],
   SpyAlignmentRegistration: [{ type: 'SpyRegisteredAlignment', fields: { alignment: { pick: 'options' } } }],
   SpyCharacterRegistration: [{ type: 'SpyRegisteredCharacter', fields: { character: { pick: 'options', as: 'char' } } }],
