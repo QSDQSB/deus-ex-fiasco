@@ -1,0 +1,153 @@
+id: tb.drunk-poison.poisoned-imp-dies-scarlet-woman-becomes-imp-healthy
+title: The Imp, poisoned by override, is shot dead and the Scarlet Woman becomes the Imp; the poisoning stays with the dead player and is not passed to her, and her attack that night kills
+ruleset: tb
+rules: [GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER, GEN-DRUNK-POISON-STATES, GEN-DRUNK-POISON-TARGET-NORMAL]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages and the vocabulary; no implementation code was read and
+    the engine was not run. Five players (3/0/1/1, D75): p1 Slayer, p2
+    Soldier, p3 Virgin, p4 Scarlet Woman, p5 Imp; nobody acts on night 1.
+    Day 1: the Storyteller poisons the Imp p5 by override (the only Minion is
+    the Scarlet Woman, so no Poisoner is in play); then the sober Slayer shoots
+    p5. The shot works on the poisoned Imp ("Abilities used on a drunk or
+    poisoned player work normally.", GEN-DRUNK-POISON-TARGET-NORMAL), so p5
+    dies, and the Scarlet Woman becomes the Imp exactly as in
+    tb.scarletwoman.told-new-demon-after-slayer-kill. "The player is drunk or
+    poisoned, not the character ... If a poisoned player swaps characters with
+    another player, the player remains poisoned." (GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER;
+    en-wiki-states, Drunkenness and Poisoning; zh-wiki-important-details,
+    三、3, "醉酒和中毒状态是玩家的状态，而非角色状态"); the entry forbids "passing it
+    to whoever takes their old character". So p4, now the Imp, is not
+    poisoned, and the dead p5 still is ("Alive and dead players alike can be
+    drunk or poisoned.", GEN-DRUNK-POISON-STATES). On night 2 the new Imp,
+    healthy, attacks the Virgin p3, who dies: a poisoned Demon could kill no
+    one (en-wiki-states, "a poisoned Demon cannot kill anyone"), so the death
+    is evidence that the poisoning did not follow the Imp character.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); five were alive just before the Imp's death, as tb.scarletwoman.told-new-demon-after-slayer-kill takes it."
+  - "The override and its events are as in tb.override.poisoned-outlasts-poisoner-death-and-dusk: PoisonOverridden citing no rule, the withdrawn OpenNominations asked again, a Poisoned status with no player or character behind it, poisoned_by null, and no end at dusk (GEN-OVERRIDE-ACT, D93)."
+  - "The events of the shot, of night 2's dusk and of the Scarlet Woman's wake are copied from tb.scarletwoman.told-new-demon-after-slayer-kill; Died and DeathAnnounced are matched without their cited rules."
+  - "A Scarlet Woman who has become the Imp carries no reminder token in the view (statuses empty)."
+  - "The Scarlet Woman taking the Imp's character while the dead p5 keeps it is read as a player taking a poisoned player's old character, the case the entry's forbidden clause names; the source's wording speaks of a swap."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: slayer, p2: soldier, p3: virgin, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Imp is poisoned by override.
+    override:
+      reason: The Storyteller rules that the Imp is poisoned.
+      change: { type: SetPoisoned, player: p5, poisoned: true }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonOverridden, player: p5, poisoned: true }, rules: [] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2, statuses: [] }
+          - { player: p3, statuses: [] }
+          - { player: p4, character: scarletwoman, statuses: [] }
+          - { player: p5, character: imp, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - note: The poisoned Imp dies of the shot; the Scarlet Woman becomes the Imp, and the poisoning stays with p5.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: SlayerShot, player: p1, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: SlayerChose, slayer: p1, target: p5 }, rules: [TB-SLAYER-CHOICE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ScarletWomanBecameDemon, scarlet_woman: p4, demon: imp }, rules: [TB-SCARLETWOMAN-BECOMES-DEMON] }
+        - { event: { type: DeathAnnounced, player: p5 } }
+        - { event: { type: SlayerAbilitySpent, slayer: p1 }, rules: [TB-SLAYER-SPENT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: slayer, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive, poisoned_by: null, statuses: [] }
+          - { player: p5, character: imp, life: Dead, poisoned_by: null, statuses: [{ kind: Poisoned, by: null, character: null }] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { rule: TB-SCARLETWOMAN-TOLD-NEW-DEMON, prompt: { type: ShowScarletWomanDemon, player: p4, demon: imp } }
+  - input:
+      decision: { prompt: { type: ShowScarletWomanDemon } }
+      answer: { type: ScarletWomanShownDemon }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ScarletWomanShownDemon, player: p4, demon: imp }, rules: [TB-SCARLETWOMAN-TOLD-NEW-DEMON] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The new Imp is healthy, so the attack kills.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, character: virgin, life: Dead }
+          - { player: p4, character: imp, life: Alive, statuses: [] }
+          - { player: p5, character: imp, life: Dead, statuses: [{ kind: Poisoned, by: null, character: null }] }
