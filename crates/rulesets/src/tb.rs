@@ -1549,6 +1549,11 @@ fn night_step(state: &State, night: u32) -> TbStep {
                 }
                 continue;
             }
+            // A first-night ability gained too late does not act, and its
+            // player is not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+            if state.first_night_ability_lapsed.contains(&player.id) {
+                continue;
+            }
             let turn = match *character {
                 "poisoner" => poisoner_turn(state, player),
                 "monk" => monk_turn(state, player),
@@ -2592,23 +2597,32 @@ fn changed(event: OverrideEvent) -> EventDraft<Event> {
     }
 }
 
-/// Characters with a first-night ability only (or, for the Fortune Teller,
-/// a Red Herring chosen at setup) that a player can be made once night 1 has
-/// begun only where [`first_night_place_ahead`] allows it.
-const NOT_MID_GAME: [&str; 5] = [
-    "washerwoman",
-    "librarian",
-    "investigator",
-    "chef",
-    "fortuneteller",
-];
+/// Characters whose ability works only on the first night. A player made one
+/// of them where [`first_night_place_ahead`] does not allow it is accepted,
+/// and the ability does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+const FIRST_NIGHT_ONLY: [&str; 4] = ["washerwoman", "librarian", "investigator", "chef"];
+
+/// Whether a player made `character`, or the Drunk thinking they are
+/// `thinks`, now has a first-night ability that does not act: the change
+/// comes after its place on night 1 (D100), by day, or on a later night
+/// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
+/// D-rule-first-night-ability-only-at-its-place). Read from the state before
+/// the change, as the override was validated.
+fn first_night_ability_lapses(
+    state: &State,
+    character: &CharacterId,
+    thinks: Option<&CharacterId>,
+) -> bool {
+    let wakes_as = thinks.unwrap_or(character);
+    FIRST_NIGHT_ONLY.contains(&wakes_as.0.as_str()) && !first_night_place_ahead(state, wakes_as)
+}
 
 /// Whether a player made `new` now gets its first-night ability at its place
 /// in the night order (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
 /// GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74): before night 1, or
-/// during night 1 before the night has passed that place. Where a new
-/// character acts once that place has passed, or on a later night, is not
-/// settled, and a new Fortune Teller's Red Herring has no rule.
+/// during night 1 before the night has passed that place. Later, the ability
+/// does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE), and a new
+/// Fortune Teller's Red Herring has no rule.
 fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     match state.phase {
         Phase::Start => true,
@@ -2802,10 +2816,10 @@ fn override_character(
     if let Some(new) = [Some(character), thinks]
         .into_iter()
         .flatten()
-        .find(|c| NOT_MID_GAME.contains(&c.0.as_str()) && !first_night_place_ahead(state, c))
+        .find(|c| c.0 == "fortuneteller" && !first_night_place_ahead(state, c))
     {
         return refuse(alloc::format!(
-            "Becoming {} here is not implemented: a new character's first-night ability works tonight (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT) at its place in the night order (D74), which is settled only on night 1 before that place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE); a new Fortune Teller's Red Herring has no rule. Storyteller, decide. / 在此时成为 {} 尚未实现：新角色的首夜能力在当晚生效（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT），并在其夜晚顺序位置结算（D74），这只在第一夜该位置之前有定论（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE）；新占卜师的干扰项没有规则。请说书人裁定。",
+            "Becoming {} once night 1 has begun is not implemented: a new Fortune Teller's Red Herring has no rule (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step). Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新占卜师的干扰项没有规则（TB-FORTUNETELLER-RED-HERRING-SETUP 是开局步骤）。请说书人裁定。",
             new.0,
             new.0
         ));
@@ -2840,6 +2854,22 @@ fn override_character(
             "GEN-END-TEAM-WINS",
         );
         win.rules.push(RuleId::new("GEN-END-GOOD-WINS"));
+        events.push(win);
+        return Ok(events);
+    }
+    // With only two alive and a living Demon, evil wins (GEN-END-EVIL-WINS),
+    // as when a Minion becomes the Imp at two alive (D97); nothing else
+    // follows the win (D72). The override changes nobody's life, so this is
+    // reached only while the game is still running with two alive: an Imp's
+    // death whose new Imp is still to be chosen (TB-IMP-SELF-KILL).
+    if alive(state) == 2 {
+        let mut win = EventDraft::new(
+            Event::GameEnd(GameEndEvent::GameWon {
+                team: Alignment::Evil,
+            }),
+            "GEN-END-TEAM-WINS",
+        );
+        win.rules.push(RuleId::new("GEN-END-EVIL-WINS"));
         events.push(win);
         return Ok(events);
     }
@@ -3164,6 +3194,13 @@ impl Ruleset for Tb {
             Event::Override(OverrideEvent::CharacterOverridden {
                 player, to, thinks, ..
             }) => {
+                // Decided before the change, as the override was validated
+                // (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+                if first_night_ability_lapses(state, to, thinks.as_ref()) {
+                    state.first_night_ability_lapsed.insert(player.clone());
+                } else {
+                    state.first_night_ability_lapsed.remove(player);
+                }
                 if let Some(changed) = state.player_mut(player) {
                     changed.character = to.clone();
                     changed.thinks = thinks.clone().map(PerceivedCharacter);
