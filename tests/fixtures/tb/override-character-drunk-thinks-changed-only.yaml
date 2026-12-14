@@ -1,7 +1,7 @@
 id: tb.override.character-drunk-thinks-changed-only
 title: An override that keeps a player the Drunk and changes only the Townsfolk they think they are is accepted and shown, a first-night Townsfolk by day included; the same belief is refused; on night 2 the Drunk is woken as the Townsfolk they last think they are
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT]
+rules: [GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ALIGN-LEARNS-CHANGE]
 provenance:
   independent: true
   basis: >-
@@ -44,6 +44,24 @@ provenance:
     the Monk's prompt (TB-DRUNK-ACTS-AS-TOWNSFOLK, "asked exactly as the
     Townsfolk they think they are would be"), with every player but p1 as an
     option.
+    GEN-ALIGN-LEARNS-CHANGE was added to `rules` by the fixture-author agent
+    on 2026-12-14, with no expectation changed, after the two steps that
+    change only `thinks` were compared with that entry's first interaction
+    and the passages under it; no implementation code was read. en-wiki-states:
+    "...with a few exceptions. Sometimes, a player thinks they are a character
+    or alignment that is different from their true character or alignment. For
+    example, the Drunk and the Lunatic are designed to not know who they
+    really are."; zh-wiki-drunk, 规则细节, second bullet, with en-inferred-drunk,
+    drunk.3: "the Storyteller can deceive the Drunk and tell them they have
+    become the 农夫, because the 农夫 is still a Townsfolk character". This is
+    the first of the entry's two ways, resting on D101 and on
+    D-rule-drunk-shown-any-townsfolk, which refines D101 and leaves this way
+    as it was ("a second way, beside D101's override"): told by the character
+    override, the one record is CharacterOverridden from the Drunk to the
+    Drunk with the new `thinks`, and it is shown with ShowChange (the
+    Townsfolk told, and the Drunk's actual, unchanged alignment), ChangeShown
+    being committed only when the Storyteller confirms. The second way is
+    tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists making a player the Drunk thinking they are a first-night Townsfolk during a day as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
