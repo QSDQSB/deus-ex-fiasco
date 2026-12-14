@@ -45,8 +45,8 @@ pub struct OneOfTwo {
 
 /// A player the Storyteller may mark in a [`OneOfTwo`], with the characters
 /// they may be shown as. Any other player may be marked WRONG, except the
-/// Drunk's own seat beside a character that is not a Townsfolk
-/// (TB-DRUNK-BELIEF-SCOPE, house rule D99).
+/// player told (TB-INVESTIGATOR-YBD-NOT-IN-PAIR and its Librarian and
+/// Washerwoman twins, house rule D108).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OneOfTwoOption {

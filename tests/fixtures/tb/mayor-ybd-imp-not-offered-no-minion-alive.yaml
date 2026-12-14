@@ -1,0 +1,143 @@
+id: tb.mayor.ybd-imp-not-offered-no-minion-alive
+title: With no Minion alive, the Imp's attack on the Mayor does not offer the Imp as the substitute, whose death would win for good; naming the Imp is refused
+ruleset: tb
+rules: [TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE, TB-MAYOR-REDIRECT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D62, D104, D105) and the vocabulary; no implementation
+    code was read and the engine was not run. The game of
+    tb.mayor.redirect-to-dead-player-nobody-dies: five players (3/0/1/1, D75),
+    p1 Mayor, p2 Soldier, p3 Slayer, p4 Imp, p5 Scarlet Woman. Day 1: p1
+    nominates p5, three vote, p5 is executed and dies, so no Minion is alive.
+    Night 2: the Imp attacks the sober, healthy, unprotected Mayor, who would
+    die, so the Storyteller is asked (TB-MAYOR-REDIRECT). Four are alive (p1 to
+    p4). The Mayor's own death would leave three alive with the Imp alive: no
+    team wins. The Imp as substitute would be treated as the Imp's own target
+    (TB-MAYOR-SUBSTITUTE) and die of it; with no Minion alive nobody becomes
+    the Imp (TB-IMP-SELF-KILL-NO-MINION, D62), the Demon is dead and good
+    wins. D105 / TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE: "A player is not offered
+    as the substitute when their death of this attack would make a team win
+    that the Mayor's own death would not have made win", and naming such a
+    player is refused (INVALID_INPUT; D104, "never offered, an answer naming it
+    is refused"). So the options are p2 (the Soldier, who cannot die of it,
+    still offered), p3, and the dead p5 (who cannot die again, still offered),
+    not p4. The p2, p3 and p5 deaths, or non-deaths, win nothing either: p3's
+    death leaves three alive with the Imp alive. Naming p4 is refused and
+    changes nothing. The Storyteller then lets the Mayor die; three are alive,
+    no team wins, and dawn announces p1's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - MayorWouldDie cites TB-MAYOR-REDIRECT, as in tb.mayor.redirect-to-dead-player-nobody-dies; its kind is not asserted, and the YBD rule is not asserted among the decision's citations; its options are in seat order.
+  - Day-1 events and prompts are as in tb.mayor.redirect-to-dead-player-nobody-dies. Died and DeathAnnounced are matched without their rules.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: mayor, p2: soldier, p3: slayer, p4: imp, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p1, p2, p3], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p5, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+  - note: The only Minion is executed and dies.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p5 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - { event: { type: Died, player: p5 } }
+        - { event: { type: ExecutionAnnounced, player: p5, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp's death would win for good, the Mayor's would not; the Imp is not offered (D105).
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
+      pending:
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p5] } }
+  - note: Naming the Imp is refused (D104, D105).
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: SubstituteDies, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller lets the Mayor die; three are alive and nobody wins.
+    input:
+      decision: { prompt: { type: MayorWouldDie } }
+      answer: { type: MayorDies }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: DeathAnnounced, player: p1 } }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: mayor, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: imp, life: Alive }
+          - { player: p5, life: Dead }

@@ -1,7 +1,7 @@
 id: tb.mayor.redirect-to-dead-player-nobody-dies
 title: The Storyteller redirects the Imp's attack on the Mayor to a dead player; a dead player cannot die again, so nobody dies that night
 ruleset: tb
-rules: [TB-MAYOR-REDIRECT, TB-MAYOR-REDIRECT-CANNOT-DIE]
+rules: [TB-MAYOR-REDIRECT, TB-MAYOR-REDIRECT-CANNOT-DIE, TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE]
 provenance:
   independent: true
   basis: >-
@@ -18,6 +18,16 @@ provenance:
     (TB-MAYOR-REDIRECT-CANNOT-DIE; zh-wiki-mayor, 角色简介, "则当晚不会有玩家死亡";
     GEN-DEATH-CANNOT-DIE-AGAIN). The Mayor does not die after all (forbidden).
     Dawn announces that nobody died.
+    Revised under D105 by the fixture-author agent, which read only the
+    registry, specs/decisions.md, the vocabulary and fixtures, never
+    implementation code; only the MayorWouldDie options changed. With the
+    Scarlet Woman executed no Minion is alive, so the Imp p4 as substitute
+    would die of their own attack with nobody to become the Imp
+    (TB-IMP-SELF-KILL-NO-MINION, D62) and good would win, while the Mayor's own
+    death would leave three alive and win nothing. D105 /
+    TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE (house rule under D104) offers no such
+    substitute, so the options are [p2, p3, p5], no longer [p2, p3, p4, p5];
+    the dead p5 is still offered, as a substitute who cannot die of the attack.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - MayorWouldDie cites TB-MAYOR-REDIRECT; its kind is not asserted; its options are in seat order, the dead p5 included.
@@ -105,7 +115,7 @@ steps:
       events:
         - { event: { type: ImpAttacked, imp: p4, target: p1 }, rules: [TB-IMP-CHOICE] }
       pending:
-        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p4, p5] } }
+        - { rule: TB-MAYOR-REDIRECT, prompt: { type: MayorWouldDie, mayor: p1, options: [p2, p3, p5] } }
   - note: The dead p5 cannot die again, so nobody dies.
     input:
       decision: { prompt: { type: MayorWouldDie } }

@@ -32,6 +32,8 @@ This applies to counts and lists as much as to behaviour: how many characters a 
 
 Where the rules give the Storyteller a choice, the engine exposes the legal options and waits. It never chooses for them, even when one option looks obviously best, and even when only one option is legal: a forced choice is still a pending decision that the Storyteller confirms.
 
+The one narrowing is Yes But Don't (YBD, D104, `specs/yes-but-dont.md`): a choice the rules allow but that spoils the game is a recorded house rule, and the engine treats it as impossible. A session adds one only under D104's two tests.
+
 Where a rule depends on meaning or behaviour the engine cannot observe (whether a public statement was true, whether a player's behaviour broke a constraint), a human supplies that judgement as an adjudication and the engine applies the mechanical consequences. An adjudication supplies a missing premise. It is not permission to skip the other mechanical constraints that apply.
 
 ### The engine knows only what it was told
