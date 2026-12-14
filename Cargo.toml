@@ -16,6 +16,7 @@ clocktower-synthetic = { path = "crates/synthetic" }
 clocktower-harness = { path = "crates/harness" }
 clocktower-propositions = { path = "crates/propositions" }
 clocktower-mapper = { path = "crates/mapper" }
+clocktower-game-context = { path = "crates/game-context" }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 serde-saphyr = "3"

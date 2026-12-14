@@ -37,6 +37,13 @@ use vocabulary::*;
 
 pub struct Tb;
 
+/// Trouble Brewing's characters with the type of each, by id, sorted
+/// (GEN-TYPE-TB-CHARACTERS): the script's public table, for a reader that has
+/// no game (D-arch-tb-script-table).
+pub fn characters() -> Vec<(CharacterId, CharacterType)> {
+    state::characters()
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Event {

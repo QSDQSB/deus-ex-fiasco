@@ -1,0 +1,630 @@
+# five-evil-wins.json: 74 log entries (seq 0 to 73), state version 74. The present (see
+# five-evil-wins-present.yaml): p1 imp, Evil, alive; p2 virgin, Good, dead (seq 34); p3 slayer, Good, alive;
+# p4 mayor, Good, dead (seq 69); p5 scarletwoman, Evil, dead (seq 25).
+#
+# This file asks for what the context of integration-contract.md §7 does not hold, and for what is refused
+# before anything is evaluated. Where the log happens to show what was true at an earlier moment (p5 was
+# alive until seq 25), the expectation is still the one §7 gives: never a value.
+
+id: prop.tb.five-evil-wins.not-held
+title: 'Trouble Brewing, five players, evil has won: history, perception, appearance, external facts, and refusals'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand, without reading or running the adapter or the evaluator, from the recording
+    tests/propositions/tb/recordings/five-evil-wins.json, specs/phase2/integration-contract.md §7 (entry
+    stateVersion - 1 is the present; an entry at or above stateVersion has not been reached; any earlier
+    entry, and dawn N and dusk N for every N, are history the context does not hold; perceived character
+    and apparent life are not held; no fact or group is supplied; there is no determination; a Traveller
+    is not in the vocabulary), and specs/phase2/proposition-language.md §4 (UNKNOWN_PLAYER,
+    UNKNOWN_CHARACTER, UNKNOWN_DETERMINATION, INVALID_TIME; diagnostics are reported together; nothing is
+    evaluated unless validation passes), §5.2 (the moment is resolved first), §5.3, §5.4 (strict operators:
+    UNDEFINED wins and absorbs the others), §5.5, §5.6 (strong Kleene, absorbed issues), §5.7 and §6 (the
+    fields of an issue; moments lists each resolved at other than now, an entry included; one MISSING_GROUP
+    per group). The log has 74 entries, so the state version is 74 and the last entry is 73. The present
+    was derived from the setup and the Died events at seq 25 (p5), seq 34 (p2) and seq 69 (p4); the log has
+    no Revived and no event that changes a character or an alignment.
+assumptions:
+  - >-
+    A player is dead exactly when the log holds a Died event for them and no later Revived; character and
+    alignment are the setup's unless an event says they changed, and no event does. Starting alignments are
+    those of GEN-TYPE-STARTING-ALIGNMENT over the types of GEN-TYPE-TB-CHARACTERS.
+  - >-
+    A character is named in a proposition by the ruleset's own id, as the recording's setup writes it. The
+    refusals do not rest on this: thief, fiend and baker are not among the script's Townsfolk, Outsiders,
+    Minions and Demons under any spelling GEN-TYPE-TB-CHARACTERS lists.
+  - >-
+    When the moment of a lookup is not resolved, the fact is not asked, so a perceived or apparent lookup at
+    an unresolved moment has the moment's issue only (§5.2 "at is resolved first", §5.3 "after the moment").
+game: recordings/five-evil-wins.json
+cases:
+
+  # --- Moments ---------------------------------------------------------------------------------------------
+
+  # Entry 20 is before p5's death (seq 25). It is below stateVersion - 1: history the context does not hold.
+  # UNKNOWN with HISTORY_UNAVAILABLE; a moment issue names no player. Nothing was resolved, so no moment.
+  - name: an-earlier-entry-is-not-held
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { entry: 20 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 20 } }]
+      absorbed: []
+      moments: []
+      rendering: { en: 'player p5 is actually alive as of log entry 20', zh: '玩家 p5 截至日志条目 20 时实际存活' }
+
+  # The first entry of the log.
+  - name: the-first-entry-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: { entry: 0 } }
+      right: { op: character, id: imp }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 0 } }], absorbed: [] }
+
+  # Entry 72 is one before the last. Nothing changed between it and the present, and it is still not held.
+  - name: the-entry-before-the-last-is-not-held
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 72 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 72 } }], absorbed: [] }
+
+  # Entry 73 is stateVersion - 1: the present. p5 is dead now, so FALSE, as for now; the resolved entry is
+  # recorded (§6).
+  - name: the-last-entry-is-the-present-p5-dead
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { entry: 73 } }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      moments: [{ at: { entry: 73 }, entry: 73 }]
+      rendering: { en: 'player p5 is actually alive as of log entry 73', zh: '玩家 p5 截至日志条目 73 时实际存活' }
+
+  # The same moment, a living player: TRUE, as for now.
+  - name: the-last-entry-is-the-present-p1-alive
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 73 } }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { entry: 73 }, entry: 73 }] }
+
+  # Two players (p1, p3) are alive as of entry 73, the same count as now.
+  - name: two-are-alive-as-of-the-last-entry
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: { entry: 73 } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [], moments: [{ at: { entry: 73 }, entry: 73 }] }
+
+  # Every player's life as of entry 73 is their life now: for each, (both alive) or (both dead).
+  - name: the-last-entry-agrees-with-now-for-everyone
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: or
+        of:
+          - op: and
+            of:
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: { entry: 73 } }
+              - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+          - op: and
+            of:
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: { entry: 73 } } }
+              - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Entry 74 is at stateVersion: not reached. UNDEFINED with MOMENT_NOT_REACHED.
+  - name: the-entry-at-the-state-version-is-not-reached
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 74 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 74 } }]
+      absorbed: []
+      moments: []
+
+  # An entry far above the state version.
+  - name: a-far-entry-is-not-reached
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p3 }, basis: actual, at: { entry: 1000000 } }
+      right: { op: alignment, value: Good }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 1000000 } }]
+      absorbed: []
+
+  # dawn 1 (the log's Dawn of night 1 is seq 3). The context does not place moments among days and nights:
+  # history it does not hold, for every N.
+  - name: dawn-1-is-not-held
+    proposition: { op: alive, player: { op: player, id: p2 }, basis: actual, at: { dawn: 1 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 1 } }]
+      absorbed: []
+      moments: []
+      rendering: { en: 'player p2 is actually alive at the dawn of day 1', zh: '玩家 p2 第 1 天黎明时实际存活' }
+
+  - name: dawn-2-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p5 }, basis: actual, at: { dawn: 2 } }
+      right: { op: characterType, value: Minion }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 2 } }], absorbed: [] }
+
+  - name: dusk-1-is-not-held
+    proposition: { op: alive, player: { op: player, id: p5 }, basis: actual, at: { dusk: 1 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 1 } }], absorbed: [] }
+
+  - name: dusk-3-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: { dusk: 3 } }
+      right: { op: alignment, value: Good }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 3 } }], absorbed: [] }
+
+  # The game ended in night 3: no day 3 began. §7: dawn N is history the context does not hold "for every N,
+  # including a day or night that has not begun". UNKNOWN, not MOMENT_NOT_REACHED.
+  - name: a-dawn-that-never-began-is-not-held
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 3 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 3 } }], absorbed: [] }
+
+  # A night far in the future: the same.
+  - name: a-far-dusk-is-not-held
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { dusk: 500 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 500 } }], absorbed: [] }
+
+  # dawn 0 is refused by validation (§4), whatever the context holds.
+  - name: dawn-0-is-invalid
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 0 } }
+    expect: { invalid: [INVALID_TIME] }
+
+  # --- Perceived character and apparent life ---------------------------------------------------------------
+
+  # Perceived character is not held (G6): UNKNOWN, MISSING_FACT on the aspect perceivedCharacter. It is not
+  # answered with the actual character, slayer.
+  - name: perceived-character-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: perceived, at: now }
+      right: { op: character, id: slayer }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+      rendering:
+        en: '(the perceived character of player p3 now) = the character slayer'
+        zh: '(玩家 p3 当前的自己以为的角色) = 角色 slayer'
+
+  # The perceived type follows the perceived character, which is missing: the same issue (§5.3, §6).
+  - name: perceived-type-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # The perceived character against the actual one, same player: the right side has a value (imp), the left
+  # does not; compare is strict.
+  - name: perceived-against-actual-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+      right: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # Apparent life is not held (G7) and not copied from actual life: p2 is actually dead, and their death was
+  # announced (DeathAnnounced, seq 36), yet the answer is UNKNOWN, not FALSE.
+  - name: apparent-life-of-a-dead-player-is-not-held
+    proposition: { op: alive, player: { op: player, id: p2 }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: apparentlyAlive, at: now }]
+      absorbed: []
+      rendering: { en: 'player p2 is apparently alive now', zh: '玩家 p2 当前看似存活' }
+
+  # p1 is actually alive; apparent life is still UNKNOWN, not TRUE.
+  - name: apparent-life-of-a-living-player-is-not-held
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: apparentlyAlive, at: now }]
+      absorbed: []
+
+  # not keeps the kind and the issue (§5.6).
+  - name: not-apparently-alive
+    proposition: { op: not, of: { op: alive, player: { op: player, id: p4 }, basis: apparent, at: now } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: apparentlyAlive, at: now }]
+      absorbed: []
+
+  # The moment is resolved first (§5.2). Entry 5 is not held, so the perceived fact is never asked: one
+  # issue, the moment's.
+  - name: perceived-character-at-an-earlier-entry
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: perceived, at: { entry: 5 } }
+      right: { op: character, id: slayer }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 5 } }], absorbed: [] }
+
+  # Entry 80 has not been reached: UNDEFINED before any fact is asked.
+  - name: apparent-life-at-an-entry-not-reached
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: apparent, at: { entry: 80 } }
+    expect: { verdict: UNDEFINED, issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 80 } }], absorbed: [] }
+
+  # Entry 73 is the present, so the moment resolves; apparent life is not held there either. The issue's at
+  # is the reference as written (§6).
+  - name: apparent-life-as-of-the-last-entry
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: apparent, at: { entry: 73 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: apparentlyAlive, at: { entry: 73 } }]
+      absorbed: []
+
+  # --- External facts and groups ---------------------------------------------------------------------------
+
+  # No fact is supplied (G9). The log holds GameWon for Evil (seq 70), but a fact by name is not read from
+  # the log: UNKNOWN with MISSING_EXTERNAL_FACT.
+  - name: a-fact-by-name-is-not-supplied
+    proposition: { op: fact, name: evil-won }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: evil-won }]
+      absorbed: []
+      rendering: { en: 'the fact "evil-won" holds', zh: '事实 "evil-won" 成立' }
+
+  # No group is supplied: p1's membership is UNKNOWN with MISSING_GROUP. p1 is actually evil; that is not
+  # what was asked.
+  - name: membership-of-a-group-not-supplied
+    proposition: { op: in, player: { op: player, id: p1 }, set: { op: group, name: evil-team } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: evil-team }]
+      absorbed: []
+      rendering: { en: 'player p1 is among the group "evil-team"', zh: '玩家 p1 属于 玩家组 "evil-team"' }
+
+  # count needs every membership (§5.4); all five are UNKNOWN, with one issue for the group (§6).
+  - name: count-of-a-group-not-supplied
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: group, name: evil-team } }
+      right: { op: int, value: 2 }
+    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: evil-team }], absorbed: [] }
+
+  # Per player: (UNKNOWN membership) and (Demon and dead). The only Demon, p1, is alive, so the where is
+  # FALSE for everyone and every operand is FALSE: FALSE. The missing group is absorbed.
+  - name: a-dead-demon-in-a-group-not-supplied
+    proposition:
+      op: exists
+      var: x
+      in: { op: group, name: nominated-today }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "FALSE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: nominated-today }] }
+
+  # For p1 the where is TRUE (a living Demon): UNKNOWN and TRUE is UNKNOWN. The others are UNKNOWN and FALSE,
+  # FALSE. The or is UNKNOWN on the one issue of the group, which reaches the verdict and so is not absorbed.
+  - name: a-living-demon-in-a-group-not-supplied
+    proposition:
+      op: exists
+      var: x
+      in: { op: group, name: nominated-today }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: nominated-today }]
+      absorbed: []
+
+  # --- Refused before evaluation ---------------------------------------------------------------------------
+
+  # The context has no determination, so any id on basis registered is not in the vocabulary.
+  - name: registered-alignment-names-no-determination
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: { registered: { for: fortuneteller-n1 } } }
+      right: { op: alignment, value: Evil }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  - name: registered-character-names-no-determination
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p5 }, basis: { registered: { for: undertaker-n2 } } }
+      right: { op: character, id: scarletwoman }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  - name: registered-type-names-no-determination
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: { registered: { for: slayer-shot-d1 } } }
+      right: { op: characterType, value: Demon }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  # An at on basis registered is INVALID_TIME, and the determination is still unknown: both are reported
+  # (§4, the diagnostics of a proposition are reported together).
+  - name: registered-with-an-at
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: alignmentOf
+        player: { op: player, id: p1 }
+        basis: { registered: { for: fortuneteller-n1 } }
+        at: now
+      right: { op: alignment, value: Evil }
+    expect: { invalid: [INVALID_TIME, UNKNOWN_DETERMINATION] }
+
+  # A refused proposition has no verdict even where Kleene logic would settle it: the first operand is TRUE.
+  - name: a-true-operand-does-not-rescue-a-registered-lookup
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p1 }, basis: { registered: { for: fortuneteller-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  # The Thief is one of the script's Travellers (GEN-TYPE-TB-CHARACTERS), and Travellers are not in the
+  # vocabulary (§7).
+  - name: a-traveller-is-not-in-the-vocabulary
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: character, id: thief }
+    expect: { invalid: [UNKNOWN_CHARACTER] }
+
+  # Another Traveller of the script, under a quantifier.
+  - name: nobody-is-the-scapegoat
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: character, id: scapegoat }
+    expect: { invalid: [UNKNOWN_CHARACTER] }
+
+  # fiend is a character of the mock script of proposition-language.md §8.1, not of Trouble Brewing.
+  - name: a-character-of-another-script
+    proposition:
+      op: compare
+      cmp: ne
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: character, id: fiend }
+    expect: { invalid: [UNKNOWN_CHARACTER] }
+
+  # The config has p1 to p5.
+  - name: an-unknown-player
+    proposition: { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+    expect: { invalid: [UNKNOWN_PLAYER] }
+
+  - name: an-unknown-player-in-a-list
+    proposition: { op: in, player: { op: player, id: p1 }, set: { op: players, ids: [p1, p9] } }
+    expect: { invalid: [UNKNOWN_PLAYER] }
+
+  # Both diagnostics are reported.
+  - name: an-unknown-player-and-an-unknown-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p7 }, basis: actual, at: now }
+      right: { op: character, id: baker }
+    expect: { invalid: [UNKNOWN_PLAYER, UNKNOWN_CHARACTER] }
+
+  # --- Kleene and strict operators over what is not held ---------------------------------------------------
+
+  # TRUE or UNKNOWN is TRUE (§5.6): p1 is alive. The perceived lookup is still evaluated and its issue is
+  # absorbed.
+  - name: true-or-a-perceived-lookup
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p3 }, basis: perceived, at: now }
+          right: { op: character, id: slayer }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: perceivedCharacter, at: now }]
+
+  # The same operands the other way round: the same result.
+  - name: a-perceived-lookup-or-true
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p3 }, basis: perceived, at: now }
+          right: { op: character, id: slayer }
+        - { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: perceivedCharacter, at: now }]
+
+  # FALSE or UNKNOWN is UNKNOWN: p2 is dead, so the first operand does not settle it.
+  - name: false-or-a-perceived-lookup
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p2 }, basis: perceived, at: now }
+          right: { op: character, id: virgin }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # FALSE and UNKNOWN is FALSE: p5 is dead now. The history lookup is absorbed.
+  - name: false-and-a-history-lookup
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p5 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p5 }, basis: actual, at: { entry: 20 } }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 20 } }]
+
+  # TRUE and UNKNOWN is UNKNOWN: p1 is alive now.
+  - name: true-and-a-history-lookup
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 20 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 20 } }]
+      absorbed: []
+
+  # "p2 died since dawn 2": (alive at dawn 2) and (not alive now). The second is TRUE; the first is not
+  # held: UNKNOWN. The context does not answer it from the log, where p2 died at seq 34, before that dawn.
+  - name: died-since-dawn-2
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: { dawn: 2 } }
+        - { op: not, of: { op: alive, player: { op: player, id: p2 }, basis: actual, at: now } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 2 } }]
+      absorbed: []
+
+  # FALSE or UNDEFINED is UNDEFINED: p2 is dead now, and entry 74 has not been reached.
+  - name: false-or-an-entry-not-reached
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: { entry: 74 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 74 } }]
+      absorbed: []
+
+  # TRUE or UNDEFINED is TRUE; the undefined operand is absorbed.
+  - name: true-or-an-entry-not-reached
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p3 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p3 }, basis: actual, at: { entry: 74 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 74 } }]
+
+  # UNKNOWN or UNDEFINED is UNKNOWN (§5.6: UNKNOWN before UNDEFINED), with the issues of both operands.
+  - name: history-not-held-or-an-entry-not-reached
+    proposition:
+      op: or
+      of:
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { dawn: 1 } }
+        - { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 74 } }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 1 } }
+        - { code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 74 } }
+      absorbed: []
+
+  # The same two kinds under a strict operator (§5.4): UNDEFINED, with the issue of the undefined operand
+  # only; the history that is not held is absorbed.
+  - name: an-entry-not-reached-wins-in-a-comparison
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: { dusk: 2 } }
+      right: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: { entry: 99 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 99 } }]
+      absorbed: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 2 } }]
+
+  # A fact not supplied beside a FALSE present fact: FALSE and UNKNOWN is FALSE.
+  - name: false-and-a-fact-not-supplied
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p4 }, basis: actual, at: now }
+        - { op: fact, name: p4-claimed-mayor }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p4-claimed-mayor }]
+
+  # Each player's membership is TRUE and UNKNOWN, which is UNKNOWN, and count is strict. The moment issue
+  # names no player, so five unknown memberships are one issue.
+  - name: count-of-those-alive-at-dawn-2
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 2 } }
+      right: { op: int, value: 3 }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 2 } }], absorbed: [] }
+
+  # Per player: (actually alive now) and (apparently alive now). For the living p1 and p3: TRUE and UNKNOWN,
+  # UNKNOWN. For the dead p2, p4, p5: FALSE and UNKNOWN, FALSE, their apparent life absorbed. The or is
+  # UNKNOWN on p1 and p3. Which issues reach the verdict is decided by who is actually alive now.
+  - name: someone-is-alive-and-appears-alive
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+          - { op: alive, player: { op: var, name: x }, basis: apparent, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: apparentlyAlive, at: now }
+      absorbed:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: apparentlyAlive, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: apparentlyAlive, at: now }
