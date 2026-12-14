@@ -11,9 +11,15 @@ workspace = true
 clocktower-domain = { workspace = true }
 clocktower-propositions = { workspace = true }
 clocktower-mapper = { workspace = true }
+clocktower-game-context = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde-saphyr = { workspace = true }
+
+[dev-dependencies]
+clocktower-randsim = { path = "../randsim" }
+clocktower-rulesets = { workspace = true }
+clocktower-runtime = { workspace = true }
 
 [[bin]]
 name = "clocktower-prop"

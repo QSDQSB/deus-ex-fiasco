@@ -12,7 +12,7 @@ This file gives the boundaries, the layout and the reasons. The language and its
 | The typed proposition | `crates/propositions`, `ast` | The specification |
 | Validation | `crates/propositions`, `validate` | The specification and the snapshot's vocabulary |
 | Deterministic evaluation | `crates/propositions`, `eval` | The specification and the context's answers |
-| Reading game facts and history | The `SemanticContext` trait; today a mock scenario | Phase I, through a read-only adapter (not built yet) |
+| Reading game facts and history | The `SemanticContext` trait; a mock scenario, and since P2.2 a read-only adapter over a Trouble Brewing game that answers for the present only | Phase I, through that adapter; history, perception and registrations are not readable yet |
 | External facts and human adjudication | `fact` and `group` in a context, with provenance | The Storyteller |
 
 The arrows go one way:
@@ -94,9 +94,10 @@ Seven sorts (truth value, integer, player, set of players, character, character 
 | --- | --- | --- |
 | `crates/propositions` | The tree, validation, rendering, the evaluator, the context trait, the mock scenario. `no_std` | domain |
 | `crates/mapper` | The `Mapper` trait, the request and outcome records, the check that validates a mapper's output, the phrasebook reference mapper | propositions |
-| `apps/prop` | `cargo prop`: runs the evaluation fixtures, scores a mapper on the benchmark, evaluates one proposition from the terminal | anything |
+| `crates/game-context` | Contexts over real games: today `TbContext`, one snapshot of a Trouble Brewing game, the present only (`integration-contract.md` §7). `no_std` | domain, propositions, runtime, rulesets |
+| `apps/prop` | `cargo prop`: runs the evaluation fixtures, scores a mapper on the benchmark, evaluates one proposition from the terminal against a scenario or a recorded game | anything |
 
-A context over the real runtime will live outside all three, in its own crate that depends on `propositions` and on the runtime (`integration-contract.md`). The evaluator will not learn that it exists.
+The context over the real runtime lives outside the language's crate, and the evaluator does not know that it exists. No crate of Phase I depends on any of the four; a test in `crates/game-context` reads their manifests to say so.
 
 ## 7. Verification
 

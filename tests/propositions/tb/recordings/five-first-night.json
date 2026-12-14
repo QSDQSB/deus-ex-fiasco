@@ -1,0 +1,10 @@
+{
+"config": {"ruleset":"tb","rulesetVersion":"2026-12-11","players":[{"id":"p1","seat":1,"name":"p1"},{"id":"p2","seat":2,"name":"p2"},{"id":"p3","seat":3,"name":"p3"},{"id":"p4","seat":4,"name":"p4"},{"id":"p5","seat":5,"name":"p5"}]},
+"setup": {"characters":{"p1":"drunk","p2":"saint","p3":"imp","p4":"baron","p5":"soldier"},"drunk":[{"player":"p1","townsfolk":"washerwoman"}]},
+"log": [
+{"decision":{"id":0,"kind":"PhaseControl","owner":{"role":"storyteller"},"prompt":{"night":1,"type":"CloseEyes"},"rule":"GEN-PHASE-DUSK","visibility":"storyteller"},"kind":"decision","seq":0},
+{"input":{"answer":{"type":"EyesClosed"},"decision":0,"stateVersion":1},"kind":"input","seq":1},
+{"causedBy":1,"event":{"night":1,"type":"Dusk"},"kind":"event","rules":["GEN-PHASE-DUSK"],"seq":2},
+{"decision":{"id":3,"kind":"StorytellerDecision","owner":{"role":"storyteller"},"prompt":{"options":[{"characters":["chef","empath","fortuneteller","investigator","librarian","mayor","monk","ravenkeeper","slayer","soldier","undertaker","virgin","washerwoman"],"marked":"p2"},{"characters":["chef","empath","fortuneteller","investigator","librarian","mayor","monk","ravenkeeper","slayer","soldier","undertaker","virgin","washerwoman"],"marked":"p3"},{"characters":["chef","empath","fortuneteller","investigator","librarian","mayor","monk","ravenkeeper","slayer","soldier","undertaker","virgin","washerwoman"],"marked":"p4"},{"characters":["chef","empath","fortuneteller","investigator","librarian","mayor","monk","ravenkeeper","slayer","soldier","undertaker","virgin","washerwoman"],"marked":"p5"}],"type":"WasherwomanLearns","washerwoman":"p1"},"rule":"TB-DRUNK-FALSE-INFO","visibility":"storyteller"},"kind":"decision","seq":3}
+]
+}

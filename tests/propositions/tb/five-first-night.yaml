@@ -1,0 +1,565 @@
+# five-first-night.json: five players at seats 1 to 5, cut after 4 log entries (seq 0 to 3), so the state
+# version is 4 and the present is the moment after entry 3. The log holds one event, the Dusk of night 1
+# (seq 2); its last entry is a decision still pending (seq 3). Nobody has died and nothing has changed:
+#
+#   p1  drunk    Outsider   Good  alive  (the setup's drunk record: thinks they are the washerwoman)
+#   p2  saint    Outsider   Good  alive
+#   p3  imp      Demon      Evil  alive
+#   p4  baron    Minion     Evil  alive
+#   p5  soldier  Townsfolk  Good  alive
+
+id: prop.tb.five-first-night.present
+title: 'Trouble Brewing, five players, four entries into the first night: everyone is alive'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand, without reading or running the adapter or the evaluator, from the recording
+    tests/propositions/tb/recordings/five-first-night.json, specs/phase2/integration-contract.md §7 (the
+    present is the moment after the last entry, entry stateVersion - 1; an entry at or above stateVersion
+    has not been reached; any earlier entry, and dawn N and dusk N for every N, "including a day or night
+    that has not begun", are history the context does not hold; perceived character is not held and "the
+    view's own note of what a player thinks they are is not read"; apparent life is not held),
+    specs/phase2/proposition-language.md §2.1, §4, §5.2 to §5.7, §6 and §7, and specs/phase2/testing.md
+    ("Fixtures about a recorded game"). The present was derived from the setup (p1 drunk, p2 saint, p3 imp,
+    p4 baron, p5 soldier; the drunk record says p1 thinks they are the washerwoman, which common.rs and
+    drunk.rs say is "only what they think they are", their character being the Drunk) and the log, whose
+    only event is Dusk of night 1 at seq 2: no Died, and no event that changes a character or an alignment.
+    Character types are those of GEN-TYPE-TB-CHARACTERS and starting alignments those of
+    GEN-TYPE-STARTING-ALIGNMENT (specs/ruleset-registry/rules/general/character-types.yaml), which says
+    outright that the Drunk starts good because the Drunk is an Outsider. The log has 4 entries, so the
+    state version is 4.
+assumptions:
+  - >-
+    A player with no Died event in the log is alive, and a player's character and alignment are the
+    setup's when no event says they changed. The log is the game's whole history.
+  - >-
+    Alignment has not changed because no event says so: each player has the starting alignment of their
+    setup character.
+  - >-
+    A character is named in a proposition by the ruleset's own id, as the recording writes it (drunk,
+    washerwoman, saint, baron, soldier, imp).
+  - >-
+    The present is the moment after entry 3 although that entry is a pending decision and not an event:
+    §7 defines the present by the last entry of the log, whatever its kind.
+game: recordings/five-first-night.json
+cases:
+
+  # --- Everyone is alive --------------------------------------------------------------------------------------
+
+  - name: everyone-is-alive
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'every player x among all players satisfies (x is actually alive now)'
+        zh: '所有玩家 中每一名玩家 x 都满足 (x 当前实际存活)'
+
+  - name: five-players-are-alive
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 5 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  - name: somebody-is-dead
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The dead are the empty set: max over it is UNDEFINED with EMPTY_AGGREGATE (§5.4), not 0 and not false.
+  - name: the-highest-dead-seat
+    proposition:
+      op: compare
+      cmp: ge
+      left:
+        op: max
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: z }, basis: actual, at: now } }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 0 }
+    expect: { verdict: UNDEFINED, issues: [{ code: EMPTY_AGGREGATE, kind: UNDEFINED }], absorbed: [] }
+
+  # count of the empty set is 0.
+  - name: nobody-is-dead-by-count
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: now } }
+      right: { op: int, value: 0 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- The Drunk: actual character against what they think they are ------------------------------------------
+
+  # p1's actual character is the Drunk.
+  - name: p1-is-the-drunk
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: character, id: drunk }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Washerwoman is what p1 thinks they are, not their actual character.
+  - name: p1-is-actually-the-washerwoman
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: character, id: washerwoman }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The actual type follows the actual character: the Drunk is an Outsider.
+  - name: p1-is-an-outsider
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: characterType, value: Outsider }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  - name: p1-is-actually-a-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The recording's setup says p1 thinks they are the Washerwoman, and the context still does not hold the
+  # perceived character (G6; the view's own note is not read): UNKNOWN, not TRUE.
+  - name: what-the-drunk-thinks-they-are-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+      right: { op: character, id: washerwoman }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+      rendering:
+        en: '(the perceived character of player p1 now) = the character washerwoman'
+        zh: '(玩家 p1 当前的自己以为的角色) = 角色 washerwoman'
+
+  # Nor is it answered with the actual character: "p1 thinks they are the Drunk" is UNKNOWN, not TRUE.
+  - name: the-perceived-character-is-not-the-actual-one
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+      right: { op: character, id: drunk }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # "p1 thinks they are a Townsfolk": the perceived type follows the perceived character, which is missing.
+  - name: the-perceived-type-of-the-drunk-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+      right: { op: characterType, value: Townsfolk }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+      absorbed: []
+
+  # "Somebody misperceives their character": the comparison is UNKNOWN for each of the five, one issue per
+  # player, and no operand is TRUE.
+  - name: somebody-misperceives-their-character
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: ne
+        left: { op: characterOf, player: { op: var, name: x }, basis: perceived, at: now }
+        right: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p2, aspect: perceivedCharacter, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p3, aspect: perceivedCharacter, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p4, aspect: perceivedCharacter, at: now }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: perceivedCharacter, at: now }
+      absorbed: []
+
+  # --- Types and alignments -----------------------------------------------------------------------------------
+
+  # One player of each of the four types: p5 Townsfolk, p2 Outsider, p4 Minion, p3 Demon.
+  - name: one-player-of-each-type
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: characterType, value: Townsfolk }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: now }
+          right: { op: characterType, value: Outsider }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+          right: { op: characterType, value: Demon }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Baron is a Minion, not a Demon.
+  - name: p4-is-a-demon
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The Outsiders are p1 (drunk) and p2 (saint).
+  - name: two-outsiders
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Outsider }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The only Townsfolk is p5: p1 is the Drunk, not the Washerwoman.
+  - name: two-townsfolk
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Townsfolk }
+      right: { op: int, value: 2 }
+    expect: { verdict: "FALSE", absorbed: [] }
+
+  # The Drunk starts good (GEN-TYPE-STARTING-ALIGNMENT).
+  - name: the-drunk-is-good
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+      right: { op: alignment, value: Good }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Good: p1, p2, p5. Evil: p3, p4.
+  - name: three-good-and-two-evil
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left:
+            op: count
+            of:
+              op: filter
+              var: a
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: a }, basis: actual, at: now }
+                right: { op: alignment, value: Good }
+          right: { op: int, value: 3 }
+        - op: compare
+          cmp: eq
+          left:
+            op: count
+            of:
+              op: filter
+              var: b
+              in: { op: allPlayers }
+              where:
+                op: compare
+                cmp: eq
+                left: { op: alignmentOf, player: { op: var, name: b }, basis: actual, at: now }
+                right: { op: alignment, value: Evil }
+          right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Every evil player is a Minion or a Demon here: p3 (Demon) and p4 (Minion).
+  - name: every-evil-player-is-a-minion-or-a-demon
+    proposition:
+      op: forAll
+      var: x
+      in:
+        op: filter
+        var: e
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: e }, basis: actual, at: now }
+          right: { op: alignment, value: Evil }
+      where:
+        op: or
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Minion }
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- Seats --------------------------------------------------------------------------------------------------
+
+  # The Demon p3 and the Minion p4 sit next to each other: a Demon d and a Minion m at distance 1 exist.
+  - name: a-minion-sits-next-to-a-demon
+    proposition:
+      op: exists
+      var: d
+      in: { op: allPlayers }
+      where:
+        op: and
+        of:
+          - op: compare
+            cmp: eq
+            left: { op: typeOf, player: { op: var, name: d }, basis: actual, at: now }
+            right: { op: characterType, value: Demon }
+          - op: exists
+            var: m
+            in: { op: allPlayers }
+            where:
+              op: and
+              of:
+                - op: compare
+                  cmp: eq
+                  left: { op: typeOf, player: { op: var, name: m }, basis: actual, at: now }
+                  right: { op: characterType, value: Minion }
+                - op: compare
+                  cmp: eq
+                  left: { op: seatDistance, a: { op: var, name: d }, b: { op: var, name: m } }
+                  right: { op: int, value: 1 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # The Outsiders p1 and p2 are neighbours; the Demon p3 is two seats from p1 and from p5 (positions 2 and 4).
+  - name: the-demon-is-two-seats-from-p1-and-from-p5
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: player, id: p3 }, b: { op: player, id: p1 } }
+          right: { op: int, value: 2 }
+        - op: compare
+          cmp: eq
+          left: { op: seatDistance, a: { op: player, id: p3 }, b: { op: player, id: p5 } }
+          right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # Seats 1 to 5, everyone alive: the sum is 15.
+  - name: the-seats-of-the-living-sum-to-15
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in:
+          op: filter
+          var: z
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: z }, basis: actual, at: now }
+        of: { op: seatOf, player: { op: var, name: x } }
+      right: { op: int, value: 15 }
+    expect: { verdict: "TRUE", absorbed: [] }
+
+  # --- Moments, with a state version of 4 ---------------------------------------------------------------------
+
+  # Entry 3 is stateVersion - 1: the present.
+  - name: the-last-entry-is-the-present
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 3 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { entry: 3 }, entry: 3 }]
+      rendering: { en: 'player p1 is actually alive as of log entry 3', zh: '玩家 p1 截至日志条目 3 时实际存活' }
+
+  # Entry 4 is at the state version: not reached. In the other recordings entry 4 is early history; here
+  # the log stops before it.
+  - name: entry-4-is-not-reached
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 4 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 4 } }]
+      absorbed: []
+      moments: []
+
+  # Entry 2 is the Dusk of night 1, one before the last: history the context does not hold.
+  - name: entry-2-is-not-held
+    proposition: { op: alive, player: { op: player, id: p1 }, basis: actual, at: { entry: 2 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 2 } }]
+      absorbed: []
+      moments: []
+
+  - name: entry-0-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: actual, at: { entry: 0 } }
+      right: { op: character, id: imp }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { entry: 0 } }], absorbed: [] }
+
+  # Night 1 has begun (Dusk, seq 2), and dusk 1 is still not held: the context does not place moments among
+  # days and nights.
+  - name: dusk-1-is-not-held
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { dusk: 1 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dusk: 1 } }]
+      absorbed: []
+      rendering: { en: 'player p3 is actually alive at the dusk of night 1', zh: '玩家 p3 第 1 夜黄昏时实际存活' }
+
+  # Day 1 has not begun. §7: history the context does not hold, "including a day or night that has not
+  # begun": UNKNOWN with HISTORY_UNAVAILABLE, not UNDEFINED with MOMENT_NOT_REACHED.
+  - name: dawn-1-has-not-begun-and-is-not-held
+    proposition: { op: alive, player: { op: player, id: p3 }, basis: actual, at: { dawn: 1 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 1 } }]
+      absorbed: []
+      moments: []
+
+  - name: a-far-dawn-is-not-held
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: { dawn: 7 } }
+      right: { op: alignment, value: Evil }
+    expect: { verdict: UNKNOWN, issues: [{ code: HISTORY_UNAVAILABLE, kind: UNKNOWN, at: { dawn: 7 } }], absorbed: [] }
+
+  # --- Kleene, and refusals ----------------------------------------------------------------------------------
+
+  # TRUE or UNKNOWN is TRUE: p1 is actually the Drunk. The perceived lookup is absorbed.
+  - name: p1-is-the-drunk-or-thinks-they-are-the-washerwoman
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+          right: { op: character, id: drunk }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+          right: { op: character, id: washerwoman }
+    expect:
+      verdict: "TRUE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+
+  # FALSE and UNKNOWN is FALSE: p1 is not actually the Washerwoman.
+  - name: p1-is-the-washerwoman-and-thinks-so
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p1 }, basis: actual, at: now }
+          right: { op: character, id: washerwoman }
+        - op: compare
+          cmp: eq
+          left: { op: characterOf, player: { op: player, id: p1 }, basis: perceived, at: now }
+          right: { op: character, id: washerwoman }
+    expect:
+      verdict: "FALSE"
+      absorbed: [{ code: MISSING_FACT, kind: UNKNOWN, player: p1, aspect: perceivedCharacter, at: now }]
+
+  # TRUE and UNDEFINED is UNDEFINED: everyone is alive now, and entry 4 has not been reached.
+  - name: alive-now-and-at-an-entry-not-reached
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p2 }, basis: actual, at: { entry: 4 } }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MOMENT_NOT_REACHED, kind: UNDEFINED, at: { entry: 4 } }]
+      absorbed: []
+
+  # A decision about what the Washerwoman learns is pending at seq 3. It is not a determination of the
+  # context's vocabulary: a registered lookup is refused, not DECISION_REQUIRED.
+  - name: registered-character-names-no-determination
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: { registered: { for: washerwoman-n1 } } }
+      right: { op: character, id: saint }
+    expect: { invalid: [UNKNOWN_DETERMINATION] }
+
+  # The config has p1 to p5.
+  - name: an-unknown-player
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: seatOf, player: { op: player, id: p6 } }
+      right: { op: int, value: 6 }
+    expect: { invalid: [UNKNOWN_PLAYER] }
+
+  # The Beggar is one of the script's Travellers (GEN-TYPE-TB-CHARACTERS): not in the vocabulary.
+  - name: a-traveller-is-not-in-the-vocabulary
+    proposition:
+      op: exists
+      var: x
+      in: { op: allPlayers }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: characterOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: character, id: beggar }
+    expect: { invalid: [UNKNOWN_CHARACTER] }

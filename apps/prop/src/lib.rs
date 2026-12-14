@@ -1,10 +1,12 @@
 //! `cargo prop`: the test and command-line interface of Phase II. It runs the
 //! evaluation fixtures, scores a mapper on the mapping benchmark, and
-//! evaluates one proposition against one scenario from the terminal. It holds
+//! evaluates one proposition against one scenario or one recorded game from
+//! the terminal. It holds
 //! no semantics of its own: those are `clocktower-propositions`.
 
 pub mod bench;
 pub mod fixtures;
+pub mod world;
 
 use clocktower_propositions::{Evaluation, Issue, Language, Trace, Verdict};
 use std::fmt::Write as _;

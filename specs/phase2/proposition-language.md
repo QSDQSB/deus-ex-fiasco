@@ -98,7 +98,7 @@ What a player has claimed is not a basis in this version. A claim is a social ev
 | `"now"` | The snapshot the proposition is evaluated against |
 | `{ "dawn": N }` | The state just after the log entry at which day N began, N ≥ 1 |
 | `{ "dusk": N }` | The state just after the log entry at which night N began, N ≥ 1 |
-| `{ "entry": S }` | The state just after entry S of the game's log |
+| `{ "entry": S }` | The state just after entry S of the game's log; entries are numbered from 0, and an S that is not a non-negative integer is not a tree of the language (`MALFORMED`) |
 
 `dawn` and `dusk` are resolved by the context on the branch of the snapshot being evaluated, and the result records the log entry each resolved to (§6). Each names one entry and nothing after it: what is announced or decided after day N begins is not part of `dawn` N, and the end of a day is not the `dusk` of the next night. `entry` is the exact form: a log position never repeats, on any branch. It may name a point in the middle of a resolution, where the game never rested; a context that cannot say what held there answers that it does not hold that history (§5.2).
 
