@@ -263,8 +263,45 @@
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
     - Whether a Drunk shown their own character may be shown another Townsfolk is TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING); until it is settled the engine refuses it.
   # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. The Librarian's, Investigator's and Washerwoman's pairs are limited by D108, which supersedes D99 (forbidden, above); no other TB information answer can express a belief outside the Townsfolk form.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-refused,
+      -librarian-own-seat-with-outsider-refused,
+      -investigator-own-seat-with-minion-refused,
+      -ravenkeeper-self-shown-only-as-townsfolk, -ravenkeeper-self-not-shown-drunk
+      and tb.override.character-drunk-thinks-changed-only (the six gating
+      fixtures), and of the non-gating
+      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused, against
+      en-inferred-drunk drunk.3 with zh-wiki-drunk 规则细节 second bullet (read in
+      the pinned text), D99, D101, D104, D108 and specs/yes-but-dont.md. Required
+      and forbidden (not a Townsfolk): the Drunk-Ravenkeeper choosing themself is
+      refused the Imp, Scarlet Woman, Saint and Drunk and accepted the
+      Ravenkeeper, belief unchanged. Forbidden (alignment): no answer expresses
+      it; the Imp refusal is the nearest case. Forbidden (D108): the
+      Drunk-Librarian and Drunk-Investigator are offered p2 to p6 and never
+      their own seat, and refused it marked or WRONG with true information; the
+      Drunk-Washerwoman is refused their own seat marked or WRONG beside a
+      Townsfolk ("you or 2 is the Soldier", true), the case D99 allowed and D108
+      forbids, and a pair without them is accepted. That the Drunk-Washerwoman
+      is not offered their own seat is asserted in
+      tb.washerwoman-ybd-drunk-thinks-washerwoman-not-in-pair, which does not
+      list this rule. Permitted (D101): the thinks-only override is
+      CharacterOverridden from drunk to drunk, then ShowChange and ChangeShown
+      citing GEN-ALIGN-LEARNS-CHANGE, and night 2 wakes p1 as the Monk. The
+      Ravenkeeper restriction in permitted, and interaction 2, rest only on the
+      non-gating other-townsfolk fixture: it lists
+      TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING), so if that fixture
+      fails, the build still passes. Interaction 1 (a real change of character is
+      the general rule's) is a scoping line: it is shown only by ShowChange
+      citing GEN-ALIGN-LEARNS-CHANGE. Stale but not wrong: the Librarian and
+      Investigator fixtures quote D99's superseded wording; their expectations
+      follow from D108 as well. The forbidden D108 line is a house rule (and D99
+      before it): a human should review it before release (D13). Unbuilt: no
+      shell, so the fixtures were not run.
 
 - id: TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
   ruleset: tb
