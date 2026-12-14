@@ -34,7 +34,7 @@ Success: the owner runs a whole real Trouble Brewing game from the grimoire with
 
 - The core crates stay `no_std` and gain no dependency on the interface (CLAUDE.md, architecture §2). The interface talks to the engine only through `crates/runtime` (`Playable`, `Session`), as `cargo play` does.
 - No new dependency for what the standard library does in a few lines; the page is plain HTML, CSS and JavaScript with no build step.
-- Look: the dashboard's design language (D39): near-black ground, brass accent, Playfair Display titles, Barlow interface text. The clock emblem is the logo. Nothing is copied from clocktower.online or the publisher beyond the character icons of D49; the town-square arrangement (a circle of tokens with reminders) is the genre's common layout.
+- Look: the dashboard's design language (D39): near-black ground, brass accent, Playfair Display titles, Barlow interface text. The clock emblem is the logo. Redesigned 2026-12-13 at the owner's request for an immersive Gothic atmosphere (the owner chose "moonlit square" over a clock-face dial): the square sits in a night sky with a moon, drifting fog and a silhouette of roofs and a clocktower, all CSS and inline SVG; on a day phase the sky turns a dim dusk and the moon a low sun. Tokens are parchment discs, each with a brass seat-number plaque. The palette stays dim for a dark room, and brass is still the one accent. Nothing is copied from clocktower.online or the publisher beyond the character icons of D49; the town-square arrangement (a circle of tokens with reminders) is the genre's common layout.
 - Every text the grimoire shows exists in English and Chinese in one catalogue, keyed by id; a missing language fails the build (D31).
 
 ## Approaches considered
@@ -58,7 +58,7 @@ Success: the owner runs a whole real Trouble Brewing game from the grimoire with
 └─────────────────────────────────────────────────────┴──────────────────────────────┘
 ```
 
-- **Town square (left).** One token per seat, clockwise in seat order: the character icon (D49), a ring in the alignment colour, the seat number (and name, once set), the character name in the current language. Dead players: greyed icon and shroud; an unspent dead vote is shown as a vote token. The centre shows the phase (Setup, Night n, Day n), alive count, and votes needed to execute.
+- **Town square (left).** One token per seat, clockwise in seat order: the character icon (D49), a ring in the alignment colour, the seat number (and name, once set), the character name in the current language. Dead players: greyed icon and shroud; an unspent dead vote is shown as a vote token. The centre shows the phase (Setup, Night n, Day n), the player on the block and the winner. A stat bar in the header shows alive / players, how many can vote (the living, plus the dead whose vote token is unspent; shown only when the view lists every player's statuses), votes needed to execute, and how many characters of each type are in play. Below 820 px wide the square stacks above the decision and the log.
 - **Now (right, top).** The pending decision, in words from the catalogue, with what kind of act it is (Storyteller decides, a player acts, confirm it was shown, phase). When several decisions are pending, they are listed and one is chosen.
 - **Log (right, below).** What each answer caused, newest first, in words, each event with its rule ids in small type (every outcome is traceable). Left branches (after a "go back") are visible, marked as left. Every entry belongs to one of three channels (owner), each with its own mark and colour, and the log can show all of them or any one:
   - **Public info 公开信息**: what the whole table saw or heard: announcements at dawn (a death, nobody died), nominations, votes and their count, executions and their announcement, a public Slayer shot and its result, the win.
@@ -79,9 +79,11 @@ Success: the owner runs a whole real Trouble Brewing game from the grimoire with
   - A Slayer shot has no prompt of its own (`SlayerAnswer::SlayerShot`; D77, D81: anyone may claim one at any time of day, answering whichever day decision is pending). During a day the page always offers a "Claim a Slayer shot" act (shooter, target: any players) and sends it as the answer to the pending decision; the engine accepts or refuses it, and a refusal is shown with its reason. The page holds no rule about when a shot is allowed.
 - The interface holds no rule of its own: what a prompt offers is exactly what it shows. For prompts whose shape is not yet known to the interface, it shows the prompt and a raw JSON answer box as a fallback, so the engine is never blocked by the interface.
 
-### Arrows for targeted abilities (owner)
+### Arrows for targeted abilities (owner; replaced by reminder tokens, D103)
 
-When a player's ability targets players (Poisoner, Monk, Imp, Fortune Teller's two, Slayer, Ravenkeeper, Butler's master) or a nomination is made, an animated arrow is drawn from the actor's token to each target. While choosing, hovering a highlighted token previews the arrow; on Confirm it animates fully. A night's arrows stay faintly visible until dawn, a day's until dusk, so the owner can see who acted on whom. Arrows are drawn from the committed events (the chooser and target fields), never from the interface's own idea of who acted.
+*Superseded by D103:* the owner found the lines uninformative, so the page draws no arrows. Each committed choice of the phase is a reminder token on its target, carrying the actor's character icon (Attacked, Chosen, Shot at, Nominated; the nominator shows Has nominated). A choice whose effect already shows as a status caused by the same player (Poisoned, Safe, Master) is not repeated. Information given is placed where a Storyteller would place it: for one-of-two information (Washerwoman, Librarian, Investigator) the shown character's reminder goes on the marked player and Wrong on the other, both with the informer's icon; the Demon's bluffs are three character tokens on the Demon; a number or yes / no is a large value on the recipient's token. Reminders fan out on the side of the seat facing the centre; brass rings mark the actual state, blue rings information given, grey rings choices, and dashed rings the owner's notes. When the square is too small for captions, the discs stand alone and their words show on hover.
+
+The original call: when a player's ability targets players (Poisoner, Monk, Imp, Fortune Teller's two, Slayer, Ravenkeeper, Butler's master) or a nomination is made, an animated arrow is drawn from the actor's token to each target. While choosing, hovering a highlighted token previews the arrow; on Confirm it animates fully. A night's arrows stay faintly visible until dawn, a day's until dusk, so the owner can see who acted on whom. Arrows are drawn from the committed events (the chooser and target fields), never from the interface's own idea of who acted.
 
 ### Status tokens 状态 (owner)
 
@@ -125,7 +127,7 @@ Players are numbered by default: a game of N players has seats 1 to N, named "1"
 - Bring the interface forward for Trouble Brewing now.
 - Layout: town square left, current decision and log right (from the replay mockup).
 - Approach A: a local program serves the page.
-- Animated arrows for targeted abilities.
+- Animated arrows for targeted abilities (replaced by reminder tokens, D103).
 - Status tokens 状态, with the icon of the causing character.
 - Engine tokens and the owner's notes, kept separate; notes shown as tokens.
 - Players numbered by default; names later.

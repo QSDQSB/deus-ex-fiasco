@@ -172,6 +172,7 @@ fn every_section_the_page_reads_exists() {
         "errors",
         "overrides",
         "teams",
+        "reminders",
     ] {
         assert!(
             catalogue[section]

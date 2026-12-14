@@ -18,6 +18,7 @@ ui:
   player_named: { en: "{name} ({seat})", zh: "{name}（{seat}号）" }
   alive: { en: "alive", zh: "人存活" }
   votes_needed: { en: "votes to execute", zh: "票可处决" }
+  can_vote: { en: "can vote", zh: "人可投票" }
   block: { en: "On the block: {player} ({votes} votes)", zh: "待处决：{player}（{votes}票）" }
   on_block: { en: "{votes} votes", zh: "{votes}票" }
   dead: { en: "Dead", zh: "已死亡" }
@@ -85,6 +86,16 @@ teams:
   outsider: { en: "Outsiders", zh: "外来者" }
   minion: { en: "Minions", zh: "爪牙" }
   demon: { en: "Demon", zh: "恶魔" }
+
+# Reminder tokens the page places beside a player, as on a physical grimoire.
+reminders:
+  Attacked: { en: "Attacked", zh: "被袭击" }
+  Chosen: { en: "Chosen", zh: "被选择" }
+  Shot: { en: "Shot at", zh: "被射击" }
+  Nominee: { en: "Nominated", zh: "被提名" }
+  Nominator: { en: "Has nominated", zh: "已提名" }
+  Wrong: { en: "Wrong", zh: "错误" }
+  Bluff: { en: "Bluff", zh: "伪装" }
 
 channels:
   public: { en: "Public", zh: "公开信息" }
