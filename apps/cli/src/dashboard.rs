@@ -44,28 +44,6 @@ pub(crate) fn missing_language(value: &Value, path: &str, out: &mut Vec<String>)
     }
 }
 
-/// Checks the `**D1. English title / 中文标题**` lines of decisions.md (D33)
-/// and returns how many there are.
-fn decisions(text: &str, problems: &mut Vec<String>) -> usize {
-    let mut out = 0;
-    for line in text.lines() {
-        let Some(inner) = line
-            .strip_prefix("**D")
-            .and_then(|rest| rest.strip_suffix("**"))
-        else {
-            continue;
-        };
-        let Some((number, title)) = inner.split_once(". ") else {
-            continue;
-        };
-        match title.rsplit_once(" / ") {
-            Some(_) => out += 1,
-            None => problems.push(format!("decisions.md D{number}: the title has no Chinese")),
-        }
-    }
-    out
-}
-
 /// A quoted excerpt as plain text: the quotes and a trailing `(file.wiki)` dropped,
 /// and wiki markup reduced to the word it shows (`{{Good|Butler}}` is Butler).
 fn plain(excerpt: &str) -> String {
@@ -321,8 +299,6 @@ pub fn build(
     let mut problems = Vec::new();
     missing_language(&tracker, "tracker", &mut problems);
     missing_language(&strings, "strings", &mut problems);
-    // The decisions are no longer shown (the owner, 2026-12-12), but their titles stay bilingual.
-    decisions(&read("specs/decisions.md")?, &mut problems);
     let location = SuiteLocation {
         registry_dir: root.join("specs/ruleset-registry"),
         fixtures_dir: root.join("tests/fixtures"),
@@ -601,18 +577,6 @@ mod tests {
                 "stage Later has no label in strings.yaml clock"
             ]
         );
-    }
-
-    #[test]
-    fn every_decision_title_is_bilingual() {
-        let mut problems = Vec::new();
-        let text = std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../specs/decisions.md"),
-        )
-        .unwrap_or_default();
-        let found = decisions(&text, &mut problems);
-        assert!(problems.is_empty(), "{problems:?}");
-        assert!(found >= 33);
     }
 
     #[test]

@@ -1,0 +1,122 @@
+id: tb.storyteller.override-life-night-death-announced-with-imp-kill
+title: A player killed by override during night 2 is announced at dawn together with the player the Imp then kills
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-LIFE, GEN-OVERRIDE-ACT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from GEN-OVERRIDE-SET-LIFE
+    (house rule on D37, D38, D93: "A death during a night is announced at dawn
+    with that night's other deaths (GEN-PHASE-DAWN-ANNOUNCE)"),
+    GEN-OVERRIDE-ACT ("Every decision pending before it is withdrawn, and the
+    engine asks again from the changed state"), GEN-PHASE-DAWN-ANNOUNCE ("Each
+    player who died during the night is announced as dead ... at dawn"),
+    TB-IMP-KILLS and the vocabulary; no implementation code was read and the
+    engine was not run. This covers the point the rule review listed as not
+    checked: an override death announced at dawn together with another death
+    that night. Five players (3/0/1/1, D75): p1 Soldier, p2 Virgin, p3 Mayor,
+    p4 Scarlet Woman, p5 Imp. Night 1: nobody acts. Day 1: no nomination.
+    Night 2: with the Imp's choice pending, the Storyteller kills p1 by
+    override: Died citing no rule; p1 is not the Demon, four remain alive, and
+    the Soldier has no effect to end, so nothing follows; the Imp's choice is
+    asked again. The Imp kills p2, alive and unprotected (TB-IMP-KILLS). At
+    dawn both deaths are announced; three are alive, no win.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Nights 1 and 2 as in tb.override.life-imp-killed-four-alive-good-wins; Died of the Imp's kill and the DeathAnnounced events are matched without their rules.
+  - The Imp's choice asked again lists every player in seat order, the dead p1 included, as in tb.override.life-poisoner-killed-at-night-announced-at-dawn.
+  - "No source fixes the order of several DeathAnnounced at one dawn. This case is built so that the order of the deaths and the seat order agree (p1 died first and sits first), and the fixture expects p1 then p2. An implementation that announces in any other order would fail it; if so, that order question should be recorded rather than the expectation changed."
+  - "The Mayor's rules do not apply: the Mayor is not attacked, and day 2 has not ended."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: virgin, p3: mayor, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: p1 dies by override; nothing follows, and the Imp's choice is asked again.
+    override:
+      reason: The Storyteller rules that p1 dies tonight.
+      change: { type: SetLife, player: p1, life: Dead }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Died, player: p1 }, rules: [] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: scarletwoman, life: Alive }
+          - { player: p5, character: imp, life: Alive }
+  - note: The Imp kills p2; dawn announces both deaths.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        alive: 3
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

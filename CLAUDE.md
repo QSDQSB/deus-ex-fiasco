@@ -32,6 +32,8 @@ This applies to counts and lists as much as to behaviour: how many characters a 
 
 Where the rules give the Storyteller a choice, the engine exposes the legal options and waits. It never chooses for them, even when one option looks obviously best, and even when only one option is legal: a forced choice is still a pending decision that the Storyteller confirms.
 
+The one narrowing is Yes But Don't (YBD, D104, `specs/yes-but-dont.md`): a choice the rules allow but that spoils the game is a recorded house rule, and the engine treats it as impossible. A session adds one only under D104's two tests.
+
 Where a rule depends on meaning or behaviour the engine cannot observe (whether a public statement was true, whether a player's behaviour broke a constraint), a human supplies that judgement as an adjudication and the engine applies the mechanical consequences. An adjudication supplies a missing premise. It is not permission to skip the other mechanical constraints that apply.
 
 ### The engine knows only what it was told
@@ -123,6 +125,10 @@ Work that exists only in a local worktree is lost when the worktree goes, and fi
 - Every session works on its own `claude/<short-name>` branch, pushes it and opens a pull request before it ends; a brief for a child session says so. Nothing is left only on this machine.
 - A session that merges a helper's (`isolation: "worktree"`) branch into its own then removes that helper's worktree and branch: `git worktree remove <path>` and `git branch -d <branch>`, both from the Agent tool result. `-d` refuses an unmerged branch; never force it.
 - A child session's own worktree goes when the session is archived, which the app does once its pull request merges ("Auto-archive after PR merge or close"). The coordinating session, which merges (D69), archives a worker it merged for if that is off.
+
+## Decisions across parallel sessions
+
+A new decision gets a named id (`D-rule-…`, `D-arch-…`, `D-proc-…`), never the next number, so parallel branches cannot collide; D1 to D108 keep theirs. A decision that changes an earlier one says `Supersedes:` or `Refines:` it, and a rule decision lists the rules it changes; the build checks the ids, the links and the verified rules they touch, and `cargo next` lists the fixtures a supersession left stale. Several coordinating sessions are allowed but take independent work and send each other a short note of what they take (D-proc-several-coordinators); before landing, each merges `origin/main` and reads the decisions that arrived: a clean Git merge says nothing about whether two rulings agree. The format is in the header of `specs/decisions.md`.
 
 ## Working on rules
 

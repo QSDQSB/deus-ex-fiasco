@@ -1,0 +1,95 @@
+id: tb.librarian-ybd-poisoned-not-in-pair
+title: A poisoned Librarian is never shown themself, neither as the player marked OUTSIDER nor as WRONG
+ruleset: tb
+rules: [TB-LIBRARIAN-YBD-NOT-IN-PAIR, TB-LIBRARIAN-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.librarian-poisoned-shown-true: six players (3/1/1/1, D75), p1
+    Librarian, p2 Soldier, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp; dusk
+    (D70), no Minion or Demon info at six; 投毒者 then 图书管理员
+    (zh-wiki-night-order, D26). The Poisoner chooses p1, who is poisoned.
+    TB-LIBRARIAN-MALFUNCTION alone would allow any wrong players
+    (en-inferred-librarian librarian.2, "may learn the wrong players"), the
+    Librarian's own player included. D108 (the owner, 2026-12-13, a YBD under
+    D104): the holder is never one of the two players shown, "whether or not
+    they are drunk or poisoned"; TB-LIBRARIAN-YBD-NOT-IN-PAIR, timing "sober
+    and healthy, drunk or poisoned", forbidden, refused with INVALID_INPUT. So
+    refused: the true Outsider p3 as the Saint with p1 WRONG; p1 marked as the
+    Saint with p3 WRONG. Accepted: p3 as the Saint with p2 WRONG (true
+    information, TB-LIBRARIAN-MALFUNCTION permitted "or true information").
+    Nothing else acts on night 1 here, so dawn follows, nobody dead. The
+    options offered (D104, "never offered"): any player may be marked
+    OUTSIDER, since the poisoned Librarian may be shown "the wrong players
+    (players who do not have the Librarian's reminder tokens)"
+    (TB-LIBRARIAN-MALFUNCTION), except p1 (D108); each leaves at least two
+    other players for WRONG. So p2 to p6, and zero is offered
+    (TB-LIBRARIAN-MALFUNCTION-ZERO).
+assumptions:
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
+  - The Poisoner's and the dawn and day-1 events and decisions are as in tb.librarian-poisoned-shown-true.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: soldier, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - note: The Poisoner poisons the Librarian.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p1 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p1, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }, { marked: p6 }]
+            zero: true
+  - note: The true Outsider with the Librarian as WRONG (D108).
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p1, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Librarian as the player marked OUTSIDER (D108).
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p1, wrong: p3, character: saint } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint and the Soldier; then dawn.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p2, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p2, character: saint } }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }

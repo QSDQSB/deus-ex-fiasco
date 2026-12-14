@@ -258,43 +258,50 @@
   forbidden:
     - Telling a Drunk whose alignment has not changed that it has. No Trouble Brewing answer can express this; the only delivery of a player's own alignment is ShowChange, which follows an override of their character or alignment and shows their actual alignment, which the engine sets and the Storyteller only confirms (GEN-ALIGN-LEARNS-CHANGE).
     - Telling the Drunk anything that would have them think they are not a Townsfolk character.
-    - "Offering the Drunk, who thinks they are the Librarian or Investigator, a pair of players that includes their own seat, marked or not, with a character that is not a Townsfolk, true information included (house rule D99, Yes But Don't, the owner, 2026-12-13): the engine leaves it out of the options and refuses it as an answer. The Washerwoman, whose character is a Townsfolk, is unaffected."
+    - "Offering the Drunk, who thinks they are the Librarian, Investigator or Washerwoman, a pair of players that includes their own seat, marked or WRONG, with any character, true information included (house rule D108, Yes But Don't, the owner, 2026-12-13; TB-INVESTIGATOR-YBD-NOT-IN-PAIR, TB-LIBRARIAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-YBD-NOT-IN-PAIR): the engine leaves it out of the options and refuses it as an answer. D108 supersedes in scope D99, which forbade only their own seat beside a character that is not a Townsfolk and left the Washerwoman's own seat beside a Townsfolk allowed."
   interactions:
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
     - Whether a Drunk shown their own character may be shown another Townsfolk is TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING); until it is settled the engine refuses it.
-  # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. The Librarian's and Investigator's pairs are limited by D99 (forbidden, above); no other TB information answer can express a belief outside the Townsfolk form.
+  # Implementer's note (2026-12-13): only where the Drunk's information is their own character (the Ravenkeeper choosing themself): the one option is the Townsfolk they think they are, as the tips of en-wiki-drunk and zh-wiki-drunk say (the zh tip, "不论说其他什么答案，他都会意识到自己其实是个酒鬼"). Whether another Townsfolk may be shown there (telling them they became it) is open for the owner; the engine refuses it until then. The Librarian's, Investigator's and Washerwoman's pairs are limited by D108, which supersedes D99 (forbidden, above); no other TB information answer can express a belief outside the Townsfolk form.
   status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
   review:
     by: agent
     reviewer: rule-reviewer
     basis: >-
-      Read every step of tb.drunk.belief-scope-librarian-own-seat-with-outsider-refused,
-      tb.drunk.belief-scope-investigator-own-seat-with-minion-refused,
-      tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-accepted,
-      tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk,
-      tb.drunk.belief-scope-ravenkeeper-self-not-shown-drunk,
-      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused and
-      tb.override.character-drunk-thinks-changed-only, and compared them with
-      en-inferred-drunk drunk.3 and zh-wiki-drunk 规则细节 second bullet
-      ("需要让他持续认为自己是满足自己当前角色“认知范围”内的角色"; "无法欺骗一个未转变阵营的酒鬼说他的阵营发生了变化";
-      the 农夫 example), house rule D99 and D101. Each line is exercised: the
-      Drunk's belief is a Townsfolk in the view after every step; the
-      thinks-only override (Drunk to Drunk, `thinks: monk`, citing no rule,
-      ShowChange of the Monk and Good, then woken as the Monk on night 2) is
-      accepted and the same belief refused; the Drunk Ravenkeeper choosing
-      themself is offered only the Ravenkeeper, and the Imp, Scarlet Woman,
-      Saint and Drunk (non-Townsfolk) and the Empath and Soldier (the open
-      TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK) are refused; the Librarian's and
-      Investigator's options leave out the Drunk's own seat and true and false
-      pairs with it, marked or WRONG, are refused, while the Washerwoman's own
-      seat beside a Townsfolk is accepted. The alignment clause has no answer
-      that can express it; the only showing of a Drunk's alignment
-      (ShowChange) carries their actual alignment, Good, and the real-change
-      interaction is evidenced by tb.override.character-drunk-made-slayer-is-sober
-      and tb.override.character-drunk-thinks-then-not-drunk. D99 is a house
-      rule: a human should also review it before release (D13). Unbuilt: no
-      shell, so the fixtures were not run for this promotion.
+      Read every step of tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-refused,
+      -librarian-own-seat-with-outsider-refused,
+      -investigator-own-seat-with-minion-refused,
+      -ravenkeeper-self-shown-only-as-townsfolk, -ravenkeeper-self-not-shown-drunk
+      and tb.override.character-drunk-thinks-changed-only (the six gating
+      fixtures), and of the non-gating
+      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused, against
+      en-inferred-drunk drunk.3 with zh-wiki-drunk 规则细节 second bullet (read in
+      the pinned text), D99, D101, D104, D108 and specs/yes-but-dont.md. Required
+      and forbidden (not a Townsfolk): the Drunk-Ravenkeeper choosing themself is
+      refused the Imp, Scarlet Woman, Saint and Drunk and accepted the
+      Ravenkeeper, belief unchanged. Forbidden (alignment): no answer expresses
+      it; the Imp refusal is the nearest case. Forbidden (D108): the
+      Drunk-Librarian and Drunk-Investigator are offered p2 to p6 and never
+      their own seat, and refused it marked or WRONG with true information; the
+      Drunk-Washerwoman is refused their own seat marked or WRONG beside a
+      Townsfolk ("you or 2 is the Soldier", true), the case D99 allowed and D108
+      forbids, and a pair without them is accepted. That the Drunk-Washerwoman
+      is not offered their own seat is asserted in
+      tb.washerwoman-ybd-drunk-thinks-washerwoman-not-in-pair, which does not
+      list this rule. Permitted (D101): the thinks-only override is
+      CharacterOverridden from drunk to drunk, then ShowChange and ChangeShown
+      citing GEN-ALIGN-LEARNS-CHANGE, and night 2 wakes p1 as the Monk. The
+      Ravenkeeper restriction in permitted, and interaction 2, rest only on the
+      non-gating other-townsfolk fixture: it lists
+      TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK (UNRESOLVED_RULING), so if that fixture
+      fails, the build still passes. Interaction 1 (a real change of character is
+      the general rule's) is a scoping line: it is shown only by ShowChange
+      citing GEN-ALIGN-LEARNS-CHANGE. Stale but not wrong: the Librarian and
+      Investigator fixtures quote D99's superseded wording; their expectations
+      follow from D108 as well. The forbidden D108 line is a house rule (and D99
+      before it): a human should review it before release (D13). Unbuilt: no
+      shell, so the fixtures were not run.
 
 - id: TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
   ruleset: tb

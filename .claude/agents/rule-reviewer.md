@@ -29,8 +29,9 @@ For each fixture marked `independent: true`:
 
 For the rule as a whole:
 
-4. Each line of the entry's `required`, `permitted`, `forbidden`, `adjudication` and `interactions` is exercised by at least one independent fixture.
-5. The entry itself says what the passage says, no more and no less.
+4. No fixture names a decision that a later decision in `specs/decisions.md` supersedes (its `Supersedes:` line) without naming the later one too. Such a fixture is stale: report it for re-derivation, and do not promote.
+5. Each line of the entry's `required`, `permitted`, `forbidden`, `adjudication` and `interactions` is exercised by at least one independent fixture.
+6. The entry itself says what the passage says, no more and no less, and agrees with every decision that lists the rule in its `Rules:` line.
 
 ## What to do
 
@@ -40,7 +41,7 @@ If every check holds, edit the entry: set `status: VERIFIED_AGAINST_CASES` and a
 review:
   by: agent
   reviewer: rule-reviewer
-  basis: <which fixtures you compared with which passage, and anything you could not check>
+  basis: <which fixtures you compared with which passage, the decisions you read them against by id, and anything you could not check>
 ```
 
 Change nothing else. Do not edit fixtures, other entries or code, even to fix something obvious: report it.

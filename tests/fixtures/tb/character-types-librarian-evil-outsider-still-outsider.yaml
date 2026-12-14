@@ -1,0 +1,122 @@
+id: tb.character-types-librarian-evil-outsider-still-outsider
+title: Before night 1 the Saint is made evil; the Saint is still an Outsider, so the Librarian may be shown the Saint and may not be shown "0"
+ruleset: tb
+rules: [GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE, TB-LIBRARIAN-LEARNS, TB-LIBRARIAN-ZERO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, the vocabulary and existing fixtures (for format and
+    prompt shapes); no implementation code was read and the engine was not
+    run. GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE (en-wiki-states, Alignment and
+    Character, "Characters start as either good or evil, but their alignment
+    may change. Sometimes, a Townsfolk will be evil."; zh-wiki-important-details,
+    三、2; ruling under character-types.5): required, "a change of alignment
+    leaves it [the type] unchanged"; forbidden, "Deriving a player's type from
+    their alignment". The passage names a Townsfolk and a Demon; it is applied
+    here to an Outsider, as the entry's required line speaks of every
+    character type. Six players (3/1/1/1, D75), seats 1 to 6: p1 Librarian,
+    p2 Empath, p3 Saint, p4 Poisoner, p5 Mayor, p6 Imp, as in
+    tb.librarian-learns-the-outsider-in-play. Before the dusk of night 1 the
+    Storyteller makes p3 evil (GEN-OVERRIDE-SET-ALIGNMENT): AlignmentOverridden
+    citing no rule, then ShowChange and ChangeShown (GEN-ALIGN-LEARNS-CHANGE),
+    then CloseEyes again. Night 1 (zh-wiki-night-order, 首个夜晚; no Minion or
+    Demon info with six players): the Poisoner, then the Librarian, then the
+    Empath. The Poisoner chooses the Imp, which touches nobody here.
+    TB-LIBRARIAN-LEARNS (en-wiki-librarian, How to Run, "put the Librarian's
+    OUTSIDER reminder token by any Outsider character token"): the only
+    Outsider character is still p3's Saint, though p3 is evil, so p3 is the
+    one option, as the Saint. TB-LIBRARIAN-ZERO: an Outsider is in play, so
+    "0" may not be shown. Had the type been derived from the evil alignment,
+    no Outsider would be in play and "0" would be the only answer. Refused:
+    "0". Accepted: p3 marked OUTSIDER as the Saint, p6 WRONG.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - An override of alignment before the dusk of night 1 is accepted, shown, and then CloseEyes is asked again, as in tb.types-investigator-good-minion-still-minion.
+  - The Poisoner's decision is a PlayerAction citing TB-POISONER-CHOICE and its two events cite TB-POISONER-CHOICE and TB-POISONER-POISONS, as in tb.librarian-learns-the-outsider-in-play; its options are not asserted.
+  - The Librarian's decision is a StorytellerDecision, selected by its prompt type; its rule id and the rule ids of LibrarianShown are not asserted, as in tb.librarian-learns-the-outsider-in-play.
+  - "The Empath's prompt is listed by type and players only; its options are not asserted, because they depend on how the Empath counts the evil Saint, which is the Empath's rule and not this fixture's. (By alignment, p3 now evil and p1 good, the count would be 1.)"
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: librarian, p2: empath, p3: saint, p4: poisoner, p5: mayor, p6: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Saint turns evil and stays the Saint.
+    override:
+      reason: The Storyteller rules that p3 is evil.
+      change: { type: SetAlignment, player: p3, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p3, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p3, character: saint, alignment: Evil } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1, character: librarian, alignment: Good }
+          - { player: p2, character: empath, alignment: Good }
+          - { player: p3, character: saint, alignment: Evil }
+          - { player: p4, character: poisoner, alignment: Evil }
+          - { player: p5, character: mayor, alignment: Good }
+          - { player: p6, character: imp, alignment: Evil }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p3, character: saint, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4 } }
+  - note: The Poisoner chooses the Imp; nothing about the Librarian depends on it.
+    input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p6 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p6, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          prompt:
+            type: LibrarianLearns
+            librarian: p1
+            options:
+              - { marked: p3, characters: [saint] }
+            zero: false
+  - note: The evil Saint is still an Outsider in play, so "0" may not be shown.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShownZero }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The evil Saint marked OUTSIDER as the Saint, the Imp WRONG.
+    input:
+      decision: { prompt: { type: LibrarianLearns } }
+      answer: { type: LibrarianShown, shown: { marked: p3, wrong: p6, character: saint } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: LibrarianShown, librarian: p1, shown: { marked: p3, wrong: p6, character: saint } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1 }

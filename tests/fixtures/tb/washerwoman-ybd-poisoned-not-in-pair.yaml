@@ -1,0 +1,91 @@
+id: tb.washerwoman-ybd-poisoned-not-in-pair
+title: A poisoned Washerwoman who is not the only Townsfolk is never shown herself, neither as the player marked TOWNSFOLK nor as WRONG
+ruleset: tb
+rules: [TB-WASHERWOMAN-YBD-NOT-IN-PAIR, TB-WASHERWOMAN-MALFUNCTION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D108) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.washerwoman-poisoned-shown-true: five players (3/0/1/1, D75), p1
+    Washerwoman, p2 Empath, p3 Poisoner, p4 Virgin, p5 Imp; dusk (D70), no
+    Minion or Demon info at five; 投毒者, 洗衣妇, 共情者 (zh-wiki-night-order,
+    D26). The Poisoner chooses p1, who is poisoned. TB-WASHERWOMAN-MALFUNCTION
+    alone would allow any wrong players (en-inferred-washerwoman
+    washerwoman.2), and TB-WASHERWOMAN-LEARNS lets her own token be marked
+    TOWNSFOLK. D108 (the owner, 2026-12-13, a YBD under D104): the holder is
+    never one of the two players shown, "whether or not they are drunk or
+    poisoned"; the one exception is a sober Washerwoman who is the only
+    Townsfolk, and she is neither (p2 and p4 are Townsfolk too). So, by
+    TB-WASHERWOMAN-YBD-NOT-IN-PAIR (forbidden, refused with INVALID_INPUT),
+    refused: p1 marked as the Washerwoman with p5 WRONG; p4 marked as the
+    Virgin with p1 WRONG. Accepted: p4 as the Virgin with p5 WRONG (true
+    information, TB-WASHERWOMAN-MALFUNCTION permitted "or true information").
+    Then the Empath, next on the sheet. The options offered (D104, "never
+    offered"): any player may be marked TOWNSFOLK, since the poisoned
+    Washerwoman may be shown "the wrong players (players who are not the
+    Townsfolk shown)" (TB-WASHERWOMAN-MALFUNCTION), except p1 (D108; the
+    exception is for a sober Washerwoman only); each leaves at least two other
+    players for WRONG. So p2 to p5. The prompt has no "none" option
+    (TB-WASHERWOMAN-NEVER-NONE; vocabulary/washerwoman.rs).
+assumptions:
+  - Options lists are in seat order of the marked player, as in tb.washerwoman-shown-townsfolk-and-wrong. Each option is asserted by `marked` only; the characters offered with each are not asserted.
+  - The Poisoner's and Empath's prompts are asserted only by type and player; the rule ids and decision kinds are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: washerwoman, p2: empath, p3: poisoner, p4: virgin, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p3 }
+  - note: The Poisoner poisons the Washerwoman.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p3 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p3, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p3 }
+      pending:
+        - prompt:
+            type: WasherwomanLearns
+            washerwoman: p1
+            options: [{ marked: p2 }, { marked: p3 }, { marked: p4 }, { marked: p5 }]
+  - note: Herself marked TOWNSFOLK as the Washerwoman (D108; she is poisoned and not the only Townsfolk).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p1, wrong: p5, character: washerwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Herself as WRONG (D108).
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p1, character: virgin } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Virgin and the Imp; then the Empath.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p1 } }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p5, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p1, shown: { marked: p4, wrong: p5, character: virgin } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2 }

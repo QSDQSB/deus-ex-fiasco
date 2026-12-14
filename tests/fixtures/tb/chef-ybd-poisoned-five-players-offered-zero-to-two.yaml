@@ -1,0 +1,80 @@
+id: tb.chef-ybd-poisoned-five-players-offered-zero-to-two
+title: At five players a poisoned Chef is offered exactly 0, 1 and 2; a larger number is refused
+ruleset: tb
+rules: [TB-CHEF-YBD-POSSIBLE-NUMBER, GEN-DRUNK-POISON-FALSE-INFO]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries,
+    specs/decisions.md (D104, D106) and the vocabulary; no implementation code
+    was read and the engine was not run. The game of
+    tb.chef-poisoned-chef-shown-false-number: five players (3/0/1/1, D75), p1
+    Chef, p2 Poisoner, p3 Imp, p4 Soldier, p5 Empath; dusk (D70), no Minion or
+    Demon info at five, first-night order 投毒者, 厨师, 共情者 (D26). The
+    Poisoner chooses the Chef, who is poisoned. GEN-DRUNK-POISON-FALSE-INFO
+    allows a false number; D106 / TB-CHEF-YBD-POSSIBLE-NUMBER narrows it: "The
+    numbers offered are 0 up to one less than the most players who could
+    register as evil at a table of that size ...; that is 0 to 2 at 5 to 9
+    players", and a larger number is refused (INVALID_INPUT). So ChefLearns
+    offers exactly [0, 1, 2] (the true count, 1, among them), and 3 and 4 are
+    refused. The Storyteller shows 2, the bound itself, which is accepted and
+    recorded. Then the sober Empath p5: neighbours p1 (clockwise, D61) and p4,
+    both good, so 0 only.
+assumptions:
+  - Five players of three Townsfolk, one Minion and one Demon are an accepted setup.
+  - "The options are listed in increasing order, as in tb.chef-recluse-between-evil-told-beforehand-storyteller-picks-count ([0, 1, 2])."
+  - The Poisoner's options and the kinds and cited rules of the Chef's and Empath's decisions and events are not asserted.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: chef, p2: poisoner, p3: imp, p4: soldier, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt: { type: PoisonerChooses, poisoner: p2 }
+  - note: The Chef is poisoned.
+    input:
+      decision: { prompt: { type: PoisonerChooses, poisoner: p2 } }
+      answer: { type: PoisonerChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: PoisonerChose, poisoner: p2, target: p1 }
+        - event: { type: PoisonedByPoisoner, player: p1, poisoner: p2 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p1, options: [0, 1, 2] }
+  - note: No working Chef at five players can get 3 (D106).
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nor 4.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The bound itself is allowed as false information.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p1 } }
+      answer: { type: ChefShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p1, number: 2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [0] }

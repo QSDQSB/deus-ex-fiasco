@@ -1143,6 +1143,7 @@ Notes from the comparison:
 - Chinese: "每局游戏限一次，在夜晚时，你可以选择一个角色：如果该角色在场，该角色之一从当晚开始醉酒三天三夜。"
 - The Chinese ability text adds "you may" (optional), "if that character is in play", "one of that character" and "starting tonight"; the English ability text has none of these words. (The English summary and "How to Run" sections do say the Courtier may decline, that it starts immediately, and that only one copy is made drunk.)
 - 中文说明: 中文的能力描述多了“你可以”（可选择不使用）、“如果该角色在场”、“该角色之一”和“从当晚开始”；英文的能力描述没有这些字眼。（英文的角色简介和运作方式确实说侍臣可以不使用能力、效果立即开始，且只让其中一个该角色醉酒。）
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: once per game, at night, the Courtier may choose a character; choosing is optional. If that character is in play, one player of that character is drunk for three nights and three days, starting that night. / 依照中文：每局游戏限一次，在夜晚时，侍臣可以选择一个角色，选择不是必须的；如果该角色在场，该角色之一从当晚开始醉酒三天三夜。
 
 **courtier.2** · clarification · could change play: possibly
 
@@ -1150,6 +1151,7 @@ Notes from the comparison:
 - Chinese: "如果此时有多个该角色在场，由说书人选择其中一个角色并在这个角色标记旁放置。"
 - For several copies of the chosen character in play, the Chinese says the Storyteller chooses which one becomes drunk. The English says only one becomes drunk but does not say who chooses.
 - 中文说明: 当所选角色有多个在场时，中文说由说书人选择其中哪一个醉酒；英文只说只有其中一个醉酒，没有说由谁选择。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: when several players of the chosen character are in play, the Storyteller chooses which one of them becomes drunk. / 依照中文：如果所选角色有多个在场，由说书人选择其中哪一个醉酒。
 
 **courtier.3** · only in chinese · could change play: yes
 
@@ -1164,6 +1166,7 @@ Notes from the comparison:
 - Chinese: "移除时机：在黄昏时，将醉酒1替换成醉酒2，不论此时侍臣是否醉酒中毒。"
 - The Chinese reminder rules fix the advance of the counter at dusk and say it advances whether or not the Courtier is drunk or poisoned at that time. The English says only "the next night" and does not explicitly say the counter keeps advancing while the Courtier is drunk or poisoned.
 - 中文说明: 中文的提示标记规则规定计数在黄昏时推进，并说无论侍臣此时是否醉酒中毒都会推进；英文只说“下一个夜晚”，也没有明确说在侍臣醉酒中毒期间计数照常推进。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the Courtier's DRUNK reminders advance at dusk (DRUNK 1 becomes DRUNK 2, DRUNK 2 becomes DRUNK 3, and DRUNK 3 is removed and the Courtier gets NO ABILITY), whether or not the Courtier is drunk or poisoned at that time. / 依照中文：侍臣的醉酒标记在黄昏时推进（醉酒1替换为醉酒2，醉酒2替换为醉酒3，醉酒3被移除并为侍臣放置失去能力标记），不论此时侍臣是否醉酒中毒。
 
 **courtier.5** · how to run · could change play: unsure
 
@@ -1171,6 +1174,7 @@ Notes from the comparison:
 - Chinese: "放置时机：当醉酒3放置且到达下一次黄昏时，或侍臣在醉酒中毒期间选择使用自己的能力时。"
 - The Chinese says the NO ABILITY reminder is placed either at the dusk after DRUNK 3, or immediately when the Courtier uses the ability while drunk or poisoned. The English places NO ABILITY only at the end of the three nights and, for the drunk case, says only that the Courtier is not woken again.
 - 中文说明: 中文说“无能力”提示标记在两种时机放置：放置“醉酒3”后的下一个黄昏，或侍臣在醉酒中毒期间使用能力时立即放置；英文只在三个夜晚结束时放置“无能力”，对于醉酒的情况只说侍臣不会再被唤醒。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the NO ABILITY reminder is placed on the Courtier either at the dusk after DRUNK 3 was placed, or as soon as the Courtier uses the ability while drunk or poisoned. / 依照中文：“失去能力”标记在两种时机之一放置在侍臣旁：放置醉酒3后的下一个黄昏，或侍臣在醉酒中毒期间使用能力时立即放置。
 
 **courtier.6** · example · could change play: unsure
 
@@ -1178,6 +1182,7 @@ Notes from the comparison:
 - Chinese: "从今晚起的三个夜晚，[[沙巴洛斯]]能够行动，但是无法杀死任何人。"
 - The English example says "the next three nights"; the Chinese says "three nights starting from tonight". The English wording could be read as the three nights after the night of the choice.
 - 中文说明: 英文的例子说“接下来的三个夜晚”，中文说“从今晚起的三个夜晚”。英文的措辞可能被理解为作出选择当晚之后的三个夜晚。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the three nights of drunkenness start on the night the Courtier makes the choice. / 依照中文：醉酒的三个夜晚从侍臣作出选择的当晚开始计算。
 
 **courtier.7** · clarification · could change play: unsure
 
@@ -1185,6 +1190,7 @@ Notes from the comparison:
 - Chinese: "醉酒的[[造谣者]]不能再随机死亡"
 - In the tips section, where the English names the Tinker as the character that can no longer die randomly when drunk, the Chinese names the Gossip (造谣者). Reported because it is a statement of what drunkenness does to a named character, not only strategy.
 - 中文说明: 在玩家提示中，英文说醉酒后不能再随机死亡的是修补匠，中文说的却是造谣者。之所以列出，是因为这是在说醉酒对某个具体角色的影响，而不只是策略建议。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: the player tip's example names the Gossip (造谣者), not the Tinker. The tip is strategy advice and sets no rule beyond the general rule that a drunk character's ability does not work. / 依照中文：玩家提示中的例子是造谣者，而不是修补匠。该提示是策略建议，除“醉酒角色的能力不生效”这一一般规则外，不另设规则。
 
 ### professor (Professor / 教授)
 
@@ -1231,6 +1237,7 @@ Notes from the comparison:
 - Chinese: "如果军团死于处决，所有军团保留能力，但吟游诗人可能会在当晚得知今天白天死于处决的玩家是军团。"
 - In the Legion jinx the Chinese specifies that all Legion keep their ability, and that the Minstrel might learn "that night" that "the player executed today" is Legion. The English says "Legion keeps their ability" and "might learn they are Legion" without saying when or exactly what is learned.
 - 中文说明: 在与军团的相克规则中，中文明确说所有军团都保留能力，并说吟游诗人可能在“当晚”得知“今天白天死于处决的玩家”是军团；英文只说“军团保留能力”和“可能得知他们是军团”，没有说明何时得知，也没有说明具体得知什么。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: under the Legion jinx, if Legion died by execution, every Legion keeps their ability, and the Minstrel might learn that night that the player who died by execution today is Legion. / 依照中文：在与军团的相克规则下，如果军团死于处决，所有军团都保留能力，且吟游诗人可能会在当晚得知今天白天死于处决的玩家是军团。
 
 **minstrel.2** · only in chinese · could change play: yes
 
@@ -1263,12 +1270,14 @@ No difference found.
 - English: "The next dusk, the player that the Goon made drunk becomes '''sober'''—remove the Goon's '''DRUNK''' reminder."
 - Chinese: "移除时机：在黄昏时，或莽夫死亡或离场时。"
 - The Chinese reminder section says the Goon's DRUNK reminder is also removed when the Goon dies or leaves play. The English text only gives the next dusk as the end of the drunkenness.
+- Ruling: 2026-12-14, the session under D52. Align: the player the Goon made drunk becomes sober at the next dusk, and also when the Goon dies or leaves play, as ruled for poisoner.2; the general rules already end a dead player's persistent effects (glossary, both languages). / 对齐合并：被莽夫致醉的玩家在下一个黄昏恢复清醒，莽夫死亡或离场时也恢复清醒，与 poisoner.2 的裁定一致；一般规则本就规定玩家死亡时其能力的持续效果立即结束（两种语言的术语表）。
 
 **goon.2** · example · could change play: possibly
 
 - English: "The {{Evil|Shabaloth}} attacks the Goon, then the {{Good|Gossip}}."
 - Chinese: "[[沙巴洛斯]]攻击了[[莽夫]]和[[造谣者]]。"
 - English states the order of the two attacks (Goon first, then Gossip; next night "the {{Good|Gambler}} then the Goon"), and the stated outcome depends on that order. Chinese says "the Goon and the Gossip" and "[[赌徒]]和[[莽夫]]" without stating an order.
+- Ruling: 2026-12-14, the session under D52. Align: the Shabaloth chooses the Goon, then the Gossip, and the next night the Gambler, then the Goon. The Chinese example lists them in that order, and its stated outcome holds only in that order. / 对齐合并：沙巴洛斯先选择莽夫再选择造谣者，下一个夜晚先选择赌徒再选择莽夫。中文范例按同样顺序列出，其所述结果也只有按此顺序才成立。
 
 **goon.3** · only in chinese · could change play: unsure
 
@@ -1282,6 +1291,7 @@ No difference found.
 - English: "The next day, the Goon is evil."
 - Chinese: "在下一个白天，[[莽夫]]转变为邪恶阵营。"
 - English says the Goon is (already) evil the next day. The Chinese sentence reads as the Goon turning evil on the next day. The rest of the example (Tinker executed again and dies) is the same.
+- Ruling: 2026-12-14, the session under D52. Align: the Goon changes alignment at night, when chosen. The English example states only that the Goon is evil on the next day; the Chinese 转变为 is read as that resulting state, not as a change made during the day. / 对齐合并：莽夫在夜晚被选择时改变阵营。英文范例只说莽夫在下一个白天是邪恶阵营；中文的“转变为”按此结果状态理解，不表示在白天发生转变。
 
 **goon.5** · only in chinese · could change play: unsure
 
@@ -1304,6 +1314,7 @@ No difference found.
 - English: "Wake the real Demon, point at the Lunatic, show the Lunatic token to the real Demon, and point at the players that the Lunatic chose."
 - Chinese: "移除时机：在黎明时。（由于可能在中途会有新的恶魔产生，而疯子的能力是持续暴露型能力，为了保证所有的恶魔都能在当晚正确地接受到信息，最好是在黎明时再进行移除。）"
 - Chinese says the CHOSEN reminders stay until dawn so that a new Demon created during the night also receives the Lunatic's choices that night. English only describes showing the choices to the real Demon before it acts and says nothing about a Demon created mid-night.
+- Ruling: 2026-12-14, the owner, in chat. Follow Chinese: the Lunatic's CHOSEN reminders stay until dawn, and a Demon created later in the night also learns that night which players the Lunatic chose. / 依照中文：疯子的“被选择”标记保留到黎明，当晚稍后（中途）产生的恶魔也会在当晚得知疯子选择了哪些玩家。
 
 **lunatic.3** · only in chinese · could change play: possibly
 
@@ -1611,6 +1622,7 @@ No difference found.
 - Chinese: "每个夜晚，唤醒舞蛇人。让他指向任意一名存活玩家。"
 - The English run instruction (and the English summary bullet "they choose a player") says any player; the Chinese run instruction and summary bullet say any alive player. Both ability lines say an alive player.
 - 中文说明: 英文的运作方式（以及英文角色简介中的“选择一名玩家”）说任意玩家；中文的运作方式和角色简介说任意一名存活玩家。两种语言的能力描述都写的是存活玩家。
+- Ruling: 2026-12-13, the owner, on the dashboard. Follow Chinese: each night, the Snake Charmer points at any alive player, as both ability lines also say. / 依照中文：每个夜晚，舞蛇人指向任意一名存活玩家，与两种语言的能力描述一致。
 
 **snakecharmer.2** · only in chinese · could change play: unsure
 
@@ -1626,6 +1638,7 @@ No difference found.
 - Chinese gives a removal time for the poisoned reminder (when the marked character dies or leaves play). English gives no removal time and only says the old Demon is "poisoned permanently" (Chinese summary also says permanently).
 - 中文说明: 中文给出了“中毒”提示标记的移除时机（被标记的角色死亡或离场时）；英文没有给出移除时机，只说原来的恶魔“永久中毒”（中文角色简介也说永久）。英文说永久中毒且不移除，而中文在被标记的角色死亡或离场时移除该标记，而离场也可能发生在存活玩家身上（例如角色发生变化），因此按字面二者互不相容。
 - Second reading (D25): **a conflict for the owner** (D17); no English inferred. The English text does speak: "the Demon becomes good and poisoned permanently". English says the old Demon is poisoned permanently with no removal, while the Chinese removes the poison reminder when the marked character dies or leaves play, which can happen to a living player (for example by a character change), so the two are not compatible as written.
+- Ruling: 2026-12-13, the owner, on the dashboard. Adopt: the POISONED reminder the Snake Charmer gives the old Demon is removed when the character it marks dies or leaves play, so that poisoning lasts until then. / 采纳：舞蛇人给原恶魔的“中毒”提示标记在被标记的角色死亡或离场时移除，该中毒效果持续到那时为止。
 
 **snakecharmer.4** · only in chinese · could change play: possibly
 
@@ -1963,12 +1976,14 @@ No difference found.
 - English: "If you do, no other executions may happen today by normal means, since there is only one execution per day."
 - Chinese: "如果你这样做，正常情况下这意味今天白天不会再有其他人被处决，因为每个白天只有一次处决。"
 - The English says no other execution may happen "by normal means". The Chinese says that "under normal circumstances" nobody else is executed today. The qualifier attaches to different things (the means of execution versus the circumstances).
+- 中文说明: 英文说“通过正常方式”今天不会再有其他处决；中文说“正常情况下”今天白天不会再有其他人被处决。限定语修饰的对象不同（处决的方式与所处的情况）。
 
 **mutant.2** · how to run · could change play: unsure
 
 - English: "They '''die'''—mark them with a shroud."
 - Chinese: "向所有人宣布他被处决。并在魔典中为他放置帷幕标记。"
 - The English how-to-run states explicitly that the executed Mutant dies. The Chinese how-to-run says to announce the execution and place the shroud marker, without a sentence saying that the player dies.
+- 中文说明: 英文的运作方式明确说被处决的畸形秀演员死亡；中文的运作方式说向所有人宣布他被处决，并在魔典中为他放置帷幕标记，但没有一句话说明该玩家死亡。
 
 ### witch (Witch / 女巫)
 
@@ -1991,6 +2006,7 @@ No difference found.
 - English: "because abilities do not affect exiles"
 - Chinese: "因为[[女巫]]的诅咒不影响发起流放"
 - The outcome of the example is the same, but the stated reason differs. English gives a general rule (abilities do not affect exiles). Chinese says only that the Witch's curse does not affect calling for an exile.
+- Ruling: 2026-12-14, the session under D52. Align: abilities cannot affect an exile in any way (glossary, both languages); the Witch's curse not affecting a call for an exile is one instance of that rule. / 对齐合并：角色能力不能以任何形式影响流放（两种语言的术语表）；女巫的诅咒不影响发起流放，只是这条规则的一个例子。
 
 ### cerenovus (Cerenovus / 洗脑师)
 
@@ -2144,36 +2160,42 @@ No difference found.
 - English: "The Evil Twin is paired with a good player, chosen by the Storyteller, called the Good Twin."
 - Chinese: "由说书人来选择镜像双子与一名对立阵营玩家配对，被选择的玩家是对立双子。"
 - The English bullet says the Evil Twin is paired with a good player (the "Good Twin"). The Chinese bullet says the Evil Twin is paired with a player of the opposing alignment (the "opposing twin"). These differ when the Evil Twin player is good.
+- 中文说明: 英文的角色简介说镜像双子与一名善良玩家（“善良双子”）配对；中文说镜像双子与一名对立阵营的玩家（“对立双子”）配对。当镜像双子玩家是善良阵营时，两者不同。
 
 **eviltwin.2** · how to run · could change play: possibly
 
 - English: "During the first night, wake both Twins. Let them make eye contact."
 - Chinese: "我们建议说书人在熟悉镜像双子的角色能力逻辑之后，分别单独唤醒镜像双子和其对立双子，并用原本的提示方式对两名玩家单独进行提示，而不是让他们进行眼神接触来确认。"
 - The English tells the Storyteller to wake both twins together and let them make eye contact. The Chinese how-to-run text wakes both together but leaves out the eye contact, and the Chinese rule details recommend waking the two twins separately instead of eye contact (it says the joint method can cause problems on mixed scripts).
+- 中文说明: 英文让说书人同时唤醒两名双子，并让他们进行眼神接触；中文的运作方式同样同时唤醒两人，但没有提到眼神接触，而中文的规则细节建议分别单独唤醒两名双子，而不是让他们通过眼神接触确认（并说在混合剧本中同时唤醒的方式可能引发问题）。
 
 **eviltwin.3** · example · could change play: possibly
 
 - English: "The Demon dies. The game continues, with no death at night from now on. Two days later, the Evil Twin dies. Good wins."
 - Chinese: "善良玩家稀里糊涂地处决了恶魔。游戏继续，从现在开始，夜晚没有人死亡。"
 - The English example continues until the Evil Twin dies and good wins. The Chinese example stops at "the game continues" and never shows the good win after the Evil Twin's later death (it also adds a detail about both twins claiming to be the Artist).
+- 中文说明: 英文的范例一直写到镜像双子死亡、善良阵营获胜；中文的范例停在“游戏继续”，没有写出镜像双子之后死亡时善良阵营获胜（中文还多了两名双子都声称自己是艺术家的细节）。
 
 **eviltwin.4** · how to run · could change play: unsure
 
 - English: "either make the other Twin the Demon player or a dead player, so that the good team is still able to win"
 - Chinese: "你可以选择恶魔或一名死亡的玩家作为对立双子，这样的话，善良玩家仍然有机会获胜。"
 - For an Evil Twin created by the Pit-Hag on the final night, the English is written as an instruction (make the other twin the Demon or a dead player). The Chinese is written as a permission ("you can choose").
+- 中文说明: 对于麻脸巫婆在最后一个夜晚创造的镜像双子，英文写成指示（让另一名双子是恶魔玩家或一名死亡玩家）；中文写成许可（“你可以选择”）。
 
 **eviltwin.5** · clarification · could change play: unsure
 
 - English: "Good will need to kill the Evil Twin as well as the Demon to win."
 - Chinese: "善良阵营要杀死镜像双子以取得胜利。"
 - The English says good must kill the Evil Twin as well as the Demon. The Chinese sentence says good must kill the Evil Twin to win and does not mention the Demon in that sentence.
+- 中文说明: 英文说善良阵营需要杀死镜像双子以及恶魔才能获胜；中文的这句话说善良阵营要杀死镜像双子以取得胜利，没有在这句话中提到恶魔。
 
 **eviltwin.6** · ability · could change play: unsure
 
 - English: "You & an opposing player know each other."
 - Chinese: "你与一名对立阵营的玩家互相知道对方是什么角色。"
 - The English ability line says the two players "know each other". The Chinese ability line says they know what character the other is.
+- 中文说明: 英文的能力描述说两名玩家“互相知道对方”；中文的能力描述说他们互相知道对方是什么角色。
 
 **eviltwin.7** · only in chinese · could change play: unsure
 

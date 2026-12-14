@@ -189,3 +189,41 @@
       Brewing: killing abilities other than the Imp's (the Moonchild of
       mayor.6, the Sage of mayor.5) and a choice made by the Storyteller rather
       than the ability's owner. Unbuilt: the build has not run this promotion.
+
+- id: TB-MAYOR-YBD-NO-WINNING-SUBSTITUTE
+  ruleset: tb
+  title: "Yes But Don't: the Mayor's redirect never names a player whose death would decide the game"
+  source:
+    houseRule: D105 under D104, the owner, 2026-12-13
+  timing: When TB-MAYOR-REDIRECT asks the Storyteller whether the Mayor dies or another player dies instead.
+  required:
+    - A player is not offered as the substitute when their death of this attack would make a team win that the Mayor's own death would not have made win.
+    - Every other player is offered as under TB-MAYOR-REDIRECT, including a player who cannot die of the attack (TB-MAYOR-REDIRECT-CANNOT-DIE) and the Imp while a Minion is alive to become the Imp (TB-IMP-SELF-KILL).
+  forbidden:
+    - Naming such a player as the substitute; the answer is refused (INVALID_INPUT).
+  interactions:
+    - 'House rule (D104, "Yes But Don''t"): the official rule allows any other player; the pinned Storyteller advice (en-wiki-storyteller-advice, Making Things Fun, "Get the game to last until the final day if you can"; zh-wiki-storyteller-advice, 让游戏内容妙趣横生, 6) advises against ending the game "by having an attacked Mayor kill the last evil player alive". That advice is guidance; this is a local ruling, not an official rule.'
+    - The case in Trouble Brewing is the Imp with no Minion alive, whose death wins for good (TB-IMP-SELF-KILL-NO-MINION, D62). A substitute whose death leaves two players alive is still offered when the Mayor's own death would leave two alive as well.
+  status: VERIFIED_AGAINST_CASES
+  implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.mayor.ybd-imp-not-offered-no-minion-alive,
+      ybd-imp-offered-minion-alive, ybd-final-three-good-player-offered-imp-not,
+      ybd-monk-protected-imp-offered-no-minion-alive and the revised
+      redirect-to-dead-player-nobody-dies against D104 and D105 (body: "offers no
+      substitute whose death would make a team win that the Mayor's own death
+      would not have made win"), with the advice passages it quotes
+      (en-wiki-storyteller-advice, Making Things Fun; zh-wiki-storyteller-advice,
+      让游戏内容妙趣横生, 6). The Imp with no Minion alive is not offered and is
+      refused (INVALID_INPUT) at four and at three alive; at three alive the
+      last other good player, whose death wins for evil as the Mayor's would,
+      is offered and chosen, and evil wins; the Imp is offered with a Minion
+      alive (self-kill, new Imp asked) and when Monk-protected with no Minion
+      alive (nobody dies); Soldier and dead substitutes stay offered. The title,
+      copied from D105's title, reads more broadly ("whose death would decide
+      the game") than D105's body and this entry's required lines, which the
+      fixtures follow. Unbuilt: no shell, so the build has not run this
+      promotion.

@@ -26,7 +26,9 @@ Cover the normal case, each exception or timing condition the entry lists, the f
 
 Your knowledge of the game from training is not a source. If the entry and its passage do not determine an outcome, do not fill the gap from memory. Write no expectation for that point, and report the question so it can be recorded as an unresolved ruling.
 
-Set `provenance.independent: true` and put the citation and your reasoning in `provenance.basis`. Put anything you assumed in `assumptions`.
+Set `provenance.independent: true` and put the citation and your reasoning in `provenance.basis`, naming every decision of `specs/decisions.md` you derived an expectation from. Put anything you assumed in `assumptions`.
+
+When asked to re-derive a fixture under a newer decision, work it out again from the source, the entry and that decision, as if new; keep or change each expectation only as they require, name the newer decision in `basis`, and say in `basis` what changed and why. If the newer decision makes the fixture's case meaningless, replace it with a fixture under a new id and say so.
 
 ## What to report
 

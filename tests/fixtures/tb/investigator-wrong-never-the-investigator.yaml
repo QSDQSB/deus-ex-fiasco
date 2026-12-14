@@ -1,0 +1,67 @@
+id: tb.investigator.wrong-never-the-investigator
+title: A sober Investigator is never marked WRONG themself; another player as WRONG is accepted
+ruleset: tb
+rules: [TB-INVESTIGATOR-YBD-NOT-IN-PAIR, TB-INVESTIGATOR-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent, which read only the registry,
+    specs/decisions.md, the vocabulary and other fixtures, never implementation
+    code; the engine was not run. Revised for D108 from
+    tb.investigator.wrong-may-be-the-investigator, whose point (p1, the
+    Investigator, accepted as WRONG) D108 reverses. The game is unchanged: p1
+    Investigator, p2 Soldier, p3 Scarlet Woman, p4 Imp, p5 Empath, five
+    players, so no Minion or Demon info. The official text puts WRONG "by any
+    other character token" (en-wiki-investigator, How to Run), the
+    Investigator's own included, but D108 (the owner, 2026-12-13, a YBD under
+    D104; TB-INVESTIGATOR-YBD-NOT-IN-PAIR, required, "The Investigator's own
+    player is neither the player marked MINION nor the player marked WRONG";
+    forbidden, "the answer is refused (INVALID_INPUT)") makes that answer
+    impossible. So p3 marked MINION with p1 WRONG is refused, and p3 with p2
+    WRONG is accepted and recorded. The sober Investigator is not a Minion, so
+    the only option is p3 as before; the options are unchanged. The Empath
+    then wakes (alive neighbours p1 and p4, so 1).
+assumptions:
+  - Setup, seat order and prompt shapes as in tb.investigator.learns-the-minion.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: investigator, p2: soldier, p3: scarletwoman, p4: imp, p5: empath }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - prompt:
+            type: InvestigatorLearns
+            investigator: p1
+            options: [{ marked: p3, characters: [scarletwoman] }]
+            no_minions: false
+  - note: The Investigator themself as WRONG is a YBD (D108).
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Another player as WRONG; then the Empath.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p1 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p1, shown: { marked: p3, wrong: p2, character: scarletwoman } }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p5, clockwise: p1, counterclockwise: p4, options: [1] }

@@ -1,0 +1,133 @@
+id: tb.character-types-washerwoman-evil-townsfolk-still-townsfolk
+title: Before night 1 the Virgin is made evil and the Scarlet Woman good; the Washerwoman may still be shown the evil Virgin as a Townsfolk, and never the good Scarlet Woman
+ruleset: tb
+rules: [GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE, TB-WASHERWOMAN-LEARNS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, the vocabulary and existing fixtures (for format and
+    prompt shapes); no implementation code was read and the engine was not
+    run. GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE (en-wiki-states, Alignment and
+    Character, "Sometimes, a Townsfolk will be evil. Sometimes, a Demon will
+    be good."; zh-wiki-important-details, 三、2, "某些时候，镇民也有可能会变成邪恶阵营。";
+    ruling under character-types.5): required, "A player's character type
+    follows their character only; a change of alignment leaves it
+    unchanged"; forbidden, "Deriving a player's type from their alignment".
+    Five players (3/0/1/1, D75), seats 1 to 5: p1 Empath, p2 Imp, p3
+    Washerwoman, p4 Virgin, p5 Scarlet Woman, as in
+    tb.washerwoman-shown-townsfolk-and-wrong. Before the dusk of night 1 the
+    Storyteller makes p4 evil and then p5 good (GEN-OVERRIDE-SET-ALIGNMENT),
+    each recorded as AlignmentOverridden citing no rule and shown with
+    ShowChange and ChangeShown (GEN-ALIGN-LEARNS-CHANGE), after which CloseEyes
+    is asked again, as in tb.types-investigator-good-minion-still-minion. On
+    night 1 the Washerwoman acts first (zh-wiki-night-order, 首个夜晚; no
+    Minion or Demon info with five players). TB-WASHERWOMAN-LEARNS
+    (en-wiki-washerwoman, How to Run, "put the Washerwoman's TOWNSFOLK
+    reminder token by any Townsfolk character token"): the Townsfolk character
+    tokens other than her own are still p1's Empath and p4's Virgin, p4's
+    evil alignment notwithstanding; p5's Scarlet Woman is still a Minion
+    though p5 is good, so p5 is not offered. The Washerwoman's own player is
+    left out because other Townsfolk are in play (D108,
+    TB-WASHERWOMAN-YBD-NOT-IN-PAIR). Refused: p5 marked TOWNSFOLK. Accepted:
+    p4 marked TOWNSFOLK as the Virgin, p2 WRONG. Had the type been derived
+    from alignment, p4 would not be offered and p5 might be.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - An override of alignment before the dusk of night 1 is accepted, shown, and then CloseEyes is asked again, as in tb.types-investigator-good-minion-still-minion.
+  - The Washerwoman's decision is a StorytellerDecision citing TB-WASHERWOMAN-LEARNS, its options in seat order, each with the one character the player may be shown as, as in tb.washerwoman-shown-townsfolk-and-wrong.
+  - "The Empath's prompt is listed by type and players only; its options are not asserted, because they depend on how the Empath counts the overridden alignments, which is the Empath's rule and not this fixture's. (By alignment, p2 evil and p5 now good, the count would be 1.)"
+  - "The refused answer also shows a character that is not a Townsfolk, so it is refused on two grounds; the evidence for this rule is chiefly the prompt's options."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: washerwoman, p4: virgin, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Virgin turns evil and stays the Virgin.
+    override:
+      reason: The Storyteller rules that p4 is evil.
+      change: { type: SetAlignment, player: p4, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p4, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: virgin, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: virgin, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Scarlet Woman turns good and stays the Scarlet Woman.
+    override:
+      reason: The Storyteller rules that p5 is good.
+      change: { type: SetAlignment, player: p5, alignment: Good }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p5, from: Evil, to: Good }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p5, character: scarletwoman, alignment: Good } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1, character: empath, alignment: Good }
+          - { player: p2, character: imp, alignment: Evil }
+          - { player: p3, character: washerwoman, alignment: Good }
+          - { player: p4, character: virgin, alignment: Evil }
+          - { player: p5, character: scarletwoman, alignment: Good }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p5, character: scarletwoman, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The evil Virgin is still a Townsfolk; the good Scarlet Woman is not one.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-WASHERWOMAN-LEARNS
+          prompt:
+            type: WasherwomanLearns
+            washerwoman: p3
+            options:
+              - { marked: p1, characters: [empath] }
+              - { marked: p4, characters: [virgin] }
+  - note: The good Scarlet Woman is a Minion, not a Townsfolk.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p5, wrong: p2, character: scarletwoman } }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The evil Virgin is marked TOWNSFOLK, the Imp WRONG.
+    input:
+      decision: { rule: TB-WASHERWOMAN-LEARNS }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p2, character: virgin } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p3, shown: { marked: p4, wrong: p2, character: virgin } }
+          rules: [TB-WASHERWOMAN-LEARNS]
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5 }

@@ -2970,8 +2970,8 @@ sources:
     version: "6410"
     retrieved: 2026-12-11
     file: specs/sources/en-inferred/snakecharmer.md
-    sha256: f95c4f6e27c47576d107213f7f93ed908318f5983b16d1d66a29a3373c4088f7
-    notes: "2 passages, each rendered in English in this repository from zh-wiki-snakecharmer. Not official English text."
+    sha256: bc22118ced9f5bb8af74b538802fe507e02ce644b222faef13e8e872b1fa0c56
+    notes: "3 passages, each rendered in English in this repository from zh-wiki-snakecharmer. Not official English text."
   - id: en-inferred-soldier
     title: "Soldier: English inferred from the Chinese text"
     authority: inferred
