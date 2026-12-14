@@ -1270,12 +1270,14 @@ No difference found.
 - English: "The next dusk, the player that the Goon made drunk becomes '''sober'''—remove the Goon's '''DRUNK''' reminder."
 - Chinese: "移除时机：在黄昏时，或莽夫死亡或离场时。"
 - The Chinese reminder section says the Goon's DRUNK reminder is also removed when the Goon dies or leaves play. The English text only gives the next dusk as the end of the drunkenness.
+- Ruling: 2026-12-14, the session under D52. Align: the player the Goon made drunk becomes sober at the next dusk, and also when the Goon dies or leaves play, as ruled for poisoner.2; the general rules already end a dead player's persistent effects (glossary, both languages). / 对齐合并：被莽夫致醉的玩家在下一个黄昏恢复清醒，莽夫死亡或离场时也恢复清醒，与 poisoner.2 的裁定一致；一般规则本就规定玩家死亡时其能力的持续效果立即结束（两种语言的术语表）。
 
 **goon.2** · example · could change play: possibly
 
 - English: "The {{Evil|Shabaloth}} attacks the Goon, then the {{Good|Gossip}}."
 - Chinese: "[[沙巴洛斯]]攻击了[[莽夫]]和[[造谣者]]。"
 - English states the order of the two attacks (Goon first, then Gossip; next night "the {{Good|Gambler}} then the Goon"), and the stated outcome depends on that order. Chinese says "the Goon and the Gossip" and "[[赌徒]]和[[莽夫]]" without stating an order.
+- Ruling: 2026-12-14, the session under D52. Align: the Shabaloth chooses the Goon, then the Gossip, and the next night the Gambler, then the Goon. The Chinese example lists them in that order, and its stated outcome holds only in that order. / 对齐合并：沙巴洛斯先选择莽夫再选择造谣者，下一个夜晚先选择赌徒再选择莽夫。中文范例按同样顺序列出，其所述结果也只有按此顺序才成立。
 
 **goon.3** · only in chinese · could change play: unsure
 
@@ -1289,6 +1291,7 @@ No difference found.
 - English: "The next day, the Goon is evil."
 - Chinese: "在下一个白天，[[莽夫]]转变为邪恶阵营。"
 - English says the Goon is (already) evil the next day. The Chinese sentence reads as the Goon turning evil on the next day. The rest of the example (Tinker executed again and dies) is the same.
+- Ruling: 2026-12-14, the session under D52. Align: the Goon changes alignment at night, when chosen. The English example states only that the Goon is evil on the next day; the Chinese 转变为 is read as that resulting state, not as a change made during the day. / 对齐合并：莽夫在夜晚被选择时改变阵营。英文范例只说莽夫在下一个白天是邪恶阵营；中文的“转变为”按此结果状态理解，不表示在白天发生转变。
 
 **goon.5** · only in chinese · could change play: unsure
 
@@ -1311,6 +1314,7 @@ No difference found.
 - English: "Wake the real Demon, point at the Lunatic, show the Lunatic token to the real Demon, and point at the players that the Lunatic chose."
 - Chinese: "移除时机：在黎明时。（由于可能在中途会有新的恶魔产生，而疯子的能力是持续暴露型能力，为了保证所有的恶魔都能在当晚正确地接受到信息，最好是在黎明时再进行移除。）"
 - Chinese says the CHOSEN reminders stay until dawn so that a new Demon created during the night also receives the Lunatic's choices that night. English only describes showing the choices to the real Demon before it acts and says nothing about a Demon created mid-night.
+- Ruling: 2026-12-14, the owner, in chat. Follow Chinese: the Lunatic's CHOSEN reminders stay until dawn, and a Demon created later in the night also learns that night which players the Lunatic chose. / 依照中文：疯子的“被选择”标记保留到黎明，当晚稍后（中途）产生的恶魔也会在当晚得知疯子选择了哪些玩家。
 
 **lunatic.3** · only in chinese · could change play: possibly
 
@@ -2000,6 +2004,7 @@ No difference found.
 - English: "because abilities do not affect exiles"
 - Chinese: "因为[[女巫]]的诅咒不影响发起流放"
 - The outcome of the example is the same, but the stated reason differs. English gives a general rule (abilities do not affect exiles). Chinese says only that the Witch's curse does not affect calling for an exile.
+- Ruling: 2026-12-14, the session under D52. Align: abilities cannot affect an exile in any way (glossary, both languages); the Witch's curse not affecting a call for an exile is one instance of that rule. / 对齐合并：角色能力不能以任何形式影响流放（两种语言的术语表）；女巫的诅咒不影响发起流放，只是这条规则的一个例子。
 
 ### cerenovus (Cerenovus / 洗脑师)
 
