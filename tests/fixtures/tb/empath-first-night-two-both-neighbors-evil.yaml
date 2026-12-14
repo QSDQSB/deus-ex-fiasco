@@ -1,0 +1,83 @@
+id: tb.empath.first-night-two-both-neighbors-evil
+title: On the first night an Empath between the Imp and the Scarlet Woman is shown 2, and no other number is accepted
+ruleset: tb
+rules: [TB-EMPATH-COUNT, TB-EMPATH-ALIVE-NEIGHBORS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. Five players (3/0/1/1, D75): p1
+    Empath, p2 Imp, p3 Soldier, p4 Mayor, p5 Scarlet Woman. Clockwise is
+    increasing seat, the last seat followed by the first (D61), so with all
+    alive the Empath's alive neighbours are p2 (clockwise) and p5
+    (counterclockwise) (TB-EMPATH-ALIVE-NEIGHBORS; en-wiki-empath, Summary).
+    Both are evil and neither may register otherwise (no Spy or Recluse in
+    play), so the count is 2 (TB-EMPATH-COUNT; en-wiki-empath, How to Run,
+    "Show them fingers (0, 1, or 2) equaling the number of evil players
+    neighboring the Empath."; zh-wiki-empath, 运作方式, "为共情者用手势比划与他邻近的邪恶玩家数量（0，1，或2）。").
+    The Empath is sober and healthy, so 2 is the only legal number and is still
+    a pending decision (D4); 0 and 1 are refused (entry, forbidden, "Showing a
+    number other than the true count while the Empath is sober and healthy and
+    no neighbor may register otherwise"), and 3 is outside "0, 1, or 2".
+    The game opens with CloseEyes for night 1 (D70). First night
+    (zh-wiki-night-order, 首个夜晚): five players get no Minion or Demon info;
+    of these characters only the Empath (共情者) has a first-night entry, so
+    after the number is shown the night ends: dawn, nobody died, and the call
+    for nominations of day 1.
+assumptions:
+  - "Five players with three Townsfolk, no Outsider, one Minion and one Demon is an accepted setup (D75); `players` is the seating and clockwise is increasing seat (D61)."
+  - "The Imp, Soldier, Mayor and Scarlet Woman have no first-night entry that wakes them."
+  - "EmpathLearns is a StorytellerDecision citing TB-EMPATH-COUNT and EmpathShown cites TB-EMPATH-COUNT, as tb.empath-first-night-one assumes."
+  - "Dawn and NobodyDiedAnnounced follow the last first-night entry in the same step, as in tb.empath.dead-neighbor-skipped-night-two."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: imp, p3: soldier, p4: mayor, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [2] }
+  - note: 0 is not the true count.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 0 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 1 is not the true count; both neighbours are evil.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: 3 is never a number the Empath can be shown.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 2 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
