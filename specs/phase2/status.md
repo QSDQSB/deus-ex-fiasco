@@ -27,7 +27,8 @@ Nothing here is `verified` in the registry's sense. The fixtures are independent
 
 | What | Where it is specified | Stage |
 | --- | --- | --- |
-| A context over the real runtime | `integration-contract.md` | P2.2 to P2.4 |
+| A context that reads a game's history, and one that reads perception, delivery and registrations | `integration-contract.md` §2, §3 | P2.3, P2.4 |
+| An external fact store beside a real game (G9) | `integration-contract.md` §3 | Not placed |
 | Pinning `now` to an entry when a proposition is kept | `proposition-language.md` §2.3 | P2.3 |
 | A status per operator, and a reviewer | `testing.md`, Roles | P2.1 |
 | A mapper that calls a model | `architecture.md` §1, `roadmap.md` | P2.5 |
@@ -66,6 +67,17 @@ For the owner. Each is implemented one way now, recorded here because another wa
 | O11 | "The end of yesterday" | Read as `dusk N`, the first moment the language can name after the day ended (`examples.md`, class 7) | A time reference for the end of a day, distinct from the dusk that follows it |
 | O12 | Whether C15 ("all … are not …" is ambiguous) applies to Chinese | **Decided by the owner, 2026-12-14:** English only. Chinese “都不” and “不都” are each mapped to their one reading; the benchmark holds them as separate items | (Was: ambiguous in both languages) |
 | O10 | Which basis a rule intends for a particular character's statement | Not Phase II's: a rule question, settled from the pinned sources when that character is registered (D-arch-mapping-conventions) | |
+
+### Raised by the context over a real game (stage P2.2)
+
+Each is answered one way in `integration-contract.md` §7, by the stricter reading, and is the owner's to change.
+
+| # | Question | Now | The other reading |
+| --- | --- | --- | --- |
+| O13 | A game that was created and never advanced: its log is empty, and the language names a moment only as "after entry S" | No context is built; the reason is given | Give the state before the first entry a name of its own, so that the setup can be asked about |
+| O14 | `dawn` N or `dusk` N for a day or night that has plainly not begun, asked of a context that holds no history | `UNKNOWN`, `HISTORY_UNAVAILABLE`: the context does not place the present among days and nights | `UNDEFINED`, `MOMENT_NOT_REACHED`, read from the view's phase. Stage P2.3 settles it either way |
+| O15 | The view's note of what a player thinks they are (the Drunk's Townsfolk) as the perceived character | Not read: perceived character is not held (G6), because a change that was generated and not yet told would be answered wrongly | Read it for scripts and moments where nothing is pending delivery, once that can be told apart |
+| O16 | The history id | Derived by the adapter from the config and the setup, marked `derived.`; two games with the same players and setup share it | An id the engine gives a game at creation (G1), which is Phase I's to decide |
 
 ### Conventions the benchmark's author found missing
 
