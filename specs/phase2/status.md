@@ -1,0 +1,83 @@
+# Phase II status: what is implemented, what is verified, what is open
+
+As of 2026-12-14, the end of stage P2.0 (`roadmap.md`). This file keeps apart four things that are easy to run together: what is specified, what is implemented, what evidence the implementation has, and what is only proposed. It is updated when a stage ends.
+
+## 1. Implemented, with the evidence it has
+
+INTERIM: the evaluation fixtures are still being written by their author and are not yet in this tree; this section is completed when they are merged.
+
+Nothing here is `verified` in the registry's sense. The fixtures are independent of the implementation, and no third reader has yet reviewed them against the specification (`testing.md`, Roles; stage P2.1). A passing fixture is evidence, not proof.
+
+## 2. Specified and not built
+
+| What | Where it is specified | Stage |
+| --- | --- | --- |
+| A context over the real runtime | `integration-contract.md` | P2.2 to P2.4 |
+| Pinning `now` to an entry when a proposition is kept | `proposition-language.md` §2.3 | P2.3 |
+| A status per operator, and a reviewer | `testing.md`, Roles | P2.1 |
+| A mapper that calls a model | `architecture.md` §1, `roadmap.md` | P2.5 |
+| The seventeen reserved operators | `proposition-language.md` §10 | P2.6 |
+
+## 3. Compatibility risks
+
+Each is a way Phase II's assumptions could stop fitting Phase I as it grows.
+
+1. **No history id.** A snapshot is named by a history id and a state version, and the kernel has no history id (G1). Until it has one, two games with equal state versions are told apart only by what an adapter invents.
+2. **The past is not readable.** The runtime exposes the present view and the whole log, not the state at an entry (G5), and not which entries are on the active branch (G4). Every time reference but `now` depends on these.
+3. **Four character types.** The language has Townsfolk, Outsider, Minion and Demon. Phase I already registers six types in its general rules; a game with a Traveller or a Fabled cannot be given as a vocabulary until the sort grows and its effect on `typeOf` and on alignment is specified.
+4. **One registered value per player per determination.** An ability that registers one player differently within one use (per pair, per comparison) does not fit the key. Phase I's present rulings keep one value per use; the pinned English example for one character registers per pair, so this may not hold for every script.
+5. **A registration that is not a value of a sort.** "Not a Minion" is an answer Phase I has, and is not a character type. Version 0.1 cannot say it (the adapter answers that it does not hold the type).
+6. **Fixed seats and a fixed set of players.** Seats and the set of players do not vary with time in version 0.1. Anything that adds, removes or moves a player needs them looked up at a moment.
+7. **Perceived character lags.** Phase I's view holds what a player thinks only where it differs, and a change that has been generated and not yet told is private. An adapter built on the view alone would be wrong between a change and its telling (G6); it must answer that it does not hold the fact until delivery is modelled.
+8. **Registrations do not outlive the night.** They are cleared at dusk and have no id. A proposition about an earlier night's registration has nothing to read until G8.
+9. **The view is one ruleset's type.** Each script will need its own adapter, or Phase I a common read-only view. The contract deliberately does not ask for the latter.
+10. **Two definitions of the same ids.** `CharacterId` and `Alignment` exist in the Trouble Brewing vocabulary and, separately, here. The adapter maps names; if the two drift (a renamed character id) the mapping must fail loudly, not guess.
+
+## 4. Open semantic decisions
+
+For the owner. Each is implemented one way now, recorded here because another way is defensible. None was settled by convenience without being written down.
+
+| # | Question | Now | The other reading |
+| --- | --- | --- | --- |
+| O1 | "The Demon is alive", when the speaker means the one Demon (C7) | `exists` over players of that type: false with none, true if any of several fits | Offer it as ambiguous with an exactly-one reading, or make uniqueness part of the meaning (`UNDEFINED` when there is not exactly one) |
+| O2 | Counting when some memberships are unknown | Strict: "at least two are evil" is `UNKNOWN` if any membership is unknown, even with two already known | A threshold-aware comparison that is settled as soon as the known members suffice. "At least one" already behaves this way through `exists` (C11), so the two differ at n = 1 and n = 2 |
+| O3 | A proposition true under every option of a pending determination | `DECISION_REQUIRED` | Evaluate under each option and report agreement (supervaluation). Sound today, loses answers |
+| O4 | The order of the unresolved kinds in `and` and `or` | `UNKNOWN` before `DECISION_REQUIRED` before `UNDEFINED` | Report `UNDEFINED` first, as strict operators do |
+| O5 | A registered lookup for a player the determination never concerned | `UNDEFINED`, `NOT_APPLICABLE` | `UNKNOWN`, on the view that the engine could have asked |
+| O6 | `entry S` in the middle of a resolution | Allowed; the context may answer that it does not hold it | Refuse any entry that is not a resting point |
+| O7 | Whether a determination that does not exist yet is invalid or unresolved | Invalid against this snapshot's vocabulary (`UNKNOWN_DETERMINATION`) | An evaluation issue, as a moment not yet reached is |
+| O8 | Time on external facts and groups | None: a fact holds or not, whenever asked | Each fact records when it was supplied and is unknown before that |
+| O9 | What "now" means for a statement a player made earlier | The snapshot evaluated against; pinning on confirmation is specified, not built | Require an explicit moment in every kept proposition from the start |
+| O11 | "The end of yesterday" | Read as `dusk N`, the first moment the language can name after the day ended (`examples.md`, class 7) | A time reference for the end of a day, distinct from the dusk that follows it |
+| O12 | Whether C15 ("all … are not …" is ambiguous) applies to Chinese | The benchmark's two C15 items expect `ambiguous` in both languages, with one Chinese wording chosen for its uncertain scope | Chinese “都不” and “不都” are each unambiguous; expect `mapped` for them and keep C15 for English. This needs an item to hold a different outcome per language, which the format cannot |
+| O10 | Which basis a rule intends for a particular character's statement | Not Phase II's: a rule question, settled from the pinned sources when that character is registered (D-arch-mapping-conventions) | |
+
+### Conventions the benchmark's author found missing
+
+Sentences left out of the benchmark because no convention settles how they are read. Each needs a convention (the owner's to make) before an item can expect one answer.
+
+- A character's own name, or "the Demon", as a subject or inside another phrase ("The Fiend is dead", "the distance between Mei and the Demon"): C7 covers only "The Demon is …".
+- Quantifier scope beyond C15 ("every Minion sits next to a Townsfolk": the same one?).
+- Conditionals: whether "if … then …" is material implication.
+- "Either … or", and Chinese “不是…就是…”: inclusive or exclusive.
+- "Last night", "at dusk yesterday", "earlier": the author read the first two by extending C13, and left "earlier" out.
+- "Yesterday" said on day 1, and "registers as" with no determination named: declined, but as `unsupported` or as `unresolvedReference` is not said.
+- Where an undeclared fact (an unresolved reference) ends and a judgement that is no statement about the game (unsupported) begins.
+- A bare "one" ("one of the Townsfolk is evil"); "N seats away" against "distance N" (Chinese “隔着三个座位” is distance 4).
+
+What the item format could not express: a different expected outcome per statement or per language; display names per language (Chinese statements use the Latin names); determinations in a vocabulary, so every "registers as" item is an unresolved reference and no probe has a misregistering player; and the item's own `now`, since a probe has one present.
+
+## 5. Deferred capabilities
+
+- Events and their order (who nominated, voted, was executed, died, and when): reserved operators; they need the history contract (G3 to G5).
+- Claims and other social statements: reserved; they exist only as far as someone recorded them, and the engine models none yet.
+- Ability facts (poisoned, drunk, whether an ability works, who has one): reserved; Phase I keeps these apart and so must the language, one operator each.
+- Living neighbours and directed distance: reserved (`ringDistance`, `clockwiseDistance`).
+- Set algebra, implication and division: reserved; the first two are expressible today by composition.
+- An external number.
+- A text syntax for writing propositions by hand.
+- Any use of a model: the mapper trait exists and the only mapper is a phrasebook.
+
+## 6. What the design review changed
+
+A subagent reviewed the specification before the evaluator was finished (D51). Two findings changed semantics and were applied before any fixture was run: a registered value no longer falls back to the actual value and has no time of its own; and the rendering was changed so that different trees do not read alike (`and` and `or` need two operands, `or` says it is inclusive, names have a restricted form). The others changed wording, limits and the testing policy. The review's findings on Phase I's surface are the gaps of `integration-contract.md`.

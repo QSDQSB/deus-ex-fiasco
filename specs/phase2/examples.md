@@ -93,6 +93,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
   - the start of yesterday: `exists x in allPlayers where alive(x, dawn N−1) and not alive(x, now)`;
   - the end of yesterday: `exists x in allPlayers where alive(x, dusk N) and not alive(x, now)`.
   A player executed yesterday is in the first reading and not in the second. A mapper offers both.
+- **"The end of yesterday" is read as `dusk N`.** The language has no moment for the end of a day: `dusk N` is the entry at which night N began, the first moment it can name after day N − 1 ended, and whatever is recorded between the two is included. The rendering says "at the dusk of night N", which is what the Storyteller confirms. Whether the end of a day needs its own time reference is open (`status.md`, O11).
 - **Evaluates:** each `at` is resolved to a log entry on this snapshot's branch, and the result records which. On day 1 there is no yesterday: a mapper declines rather than name a day 0, which is `INVALID_TIME`. A context that keeps no history answers `UNKNOWN`, `HISTORY_UNAVAILABLE`.
 
 ### 8. An externally supplied group

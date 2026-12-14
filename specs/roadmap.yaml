@@ -271,8 +271,8 @@ stages:
     en: Later phases
     zh: 后续阶段
     delivers:
-      en: Phase 2, Phase 3 advice and Phase 4, listed and not planned.
-      zh: 第二阶段、第三阶段的建议和第四阶段，仅列出，尚未规划。
+      en: Phase 3 advice and Phase 4, listed and not planned. Phase 2 has started on its own track (D-proc-phase2-parallel-track); its stages are in specs/phase2/roadmap.md.
+      zh: 第三阶段的建议和第四阶段，仅列出，尚未规划。第二阶段已在独立的轨道上开始（D-proc-phase2-parallel-track），其各阶段见 specs/phase2/roadmap.md。
     exit:
       en: Not planned.
       zh: 尚未规划。

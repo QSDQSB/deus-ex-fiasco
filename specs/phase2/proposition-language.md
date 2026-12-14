@@ -359,7 +359,7 @@ A valid proposition has one rendering in English and one in Chinese, fixed by it
 | `basis` | English | Chinese |
 | --- | --- | --- |
 | `actual` | `actual` | `实际` |
-| `perceived` | `perceived` | `自认为的` |
+| `perceived` | `perceived` | `自己以为的` |
 
 | `at` | English | Chinese |
 | --- | --- | --- |
