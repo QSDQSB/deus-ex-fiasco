@@ -1,0 +1,160 @@
+id: tb.override.character-drunk-thinks-fortune-teller-during-night-one-accepted
+title: During night 1, before the Fortune Teller's place, making a player the Drunk thinking they are the Fortune Teller is accepted and shown; no Red Herring is asked, and the Drunk is woken as the Fortune Teller at its place and may be shown a false "yes"
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO, GEN-ALIGN-LEARNS-CHANGE]
+provenance:
+  independent: true
+  basis: >-
+    Written by the fixture-author agent under
+    D-rule-drunk-may-think-fortune-teller (refining D101,
+    D-rule-drunk-shown-any-townsfolk and
+    D-rule-first-night-ability-only-at-its-place), with D93 and D95, from
+    GEN-OVERRIDE-SET-CHARACTER (house rule on D37, D38, D84, D93),
+    GEN-OVERRIDE-ACT, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING,
+    TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO, TB-FORTUNETELLER-CHOICE
+    and the vocabulary; no implementation code was read and the engine was
+    not run. It replaces the Drunk's step of
+    tb.override.character-fortune-teller-during-night-one-refused, which
+    expected this override refused before the decision; same game and same
+    moment. Five players (3/0/1/1, D75): p1 Soldier, p2 Mayor, p3 Empath, p4
+    Poisoner, p5 Imp. Night 1: no Minion or Demon info with five players;
+    of these characters the first night's order is Poisoner (投毒者), Empath
+    (共情者), then Fortune Teller (占卜师) (zh-wiki-night-order, 首个夜晚,
+    D26), so the Poisoner's choice is pending. The decision: "The override
+    therefore accepts the Drunk thinking they are the Fortune Teller at any
+    time, under the same conditions as any other Townsfolk they may think
+    they are (a Townsfolk of the script no other player holds)"; no player
+    is the Fortune Teller. So CharacterOverridden soldier to drunk with
+    `thinks: fortuneteller`, citing no rule (D93); the Soldier has no
+    persistent effect to end; the Imp lives and five are alive, so no win;
+    "Before anything else is asked, the player is shown the character they
+    now think they are and their alignment" (ShowChange of the Fortune
+    Teller and Good, then ChangeShown citing GEN-ALIGN-LEARNS-CHANGE). No
+    Red Herring is asked (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING, forbidden,
+    "Asking the Storyteller for a Red Herring for that player";
+    en-inferred-fortuneteller, fortuneteller.3, "a Drunk who thinks they are
+    the Fortune Teller does not have the Fortune Teller's ability, and so
+    does not have the RED HERRING token."; zh-wiki-fortuneteller, 规则细节,
+    second bullet), so no ChooseRedHerring is pending and no player has a
+    RedHerring token. The withdrawn Poisoner's choice is asked again
+    (GEN-OVERRIDE-ACT); the Poisoner poisons p2; the Empath p3 (alive
+    neighbours p4 clockwise, evil, and p2, good) is asked with 1. Then, the
+    decision: "From the change on, the Drunk is woken as the Fortune Teller
+    (TB-DRUNK-ACTS-AS-TOWNSFOLK)", whose timing is "at night at that
+    Townsfolk's place in the night order" (en-wiki-drunk, How to Run, "If
+    that character would wake to act at night, the Drunk wakes to act.");
+    the Fortune Teller acts each night, the first included
+    (TB-FORTUNETELLER-CHOICE), and its place has not passed, so p1 is woken
+    with FortuneTellerChooses, every player an option. p1 chooses p2 and
+    p3, neither a Demon, and there is no Red Herring; the Storyteller shows
+    "yes", which TB-DRUNK-FALSE-INFO allows ("the Storyteller may give them
+    false information instead") and which a sober Fortune Teller with no
+    Red Herring among the chosen could not be shown. Dawn: nobody died.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER (forbidden) still lists the Drunk thinking they are the Fortune Teller as refused once night 1 has begun; this fixture follows D-rule-drunk-may-think-fortune-teller, which lists GEN-OVERRIDE-SET-CHARACTER among its rules and governs where they differ."
+  - "The Drunk's prompts and events name p1 in the `fortune_teller` field (vocabulary/drunk.rs: the Drunk has no prompt, answer or event of its own), as in tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring."
+  - "The options of the Drunk's FortuneTellerLearns, and the kinds and cited rules of the Drunk's decisions and events, are not asserted, as in that fixture; only that \"Yes\" is accepted."
+  - "Decision kinds and cited rules of the Poisoner, the Empath and ShowChange as in tb.abilities.new-character-first-night-drunk-thinks-chef-acts-at-its-place; the Poisoner's and the Fortune Teller's options are asserted in seat order."
+  - "The view's `statuses: []` on every player is how this fixture checks that no RedHerring token was placed; no other status is expected at that point."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: soldier, p2: mayor, p3: empath, p4: poisoner, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 1 has begun; the Drunk thinking they are the Fortune Teller is accepted (D-rule-drunk-may-think-fortune-teller).
+    override:
+      reason: The Storyteller rules that p1 is the Drunk who thinks they are the Fortune Teller.
+      change: { type: SetCharacter, player: p1, character: drunk, thinks: fortuneteller }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: soldier, to: drunk, thinks: fortuneteller }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: fortuneteller, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 1 }
+        players:
+          - { player: p1, character: drunk, thinks: fortuneteller, alignment: Good, life: Alive, statuses: [] }
+          - { player: p2, character: mayor, statuses: [] }
+          - { player: p3, character: empath, statuses: [] }
+          - { player: p4, character: poisoner, statuses: [] }
+          - { player: p5, character: imp, statuses: [] }
+  - note: Shown; no Red Herring is asked, and the withdrawn Poisoner's choice is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: fortuneteller, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-POISONER-CHOICE, prompt: { type: PoisonerChooses, poisoner: p4, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-POISONER-CHOICE }
+      answer: { type: PoisonerChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PoisonerChose, poisoner: p4, target: p2 }, rules: [TB-POISONER-CHOICE] }
+        - { event: { type: PoisonedByPoisoner, player: p2, poisoner: p4 }, rules: [TB-POISONER-POISONS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p3, clockwise: p4, counterclockwise: p2, options: [1] }
+  - note: At the Fortune Teller's place, the Drunk is woken with the Fortune Teller's prompt.
+    input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p3, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { prompt: { type: FortuneTellerChooses } }
+      answer: { type: FortuneTellerChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerChose, fortune_teller: p1, players: [p2, p3] }
+      pending:
+        - prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p2, p3] }
+  - note: Neither is a Demon and there is no Red Herring; the Storyteller shows the Drunk a false "yes".
+    input:
+      decision: { prompt: { type: FortuneTellerLearns } }
+      answer: { type: FortuneTellerShown, result: "Yes" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "Yes" }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: fortuneteller, statuses: [] }
+          - { player: p2 }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
