@@ -140,7 +140,7 @@
   ruleset: tb
   title: An override changes a player's actual character, and the rules about a change of character follow
   source:
-    houseRule: D37 and D38 with D84 and D93, the owner and design calls under D51, 2026-12-13
+    houseRule: D37 and D38 with D84 and D93, the owner and design calls under D51, 2026-12-13; D-rule-drunk-may-think-fortune-teller, the owner's ruling, 2026-12-15
   timing: When the override is made (GEN-OVERRIDE-ACT).
   required:
     - The new character is a character of the script (D84); a character outside it, or a Traveller, is refused (INVALID_INPUT).
@@ -156,7 +156,7 @@
     - "Before anything else is asked, the player is shown the character they now think they are and their alignment, as a delivery the Storyteller confirms (ShowChange, then ChangeShown, citing GEN-ALIGN-LEARNS-CHANGE)."
   forbidden:
     - "Setting the character the player already has, with the same `thinks` (INVALID_INPUT)."
-    - "Making a player the Fortune Teller, or the Drunk thinking they are the Fortune Teller, once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step)."
+    - "Making a player the actual Fortune Teller once night 1 has begun (at any point of night 1, during a day, or during a later night) is refused (INVALID_INPUT) and says why: no rule gives a new Fortune Teller a Red Herring (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step). The Drunk thinking they are the Fortune Teller is not refused: they have no Red Herring (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING), so it is accepted at any time under the same conditions as any other Townsfolk the Drunk may think they are, and from then on they are woken as the Fortune Teller (TB-DRUNK-ACTS-AS-TOWNSFOLK; D-rule-drunk-may-think-fortune-teller)."
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
     - "When an override during a night withdraws the pending decision of an ability use whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."

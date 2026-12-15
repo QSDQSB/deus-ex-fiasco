@@ -2876,15 +2876,12 @@ fn override_character(
         }
         (false, None) => {}
     }
-    if let Some(new) = [Some(character), thinks]
-        .into_iter()
-        .flatten()
-        .find(|c| c.0 == "fortuneteller" && !first_night_place_ahead(state, c))
-    {
-        return refuse(alloc::format!(
-            "Becoming {} once night 1 has begun is not implemented: a new Fortune Teller's Red Herring has no rule (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step). Storyteller, decide. / 第一夜开始后成为 {} 尚未实现：新占卜师的干扰项没有规则（TB-FORTUNETELLER-RED-HERRING-SETUP 是开局步骤）。请说书人裁定。",
-            new.0,
-            new.0
+    // Only the actual Fortune Teller: the Drunk thinking they are one has no
+    // Red Herring (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING), so is accepted at
+    // any time (D-rule-drunk-may-think-fortune-teller).
+    if character.0 == "fortuneteller" && !first_night_place_ahead(state, character) {
+        return refuse(String::from(
+            "Becoming the Fortune Teller once night 1 has begun is not implemented: a new Fortune Teller's Red Herring has no rule (TB-FORTUNETELLER-RED-HERRING-SETUP is a setup step). Storyteller, decide. / 第一夜开始后成为占卜师尚未实现：新占卜师的干扰项没有规则（TB-FORTUNETELLER-RED-HERRING-SETUP 是开局步骤）。请说书人裁定。",
         ));
     }
     let thinks = thinks.cloned();
