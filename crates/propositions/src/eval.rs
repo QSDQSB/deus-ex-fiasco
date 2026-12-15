@@ -228,6 +228,7 @@ pub fn evaluate(
         absorbed: Vec::new(),
         moments: Vec::new(),
         sources: Vec::new(),
+        focus: None,
     };
     let (value, trace) = evaluator.eval(expr, "", true);
     let (verdict, issues) = match as_bool(value, "") {
@@ -493,6 +494,11 @@ struct Evaluator<'a> {
     absorbed: Vec<Issue>,
     moments: Vec<ResolvedMoment>,
     sources: Vec<Source>,
+    /// While the set of an `in` is evaluated, the one player whose
+    /// membership is asked: a `filter` on that chain evaluates its `where`
+    /// for that player alone, so that nothing unresolved about another
+    /// player's membership reaches the `in`, not even as absorbed (§5.7).
+    focus: Option<PlayerId>,
 }
 
 impl Evaluator<'_> {
@@ -657,13 +663,19 @@ impl Evaluator<'_> {
                 let body_path = format!("{path}/where");
                 let mut kept = Vec::new();
                 for (player, member) in members {
+                    if self.focus.as_ref().is_some_and(|focus| *focus != player) {
+                        continue;
+                    }
                     if matches!(member, Ok(false)) {
                         kept.push((player, Ok(false)));
                         continue;
                     }
+                    // The condition is not on the chain of an `in`'s set.
+                    let outer = self.focus.take();
                     let body = self.bound(var, &player, |this| {
                         as_bool(this.eval(cond, &body_path, false).0, &body_path)
                     });
+                    self.focus = outer;
                     let membership = self.kleene(vec![member, body], false);
                     kept.push((player, membership));
                 }
@@ -864,8 +876,10 @@ impl Evaluator<'_> {
             }
             Expr::In { player, set } => {
                 let (player, at_path) = self.child(player, path, "player", traced, children);
-                let (members, set_path) = self.child(set, path, "set", traced, children);
                 let player = as_player(player, &at_path)?;
+                let outer = self.focus.replace(player.clone());
+                let (members, set_path) = self.child(set, path, "set", traced, children);
+                self.focus = outer;
                 let members = as_set(members, &set_path)?;
                 members
                     .into_iter()

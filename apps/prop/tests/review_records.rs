@@ -165,3 +165,19 @@ fn a_changed_fixture_makes_stale_only_what_rests_on_it() {
     fs::write(dir.join("g.yaml"), "id: prop.g\ncases: [changed]\n").expect("scratch file");
     assert_eq!(status(&dir, &run, &stamped, "op.seatOf"), Status::Verified);
 }
+
+#[test]
+fn a_record_whose_files_changed_may_cite_a_case_that_is_gone() {
+    let (dir, run) = world("renamed");
+    let stamped =
+        stamp(&record("op.seatOf", "agrees", "prop.f/passes", ""), &dir).expect("stamped");
+    let renamed = Run {
+        reports: Vec::new(),
+        ..run
+    };
+    let review: clocktower_prop::ledger::Review =
+        serde_saphyr::from_str(&stamped).expect("a record");
+    assert!(!check(std::slice::from_ref(&review), &renamed, &dir).is_empty());
+    fs::write(dir.join("f.yaml"), "id: prop.f\ncases: [renamed]\n").expect("scratch file");
+    assert!(check(&[review], &renamed, &dir).is_empty());
+}

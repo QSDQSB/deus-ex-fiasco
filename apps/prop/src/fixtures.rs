@@ -112,7 +112,7 @@ pub fn yaml_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
 pub fn load(path: &Path) -> Result<Fixture, String> {
     let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let file: FixtureFile =
-        serde_saphyr::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
+        crate::read_yaml(&text).map_err(|error| format!("{}: {error}", path.display()))?;
     let world = match (file.scenario, file.game) {
         (Some(scenario), None) => {
             scenario.check().map_err(|found| {

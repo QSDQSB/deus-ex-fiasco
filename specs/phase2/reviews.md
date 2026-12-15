@@ -13,3 +13,9 @@ Added 2026-12-15, when an edit of `status.md` made the first review stale.
 Added 2026-12-15, before any fixture a review read was changed.
 
 A review's agreement on a subject rests on the cases it cites, so it lapses only when what those cases rest on changes: a document the review names, other than a progress record; a file it read that is not a fixture (a saved game, say); or the fixture file that holds one of the cited cases, found by the fixture's `id`. A change to another fixture file the review read leaves that subject `VERIFIED`. A finding or a disagreement counts towards `DISPUTED` on the same terms. The build refuses a record that cites a case from a fixture file it does not name.
+
+## A record is checked as it was stamped
+
+Added 2026-12-15, when a fixture author renamed a case an earlier review cites.
+
+The build checks a record's citations (each case exists, in a file the review read) while every file and document it names is as stamped. Once one has changed, a case it cites may have been renamed or removed: the record is then history, its agreements on the changed files have lapsed, and its citations are no longer checked. Its other fields are checked always.

@@ -142,9 +142,8 @@ pub fn load_reviews(dir: &Path) -> Result<Vec<Review>, Vec<String>> {
     for path in files {
         match fs::read_to_string(&path)
             .map_err(|error| error.to_string())
-            .and_then(|text| {
-                serde_saphyr::from_str::<Review>(&text).map_err(|error| error.to_string())
-            }) {
+            .and_then(|text| crate::read_yaml::<Review>(&text).map_err(|error| error.to_string()))
+        {
             Ok(review) => reviews.push(review),
             Err(error) => errors.push(format!("{}: {error}", path.display())),
         }
@@ -216,6 +215,11 @@ pub fn check(reviews: &[Review], run: &Run, root: &Path) -> Vec<String> {
                 ));
             }
         }
+        // A record is checked against the files as they were when it was
+        // stamped; once one of them has changed, a case it cites may have
+        // been renamed or removed, and the record is history
+        // (`specs/phase2/reviews.md`).
+        let current = review.reads().all(|read| unchanged(read, root));
         let read: BTreeSet<String> = review
             .files
             .iter()
@@ -231,12 +235,12 @@ pub fn check(reviews: &[Review], run: &Run, root: &Path) -> Vec<String> {
             .map(|finding| &finding.case)
             .chain(review.subjects.iter().flat_map(|verdict| &verdict.cases))
         {
-            if cases.contains(case) && outside(case) {
+            if current && cases.contains(case) && outside(case) {
                 errors.push(format!("{at}: {case} is in no file the review read"));
             }
         }
         for finding in &review.findings {
-            if !cases.contains(&finding.case) {
+            if (current || !stamped(review)) && !cases.contains(&finding.case) {
                 errors.push(format!("{at}: no case {}", finding.case));
             }
         }
@@ -245,7 +249,7 @@ pub fn check(reviews: &[Review], run: &Run, root: &Path) -> Vec<String> {
                 errors.push(format!("{at}: no subject {}", verdict.subject));
             }
             for case in &verdict.cases {
-                if !cases.contains(case) {
+                if (current || !stamped(review)) && !cases.contains(case) {
                     errors.push(format!("{at}: {}: no case {case}", verdict.subject));
                 }
             }
@@ -320,9 +324,7 @@ fn fixture_id(root: &Path, path: &str) -> Option<String> {
         id: String,
     }
     let text = fs::read_to_string(root.join(path)).ok()?;
-    serde_saphyr::from_str::<Head>(&text)
-        .ok()
-        .map(|head| head.id)
+    crate::read_yaml::<Head>(&text).ok().map(|head| head.id)
 }
 
 /// What a stamped review still stands on (`specs/phase2/reviews.md`):
@@ -501,7 +503,7 @@ pub fn stamp(text: &str, root: &Path) -> Result<String, String> {
         out.push_str(&line);
         out.push('\n');
     }
-    let review: Review = serde_saphyr::from_str(&out).map_err(|error| error.to_string())?;
+    let review: Review = crate::read_yaml(&out).map_err(|error| error.to_string())?;
     if !review.reads().all(|read| unchanged(read, root)) {
         return Err(String::from(
             "the stamped record does not match the files it names",

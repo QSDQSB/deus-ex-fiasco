@@ -434,7 +434,7 @@ determinations:
     registers:
       p2: { alignment: { decided: Good }, type: { open: [Minion, Demon] }, character: unasked }
 facts:
-  the-toast-was-sincere: { value: true, source: "Storyteller, day 1" }
+  p1-spoke-privately-with-p2: { value: true, source: "Storyteller, day 1" }
 groups:
   voted-for-p3: { members: [p1], nonMembers: [], complete: false, source: "Storyteller, day 1" }
 ```
