@@ -110,17 +110,17 @@ fn the_phrasebook_declines_what_it_was_not_built_from() {
     }]);
     assert!(matches!(
         mapper.map(&request("  player 1   is ALIVE ")),
-        MapOutcome::Mapped { .. }
+        Ok(MapOutcome::Mapped { .. })
     ));
     assert!(matches!(
         mapper.map(&request("Player 2 is alive.")),
-        MapOutcome::Unsupported { .. }
+        Ok(MapOutcome::Unsupported { .. })
     ));
     let mut other_table = request("Player 1 is alive.");
     other_table.vocabulary.players.pop();
     assert!(matches!(
         mapper.map(&other_table),
-        MapOutcome::Unsupported { .. }
+        Ok(MapOutcome::Unsupported { .. })
     ));
     assert_eq!(normalise("3号玩家是恶魔。"), "3号玩家是恶魔");
 }

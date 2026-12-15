@@ -9,7 +9,7 @@
 //! and renders it, and only a tree that passes may be shown to the
 //! Storyteller, who confirms the reading. Nothing here evaluates anything.
 //!
-//! No provider is assumed. [`PhrasebookMapper`] is the reference mapper: it
+//! No provider is assumed here. [`PhrasebookMapper`] is the reference mapper: it
 //! knows the sentences it was built from and declines every other one. It
 //! exists to exercise the boundary and the benchmark without a model.
 
@@ -83,8 +83,23 @@ pub enum MapOutcome {
     UnresolvedReference { references: Vec<String> },
 }
 
+/// A mapper that has no outcome to give.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MapError {
+    /// No answer was obtained (the service could not be reached, refused the
+    /// request, or no credentials were set). Nothing is scored for it: a run
+    /// stops here rather than count it as anything.
+    Failed { reason: String },
+    /// An answer came back that is not one of the four outcomes (not JSON,
+    /// another shape, or cut off or refused by the model). It is scored as an
+    /// invalid answer, never as declining.
+    Malformed { reason: String, output: String },
+}
+
 pub trait Mapper {
-    fn map(&self, request: &MapRequest) -> MapOutcome;
+    /// # Errors
+    /// [`MapError`] when the mapper has no outcome to give.
+    fn map(&self, request: &MapRequest) -> Result<MapOutcome, MapError>;
 }
 
 /// A returned tree that passed validation, with the text the Storyteller
@@ -232,9 +247,10 @@ impl PhrasebookMapper {
 }
 
 impl Mapper for PhrasebookMapper {
-    fn map(&self, request: &MapRequest) -> MapOutcome {
+    fn map(&self, request: &MapRequest) -> Result<MapOutcome, MapError> {
         let text = normalise(&request.text);
-        self.phrases
+        Ok(self
+            .phrases
             .iter()
             .find(|phrase| {
                 phrase.language == request.language
@@ -247,6 +263,6 @@ impl Mapper for PhrasebookMapper {
                     lacks: Vec::new(),
                 },
                 |phrase| phrase.outcome.clone(),
-            )
+            ))
     }
 }
