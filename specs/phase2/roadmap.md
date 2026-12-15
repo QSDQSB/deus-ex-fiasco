@@ -63,6 +63,8 @@ These are the owner's. A stage that needs one does not start before it is made, 
 
 The owner answered O3 to O15 on 2026-12-15 (D-arch-proposition-open-answers, D-arch-proposition-time-words, D-arch-proposition-facts-in-the-game). Two answers change what is expected of the mapping benchmark ("the end of yesterday" has no reading; a fact or group only about the game) and one the language (a fact's time, version 0.2, in P2.6). The conventions the benchmark's author found missing (`status.md` §4) are still to be put to the owner.
 
+Reviewed 2026-12-15: three reviews read all 545 cases and found no wrong expectation; 36 of 43 subjects are `VERIFIED`, 7 `UNREVIEWED` (`status.md` §1). Left in P2.1: amend §8.1 (the order of a pending determination's options), have a fixture author correct the weak cases and write the missing ones for `in`, `min`, `max`, `sum` and §5.4, and review what changed. `context.tb` stays unreviewed until its refusals can be written as fixtures. O17, whether a dead Imp is still the Imp, goes to Phase I.
+
 **Delivers.** A reviewer other than the fixture authors and the implementer reads the 545 evaluation fixtures against the specification and the contract (`testing.md`, Roles). Each operator, each rule of `proposition-language.md` §5 and the context of `integration-contract.md` §7 gets a status with its evidence, as rules have in the registry, and `cargo prop` prints it. The open decisions of `status.md` §4 (O3 to O16) and the missing conventions are put to the owner and recorded.
 
 **Accepted when.** Every operator of §2.1 is listed with a status and the fixtures that support it; nothing is called verified without a recorded reviewer; each open decision has the owner's answer or stays listed as open.

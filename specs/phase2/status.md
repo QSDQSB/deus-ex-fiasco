@@ -35,7 +35,21 @@ Expressibility on the benchmark: of the 60 items, 42 are expressible (34 with on
 
 The phrasebook's score says nothing about how well natural language can be mapped: it knows the development sentences by heart and declines every other one. It shows that the boundary and the scoring work without a model, and that a mapper which declines is scored as abstaining, not as wrong.
 
-Nothing here is `verified` in the registry's sense. The fixtures are independent of the implementation, and no third reader has yet reviewed them against the specification (`testing.md`, Roles; stage P2.1). A passing fixture is evidence, not proof.
+Since 2026-12-15 the fixtures have a third reader (stage P2.1; `testing.md`, "Review of the evaluation fixtures"; `reviews.md`). Three `proposition-reviewer` agents, each run from a session that implemented and wrote nothing of Phase II, read all 545 cases against the specification and the contract: `review.core-values` (132 cases), `review.core-time-logic` (162) and `review.tb` (251), under `tests/proposition-reviews/`. None found a wrong or unsupported expectation. `cargo prop ledger` then gives 36 of the 43 subjects `VERIFIED` and 7 `UNREVIEWED`:
+
+| Subject | Why it is not verified |
+| --- | --- |
+| `op.in`, `section.5.7` | No case asserts that another player's unresolved membership is neither an issue of `in` nor absorbed by it (two cases could, and do not assert `absorbed`) |
+| `op.min`, `op.max`, `op.sum`, `section.5.4` | Uncovered rows: `ARITHMETIC_OVERFLOW` of a sum, `max` and `min` with an unresolved membership or `of`, `of` not evaluated for an unresolved member |
+| `context.tb` | Its refusals (no context over an empty log, a log that does not rebuild) and the derived history id cannot be written as evaluation fixtures; they are covered only by the implementer's tests in `crates/game-context/tests/` |
+
+What the reviews found, none of it a wrong expectation:
+
+- **Unclear in the specification** (4 cases, `prop.mixed-sources`): §8.1 does not say that the mock context gives a pending determination's options in the order the scenario lists them, which §6's "in the order the context gives them" then needs. A one-sentence amendment of §8.1.
+- **Unclear, a question for Phase I** (8 cases, `prop.tb.five-new-imp.present` and `prop.tb.five-scarlet-woman.present`): whether a dead Imp is still the Imp once a Minion has become the Imp. The fixtures expect it is, as the view shows; no event's description and no registered rule says so outright (O17 below).
+- **Weak** (8 cases): assumption lines that §4 and §6 have since settled, a comment that still calls `dusk N` "the end of yesterday", and the two `in` cases above.
+
+These are put right together, because any change to `proposition-language.md` lapses every agreement and any change to a fixture file lapses the agreements that cite it (`reviews.md`): the specification amendments first, then a fixture author's corrections and the missing cases, then a review of what changed. A passing fixture is still evidence, not proof, and `VERIFIED` here means agent-reviewed.
 
 ## 2. Specified and not built
 
@@ -44,7 +58,6 @@ Nothing here is `verified` in the registry's sense. The fixtures are independent
 | A context that reads a game's history, and one that reads perception, delivery and registrations | `integration-contract.md` §2, §3 | P2.3, P2.4 |
 | An external fact store beside a real game (G9) | `integration-contract.md` §3 | Not placed |
 | Pinning `now` to an entry when a proposition is kept | `proposition-language.md` §2.3 | P2.3 |
-| A status per operator, and a reviewer | `testing.md`, "Review of the evaluation fixtures": `cargo prop ledger` prints it; no review is recorded yet | P2.1 |
 | The seventeen reserved operators | `proposition-language.md` §10 | P2.6 |
 
 ## 3. Compatibility risks
@@ -91,6 +104,7 @@ Each is answered one way in `integration-contract.md` §7, by the stricter readi
 | O14 | `dawn` N or `dusk` N for a day or night that has plainly not begun, asked of a context that holds no history | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** `UNKNOWN`, `HISTORY_UNAVAILABLE`, until stage P2.3 | `UNDEFINED`, `MOMENT_NOT_REACHED`, read from the view's phase. Stage P2.3 settles it either way |
 | O15 | The view's note of what a player thinks they are (the Drunk's Townsfolk) as the perceived character | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** not read until Phase I tells information told from information prepared and not yet told | Read it for scripts and moments where nothing is pending delivery, once that can be told apart |
 | O16 | The history id | Derived by the adapter from the config and the setup, marked `derived.`; two games with the same players and setup share it | An id the engine gives a game at creation (G1), which is Phase I's to decide |
+| O17 | Whether a dead Imp is still the Imp after a Minion, or the Scarlet Woman, has become the Imp | The context repeats the view, which keeps the dead player's character the Imp; the fixtures expect that. Phase I's verified TB-FORTUNETELLER-LEARNS answers "yes" for "the dead old Imp", which agrees | A Phase I rule question, to be settled from the pinned sources there, not here; raised by `review.tb` |
 
 ### Conventions the benchmark's author found missing
 
