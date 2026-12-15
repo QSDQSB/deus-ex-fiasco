@@ -59,6 +59,10 @@ These are the owner's. A stage that needs one does not start before it is made, 
 
 **Starts.** Now; it needs nothing from anyone but a reviewer.
 
+**Status.** The means are built, 2026-12-15: the review record and the five statuses (`testing.md`, "Review of the evaluation fixtures"), the `proposition-reviewer` agent, and `cargo prop ledger`, which prints every operator, section and the Trouble Brewing context with its status and stamps a record. The reviews themselves are run in sessions that implemented neither the evaluator nor the adapter: the session that built them reviews nothing of its own.
+
+The owner answered O3 to O15 on 2026-12-15 (D-arch-proposition-open-answers, D-arch-proposition-time-words, D-arch-proposition-facts-in-the-game). Two answers change what is expected of the mapping benchmark ("the end of yesterday" has no reading; a fact or group only about the game) and one the language (a fact's time, version 0.2, in P2.6). The conventions the benchmark's author found missing (`status.md` §4) are still to be put to the owner.
+
 **Delivers.** A reviewer other than the fixture authors and the implementer reads the 545 evaluation fixtures against the specification and the contract (`testing.md`, Roles). Each operator, each rule of `proposition-language.md` §5 and the context of `integration-contract.md` §7 gets a status with its evidence, as rules have in the registry, and `cargo prop` prints it. The open decisions of `status.md` §4 (O3 to O16) and the missing conventions are put to the owner and recorded.
 
 **Accepted when.** Every operator of §2.1 is listed with a status and the fixtures that support it; nothing is called verified without a recorded reviewer; each open decision has the owner's answer or stays listed as open.
@@ -111,10 +115,10 @@ These are the owner's. A stage that needs one does not start before it is made, 
 
 **Needs.** The facts behind each addition to be readable (P2.3 for events, P2.4 for ability facts).
 
-**Delivers.** Primitives the benchmark shows are missing, each general, first those milestone C needs: events and their order (nominated, voted, executed, died), then claims as recorded, ability facts, distance over a subset, an external number, and a time on external facts.
+**Delivers.** Primitives the benchmark shows are missing, each general, first those milestone C needs: events and their order (nominated, voted, executed, died), then the time at which a supplied fact happened (decided by the owner, D-arch-proposition-facts-in-the-game: language version 0.2), ability facts, distance over a subset, and an external number.
 
 **Accepted when.** Each addition comes with the benchmark items that could not be said before, a specification change that precedes the code, and independent fixtures. Nothing is added to answer one sentence.
 
 ## Not planned
 
-Advice (Phase 3 of the baseline); any use of a verdict to act on the game; a model deciding whether a statement is true; a general theorem prover; supervaluation over pending determinations; a text syntax for propositions; showing Phase II inside the Grimoire, which would make a Phase I app depend on Phase II. Each would need its own decision.
+Claims, and any fact or group that is not about what really happens in the game (the owner, D-arch-proposition-facts-in-the-game); advice (Phase 3 of the baseline); any use of a verdict to act on the game; a model deciding whether a statement is true; a general theorem prover; supervaluation over pending determinations; a text syntax for propositions; showing Phase II inside the Grimoire, which would make a Phase I app depend on Phase II. Each would need its own decision.

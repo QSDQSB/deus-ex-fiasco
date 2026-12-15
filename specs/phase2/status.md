@@ -1,6 +1,6 @@
 # Phase II status: what is implemented, what is verified, what is open
 
-As of 2026-12-15: stages P2.0 and P2.2 are done and P2.5 is built but not measured (`roadmap.md`); P2.1, the review of the fixtures by a third reader, has not started. This file keeps apart four things that are easy to run together: what is specified, what is implemented, what evidence the implementation has, and what is only proposed. It is updated when a stage ends.
+As of 2026-12-15: stages P2.0 and P2.2 are done and P2.5 is built but not measured (`roadmap.md`); P2.1, the review of the fixtures by a third reader, has its means (the review record, the `proposition-reviewer` agent and `cargo prop ledger`) and no review yet. This file keeps apart four things that are easy to run together: what is specified, what is implemented, what evidence the implementation has, and what is only proposed. It is updated when a stage ends.
 
 ## 1. Implemented, with the evidence it has
 
@@ -44,7 +44,7 @@ Nothing here is `verified` in the registry's sense. The fixtures are independent
 | A context that reads a game's history, and one that reads perception, delivery and registrations | `integration-contract.md` §2, §3 | P2.3, P2.4 |
 | An external fact store beside a real game (G9) | `integration-contract.md` §3 | Not placed |
 | Pinning `now` to an entry when a proposition is kept | `proposition-language.md` §2.3 | P2.3 |
-| A status per operator, and a reviewer | `testing.md`, Roles | P2.1 |
+| A status per operator, and a reviewer | `testing.md`, "Review of the evaluation fixtures": `cargo prop ledger` prints it; no review is recorded yet | P2.1 |
 | The seventeen reserved operators | `proposition-language.md` §10 | P2.6 |
 
 ## 3. Compatibility risks
@@ -64,20 +64,20 @@ Each is a way Phase II's assumptions could stop fitting Phase I as it grows.
 
 ## 4. Open semantic decisions
 
-For the owner. Each is implemented one way now, recorded here because another way is defensible. None was settled by convenience without being written down.
+For the owner. Each is implemented one way now, recorded here because another way is defensible. None was settled by convenience without being written down. The owner answered O3 to O15 on 2026-12-15 (D-arch-proposition-open-answers, D-arch-proposition-time-words, D-arch-proposition-facts-in-the-game); O16 is Phase I's (gap G1), and whether a group's membership is timed is still open.
 
 | # | Question | Now | The other reading |
 | --- | --- | --- | --- |
 | O1 | "The Demon is alive", when the speaker means the one Demon (C7) | **Decided by the owner, 2026-12-14:** `exists` over players of that type: false with none, true if any of several fits | (Was: offer it as ambiguous, or make uniqueness part of the meaning) |
 | O2 | Counting when some memberships are unknown | Strict: a count is `UNKNOWN` if any membership is unknown. **The owner, 2026-12-14:** over a real game this does not arise for mechanical facts, since the engine always holds every player's alignment and character; so the rule stays. It bites only for a Storyteller-supplied group that is not complete, a registration that is pending, and facts Phase I does not model yet | A threshold-aware comparison that is settled as soon as the known members suffice, if those cases prove to matter |
-| O3 | A proposition true under every option of a pending determination | `DECISION_REQUIRED` | Evaluate under each option and report agreement (supervaluation). Sound today, loses answers |
-| O4 | The order of the unresolved kinds in `and` and `or` | `UNKNOWN` before `DECISION_REQUIRED` before `UNDEFINED` | Report `UNDEFINED` first, as strict operators do |
-| O5 | A registered lookup for a player the determination never concerned | `UNDEFINED`, `NOT_APPLICABLE` | `UNKNOWN`, on the view that the engine could have asked |
-| O6 | `entry S` in the middle of a resolution | Allowed; the context may answer that it does not hold it | Refuse any entry that is not a resting point |
-| O7 | Whether a determination that does not exist yet is invalid or unresolved | Invalid against this snapshot's vocabulary (`UNKNOWN_DETERMINATION`) | An evaluation issue, as a moment not yet reached is |
-| O8 | Time on external facts and groups | None: a fact holds or not, whenever asked | Each fact records when it was supplied and is unknown before that |
-| O9 | What "now" means for a statement a player made earlier | The snapshot evaluated against; pinning on confirmation is specified, not built | Require an explicit moment in every kept proposition from the start |
-| O11 | "The end of yesterday" | Read as `dusk N`, the first moment the language can name after the day ended (`examples.md`, class 7) | A time reference for the end of a day, distinct from the dusk that follows it |
+| O3 | A proposition true under every option of a pending determination | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** `DECISION_REQUIRED` | Evaluate under each option and report agreement (supervaluation). Sound today, loses answers |
+| O4 | The order of the unresolved kinds in `and` and `or` | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** `UNKNOWN` before `DECISION_REQUIRED` before `UNDEFINED` | Report `UNDEFINED` first, as strict operators do |
+| O5 | A registered lookup for a player the determination never concerned | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** `UNDEFINED`, `NOT_APPLICABLE` | `UNKNOWN`, on the view that the engine could have asked |
+| O6 | `entry S` in the middle of a resolution | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** allowed; the context may answer that it does not hold it | Refuse any entry that is not a resting point |
+| O7 | Whether a determination that does not exist yet is invalid or unresolved | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** invalid against this snapshot's vocabulary (`UNKNOWN_DETERMINATION`) | An evaluation issue, as a moment not yet reached is |
+| O8 | Time on external facts and groups | **Decided by the owner, 2026-12-15 (D-arch-proposition-facts-in-the-game):** a fact or group says only what really happens in the game, never a claim; a fact will record when it happened and be `UNKNOWN` before that (version 0.2, not built; 0.1 has no time). Whether a group's membership is timed is still open | Each fact records when it was supplied and is unknown before that |
+| O9 | What "now" means for a statement a player made earlier | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** the snapshot evaluated against, pinned on confirmation (specified, not built) | Require an explicit moment in every kept proposition from the start |
+| O11 | "The end of yesterday" | **Decided by the owner, 2026-12-15 (D-arch-proposition-time-words):** "the end of yesterday" has no reading and is declined as unsupported; "yesterday" is day N − 1 and night N, ambiguous between `dawn N − 1` and `dusk N` | A time reference for the end of a day, distinct from the dusk that follows it |
 | O12 | Whether C15 ("all … are not …" is ambiguous) applies to Chinese | **Decided by the owner, 2026-12-14:** English only. Chinese “都不” and “不都” are each mapped to their one reading; the benchmark holds them as separate items | (Was: ambiguous in both languages) |
 | O10 | Which basis a rule intends for a particular character's statement | Not Phase II's: a rule question, settled from the pinned sources when that character is registered (D-arch-mapping-conventions) | |
 
@@ -87,9 +87,9 @@ Each is answered one way in `integration-contract.md` §7, by the stricter readi
 
 | # | Question | Now | The other reading |
 | --- | --- | --- | --- |
-| O13 | A game that was created and never advanced: its log is empty, and the language names a moment only as "after entry S" | No context is built; the reason is given | Give the state before the first entry a name of its own, so that the setup can be asked about |
-| O14 | `dawn` N or `dusk` N for a day or night that has plainly not begun, asked of a context that holds no history | `UNKNOWN`, `HISTORY_UNAVAILABLE`: the context does not place the present among days and nights | `UNDEFINED`, `MOMENT_NOT_REACHED`, read from the view's phase. Stage P2.3 settles it either way |
-| O15 | The view's note of what a player thinks they are (the Drunk's Townsfolk) as the perceived character | Not read: perceived character is not held (G6), because a change that was generated and not yet told would be answered wrongly | Read it for scripts and moments where nothing is pending delivery, once that can be told apart |
+| O13 | A game that was created and never advanced: its log is empty, and the language names a moment only as "after entry S" | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** no context is built; the reason is given | Give the state before the first entry a name of its own, so that the setup can be asked about |
+| O14 | `dawn` N or `dusk` N for a day or night that has plainly not begun, asked of a context that holds no history | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** `UNKNOWN`, `HISTORY_UNAVAILABLE`, until stage P2.3 | `UNDEFINED`, `MOMENT_NOT_REACHED`, read from the view's phase. Stage P2.3 settles it either way |
+| O15 | The view's note of what a player thinks they are (the Drunk's Townsfolk) as the perceived character | **Decided by the owner, 2026-12-15 (D-arch-proposition-open-answers):** not read until Phase I tells information told from information prepared and not yet told | Read it for scripts and moments where nothing is pending delivery, once that can be told apart |
 | O16 | The history id | Derived by the adapter from the config and the setup, marked `derived.`; two games with the same players and setup share it | An id the engine gives a game at creation (G1), which is Phase I's to decide |
 
 ### Conventions the benchmark's author found missing
@@ -111,7 +111,7 @@ What the item format could not express: a different expected outcome per stateme
 ## 5. Deferred capabilities
 
 - Events and their order (who nominated, voted, was executed, died, and when): reserved operators; they need the history contract (G3 to G5).
-- Claims and other social statements: reserved; they exist only as far as someone recorded them, and the engine models none yet.
+- Claims and other social statements: reserved, and not planned: the owner decided that Phase II answers only what really happens in the game, never claims (D-arch-proposition-facts-in-the-game).
 - Ability facts (poisoned, drunk, whether an ability works, who has one): reserved; Phase I keeps these apart and so must the language, one operator each.
 - Living neighbours and directed distance: reserved (`ringDistance`, `clockwiseDistance`).
 - Set algebra, implication and division: reserved; the first two are expressible today by composition.

@@ -249,6 +249,8 @@ If no group of that name was supplied, every player's membership is `UNKNOWN`, w
 
 Mechanical facts may be complete in a context that supports them. External facts are never assumed complete: only a group marked complete is.
 
+A supplied fact or group says only what really happens in the game, never a claim (D-arch-proposition-facts-in-the-game). That decision also gives a fact the time it happened, for version 0.2; in this version a fact has no time.
+
 ### 5.6 Boolean operators
 
 `not`, `and` and `or` follow strong Kleene logic, the same whatever the order of the operands:

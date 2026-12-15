@@ -6,6 +6,7 @@
 
 pub mod bench;
 pub mod fixtures;
+pub mod ledger;
 pub mod model;
 pub mod world;
 

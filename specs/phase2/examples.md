@@ -27,8 +27,8 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 | C10 | "distance between" | `dist`: the fewest steps in either direction |
 | C11 | "exactly n", "at least n", "at most n" | `=`, `>=`, `<=` on a count; but "at least one", "some", "there is a" are `exists`, and "no", "none" are `not exists`. The two are equal when everything is known and differ when it is not: a count needs every membership, a quantifier only a witness. A bare numeral ("two players are evil") is ambiguous between exactly and at least |
 | C12 | "or" | Inclusive. "but not both" is composed with `and` and `not` |
-| C13 | "yesterday", "last night", "earlier" | Turned into explicit moments from the public phase. Where a word fits more than one moment that could differ (the start of yesterday, the end of yesterday), the statement is ambiguous |
-| C14 | A named set the Storyteller declared ("the players wearing hats") | `group` of that name. A set nobody declared is an unresolved reference. A mapper never invents a group or a fact, and never infers a personal attribute |
+| C13 | "yesterday", "last night", "earlier" | Turned into explicit moments from the public phase. Said on day N, "yesterday" is day N − 1 and the night after it, night N (D-arch-proposition-time-words). Where a word fits more than one moment that could differ (the dawn of yesterday, the dusk at which last night began), the statement is ambiguous. A sentence that names the end of a day ("the end of yesterday", “昨天结束时”) is unsupported: the language has no such moment |
+| C14 | A named set the Storyteller declared ("the players who raised a hand on the last nomination") | `group` of that name. A set nobody declared is an unresolved reference. A mapper never invents a group or a fact, and never infers a personal attribute. A fact or group says only what really happens in the game, never a claim or an attribute with no bearing on it (D-arch-proposition-facts-in-the-game) |
 | C15 | "all … are not …" | In English, ambiguous between "none is" and "not all are". In Chinese the two are said differently and neither is ambiguous: “都不” is "none is" (`not exists`), “不都” and “并非都” are "not all are" (`not forAll`). The owner's ruling, 2026-12-14. A sentence that is ambiguous in one language and not in the other is two benchmark items, one per language |
 
 ## The classes
@@ -90,18 +90,18 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 > At least one player who was alive yesterday is dead today. / 至少有一名昨天还活着的玩家今天已经死亡。
 
 - **Ambiguous (C13).** During day N, "alive yesterday" fits two moments that can differ:
-  - the start of yesterday: `exists x in allPlayers where alive(x, dawn N−1) and not alive(x, now)`;
-  - the end of yesterday: `exists x in allPlayers where alive(x, dusk N) and not alive(x, now)`.
+  - the dawn of yesterday: `exists x in allPlayers where alive(x, dawn N−1) and not alive(x, now)`;
+  - the dusk of night N, when last night began: `exists x in allPlayers where alive(x, dusk N) and not alive(x, now)`.
   A player executed yesterday is in the first reading and not in the second. A mapper offers both.
-- **"The end of yesterday" is read as `dusk N`.** The language has no moment for the end of a day: `dusk N` is the entry at which night N began, the first moment it can name after day N − 1 ended, and whatever is recorded between the two is included. The rendering says "at the dusk of night N", which is what the Storyteller confirms. Whether the end of a day needs its own time reference is open (`status.md`, O11).
+- **"Yesterday" is a span, the language names moments.** Said on day N, "yesterday" is day N − 1 and night N (D-arch-proposition-time-words); the two readings are the moments of that span the language names. A sentence that names the end of a day ("alive at the end of yesterday", “昨天结束时存活”) has no reading and is declined as unsupported: the language has no moment for the end of a day, and `dusk N` is not offered in its place. (Until 2026-12-15 it was read as `dusk N`; the owner withdrew that reading.)
 - **Evaluates:** each `at` is resolved to a log entry on this snapshot's branch, and the result records which. On day 1 there is no yesterday: a mapper declines rather than name a day 0, which is `INVALID_TIME`. A context that keeps no history answers `UNKNOWN`, `HISTORY_UNAVAILABLE`.
 
 ### 8. An externally supplied group
 
-> At least one of the players wearing a hat is evil. / 戴帽子的玩家中至少有一人是邪恶的。
+> At least one of the players who raised a hand on the last nomination is evil. / 上一次提名时举手的玩家中至少有一人是邪恶的。
 
-- **Reading:** `exists x in group "wearing-hats" where alignment(x) = Evil`, if the Storyteller declared that group (C14).
-- **Evaluates:** from the group as supplied. With a group marked incomplete, a known evil member makes it `TRUE`; if every player who is or may be a member is known not to be evil it is `FALSE`; otherwise it is `UNKNOWN`, since someone unlisted who is evil may be wearing one. With no such group supplied, `UNKNOWN`, `MISSING_GROUP`.
+- **Reading:** `exists x in group "raised-hand-last-nomination" where alignment(x) = Evil`, if the Storyteller declared that group (C14). A group says only what really happens in the game; one for an attribute with no bearing on it, such as who wears a hat, is not declared (D-arch-proposition-facts-in-the-game).
+- **Evaluates:** from the group as supplied. With a group marked incomplete, a known evil member makes it `TRUE`; if every player who is or may be a member is known not to be evil it is `FALSE`; otherwise it is `UNKNOWN`, since someone unlisted who is evil may have raised a hand. With no such group supplied, `UNKNOWN`, `MISSING_GROUP`.
 - **Never:** inferred from names, pictures or anything else. If no such group is declared, the mapper reports an unresolved reference.
 
 ### 9. Information the engine does not have
@@ -111,6 +111,7 @@ A mapper, human or machine, reads a statement under these conventions, and the b
 - **Not mechanical.** The engine records no conversation, and the absence of a record is not evidence that none took place.
 - **Reading:** `fact "p2-whispered-with-p5"`, only if the Storyteller declared and supplied such a fact. Otherwise the mapper declines: it does not invent a fact name.
 - **Evaluates:** the supplied value, or `UNKNOWN` with `MISSING_EXTERNAL_FACT`. Never `FALSE` for want of a record.
+- **Time.** In version 0.1 a fact has none. The owner decided that a fact will record when it happened, and be `UNKNOWN` before that (D-arch-proposition-facts-in-the-game); that is version 0.2, not built.
 
 ### 10. Registration-sensitive
 
