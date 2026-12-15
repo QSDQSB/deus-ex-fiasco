@@ -1,0 +1,650 @@
+id: review.tb
+reviewer:
+  kind: agent
+  name: proposition-reviewer
+date: 2026-12-15
+documents:
+  - { path: specs/phase2/proposition-language.md, fnv: "2b11caac45fc987a" }
+  - { path: specs/phase2/testing.md, fnv: "02f6ed173b4f94cb" }
+  - { path: specs/phase2/integration-contract.md, fnv: "a905be11a68ad6ce" }
+  - { path: specs/phase2/status.md, fnv: "43ea964332bf08b3" }
+  - { path: specs/decisions.md, fnv: "1291943774a94758" }
+  - { path: tests/propositions/tb/recordings/five-evil-wins.json, fnv: "df80eabfca2fca72" }
+  - { path: tests/propositions/tb/recordings/five-first-night.json, fnv: "b97e283b37d67f4f" }
+  - { path: tests/propositions/tb/recordings/five-new-imp.json, fnv: "19ce429cecef0dee" }
+  - { path: tests/propositions/tb/recordings/five-scarlet-woman.json, fnv: "520758bae709727f" }
+  - { path: tests/propositions/tb/recordings/seven-mid-game.json, fnv: "cc889dcf5f702e8d" }
+  - { path: crates/rulesets/src/tb/vocabulary/death.rs, fnv: "c1fb330bfb8633fa" }
+  - { path: crates/rulesets/src/tb/vocabulary/imp.rs, fnv: "87be0a352cd5d1ef" }
+  - { path: crates/rulesets/src/tb/vocabulary/scarletwoman.rs, fnv: "cfa35b43b41af371" }
+  - { path: crates/rulesets/src/tb/vocabulary/executions.rs, fnv: "d3957a15763875f5" }
+  - { path: crates/rulesets/src/tb/vocabulary/mayor.rs, fnv: "630d906d27eb8ff1" }
+  - { path: crates/rulesets/src/tb/vocabulary/overrides.rs, fnv: "bde6b8cb8119e8fd" }
+  - { path: crates/rulesets/src/tb/vocabulary/drunk.rs, fnv: "d30f1ee0ef254fd2" }
+  - { path: crates/rulesets/src/tb/vocabulary/abilities.rs, fnv: "420edfb02eb1aec8" }
+  - { path: crates/rulesets/src/tb/vocabulary/common.rs, fnv: "489e67e1bf39dbd1" }
+  - { path: crates/rulesets/src/tb/vocabulary/character_types.rs, fnv: "023e83059e30b0b6" }
+  - { path: specs/ruleset-registry/rules/general/character-types.yaml, fnv: "0bca53a2e4165b66" }
+files:
+  - { path: tests/propositions/tb/five-evil-wins-not-held.yaml, fnv: "037ca49b04f07cc6" }
+  - { path: tests/propositions/tb/five-evil-wins-present.yaml, fnv: "5c1c1467ab54f23d" }
+  - { path: tests/propositions/tb/five-first-night.yaml, fnv: "7849315adc659b4b" }
+  - { path: tests/propositions/tb/five-new-imp.yaml, fnv: "f16626f5188faa21" }
+  - { path: tests/propositions/tb/five-scarlet-woman.yaml, fnv: "a6d5888572ccdd05" }
+  - { path: tests/propositions/tb/seven-mid-game.yaml, fnv: "814e20fa016ee7a5" }
+
+findings:
+  # One open point, eight cases: whether the dead first Imp's actual character is still the Imp after
+  # another player becomes the Imp. Every other present fact of the five recordings is stated positively by
+  # an event's doc comment (Died: "is now dead"; BecameTheImp: "Their character changed; their alignment
+  # did not"; ScarletWomanBecameDemon: "A change of character only; her alignment is unchanged"). This one
+  # is inferred from absence: no event names the old Imp's character.
+  - case: prop.tb.five-new-imp.present/p1-is-still-the-imp
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for (actual character of p1 now) = imp. integration-contract.md §7 answers "what the view
+      shows for that player: the character ... they have now", and testing.md ("Fixtures about a recorded
+      game") has the author work the present out from the events in the vocabulary. imp.rs says of
+      BecameTheImp only that "player, a Minion, became the Imp ... Their character changed"; no document
+      says what, if anything, happens to the dead Imp's character, or that an event's doc comment lists all
+      of its effects on the view. The fixture's own assumption ("The dead p1 is still the Imp: BecameTheImp
+      names only p3") decides the outcome, and status.md §1 records it as an assumption whose rule is Phase
+      I's. The specification should say how a fixture author learns the view's character where no event
+      speaks of it (or the contract should name a Phase I rule for it) before this expectation counts as
+      required.
+  - case: prop.tb.five-new-imp.present/the-two-imps-have-the-same-character
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for characterOf p1 = characterOf p3, now. The TRUE depends only on p1 still being the
+      Imp. Same open point as p1-is-still-the-imp: no document says what the dead Imp's character is after
+      BecameTheImp.
+  - case: prop.tb.five-new-imp.present/two-demons
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for count of actual Demons = 2, which needs p1's type to be Demon. Same open point as
+      p1-is-still-the-imp.
+  - case: prop.tb.five-new-imp.present/every-demon-is-alive
+    kind: unclear-spec
+    note: >-
+      Expects FALSE because the dead p1 is counted as a Demon; if p1's character were not the Imp, the only
+      Demon would be the living p3 and the verdict would be TRUE. Same open point as p1-is-still-the-imp.
+  - case: prop.tb.five-new-imp.present/the-two-demons-sit-two-apart
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for max over Demon pairs of seatDistance = 2. With p3 as the only Demon the value would be
+      0. Same open point as p1-is-still-the-imp.
+  - case: prop.tb.five-scarlet-woman.present/p5-is-still-the-imp
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for (actual character of p5 now) = imp after ScarletWomanBecameDemon made p2 the Imp.
+      scarletwoman.rs describes a change of p2's character and calls the Imp "the Demon that died", but no
+      document says what p5's actual character is afterwards; the fixture's assumption decides the
+      outcome. Same open point as prop.tb.five-new-imp.present/p1-is-still-the-imp.
+  - case: prop.tb.five-scarlet-woman.present/two-players-are-the-imp
+    kind: unclear-spec
+    note: >-
+      Expects TRUE for count of players whose actual character is imp = 2, which needs the dead p5 to still
+      be the Imp. Same open point as p5-is-still-the-imp.
+  - case: prop.tb.five-scarlet-woman.present/every-demon-is-alive
+    kind: unclear-spec
+    note: >-
+      Expects FALSE because the dead p5 is counted as a Demon; with p2 as the only Demon it would be TRUE.
+      Same open point as p5-is-still-the-imp.
+
+subjects:
+  - subject: context.tb
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-imp-is-alive
+      - prop.tb.five-evil-wins.present/the-virgin-is-dead
+      - prop.tb.five-evil-wins.present/the-mayor-is-dead
+      - prop.tb.five-evil-wins.present/the-scarlet-woman-is-dead
+      - prop.tb.five-evil-wins.present/p1-is-the-imp
+      - prop.tb.five-evil-wins.present/p5-is-still-the-scarlet-woman
+      - prop.tb.five-evil-wins.present/p1-is-a-demon
+      - prop.tb.five-evil-wins.present/p1-is-evil
+      - prop.tb.five-evil-wins.present/p4-sits-at-seat-4
+      - prop.tb.five-evil-wins.present/the-lowest-seat-of-a-living-minion
+      - prop.tb.five-new-imp.present/p3-is-the-imp-now
+      - prop.tb.five-new-imp.present/p3-is-no-longer-the-poisoner
+      - prop.tb.five-new-imp.present/p3-is-a-demon-now
+      - prop.tb.five-new-imp.present/p3-is-still-evil
+      - prop.tb.five-new-imp.present/the-first-imp-is-dead
+      - prop.tb.five-new-imp.present/p3-is-the-imp-as-of-the-last-entry
+      - prop.tb.five-new-imp.present/p3-was-the-poisoner-before-the-change
+      - prop.tb.five-new-imp.present/what-the-new-imp-thinks-they-are-is-not-held
+      - prop.tb.five-new-imp.present/registered-type-names-no-determination
+      - prop.tb.five-scarlet-woman.present/p2-is-the-imp-now
+      - prop.tb.five-scarlet-woman.present/p2-is-no-longer-a-minion
+      - prop.tb.five-scarlet-woman.present/p2-is-still-evil
+      - prop.tb.five-scarlet-woman.present/the-mayor-is-alive
+      - prop.tb.five-scarlet-woman.present/the-ravenkeeper-is-dead
+      - prop.tb.five-scarlet-woman.present/p2-is-a-demon-as-of-the-last-entry
+      - prop.tb.five-scarlet-woman.present/entry-73-is-history-here
+      - prop.tb.five-scarlet-woman.present/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-scarlet-woman.present/a-far-dawn-is-not-held
+      - prop.tb.five-scarlet-woman.present/everyone-appears-alive
+      - prop.tb.five-scarlet-woman.present/a-fact-by-name-is-not-supplied
+      - prop.tb.five-scarlet-woman.present/everyone-in-a-group-not-supplied-is-alive
+      - prop.tb.five-scarlet-woman.present/a-traveller-is-not-in-the-vocabulary
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-first-night.present/p1-is-actually-the-washerwoman
+      - prop.tb.five-first-night.present/p1-is-an-outsider
+      - prop.tb.five-first-night.present/the-drunk-is-good
+      - prop.tb.five-first-night.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.five-first-night.present/the-perceived-character-is-not-the-actual-one
+      - prop.tb.five-first-night.present/the-last-entry-is-the-present
+      - prop.tb.five-first-night.present/entry-4-is-not-reached
+      - prop.tb.five-first-night.present/entry-2-is-not-held
+      - prop.tb.five-first-night.present/dusk-1-is-not-held
+      - prop.tb.five-first-night.present/dawn-1-has-not-begun-and-is-not-held
+      - prop.tb.five-first-night.present/registered-character-names-no-determination
+      - prop.tb.five-first-night.present/a-traveller-is-not-in-the-vocabulary
+      - prop.tb.seven-mid-game.present/the-drunk-is-dead
+      - prop.tb.seven-mid-game.present/the-slayer-about-to-die-is-alive
+      - prop.tb.seven-mid-game.present/p3-is-the-drunk-and-an-outsider
+      - prop.tb.seven-mid-game.present/the-last-entry-is-the-present
+      - prop.tb.seven-mid-game.present/entry-59-is-not-reached
+      - prop.tb.seven-mid-game.present/the-entry-of-the-death-is-not-held
+      - prop.tb.seven-mid-game.present/dawn-3-has-not-begun-and-is-not-held
+      - prop.tb.seven-mid-game.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.seven-mid-game.present/a-dead-player-appears-alive
+      - prop.tb.seven-mid-game.present/a-group-by-name-is-not-supplied
+      - prop.tb.seven-mid-game.present/an-unknown-player
+      - prop.tb.seven-mid-game.present/registered-character-names-no-determination
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-first-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-before-the-last-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/a-far-entry-is-not-reached
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dusk-3-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-dawn-that-never-began-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-far-dusk-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-living-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-at-an-earlier-entry
+      - prop.tb.five-evil-wins.not-held/apparent-life-at-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/apparent-life-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/registered-alignment-names-no-determination
+      - prop.tb.five-evil-wins.not-held/registered-character-names-no-determination
+      - prop.tb.five-evil-wins.not-held/registered-type-names-no-determination
+      - prop.tb.five-evil-wins.not-held/a-traveller-is-not-in-the-vocabulary
+      - prop.tb.five-evil-wins.not-held/nobody-is-the-scapegoat
+      - prop.tb.five-evil-wins.not-held/a-character-of-another-script
+      - prop.tb.five-evil-wins.not-held/an-unknown-player
+    note: >-
+      Traced against integration-contract.md §7, row by row, with the present of each recording worked from
+      its setup and its events (five-evil-wins: 74 entries, p1 imp alive, p2 virgin dead seq 34, p3 slayer
+      alive, p4 mayor dead seq 69, p5 scarletwoman dead seq 25; five-first-night: 4 entries, all alive, p1 the
+      Drunk thinking washerwoman; five-new-imp: 74 entries, p3 the Imp from seq 39, p1 dead seq 36, p4 seq
+      69, p5 seq 60; five-scarlet-woman: 78 entries, p2 the Imp from seq 23, p5 dead seq 22, p1 seq 38 in the
+      Mayor's place, p3 seq 73, p4 alive; seven-mid-game: 59 entries, only p3 dead at seq 38, p4 only about
+      to die). These rows agree with the passage: actual character, alignment and life now, including a
+      changed character with an unchanged alignment and a Drunk's actual character and type; typeOf actual as
+      the script's type of the actual character; entry stateVersion - 1 as the present, with the moment
+      recorded; entries at or above stateVersion as MOMENT_NOT_REACHED; every earlier entry, and dawn N and
+      dusk N for every N, including a day or night not begun (O14), as HISTORY_UNAVAILABLE alone with the
+      fact not asked; perceived character (including the view's note for the Drunk, O15) and apparent life as
+      MISSING_FACT, never copied; facts and groups as MISSING_EXTERNAL_FACT and MISSING_GROUP; no
+      determinations, so registered is UNKNOWN_DETERMINATION (O7); Travellers and another script's characters
+      as UNKNOWN_CHARACTER; players outside the config as UNKNOWN_PLAYER. Each expectation matches. The
+      fixtures name characters by the ruleset's ids (scarletwoman, fortuneteller); §7 ("the characters of
+      tb::characters()") with D-arch-tb-script-table ("in the vocabulary's own CharacterId") supports this.
+      Insufficient for two reasons. (1) §7 "When it is refused" (wrong ruleset, empty log, a badly formed or
+      duplicated player or seat, config and view that disagree, a character outside the four types, a log
+      that does not rebuild) and the history id of the "Snapshot" row are not covered by any case. The
+      fixture format has no key for them (status.md §1 says so too), so no fixture review can cover them as
+      things stand. (2) Eight cases rest on the dead first Imp still being the Imp, which the documents do not
+      settle (unclear-spec findings). They are left out of the list above. The fixtures' assumption "when the
+      moment is not resolved the fact is not asked" is not open: §7 states it.
+
+  - subject: section.2.2
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-first-night.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.five-first-night.present/the-perceived-character-is-not-the-actual-one
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-living-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-against-actual-character
+      - prop.tb.five-evil-wins.not-held/registered-alignment-names-no-determination
+    note: >-
+      Actual, perceived and apparent are kept apart: an actual value never answers a perceived or apparent
+      lookup, in either direction, as §2.2 and §8.1/§7 demand. Registered appears only as refused by the
+      vocabulary. Not covered here: basis perceived on alignmentOf (UNSUPPORTED_CONSTRUCT) and an evaluated
+      registered lookup, which this context cannot produce.
+
+  - subject: section.2.3
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dusk-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-0-is-invalid
+      - prop.tb.five-evil-wins.not-held/registered-with-an-at
+    note: >-
+      now, entry S, dawn N and dusk N on the lookups that take them; dawn 0 refused with INVALID_TIME; an at
+      on basis registered refused with INVALID_TIME (reported with UNKNOWN_DETERMINATION, since §4 reports
+      the diagnostics together). Not covered: a missing at, dusk 0, a non-integer entry (MALFORMED).
+
+  - subject: section.4
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/dawn-0-is-invalid
+      - prop.tb.five-evil-wins.not-held/registered-with-an-at
+      - prop.tb.five-evil-wins.not-held/a-true-operand-does-not-rescue-a-registered-lookup
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-in-a-list
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-and-an-unknown-character
+      - prop.tb.five-evil-wins.not-held/nobody-is-the-scapegoat
+      - prop.tb.five-first-night.present/an-unknown-player
+    note: >-
+      UNKNOWN_PLAYER, UNKNOWN_CHARACTER, UNKNOWN_DETERMINATION and INVALID_TIME, several reported together,
+      none evaluated even where Kleene logic would settle it. Only these four codes are exercised. The other
+      eleven are left to the mock fixtures.
+
+  - subject: section.5.2
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p1-alive
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-at-an-earlier-entry
+      - prop.tb.five-evil-wins.not-held/apparent-life-at-an-entry-not-reached
+    note: >-
+      Covered rows: resolved (lookup at S, moment recorded), not reached (UNDEFINED, MOMENT_NOT_REACHED),
+      history not held (UNKNOWN, HISTORY_UNAVAILABLE), and the moment resolved before the fact is asked. Not
+      covered: MOMENT_NOT_ON_BRANCH and AMBIGUOUS_MOMENT, which this context never gives.
+
+  - subject: section.5.3
+    verdict: insufficient
+    cases:
+      - prop.tb.five-new-imp.present/p3-is-a-demon-now
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-as-of-the-last-entry
+    note: >-
+      Covered rows: the value, and MISSING_FACT with player, aspect (perceivedCharacter for typeOf perceived,
+      apparentlyAlive) and at as written; typeOf following the character. Not covered: PENDING_DETERMINATION,
+      NOT_APPLICABLE, and every registration row.
+
+  - subject: section.5.4
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-entry-not-reached-wins-in-a-comparison
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+      - prop.tb.five-evil-wins.present/the-lowest-seat-of-a-living-minion
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.five-first-night.present/nobody-is-dead-by-count
+      - prop.tb.seven-mid-game.present/the-greatest-distance-is-3
+      - prop.tb.seven-mid-game.present/the-dead-seat-between-p2-and-p4-still-counts
+      - prop.tb.seven-mid-game.present/count-of-the-dead-who-appear-alive
+    note: >-
+      Covered: UNDEFINED wins in a strict operator and absorbs the UNKNOWN operand's issue; UNKNOWN from a
+      strict count; count of the empty set 0; EMPTY_AGGREGATE for min and max; seatDistance over five and
+      seven seats, around the circle, counting dead seats, 0 to oneself. Not covered: DECISION_REQUIRED
+      ordering, ARITHMETIC_OVERFLOW, MODULO_BY_ZERO, sum of the empty set, non-consecutive seats.
+
+  - subject: section.5.5
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+      - prop.tb.five-scarlet-woman.present/everyone-in-a-group-not-supplied-has-a-seat
+    note: >-
+      Covered: a missing fact (UNKNOWN, MISSING_EXTERNAL_FACT with name, never FALSE) and a missing group
+      (one MISSING_GROUP for every membership). Not covered: supplied facts, complete and incomplete groups
+      (INCOMPLETE_GROUP), sources.
+
+  - subject: section.5.6
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/true-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/a-perceived-lookup-or-true
+      - prop.tb.five-evil-wins.not-held/false-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/false-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/true-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/false-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/true-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/history-not-held-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/not-apparently-alive
+      - prop.tb.five-first-night.present/alive-now-and-at-an-entry-not-reached
+    note: >-
+      Covered: settling operands with the unresolved one absorbed, in both orders; UNKNOWN before UNDEFINED
+      with the issues of all unresolved operands; not keeping kind and issues for UNKNOWN. Not covered:
+      DECISION_REQUIRED, and not of UNDEFINED.
+
+  - subject: section.5.7
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-dead-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+      - prop.tb.five-scarlet-woman.present/everyone-in-a-group-not-supplied-is-alive
+      - prop.tb.five-evil-wins.present/the-living-are-exactly-p1-and-p3
+      - prop.tb.seven-mid-game.present/a-dead-player-appears-alive
+    note: >-
+      Covered: allPlayers, players, filter and group membership; exists and forAll as Kleene or and and over
+      players, with unknown membership settled or not by where. Not covered: quantifiers over the empty set,
+      and in not taking up another player's unresolved membership.
+
+  - subject: section.6
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+      - prop.tb.five-scarlet-woman.present/everyone-appears-alive
+      - prop.tb.five-scarlet-woman.present/p5-was-alive-at-dawn-1-and-dead-at-dusk-2
+      - prop.tb.seven-mid-game.present/count-of-the-dead-who-appear-alive
+    note: >-
+      moments: each resolved at other than now with its entry, none for an unresolved moment. Issue fields:
+      code, kind, player, aspect, at, name. Identity: a moment issue names no player, so it is one issue over
+      many players; MISSING_FACT is one per player; two time references are two issues; one MISSING_GROUP per
+      group. Issues and absorbed are disjoint, and an issue reached by one path is in issues only. Not
+      covered: determination and options, which this context never gives.
+
+  - subject: section.7
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.present/p1-is-the-imp
+      - prop.tb.five-evil-wins.present/p1-is-a-demon
+      - prop.tb.five-evil-wins.present/p1-is-evil
+      - prop.tb.five-evil-wins.present/p4-sits-at-seat-4
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/the-last-entry-is-the-present
+      - prop.tb.five-first-night.present/dusk-1-is-not-held
+      - prop.tb.five-new-imp.present/p3-changed-character-since-dawn-1
+      - prop.tb.five-new-imp.present/p1-was-alive-at-dusk-2
+      - prop.tb.seven-mid-game.present/p7-is-alive
+    note: >-
+      Every rendering given was worked from the §7 tables in both languages: the parentheses for non-atomic
+      operands, the at forms (now, as of log entry S, at the dawn of day N, at the dusk of night N, and their
+      Chinese), the basis words (actual, perceived), and alive, in, group, fact, seatOf, forAll and !=. All
+      match exactly. Not covered here: the renderings of or, exists, filter, count, the aggregates and arith.
+
+  - subject: op.alive
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-virgin-is-dead
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p1-alive
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-living-player-is-not-held
+    note: >-
+      Actual and apparent at now, at an entry, at dawn and dusk; value, MISSING_FACT, HISTORY_UNAVAILABLE,
+      MOMENT_NOT_REACHED. Not covered: MOMENT_NOT_ON_BRANCH, AMBIGUOUS_MOMENT, NOT_APPLICABLE.
+
+  - subject: op.characterOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-new-imp.present/p3-is-the-imp-now
+      - prop.tb.five-first-night.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.five-new-imp.present/p3-was-the-poisoner-before-the-change
+    note: >-
+      Actual and perceived, present and not held. Registered is only refused; the registered rows of §5.3 are
+      not covered.
+
+  - subject: op.typeOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-new-imp.present/p3-is-a-demon-now
+      - prop.tb.five-first-night.present/p1-is-an-outsider
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-2-is-not-held
+    note: >-
+      The type follows the actual character, which may have changed, and a missing perceived character gives
+      a missing perceived type with aspect perceivedCharacter. The registered rows are not covered.
+
+  - subject: op.alignmentOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-new-imp.present/p3-is-still-evil
+      - prop.tb.five-evil-wins.present/p4-is-not-evil
+      - prop.tb.five-evil-wins.not-held/dusk-3-is-not-held
+    note: >-
+      Actual alignment now, unchanged by a change of character, and not held at other moments. The registered
+      rows are not covered.
+
+  - subject: op.compare
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/at-least-three-players-are-alive
+      - prop.tb.five-evil-wins.present/the-living-good-outnumber-the-living-evil
+      - prop.tb.five-evil-wins.not-held/perceived-against-actual-character
+      - prop.tb.five-evil-wins.not-held/an-entry-not-reached-wins-in-a-comparison
+      - prop.tb.five-new-imp.present/the-living-demon-is-p3
+    note: >-
+      eq, ne, gt and ge over Int, Player, Character, CharacterType and Alignment; strict with UNKNOWN and with
+      UNDEFINED winning. Not covered: lt, le, and DECISION_REQUIRED operands.
+
+  - subject: op.count
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/two-players-are-alive
+      - prop.tb.five-first-night.present/nobody-is-dead-by-count
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+      - prop.tb.seven-mid-game.present/count-of-the-dead-who-appear-alive
+    note: >-
+      Values, the empty set as 0, and UNKNOWN when a membership is UNKNOWN. Not covered: an UNDEFINED or
+      DECISION_REQUIRED membership.
+
+  - subject: op.sum
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-seats-of-the-living-sum-to-4
+      - prop.tb.seven-mid-game.present/the-seats-of-the-living-sum-to-25
+    note: >-
+      Values only. Not covered: the empty sum, ARITHMETIC_OVERFLOW, and unresolved membership.
+
+  - subject: op.min
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-lowest-seat-of-a-living-minion
+      - prop.tb.five-scarlet-woman.present/the-lowest-dead-seat-is-1
+      - prop.tb.five-new-imp.present/the-living-demon-sits-at-seat-1
+    note: >-
+      Values and EMPTY_AGGREGATE. Not covered: unresolved membership or of.
+
+  - subject: op.max
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-highest-living-seat-is-3
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.seven-mid-game.present/the-greatest-distance-is-3
+    note: >-
+      Values, nested, and EMPTY_AGGREGATE. Not covered: unresolved membership or of.
+
+  - subject: op.seatDistance
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/p1-and-p5-are-neighbours
+      - prop.tb.five-evil-wins.present/p2-and-p5-are-three-apart
+      - prop.tb.seven-mid-game.present/p2-and-p6-are-four-apart
+      - prop.tb.seven-mid-game.present/the-dead-seat-between-p2-and-p4-still-counts
+      - prop.tb.five-evil-wins.present/two-living-players-are-neighbours
+    note: >-
+      Circular distance over five and seven seats, dead seats counted, 0 to oneself. Not covered:
+      non-consecutive seat numbers, since every recording seats players at 1 to n.
+
+  - subject: op.seatOf
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/p4-sits-at-seat-4
+      - prop.tb.five-evil-wins.present/the-seats-of-the-living-sum-to-4
+    note: >-
+      The config's seat number, with its rendering. Its operand cannot be unresolved in these cases.
+
+  - subject: op.arith
+    verdict: insufficient
+    cases:
+      - prop.tb.seven-mid-game.present/the-living-good-are-twice-the-living-evil
+    note: >-
+      mul only. add, sub, mod, MODULO_BY_ZERO and ARITHMETIC_OVERFLOW are not covered.
+
+  - subject: op.and
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/false-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/true-and-a-history-lookup
+      - prop.tb.five-first-night.present/alive-now-and-at-an-entry-not-reached
+      - prop.tb.five-scarlet-woman.present/p5-was-alive-at-dawn-1-and-dead-at-dusk-2
+    note: >-
+      FALSE settles, TRUE with UNKNOWN or UNDEFINED does not. DECISION_REQUIRED is not covered.
+
+  - subject: op.or
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/true-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/a-perceived-lookup-or-true
+      - prop.tb.five-evil-wins.not-held/false-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/history-not-held-or-an-entry-not-reached
+    note: >-
+      TRUE settles in either order, FALSE does not, and UNKNOWN comes before UNDEFINED. DECISION_REQUIRED is
+      not covered.
+
+  - subject: op.not
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/not-apparently-alive
+      - prop.tb.five-evil-wins.present/p2-p4-and-p5-are-all-dead
+    note: >-
+      TRUE, FALSE and UNKNOWN. Not covered: not of UNDEFINED or DECISION_REQUIRED.
+
+  - subject: op.exists
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/the-demon-is-alive
+      - prop.tb.five-evil-wins.not-held/a-dead-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.seven-mid-game.present/a-dead-player-appears-alive
+    note: >-
+      Over known and unknown memberships, nested. Not covered: the empty set.
+
+  - subject: op.forAll
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/every-minion-is-dead
+      - prop.tb.five-scarlet-woman.present/everyone-in-a-group-not-supplied-has-a-seat
+      - prop.tb.five-scarlet-woman.present/everyone-in-a-group-not-supplied-is-alive
+      - prop.tb.five-scarlet-woman.present/everyone-appears-alive
+    note: >-
+      Over known and unknown memberships. Not covered: the empty set.
+
+  - subject: op.filter
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/two-players-are-alive
+      - prop.tb.seven-mid-game.present/count-of-the-dead-who-appear-alive
+    note: >-
+      Membership as in and where, with an UNKNOWN where. Not covered: an in whose membership is itself
+      unresolved.
+
+  - subject: op.in
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.present/p4-is-not-among-the-living
+      - prop.tb.five-scarlet-woman.present/p5-is-a-living-demon
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+    note: >-
+      Not covered: §5.7's row that another player's unresolved membership is neither an issue of in nor
+      absorbed by it.
+
+  - subject: op.group
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+    note: >-
+      The missing group only. Supplied, complete and incomplete groups are not covered.
+
+  - subject: op.fact
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/false-and-a-fact-not-supplied
+    note: >-
+      The missing fact only. A supplied fact is not covered.
+
+  - subject: op.allPlayers
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/two-evil-players
+      - prop.tb.seven-mid-game.present/all-seven-are-alive
+    note: >-
+      Every player of the config is a member, dead players included.
+
+  - subject: op.players
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/the-living-are-exactly-p1-and-p3
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-in-a-list
+    note: >-
+      Listed players are members and the others are not (a dead non-listed player would have refuted the
+      first forAll); an unknown id is refused. The empty list is not covered.
+
+  - subject: op.player
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/the-imp-is-alive
+      - prop.tb.seven-mid-game.present/an-unknown-player
+    note: >-
+      The config's player by id, and refusal of an id outside it.
+
+  - subject: op.character
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/p1-is-the-imp
+      - prop.tb.five-evil-wins.not-held/a-traveller-is-not-in-the-vocabulary
+    note: >-
+      A script character by its ruleset id, with refusal of a Traveller and another script's character.
+
+  - subject: op.characterType
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/one-player-of-each-type
+      - prop.tb.five-evil-wins.present/p1-is-a-demon
+    note: >-
+      All four literals, and the rendering of Demon in both languages.
+
+  - subject: op.alignment
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/p1-is-evil
+      - prop.tb.five-evil-wins.present/p3-is-good
+    note: >-
+      Both literals. The rendering of evil is checked.
+
+  - subject: op.int
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/two-players-are-alive
+      - prop.tb.five-evil-wins.present/p4-sits-at-seat-4
+    note: >-
+      The literal, with its rendering.
+
+  - subject: op.var
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.present/two-living-players-are-neighbours
+      - prop.tb.five-first-night.present/everyone-is-alive
+    note: >-
+      Bound by the nearest binder, nested binders with distinct names, and rendered by name. Unbound and
+      shadowed variables are §4's and are not exercised here.
