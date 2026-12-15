@@ -51,6 +51,8 @@ An acceptance criterion is a thing the build or a named reader checks. "Implemen
 
 ## P2.5 A model-backed mapper, measured
 
+**Status.** Built, not measured, 2026-12-15 (D-arch-model-mapper): `apps/prop/src/model.rs`, `cargo prop bench --mapper model` and `cargo prop map`. No held-out score has been taken; it needs an API key and the owner's go-ahead to spend, and is run by someone other than the mapper's author.
+
 **Delivers.** One mapper that calls a language model, behind the same `Mapper` trait, outside the core and optional. Its prompt holds the operator table, the conventions of `examples.md` and development items only.
 
 **Accepted when.** Its scores on the held-out split are reported per language and per measure before any target is set (baseline `architecture.md` §9); incorrect acceptance is reported first; every tree it returns went through validation, and the Storyteller-facing flow shows the rendering and takes a confirmation before anything is evaluated. The held-out split has not been used to tune it.

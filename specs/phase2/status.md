@@ -1,6 +1,6 @@
 # Phase II status: what is implemented, what is verified, what is open
 
-As of 2026-12-14, the end of stages P2.0 and P2.2 (`roadmap.md`); P2.1, the review of the fixtures by a third reader, has not started. This file keeps apart four things that are easy to run together: what is specified, what is implemented, what evidence the implementation has, and what is only proposed. It is updated when a stage ends.
+As of 2026-12-15: stages P2.0 and P2.2 are done and P2.5 is built but not measured (`roadmap.md`); P2.1, the review of the fixtures by a third reader, has not started. This file keeps apart four things that are easy to run together: what is specified, what is implemented, what evidence the implementation has, and what is only proposed. It is updated when a stage ends.
 
 ## 1. Implemented, with the evidence it has
 
@@ -19,6 +19,7 @@ As of 2026-12-14, the end of stages P2.0 and P2.2 (`roadmap.md`); P2.1, the revi
 | The context gives no value for what it does not hold | `crates/game-context` | Among those cases: 42 with `HISTORY_UNAVAILABLE` (earlier entries, every `dawn` and `dusk`), 12 with `MOMENT_NOT_REACHED`, 51 with `MISSING_FACT` (perceived character, apparent life), 11 with a missing external fact or group; refusals for a registered basis, a Traveller, another script's character, an unknown player | All pass |
 | The context appends nothing; its two constructors agree; it repeats the view; a game it cannot describe is refused; no Phase I manifest names a Phase II crate | `crates/game-context` | 7 tests by the implementer over the five recordings (`crates/game-context/tests/recorded_games.rs`); not independent | All pass |
 | `cargo prop eval` and `check` against a saved game | `apps/prop`, `world` | Tried by hand on a recording in both languages; the fixture runner reads every recording through the same path | Works |
+| The model mapper (stage P2.5, D-arch-model-mapper): the Claude Messages API over `curl`, a cached prompt of the specification, the conventions and the dev items only; `cargo prop bench --mapper model` and the Storyteller-facing `cargo prop map`, which shows each valid reading's rendering and evaluates only the one confirmed | `apps/prop`, `model` | 3 tests by the implementer on the request body and on reading a reply (`model.rs`), and one that no held-out sentence is in the prompt's examples (`tests/mapping_benchmark.rs`); not independent. Run against the API with an invalid key: the error comes back as a failure and the run stops | Built. **Not measured**: no dev or held-out score has been taken. A dev score would not be evidence, since the dev items are its examples |
 
 The evaluation fixtures (19 files, 294 cases) were written by a subagent from `proposition-language.md` alone, without reading or running the implementation. On their first complete run against the evaluator all 294 passed. That agreement was reached after the specification had been amended three times while the fixtures were being written (the issue fields, the design review's changes, one Chinese term); each time the author was told what had moved and worked the cases again from the text. No expectation was edited by the implementer.
 
@@ -44,7 +45,6 @@ Nothing here is `verified` in the registry's sense. The fixtures are independent
 | An external fact store beside a real game (G9) | `integration-contract.md` §3 | Not placed |
 | Pinning `now` to an entry when a proposition is kept | `proposition-language.md` §2.3 | P2.3 |
 | A status per operator, and a reviewer | `testing.md`, Roles | P2.1 |
-| A mapper that calls a model | `architecture.md` §1, `roadmap.md` | P2.5 |
 | The seventeen reserved operators | `proposition-language.md` §10 | P2.6 |
 
 ## 3. Compatibility risks
@@ -117,7 +117,7 @@ What the item format could not express: a different expected outcome per stateme
 - Set algebra, implication and division: reserved; the first two are expressible today by composition.
 - An external number.
 - A text syntax for writing propositions by hand.
-- Any use of a model: the mapper trait exists and the only mapper is a phrasebook.
+- A measured model: the model mapper is built (§1) and no score of it has been taken.
 
 ## 6. What the design review changed
 

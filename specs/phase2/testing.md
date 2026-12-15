@@ -135,7 +135,7 @@ Reported per split and per language, each as a count over the statements:
 | Incorrect acceptance | A proposition returned as the meaning when it is different from the accepted one, or when the item is `ambiguous`, `unsupported` or `unresolvedReference`. The failure that matters most |
 | Abstention | Declined (`unsupported`) where `mapped` or `ambiguous` was expected. Safe, and a cost |
 | Clarification | `ambiguous` returned: the Storyteller is asked to choose. Expected for `ambiguous` items, a cost elsewhere |
-| Invalid | An answer that fails validation |
+| Invalid | An answer that fails validation, or that is not one of the four outcomes at all (not JSON, another shape, refused or cut off by the model); the reason is kept in the detail. A mapper that gets no answer (the service unreachable, no credentials) is not scored: the run stops and says how many statements it scored |
 
 A vocabulary file (`tests/mapping/vocabularies/<name>.yaml`) holds what a mapper may be given and nothing else: `players`, `script`, the display `names` of the script's characters in both languages, and the `facts` and `groups` the Storyteller has declared, each with a `name` and a bilingual `description`. Probe scenarios for it are the files of `tests/mapping/probes/<name>/`, each a scenario of `proposition-language.md` §8.1 over the same players and script.
 
