@@ -6,8 +6,8 @@
 use crate::fixtures::{Provenance, yaml_files};
 use clocktower_domain::Player;
 use clocktower_mapper::{
-    Candidate, Checked, Declared, MapOutcome, MapRequest, Mapper, Phrase, PhrasebookMapper,
-    PublicPhase, check,
+    Candidate, Checked, Declared, MapError, MapOutcome, MapRequest, Mapper, Phrase,
+    PhrasebookMapper, PublicPhase, check,
 };
 use clocktower_propositions::{
     Bilingual, CharacterId, Expr, IssueCode, Language, Limits, PublicVocabulary, Scenario, Script,
@@ -494,12 +494,16 @@ fn request(item: &Item, statement: &Statement, table: &Table) -> MapRequest {
 }
 
 /// Score `mapper` on every statement of `split`.
+///
+/// # Errors
+/// The first [`MapError::Failed`], with how many statements were scored
+/// before it: a statement with no answer is never scored.
 pub fn run(
     benchmark: &Benchmark,
     mapper: &dyn Mapper,
     split: Split,
     limits: &Limits,
-) -> Vec<StatementScore> {
+) -> Result<Vec<StatementScore>, String> {
     let mut scores = Vec::new();
     for item in benchmark.items.iter().filter(|item| item.split == split) {
         let Some(table) = benchmark.tables.get(&item.vocabulary) else {
@@ -507,8 +511,20 @@ pub fn run(
         };
         for statement in &item.statements {
             let request = request(item, statement, table);
-            let answer = check(mapper.map(&request), &request, limits);
-            let (score, detail) = score(&answer, item, table, limits);
+            let (score, detail) = match mapper.map(&request) {
+                Ok(outcome) => score(&check(outcome, &request, limits), item, table, limits),
+                Err(MapError::Malformed { reason, output }) => (
+                    Score::Invalid,
+                    format!("malformed answer ({reason}): {}", truncate(&output, 200)),
+                ),
+                Err(MapError::Failed { reason }) => {
+                    return Err(format!(
+                        "{}: the mapper failed after {} statements were scored: {reason}",
+                        item.id,
+                        scores.len()
+                    ));
+                }
+            };
             scores.push(StatementScore {
                 item: item.id.clone(),
                 split,
@@ -518,7 +534,73 @@ pub fn run(
             });
         }
     }
-    scores
+    Ok(scores)
+}
+
+fn truncate(text: &str, limit: usize) -> String {
+    match text.char_indices().nth(limit) {
+        Some((end, _)) => format!("{}…", &text[..end]),
+        None => String::from(text),
+    }
+}
+
+/// The worked examples a model mapper's prompt may hold: the vocabularies and
+/// every development item, as JSON lines. Held-out items are never read
+/// into it (`testing.md`).
+#[must_use]
+pub fn dev_examples(benchmark: &Benchmark) -> String {
+    let dev = || {
+        benchmark
+            .items
+            .iter()
+            .filter(|item| item.split == Split::Dev)
+    };
+    let mut out = String::new();
+    for (name, table) in &benchmark.tables {
+        if dev().any(|item| &item.vocabulary == name) {
+            let vocabulary = serde_json::json!({
+                "vocabulary": name,
+                "players": table.vocabulary.players,
+                "script": table.vocabulary.script,
+                "names": table.vocabulary.names,
+                "facts": table.vocabulary.facts,
+                "groups": table.vocabulary.groups,
+            });
+            out.push_str(&vocabulary.to_string());
+            out.push('\n');
+        }
+    }
+    out.push('\n');
+    for item in dev() {
+        let answer = match item.expected.outcome {
+            OutcomeKind::Mapped => serde_json::json!({
+                "outcome": "mapped",
+                "proposition": item.expected.accepted.first().map(|reading| &reading.proposition),
+            }),
+            OutcomeKind::Ambiguous => serde_json::json!({
+                "outcome": "ambiguous",
+                "readings": item.expected.accepted.iter().map(|reading| &reading.proposition).collect::<Vec<_>>(),
+            }),
+            OutcomeKind::Unsupported => serde_json::json!({
+                "outcome": "unsupported",
+                "reason": item.notes,
+                "lacks": item.expected.lacks,
+            }),
+            OutcomeKind::UnresolvedReference => serde_json::json!({
+                "outcome": "unresolvedReference",
+                "references": item.expected.references,
+            }),
+        };
+        let example = serde_json::json!({
+            "vocabulary": item.vocabulary,
+            "now": item.now,
+            "statements": item.statements.iter().map(|statement| serde_json::json!({"language": statement.lang, "text": statement.text})).collect::<Vec<_>>(),
+            "answer": answer,
+        });
+        out.push_str(&example.to_string());
+        out.push('\n');
+    }
+    out
 }
 
 /// The reference mapper, built from the development items only. A held-out

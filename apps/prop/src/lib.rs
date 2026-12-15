@@ -6,6 +6,7 @@
 
 pub mod bench;
 pub mod fixtures;
+pub mod model;
 pub mod world;
 
 use clocktower_propositions::{Evaluation, Issue, Language, Trace, Verdict};

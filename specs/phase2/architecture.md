@@ -93,9 +93,9 @@ Seven sorts (truth value, integer, player, set of players, character, character 
 | Path | Holds | May depend on |
 | --- | --- | --- |
 | `crates/propositions` | The tree, validation, rendering, the evaluator, the context trait, the mock scenario. `no_std` | domain |
-| `crates/mapper` | The `Mapper` trait, the request and outcome records, the check that validates a mapper's output, the phrasebook reference mapper | propositions |
+| `crates/mapper` | The `Mapper` trait (fallible: no answer, or a malformed one, is a `MapError`), the request and outcome records, the check that validates a mapper's output, the phrasebook reference mapper. No provider | propositions |
 | `crates/game-context` | Contexts over real games: today `TbContext`, one snapshot of a Trouble Brewing game, the present only (`integration-contract.md` §7). `no_std` | domain, propositions, runtime, rulesets |
-| `apps/prop` | `cargo prop`: runs the evaluation fixtures, scores a mapper on the benchmark, evaluates one proposition from the terminal against a scenario or a recorded game | anything |
+| `apps/prop` | `cargo prop`: runs the evaluation fixtures, scores a mapper on the benchmark, evaluates one proposition from the terminal against a scenario or a recorded game, and holds the model mapper (`model.rs`, D-arch-model-mapper), which calls the Claude Messages API through `curl` and backs `cargo prop map` | anything |
 
 The context over the real runtime lives outside the language's crate, and the evaluator does not know that it exists. No crate of Phase I depends on any of the four; a test in `crates/game-context` reads their manifests to say so.
 
