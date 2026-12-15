@@ -1,0 +1,551 @@
+id: review.core-values-2
+reviewer:
+  kind: agent
+  name: proposition-reviewer
+date: 2026-12-15
+documents:
+  - { path: specs/phase2/proposition-language.md, fnv: "789456e2880ceb46" }
+  - { path: specs/phase2/testing.md, fnv: "02f6ed173b4f94cb" }
+  - { path: specs/phase2/reviews.md, fnv: "1de6685d8acafac2" }
+  - { path: specs/phase2/status.md, fnv: "9c11eed9fe9c4ebe" }
+  - { path: specs/decisions.md, fnv: "1291943774a94758" }
+files:
+  - { path: tests/propositions/arithmetic.yaml, fnv: "f3c1c18207869e59" }
+  - { path: tests/propositions/counting.yaml, fnv: "f98ec5d6f9d0fb0c" }
+  - { path: tests/propositions/empty-sets.yaml, fnv: "806939f7ce990ca9" }
+  - { path: tests/propositions/facts.yaml, fnv: "703306cc5ea7db36" }
+  - { path: tests/propositions/groups.yaml, fnv: "2dc66ce77fd1c418" }
+  - { path: tests/propositions/identity.yaml, fnv: "fa3c173cfa9d0b2d" }
+  - { path: tests/propositions/mixed.yaml, fnv: "c7a72cea90afd413" }
+  - { path: tests/propositions/seats.yaml, fnv: "c0d2a60b629689fe" }
+  - { path: tests/propositions/seat-parity.yaml, fnv: "541835cc414045f4" }
+  - { path: tests/propositions/pair-distances.yaml, fnv: "1095ebaa397fcb85" }
+  - { path: tests/propositions/two-players.yaml, fnv: "2b6df200083178a2" }
+  - { path: tests/propositions/membership-aggregates-and-kinds.yaml, fnv: "0b49358d24bc568e" }
+findings:
+  # All findings are of kind weak: each expectation was traced and is right; the case name still refers to
+  # a hat, cloak, bar, vow or bell group or fact that the fixture no longer has (the groups and facts were
+  # renamed to events of the game under D-arch-proposition-facts-in-the-game, the case names were not), so
+  # the name does not say what the case tests.
+  - case: prop.external-groups/a-hat-wearer-is-evil
+    kind: weak
+    note: >-
+      Expectation (TRUE; INCOMPLETE_GROUP for p3, p5, p6 absorbed) is right by §5.5, §5.6, §5.7, §6. The
+      name speaks of hat wearers; the group is "voted-on-day-1". The case tests "some day-1 voter is evil".
+  - case: prop.external-groups/a-hat-wearer-at-seat-6
+    kind: weak
+    note: >-
+      Expectation (UNKNOWN on p6's INCOMPLETE_GROUP; p3, p5 absorbed) is right by §5.6 and §6. The name
+      speaks of hat wearers; the group is "voted-on-day-1".
+  - case: prop.external-groups/a-hat-wearer-at-seat-2
+    kind: weak
+    note: >-
+      Expectation (FALSE; three INCOMPLETE_GROUP absorbed) is right. The name speaks of hat wearers; the
+      group is "voted-on-day-1".
+  - case: prop.external-groups/every-hat-wearer-is-evil
+    kind: weak
+    note: >-
+      Expectation (FALSE; three absorbed) is right by §5.7 (forAll as the and of not-member or where). The
+      name speaks of hat wearers; the group is "voted-on-day-1".
+  - case: prop.external-groups/hat-count-unknown
+    kind: weak
+    note: >-
+      Expectation (UNKNOWN with the three INCOMPLETE_GROUP issues) is right by §5.4. The name speaks of
+      hats; the group is "voted-on-day-1".
+  - case: prop.external-groups/bar-count-on-a-complete-group
+    kind: weak
+    note: >-
+      Expectation (TRUE, count 2) is right by §5.5 (complete group). The name speaks of a bar; the group is
+      "nominated-on-day-1".
+  - case: prop.external-groups/p5-hat-unknown
+    kind: weak
+    note: >-
+      Expectation (UNKNOWN, INCOMPLETE_GROUP for p5 only, absorbed []) is right by §5.7 ("in: the membership
+      of that player in the set, and nothing else of the set"). The name speaks of a hat; the group is
+      "voted-on-day-1".
+  - case: prop.external-groups/p1-wears-a-hat
+    kind: weak
+    note: >-
+      Expectation (TRUE, absorbed []) is right by §5.7. The name speaks of a hat; the group is
+      "voted-on-day-1".
+  - case: prop.external-groups/count-of-evil-hat-wearers
+    kind: weak
+    note: >-
+      Expectation (UNKNOWN on p6; p3, p5 absorbed) is right by §5.4, §5.6, §6. The name speaks of hat
+      wearers; the group is "voted-on-day-1".
+  - case: prop.external-groups/count-of-evil-hat-wearers-in-seats-up-to-4
+    kind: weak
+    note: >-
+      Expectation (TRUE; three absorbed) is right. The name speaks of hat wearers; the group is
+      "voted-on-day-1".
+  - case: prop.mixed-sources/a-cloaked-player-registers-evil-or-the-vow-was-kept
+    kind: weak
+    note: >-
+      Expectation (TRUE; six absorbed issues including PENDING_DETERMINATION with options [Good, Evil] and
+      NOT_APPLICABLE for p4, p6) is right by §5.3, §5.6, §5.7, §6, §8.1. The name speaks of cloaks and a vow;
+      the group is "voted-on-day-1" and the fact "p4-spoke-privately-with-p5".
+  - case: prop.mixed-sources/every-cloaked-player-registers-evil
+    kind: weak
+    note: >-
+      Expectation (UNKNOWN with the five issues of every unresolved operand) is right by §5.6 and §5.7. The
+      name speaks of cloaks; the group is "voted-on-day-1".
+  - case: prop.mixed-sources/bell-and-a-death-since-dawn-1-and-no-living-demon
+    kind: weak
+    note: >-
+      Expectation (TRUE; moments [{dawn 1, entry 3}]) is right by §5.2, §6, §8.1. The name speaks of a bell;
+      the fact is "p1-spoke-privately-with-p4".
+  - case: prop.mixed-sources/living-cloaked-count-against-registered-evil-count
+    kind: weak
+    note: >-
+      Expectation (UNDEFINED on the three NOT_APPLICABLE; INCOMPLETE_GROUP p4, p6 and p2's pending absorbed)
+      is right by §5.4 rule 1 and §6. The name speaks of cloaks; the group is "voted-on-day-1".
+  - case: prop.mixed-sources/pending-or-no-bell-and-p2-alive
+    kind: weak
+    note: >-
+      Expectation (DECISION_REQUIRED with p2's pending determination) is right by §5.6. The name speaks of a
+      bell; the fact is "p1-spoke-privately-with-p4".
+subjects:
+  - subject: op.bool
+    verdict: agrees
+    cases:
+      - prop.external-facts/literal-true
+      - prop.external-facts/not-literal-false
+      - prop.arithmetic-and-comparison/true-or-undefined
+    note: Both literals, as root and as operand, with renderings 真 and 假 (§7).
+  - subject: op.int
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/sub-with-a-negative-result
+      - prop.arithmetic-and-comparison/no-overflow-at-the-edge
+      - prop.membership-aggregates-and-kinds/mul-at-the-lower-edge
+      - prop.membership-aggregates-and-kinds/sum-outside-the-64-bit-range
+    note: Negative literals, both ends of the 64-bit range, decimal rendering unparenthesised.
+  - subject: op.player
+    verdict: agrees
+    cases:
+      - prop.identity/two-different-players
+      - prop.identity/the-demon-is-player-3
+      - prop.seats-and-adjacency/wrap-around-neighbours
+    note: Literal as operand of compare, seatDistance and lookups; rendering "player p1" / "玩家 p1".
+  - subject: op.character
+    verdict: agrees
+    cases:
+      - prop.identity/p3-is-the-fiend
+      - prop.comparing-two-players/absent-player-character
+      - prop.comparing-two-players/type-and-character-are-one-missing-fact
+    note: Character literal compared with a lookup; rendering "the character fiend" / "角色 fiend".
+  - subject: op.characterType
+    verdict: agrees
+    cases:
+      - prop.identity/p3-is-the-demon
+      - prop.identity/p2-is-not-a-townsfolk
+      - prop.empty-types-and-empty-aggregates/max-over-no-minions
+    note: >-
+      Demon, Townsfolk and Minion rendered in both languages; Outsider is used (seats, empty-sets) but its
+      rendering 外来者 is not asserted in these files.
+  - subject: op.alignment
+    verdict: agrees
+    cases:
+      - prop.identity/literal-alignments-differ
+      - prop.identity/p4-is-evil
+      - prop.membership-aggregates-and-kinds/and-of-pending-and-unknown
+    note: Good and Evil, rendered good/evil, 善良/邪恶.
+  - subject: op.var
+    verdict: agrees
+    cases:
+      - prop.empty-types-and-empty-aggregates/both-minima-over-empty-sets
+      - prop.minimum-distance-over-pairs/demon-minion-minimum-below-outsider-minimum
+      - prop.identity/the-demon-is-player-3
+    note: >-
+      Nested binders with an outer variable used inside an inner filter's where (z != o), and var compared
+      as a Player. Validation of variables (unbound, shadowed) is not in these files.
+  - subject: op.allPlayers
+    verdict: agrees
+    cases:
+      - prop.counting/everyone-is-counted
+      - prop.counting/living-at-most-four
+    note: Every player, alive or dead, is a member (6 with two dead).
+  - subject: op.players
+    verdict: agrees
+    cases:
+      - prop.counting/empty-list-counts-zero
+      - prop.counting/three-listed-against-one
+      - prop.counting/p3-not-among-the-listed
+      - prop.membership-aggregates-and-kinds/filter-where-not-evaluated-for-a-non-member
+    note: Listed are members, others are not; empty list; renderings with {} and 、.
+  - subject: op.group
+    verdict: agrees
+    cases:
+      - prop.external-groups/bar-count-on-a-complete-group
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.external-groups/hat-count-unknown
+      - prop.external-groups/group-never-supplied
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.external-groups/empty-complete-group
+      - prop.external-groups/minimum-over-a-possibly-empty-group
+    note: >-
+      Complete, incomplete (INCOMPLETE_GROUP per player with name), missing (one MISSING_GROUP, no player),
+      empty complete group; §5.5 rows all traced. Provenance (sources) cannot be asserted in the format.
+  - subject: op.filter
+    verdict: agrees
+    cases:
+      - prop.counting/exactly-two-living-evil
+      - prop.external-groups/count-of-evil-hat-wearers
+      - prop.membership-aggregates-and-kinds/filter-where-not-evaluated-for-a-non-member
+      - prop.membership-aggregates-and-kinds/count-of-an-empty-filter
+    note: >-
+      Membership as (in) and (where) by §5.6, with FALSE and UNKNOWN absorbed; where not evaluated for a
+      non-member (no pending or NOT_APPLICABLE issue arises for players outside {p1, p3}); nested filters.
+  - subject: op.characterOf
+    verdict: insufficient
+    cases:
+      - prop.identity/p3-is-the-fiend
+      - prop.identity/perceived-character-differs-from-actual
+      - prop.comparing-two-players/absent-player-character
+    note: >-
+      Actual and perceived values and MISSING_FACT (aspect character) traced. These files have no
+      characterOf on basis registered and no moment other than now, so §5.2 and the registered rows of
+      §5.3 are not covered here.
+  - subject: op.typeOf
+    verdict: insufficient
+    cases:
+      - prop.identity/p3-is-the-demon
+      - prop.identity/p2-thinks-they-are-a-townsfolk
+      - prop.comparing-two-players/type-and-character-are-one-missing-fact
+      - prop.comparing-two-players/actual-and-perceived-type-are-two-missing-facts
+      - prop.seat-parity-or-listed-minion/even-demon-or-listed-minion
+    note: >-
+      Actual and perceived types follow the script type of the character; a missing character gives
+      MISSING_FACT with aspect character (and perceivedCharacter for perceived), one issue with the
+      characterOf lookup (§5.3, §6). No typeOf on basis registered (its own fact, aspect type) and no
+      moment but now in these files.
+  - subject: op.alignmentOf
+    verdict: insufficient
+    cases:
+      - prop.identity/p4-is-evil
+      - prop.comparing-two-players/one-alignment-missing
+      - prop.mixed-sources/a-cloaked-player-registers-evil-or-the-vow-was-kept
+      - prop.membership-aggregates-and-kinds/in-false-beside-other-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/not-of-decision-required
+    note: >-
+      Actual value, MISSING_FACT; registered decided, open (PENDING_DETERMINATION with options in scenario
+      order) and not listed (NOT_APPLICABLE). Not covered here: a registered aspect that is "unasked"
+      (MISSING_FACT with determination), and any moment but now.
+  - subject: op.alive
+    verdict: insufficient
+    cases:
+      - prop.counting/living-at-most-four
+      - prop.mixed-sources/bell-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.comparing-two-players/absent-player-both-life-facts
+    note: >-
+      Actual life now and at dawn 1 (facts differ between the moments), MISSING_FACT for alive and
+      apparentlyAlive. No case evaluates basis apparent to a value, renders it, or hits a moment issue
+      (MOMENT_NOT_REACHED and the rest), so §5.2 is not covered by these files.
+  - subject: op.seatOf
+    verdict: agrees
+    cases:
+      - prop.seats-and-adjacency/seat-number-as-recorded
+      - prop.seats-and-adjacency/seat-number-difference-is-not-distance
+      - prop.arithmetic-and-comparison/nested-arithmetic
+    note: Seat number as in the config (20, not position 5) with non-consecutive seats.
+  - subject: op.seatDistance
+    verdict: agrees
+    cases:
+      - prop.seats-and-adjacency/wrap-around-neighbours
+      - prop.seats-and-adjacency/dead-player-between-is-not-skipped
+      - prop.seats-and-adjacency/distance-to-self-is-zero
+      - prop.seats-and-adjacency/the-shorter-way-round
+      - prop.seats-and-adjacency/distance-follows-order-not-numbers
+      - prop.seats-and-adjacency/greatest-distance-at-the-table
+      - prop.minimum-distance-over-pairs/two-distinct-minions
+    note: >-
+      Each worked from §5.4's formula over the seat order (positions 0 to 5, n = 6; and n = 7 in
+      pair-distances): wrap-around, dead seats counted, self 0, order not numbers, maximum 3. Rendering
+      checked in both languages.
+  - subject: op.in
+    verdict: agrees
+    cases:
+      - prop.counting/p2-among-the-listed
+      - prop.counting/p3-not-among-the-listed
+      - prop.external-groups/p5-hat-unknown
+      - prop.external-groups/p1-wears-a-hat
+      - prop.membership-aggregates-and-kinds/in-false-beside-other-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/in-true-beside-other-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/in-pending-beside-other-undefined-memberships
+      - prop.membership-aggregates-and-kinds/in-unknown-beside-another-unknown-membership
+      - prop.membership-aggregates-and-kinds/in-false-in-an-incomplete-group
+    note: >-
+      §5.7's second half is now asserted: TRUE, FALSE, UNKNOWN and DECISION_REQUIRED memberships with
+      issues and absorbed limited to the asked player, beside other players' UNKNOWN, pending and
+      NOT_APPLICABLE memberships, over a players list, a group and a filter.
+  - subject: op.exists
+    verdict: agrees
+    cases:
+      - prop.counting/some-player-is-evil-needs-only-a-witness
+      - prop.empty-types-and-empty-aggregates/the-minion-is-alive
+      - prop.external-groups/a-hat-wearer-at-seat-6
+      - prop.external-groups/a-hat-wearer-at-seat-2
+      - prop.seat-parity-or-listed-minion/no-demon-above-seat-four
+    note: >-
+      Kleene or over the players of (member and where): witness with absorbed issues, empty set FALSE,
+      UNKNOWN membership beside TRUE and FALSE where, issues versus absorbed per §6.
+  - subject: op.forAll
+    verdict: agrees
+    cases:
+      - prop.empty-types-and-empty-aggregates/every-minion-is-alive
+      - prop.empty-types-and-empty-aggregates/where-is-not-evaluated-for-non-members-forall
+      - prop.empty-types-and-empty-aggregates/where-is-evaluated-for-members
+      - prop.external-groups/every-hat-wearer-is-evil
+      - prop.seat-parity-or-listed-minion/every-demon-at-an-odd-seat
+      - prop.mixed-sources/every-cloaked-player-registers-evil
+    note: >-
+      Kleene and over the players of (not member or where): vacuous truth, where not evaluated for
+      non-members (MODULO_BY_ZERO would otherwise arise), UNDEFINED where for a member, UNKNOWN beside
+      DECISION_REQUIRED and UNDEFINED.
+  - subject: op.count
+    verdict: agrees
+    cases:
+      - prop.counting/exactly-two-living-evil
+      - prop.counting/evil-count-needs-every-alignment
+      - prop.counting/at-least-two-evil-is-still-unknown
+      - prop.counting/empty-list-counts-zero
+      - prop.membership-aggregates-and-kinds/count-of-an-empty-filter
+      - prop.mixed-sources/living-cloaked-count-against-registered-evil-count
+      - prop.membership-aggregates-and-kinds/arith-of-pending-and-unknown
+    note: >-
+      Strict over every membership: UNKNOWN, UNDEFINED (NOT_APPLICABLE memberships win, pending absorbed),
+      DECISION_REQUIRED; no threshold inference (§9, O2); empty set 0.
+  - subject: op.min
+    verdict: agrees
+    cases:
+      - prop.empty-types-and-empty-aggregates/outer-set-empty
+      - prop.empty-types-and-empty-aggregates/inner-set-empty-for-every-player-is-one-issue
+      - prop.empty-types-and-empty-aggregates/both-minima-over-empty-sets
+      - prop.minimum-distance-over-pairs/demon-minion-minimum-is-two
+      - prop.minimum-distance-over-pairs/no-element-is-dropped
+      - prop.membership-aggregates-and-kinds/min-with-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/min-with-an-undefined-of
+      - prop.membership-aggregates-and-kinds/min-of-not-evaluated-for-an-unresolved-member
+      - prop.external-groups/minimum-over-a-possibly-empty-group
+    note: >-
+      EMPTY_AGGREGATE (one issue per node, two at two nodes), nested strictness, unresolved membership
+      (UNKNOWN, not EMPTY_AGGREGATE), UNDEFINED of, of not evaluated for an unresolved member (discriminating:
+      it would be MODULO_BY_ZERO for p5).
+  - subject: op.max
+    verdict: agrees
+    cases:
+      - prop.empty-types-and-empty-aggregates/max-over-no-minions
+      - prop.seats-and-adjacency/greatest-distance-at-the-table
+      - prop.membership-aggregates-and-kinds/max-with-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/max-with-a-pending-membership
+      - prop.membership-aggregates-and-kinds/max-with-an-unknown-of
+      - prop.membership-aggregates-and-kinds/max-of-not-evaluated-for-an-unresolved-member
+    note: Empty set UNDEFINED, nested max, unresolved and pending membership, unknown of (one MISSING_GROUP issue), of not evaluated for an unresolved member.
+  - subject: op.sum
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/sum-of-seat-parities
+      - prop.counting/sum-of-living-seats
+      - prop.counting/evil-seat-sum-unknown
+      - prop.empty-types-and-empty-aggregates/sum-over-no-minions
+      - prop.empty-types-and-empty-aggregates/of-is-not-evaluated-for-non-members-sum
+      - prop.membership-aggregates-and-kinds/sum-of-not-evaluated-for-an-unresolved-member
+      - prop.membership-aggregates-and-kinds/sum-outside-the-64-bit-range
+      - prop.membership-aggregates-and-kinds/sum-just-inside-the-64-bit-range
+    note: >-
+      Values, empty set 0, unresolved membership, of not evaluated for non-members and unresolved members,
+      ARITHMETIC_OVERFLOW at the sum and the edge inside. Not covered (and §5.4 does not say whether an
+      intermediate partial sum outside the range counts): a sum whose terms of mixed sign overflow only
+      part way; no case depends on it.
+  - subject: op.arith
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/add
+      - prop.arithmetic-and-comparison/sub-with-a-negative-result
+      - prop.arithmetic-and-comparison/mul
+      - prop.arithmetic-and-comparison/mod-with-a-negative-left-operand
+      - prop.arithmetic-and-comparison/mod-minus-one-by-two
+      - prop.arithmetic-and-comparison/mod-with-a-negative-right-operand
+      - prop.arithmetic-and-comparison/mod-by-zero
+      - prop.arithmetic-and-comparison/overflow-on-add
+      - prop.arithmetic-and-comparison/no-overflow-at-the-edge
+      - prop.membership-aggregates-and-kinds/mul-overflow
+      - prop.membership-aggregates-and-kinds/mul-at-the-lower-edge
+      - prop.membership-aggregates-and-kinds/mod-of-two-negative-operands
+      - prop.membership-aggregates-and-kinds/arith-of-pending-and-unknown
+    note: >-
+      add, sub, mul, mod with every sign combination (0 <= r < |right|), MODULO_BY_ZERO, overflow of add
+      and mul and both mul edges, strict propagation. Overflow of sub is not exercised.
+  - subject: op.compare
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/comparisons-that-hold
+      - prop.arithmetic-and-comparison/comparisons-that-fail
+      - prop.arithmetic-and-comparison/two-undefined-operands-of-different-codes
+      - prop.identity/p3-is-the-fiend
+      - prop.identity/two-different-players
+      - prop.identity/literal-alignments-differ
+      - prop.identity/p2-is-not-a-townsfolk
+      - prop.comparing-two-players/a-missing-alignment-is-not-known-to-equal-itself
+      - prop.membership-aggregates-and-kinds/le-at-equality
+      - prop.membership-aggregates-and-kinds/gt-at-equality-fails
+      - prop.membership-aggregates-and-kinds/compare-of-pending-and-unknown
+      - prop.mixed-sources/living-cloaked-count-against-registered-evil-count
+    note: >-
+      All six cmps at and around equality; eq/ne over Int, Player, Character, CharacterType and Alignment;
+      strictness (UNDEFINED with its issues only and the rest absorbed; UNKNOWN before DECISION_REQUIRED
+      with all issues); no inference of x = x.
+  - subject: op.not
+    verdict: agrees
+    cases:
+      - prop.identity/negated-identity
+      - prop.external-facts/not-literal-false
+      - prop.external-facts/not-of-a-missing-fact
+      - prop.membership-aggregates-and-kinds/not-of-undefined
+      - prop.membership-aggregates-and-kinds/not-of-decision-required
+    note: TRUE and FALSE flip; each unresolved kind kept with its issues.
+  - subject: op.and
+    verdict: agrees
+    cases:
+      - prop.external-facts/missing-and-false
+      - prop.external-facts/two-missing-facts
+      - prop.minimum-distance-over-pairs/undefined-beside-a-true-conjunct
+      - prop.membership-aggregates-and-kinds/and-of-pending-and-true
+      - prop.membership-aggregates-and-kinds/and-of-pending-and-false
+      - prop.membership-aggregates-and-kinds/and-of-pending-and-unknown
+      - prop.arithmetic-and-comparison/comparisons-that-hold
+    note: FALSE settles with absorbed; UNKNOWN before DECISION_REQUIRED before UNDEFINED (O4); six operands.
+  - subject: op.or
+    verdict: agrees
+    cases:
+      - prop.external-facts/missing-or-true
+      - prop.external-facts/true-or-missing
+      - prop.external-facts/a-fact-or-its-negation
+      - prop.external-facts/three-way-or
+      - prop.arithmetic-and-comparison/true-or-undefined
+      - prop.membership-aggregates-and-kinds/or-of-pending-and-false
+      - prop.membership-aggregates-and-kinds/or-of-true-and-pending
+      - prop.membership-aggregates-and-kinds/or-of-unknown-and-pending
+    note: TRUE settles with absorbed, in either order; no tautology recognised; kinds in O4 order.
+  - subject: op.fact
+    verdict: agrees
+    cases:
+      - prop.external-facts/supplied-true
+      - prop.external-facts/supplied-false
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.external-facts/a-fact-or-its-negation
+    note: >-
+      Supplied true and false, missing as MISSING_EXTERNAL_FACT with name, one issue for a fact needed
+      twice. The fact name "the-toast-was-sincere" is a judgement rather than an event of the game
+      (D-arch-proposition-facts-in-the-game), but that decision keeps the fact fixtures of 0.1 and a name
+      does not change evaluation.
+  - subject: section.2.2
+    verdict: insufficient
+    cases:
+      - prop.identity/perceived-character-differs-from-actual
+      - prop.identity/p2-thinks-they-are-a-townsfolk
+      - prop.mixed-sources/a-cloaked-player-registers-evil-or-the-vow-was-kept
+      - prop.comparing-two-players/absent-player-both-life-facts
+    note: >-
+      Actual against perceived, registered alignment, actual and apparent life as separate facts. Registered
+      character and type, and apparent life with a value, are not in these files.
+  - subject: section.5.1
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/add
+      - prop.arithmetic-and-comparison/ge-fails
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.mixed-sources/pending-or-no-bell-and-p2-alive
+      - prop.arithmetic-and-comparison/mod-by-zero
+    note: Each of the five verdicts arises for the reason §5.1 gives.
+  - subject: section.5.3
+    verdict: insufficient
+    cases:
+      - prop.identity/p2-thinks-they-are-a-townsfolk
+      - prop.comparing-two-players/type-and-character-are-one-missing-fact
+      - prop.mixed-sources/every-cloaked-player-registers-evil
+      - prop.membership-aggregates-and-kinds/in-pending-beside-other-undefined-memberships
+    note: >-
+      Value and MISSING_FACT for actual and perceived lookups; the type follows the character; registered
+      settled, pending and not applicable. Not covered here: registered "unasked" (MISSING_FACT with a
+      determination) and typeOf on basis registered as its own fact.
+  - subject: section.5.4
+    verdict: agrees
+    cases:
+      - prop.arithmetic-and-comparison/two-undefined-operands-of-different-codes
+      - prop.mixed-sources/living-cloaked-count-against-registered-evil-count
+      - prop.membership-aggregates-and-kinds/compare-of-pending-and-unknown
+      - prop.membership-aggregates-and-kinds/arith-of-pending-and-unknown
+      - prop.counting/at-least-two-evil-is-still-unknown
+      - prop.membership-aggregates-and-kinds/min-of-not-evaluated-for-an-unresolved-member
+      - prop.membership-aggregates-and-kinds/sum-outside-the-64-bit-range
+      - prop.membership-aggregates-and-kinds/mul-overflow
+      - prop.arithmetic-and-comparison/mod-minus-one-by-two
+      - prop.empty-types-and-empty-aggregates/max-over-no-minions
+      - prop.minimum-distance-over-pairs/no-element-is-dropped
+      - prop.seats-and-adjacency/distance-follows-order-not-numbers
+    note: >-
+      The strictness order (UNDEFINED first with its own issues, then UNKNOWN before DECISION_REQUIRED
+      with all), what count, min, max and sum need, the values of arith, count, sum, min, max, seatOf and
+      seatDistance. Gaps noted under op.arith (sub overflow) and op.sum (mixed-sign partial overflow).
+  - subject: section.5.5
+    verdict: agrees
+    cases:
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.external-groups/p5-hat-unknown
+      - prop.external-groups/group-never-supplied
+    note: Missing fact, complete and incomplete groups, missing group with one issue. Provenance is not assertable in the fixture format.
+  - subject: section.5.6
+    verdict: agrees
+    cases:
+      - prop.external-facts/missing-or-true
+      - prop.external-facts/true-or-missing
+      - prop.external-facts/and-inside-or
+      - prop.minimum-distance-over-pairs/undefined-beside-a-true-disjunct
+      - prop.minimum-distance-over-pairs/undefined-beside-a-true-conjunct
+      - prop.membership-aggregates-and-kinds/and-of-pending-and-unknown
+      - prop.membership-aggregates-and-kinds/or-of-unknown-and-pending
+      - prop.membership-aggregates-and-kinds/not-of-undefined
+    note: Strong Kleene in both orders, the kind order of O4, absorbed issues of the settled-away operand.
+  - subject: section.5.7
+    verdict: agrees
+    cases:
+      - prop.counting/exactly-two-living-evil
+      - prop.empty-types-and-empty-aggregates/where-is-not-evaluated-for-non-members-forall
+      - prop.empty-types-and-empty-aggregates/every-minion-is-alive
+      - prop.empty-types-and-empty-aggregates/the-minion-is-alive
+      - prop.membership-aggregates-and-kinds/filter-where-not-evaluated-for-a-non-member
+      - prop.membership-aggregates-and-kinds/in-false-beside-other-unresolved-memberships
+      - prop.membership-aggregates-and-kinds/in-unknown-beside-another-unknown-membership
+      - prop.external-groups/a-hat-wearer-is-evil
+    note: Membership per player for every set operator, filter as Kleene and, quantifiers as Kleene or/and, empty-set values, where not evaluated for non-members, and in limited to the asked player.
+  - subject: section.6
+    verdict: agrees
+    cases:
+      - prop.comparing-two-players/absent-player-both-life-facts
+      - prop.comparing-two-players/type-and-character-are-one-missing-fact
+      - prop.comparing-two-players/actual-and-perceived-type-are-two-missing-facts
+      - prop.empty-types-and-empty-aggregates/both-minima-over-empty-sets
+      - prop.empty-types-and-empty-aggregates/inner-set-empty-for-every-player-is-one-issue
+      - prop.external-groups/group-never-supplied
+      - prop.mixed-sources/a-cloaked-player-registers-evil-or-the-vow-was-kept
+      - prop.mixed-sources/bell-and-a-death-since-dawn-1-and-no-living-demon
+    note: >-
+      Issue fields (player, aspect, at, determination, options in scenario order, name), issue identity
+      (aspect distinguishes, path identity for EMPTY_AGGREGATE), issues versus absorbed, moments. The
+      format cannot assert path, snapshot, sources or trace, so those are not reviewed.
+  - subject: section.7
+    verdict: insufficient
+    cases:
+      - prop.identity/p3-is-the-demon
+      - prop.arithmetic-and-comparison/nested-arithmetic
+      - prop.counting/exactly-two-living-evil
+      - prop.seats-and-adjacency/a-minion-next-to-a-townsfolk
+      - prop.external-facts/and-inside-or
+      - prop.membership-aggregates-and-kinds/not-of-decision-required
+      - prop.membership-aggregates-and-kinds/arith-of-pending-and-unknown
+    note: >-
+      Every asserted rendering in these files was built from the §7 tables and matches, parentheses
+      included, in both languages. Not rendered here: characterOf and typeOf on basis registered, alive on
+      basis apparent, Outsider, and the dawn, dusk and entry forms of at.
