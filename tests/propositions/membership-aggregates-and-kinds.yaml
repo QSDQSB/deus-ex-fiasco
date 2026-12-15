@@ -236,7 +236,8 @@ cases:
         en: '(the maximum over players x among the group "voted-on-day-1" of (the seat number of x)) >= 2'
         zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(x 的座位号) 的最大值) >= 2'
 
-  # max over pending memberships: the set {x in {p1, p2, p3} : registers Evil} has p1 FALSE, p2
+  # max over pending memberships (the variable is z, not y, which a YAML 1.1 reader takes for a boolean):
+  # the set {x in {p1, p2, p3} : registers Evil} has p1 FALSE, p2
   # DECISION_REQUIRED, p3 TRUE; the others are not in the list. max is DECISION_REQUIRED on p2's
   # determination.
   - name: max-with-a-pending-membership
@@ -245,7 +246,7 @@ cases:
       cmp: eq
       left:
         op: max
-        var: y
+        var: z
         in:
           op: filter
           var: x
@@ -255,7 +256,7 @@ cases:
             cmp: eq
             left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
             right: { op: alignment, value: Evil }
-        of: { op: seatOf, player: { op: var, name: y } }
+        of: { op: seatOf, player: { op: var, name: z } }
       right: { op: int, value: 3 }
     expect:
       verdict: DECISION_REQUIRED
@@ -263,8 +264,8 @@ cases:
         - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
       absorbed: []
       rendering:
-        en: '(the maximum over players y among (the players x among the players {p1, p2, p3} such that ((the alignment x registers as for "reading-n1") = evil)) of (the seat number of y)) = 3'
-        zh: '(对 (玩家 {p1、p2、p3} 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x) 中的玩家 y，(y 的座位号) 的最大值) = 3'
+        en: '(the maximum over players z among (the players x among the players {p1, p2, p3} such that ((the alignment x registers as for "reading-n1") = evil)) of (the seat number of z)) = 3'
+        zh: '(对 (玩家 {p1、p2、p3} 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x) 中的玩家 z，(z 的座位号) 的最大值) = 3'
 
   # ---- min and max with an unresolved of ----
 
