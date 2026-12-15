@@ -216,6 +216,25 @@ pub fn check(reviews: &[Review], run: &Run, root: &Path) -> Vec<String> {
                 ));
             }
         }
+        let read: BTreeSet<String> = review
+            .files
+            .iter()
+            .filter_map(|file| fixture_id(root, &file.path))
+            .collect();
+        let outside = |case: &str| {
+            case.split_once('/')
+                .is_none_or(|(fixture, _)| !read.contains(fixture))
+        };
+        for case in review
+            .findings
+            .iter()
+            .map(|finding| &finding.case)
+            .chain(review.subjects.iter().flat_map(|verdict| &verdict.cases))
+        {
+            if cases.contains(case) && outside(case) {
+                errors.push(format!("{at}: {case} is in no file the review read"));
+            }
+        }
         for finding in &review.findings {
             if !cases.contains(&finding.case) {
                 errors.push(format!("{at}: no case {}", finding.case));
@@ -273,19 +292,92 @@ pub struct Line {
     pub reviews: Vec<String>,
 }
 
-/// Whether a file or document a review names has changed since it was
-/// stamped. An unstamped review counts as changed: it names nothing yet.
-fn stale(review: &Review, root: &Path) -> bool {
-    review
-        .reads()
-        .any(|read| read.fnv.is_none() || read.fnv != digest(root, &read.path))
-}
+/// Documents that record progress and decisions rather than what a fixture
+/// must expect: a review may name them, and a change to them leaves the
+/// review standing (`specs/phase2/reviews.md`). What they decide reaches a
+/// fixture only through the specification, whose change does make a review
+/// stale.
+pub const PROGRESS_RECORDS: [&str; 4] = [
+    "specs/phase2/status.md",
+    "specs/phase2/roadmap.md",
+    "specs/decisions.md",
+    "specs/phase2/reviews.md",
+];
 
 fn stamped(review: &Review) -> bool {
     review.reads().all(|read| read.fnv.is_some())
 }
 
-/// The status of every subject. An unstamped review counts for nothing.
+fn unchanged(read: &Read, root: &Path) -> bool {
+    read.fnv.is_some() && read.fnv == digest(root, &read.path)
+}
+
+/// The `id` of a fixture file as it stands, or none for a file that is not a
+/// fixture (a saved game, say).
+fn fixture_id(root: &Path, path: &str) -> Option<String> {
+    #[derive(Deserialize)]
+    struct Head {
+        id: String,
+    }
+    let text = fs::read_to_string(root.join(path)).ok()?;
+    serde_saphyr::from_str::<Head>(&text)
+        .ok()
+        .map(|head| head.id)
+}
+
+/// What a stamped review still stands on (`specs/phase2/reviews.md`):
+/// whether its documents other than progress records, and its files that
+/// are not fixtures, are unchanged; and for each fixture it read, by id,
+/// whether that file is unchanged.
+struct Standing {
+    stamped: bool,
+    common: bool,
+    fixtures: BTreeMap<String, bool>,
+}
+
+impl Standing {
+    fn of(review: &Review, root: &Path) -> Self {
+        let mut common = review
+            .documents
+            .iter()
+            .filter(|read| !PROGRESS_RECORDS.contains(&read.path.as_str()))
+            .all(|read| unchanged(read, root));
+        let mut fixtures = BTreeMap::new();
+        for read in &review.files {
+            match fixture_id(root, &read.path) {
+                Some(id) => {
+                    fixtures.insert(id, unchanged(read, root));
+                }
+                None => common &= unchanged(read, root),
+            }
+        }
+        Self {
+            stamped: stamped(review),
+            common,
+            fixtures,
+        }
+    }
+
+    /// Whether what the review said of this case still stands.
+    fn holds(&self, case: &str) -> bool {
+        self.stamped
+            && self.common
+            && case
+                .split_once('/')
+                .and_then(|(fixture, _)| self.fixtures.get(fixture))
+                .is_some_and(|fresh| *fresh)
+    }
+
+    /// Whether a verdict still stands: every case it cites does, and with no
+    /// case cited, the review's documents do.
+    fn holds_all(&self, cases: &[String]) -> bool {
+        self.stamped && self.common && cases.iter().all(|case| self.holds(case))
+    }
+}
+
+/// The status of every subject. An unstamped review counts for nothing; a
+/// stamped one counts, subject by subject, as far as the files under the
+/// cases it cites are unchanged.
 #[must_use]
 pub fn ledger(reviews: &[Review], run: &Run, root: &Path) -> Vec<Line> {
     let by_key: BTreeMap<String, &CaseReport> = run
@@ -293,9 +385,9 @@ pub fn ledger(reviews: &[Review], run: &Run, root: &Path) -> Vec<Line> {
         .iter()
         .map(|report| (key(report), report))
         .collect();
-    let fresh: Vec<&Review> = reviews
+    let standing: Vec<(&Review, Standing)> = reviews
         .iter()
-        .filter(|review| !stale(review, root))
+        .map(|review| (review, Standing::of(review, root)))
         .collect();
     subjects()
         .into_iter()
@@ -317,56 +409,55 @@ pub fn ledger(reviews: &[Review], run: &Run, root: &Path) -> Vec<Line> {
                     .filter(|case| by_key.get(case).is_some_and(|report| report.independent))
                     .collect(),
             };
-            let verdicts = |review: &Review| -> Vec<Judgement> {
-                review
+            let mut disputing = Vec::new();
+            let mut verifying = Vec::new();
+            let mut stale = Vec::new();
+            for (review, standing) in &standing {
+                let verdicts: Vec<&SubjectVerdict> = review
                     .subjects
                     .iter()
                     .filter(|verdict| verdict.subject == subject)
-                    .map(|verdict| verdict.verdict)
-                    .collect()
-            };
-            let disputing: Vec<String> = fresh
-                .iter()
-                .filter(|review| {
-                    verdicts(review).contains(&Judgement::Disagrees)
-                        || review.findings.iter().any(|finding| {
-                            matches!(finding.kind, FindingKind::Wrong | FindingKind::Unsupported)
-                                && bearing.contains(&finding.case)
-                        })
-                })
-                .map(|review| review.id.clone())
-                .collect();
-            let verifying: Vec<String> = fresh
-                .iter()
-                .filter(|review| {
-                    review.subjects.iter().any(|verdict| {
-                        verdict.subject == subject
-                            && verdict.verdict == Judgement::Agrees
-                            && !verdict.cases.is_empty()
-                            && verdict.cases.iter().all(|case| {
-                                by_key.get(case).is_some_and(|report| {
-                                    report.independent && report.failures.is_empty()
-                                })
+                    .collect();
+                let disputes = verdicts.iter().any(|verdict| {
+                    verdict.verdict == Judgement::Disagrees && standing.holds_all(&verdict.cases)
+                }) || review.findings.iter().any(|finding| {
+                    matches!(finding.kind, FindingKind::Wrong | FindingKind::Unsupported)
+                        && bearing.contains(&finding.case)
+                        && standing.holds(&finding.case)
+                });
+                let agreeing: Vec<&&SubjectVerdict> = verdicts
+                    .iter()
+                    .filter(|verdict| verdict.verdict == Judgement::Agrees)
+                    .collect();
+                let verifies = agreeing.iter().any(|verdict| {
+                    !verdict.cases.is_empty()
+                        && standing.holds_all(&verdict.cases)
+                        && verdict.cases.iter().all(|case| {
+                            by_key.get(case).is_some_and(|report| {
+                                report.independent && report.failures.is_empty()
                             })
-                    })
-                })
-                .map(|review| review.id.clone())
-                .collect();
-            let stale_agreeing: Vec<String> = reviews
-                .iter()
-                .filter(|review| {
-                    stamped(review)
-                        && stale(review, root)
-                        && verdicts(review).contains(&Judgement::Agrees)
-                })
-                .map(|review| review.id.clone())
-                .collect();
+                        })
+                });
+                let lapsed = standing.stamped
+                    && agreeing
+                        .iter()
+                        .any(|verdict| !standing.holds_all(&verdict.cases));
+                if disputes {
+                    disputing.push(review.id.clone());
+                }
+                if verifies {
+                    verifying.push(review.id.clone());
+                }
+                if lapsed {
+                    stale.push(review.id.clone());
+                }
+            }
             let (status, behind) = if !disputing.is_empty() {
                 (Status::Disputed, disputing)
             } else if !verifying.is_empty() {
                 (Status::Verified, verifying)
-            } else if !stale_agreeing.is_empty() {
-                (Status::Stale, stale_agreeing)
+            } else if !stale.is_empty() {
+                (Status::Stale, stale)
             } else if bearing.is_empty() {
                 (Status::Untested, Vec::new())
             } else {
@@ -411,7 +502,7 @@ pub fn stamp(text: &str, root: &Path) -> Result<String, String> {
         out.push('\n');
     }
     let review: Review = serde_saphyr::from_str(&out).map_err(|error| error.to_string())?;
-    if stale(&review, root) {
+    if !review.reads().all(|read| unchanged(read, root)) {
         return Err(String::from(
             "the stamped record does not match the files it names",
         ));
