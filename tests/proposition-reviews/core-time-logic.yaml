@@ -1,0 +1,597 @@
+id: review.core-time-logic
+reviewer:
+  kind: agent
+  name: proposition-reviewer
+date: 2026-12-15
+documents:
+  - { path: specs/phase2/proposition-language.md, fnv: "2b11caac45fc987a" }
+  - { path: specs/phase2/testing.md, fnv: "02f6ed173b4f94cb" }
+  - { path: specs/phase2/status.md, fnv: "43ea964332bf08b3" }
+  - { path: specs/decisions.md, fnv: "1291943774a94758" }
+files:
+  - { path: tests/propositions/life-and-perception.yaml, fnv: "5d7de76e192667cb" }
+  - { path: tests/propositions/moments.yaml, fnv: "af6a03ee67c64cc4" }
+  - { path: tests/propositions/moments-unavailable.yaml, fnv: "84c18b0ffeb3a4ff" }
+  - { path: tests/propositions/propagation.yaml, fnv: "580717287e9f59c6" }
+  - { path: tests/propositions/quantifiers.yaml, fnv: "d018d93b35ab2187" }
+  - { path: tests/propositions/registration.yaml, fnv: "785d243c892abc95" }
+  - { path: tests/propositions/validation-reading.yaml, fnv: "ae857e3599c9903b" }
+  - { path: tests/propositions/validation-tree.yaml, fnv: "6cd23f24433366f3" }
+findings:
+  - case: prop.two-moments/alive-as-of-an-entry
+    kind: weak
+    note: >-
+      The expectation is right: moments [{ at: { entry: 9 }, entry: 9 }] is required by §6 ("moments: each at
+      other than now that was resolved, an `entry` included"). The finding is against the file's assumption
+      line, which presents this as a reading the specification leaves open ("A resolved { entry: S } is
+      recorded in the result's moments like a resolved dawn or dusk"); §6 now settles it. Filed as weak
+      because no other kind fits a stale assumption beside a correct expectation; the assumption should be
+      removed from the file.
+  - case: prop.two-moments/dead-as-of-a-later-entry
+    kind: weak
+    note: >-
+      Same stale assumption as alive-as-of-an-entry: its moments expectation [{ at: { entry: 14 }, entry: 14 }]
+      is required by §6 ("an `entry` included"), not an assumption. The expectation is right.
+  - case: prop.two-moments/alive-at-dusk-2-and-dead-now
+    kind: weak
+    note: >-
+      The expectation (TRUE, moments [{ at: { dusk: 2 }, entry: 9 }]) is right by §2.3 and §8.1. The comment
+      calls this "The other reading, 'alive at the end of yesterday'", which §2.3 contradicts ("the end of a
+      day is not the `dusk` of the next night") and D-arch-proposition-time-words withdrew ("the dusk that
+      follows is no longer offered as its reading"; dusk N is "when last night began"). The case tests dusk 2
+      as its name says; the comment misdescribes what it means and should be corrected.
+  - case: prop.moments-ambiguous-or-not-held/entry-is-exact-where-dawn-is-ambiguous
+    kind: weak
+    note: >-
+      The expectation, including moments [{ at: { entry: 13 }, entry: 13 }, { at: { entry: 18 }, entry: 18 }],
+      is right. The file's assumption ("A resolved { entry: S } is recorded in the result's moments (§6)") is
+      not open: §6 says "an `entry` included". Stale assumption, expectation correct.
+  - case: prop.registration/open-registration
+    kind: weak
+    note: >-
+      The expectation (options: [Good, Evil]) is right. The file's assumption says §6 "does not give an
+      order" for the options of PENDING_DETERMINATION; §6 does: "the values the Storyteller may choose among,
+      as their ids or names, in the order the context gives them", and §8.1 makes the context's order the
+      scenario's `open` list. The assumption is stale for every case of the file that expects options
+      (also registered-and-actual-side-by-side-open, open-type, character-open, no-supervaluation,
+      count-of-those-registering-evil, count-of-those-registering-evil-among-the-listed,
+      someone-registers-as-a-demon, everyone-registers-evil, two-determinations-compared,
+      unasked-beside-pending); none of their expectations is wrong.
+  - case: prop.validation-of-the-tree/alive-without-at
+    kind: weak
+    note: >-
+      The expectation invalid: [INVALID_TIME] is right. The file's assumption says the MALFORMED row of §4
+      "could be read to cover the same text" and that the more specific row is followed; §4 now settles it
+      outright: MALFORMED covers "a missing, extra or ill-typed field (a missing `at` excepted, which is
+      `INVALID_TIME` below)". The assumption is stale; it applies equally to actual-lookup-without-at, whose
+      expectation is also right.
+subjects:
+  - subject: section.2.2
+    verdict: agrees
+    cases:
+      - prop.life-and-perception/apparently-alive-is-false-for-p3
+      - prop.life-and-perception/actually-alive-is-true-for-p3
+      - prop.life-and-perception/perceived-type-differs-from-actual-type
+      - prop.life-and-perception/perceived-character-is-not-defaulted-from-actual
+      - prop.registration/decided-registration
+      - prop.registration/registered-and-actual-side-by-side-decided
+      - prop.registration/type-decided-while-character-is-open
+      - prop.validation-when-reading/missing-basis
+      - prop.validation-when-reading/perceived-alignment
+    note: >-
+      Traced: actual and perceived on characterOf and typeOf, registered on all three lookups, actual and
+      apparent on alive, a missing basis refused (never defaulted), perceived on alignmentOf refused as
+      UNSUPPORTED_CONSTRUCT. Not covered here: perceived on characterOf with a value present beside its
+      rendering in English ("the perceived character of ...").
+  - subject: section.2.3
+    verdict: agrees
+    cases:
+      - prop.two-moments/alive-at-dawn-1-and-dead-now
+      - prop.two-moments/type-at-dusk-2
+      - prop.two-moments/alive-as-of-an-entry
+      - prop.two-moments/character-changed-since-dawn-1
+      - prop.validation-of-the-tree/dawn-zero
+      - prop.validation-of-the-tree/alive-without-at
+      - prop.validation-of-the-tree/actual-lookup-without-at
+      - prop.validation-of-the-tree/registered-lookup-with-at
+      - prop.validation-of-the-tree/registered-lookup-without-at
+      - prop.validation-of-the-tree/dawn-one-is-valid
+    note: >-
+      Traced all four forms of at (now, dawn, dusk, entry), each resolved on facts that differ between
+      moments; at required on actual/perceived lookups and alive (INVALID_TIME when absent); at refused on
+      basis registered; dawn 0 refused. Not covered in these files: dusk 0, an entry that is not a
+      non-negative integer (MALFORMED), an entry in the middle of a resolution (O6).
+  - subject: section.4
+    verdict: agrees
+    cases:
+      - prop.validation-when-reading/unknown-op
+      - prop.validation-when-reading/missing-field
+      - prop.validation-when-reading/missing-basis
+      - prop.validation-when-reading/extra-field
+      - prop.validation-when-reading/ill-typed-field
+      - prop.validation-when-reading/node-without-op
+      - prop.validation-when-reading/not-json
+      - prop.validation-when-reading/unreadable-text-reports-only-that
+      - prop.validation-when-reading/json-nested-130-deep
+      - prop.validation-when-reading/reserved-implies
+      - prop.validation-when-reading/reserved-poisoned-inside-not
+      - prop.validation-when-reading/reserved-union-inside-count
+      - prop.validation-when-reading/perceived-alignment
+      - prop.validation-of-the-tree/root-is-an-int
+      - prop.validation-of-the-tree/eq-over-bool
+      - prop.validation-of-the-tree/ne-over-sets
+      - prop.validation-of-the-tree/eq-over-different-sorts
+      - prop.validation-of-the-tree/lt-over-players
+      - prop.validation-of-the-tree/not-of-an-int
+      - prop.validation-of-the-tree/arith-over-a-bool
+      - prop.validation-of-the-tree/filter-where-is-an-int
+      - prop.validation-of-the-tree/variable-without-a-binder
+      - prop.validation-of-the-tree/variable-used-outside-its-binder
+      - prop.validation-of-the-tree/nested-binder-reuses-a-name
+      - prop.validation-of-the-tree/filter-inside-a-where-reuses-the-name
+      - prop.validation-of-the-tree/variable-name-starts-with-a-digit
+      - prop.validation-of-the-tree/variable-name-equal-to-a-player-id
+      - prop.validation-of-the-tree/variable-name-of-33-characters
+      - prop.validation-of-the-tree/variable-name-of-32-characters
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+      - prop.validation-of-the-tree/empty-fact-name
+      - prop.validation-of-the-tree/group-name-with-a-quotation-mark
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+      - prop.validation-of-the-tree/group-name-never-declared
+      - prop.validation-of-the-tree/and-of-nothing
+      - prop.validation-of-the-tree/or-of-one
+      - prop.validation-of-the-tree/player-listed-twice
+      - prop.validation-of-the-tree/player-who-is-not-there
+      - prop.validation-of-the-tree/character-not-in-the-script
+      - prop.validation-of-the-tree/determination-not-in-the-vocabulary
+      - prop.validation-of-the-tree/dawn-zero
+      - prop.validation-of-the-tree/alive-without-at
+      - prop.validation-of-the-tree/actual-lookup-without-at
+      - prop.validation-of-the-tree/registered-lookup-with-at
+      - prop.validation-of-the-tree/registered-lookup-without-at
+      - prop.validation-of-the-tree/unknown-player-and-unknown-character
+      - prop.validation-of-the-tree/unbound-variable-and-invalid-time
+      - prop.validation-of-the-tree/three-different-faults
+      - prop.validation-of-the-tree/thirty-nested-nots
+      - prop.validation-of-the-tree/twenty-nested-nots
+      - prop.validation-of-the-tree/eight-nested-quantifiers
+      - prop.validation-of-the-tree/three-nested-quantifiers
+      - prop.validation-of-the-tree/four-hundred-and-twenty-operands
+    note: >-
+      All fifteen diagnostic codes traced to their rows. Checked by pattern search on the files: the nested
+      JSON case has exactly 130 not objects around a literal and 131 balanced closing braces (so it is
+      refused for depth, not for being cut off); the 33- and 32-character names have those lengths; the fact
+      name has 64 characters; the long and has 420 operands (421 nodes); thirty-nested-nots has 30 nots
+      (depth 31) and twenty-nested-nots 20 (depth 21); the eight-quantifier case's innermost node costs 6^8.
+      Not covered in these files: the exact limits (depth 24 against 25, 400 nodes against 401, cost
+      200 000 against 200 001), the text-length form of TOO_LARGE, the 64-diagnostic cap, an integer outside
+      64 bits, an unknown cmp or fn, and a var used in its own binder's in (UNBOUND_VARIABLE).
+  - subject: section.5.1
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/and-unknown-decision
+      - prop.propagation-of-unresolved-kinds/and-decision-undefined
+      - prop.propagation-of-unresolved-kinds/or-undefined-false
+      - prop.propagation-of-unresolved-kinds/and-undefined-false
+      - prop.propagation-of-unresolved-kinds/or-of-all-three-kinds-and-true
+    note: All five verdicts traced, and no unresolved kind turned into FALSE in any case read.
+  - subject: section.5.2
+    verdict: agrees
+    cases:
+      - prop.two-moments/alive-at-dawn-1-and-dead-now
+      - prop.two-moments/alive-at-dusk-2-and-dead-now
+      - prop.two-moments/two-died-since-dawn-1
+      - prop.two-moments/one-died-since-dusk-2
+      - prop.two-moments/p2-alive-at-dawn-1-and-dead-at-dusk-2
+      - prop.two-moments/alive-as-of-an-entry
+      - prop.two-moments/dead-as-of-a-later-entry
+      - prop.two-moments/entry-on-a-branch-that-was-left
+      - prop.two-moments/entry-below-the-state-version-that-the-scenario-does-not-list
+      - prop.two-moments/dawn-not-reached
+      - prop.two-moments/a-past-fact-the-scenario-does-not-hold
+      - prop.two-moments/an-unreached-moment-beside-a-true-disjunct
+      - prop.two-moments/an-unreached-moment-wins-in-a-comparison
+      - prop.two-moments/one-moment-issue-however-many-players
+      - prop.moments-ambiguous-or-not-held/ambiguous-dawn
+      - prop.moments-ambiguous-or-not-held/ambiguous-dawn-even-where-both-moments-agree
+      - prop.moments-ambiguous-or-not-held/unmarked-dawn-on-an-incomplete-history
+      - prop.moments-ambiguous-or-not-held/resolved-dawn
+      - prop.moments-ambiguous-or-not-held/entry-at-the-state-version
+      - prop.moments-ambiguous-or-not-held/entry-below-the-state-version-not-listed
+      - prop.moments-ambiguous-or-not-held/entry-is-exact-where-dawn-is-ambiguous
+      - prop.moments-ambiguous-or-not-held/unknown-history-or-ambiguous-moment
+      - prop.moments-ambiguous-or-not-held/ambiguous-moment-wins-in-a-comparison
+      - prop.moments-ambiguous-or-not-held/count-of-those-alive-at-an-ambiguous-dawn
+    note: >-
+      Every row of the §5.2 table traced against the scenario rules of §8.1 (resolved, MOMENT_NOT_REACHED,
+      MOMENT_NOT_ON_BRANCH, AMBIGUOUS_MOMENT, HISTORY_UNAVAILABLE), including the order of the tests for
+      entry S, "whatever historyComplete says", and that the moment is resolved before any fact is asked.
+      The present is never substituted. Not covered: dusk not reached or ambiguous (only dawn), and a
+      MOMENT_NOT_ON_BRANCH under a Kleene or strict operator beside another kind.
+  - subject: section.5.3
+    verdict: agrees
+    cases:
+      - prop.life-and-perception/apparent-life-is-not-defaulted-from-actual
+      - prop.life-and-perception/actual-life-is-not-defaulted-from-apparent
+      - prop.life-and-perception/perceived-character-is-not-defaulted-from-actual
+      - prop.life-and-perception/perceived-type-follows-the-perceived-character
+      - prop.life-and-perception/perceived-known-where-actual-is-missing
+      - prop.life-and-perception/perceived-type-differs-from-actual-type
+      - prop.two-moments/a-past-fact-the-scenario-does-not-hold
+      - prop.registration/decided-registration
+      - prop.registration/open-registration
+      - prop.registration/registering-as-what-one-is-is-a-registration
+      - prop.registration/unlisted-player-is-not-applicable
+      - prop.registration/unlisted-aspect-is-not-applicable
+      - prop.registration/open-type
+      - prop.registration/unasked-character
+      - prop.registration/type-decided-while-character-is-open
+      - prop.registration/character-open
+      - prop.registration/a-settled-character-says-nothing-about-type
+      - prop.registration/no-supervaluation
+    note: >-
+      Traced: the value and MISSING_FACT for actual and perceived facts with nothing filled in (§8.1);
+      typeOf on actual/perceived as the type of the character, with the character's issue and aspect; all
+      four registered answers (settled, pending with options, unasked, not applicable) with no fallback to
+      the actual value and separate aspects; no supervaluation (§9, O3). PENDING_DETERMINATION and
+      NOT_APPLICABLE for a non-registered lookup (§5.3 first table) are not covered: a mock scenario
+      (§8.1) has no form for them, so they can only be covered through another context.
+  - subject: section.5.4
+    verdict: insufficient
+    cases:
+      - prop.propagation-of-unresolved-kinds/compare-unknown-decision
+      - prop.propagation-of-unresolved-kinds/compare-decision-alone
+      - prop.propagation-of-unresolved-kinds/compare-undefined-unknown
+      - prop.propagation-of-unresolved-kinds/compare-unknown-undefined
+      - prop.propagation-of-unresolved-kinds/compare-undefined-decision
+      - prop.propagation-of-unresolved-kinds/arith-unknown-plus-undefined
+      - prop.propagation-of-unresolved-kinds/sum-with-an-undefined-term
+      - prop.propagation-of-unresolved-kinds/one-undefined-node-for-every-player-is-one-issue
+      - prop.propagation-of-unresolved-kinds/two-undefined-nodes-are-two-issues
+      - prop.propagation-of-unresolved-kinds/undefined-term-beside-a-pending-membership
+      - prop.quantifiers-and-filters/of-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/of-is-evaluated-for-every-member
+      - prop.quantifiers-and-filters/minimum-with-one-unresolved-membership
+      - prop.registration/count-of-those-registering-evil
+      - prop.registration/count-of-those-registering-evil-among-the-listed
+      - prop.life-and-perception/count-of-the-dead-who-appear-alive
+    note: >-
+      Every case listed agrees: the strict rule (UNDEFINED settled, its issues only, others absorbed; then
+      UNKNOWN before DECISION_REQUIRED with all issues), what count, min and sum need, of not evaluated for
+      a non-member or an unresolved member, MODULO_BY_ZERO, and mod with a negative divisor. Insufficient
+      only because these files do not cover the values rows: ARITHMETIC_OVERFLOW (arith and sum),
+      EMPTY_AGGREGATE, count and sum of the empty set, max, seatDistance, and nested aggregates over an empty
+      inner set. Those are presumably in files this review did not read.
+  - subject: section.5.5
+    verdict: insufficient
+    cases:
+      - prop.propagation-of-unresolved-kinds/and-undefined-false
+      - prop.propagation-of-unresolved-kinds/or-of-all-three-kinds-and-true
+      - prop.propagation-of-unresolved-kinds/not-unknown
+      - prop.propagation-of-unresolved-kinds/compare-unknown-decision
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+      - prop.validation-of-the-tree/group-name-never-declared
+    note: >-
+      Traced: supplied facts true and false, MISSING_EXTERNAL_FACT, and a missing group as one MISSING_GROUP
+      with every membership UNKNOWN. Not covered here: supplied groups, complete and incomplete,
+      INCOMPLETE_GROUP, and sources/provenance.
+  - subject: section.5.6
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/and-unknown-decision
+      - prop.propagation-of-unresolved-kinds/and-decision-unknown
+      - prop.propagation-of-unresolved-kinds/and-unknown-undefined
+      - prop.propagation-of-unresolved-kinds/and-decision-undefined
+      - prop.propagation-of-unresolved-kinds/and-undefined-false
+      - prop.propagation-of-unresolved-kinds/and-of-all-three-kinds
+      - prop.propagation-of-unresolved-kinds/and-of-all-three-kinds-and-false
+      - prop.propagation-of-unresolved-kinds/or-decision-unknown
+      - prop.propagation-of-unresolved-kinds/or-undefined-decision
+      - prop.propagation-of-unresolved-kinds/or-undefined-false
+      - prop.propagation-of-unresolved-kinds/or-of-all-three-kinds-and-true
+      - prop.propagation-of-unresolved-kinds/not-unknown
+      - prop.propagation-of-unresolved-kinds/not-decision-required
+      - prop.propagation-of-unresolved-kinds/not-undefined
+      - prop.propagation-of-unresolved-kinds/the-same-two-kinds-under-and
+      - prop.propagation-of-unresolved-kinds/an-undefined-comparison-under-and
+      - prop.quantifiers-and-filters/not-of-and-settled
+      - prop.quantifiers-and-filters/or-of-nots-settled
+      - prop.quantifiers-and-filters/not-of-and-unresolved
+      - prop.quantifiers-and-filters/or-of-nots-unresolved
+      - prop.quantifiers-and-filters/double-negation
+      - prop.life-and-perception/actual-or-apparent-life-of-p6
+      - prop.life-and-perception/dead-but-appears-alive
+      - prop.registration/unasked-beside-pending
+      - prop.registration/everyone-registers-evil
+      - prop.moments-ambiguous-or-not-held/unknown-history-or-ambiguous-moment
+    note: >-
+      Strong Kleene and, or, not; the order UNKNOWN, DECISION_REQUIRED, UNDEFINED (O4); a settling operand
+      beside each unresolved kind with the rest absorbed; operand order swapped with the same result; not
+      keeps kind and issues.
+  - subject: section.5.7
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/where-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/every-townsfolk-is-good
+      - prop.quantifiers-and-filters/nested-filter
+      - prop.quantifiers-and-filters/three-nested-filters-absorb-an-unknown-membership
+      - prop.quantifiers-and-filters/unknown-membership-reaches-the-exists
+      - prop.quantifiers-and-filters/unknown-membership-absorbed-by-a-false-where
+      - prop.quantifiers-and-filters/sibling-binders-may-share-a-name
+      - prop.quantifiers-and-filters/exists-over-the-empty-list
+      - prop.quantifiers-and-filters/forall-over-the-empty-list
+      - prop.quantifiers-and-filters/p2-among-the-minions
+      - prop.life-and-perception/actual-and-apparent-life-disagree-for-p2-and-p3
+      - prop.life-and-perception/someone-misperceives-their-character
+      - prop.life-and-perception/count-of-the-living-who-appear-dead
+      - prop.registration/someone-registers-as-a-demon
+    note: >-
+      Every case listed agrees: allPlayers, players, filter as (membership) and (where), where not evaluated
+      for a non-member but evaluated for an unresolved member, exists and forAll as Kleene over all players,
+      the empty set. Insufficient because the rule for in ("what is unresolved about another player's
+      membership is neither an issue of the in nor absorbed by it") has no case here: the only in case has
+      no unresolved membership. Groups as sets are §5.5.
+  - subject: section.6
+    verdict: agrees
+    cases:
+      - prop.two-moments/the-same-fact-missing-at-two-moments
+      - prop.two-moments/entry-on-a-branch-that-was-left
+      - prop.two-moments/one-moment-issue-however-many-players
+      - prop.two-moments/p2-alive-at-dawn-1-and-dead-at-dusk-2
+      - prop.two-moments/alive-as-of-an-entry
+      - prop.propagation-of-unresolved-kinds/one-undefined-node-for-every-player-is-one-issue
+      - prop.propagation-of-unresolved-kinds/two-undefined-nodes-are-two-issues
+      - prop.propagation-of-unresolved-kinds/count-with-pending-and-unknown-memberships
+      - prop.propagation-of-unresolved-kinds/an-undefined-comparison-under-and
+      - prop.registration/unasked-character
+      - prop.registration/unlisted-player-is-not-applicable
+      - prop.registration/open-type
+      - prop.registration/no-supervaluation
+      - prop.life-and-perception/perceived-type-follows-the-perceived-character
+      - prop.life-and-perception/count-of-the-dead-who-appear-alive
+    note: >-
+      Traced the issue fields (player, aspect, at as written, determination with no at on basis registered,
+      options in the context's order, name), that a moment code names no player, issue identity (by at; by
+      path for MODULO_BY_ZERO; one per player-independent fact), issues and absorbed disjoint with an issue
+      reaching the verdict by one path kept only in issues, and moments including entry. Paths, snapshot,
+      sources and trace cannot be asserted by the fixture format; INCOMPLETE_GROUP fields and the identity
+      of EMPTY_AGGREGATE and ARITHMETIC_OVERFLOW are not in these files.
+  - subject: section.7
+    verdict: insufficient
+    cases:
+      - prop.life-and-perception/apparently-alive-is-false-for-p3
+      - prop.life-and-perception/actually-alive-is-true-for-p3
+      - prop.life-and-perception/perceived-type-differs-from-actual-type
+      - prop.two-moments/alive-at-dawn-1-and-dead-now
+      - prop.two-moments/alive-as-of-an-entry
+      - prop.two-moments/dawn-not-reached
+      - prop.two-moments/character-changed-since-dawn-1
+      - prop.two-moments/type-at-dusk-2
+      - prop.quantifiers-and-filters/double-negation
+      - prop.quantifiers-and-filters/nested-filter
+      - prop.quantifiers-and-filters/exists-over-the-empty-list
+      - prop.quantifiers-and-filters/forall-over-the-empty-list
+      - prop.quantifiers-and-filters/p2-among-the-minions
+      - prop.registration/decided-registration
+      - prop.registration/registered-and-actual-side-by-side-decided
+      - prop.registration/type-decided-while-character-is-open
+      - prop.registration/character-open
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+    note: >-
+      Every rendering listed was rebuilt by hand from the §7 tables in both languages, with the parenthesis
+      rule, and agrees exactly. Insufficient because these files render no or, fact, group, seatOf,
+      seatDistance, min, max, sum, arith, a non-empty players list, perceived characterOf, registered
+      characterOf other than character-open, or the at form dusk in Chinese beyond type-at-dusk-2.
+  - subject: op.bool
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/exists-over-the-empty-list
+      - prop.quantifiers-and-filters/forall-over-the-empty-list
+      - prop.validation-of-the-tree/twenty-nested-nots
+    note: Literal and its rendering (true/真, false/假).
+  - subject: op.int
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/exactly-one-minion-alive
+      - prop.propagation-of-unresolved-kinds/sum-with-an-undefined-term
+      - prop.validation-of-the-tree/root-is-an-int
+    note: Literal in comparisons and arithmetic; an Int root refused. Integer range is not covered here.
+  - subject: op.player
+    verdict: agrees
+    cases:
+      - prop.life-and-perception/apparently-alive-is-false-for-p3
+      - prop.validation-of-the-tree/player-who-is-not-there
+      - prop.validation-of-the-tree/three-nested-quantifiers
+    note: Lookup by id, rendering "player p3"/"玩家 p3", unknown id refused, eq/ne over Player.
+  - subject: op.character
+    verdict: agrees
+    cases:
+      - prop.registration/character-open
+      - prop.life-and-perception/perceived-character-is-not-defaulted-from-actual
+      - prop.validation-of-the-tree/character-not-in-the-script
+    note: Literal, rendering "the character baker"/"角色 baker", unknown id refused.
+  - subject: op.characterType
+    verdict: agrees
+    cases:
+      - prop.two-moments/type-at-dusk-2
+      - prop.quantifiers-and-filters/double-negation
+      - prop.registration/type-decided-while-character-is-open
+    note: Literal and its renderings (Minion/爪牙, Demon/恶魔, Townsfolk/镇民). Outsider rendering not shown.
+  - subject: op.alignment
+    verdict: agrees
+    cases:
+      - prop.registration/decided-registration
+      - prop.two-moments/a-past-fact-the-scenario-does-not-hold
+    note: Literal; rendering evil/邪恶. good/善良 not shown.
+  - subject: op.var
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/sibling-binders-may-share-a-name
+      - prop.validation-of-the-tree/variable-without-a-binder
+      - prop.validation-of-the-tree/variable-used-outside-its-binder
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+    note: Nearest enclosing binder, scope, rendering by name.
+  - subject: op.allPlayers
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/nested-filter
+      - prop.life-and-perception/someone-misperceives-their-character
+    note: Every player, alive or dead (p5 dead in quantifiers is a member before the alive filter).
+  - subject: op.players
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/where-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/exists-over-the-empty-list
+      - prop.registration/count-of-those-registering-evil-among-the-listed
+      - prop.validation-of-the-tree/player-listed-twice
+    note: Listed players members, others not; empty list allowed; duplicate refused. Non-empty rendering not here.
+  - subject: op.group
+    verdict: insufficient
+    cases:
+      - prop.validation-of-the-tree/group-name-never-declared
+      - prop.propagation-of-unresolved-kinds/compare-unknown-decision
+    note: Only a group never supplied is covered (MISSING_GROUP); complete and incomplete groups are not.
+  - subject: op.filter
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/nested-filter
+      - prop.quantifiers-and-filters/three-nested-filters-absorb-an-unknown-membership
+      - prop.life-and-perception/count-of-the-dead-who-appear-alive
+      - prop.registration/count-of-those-registering-evil
+    note: Membership as Kleene (in) and (where), where not evaluated for non-members, nesting.
+  - subject: op.characterOf
+    verdict: agrees
+    cases:
+      - prop.two-moments/character-changed-since-dawn-1
+      - prop.life-and-perception/someone-misperceives-their-character
+      - prop.registration/unasked-character
+      - prop.registration/character-open
+    note: Actual, perceived and registered bases, at, missing and pending answers.
+  - subject: op.typeOf
+    verdict: agrees
+    cases:
+      - prop.two-moments/type-at-dusk-2
+      - prop.life-and-perception/perceived-type-follows-the-perceived-character
+      - prop.life-and-perception/perceived-type-differs-from-actual-type
+      - prop.registration/open-type
+      - prop.registration/a-settled-character-says-nothing-about-type
+    note: Type of the actual/perceived character with the character's issue; registered type as its own fact.
+  - subject: op.alignmentOf
+    verdict: agrees
+    cases:
+      - prop.two-moments/alignment-changed-overnight
+      - prop.two-moments/the-same-fact-missing-at-two-moments
+      - prop.registration/registered-and-actual-side-by-side-decided
+      - prop.registration/unlisted-aspect-is-not-applicable
+    note: Actual at moments, registered settled/pending/not applicable; perceived refused (validation-reading).
+  - subject: op.alive
+    verdict: agrees
+    cases:
+      - prop.life-and-perception/apparently-alive-is-false-for-p3
+      - prop.life-and-perception/apparent-life-is-not-defaulted-from-actual
+      - prop.life-and-perception/actual-life-is-not-defaulted-from-apparent
+      - prop.two-moments/p2-alive-at-dawn-1-and-dead-at-dusk-2
+    note: Actual and apparent kept apart, neither defaulted from the other, at each moment form.
+  - subject: op.seatOf
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/of-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/unknown-membership-reaches-the-exists
+      - prop.propagation-of-unresolved-kinds/sum-with-an-undefined-term
+    note: Seat number from the config, used in arithmetic and comparison. Rendering and non-consecutive seats not here.
+  - subject: op.in
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/p2-among-the-minions
+    note: >-
+      The one case agrees (TRUE, rendering in both languages), but §5.7's rule that unresolved memberships
+      of other players are neither issues of the in nor absorbed by it is not exercised, nor an in that is
+      FALSE or unresolved.
+  - subject: op.exists
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/where-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/unknown-membership-reaches-the-exists
+      - prop.quantifiers-and-filters/unknown-membership-absorbed-by-a-false-where
+      - prop.quantifiers-and-filters/exists-over-the-empty-list
+      - prop.registration/someone-registers-as-a-demon
+    note: Kleene or over all players of (in) and (where); empty set FALSE; TRUE, FALSE and UNKNOWN verdicts.
+  - subject: op.forAll
+    verdict: agrees
+    cases:
+      - prop.quantifiers-and-filters/every-townsfolk-is-good
+      - prop.quantifiers-and-filters/forall-over-the-empty-list
+      - prop.registration/everyone-registers-evil
+      - prop.two-moments/one-moment-issue-however-many-players
+      - prop.life-and-perception/actual-and-apparent-life-disagree-for-p2-and-p3
+    note: Kleene and over all players of not (in) or (where); empty set TRUE; UNKNOWN, DECISION_REQUIRED, UNDEFINED.
+  - subject: op.count
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/exactly-one-minion-alive
+      - prop.two-moments/two-died-since-dawn-1
+      - prop.registration/count-of-those-registering-evil
+      - prop.life-and-perception/count-of-the-living-who-appear-dead
+    note: Strictness over every membership agrees in every case; the count of the empty set (0) is not covered here.
+  - subject: op.min
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/minimum-with-one-unresolved-membership
+      - prop.propagation-of-unresolved-kinds/undefined-term-beside-a-pending-membership
+    note: Both unresolved cases agree; no resolved min value and no EMPTY_AGGREGATE in these files.
+  - subject: op.sum
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/of-is-not-evaluated-outside-the-list
+      - prop.quantifiers-and-filters/of-is-evaluated-for-every-member
+      - prop.propagation-of-unresolved-kinds/sum-with-an-undefined-term
+    note: Value and undefined term agree; sum over the empty set and sum overflow not covered here.
+  - subject: op.arith
+    verdict: insufficient
+    cases:
+      - prop.propagation-of-unresolved-kinds/arith-unknown-plus-undefined
+      - prop.propagation-of-unresolved-kinds/sum-with-an-undefined-term
+      - prop.quantifiers-and-filters/of-is-not-evaluated-outside-the-list
+    note: add, sub, mod, MODULO_BY_ZERO and mod by a negative divisor agree; mul, ARITHMETIC_OVERFLOW and a negative left operand of mod are not covered here.
+  - subject: op.compare
+    verdict: insufficient
+    cases:
+      - prop.quantifiers-and-filters/exactly-one-minion-alive
+      - prop.quantifiers-and-filters/at-least-one-minion-alive
+      - prop.two-moments/character-changed-since-dawn-1
+      - prop.propagation-of-unresolved-kinds/compare-undefined-decision
+      - prop.validation-of-the-tree/three-nested-quantifiers
+    note: eq, ne, lt, ge over Int, Player, Character, CharacterType and Alignment and strictness agree; le and gt are not evaluated by any valid case here.
+  - subject: op.not
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/not-unknown
+      - prop.propagation-of-unresolved-kinds/not-decision-required
+      - prop.propagation-of-unresolved-kinds/not-undefined
+      - prop.quantifiers-and-filters/double-negation
+    note: TRUE/FALSE swapped; unresolved kept with its issues; rendering.
+  - subject: op.and
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/and-of-all-three-kinds
+      - prop.propagation-of-unresolved-kinds/and-of-all-three-kinds-and-false
+      - prop.propagation-of-unresolved-kinds/and-unknown-decision
+      - prop.propagation-of-unresolved-kinds/and-decision-unknown
+    note: Kleene conjunction, order independence, absorption; two or more operands (validation-tree).
+  - subject: op.or
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/or-decision-unknown
+      - prop.propagation-of-unresolved-kinds/or-undefined-decision
+      - prop.propagation-of-unresolved-kinds/or-undefined-false
+      - prop.propagation-of-unresolved-kinds/or-of-all-three-kinds-and-true
+      - prop.registration/no-supervaluation
+    note: Kleene disjunction and kind order; rendering of or is not in these files (section.7).
+  - subject: op.fact
+    verdict: agrees
+    cases:
+      - prop.propagation-of-unresolved-kinds/and-undefined-false
+      - prop.propagation-of-unresolved-kinds/or-of-all-three-kinds-and-true
+      - prop.propagation-of-unresolved-kinds/not-unknown
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+    note: Supplied true and false, missing as UNKNOWN with MISSING_EXTERNAL_FACT, name not checked against anything. Sources not assertable.
