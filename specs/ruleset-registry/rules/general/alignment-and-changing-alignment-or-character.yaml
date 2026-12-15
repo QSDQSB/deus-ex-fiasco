@@ -142,8 +142,35 @@
   interactions:
     - The exception is a player who thinks they are a different character or alignment, such as the Drunk (GEN-ALIGN-CHANGE-NOT-INFORMATION). Telling the Drunk they have become another Townsfolk changes only what they think they are, recorded as CharacterOverridden from the Drunk to the Drunk (D101). It is done in two ways (D-rule-drunk-shown-any-townsfolk, which refines D101), by the character override (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE), shown to them with ShowChange; or, where the Drunk's information is their own character, by showing them another Townsfolk as that information (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK), where the token shown is the telling and no ShowChange follows.
     - Which change is shown, and when, is the causing character's rule (for example TB-IMP-NEW-IMP-LEARNS).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.alignment-learns-change-turned-evil-then-good-shown-each-time,
+      tb.alignment-learns-change-dead-player-turned-evil-shown,
+      tb.override.alignment-changed-and-shown,
+      tb.alignment-scarlet-woman-keeps-alignment-learns-at-night,
+      tb.override.character-drunk-thinks-changed-only and
+      tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes, and compared
+      them with en-wiki-states (Alignment and Character, "they learn this at the
+      earliest opportunity, in secret", "...with a few exceptions."),
+      zh-wiki-important-details (三、状态, 2), en-wiki-glossary (Alignment,
+      "Players know their own alignment.") and zh-wiki-glossary (阵营,
+      "玩家始终会得知其当前的阵营。"), and with D101 and
+      D-rule-drunk-shown-any-townsfolk: the change and its showing are separate,
+      the showing is pending for the changed player alone and committed only on
+      confirmation (an earlier answer refused), a second change is shown again,
+      the Drunk turned evil is shown what they think they are with their actual
+      alignment, the Scarlet Woman's change is shown at her own night place, and
+      the Drunk's new belief is told in the entry's two ways (ShowChange after
+      the override; none after the token shown). The dead-player fixture's
+      assumption that the dead are shown a change is settled by the passages'
+      "a player" and "始终", so it decides nothing unsourced. Not read: the
+      decision of 2026-12-15 on a Drunk thinking they are the Fortune Teller,
+      absent from this branch. Unbuilt:
+      no shell, so the fixtures were not run for this promotion.
 
 - id: GEN-ALIGN-CHANGE-NOT-INFORMATION
   ruleset: tb

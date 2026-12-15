@@ -85,7 +85,8 @@ questions:
         en: Any part of the engine's state, as a patch to its data.
         zh: 引擎状态的任何部分，以对其数据的补丁形式进行。
   - id: DR-1
-    status: open
+    status: recorded
+    record: D-rule-drunk-may-think-fortune-teller
     en: A Drunk who thinks they are the Ravenkeeper and chooses themself may be shown any Townsfolk no other player holds, and that changes what they think they are (D-rule-drunk-shown-any-townsfolk). The manual override refuses to make the Drunk think they are the Fortune Teller once the first night has begun, because no rule gives a Red Herring (GEN-OVERRIDE-SET-CHARACTER). Both are the same change, and a rule review found them in conflict. May the Fortune Teller be shown on this route?
     zh: 自认为是守鸦人的酒鬼选择了自己时，可以被展示任何一个没有其他玩家持有的镇民角色，这会改变他自认为的角色（D-rule-drunk-shown-any-townsfolk）。而手动覆盖在首个夜晚开始后拒绝让酒鬼自认为是占卜师，因为没有规则为其提供干扰项（GEN-OVERRIDE-SET-CHARACTER）。两者是同一种改变，规则复核发现它们相互冲突。这条途径上可以展示占卜师吗？
     options:
@@ -100,7 +101,8 @@ questions:
         en: Yes on this route only. The override goes on refusing it.
         zh: 只在这条途径上可以。手动覆盖继续拒绝。
   - id: AB-1
-    status: open
+    status: recorded
+    record: D-rule-chef-told-beforehand-stands
     en: An override accepted during the first night withdraws the pending decision of the Chef's reading (for example a Recluse's registration) after the Storyteller has already answered whether the Chef was told beforehand (D100). When the reading is asked again, does that answer stand? A rule review found that no decision says, and two rules wait on it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
     zh: 首个夜晚中被接受的手动覆盖，会撤回厨师读数中尚待作出的决定（例如陌客的登记），而此前说书人已经回答了厨师是否事先被告知（D100）。再次询问该读数时，这个回答是否仍然有效？规则复核发现没有任何决定说明这一点，有两条规则在等待它（GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT 和 GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE）。
     options:
