@@ -1,5 +1,5 @@
-# The three kinds are produced by the same three ingredients throughout. UNKNOWN: the fact "lamp-lit", never
-# supplied (Bool), or the count of the group "choir", never supplied (Int). DECISION_REQUIRED: p2's alignment
+# The three kinds are produced by the same three ingredients throughout. UNKNOWN: the fact "p3-spoke-privately-with-p4", never
+# supplied (Bool), or the count of the group "voted-for-p2", never supplied (Int). DECISION_REQUIRED: p2's alignment
 # for reading-n1, which is open, or the count of those registering as Evil for it (everyone else is settled,
 # so only p2 is pending). UNDEFINED: 1 mod 0.
 
@@ -44,8 +44,8 @@ scenario:
         p4: { alignment: { decided: Good } }
         p5: { alignment: { decided: Good } }
   facts:
-    bell-rang: { value: true, source: 'Storyteller, day 1' }
-    door-locked: { value: false, source: 'Storyteller, day 1' }
+    p1-spoke-privately-with-p4: { value: true, source: 'Storyteller, day 1' }
+    p2-spoke-privately-with-p5: { value: false, source: 'Storyteller, day 1' }
 cases:
 
   # Kleene and with no operand FALSE: UNKNOWN if any operand is UNKNOWN (§5.6). Its issues are those of all
@@ -54,7 +54,7 @@ cases:
     proposition:
       op: and
       of:
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
         - op: compare
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
@@ -62,7 +62,7 @@ cases:
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -80,11 +80,11 @@ cases:
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
           right: { op: alignment, value: Evil }
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -99,7 +99,7 @@ cases:
     proposition:
       op: and
       of:
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
         - op: compare
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
@@ -107,7 +107,7 @@ cases:
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - { code: MODULO_BY_ZERO, kind: UNDEFINED }
       absorbed: []
 
@@ -145,7 +145,7 @@ cases:
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
           right: { op: int, value: 0 }
-        - { op: fact, name: door-locked }
+        - { op: fact, name: p2-spoke-privately-with-p5 }
     expect: { verdict: "FALSE", absorbed: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }] }
 
   # UNDEFINED and DECISION_REQUIRED and UNKNOWN: UNKNOWN first, with the issues of all three.
@@ -161,11 +161,11 @@ cases:
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
           right: { op: alignment, value: Evil }
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -188,12 +188,12 @@ cases:
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
           right: { op: alignment, value: Evil }
-        - { op: fact, name: door-locked }
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p2-spoke-privately-with-p5 }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
     expect:
       verdict: "FALSE"
       absorbed:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -211,11 +211,11 @@ cases:
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
           right: { op: alignment, value: Evil }
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -258,7 +258,7 @@ cases:
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
           right: { op: int, value: 0 }
-        - { op: fact, name: door-locked }
+        - { op: fact, name: p2-spoke-privately-with-p5 }
     expect: { verdict: UNDEFINED, issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }], absorbed: [] }
 
   # TRUE among UNKNOWN, DECISION_REQUIRED and UNDEFINED: TRUE, all three absorbed.
@@ -266,7 +266,7 @@ cases:
     proposition:
       op: or
       of:
-        - { op: fact, name: lamp-lit }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
         - op: compare
           cmp: eq
           left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
@@ -275,11 +275,11 @@ cases:
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
           right: { op: int, value: 0 }
-        - { op: fact, name: bell-rang }
+        - { op: fact, name: p1-spoke-privately-with-p4 }
     expect:
       verdict: "TRUE"
       absorbed:
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -290,8 +290,8 @@ cases:
 
   # not of an unresolved value keeps the kind and the issues (§5.6).
   - name: not-unknown
-    proposition: { op: not, of: { op: fact, name: lamp-lit } }
-    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }], absorbed: [] }
+    proposition: { op: not, of: { op: fact, name: p3-spoke-privately-with-p4 } }
+    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }], absorbed: [] }
 
   # not of DECISION_REQUIRED.
   - name: not-decision-required
@@ -331,7 +331,7 @@ cases:
     proposition:
       op: compare
       cmp: eq
-      left: { op: count, of: { op: group, name: choir } }
+      left: { op: count, of: { op: group, name: voted-for-p2 } }
       right:
         op: count
         of:
@@ -346,7 +346,7 @@ cases:
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: MISSING_GROUP, kind: UNKNOWN, name: choir }
+        - { code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }
         - code: PENDING_DETERMINATION
           kind: DECISION_REQUIRED
           player: p2
@@ -390,23 +390,23 @@ cases:
       op: compare
       cmp: eq
       left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
-      right: { op: count, of: { op: group, name: choir } }
+      right: { op: count, of: { op: group, name: voted-for-p2 } }
     expect:
       verdict: UNDEFINED
       issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
-      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }]
 
   # The operands swapped: the same.
   - name: compare-unknown-undefined
     proposition:
       op: compare
       cmp: eq
-      left: { op: count, of: { op: group, name: choir } }
+      left: { op: count, of: { op: group, name: voted-for-p2 } }
       right: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
     expect:
       verdict: UNDEFINED
       issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
-      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }]
 
   # UNDEFINED beside DECISION_REQUIRED under a strict operator: UNDEFINED; the pending determination is
   # absorbed.
@@ -445,13 +445,13 @@ cases:
       left:
         op: arith
         fn: add
-        left: { op: count, of: { op: group, name: choir } }
+        left: { op: count, of: { op: group, name: voted-for-p2 } }
         right: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
       right: { op: int, value: 3 }
     expect:
       verdict: UNDEFINED
       issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
-      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }]
 
   # The contrast with compare-undefined-unknown: (1 mod 0 = 0) and (count = 0) is UNDEFINED and UNKNOWN
   # under a Kleene operator: UNKNOWN, with both issues and nothing absorbed.
@@ -463,10 +463,10 @@ cases:
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
           right: { op: int, value: 0 }
-        - { op: compare, cmp: eq, left: { op: count, of: { op: group, name: choir } }, right: { op: int, value: 0 } }
+        - { op: compare, cmp: eq, left: { op: count, of: { op: group, name: voted-for-p2 } }, right: { op: int, value: 0 } }
     expect:
       verdict: UNKNOWN
-      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }, { code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }, { code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }]
       absorbed: []
 
   # The comparison is UNDEFINED and carries only the modulo issue (the missing group is absorbed inside it).
@@ -478,14 +478,14 @@ cases:
         - op: compare
           cmp: eq
           left: { op: arith, fn: mod, left: { op: int, value: 1 }, right: { op: int, value: 0 } }
-          right: { op: count, of: { op: group, name: choir } }
-        - { op: fact, name: lamp-lit }
+          right: { op: count, of: { op: group, name: voted-for-p2 } }
+        - { op: fact, name: p3-spoke-privately-with-p4 }
     expect:
       verdict: UNKNOWN
       issues:
         - { code: MODULO_BY_ZERO, kind: UNDEFINED }
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
-      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: choir }]
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
+      absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p2 }]
 
   # sum over everyone of seat mod (seat - 3). For p3 the right operand is 0: MODULO_BY_ZERO. sum needs the
   # value of of for every member: UNDEFINED. (The other terms are defined: 1 mod -2 = 1, 2 mod -1 = 0, 4 mod
@@ -567,7 +567,7 @@ cases:
                 cmp: eq
                 left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
                 right: { op: alignment, value: Evil }
-              - { op: fact, name: lamp-lit }
+              - { op: fact, name: p3-spoke-privately-with-p4 }
       right: { op: int, value: 2 }
     expect:
       verdict: UNKNOWN
@@ -578,7 +578,7 @@ cases:
           aspect: alignment
           determination: reading-n1
           options: [Good, Evil]
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: lamp-lit }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
       absorbed: []
 
   # min over those registering as Evil of (seat mod 0). p3 is a member and its term is UNDEFINED; p2's

@@ -1,5 +1,5 @@
 # Two facts are supplied, "p2-whispered-with-p5" (true) and "the-toast-was-sincere" (false). "p1-left-the-
-# room" and "it-rained" are not supplied.
+# room" and "p3-spoke-privately-with-p4" are not supplied.
 
 id: prop.external-facts
 title: 'Externally supplied facts under the Boolean operators'
@@ -104,12 +104,12 @@ cases:
 
   # Two different missing facts are two issues.
   - name: two-missing-facts
-    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: it-rained }] }
+    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: p3-spoke-privately-with-p4 }] }
     expect:
       verdict: UNKNOWN
       issues:
         - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: it-rained }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
       absorbed: []
 
   # FALSE or UNKNOWN or TRUE is TRUE.

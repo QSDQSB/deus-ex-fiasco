@@ -13,11 +13,10 @@ provenance:
     implementation. And from specs/phase2/testing.md as amended there (the moments expectation). Sections:
     §2.3 (at), §5.2 (moments), §5.4, §5.6, §6 (moments; the at of an issue; a moment code names no player),
     §7 (the at forms), §8.1 (how a scenario resolves now, dawn, dusk and entry). Class 7 of examples.md.
-assumptions:
-  - >-
-    A resolved { entry: S } is recorded in the result's moments like a resolved dawn or dusk (§6: "each at
-    other than now that was resolved"). The two cases alive-as-of-an-entry and dead-as-of-a-later-entry rest
-    on that reading for their moments expectation; their verdicts do not.
+    A resolved { entry: S } is in the result's moments: §6, "each at other than now that was resolved, an
+    entry included". dusk N is the moment night N began, not the end of day N − 1 (§2.3,
+    D-arch-proposition-time-words).
+assumptions: []
 scenario:
   game: mock-moments
   stateVersion: 20
@@ -74,7 +73,7 @@ scenario:
         p5: { character: fiend, alignment: Evil, alive: false }
 cases:
 
-  # Class 7, the reading "alive at the start of yesterday" on day 2. dawn 1 is the moment marked with it,
+  # Class 7, the reading "alive at the start of yesterday" said on day 2. dawn 1 is the moment marked with it,
   # entry 5; now is the last moment, entry 17. p2 was alive at entry 5 and is dead now: a witness.
   - name: alive-at-dawn-1-and-dead-now
     proposition:
@@ -94,8 +93,9 @@ cases:
         en: 'at least one player x among all players satisfies ((x is actually alive at the dawn of day 1) and (not (x is actually alive now)))'
         zh: '所有玩家 中至少有一名玩家 x 满足 ((x 第 1 天黎明时实际存活) 并且 (并非 (x 当前实际存活)))'
 
-  # The other reading, "alive at the end of yesterday": dusk 2 is entry 9. p2 was already dead then; p5 was
-  # alive at entry 9 and is dead now: a witness.
+  # The other reading of "alive yesterday" said on day 2: at the dusk of night 2, when last night began
+  # (D-arch-proposition-time-words; §2.3: the end of a day is not the dusk of the next night). dusk 2 is
+  # entry 9. p2 was already dead then; p5 was alive at entry 9 and is dead now: a witness.
   - name: alive-at-dusk-2-and-dead-now
     proposition:
       op: exists

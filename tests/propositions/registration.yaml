@@ -14,11 +14,10 @@ provenance:
     §5.4, §5.6, §6 (fields of PENDING_DETERMINATION, and of MISSING_FACT and NOT_APPLICABLE on basis
     registered), §7 (the registered templates), §8.1, §9 (no supervaluation). Class 10 of examples.md,
     except its sentence that a player the determination does not concern has the actual alignment, which the
-    amended §5.3 replaces.
-assumptions:
-  - >-
-    The options of a PENDING_DETERMINATION are expected in the order the scenario lists them. §6 says they
-    are "the values the Storyteller may choose among" and does not give an order.
+    amended §5.3 replaces. The options of a PENDING_DETERMINATION are in the order the scenario lists
+    them: §6 ("in the order the context gives them") and §8.1 ("which the context gives in the order the
+    scenario lists them").
+assumptions: []
 scenario:
   game: mock-registration
   stateVersion: 12
