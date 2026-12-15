@@ -213,6 +213,7 @@
   interactions:
     - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
     - A change made too late for the night order to place the ability is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE (D-rule-first-night-ability-only-at-its-place), which the engine accepts without the ability acting.
+    - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary above (D-rule-chef-told-beforehand-stands, D102)."
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
 
@@ -506,5 +507,6 @@
     - "en-wiki-abilities (\"If a player becomes a new character, they gain the new character’s ability immediately.\") says \"If the new ability normally only functions on the first night, it functions tonight.\", and zh-wiki-important-details (二、角色能力, 7) \"如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。\" The other nights' order (zh-wiki-night-order, 其他夜晚) has no place for such an ability, and on night 1 its place has passed. This rule is a local ruling over the official \"functions tonight\" in these cases (D-rule-first-night-ability-only-at-its-place, refining D74 and D100), and is not an official rule."
     - "A change made before night 1, or during night 1 before the decision of D100, has the ability act at its place that night (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER)."
     - "The Drunk thinking they are one of these characters has no ability (TB-DRUNK-IS-THE-DRUNK) and is likewise not woken as that Townsfolk (TB-DRUNK-ACTS-AS-TOWNSFOLK)."
+    - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary in the timing (D-rule-chef-told-beforehand-stands, D102)."
   status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
