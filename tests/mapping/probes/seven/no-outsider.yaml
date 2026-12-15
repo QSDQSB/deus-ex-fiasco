@@ -3,7 +3,7 @@
 # "Every Outsider ..." is vacuously true here and "some Outsider ..." false; a count of Outsiders is 0.
 # All four players in odd seats are good. Dev executed on day 2, Ann dies in night 3 (alive at dusk 3,
 # dead at dawn 3), Cai during day 3.
-# One fact supplied as false; the group "first-time-players" is supplied, complete and empty.
+# One fact supplied as false. No group is supplied: the vocabulary declares none (D-arch-proposition-facts-in-the-game).
 # A made-up world: it follows no rule of the game. Every moment mark an accepted proposition of this
 # vocabulary can name is present: dusk and dawn of nights and days 1 to 3.
 game: probe-seven-2
@@ -98,6 +98,4 @@ moments:
 facts:
   p2-p5-private-chat-day-1: { value: false, source: "Storyteller, day 1" }
   fay-left-room-night-1: { value: true, source: "Storyteller, day 1" }
-groups:
-  wearing-hats: { members: [p2, p4], complete: true, source: "Storyteller, day 1" }
-  first-time-players: { members: [], complete: true, source: "Storyteller, day 1" }
+groups: {}

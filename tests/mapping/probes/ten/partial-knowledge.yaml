@@ -1,6 +1,5 @@
 # Probe scenario for the vocabulary "ten" (proposition-language.md §8.1).
-# What the Storyteller supplied is partial: the peeking fact is not supplied at all,
-# the group "standing-up" is incomplete (Pia, Raj, Sol, Tess and Vik are of unknown membership), and
+# What the Storyteller supplied is partial: the peeking fact is not supplied at all, and the group
 # "went-to-kitchen" is not supplied. Player facts are all held.
 # Noor is a good Minion sitting next to the Demon (Mei); Tess is an evil Townsfolk; Uma is the Forger.
 # Three Outsiders; the nearest Minion and Outsider are exactly 2 apart. Four dead players are good
@@ -122,5 +121,4 @@ moments:
       p10: { character: beekeeper, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: beekeeper }
 facts:
   vik-left-table-day-1: { value: false, source: "Storyteller, day 1" }
-groups:
-  standing-up: { members: [p3, p5], nonMembers: [p1, p2, p9], complete: false, source: "Storyteller, day 2" }
+groups: {}

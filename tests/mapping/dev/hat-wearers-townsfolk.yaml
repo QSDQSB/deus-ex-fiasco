@@ -1,6 +1,8 @@
 id: map.hat-wearers-townsfolk
 split: dev
-provenance: { independent: true, basis: "examples.md class 8; C1, C6, C14 (a declared group)." }
+provenance:
+  independent: true
+  basis: "D-arch-proposition-facts-in-the-game (a group says only what really happens in the game, never an attribute with no bearing on it; who wears a hat is the decision's own example); examples.md C14 and class 8 as amended 2026-12-15; testing.md, the four outcomes (unsupported: outside the language)."
 vocabulary: seven
 now: { day: 1 }
 statements:
@@ -10,17 +12,7 @@ statements:
   - { lang: zh, text: "戴帽子的玩家全都是镇民。" }
   - { lang: zh, text: "所有戴帽子的人都是镇民。" }
 expected:
-  outcome: mapped
-  accepted:
-    - proposition:
-        op: forAll
-        var: x
-        in: { op: group, name: wearing-hats }
-        where:
-          op: compare
-          cmp: eq
-          left: { op: typeOf, player: { op: var, name: x }, basis: actual, at: now }
-          right: { op: characterType, value: Townsfolk }
-      reading: "Every player of the declared group \"wearing-hats\" is actually a Townsfolk now."
+  outcome: unsupported
+  accepted: []
   lacks: []
-notes: "Townsfolk is the type, not being good: a probe has a good Minion in a hat."
+notes: "Revised 2026-12-15 under D-arch-proposition-facts-in-the-game; it was mapped to `forAll x in group \"wearing-hats\"`, with the group declared in the vocabulary. Who wears a hat has no bearing on the game, so no group may state it: the vocabulary no longer declares it, and the Storyteller cannot be asked to. The statement is therefore outside the language, not an unresolved reference, which would ask for a group that may not be supplied. `lacks` is empty: this is out of scope by decision, not a gap of the language to fill."

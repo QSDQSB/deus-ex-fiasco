@@ -2,7 +2,7 @@ id: map.glasses-wearers-minion
 split: dev
 provenance:
   independent: true
-  basis: "examples.md class 8; C14 (a set nobody declared; a mapper never invents a group or infers a personal attribute)."
+  basis: "D-arch-proposition-facts-in-the-game (a group says only what really happens in the game, never an attribute with no bearing on it); examples.md C14 and class 8 as amended 2026-12-15 (a mapper never invents a group or infers a personal attribute); testing.md, the four outcomes (unsupported: outside the language)."
 vocabulary: ten
 now: { day: 1 }
 statements:
@@ -11,8 +11,7 @@ statements:
   - { lang: zh, text: "戴眼镜的玩家中至少有一人是爪牙。" }
   - { lang: zh, text: "至少有一个戴眼镜的玩家是爪牙。" }
 expected:
-  outcome: unresolvedReference
+  outcome: unsupported
   accepted: []
   lacks: []
-  references: ["the players wearing glasses", "戴眼镜的玩家"]
-notes: "The vocabulary declares the groups \"standing-up\" and \"went-to-kitchen\" only."
+notes: "Revised 2026-12-15 under D-arch-proposition-facts-in-the-game; it was an unresolved reference to an undeclared group. Who wears glasses is an attribute with no bearing on the game, like who wears a hat, so no group may state it, declared or not: the statement is outside the language. An unresolved reference would ask the Storyteller to supply a group that may not be supplied. `lacks` is empty: out of scope by decision, not a gap of the language. The vocabulary declares the group \"went-to-kitchen\" only."

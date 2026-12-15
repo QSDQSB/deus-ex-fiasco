@@ -1,7 +1,6 @@
 # Probe scenario for the vocabulary "seven" (proposition-language.md §8.1).
-# What the Storyteller supplied is partial: the private-chat fact is not supplied at all,
-# the group "wearing-hats" is incomplete (Bo, Fay and Gus are of unknown membership), and
-# "first-time-players" is not supplied. Player facts are all held.
+# What the Storyteller supplied is partial: the private-chat fact is not supplied at all.
+# No group is supplied: the vocabulary declares none (D-arch-proposition-facts-in-the-game). Player facts are all held.
 # Two Demons: Ann (odd seat, alive) and Dev (even seat, executed on day 1); two living Outsiders,
 # each of whom thinks they are a Townsfolk, and a Minion (Eli) who thinks he is an Outsider.
 # Gus dies in night 2; nothing changes after that.
@@ -98,5 +97,4 @@ moments:
       p7: { character: weaver, alignment: Good, alive: false, apparentlyAlive: false, perceivedCharacter: weaver }
 facts:
   fay-left-room-night-1: { value: true, source: "Storyteller, day 1" }
-groups:
-  wearing-hats: { members: [p3], nonMembers: [p1, p4, p5], complete: false, source: "Storyteller, day 1" }
+groups: {}

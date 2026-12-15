@@ -122,5 +122,4 @@ facts:
   p6-peeked-night-2: { value: false, source: "Storyteller, day 2" }
   vik-left-table-day-1: { value: false, source: "Storyteller, day 1" }
 groups:
-  standing-up: { members: [p3, p7, p9, p10], complete: true, source: "Storyteller, day 2" }
   went-to-kitchen: { members: [p2, p8], complete: true, source: "Storyteller, day 1" }
