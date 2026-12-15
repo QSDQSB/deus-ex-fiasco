@@ -1,0 +1,169 @@
+id: tb.override.character-drunk-thinks-fortune-teller-by-day-woken-night-two
+title: On day 1 making a player the actual Fortune Teller is refused, while making them the Drunk thinking they are the Fortune Teller is accepted and shown with no Red Herring asked; on night 2 the Drunk is woken as the Fortune Teller at its place and may be shown a false "no"
+ruleset: tb
+rules: [GEN-OVERRIDE-SET-CHARACTER, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING, TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO, GEN-ALIGN-LEARNS-CHANGE]
+provenance:
+  independent: true
+  basis: >-
+    Written by the fixture-author agent under
+    D-rule-drunk-may-think-fortune-teller (refining D101,
+    D-rule-drunk-shown-any-townsfolk and
+    D-rule-first-night-ability-only-at-its-place), with D93 and D95, from
+    GEN-OVERRIDE-SET-CHARACTER (house rule on D37, D38, D84, D93),
+    GEN-OVERRIDE-ACT, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING,
+    TB-DRUNK-ACTS-AS-TOWNSFOLK, TB-DRUNK-FALSE-INFO, TB-FORTUNETELLER-CHOICE,
+    TB-IMP-KILLS and the vocabulary; no implementation code was read and the
+    engine was not run. Five players (3/0/1/1, D75): p1 Virgin, p2 Soldier,
+    p3 Slayer, p4 Scarlet Woman, p5 Imp; nobody acts on night 1 (the game of
+    tb.override.character-made-drunk-monk-protects-nobody). Day 1: making
+    p1 the actual Fortune Teller is refused (INVALID_INPUT): the decision
+    keeps the refusal "for making a player the actual Fortune Teller once
+    night 1 has begun", as no rule gives a new Fortune Teller a Red Herring.
+    Making p1 the Drunk thinking they are the Fortune Teller is accepted:
+    the decision accepts it "at any time, under the same conditions as any
+    other Townsfolk they may think they are (a Townsfolk of the script no
+    other player holds)", and no player is the Fortune Teller.
+    CharacterOverridden virgin to drunk with `thinks: fortuneteller`, citing
+    no rule (D93); the Virgin has no persistent effect in play; the Imp
+    lives, so no win; ShowChange of the Fortune Teller and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE; then the withdrawn call for
+    nominations is asked again (GEN-OVERRIDE-ACT). No Red Herring is asked,
+    then or as night 2 begins (TB-FORTUNETELLER-DRUNK-NO-RED-HERRING,
+    forbidden, "Asking the Storyteller for a Red Herring for that player";
+    en-inferred-fortuneteller, fortuneteller.3; zh-wiki-fortuneteller,
+    规则细节, second bullet), and no player has a RedHerring token. Night 2:
+    of these characters the other nights' order is Imp (小恶魔) before
+    Fortune Teller (占卜师) (zh-wiki-night-order, 其他夜晚, D26; the Scarlet
+    Woman wakes only if her ability was triggered). The Imp attacks p3, who
+    dies (TB-IMP-KILLS). Then the decision, "From the change on, the Drunk
+    is woken as the Fortune Teller (TB-DRUNK-ACTS-AS-TOWNSFOLK)": p1 is
+    woken with FortuneTellerChooses, every player an option, dead p3
+    included (TB-FORTUNETELLER-CHOICE, "alive or dead, or even themself").
+    p1 chooses p3 and p5, the Imp; the Storyteller shows "no", which
+    TB-DRUNK-FALSE-INFO allows and which a sober Fortune Teller who chose
+    the Demon could not be shown. Dawn announces p3's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The registry text of GEN-OVERRIDE-SET-CHARACTER (forbidden) still lists the Drunk thinking they are the Fortune Teller as refused once night 1 has begun; this fixture follows D-rule-drunk-may-think-fortune-teller, which lists GEN-OVERRIDE-SET-CHARACTER among its rules and governs where they differ."
+  - "The Drunk's prompts and events name p1 in the `fortune_teller` field (vocabulary/drunk.rs), as in tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring; the options of FortuneTellerLearns and the kinds and cited rules of the Drunk's decisions and events are not asserted."
+  - "Phase, nomination, Imp and death steps as in tb.override.character-made-drunk-monk-protects-nobody: Died and DeathAnnounced are matched without their rules."
+  - The refusal's explanation is a diagnostic message, not asserted; only the code is.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: virgin, p2: soldier, p3: slayer, p4: scarletwoman, p5: imp }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The actual Fortune Teller is still refused once night 1 has begun.
+    override:
+      reason: The Storyteller rules that p1 is the Fortune Teller.
+      change: { type: SetCharacter, player: p1, character: fortuneteller }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Drunk thinking they are the Fortune Teller is accepted (D-rule-drunk-may-think-fortune-teller).
+    override:
+      reason: The Storyteller rules that p1 is the Drunk who thinks they are the Fortune Teller.
+      change: { type: SetCharacter, player: p1, character: drunk, thinks: fortuneteller }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p1, from: virgin, to: drunk, thinks: fortuneteller }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: fortuneteller, alignment: Good } }
+      view:
+        phase: { kind: Day, number: 1 }
+        players:
+          - { player: p1, character: drunk, thinks: fortuneteller, alignment: Good, life: Alive, statuses: [] }
+          - { player: p2, statuses: [] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+  - note: Shown; no Red Herring is asked, and the call for nominations is asked again.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: fortuneteller, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: No Red Herring is asked as night 2 begins; the Imp acts first.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: At the Fortune Teller's place, the Drunk is woken with the Fortune Teller's prompt.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p5, target: p3 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p3 }
+      pending:
+        - prompt: { type: FortuneTellerChooses, fortune_teller: p1, options: [p1, p2, p3, p4, p5] }
+  - input:
+      decision: { prompt: { type: FortuneTellerChooses } }
+      answer: { type: FortuneTellerChose, players: [p3, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerChose, fortune_teller: p1, players: [p3, p5] }
+      pending:
+        - prompt: { type: FortuneTellerLearns, fortune_teller: p1, players: [p3, p5] }
+  - note: p5 is the Imp; the Storyteller shows the Drunk a false "no".
+    input:
+      decision: { prompt: { type: FortuneTellerLearns } }
+      answer: { type: FortuneTellerShown, result: "No" }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: FortuneTellerShown, fortune_teller: p1, result: "No" }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p3 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
