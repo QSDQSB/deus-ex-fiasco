@@ -1,0 +1,536 @@
+id: review.tb-3
+reviewer:
+  kind: agent
+  name: proposition-reviewer
+date: 2026-12-16
+documents:
+  - { path: specs/phase2/proposition-language.md, fnv: "789456e2880ceb46" }
+  - { path: specs/phase2/integration-contract.md, fnv: "a905be11a68ad6ce" }
+  - { path: specs/phase2/testing.md, fnv: "02f6ed173b4f94cb" }
+  - { path: specs/phase2/reviews.md, fnv: "1de6685d8acafac2" }
+  - { path: specs/phase2/status.md, fnv: "a982e6e2b3b701e0" }
+  - { path: specs/decisions.md, fnv: "1291943774a94758" }
+  - { path: specs/ruleset-registry/rules/general/character-types.yaml, fnv: "0bca53a2e4165b66" }
+  - { path: crates/rulesets/src/tb/vocabulary/common.rs, fnv: "489e67e1bf39dbd1" }
+  - { path: crates/rulesets/src/tb/vocabulary/drunk.rs, fnv: "d30f1ee0ef254fd2" }
+  - { path: crates/rulesets/src/tb/vocabulary/death.rs, fnv: "c1fb330bfb8633fa" }
+  - { path: crates/rulesets/src/tb/vocabulary/phases.rs, fnv: "f8ff8bc49461e965" }
+  - { path: crates/rulesets/src/tb/vocabulary/executions.rs, fnv: "d3957a15763875f5" }
+  - { path: crates/rulesets/src/tb/vocabulary/mayor.rs, fnv: "630d906d27eb8ff1" }
+  - { path: crates/rulesets/src/tb/vocabulary/game_end.rs, fnv: "a3f9e0b66a202f6d" }
+files:
+  - { path: tests/propositions/tb/five-evil-wins-not-held.yaml, fnv: "e003a7beb8df1aaa" }
+  - { path: tests/propositions/tb/five-first-night.yaml, fnv: "baba15e1ea248343" }
+  - { path: tests/propositions/tb/recordings/five-evil-wins.json, fnv: "df80eabfca2fca72" }
+  - { path: tests/propositions/tb/recordings/five-first-night.json, fnv: "b97e283b37d67f4f" }
+findings:
+  - case: prop.tb.five-evil-wins.not-held/perceived-character-at-an-earlier-entry
+    kind: weak
+    note: >-
+      The expectation (UNKNOWN, HISTORY_UNAVAILABLE at { entry: 5 } alone) is right. But the file's third
+      assumption ("When the moment of a lookup is not resolved, the fact is not asked, so a perceived or
+      apparent lookup at an unresolved moment has the moment's issue only") is not something the
+      specification leaves open: integration-contract.md §7 says "a lookup at an earlier entry, a dawn or a
+      dusk gives HISTORY_UNAVAILABLE alone, whatever fact it asked for, and the fact is not asked", and
+      proposition-language.md §5.3 opens "After the moment, the fact is asked". Listing a settled point as an
+      assumption blurs what the fixture really assumes.
+  - case: prop.tb.five-evil-wins.not-held/apparent-life-at-an-entry-not-reached
+    kind: weak
+    note: >-
+      The expectation (UNDEFINED, MOMENT_NOT_REACHED at { entry: 80 } alone) is right under §5.2 ("at is
+      resolved first") and §5.3 ("After the moment, the fact is asked"). It is the other case resting on the
+      same third assumption of the file, which restates what §5.2, §5.3 and contract §7 settle (see
+      perceived-character-at-an-earlier-entry).
+subjects:
+  - subject: context.tb
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-first-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-before-the-last-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p1-alive
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/the-last-entry-agrees-with-now-for-everyone
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/a-far-entry-is-not-reached
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-2-is-not-held
+      - prop.tb.five-evil-wins.not-held/dusk-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dusk-3-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-dawn-that-never-began-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-far-dusk-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-living-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-at-an-earlier-entry
+      - prop.tb.five-evil-wins.not-held/apparent-life-at-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/apparent-life-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/registered-alignment-names-no-determination
+      - prop.tb.five-evil-wins.not-held/registered-character-names-no-determination
+      - prop.tb.five-evil-wins.not-held/registered-type-names-no-determination
+      - prop.tb.five-evil-wins.not-held/a-traveller-is-not-in-the-vocabulary
+      - prop.tb.five-evil-wins.not-held/nobody-is-the-scapegoat
+      - prop.tb.five-evil-wins.not-held/a-character-of-another-script
+      - prop.tb.five-evil-wins.not-held/an-unknown-player
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-first-night.present/p1-is-actually-the-washerwoman
+      - prop.tb.five-first-night.present/p1-is-an-outsider
+      - prop.tb.five-first-night.present/the-drunk-is-good
+      - prop.tb.five-first-night.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.five-first-night.present/the-perceived-character-is-not-the-actual-one
+      - prop.tb.five-first-night.present/the-last-entry-is-the-present
+      - prop.tb.five-first-night.present/entry-4-is-not-reached
+      - prop.tb.five-first-night.present/entry-2-is-not-held
+      - prop.tb.five-first-night.present/dusk-1-is-not-held
+      - prop.tb.five-first-night.present/dawn-1-has-not-begun-and-is-not-held
+      - prop.tb.five-first-night.present/registered-character-names-no-determination
+      - prop.tb.five-first-night.present/an-unknown-player
+      - prop.tb.five-first-night.present/a-traveller-is-not-in-the-vocabulary
+    note: >-
+      Traced against the two recordings read event by event in the vocabulary's terms (Died "is now dead";
+      Executed, AboutToDie and DeathAnnounced are not deaths; Dusk/Dawn mark nights and days). five-evil-wins:
+      74 entries, so stateVersion 74 and the present entry 73; Died at seq 25 (p5), 34 (p2), 69 (p4); no
+      Revived and no event changing a character or alignment, so p1 imp Evil alive, p3 slayer Good alive, the
+      others dead. five-first-night: 4 entries, the last a pending decision, present entry 3; setup p1 drunk
+      (thinks washerwoman), p2 saint, p3 imp, p4 baron, p5 soldier; types and starting alignments by
+      GEN-TYPE-TB-CHARACTERS and GEN-TYPE-STARTING-ALIGNMENT; nobody died. Every row of §7 an evaluation
+      fixture can reach agrees: entry stateVersion-1 is the present (value, and moments records it); an entry
+      at or above stateVersion is MOMENT_NOT_REACHED; any earlier entry, and dawn/dusk for every N including
+      a day or night not begun (O14, D-arch-proposition-open-answers) and one that began (dusk 1 in
+      first-night), is HISTORY_UNAVAILABLE alone with the fact not asked; perceived character is MISSING_FACT
+      even with the setup's drunk record (G6, O15) and is not answered with the actual character; apparent
+      life is MISSING_FACT, not copied from actual life, for a dead and a living player (G7); no fact or group
+      is supplied (G9), even where the log holds GameWon; there is no determination, so every registered
+      basis is UNKNOWN_DETERMINATION even while a decision is pending (seq 3 of first-night); Travellers
+      (thief, scapegoat, beggar) and another script's fiend are UNKNOWN_CHARACTER; ids outside p1..p5 are
+      UNKNOWN_PLAYER. The verdict is insufficient, explicitly for this reason: §7's refusals to build a
+      context (another ruleset, an empty log, a bad or duplicate player id, a mismatch with the view, a
+      non-script character, a log that does not rebuild), the derived history id and the script id tb cannot
+      be asserted by an evaluation fixture, so no case can cover them. Also not covered by these two files:
+      an actual character or alignment that differs from the setup's ("not always the one the setup gave
+      them"), since neither log changes one. The shared assumption that a player is dead exactly when a Died
+      has no later Revived, and that character and alignment are the setup's unless an event changes them,
+      decides outcomes; I accept it as the reading of the log testing.md asks the author to make from the
+      vocabulary, not as an open point.
+  - subject: op.int
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-first-night.present/nobody-is-dead-by-count
+      - prop.tb.five-first-night.present/the-seats-of-the-living-sum-to-15
+    note: The literal's value compared with counts and sums (2, 0, 15). No rendering of an int is asserted here.
+  - subject: op.player
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/an-unknown-player
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-and-an-unknown-character
+      - prop.tb.five-first-night.present/an-unknown-player
+    note: >-
+      The player by id, rendered "player p5" / "玩家 p5"; an id not in the config is UNKNOWN_PLAYER (§4),
+      reported together with UNKNOWN_CHARACTER.
+  - subject: op.character
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-first-night.present/p1-is-actually-the-washerwoman
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-traveller-is-not-in-the-vocabulary
+      - prop.tb.five-evil-wins.not-held/a-character-of-another-script
+    note: >-
+      Equality with the actual character, TRUE and FALSE; rendered "the character slayer" / "角色 slayer";
+      a Traveller or another script's character is UNKNOWN_CHARACTER under §7's vocabulary.
+  - subject: op.characterType
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/one-player-of-each-type
+      - prop.tb.five-first-night.present/p4-is-a-demon
+      - prop.tb.five-first-night.present/p1-is-actually-a-townsfolk
+    note: All four literals compared, equal and unequal. No rendering of a type literal is asserted in these files.
+  - subject: op.alignment
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/the-drunk-is-good
+      - prop.tb.five-first-night.present/three-good-and-two-evil
+    note: Both literals compared with the actual alignment. No rendering asserted here.
+  - subject: op.var
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/a-minion-sits-next-to-a-demon
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+    note: >-
+      Bound by forAll, exists, filter and max; nested binders with distinct names; a filter's var inside a
+      max's in (not in scope of the outer var); rendered as the bare name "x" in "(x is actually alive now)".
+  - subject: op.allPlayers
+    verdict: agrees
+    cases:
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+      - prop.tb.five-first-night.present/everyone-is-alive
+    note: >-
+      Every player, alive or dead (the dead p2, p4, p5 are members whose where is FALSE); rendered "all
+      players" / "所有玩家" without parentheses.
+  - subject: op.players
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-in-a-list
+    note: >-
+      Only the refusal of an unknown id in the list (UNKNOWN_PLAYER). No valid case uses players, so its
+      membership (§5.7) is not covered by these files.
+  - subject: op.group
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-dead-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+    note: >-
+      A group not supplied: every membership UNKNOWN with one MISSING_GROUP (§5.5, §6), absorbed under a FALSE
+      exists and reaching an UNKNOWN one; rendered 'the group "evil-team"'. Not covered: a supplied group,
+      complete or not (INCOMPLETE_GROUP), which the TB context cannot give.
+  - subject: op.filter
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.five-first-night.present/every-evil-player-is-a-minion-or-a-demon
+    note: >-
+      Membership is (in) and (where): resolved, empty, and UNKNOWN from an unresolved where. Not covered: an
+      unresolved membership in the filter's own in, and "where is not evaluated for a player who is not in
+      in" (every filter here ranges over allPlayers); no rendering of a filter is asserted.
+  - subject: op.characterOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-first-night.present/p1-is-actually-the-washerwoman
+      - prop.tb.five-evil-wins.not-held/the-first-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-against-actual-character
+      - prop.tb.five-evil-wins.not-held/an-entry-not-reached-wins-in-a-comparison
+      - prop.tb.five-evil-wins.not-held/registered-character-names-no-determination
+      - prop.tb.five-first-night.present/somebody-misperceives-their-character
+    note: >-
+      Actual character now (the Drunk, not the Townsfolk they think they are); perceived MISSING_FACT with
+      aspect perceivedCharacter and at now, one issue per player; moments not held or not reached; registered
+      refused. Not covered: a registered lookup evaluated (settled, pending, unasked, not applicable, §5.3),
+      MOMENT_NOT_ON_BRANCH and AMBIGUOUS_MOMENT.
+  - subject: op.typeOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/p1-is-an-outsider
+      - prop.tb.five-first-night.present/one-player-of-each-type
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-first-night.present/the-perceived-type-of-the-drunk-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-2-is-not-held
+      - prop.tb.five-evil-wins.not-held/registered-type-names-no-determination
+    note: >-
+      Actual type follows the actual character (the Drunk an Outsider, not a Townsfolk); perceived type has the
+      perceivedCharacter issue (§5.3, §6); a moment not held; registered refused. Not covered: a registered
+      type evaluated (aspect type) and the §5.3 rows the TB context cannot give.
+  - subject: op.alignmentOf
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/the-drunk-is-good
+      - prop.tb.five-first-night.present/three-good-and-two-evil
+      - prop.tb.five-evil-wins.not-held/a-far-entry-is-not-reached
+      - prop.tb.five-evil-wins.not-held/dusk-3-is-not-held
+      - prop.tb.five-evil-wins.not-held/registered-with-an-at
+    note: >-
+      Actual alignment now; a moment not reached and one not held; registered with an at is INVALID_TIME with
+      UNKNOWN_DETERMINATION. Not covered: a registered alignment evaluated, and basis perceived refused with
+      UNSUPPORTED_CONSTRUCT (§4).
+  - subject: op.alive
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-as-of-the-last-entry
+      - prop.tb.five-first-night.present/dusk-1-is-not-held
+      - prop.tb.five-first-night.present/everyone-is-alive
+    note: >-
+      Actual life now and at the present entry; apparent life MISSING_FACT with aspect apparentlyAlive and the
+      at as written; HISTORY_UNAVAILABLE and MOMENT_NOT_REACHED before any fact is asked; renderings with now,
+      entry, dawn and dusk. Not covered: PENDING_DETERMINATION and NOT_APPLICABLE, MOMENT_NOT_ON_BRANCH and
+      AMBIGUOUS_MOMENT, none of which the TB context can give.
+  - subject: op.seatOf
+    verdict: agrees
+    cases:
+      - prop.tb.five-first-night.present/the-seats-of-the-living-sum-to-15
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.five-first-night.present/an-unknown-player
+    note: >-
+      The config's seat numbers 1 to 5 (sum 15); not evaluated for a set with no members; an unknown player
+      refused. Its operand is a player or var, which always has a value, so no unresolved row applies. No
+      rendering asserted here.
+  - subject: op.seatDistance
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/a-minion-sits-next-to-a-demon
+      - prop.tb.five-first-night.present/the-demon-is-two-seats-from-p1-and-from-p5
+    note: >-
+      min(|i-j|, n-|i-j|) with n = 5: p3-p4 is 1, p3-p1 is 2, p3-p5 is 2. Not covered here: wrapping beyond
+      half the circle, distance to self, dead seats counted (everyone is alive), non-consecutive seats; no
+      rendering asserted.
+  - subject: op.in
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+    note: >-
+      The asked player's membership in a group not supplied, UNKNOWN with MISSING_GROUP; rendering 'player p1
+      is among the group "evil-team"' in both languages. Not covered: §5.7's clause that another player's
+      unresolved membership is neither an issue of the in nor absorbed by it (MISSING_GROUP names no player,
+      so this case cannot tell).
+  - subject: op.exists
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/somebody-is-dead
+      - prop.tb.five-first-night.present/a-minion-sits-next-to-a-demon
+      - prop.tb.five-first-night.present/somebody-misperceives-their-character
+      - prop.tb.five-evil-wins.not-held/a-dead-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+    note: >-
+      TRUE with a witness (nested), FALSE, FALSE over UNKNOWN memberships with MISSING_GROUP absorbed, UNKNOWN
+      with the group's issue reaching the verdict (and so not absorbed), and which players' issues reach the
+      verdict or are absorbed (§5.6, §5.7, §6). Not covered: exists over the empty set; no rendering asserted.
+  - subject: op.forAll
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/every-evil-player-is-a-minion-or-a-demon
+      - prop.tb.five-evil-wins.not-held/the-last-entry-agrees-with-now-for-everyone
+    note: >-
+      TRUE over all players and over a filtered set (non-members satisfy it); rendering "every player x among
+      all players satisfies (...)" in both languages. Not covered in these files: a FALSE forAll, an
+      unresolved one, and forAll over the empty set.
+  - subject: op.count
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-first-night.present/nobody-is-dead-by-count
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+    note: >-
+      Count of a resolved set; of the empty set 0; UNKNOWN with one MISSING_GROUP, and with one moment issue
+      for five unknown memberships (§5.4, §6). Not covered: an UNDEFINED membership winning (§5.4 rule 1).
+  - subject: op.max
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+    note: >-
+      EMPTY_AGGREGATE over the empty set under a strict compare. Not covered here: a value over a non-empty
+      set, an unresolved membership or of.
+  - subject: op.sum
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/the-seats-of-the-living-sum-to-15
+    note: "Value over a resolved set. Not covered: the empty sum, ARITHMETIC_OVERFLOW, an unresolved membership."
+  - subject: op.compare
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/p1-is-the-drunk
+      - prop.tb.five-evil-wins.not-held/a-character-of-another-script
+      - prop.tb.five-first-night.present/somebody-misperceives-their-character
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.five-evil-wins.not-held/perceived-against-actual-character
+      - prop.tb.five-evil-wins.not-held/an-entry-not-reached-wins-in-a-comparison
+    note: >-
+      eq and ne over Character, CharacterType, Alignment and Int, ge over Int; strict with UNKNOWN; UNDEFINED
+      winning over UNKNOWN with the other operand's issue absorbed (§5.4); rendering "=" with parenthesised
+      operands. Not covered: lt, le, gt, and DECISION_REQUIRED operands.
+  - subject: op.not
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/somebody-is-dead
+      - prop.tb.five-evil-wins.not-held/died-since-dawn-2
+      - prop.tb.five-evil-wins.not-held/not-apparently-alive
+    note: >-
+      not of TRUE and FALSE, and of UNKNOWN with the same kind and issue (§5.6). Not covered: not of UNDEFINED
+      or DECISION_REQUIRED; no rendering asserted.
+  - subject: op.and
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/false-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/true-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/false-and-a-fact-not-supplied
+      - prop.tb.five-first-night.present/alive-now-and-at-an-entry-not-reached
+      - prop.tb.five-first-night.present/p1-is-the-washerwoman-and-thinks-so
+      - prop.tb.five-first-night.present/one-player-of-each-type
+    note: >-
+      FALSE settles beside UNKNOWN with its issue absorbed; TRUE and UNKNOWN is UNKNOWN; TRUE and UNDEFINED is
+      UNDEFINED; four TRUE operands. Not covered: DECISION_REQUIRED in the order of kinds, UNKNOWN beside
+      UNDEFINED, and the rendering.
+  - subject: op.or
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/true-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/a-perceived-lookup-or-true
+      - prop.tb.five-evil-wins.not-held/false-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/false-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/true-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/history-not-held-or-an-entry-not-reached
+      - prop.tb.five-first-night.present/p1-is-the-drunk-or-thinks-they-are-the-washerwoman
+    note: >-
+      TRUE settles beside UNKNOWN (either order) and UNDEFINED; FALSE or UNKNOWN; FALSE or UNDEFINED; UNKNOWN
+      before UNDEFINED with the issues of both (§5.6). Not covered: DECISION_REQUIRED, and the rendering.
+  - subject: op.fact
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/false-and-a-fact-not-supplied
+    note: >-
+      MISSING_EXTERNAL_FACT, never read from the log (GameWon at seq 70); absorbed beside FALSE; rendering
+      'the fact "evil-won" holds'. The renamed fact p4-was-nominated-on-day-1 states an event of the game
+      (D-arch-proposition-facts-in-the-game); that it would be false in this game does not matter, as no fact
+      is supplied. Not covered: a supplied fact.
+  - subject: section.2.2
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/p1-is-actually-the-washerwoman
+      - prop.tb.five-first-night.present/the-perceived-character-is-not-the-actual-one
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/registered-alignment-names-no-determination
+    note: >-
+      actual and perceived kept apart (neither answered by the other), actual and apparent life kept apart,
+      the registered basis on all three lookups. Not covered: perceived on alignmentOf (UNSUPPORTED_CONSTRUCT),
+      an omitted basis.
+  - subject: section.2.3
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dusk-1-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-0-is-invalid
+      - prop.tb.five-evil-wins.not-held/registered-with-an-at
+    note: >-
+      now, entry, dawn and dusk; dawn 0 and an at on basis registered are INVALID_TIME. Not covered: a missing
+      at, dusk 0, an entry that is not a non-negative integer (MALFORMED).
+  - subject: section.4
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-and-an-unknown-character
+      - prop.tb.five-evil-wins.not-held/registered-with-an-at
+      - prop.tb.five-evil-wins.not-held/a-true-operand-does-not-rescue-a-registered-lookup
+      - prop.tb.five-evil-wins.not-held/an-unknown-player-in-a-list
+    note: >-
+      UNKNOWN_PLAYER, UNKNOWN_CHARACTER, UNKNOWN_DETERMINATION and INVALID_TIME, reported together; nothing is
+      evaluated when validation fails, even where Kleene logic would settle it. Every other diagnostic is
+      outside these files.
+  - subject: section.5.1
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/everyone-is-alive
+      - prop.tb.five-first-night.present/somebody-is-dead
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+    note: TRUE, FALSE, UNKNOWN and UNDEFINED. DECISION_REQUIRED cannot arise from the TB context and is not covered.
+  - subject: section.5.2
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/the-last-entry-is-the-present-p5-dead
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/the-entry-at-the-state-version-is-not-reached
+      - prop.tb.five-evil-wins.not-held/perceived-character-at-an-earlier-entry
+      - prop.tb.five-evil-wins.not-held/apparent-life-at-an-entry-not-reached
+      - prop.tb.five-first-night.present/dawn-1-has-not-begun-and-is-not-held
+    note: >-
+      A resolved moment, MOMENT_NOT_REACHED, HISTORY_UNAVAILABLE; the moment resolved before the fact is asked
+      and never replaced by the present. Not covered: MOMENT_NOT_ON_BRANCH and AMBIGUOUS_MOMENT.
+  - subject: section.5.3
+    verdict: insufficient
+    cases:
+      - prop.tb.five-first-night.present/p1-is-an-outsider
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-evil-wins.not-held/perceived-type-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-living-player-is-not-held
+    note: >-
+      A value; MISSING_FACT for a fact not held; the type following the actual or perceived character with
+      the same issue. Not covered: PENDING_DETERMINATION, NOT_APPLICABLE and every registration row.
+  - subject: section.5.4
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-entry-not-reached-wins-in-a-comparison
+      - prop.tb.five-evil-wins.not-held/perceived-against-actual-character
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+      - prop.tb.five-first-night.present/the-highest-dead-seat
+      - prop.tb.five-first-night.present/nobody-is-dead-by-count
+      - prop.tb.five-first-night.present/the-demon-is-two-seats-from-p1-and-from-p5
+    note: >-
+      UNDEFINED wins with the others absorbed; UNKNOWN with all unresolved operands' issues; count needs every
+      membership; count of the empty set 0; max of the empty set EMPTY_AGGREGATE; seatDistance. Not covered:
+      arith, overflow, min, the empty sum, aggregates over unresolved memberships or of.
+  - subject: section.5.5
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-a-group-not-supplied
+    note: >-
+      A fact not supplied is UNKNOWN, never false; a group not supplied gives every membership UNKNOWN with one
+      MISSING_GROUP. Not covered: supplied facts and groups, complete or not.
+  - subject: section.5.6
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/true-or-a-perceived-lookup
+      - prop.tb.five-evil-wins.not-held/a-perceived-lookup-or-true
+      - prop.tb.five-evil-wins.not-held/false-and-a-history-lookup
+      - prop.tb.five-evil-wins.not-held/history-not-held-or-an-entry-not-reached
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+      - prop.tb.five-evil-wins.not-held/not-apparently-alive
+    note: >-
+      A settling operand settles beside UNKNOWN and UNDEFINED, in either order, the other operand still
+      evaluated and absorbed; UNKNOWN before UNDEFINED with the issues of both; not keeps kind and issue. Not
+      covered: DECISION_REQUIRED in the order of kinds.
+  - subject: section.5.7
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/a-dead-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.five-first-night.present/every-evil-player-is-a-minion-or-a-demon
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+    note: >-
+      Quantifiers as Kleene and/or over every player with unresolved membership; filter membership as (in)
+      and (where). Not covered: players, in's clause about other players' memberships, where not evaluated
+      for a non-member of a filter, exists and forAll over the empty set.
+  - subject: section.6
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/someone-is-alive-and-appears-alive
+      - prop.tb.five-evil-wins.not-held/a-living-demon-in-a-group-not-supplied
+      - prop.tb.five-evil-wins.not-held/count-of-those-alive-at-dawn-2
+      - prop.tb.five-evil-wins.not-held/two-are-alive-as-of-the-last-entry
+      - prop.tb.five-evil-wins.not-held/apparent-life-as-of-the-last-entry
+      - prop.tb.five-first-night.present/somebody-misperceives-their-character
+      - prop.tb.five-first-night.present/entry-4-is-not-reached
+    note: >-
+      Issue fields code, kind, player, aspect, at as written, name; a moment issue names no player and is one
+      issue across players; MISSING_FACT kept apart by player; an issue that reaches the verdict on one path
+      is in issues only; moments list a resolved entry once and no unresolved one. Not covered: the
+      determination and options fields, the path identity of EMPTY_AGGREGATE.
+  - subject: section.7
+    verdict: insufficient
+    cases:
+      - prop.tb.five-evil-wins.not-held/an-earlier-entry-is-not-held
+      - prop.tb.five-evil-wins.not-held/dawn-1-is-not-held
+      - prop.tb.five-first-night.present/dusk-1-is-not-held
+      - prop.tb.five-first-night.present/the-last-entry-is-the-present
+      - prop.tb.five-evil-wins.not-held/perceived-character-is-not-held
+      - prop.tb.five-first-night.present/what-the-drunk-thinks-they-are-is-not-held
+      - prop.tb.five-evil-wins.not-held/apparent-life-of-a-dead-player-is-not-held
+      - prop.tb.five-evil-wins.not-held/a-fact-by-name-is-not-supplied
+      - prop.tb.five-evil-wins.not-held/membership-of-a-group-not-supplied
+      - prop.tb.five-first-night.present/everyone-is-alive
+    note: >-
+      Every rendering in these files was built by hand from §7's tables and agrees in both languages: alive
+      (actual, apparent) with at now, entry, dawn and dusk; characterOf perceived; compare "=" with the
+      non-atomic left parenthesised; in, group, fact, forAll, allPlayers, var. Not covered here: every other
+      template.
