@@ -38,6 +38,7 @@ names:
 facts:
   - { name: p6-peeked-night-2, description: { en: "Player 6 peeked during night 2", zh: "6号玩家在第2夜偷看了" } }
   - { name: vik-left-table-day-1, description: { en: "Vik left the table during day 1", zh: "Vik在第1天离开过桌子" } }
+# "standing-up" was withdrawn on 2026-12-15: a group says only what really happens in the game, never an
+# attribute with no bearing on it (D-arch-proposition-facts-in-the-game).
 groups:
-  - { name: standing-up, description: { en: "The players who are standing", zh: "站着的玩家" } }
   - { name: went-to-kitchen, description: { en: "The players who went to the kitchen during the day 1 break", zh: "第1天休息时去过厨房的玩家" } }

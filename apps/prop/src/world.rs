@@ -63,7 +63,7 @@ impl World {
         let shown = path.display();
         let text = fs::read_to_string(path).map_err(|error| format!("{shown}: {error}"))?;
         let scenario: Scenario =
-            serde_saphyr::from_str(&text).map_err(|error| format!("{shown}: {error}"))?;
+            crate::read_yaml(&text).map_err(|error| format!("{shown}: {error}"))?;
         scenario
             .check()
             .map_err(|found| format!("{shown}: {}", found.join("; ")))?;

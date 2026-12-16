@@ -249,6 +249,8 @@ If no group of that name was supplied, every player's membership is `UNKNOWN`, w
 
 Mechanical facts may be complete in a context that supports them. External facts are never assumed complete: only a group marked complete is.
 
+A supplied fact or group says only what really happens in the game, never a claim (D-arch-proposition-facts-in-the-game). That decision also gives a fact the time it happened, for version 0.2; in this version a fact has no time.
+
 ### 5.6 Boolean operators
 
 `not`, `and` and `or` follow strong Kleene logic, the same whatever the order of the operands:
@@ -432,16 +434,16 @@ determinations:
     registers:
       p2: { alignment: { decided: Good }, type: { open: [Minion, Demon] }, character: unasked }
 facts:
-  the-toast-was-sincere: { value: true, source: "Storyteller, day 1" }
+  p1-spoke-privately-with-p2: { value: true, source: "Storyteller, day 1" }
 groups:
-  wearing-hats: { members: [p1], nonMembers: [], complete: false, source: "Storyteller, day 1" }
+  voted-for-p3: { members: [p1], nonMembers: [], complete: false, source: "Storyteller, day 1" }
 ```
 
 How a scenario answers:
 
 - **Moments.** `now` is the last moment. `dawn` N or `dusk` N is the moment whose `marks` hold it: one such moment resolves; several are ambiguous; none has not been reached, or with `historyComplete: false` is history the context does not hold. `entry` S is the moment with that `seq`; else an S in `leftEntries` is not on the branch; else an S at or above `stateVersion` has not been reached; else it is history the context does not hold, whatever `historyComplete` says: a scenario lists the moments it has facts for, and an entry below the state version that it does not list exists and is not described.
 - **Player facts.** `character`, `alignment`, `alive`, `perceivedCharacter` and `apparentlyAlive` are each optional. A player absent from a moment, or a field absent from a player, is a fact the context does not hold (`MISSING_FACT`). Nothing is filled in: `perceivedCharacter` does not default to `character`, nor `apparentlyAlive` to `alive`.
-- **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` (settled), `{ open: [options] }` (a decision is pending) or `unasked` (nothing settled yet, and it may still be: `MISSING_FACT`). For a player the determination does not list, or an aspect it does not list for them, the determination settles nothing: `NOT_APPLICABLE`. Nothing is taken from the player's actual facts.
+- **Registration.** Under a determination, each of a player's `character`, `type` and `alignment` is `{ decided: value }` (settled), `{ open: [options] }` (a decision is pending, among those options, which the context gives in the order the scenario lists them) or `unasked` (nothing settled yet, and it may still be: `MISSING_FACT`). For a player the determination does not list, or an aspect it does not list for them, the determination settles nothing: `NOT_APPLICABLE`. Nothing is taken from the player's actual facts.
 - **External facts and groups.** As listed, with `source` as their provenance.
 
 `game`, `stateVersion`, `historyComplete`, `script`, `players` and `moments` are required. `leftEntries`, `determinations`, `facts`, `groups`, a moment's `marks` and a group's `nonMembers` may be left out when empty.

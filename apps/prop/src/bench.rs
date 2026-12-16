@@ -116,7 +116,7 @@ pub struct Benchmark {
 
 fn read<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, String> {
     let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
-    serde_saphyr::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))
+    crate::read_yaml(&text).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 fn stem(path: &Path) -> String {

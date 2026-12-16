@@ -97,6 +97,4 @@ moments:
 facts:
   p2-p5-private-chat-day-1: { value: true, source: "Storyteller, day 1" }
   fay-left-room-night-1: { value: true, source: "Storyteller, day 1" }
-groups:
-  wearing-hats: { members: [p2, p4], complete: true, source: "Storyteller, day 1" }
-  first-time-players: { members: [p6], complete: true, source: "Storyteller, day 1" }
+groups: {}

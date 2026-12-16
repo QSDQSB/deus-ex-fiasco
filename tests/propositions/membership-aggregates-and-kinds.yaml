@@ -1,0 +1,780 @@
+# Six players at seats 1 to 6. Now (entry 3): p1 baker Good, p2 thug Evil, p3 fiend Evil, p4 smith Good, all
+# alive; p5 hermit, alive, with no alignment recorded; p6 weaver Good, dead. The determination reading-n1
+# settles Good for p1 and Evil for p3, is open for p2 with the options listed Evil first, and lists nobody
+# else. The group "voted-on-day-1" (who voted on day 1's nomination) is incomplete: p1 and p2 are members,
+# p3 and p4 are known not to be, p5 and p6 are listed as neither. The fact "p1-spoke-privately-with-p4" is
+# true. No group "voted-for-p4" is supplied.
+#
+# Recurring sub-results, used in the comments below:
+#   D: (the alignment p2 registers as for reading-n1) = Evil. DECISION_REQUIRED, PENDING_DETERMINATION for
+#      p2, aspect alignment, options [Evil, Good] (§5.3; §8.1 gives them in the scenario's order).
+#   U: (the actual alignment of p5 now) = Good. UNKNOWN, MISSING_FACT for p5, aspect alignment, at now.
+#   For reading-n1, p4, p5 and p6 are not listed: their registered alignment is UNDEFINED, NOT_APPLICABLE.
+
+id: prop.membership-aggregates-and-kinds
+title: 'in beside other unresolved memberships, aggregates over unresolved sets and values, and the kinds under not, and, or and strict operators'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md (with §8.1 as amended at commit 10a9212),
+    without reading or running any implementation. Sections: §2.1; §5.3 (registration: decided, open,
+    not listed); §5.4 (strict operators: UNDEFINED first with its issues only, then UNKNOWN before
+    DECISION_REQUIRED with the issues of all; what count, min, max and sum need, and that of is not evaluated
+    for a player who is not a member or whose membership is unresolved; mul and ARITHMETIC_OVERFLOW; mod
+    with negative operands; count and sum of the empty set; sum outside the 64-bit range); §5.5
+    (incomplete and missing groups); §5.6 (Kleene not, and, or; the order of kinds, confirmed by
+    D-arch-proposition-open-answers, O4); §5.7 (in: the membership of that player and nothing else of the
+    set; filter: where not evaluated for a player not in in); §6 (issue fields and identity; issues and
+    absorbed); §7 (renderings, built from the tables); §8.1 (the mock context; options in the scenario's
+    order). The fact and the groups are named for things that happen in the game
+    (D-arch-proposition-facts-in-the-game). Written to cover the rows the reviews core-values,
+    core-time-logic and tb call not covered.
+assumptions: []
+scenario:
+  game: mock-gaps
+  stateVersion: 4
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, weaver: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 3
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: thug, alignment: Evil, alive: true }
+        p3: { character: fiend, alignment: Evil, alive: true }
+        p4: { character: smith, alignment: Good, alive: true }
+        p5: { character: hermit, alive: true }
+        p6: { character: weaver, alignment: Good, alive: false }
+  determinations:
+    - id: reading-n1
+      label: { en: 'The reading, night 1', zh: '查验，第 1 夜' }
+      registers:
+        p1: { alignment: { decided: Good } }
+        p2: { alignment: { open: [Evil, Good] } }
+        p3: { alignment: { decided: Evil } }
+  facts:
+    p1-spoke-privately-with-p4: { value: true, source: 'Storyteller, day 1' }
+  groups:
+    voted-on-day-1: { members: [p1, p2], nonMembers: [p3, p4], complete: false, source: 'Storyteller, day 1' }
+cases:
+
+  # ---- in (§5.7, second half) ----
+
+  # The set: per player, TRUE and (registers Evil for reading-n1). p1 FALSE, p2 DECISION_REQUIRED, p3 TRUE,
+  # p4, p5, p6 UNDEFINED (NOT_APPLICABLE). in asks p1 only: FALSE. The pending p2 and the not-applicable
+  # p4 to p6 are other players' memberships: neither issues of the in nor absorbed by it.
+  - name: in-false-beside-other-unresolved-memberships
+    proposition:
+      op: in
+      player: { op: player, id: p1 }
+      set:
+        op: filter
+        var: x
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: "FALSE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: 'player p1 is among (the players x among all players such that ((the alignment x registers as for "reading-n1") = evil))'
+        zh: '玩家 p1 属于 (所有玩家 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x)'
+
+  # The same set, asked of p3: TRUE and (Evil = Evil), TRUE. Nothing of the other players is reported.
+  - name: in-true-beside-other-unresolved-memberships
+    proposition:
+      op: in
+      player: { op: player, id: p3 }
+      set:
+        op: filter
+        var: x
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: 'player p3 is among (the players x among all players such that ((the alignment x registers as for "reading-n1") = evil))'
+        zh: '玩家 p3 属于 (所有玩家 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x)'
+
+  # The same set, asked of p2: TRUE and D is DECISION_REQUIRED, with p2's pending determination only. The
+  # NOT_APPLICABLE of p4, p5 and p6 would make a strict operator over the set UNDEFINED; it is nothing of
+  # this in, so the verdict is not UNDEFINED and nothing is absorbed.
+  - name: in-pending-beside-other-undefined-memberships
+    proposition:
+      op: in
+      player: { op: player, id: p2 }
+      set:
+        op: filter
+        var: x
+        in: { op: allPlayers }
+        where:
+          op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: 'player p2 is among (the players x among all players such that ((the alignment x registers as for "reading-n1") = evil))'
+        zh: '玩家 p2 属于 (所有玩家 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x)'
+
+  # The set: per player, (in the incomplete group) and (actually alive now). p5: UNKNOWN and TRUE, UNKNOWN
+  # (INCOMPLETE_GROUP for p5). p6's membership of the group is unknown too (UNKNOWN and FALSE is FALSE, its
+  # issue would be absorbed in a quantifier), but it is another player's: not in absorbed here.
+  - name: in-unknown-beside-another-unknown-membership
+    proposition:
+      op: in
+      player: { op: player, id: p5 }
+      set:
+        op: filter
+        var: x
+        in: { op: group, name: voted-on-day-1 }
+        where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }]
+      absorbed: []
+      rendering:
+        en: 'player p5 is among (the players x among the group "voted-on-day-1" such that (x is actually alive now))'
+        zh: '玩家 p5 属于 (玩家组 "voted-on-day-1" 中满足 (x 当前实际存活) 的玩家 x)'
+
+  # p3 is listed as a non-member of the incomplete group: FALSE. The unknown memberships of p5 and p6 are
+  # not this in's.
+  - name: in-false-in-an-incomplete-group
+    proposition: { op: in, player: { op: player, id: p3 }, set: { op: group, name: voted-on-day-1 } }
+    expect:
+      verdict: "FALSE"
+      issues: []
+      absorbed: []
+      rendering: { en: 'player p3 is among the group "voted-on-day-1"', zh: '玩家 p3 属于 玩家组 "voted-on-day-1"' }
+
+  # ---- filter: where not evaluated for a player not in in (§5.7) ----
+
+  # Over the players {p1, p3}: p1 TRUE and FALSE, FALSE; p3 TRUE and TRUE, TRUE. The others are not in the
+  # list: FALSE, and where is not evaluated for them, so neither p2's pending determination nor the
+  # NOT_APPLICABLE of p4 to p6 arises at all. count 1: TRUE, nothing absorbed.
+  - name: filter-where-not-evaluated-for-a-non-member
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: players, ids: [p1, p3] }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: '(the number of (the players x among the players {p1, p3} such that ((the alignment x registers as for "reading-n1") = evil))) = 1'
+        zh: '((玩家 {p1、p3} 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x) 的人数) = 1'
+
+  # ---- min and max with an unresolved membership (§5.4) ----
+
+  # min needs every membership. p5 and p6 are unknown: UNKNOWN with both INCOMPLETE_GROUP issues. p1, a
+  # member at seat 1, means the minimum would be 1 whatever they are; the operator is strict all the same,
+  # and it is not EMPTY_AGGREGATE.
+  - name: min-with-unresolved-memberships
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: min, var: x, in: { op: group, name: voted-on-day-1 }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
+      absorbed: []
+      rendering:
+        en: '(the minimum over players x among the group "voted-on-day-1" of (the seat number of x)) = 1'
+        zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(x 的座位号) 的最小值) = 1'
+
+  # max likewise: UNKNOWN on the memberships of p5 and p6.
+  - name: max-with-unresolved-memberships
+    proposition:
+      op: compare
+      cmp: ge
+      left: { op: max, var: x, in: { op: group, name: voted-on-day-1 }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
+      absorbed: []
+      rendering:
+        en: '(the maximum over players x among the group "voted-on-day-1" of (the seat number of x)) >= 2'
+        zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(x 的座位号) 的最大值) >= 2'
+
+  # max over pending memberships: the set {x in {p1, p2, p3} : registers Evil} has p1 FALSE, p2
+  # DECISION_REQUIRED, p3 TRUE; the others are not in the list. max is DECISION_REQUIRED on p2's
+  # determination.
+  - name: max-with-a-pending-membership
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: max
+        var: y
+        in:
+          op: filter
+          var: x
+          in: { op: players, ids: [p1, p2, p3] }
+          where:
+            op: compare
+            cmp: eq
+            left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+            right: { op: alignment, value: Evil }
+        of: { op: seatOf, player: { op: var, name: y } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: '(the maximum over players y among (the players x among the players {p1, p2, p3} such that ((the alignment x registers as for "reading-n1") = evil)) of (the seat number of y)) = 3'
+        zh: '(对 (玩家 {p1、p2、p3} 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x) 中的玩家 y，(y 的座位号) 的最大值) = 3'
+
+  # ---- min and max with an unresolved of ----
+
+  # of is 10 mod (seat - 3). p1: 10 mod -2 is 0; p2: 10 mod -1 is 0; p3: 10 mod 0, UNDEFINED, MODULO_BY_ZERO.
+  # Every membership is known, so min needs of for all three; one is UNDEFINED: min is UNDEFINED with that
+  # one issue, and so is the comparison.
+  - name: min-with-an-undefined-of
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in: { op: players, ids: [p1, p2, p3] }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 10 }
+          right: { op: arith, fn: sub, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 3 } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: []
+      rendering:
+        en: '(the minimum over players x among the players {p1, p2, p3} of (10 mod ((the seat number of x) - 3))) = 0'
+        zh: '(对 玩家 {p1、p2、p3} 中的玩家 x，(10 mod ((x 的座位号) - 3)) 的最小值) = 0'
+
+  # of is the count of a group never supplied: UNKNOWN, MISSING_GROUP, for both members. One issue (the
+  # same code and name, no player, §6). max is UNKNOWN.
+  - name: max-with-an-unknown-of
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: max
+        var: x
+        in: { op: players, ids: [p1, p2] }
+        of: { op: count, of: { op: group, name: voted-for-p4 } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p4 }]
+      absorbed: []
+      rendering:
+        en: '(the maximum over players x among the players {p1, p2} of (the number of the group "voted-for-p4")) = 0'
+        zh: '(对 玩家 {p1、p2} 中的玩家 x，(玩家组 "voted-for-p4" 的人数) 的最大值) = 0'
+
+  # ---- of not evaluated for a player whose membership is unresolved (§5.4) ----
+
+  # of is 10 mod (seat - 5), which is UNDEFINED (MODULO_BY_ZERO) for p5 only. Over the incomplete group, p1
+  # and p2 are members (of: 10 mod -4 is 2, 10 mod -3 is 1), p3 and p4 are not, p5 and p6 are unknown. of
+  # is not evaluated for p5, whose membership is unresolved, so no MODULO_BY_ZERO arises: min is UNKNOWN on
+  # the two memberships. An evaluator that evaluated of for p5 would find an UNDEFINED operand, which wins.
+  - name: min-of-not-evaluated-for-an-unresolved-member
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: min
+        var: x
+        in: { op: group, name: voted-on-day-1 }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 10 }
+          right: { op: arith, fn: sub, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 5 } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
+      absorbed: []
+      rendering:
+        en: '(the minimum over players x among the group "voted-on-day-1" of (10 mod ((the seat number of x) - 5))) = 1'
+        zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(10 mod ((x 的座位号) - 5)) 的最小值) = 1'
+
+  # The same for max.
+  - name: max-of-not-evaluated-for-an-unresolved-member
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: max
+        var: x
+        in: { op: group, name: voted-on-day-1 }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 10 }
+          right: { op: arith, fn: sub, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 5 } }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
+      absorbed: []
+      rendering:
+        en: '(the maximum over players x among the group "voted-on-day-1" of (10 mod ((the seat number of x) - 5))) = 2'
+        zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(10 mod ((x 的座位号) - 5)) 的最大值) = 2'
+
+  # The same for sum.
+  - name: sum-of-not-evaluated-for-an-unresolved-member
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: sum
+        var: x
+        in: { op: group, name: voted-on-day-1 }
+        of:
+          op: arith
+          fn: mod
+          left: { op: int, value: 10 }
+          right: { op: arith, fn: sub, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 5 } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among the group "voted-on-day-1" of (10 mod ((the seat number of x) - 5))) = 3'
+        zh: '(对 玩家组 "voted-on-day-1" 中的玩家 x，(10 mod ((x 的座位号) - 5)) 之和) = 3'
+
+  # ---- sum: the empty set and the 64-bit range (§5.4) ----
+
+  # sum over the empty set is 0.
+  - name: sum-over-the-empty-set
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: sum, var: x, in: { op: players, ids: [] }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among the players {} of (the seat number of x)) = 0'
+        zh: '(对 玩家 {} 中的玩家 x，(x 的座位号) 之和) = 0'
+
+  # 2^62 for each of two players: 2^63, one more than the largest 64-bit integer. UNDEFINED,
+  # ARITHMETIC_OVERFLOW at the sum; the comparison is UNDEFINED with that issue.
+  - name: sum-outside-the-64-bit-range
+    proposition:
+      op: compare
+      cmp: ge
+      left: { op: sum, var: x, in: { op: players, ids: [p1, p2] }, of: { op: int, value: 4611686018427387904 } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: ARITHMETIC_OVERFLOW, kind: UNDEFINED }]
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among the players {p1, p2} of 4611686018427387904) >= 0'
+        zh: '(对 玩家 {p1、p2} 中的玩家 x，4611686018427387904 之和) >= 0'
+
+  # 2^62 - 1 for each of two players: 2^63 - 2, inside the range.
+  - name: sum-just-inside-the-64-bit-range
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: sum, var: x, in: { op: players, ids: [p1, p2] }, of: { op: int, value: 4611686018427387903 } }
+      right: { op: int, value: 9223372036854775806 }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among the players {p1, p2} of 4611686018427387903) = 9223372036854775806'
+        zh: '(对 玩家 {p1、p2} 中的玩家 x，4611686018427387903 之和) = 9223372036854775806'
+
+  # ---- arith: mul, its overflow, mod with a negative left operand (§5.4) ----
+
+  - name: mul-of-a-negative
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mul, left: { op: int, value: 7 }, right: { op: int, value: -6 } }
+      right: { op: int, value: -42 }
+    expect: { verdict: "TRUE", issues: [], absorbed: [], rendering: { en: '(7 * -6) = -42', zh: '(7 * -6) = -42' } }
+
+  # 2^32 * 2^31 = 2^63: outside the range. UNDEFINED, ARITHMETIC_OVERFLOW.
+  - name: mul-overflow
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mul, left: { op: int, value: 4294967296 }, right: { op: int, value: 2147483648 } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: ARITHMETIC_OVERFLOW, kind: UNDEFINED }]
+      absorbed: []
+      rendering: { en: '(4294967296 * 2147483648) = 0', zh: '(4294967296 * 2147483648) = 0' }
+
+  # 2^32 * -2^31 = -2^63, the smallest 64-bit integer: inside the range.
+  - name: mul-at-the-lower-edge
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mul, left: { op: int, value: 4294967296 }, right: { op: int, value: -2147483648 } }
+      right: { op: int, value: -9223372036854775808 }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: '(4294967296 * -2147483648) = -9223372036854775808'
+        zh: '(4294967296 * -2147483648) = -9223372036854775808'
+
+  # -10 mod 4: the r with 0 <= r < 4 and -10 - r divisible by 4 is 2 (-10 = 4 * -3 + 2), not -2.
+  - name: mod-of-a-negative-left-operand
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: -10 }, right: { op: int, value: 4 } }
+      right: { op: int, value: 2 }
+    expect: { verdict: "TRUE", issues: [], absorbed: [], rendering: { en: '(-10 mod 4) = 2', zh: '(-10 mod 4) = 2' } }
+
+  # Both negative: -9 mod -4 has 0 <= r < |-4| = 4; -9 = -4 * 3 + 3, so 3.
+  - name: mod-of-two-negative-operands
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: int, value: -9 }, right: { op: int, value: -4 } }
+      right: { op: int, value: 3 }
+    expect: { verdict: "TRUE", issues: [], absorbed: [], rendering: { en: '(-9 mod -4) = 3', zh: '(-9 mod -4) = 3' } }
+
+  # ---- compare: le and gt ----
+
+  # seat 3 <= 3: TRUE at equality.
+  - name: le-at-equality
+    proposition: { op: compare, cmp: le, left: { op: seatOf, player: { op: player, id: p3 } }, right: { op: int, value: 3 } }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering: { en: '(the seat number of player p3) <= 3', zh: '(玩家 p3 的座位号) <= 3' }
+
+  # seat 4 <= 3: FALSE.
+  - name: le-fails
+    proposition: { op: compare, cmp: le, left: { op: seatOf, player: { op: player, id: p4 } }, right: { op: int, value: 3 } }
+    expect:
+      verdict: "FALSE"
+      issues: []
+      absorbed: []
+      rendering: { en: '(the seat number of player p4) <= 3', zh: '(玩家 p4 的座位号) <= 3' }
+
+  # seat 4 > 3: TRUE.
+  - name: gt-holds
+    proposition: { op: compare, cmp: gt, left: { op: seatOf, player: { op: player, id: p4 } }, right: { op: int, value: 3 } }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering: { en: '(the seat number of player p4) > 3', zh: '(玩家 p4 的座位号) > 3' }
+
+  # seat 3 > 3: FALSE at equality.
+  - name: gt-at-equality-fails
+    proposition: { op: compare, cmp: gt, left: { op: seatOf, player: { op: player, id: p3 } }, right: { op: int, value: 3 } }
+    expect:
+      verdict: "FALSE"
+      issues: []
+      absorbed: []
+      rendering: { en: '(the seat number of player p3) > 3', zh: '(玩家 p3 的座位号) > 3' }
+
+  # ---- count of the empty set (§5.4) ----
+
+  - name: count-of-the-empty-list
+    proposition: { op: compare, cmp: eq, left: { op: count, of: { op: players, ids: [] } }, right: { op: int, value: 0 } }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering: { en: '(the number of the players {}) = 0', zh: '(玩家 {} 的人数) = 0' }
+
+  # No seat is above 6: every membership is FALSE, the set is empty, the count 0.
+  - name: count-of-an-empty-filter
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: compare, cmp: gt, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 6 } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed: []
+      rendering:
+        en: '(the number of (the players x among all players such that ((the seat number of x) > 6))) = 0'
+        zh: '((所有玩家 中满足 ((x 的座位号) > 6) 的玩家 x) 的人数) = 0'
+
+  # ---- not of UNDEFINED and of DECISION_REQUIRED (§5.6) ----
+
+  # 10 mod 0 is UNDEFINED, so is the comparison, and not keeps the kind and the issue.
+  - name: not-of-undefined
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: arith, fn: mod, left: { op: int, value: 10 }, right: { op: int, value: 0 } }
+        right: { op: int, value: 0 }
+    expect:
+      verdict: UNDEFINED
+      issues: [{ code: MODULO_BY_ZERO, kind: UNDEFINED }]
+      absorbed: []
+      rendering: { en: 'not ((10 mod 0) = 0)', zh: '并非 ((10 mod 0) = 0)' }
+
+  # not D: DECISION_REQUIRED with D's issue, the options in the scenario's order.
+  - name: not-of-decision-required
+    proposition:
+      op: not
+      of:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: 'not ((the alignment player p2 registers as for "reading-n1") = evil)'
+        zh: '并非 ((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶)'
+
+  # ---- DECISION_REQUIRED in and and or (§5.6, O4) ----
+
+  # D and TRUE: no operand FALSE, not all TRUE, none UNKNOWN: DECISION_REQUIRED.
+  - name: and-of-pending-and-true
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: fact, name: p1-spoke-privately-with-p4 }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: '((the alignment player p2 registers as for "reading-n1") = evil) and the fact "p1-spoke-privately-with-p4" holds'
+        zh: '((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶) 并且 事实 "p1-spoke-privately-with-p4" 成立'
+
+  # D and FALSE (p6 is dead): FALSE settles it; the pending determination is absorbed.
+  - name: and-of-pending-and-false
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+    expect:
+      verdict: "FALSE"
+      issues: []
+      absorbed:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      rendering:
+        en: '((the alignment player p2 registers as for "reading-n1") = evil) and (player p6 is actually alive now)'
+        zh: '((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶) 并且 (玩家 p6 当前实际存活)'
+
+  # D or FALSE: no operand TRUE, not all FALSE: DECISION_REQUIRED.
+  - name: or-of-pending-and-false
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - { op: alive, player: { op: player, id: p6 }, basis: actual, at: now }
+    expect:
+      verdict: DECISION_REQUIRED
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: 'at least one of: ((the alignment player p2 registers as for "reading-n1") = evil); (player p6 is actually alive now)'
+        zh: '以下至少一项成立：((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶)；(玩家 p6 当前实际存活)'
+
+  # TRUE or D: TRUE settles it; the pending determination is absorbed.
+  - name: or-of-true-and-pending
+    proposition:
+      op: or
+      of:
+        - { op: fact, name: p1-spoke-privately-with-p4 }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      issues: []
+      absorbed:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      rendering:
+        en: 'at least one of: the fact "p1-spoke-privately-with-p4" holds; ((the alignment player p2 registers as for "reading-n1") = evil)'
+        zh: '以下至少一项成立：事实 "p1-spoke-privately-with-p4" 成立；((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶)'
+
+  # D and U: no operand settles it; UNKNOWN comes before DECISION_REQUIRED (§5.6, O4), and the issues are
+  # those of both operands.
+  - name: and-of-pending-and-unknown
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: alignment, value: Good }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: alignment, at: now }
+      absorbed: []
+      rendering:
+        en: '((the alignment player p2 registers as for "reading-n1") = evil) and ((the actual alignment of player p5 now) = good)'
+        zh: '((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶) 并且 ((玩家 p5 当前的实际阵营) = 善良)'
+
+  # U or D, the other operator and the other order: UNKNOWN with both issues.
+  - name: or-of-unknown-and-pending
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+          right: { op: alignment, value: Good }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+          right: { op: alignment, value: Evil }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: alignment, at: now }
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+      absorbed: []
+      rendering:
+        en: 'at least one of: ((the actual alignment of player p5 now) = good); ((the alignment player p2 registers as for "reading-n1") = evil)'
+        zh: '以下至少一项成立：((玩家 p5 当前的实际阵营) = 善良)；((玩家 p2 针对 "reading-n1" 被当作的阵营) = 邪恶)'
+
+  # ---- DECISION_REQUIRED beside UNKNOWN in a strict operator (§5.4) ----
+
+  # compare needs both operands: the left is pending, the right (p5's actual alignment) is missing. No
+  # UNDEFINED: UNKNOWN, with the issues of both.
+  - name: compare-of-pending-and-unknown
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: alignmentOf, player: { op: player, id: p2 }, basis: { registered: { for: reading-n1 } } }
+      right: { op: alignmentOf, player: { op: player, id: p5 }, basis: actual, at: now }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+        - { code: MISSING_FACT, kind: UNKNOWN, player: p5, aspect: alignment, at: now }
+      absorbed: []
+      rendering:
+        en: '(the alignment player p2 registers as for "reading-n1") = (the actual alignment of player p5 now)'
+        zh: '(玩家 p2 针对 "reading-n1" 被当作的阵营) = (玩家 p5 当前的实际阵营)'
+
+  # arith add: the left is the count of those among {p1, p2, p3} registering Evil, DECISION_REQUIRED on p2
+  # (p1 FALSE, p3 TRUE, the others not in the list, where not evaluated); the right is the count of a group
+  # never supplied, UNKNOWN. The sum is UNKNOWN with both issues; so is the comparison.
+  - name: arith-of-pending-and-unknown
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: arith
+        fn: add
+        left:
+          op: count
+          of:
+            op: filter
+            var: x
+            in: { op: players, ids: [p1, p2, p3] }
+            where:
+              op: compare
+              cmp: eq
+              left: { op: alignmentOf, player: { op: var, name: x }, basis: { registered: { for: reading-n1 } } }
+              right: { op: alignment, value: Evil }
+        right: { op: count, of: { op: group, name: voted-for-p4 } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: UNKNOWN
+      issues:
+        - { code: PENDING_DETERMINATION, kind: DECISION_REQUIRED, player: p2, aspect: alignment, determination: reading-n1, options: [Evil, Good] }
+        - { code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p4 }
+      absorbed: []
+      rendering:
+        en: '((the number of (the players x among the players {p1, p2, p3} such that ((the alignment x registers as for "reading-n1") = evil))) + (the number of the group "voted-for-p4")) = 3'
+        zh: '(((玩家 {p1、p2、p3} 中满足 ((x 针对 "reading-n1" 被当作的阵营) = 邪恶) 的玩家 x) 的人数) + (玩家组 "voted-for-p4" 的人数)) = 3'

@@ -2,7 +2,7 @@ id: map.nobody-dead-yesterday-alive-today
 split: heldout
 provenance:
   independent: true
-  basis: "examples.md class 7; C8, C11 (no is `not exists`), C13 (on day 3 \"yesterday\" fits dawn 2 and dusk 3)."
+  basis: "examples.md class 7; C8, C11 (no is `not exists`), C13 as amended 2026-12-15 (D-arch-proposition-time-words: on day 3 \"yesterday\" is day 2 and night 3, and fits dawn 2 and dusk 3)."
 vocabulary: ten
 now: { day: 3 }
 statements:
@@ -24,7 +24,7 @@ expected:
             of:
               - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: { dawn: 2 } } }
               - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
-      reading: "Dead at the start of yesterday (the dawn of day 2)."
+      reading: "Dead at the dawn of yesterday (the dawn of day 2)."
     - proposition:
         op: not
         of:
@@ -36,6 +36,6 @@ expected:
             of:
               - { op: not, of: { op: alive, player: { op: var, name: x }, basis: actual, at: { dusk: 3 } } }
               - { op: alive, player: { op: var, name: x }, basis: actual, at: now }
-      reading: "Dead at the end of yesterday (the dusk of night 3)."
+      reading: "Dead at the dusk of night 3, when last night began."
   lacks: []
-notes: "The readings differ for a player who died or came back to life during yesterday."
+notes: "The readings differ for a player who died or came back to life during yesterday. Revised 2026-12-15 under D-arch-proposition-time-words: the outcome and both propositions are unchanged; only the descriptions of the readings changed, the second no longer being \"the end of yesterday\", which has no reading."

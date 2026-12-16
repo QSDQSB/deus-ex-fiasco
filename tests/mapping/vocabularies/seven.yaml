@@ -35,6 +35,6 @@ names:
 facts:
   - { name: p2-p5-private-chat-day-1, description: { en: "Players 2 and 5 talked in private during day 1", zh: "2号和5号玩家在第1天私下交谈过" } }
   - { name: fay-left-room-night-1, description: { en: "Fay left the room during the first night", zh: "Fay在第一个夜晚离开过房间" } }
-groups:
-  - { name: wearing-hats, description: { en: "The players wearing a hat", zh: "戴帽子的玩家" } }
-  - { name: first-time-players, description: { en: "The players who are playing for the first time", zh: "第一次玩这个游戏的玩家" } }
+# No group is declared. "wearing-hats" and "first-time-players" were withdrawn on 2026-12-15: a group says
+# only what really happens in the game, never an attribute with no bearing on it (D-arch-proposition-facts-in-the-game).
+groups: []

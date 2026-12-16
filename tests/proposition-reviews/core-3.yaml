@@ -1,0 +1,695 @@
+id: review.core-3
+reviewer:
+  kind: agent
+  name: proposition-reviewer
+date: 2026-12-16
+documents:
+  - { path: specs/phase2/proposition-language.md, fnv: "789456e2880ceb46" }
+  - { path: specs/phase2/testing.md, fnv: "02f6ed173b4f94cb" }
+  - { path: specs/phase2/reviews.md, fnv: "1de6685d8acafac2" }
+  - { path: specs/phase2/status.md, fnv: "a982e6e2b3b701e0" }
+  - { path: specs/decisions.md, fnv: "1291943774a94758" }
+files:
+  - { path: tests/propositions/facts.yaml, fnv: "858aa8ed7e6509fc" }
+  - { path: tests/propositions/groups.yaml, fnv: "5ce23a171c6ddb4e" }
+  - { path: tests/propositions/mixed.yaml, fnv: "a457552dd2b1af0d" }
+  - { path: tests/propositions/renderings.yaml, fnv: "1594d55094c0bcac" }
+  - { path: tests/propositions/validation-reading.yaml, fnv: "5b93e0e5735db09a" }
+  - { path: tests/propositions/validation-text-size.yaml, fnv: "e42f7ce1f9e1c3d3" }
+  - { path: tests/propositions/validation-tree.yaml, fnv: "159d19fd18097209" }
+# All 130 cases were worked by hand from proposition-language.md (verdict, every issue and absorbed issue with
+# its fields, moments, diagnostics, and both renderings where given). No expectation disagrees with the
+# specification and no assumptions line is used (every file has assumptions: []). The sizes the cases rest on
+# were counted with searches over the fixture text, not estimated: json-nested-130-deep has 130 "not" objects
+# around a bool (131 objects deep, beyond 128 however counted); text-of-65537-bytes is 28 bytes of
+# '{"op": "bool", "value": true', 65 508 spaces and '}', 65 537 bytes; four-hundred-and-twenty-operands has
+# 420 bool operands (421 nodes); more-diagnostics-than-the-cap has 70 operands naming p9 (141 nodes);
+# two-branches-beyond-the-depth-limit has 29 "not" on each side (depth 31); the 33- and 32-character variable
+# names and the 64-character fact name have those lengths.
+findings: []
+subjects:
+  - subject: op.bool
+    verdict: agrees
+    cases:
+      - prop.external-facts/literal-true
+      - prop.external-facts/not-literal-false
+      - prop.external-groups/empty-complete-group
+      - prop.renderings/false-or-a-fact
+      - prop.renderings/true-and-not-false
+      - prop.validation-of-the-tree/twenty-nested-nots
+    note: >-
+      Both literals evaluate to themselves and render true/false, 真/假 (§2.1, §7). A Bool literal at the root is a
+      valid proposition.
+  - subject: op.int
+    verdict: agrees
+    cases:
+      - prop.renderings/add-at-most
+      - prop.renderings/subtract-greater-than
+      - prop.renderings/multiply-at-least
+      - prop.renderings/modulo-equals
+      - prop.renderings/count-of-a-players-list
+      - prop.renderings/count-of-the-empty-players-list
+      - prop.external-groups/count-of-day-1-nominees-in-a-complete-group
+    note: >-
+      Literal values and their decimal rendering, unwrapped (§7). An int at the root is TYPE_MISMATCH
+      (validation-of-the-tree/root-is-an-int) and an out-of-range or string value is MALFORMED (validation-when-
+      reading). No negative literal is rendered in these files.
+  - subject: op.player
+    verdict: agrees
+    cases:
+      - prop.renderings/the-example-of-section-7
+      - prop.renderings/actual-character-now
+      - prop.renderings/seat-number-less-than-seat-distance
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.validation-of-the-tree/dawn-one-is-valid
+      - prop.validation-of-the-tree/registered-lookup-without-at
+    note: >-
+      Renders "player p3" / "玩家 p3" by id, never by display name (§7). An id outside the vocabulary is
+      UNKNOWN_PLAYER (validation-of-the-tree/player-who-is-not-there).
+  - subject: op.character
+    verdict: agrees
+    cases:
+      - prop.renderings/actual-character-now
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/registered-character
+    note: >-
+      Compared with eq against actual, perceived and registered characters; renders "the character fiend" /
+      "角色 fiend". An id not in the script is UNKNOWN_CHARACTER (validation-of-the-tree/character-not-in-the-script).
+  - subject: op.characterType
+    verdict: agrees
+    cases:
+      - prop.renderings/the-example-of-section-7
+      - prop.renderings/actual-type-at-dawn
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+    note: >-
+      All four types are rendered in both languages (Demon 恶魔, Minion 爪牙, Townsfolk 镇民, Outsider 外来者) and
+      compared with eq and ne.
+  - subject: op.alignment
+    verdict: agrees
+    cases:
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.external-groups/every-day-1-voter-is-evil
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.renderings/alignments-in-an-or-of-three
+      - prop.renderings/exists-over-a-players-list
+      - prop.validation-of-the-tree/registered-lookup-without-at
+    note: Both literals, rendered lower case good/evil and 善良/邪恶 (§7).
+  - subject: op.var
+    verdict: agrees
+    cases:
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.renderings/count-of-a-filter
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.validation-of-the-tree/variable-name-of-32-characters
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+      - prop.validation-of-the-tree/three-nested-quantifiers
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+    note: >-
+      The nearest enclosing binder's player; a name other than x is rendered as written (x_1). The invalid
+      neighbours cover an unbound var, a var beside its binder, a var in its own binder's in, shadowing, and the
+      name form at the binder (start with a digit, a player id, 33 characters). Not covered: that the form of a
+      name is checked where it is bound and not where it is used (a malformed name on an unbound var).
+  - subject: op.allPlayers
+    verdict: agrees
+    cases:
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.renderings/count-of-a-filter
+      - prop.renderings/for-all-players
+      - prop.renderings/minimum-seat
+      - prop.renderings/sum-of-seats
+      - prop.validation-of-the-tree/three-nested-quantifiers
+    note: Every player, the dead included (p6 dead in count-of-a-filter is counted by the filter's in and excluded by where).
+  - subject: op.players
+    verdict: agrees
+    cases:
+      - prop.renderings/count-of-a-players-list
+      - prop.renderings/count-of-the-empty-players-list
+      - prop.renderings/exists-over-a-players-list
+      - prop.renderings/maximum-seat
+    note: >-
+      Listed players are members and the others not (max over {p2, p5} is 5, not 6); the empty list is valid,
+      counts 0 and renders "the players {}" / "玩家 {}". A duplicate is DUPLICATE_PLAYER
+      (validation-of-the-tree/player-listed-twice).
+  - subject: op.group
+    verdict: agrees
+    cases:
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.external-groups/an-unlisted-day-1-voter-at-seat-6
+      - prop.external-groups/a-day-1-voter-at-seat-2-who-is-a-known-non-member
+      - prop.external-groups/count-of-day-1-nominees-in-a-complete-group
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.external-groups/p5-voted-on-day-1-unknown
+      - prop.external-groups/group-never-supplied
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.external-groups/empty-complete-group
+      - prop.external-groups/minimum-over-a-possibly-empty-group
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.renderings/in-a-group
+      - prop.validation-of-the-tree/group-name-never-declared
+    note: >-
+      Every row of §5.5 for groups: complete (unlisted is not a member), incomplete (unlisted is UNKNOWN,
+      INCOMPLETE_GROUP with name and player, one issue per player), never supplied (one MISSING_GROUP per group,
+      reaching the verdict or absorbed). A name is not checked against anything (§4). Provenance (`sources`) is
+      not assertable in the fixture format.
+  - subject: op.filter
+    verdict: agrees
+    cases:
+      - prop.external-groups/count-of-evil-day-1-voters
+      - prop.external-groups/count-of-evil-day-1-voters-in-seats-up-to-4
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.renderings/count-of-a-filter
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+    note: >-
+      Membership is (in) and (where) by §5.6 per player: UNKNOWN and FALSE is FALSE with the membership issue
+      absorbed, UNKNOWN and TRUE is UNKNOWN, TRUE and UNDEFINED is UNDEFINED (the registered NOT_APPLICABLE of p3,
+      p4, p6 in living-day-1-voter-count...). where of the wrong sort is TYPE_MISMATCH.
+  - subject: op.characterOf
+    verdict: insufficient
+    cases:
+      - prop.renderings/actual-character-now
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/registered-character
+    note: >-
+      The three bases give their values (p2 perceived baker differs from actual hermit; p3 registered baker
+      differs from actual thug), and the at rules hold (actual-lookup-without-at, INVALID_TIME). Not covered in
+      these files: any unresolved row of §5.3 for characterOf (MISSING_FACT, PENDING_DETERMINATION,
+      NOT_APPLICABLE, unasked) and their issue fields.
+  - subject: op.typeOf
+    verdict: insufficient
+    cases:
+      - prop.renderings/the-example-of-section-7
+      - prop.renderings/actual-type-at-dawn
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+    note: >-
+      Type follows the actual or perceived character (p2 perceives baker, Townsfolk, not Outsider); on basis
+      registered it is the settled type (p3 Townsfolk while a Minion). Not covered: an unresolved character
+      passing its issue to the type with aspect character/perceivedCharacter, and the registered type's
+      pending, unasked and not-applicable rows.
+  - subject: op.alignmentOf
+    verdict: insufficient
+    cases:
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.external-groups/every-day-1-voter-is-evil
+      - prop.external-groups/count-of-evil-day-1-voters
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/alignments-in-an-or-of-three
+      - prop.renderings/exists-over-a-players-list
+      - prop.validation-of-the-tree/registered-lookup-without-at
+    note: >-
+      Actual values; registered settled (p5 Evil while actually Good, so no fallback), pending with options in
+      scenario order, and NOT_APPLICABLE for players the determination does not list, with player, aspect
+      alignment and determination. perceived is UNSUPPORTED_CONSTRUCT (validation-when-reading/perceived-
+      alignment). Not covered: MISSING_FACT, neither for an absent actual alignment nor for an `unasked`
+      registration.
+  - subject: op.alive
+    verdict: insufficient
+    cases:
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/actual-and-apparent-life
+      - prop.renderings/count-of-a-filter
+      - prop.validation-of-the-tree/dawn-one-is-valid
+      - prop.validation-of-the-tree/variable-name-of-32-characters
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+    note: >-
+      Actual life at now, dawn and dusk, read at the right moment (p3 alive at dawn 1, dead now; p6 alive at dusk
+      1, dead after). Not covered: MISSING_FACT for life or apparent life, and any player whose apparent life
+      differs from the actual one (p6 is dead and apparently dead), so an evaluator that answered apparent from
+      alive passes every case here.
+  - subject: op.seatOf
+    verdict: agrees
+    cases:
+      - prop.external-groups/an-unlisted-day-1-voter-at-seat-6
+      - prop.external-groups/a-day-1-voter-at-seat-2-who-is-a-known-non-member
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.external-groups/group-never-supplied-forall-of-a-truth
+      - prop.external-groups/count-of-evil-day-1-voters-in-seats-up-to-4
+      - prop.renderings/seat-number-less-than-seat-distance
+      - prop.renderings/add-at-most
+      - prop.renderings/subtract-greater-than
+      - prop.renderings/modulo-equals
+      - prop.renderings/for-all-players
+      - prop.renderings/minimum-seat
+      - prop.renderings/sum-of-seats
+    note: >-
+      The config's seat number in every case. Every scenario here has consecutive seats 1..n, so no case tells
+      the seat number from the position in seat order (§5.4).
+  - subject: op.seatDistance
+    verdict: insufficient
+    cases:
+      - prop.renderings/seat-number-less-than-seat-distance
+    note: >-
+      One value, p1 and p4 of six at distance min(3, 3) = 3, and the rendering. Not covered here: a distance
+      that goes round the circle (|i - j| > n/2), a player's distance to themself, non-consecutive seat
+      numbers, dead seats counted.
+  - subject: op.in
+    verdict: agrees
+    cases:
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.external-groups/p5-voted-on-day-1-unknown
+      - prop.external-groups/p1-voted-on-day-1
+      - prop.renderings/in-a-group
+    note: >-
+      The membership of the one player: TRUE, FALSE, and UNKNOWN with that player's INCOMPLETE_GROUP only; the
+      other players' unknown memberships are neither issues nor absorbed (absorbed: [] asserted, §5.7).
+  - subject: op.exists
+    verdict: agrees
+    cases:
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.external-groups/an-unlisted-day-1-voter-at-seat-6
+      - prop.external-groups/a-day-1-voter-at-seat-2-who-is-a-known-non-member
+      - prop.external-groups/group-never-supplied
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.external-groups/empty-complete-group
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.renderings/exists-over-a-players-list
+      - prop.validation-of-the-tree/three-nested-quantifiers
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+    note: >-
+      Kleene or over (in) and (where): TRUE beside unknown memberships (absorbed), UNKNOWN resting on one
+      player, FALSE with every unknown absorbed, FALSE over the empty set. where is not evaluated for a known
+      non-member: in a-day-1-voter-registers-evil... p3 is a non-member and its NOT_APPLICABLE is rightly absent
+      from absorbed, while the filter over allPlayers in living-day-1-voter-count... does report it.
+  - subject: op.forAll
+    verdict: insufficient
+    cases:
+      - prop.external-groups/every-day-1-voter-is-evil
+      - prop.external-groups/group-never-supplied-forall-of-a-truth
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.renderings/for-all-players
+    note: >-
+      Kleene and over not (in) or (where): FALSE by one member, TRUE over a missing group when where holds for
+      all, UNKNOWN (before DECISION_REQUIRED and UNDEFINED) with every unresolved operand's issues. Not covered
+      here: forAll over the empty set is TRUE (§5.7).
+  - subject: op.count
+    verdict: agrees
+    cases:
+      - prop.external-groups/count-of-day-1-voters-unknown
+      - prop.external-groups/count-of-day-1-nominees-in-a-complete-group
+      - prop.external-groups/count-of-evil-day-1-voters
+      - prop.external-groups/count-of-evil-day-1-voters-in-seats-up-to-4
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.renderings/count-of-a-players-list
+      - prop.renderings/count-of-the-empty-players-list
+      - prop.renderings/count-of-a-filter
+      - prop.validation-of-the-tree/group-name-never-declared
+    note: >-
+      Needs every membership: UNKNOWN on each unknown one; UNDEFINED with only the undefined memberships' issues
+      and the pending one absorbed; FALSE memberships settle (p3, p5 absorbed); empty set 0. A count resting on a
+      pending membership alone (DECISION_REQUIRED) is not covered here.
+  - subject: op.min
+    verdict: insufficient
+    cases:
+      - prop.external-groups/minimum-over-a-possibly-empty-group
+      - prop.renderings/minimum-seat
+    note: >-
+      A value over all players, and UNKNOWN (not EMPTY_AGGREGATE) over a set with one unknown membership. Not
+      covered here: EMPTY_AGGREGATE over a known empty set, an unresolved of for a member, nested aggregates.
+  - subject: op.max
+    verdict: insufficient
+    cases:
+      - prop.renderings/maximum-seat
+    note: One value over a players list. No unresolved row of §5.4 (empty set, unresolved membership or of) is covered here.
+  - subject: op.sum
+    verdict: insufficient
+    cases:
+      - prop.renderings/sum-of-seats
+    note: "One value (21). Not covered here: the empty sum 0, ARITHMETIC_OVERFLOW at the sum, an unresolved membership or of."
+  - subject: op.arith
+    verdict: insufficient
+    cases:
+      - prop.renderings/add-at-most
+      - prop.renderings/subtract-greater-than
+      - prop.renderings/multiply-at-least
+      - prop.renderings/modulo-equals
+    note: >-
+      The four functions on small positive values and their rendering; a Bool operand is TYPE_MISMATCH and an
+      unknown fn MALFORMED. Not covered here: ARITHMETIC_OVERFLOW, MODULO_BY_ZERO, the sign of mod (−1 mod 2 is
+      1), an unresolved operand.
+  - subject: op.compare
+    verdict: agrees
+    cases:
+      - prop.renderings/the-example-of-section-7
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/seat-number-less-than-seat-distance
+      - prop.renderings/add-at-most
+      - prop.renderings/subtract-greater-than
+      - prop.renderings/multiply-at-least
+      - prop.external-groups/count-of-day-1-voters-unknown
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.validation-of-the-tree/three-nested-quantifiers
+    note: >-
+      All six cmp; eq/ne over Int, Player, Character, CharacterType and Alignment; strict with UNKNOWN,
+      DECISION_REQUIRED, and UNDEFINED winning with the other operand's issues absorbed. The refusals (Bool,
+      Players, different sorts, lt over players) are in validation-of-the-tree.
+  - subject: op.not
+    verdict: insufficient
+    cases:
+      - prop.external-facts/not-of-a-missing-fact
+      - prop.external-facts/a-fact-or-its-negation
+      - prop.external-facts/not-literal-false
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/actual-and-apparent-life
+      - prop.validation-of-the-tree/twenty-nested-nots
+    note: >-
+      TRUE/FALSE swapped and UNKNOWN kept with its issues. Not covered here: not of DECISION_REQUIRED or of
+      UNDEFINED keeping that kind (§5.6), so an evaluator that turned either into UNKNOWN would pass.
+  - subject: op.and
+    verdict: insufficient
+    cases:
+      - prop.external-facts/missing-and-false
+      - prop.external-facts/two-missing-facts
+      - prop.external-facts/or-inside-and
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.renderings/true-and-not-false
+    note: >-
+      FALSE settles beside UNKNOWN (absorbed), all TRUE, UNKNOWN with both issues, DECISION_REQUIRED beside TRUE,
+      three operands. Not covered for an explicit and: an UNDEFINED operand, and the kind order when UNKNOWN,
+      DECISION_REQUIRED and UNDEFINED meet (that is covered only through the quantifiers and filter).
+  - subject: op.or
+    verdict: insufficient
+    cases:
+      - prop.external-facts/missing-or-true
+      - prop.external-facts/true-or-missing
+      - prop.external-facts/a-fact-or-its-negation
+      - prop.external-facts/three-way-or
+      - prop.external-facts/and-inside-or
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/alignments-in-an-or-of-three
+      - prop.renderings/false-or-a-fact
+    note: >-
+      TRUE settles in either order, FALSE or UNKNOWN is UNKNOWN, DECISION_REQUIRED or FALSE is DECISION_REQUIRED,
+      no tautology recognised, three operands. Not covered for an explicit or: an UNDEFINED operand, and the
+      kind order among unresolved operands.
+  - subject: op.fact
+    verdict: agrees
+    cases:
+      - prop.external-facts/supplied-true
+      - prop.external-facts/supplied-false
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.external-facts/two-missing-facts
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.renderings/false-or-a-fact
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+    note: >-
+      Supplied true and false, and MISSING_EXTERNAL_FACT with its name when not supplied, never FALSE; one issue
+      for a fact needed twice, two for two facts. Provenance is not assertable in the format.
+  - subject: section.2.2
+    verdict: insufficient
+    cases:
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/registered-character
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.renderings/actual-and-apparent-life
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.validation-when-reading/missing-basis
+      - prop.validation-when-reading/unknown-basis
+      - prop.validation-when-reading/perceived-alignment
+      - prop.validation-when-reading/perceived-basis-on-alive
+    note: >-
+      Actual, perceived and registered are kept apart where they differ (p2 hermit thinks baker; p3 thug
+      registers baker, Townsfolk, Good; p5 Good registers Evil); a missing or unknown basis is MALFORMED,
+      perceived on alignmentOf UNSUPPORTED_CONSTRUCT, perceived on alive MALFORMED. Not covered: a player whose
+      apparent life differs from the actual one ("Being dead and appearing dead are different facts"); the one
+      apparent case has p6 dead and apparently dead.
+  - subject: section.2.3
+    verdict: agrees
+    cases:
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/actual-type-at-dawn
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/actual-and-apparent-life
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+      - prop.validation-of-the-tree/dawn-zero
+      - prop.validation-of-the-tree/alive-without-at
+      - prop.validation-of-the-tree/actual-lookup-without-at
+      - prop.validation-of-the-tree/registered-lookup-with-at
+      - prop.validation-of-the-tree/registered-lookup-without-at
+      - prop.validation-of-the-tree/dawn-one-is-valid
+      - prop.validation-of-the-tree/unbound-variable-and-invalid-time
+      - prop.validation-when-reading/entry-negative
+      - prop.validation-when-reading/entry-fractional
+      - prop.validation-when-reading/entry-a-string
+      - prop.validation-when-reading/unknown-form-of-at-object
+      - prop.validation-when-reading/unknown-form-of-at-string
+    note: >-
+      The four forms resolve to their entries and are reported in moments (entry included, now not); an at is
+      required on actual and perceived lookups and refused on registered (INVALID_TIME), a missing at is
+      INVALID_TIME not MALFORMED, dawn 0 is INVALID_TIME, an entry that is not a non-negative integer and an
+      unknown form are MALFORMED. Two cases discriminate the moment read (p3 alive at dawn 1 and dead now; p6
+      alive at dusk 1 and dead now). Not exercised here: dusk 0, and a missing at on typeOf, alignmentOf or a
+      perceived lookup.
+  - subject: section.4
+    verdict: insufficient
+    cases:
+      - prop.validation-when-reading/unknown-op
+      - prop.validation-when-reading/missing-field
+      - prop.validation-when-reading/missing-basis
+      - prop.validation-when-reading/extra-field
+      - prop.validation-when-reading/ill-typed-field
+      - prop.validation-when-reading/node-without-op
+      - prop.validation-when-reading/not-json
+      - prop.validation-when-reading/unreadable-text-reports-only-that
+      - prop.validation-when-reading/json-nested-130-deep
+      - prop.validation-when-reading/reserved-implies
+      - prop.validation-when-reading/reserved-poisoned-inside-not
+      - prop.validation-when-reading/reserved-union-inside-count
+      - prop.validation-when-reading/perceived-alignment
+      - prop.validation-when-reading/unknown-cmp
+      - prop.validation-when-reading/unknown-fn
+      - prop.validation-when-reading/unknown-basis
+      - prop.validation-when-reading/perceived-basis-on-alive
+      - prop.validation-when-reading/integer-above-the-64-bit-range
+      - prop.validation-when-reading/integer-below-the-64-bit-range
+      - prop.validation-text-size/text-of-65537-bytes
+      - prop.validation-of-the-tree/root-is-an-int
+      - prop.validation-of-the-tree/eq-over-bool
+      - prop.validation-of-the-tree/ne-over-sets
+      - prop.validation-of-the-tree/eq-over-different-sorts
+      - prop.validation-of-the-tree/lt-over-players
+      - prop.validation-of-the-tree/not-of-an-int
+      - prop.validation-of-the-tree/arith-over-a-bool
+      - prop.validation-of-the-tree/filter-where-is-an-int
+      - prop.validation-of-the-tree/variable-without-a-binder
+      - prop.validation-of-the-tree/variable-used-outside-its-binder
+      - prop.validation-of-the-tree/variable-used-in-its-own-binders-in
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+      - prop.validation-of-the-tree/nested-binder-reuses-a-name
+      - prop.validation-of-the-tree/filter-inside-a-where-reuses-the-name
+      - prop.validation-of-the-tree/variable-name-starts-with-a-digit
+      - prop.validation-of-the-tree/variable-name-equal-to-a-player-id
+      - prop.validation-of-the-tree/variable-name-of-33-characters
+      - prop.validation-of-the-tree/variable-name-of-32-characters
+      - prop.validation-of-the-tree/empty-fact-name
+      - prop.validation-of-the-tree/group-name-with-a-quotation-mark
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+      - prop.validation-of-the-tree/group-name-never-declared
+      - prop.validation-of-the-tree/and-of-nothing
+      - prop.validation-of-the-tree/or-of-one
+      - prop.validation-of-the-tree/player-listed-twice
+      - prop.validation-of-the-tree/player-who-is-not-there
+      - prop.validation-of-the-tree/character-not-in-the-script
+      - prop.validation-of-the-tree/determination-not-in-the-vocabulary
+      - prop.validation-of-the-tree/unknown-player-and-unknown-character
+      - prop.validation-of-the-tree/three-different-faults
+      - prop.validation-of-the-tree/thirty-nested-nots
+      - prop.validation-of-the-tree/twenty-nested-nots
+      - prop.validation-of-the-tree/eight-nested-quantifiers
+      - prop.validation-of-the-tree/three-nested-quantifiers
+      - prop.validation-of-the-tree/four-hundred-and-twenty-operands
+      - prop.validation-of-the-tree/more-diagnostics-than-the-cap
+      - prop.validation-of-the-tree/two-branches-beyond-the-depth-limit
+    note: >-
+      Every case agrees with §4: every clause of MALFORMED (not JSON, no op, missing, extra and ill-typed fields,
+      unknown cmp, fn, basis and at form, integers just outside 64 bits, an op neither defined nor reserved,
+      JSON beyond 128 deep), UNSUPPORTED_CONSTRUCT (reserved ops at the root and below, perceived on
+      alignmentOf), an unreadable text reporting only its reading diagnostics, all thirteen tree codes,
+      diagnostics of different nodes reported together, fact and group names not checked against anything, and
+      valid neighbours under each limit (32-character name, 64-character fact name, 20 nested not, three nested
+      quantifiers). The depth, node and cost figures in the comments were checked (31, 421, 6^8 = 1 679 616;
+      21, 648). Not observable in this format, so not counted against coverage: the path each diagnostic names,
+      the cap of 64, and TOO_DEEP reported once (codes are asserted as a set). §4 does not say which 64 are kept
+      when more are found; no case here depends on it, since more-diagnostics-than-the-cap has seventy of one
+      code, so this is recorded as a note and not as a finding against a case. Observable and not covered,
+      which is why this is insufficient: TOO_LARGE counting each id of a players list as one node; a var name
+      whose form is wrong where it is used but not bound (UNBOUND_VARIABLE, not INVALID_NAME: "the form of the
+      name is checked where it is bound"); the limits at their exact boundaries (depth 24 against 25, 400 nodes
+      against 401, a text of exactly 65 536 bytes, JSON 128 against 129 deep); dusk 0; the saturation of the
+      cost sum.
+  - subject: section.5.1
+    verdict: agrees
+    cases:
+      - prop.external-facts/supplied-true
+      - prop.external-facts/supplied-false
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+    note: >-
+      All five verdicts occur, each with its meaning; sets are evaluated player by player (the per-player
+      memberships of the group cases). None of the unresolved kinds is turned into FALSE anywhere.
+  - subject: section.5.2
+    verdict: insufficient
+    cases:
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/actual-type-at-dawn
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.mixed-sources/fact-and-a-death-since-dawn-1-and-no-living-demon
+    note: >-
+      Only the first row (the moment resolves to an entry) is covered here. MOMENT_NOT_REACHED,
+      MOMENT_NOT_ON_BRANCH, AMBIGUOUS_MOMENT and HISTORY_UNAVAILABLE are not.
+  - subject: section.5.3
+    verdict: insufficient
+    cases:
+      - prop.renderings/registered-character
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.renderings/alignments-in-an-or-of-three
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+    note: >-
+      Registration settled, pending with options in the scenario's order, and NOT_APPLICABLE for a player the
+      determination does not list, never the actual value. Not covered here: MISSING_FACT for an actual or
+      perceived lookup and for an `unasked` registration; NOT_APPLICABLE for an aspect not listed for a listed
+      player; a type following an unresolved character with the same issue.
+  - subject: section.5.4
+    verdict: insufficient
+    cases:
+      - prop.external-groups/count-of-day-1-voters-unknown
+      - prop.external-groups/minimum-over-a-possibly-empty-group
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+      - prop.renderings/seat-number-less-than-seat-distance
+      - prop.renderings/modulo-equals
+      - prop.renderings/sum-of-seats
+    note: >-
+      Strictness of compare, count and min: UNDEFINED wins with only its issues and the rest absorbed; UNKNOWN
+      with all issues; min over an unknown membership is UNKNOWN, not EMPTY_AGGREGATE. Not covered here:
+      ARITHMETIC_OVERFLOW, MODULO_BY_ZERO, the sign of mod, EMPTY_AGGREGATE, the empty sum, a wrapping
+      seatDistance, nested aggregates.
+  - subject: section.5.5
+    verdict: agrees
+    cases:
+      - prop.external-facts/supplied-true
+      - prop.external-facts/supplied-false
+      - prop.external-facts/not-supplied-is-unknown
+      - prop.external-groups/count-of-day-1-nominees-in-a-complete-group
+      - prop.external-groups/p5-voted-on-day-1-unknown
+      - prop.external-groups/group-never-supplied
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.external-groups/empty-complete-group
+      - prop.validation-of-the-tree/fact-name-of-64-characters-not-supplied
+    note: >-
+      Every row: a supplied fact, a missing fact (never FALSE), a complete group, an incomplete one (unknown
+      membership per unlisted player), a missing group (one MISSING_GROUP). The provenance of a source cannot be
+      asserted in the fixture format.
+  - subject: section.5.6
+    verdict: insufficient
+    cases:
+      - prop.external-facts/missing-or-true
+      - prop.external-facts/true-or-missing
+      - prop.external-facts/missing-and-false
+      - prop.external-facts/a-fact-or-its-negation
+      - prop.external-facts/not-of-a-missing-fact
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.mixed-sources/pending-or-not-the-fact-and-p2-alive
+    note: >-
+      Settling operands beside unresolved ones (absorbed), order independence, not of UNKNOWN, UNKNOWN before
+      DECISION_REQUIRED and UNDEFINED (every-day-1-voter-registers-evil). Not covered here: DECISION_REQUIRED
+      before UNDEFINED with no UNKNOWN operand, a Kleene result of kind UNDEFINED, and not of DECISION_REQUIRED
+      or UNDEFINED.
+  - subject: section.5.7
+    verdict: insufficient
+    cases:
+      - prop.external-groups/p5-voted-on-day-1-unknown
+      - prop.external-groups/p1-voted-on-day-1
+      - prop.external-groups/count-of-evil-day-1-voters
+      - prop.external-groups/empty-complete-group
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.renderings/maximum-seat
+    note: >-
+      allPlayers, players, group and filter memberships; in is the one player's membership and nothing else;
+      where is not evaluated for a known non-member (observable through absorbed in the mixed case); exists over
+      the empty set is FALSE. Not covered here: forAll over the empty set is TRUE.
+  - subject: section.6
+    verdict: agrees
+    cases:
+      - prop.external-facts/a-fact-or-its-negation
+      - prop.external-facts/two-missing-facts
+      - prop.external-groups/an-unlisted-day-1-voter-at-seat-6
+      - prop.external-groups/group-never-supplied
+      - prop.external-groups/group-never-supplied-but-nobody-qualifies
+      - prop.mixed-sources/a-day-1-voter-registers-evil-or-p4-spoke-privately-with-p5
+      - prop.mixed-sources/every-day-1-voter-registers-evil
+      - prop.mixed-sources/living-day-1-voter-count-against-registered-evil-count
+      - prop.renderings/perceived-type-as-of-an-entry
+    note: >-
+      Issue fields as the table gives them (code, kind, player, name, determination, aspect, options);
+      identity (a fact needed twice is one issue, MISSING_GROUP one per group, INCOMPLETE_GROUP one per player);
+      issues and absorbed disjoint, an issue reaching the verdict by one path being in issues only; every issue
+      absorbed under TRUE and FALSE; moments listing entry forms too. Not covered or not assertable here: the
+      `at` field (no MISSING_FACT, NOT_APPLICABLE with a lookup time, or moment issue arises), path identity of
+      EMPTY_AGGREGATE and the arithmetic codes, the first path kept (the format has no path key), the absence of
+      a field (subset matching), snapshot, sources and trace.
+  - subject: section.7
+    verdict: agrees
+    cases:
+      - prop.renderings/the-example-of-section-7
+      - prop.renderings/actual-character-now
+      - prop.renderings/perceived-character-at-dusk
+      - prop.renderings/registered-character
+      - prop.renderings/actual-type-at-dawn
+      - prop.renderings/perceived-type-as-of-an-entry
+      - prop.renderings/three-types-in-an-and-of-three
+      - prop.renderings/alignments-in-an-or-of-three
+      - prop.renderings/actual-and-apparent-life
+      - prop.renderings/seat-number-less-than-seat-distance
+      - prop.renderings/add-at-most
+      - prop.renderings/subtract-greater-than
+      - prop.renderings/multiply-at-least
+      - prop.renderings/modulo-equals
+      - prop.renderings/count-of-a-players-list
+      - prop.renderings/count-of-the-empty-players-list
+      - prop.renderings/count-of-a-filter
+      - prop.renderings/in-a-group
+      - prop.renderings/exists-over-a-players-list
+      - prop.renderings/for-all-players
+      - prop.renderings/minimum-seat
+      - prop.renderings/maximum-seat
+      - prop.renderings/sum-of-seats
+      - prop.renderings/false-or-a-fact
+      - prop.renderings/true-and-not-false
+      - prop.external-facts/supplied-true
+      - prop.external-facts/not-of-a-missing-fact
+      - prop.external-facts/and-inside-or
+      - prop.external-facts/or-inside-and
+      - prop.external-groups/a-day-1-voter-is-evil
+      - prop.external-groups/p5-is-not-nominated-on-day-1
+      - prop.validation-of-the-tree/variable-name-with-a-digit-and-an-underscore
+      - prop.validation-of-the-tree/same-name-bound-in-a-binders-own-in
+    note: >-
+      Each English and Chinese string was built from the §7 tables and compared character by character: every
+      op template (characterOf, typeOf on actual, perceived and registered; alignmentOf on actual and
+      registered; alive actual and apparent; all six cmp and four fn; and and or of two and three; the empty
+      and a non-empty players list), the basis table (实际, 自己以为的), all four at forms (当前, 第 N 天黎明时, 第 N
+      夜黄昏时, 截至日志条目 S 时), all four types and both alignments, the full-width ：and ；of or and （）of
+      seatDistance in Chinese, and the wrapping rule (atomic: literals, var, allPlayers, players, group, fact;
+      everything else wrapped, nested wraps included). The §7 example is reproduced verbatim. Ids are shown,
+      never display names; a binder name other than x is shown as written. No negative int literal is rendered.

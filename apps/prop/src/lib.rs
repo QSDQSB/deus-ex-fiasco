@@ -6,10 +6,19 @@
 
 pub mod bench;
 pub mod fixtures;
+pub mod ledger;
 pub mod model;
 pub mod world;
 
 use clocktower_propositions::{Evaluation, Issue, Language, Trace, Verdict};
+
+/// Read a YAML file of this crate's: fixtures, benchmark items, scenarios and
+/// review records. Booleans are only `true` and `false`, so that a plain `y`,
+/// `n`, `on` or `off` (a variable named `y`, say) stays a string when it is
+/// read into a JSON value, as YAML 1.2 has it.
+pub fn read_yaml<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, serde_saphyr::Error> {
+    serde_saphyr::from_str_with_options(text, serde_saphyr::options! { strict_booleans: true })
+}
 use std::fmt::Write as _;
 
 /// A label in the language asked for (D31: every text shown exists in both).

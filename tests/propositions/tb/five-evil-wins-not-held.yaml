@@ -585,10 +585,10 @@ cases:
       op: and
       of:
         - { op: alive, player: { op: player, id: p4 }, basis: actual, at: now }
-        - { op: fact, name: p4-claimed-mayor }
+        - { op: fact, name: p4-was-nominated-on-day-1 }
     expect:
       verdict: "FALSE"
-      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p4-claimed-mayor }]
+      absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p4-was-nominated-on-day-1 }]
 
   # Each player's membership is TRUE and UNKNOWN, which is UNKNOWN, and count is strict. The moment issue
   # names no player, so five unknown memberships are one issue.

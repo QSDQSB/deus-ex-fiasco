@@ -1,6 +1,7 @@
-# Six players. "wearing-hats" is incomplete: p1 and p4 are members, p2 is known not to be, and p3, p5, p6 are
-# listed as neither. "at-the-bar" and "nobody" are complete. "gloves" is incomplete with only p6 unlisted. No
-# group "left-handed" is supplied.
+# Six players. The groups are things the Storyteller observed in the game
+# (D-arch-proposition-facts-in-the-game). "voted-on-day-1" (who voted on day 1's nomination) is incomplete: p1 and p4 are members, p2 is
+# known not to be, and p3, p5, p6 are listed as neither. "nominated-on-day-1" and "nobody" are complete.
+# "voted-on-day-2" is incomplete with only p6 unlisted. No group "voted-for-p6" is supplied.
 
 id: prop.external-groups
 title: 'Externally supplied groups: complete, incomplete and missing'
@@ -12,11 +13,11 @@ provenance:
     implementation. Sections: §2.1 (group, in), §5.4 (count and min need every membership), §5.5 (complete
     and incomplete groups, MISSING_GROUP), §5.6, §5.7, §6 (INCOMPLETE_GROUP has name and player;
     MISSING_GROUP is one issue with no player; issues and absorbed never share an issue), §7. Class 8 of
-    examples.md.
-assumptions:
-  - >-
-    Whether in evaluates the membership of players other than the one asked is not stated (§5.7), so the two
-    in cases over the incomplete group assert no absorbed list.
+    examples.md. The two in cases over the incomplete group assert absorbed: [] from §5.7 ("in: the
+    membership of that player in the set, and nothing else of the set: what is unresolved about another
+    player's membership is neither an issue of the in nor absorbed by it"). The groups are named for things
+    that happen in the game (D-arch-proposition-facts-in-the-game); a name does not affect evaluation.
+assumptions: []
 scenario:
   game: mock-groups
   stateVersion: 5
@@ -41,9 +42,9 @@ scenario:
         p5: { character: hermit, alignment: Good, alive: true }
         p6: { character: weaver, alignment: Evil, alive: true }
   groups:
-    wearing-hats: { members: [p1, p4], nonMembers: [p2], complete: false, source: 'Storyteller, day 1' }
-    at-the-bar: { members: [p2, p3], complete: true, source: 'Storyteller, day 1' }
-    gloves: { members: [], nonMembers: [p1, p2, p3, p4, p5], complete: false, source: 'Storyteller, day 2' }
+    voted-on-day-1: { members: [p1, p4], nonMembers: [p2], complete: false, source: 'Storyteller, day 1' }
+    nominated-on-day-1: { members: [p2, p3], complete: true, source: 'Storyteller, day 1' }
+    voted-on-day-2: { members: [], nonMembers: [p1, p2, p3, p4, p5], complete: false, source: 'Storyteller, day 2' }
     nobody: { members: [], complete: true, source: 'Storyteller, day 2' }
 cases:
 
@@ -51,11 +52,11 @@ cases:
   # FALSE (where not evaluated); p4 member and Evil, TRUE; p3 and p5 are listed as neither in an incomplete
   # group, UNKNOWN membership, and are Good: UNKNOWN and FALSE is FALSE; p6 is UNKNOWN and Evil: UNKNOWN.
   # The or has a TRUE operand: TRUE. The three unknown memberships arose and are absorbed.
-  - name: a-hat-wearer-is-evil
+  - name: a-day-1-voter-is-evil
     proposition:
       op: exists
       var: x
-      in: { op: group, name: wearing-hats }
+      in: { op: group, name: voted-on-day-1 }
       where:
         op: compare
         cmp: eq
@@ -64,52 +65,52 @@ cases:
     expect:
       verdict: "TRUE"
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
       rendering:
-        en: 'at least one player x among the group "wearing-hats" satisfies ((the actual alignment of x now) = evil)'
-        zh: '玩家组 "wearing-hats" 中至少有一名玩家 x 满足 ((x 当前的实际阵营) = 邪恶)'
+        en: 'at least one player x among the group "voted-on-day-1" satisfies ((the actual alignment of x now) = evil)'
+        zh: '玩家组 "voted-on-day-1" 中至少有一名玩家 x 满足 ((x 当前的实际阵营) = 邪恶)'
 
   # Only p6 sits at seat 6, and p6's membership is unknown: UNKNOWN and TRUE is UNKNOWN. Every other operand
   # is FALSE (for p3 and p5, UNKNOWN and FALSE). The or is UNKNOWN and rests on p6's membership only; the
   # memberships of p3 and p5 are absorbed.
-  - name: a-hat-wearer-at-seat-6
+  - name: an-unlisted-day-1-voter-at-seat-6
     proposition:
       op: exists
       var: x
-      in: { op: group, name: wearing-hats }
+      in: { op: group, name: voted-on-day-1 }
       where: { op: compare, cmp: eq, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 6 } }
     expect:
       verdict: UNKNOWN
-      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }]
+      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }]
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
 
   # Only p2 sits at seat 2, and p2 is a known non-member. For everyone else the where is false, so each
   # operand is FALSE, the unknown memberships included: FALSE. An incomplete group does not by itself make
   # the answer unknown.
-  - name: a-hat-wearer-at-seat-2
+  - name: a-day-1-voter-at-seat-2-who-is-a-known-non-member
     proposition:
       op: exists
       var: x
-      in: { op: group, name: wearing-hats }
+      in: { op: group, name: voted-on-day-1 }
       where: { op: compare, cmp: eq, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 2 } }
     expect:
       verdict: "FALSE"
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
 
   # forAll: for p1, not TRUE or (Good = Evil) is FALSE, which settles the and: FALSE. A known member refutes
   # it whatever the unlisted players are.
-  - name: every-hat-wearer-is-evil
+  - name: every-day-1-voter-is-evil
     proposition:
       op: forAll
       var: x
-      in: { op: group, name: wearing-hats }
+      in: { op: group, name: voted-on-day-1 }
       where:
         op: compare
         cmp: eq
@@ -118,56 +119,64 @@ cases:
     expect:
       verdict: "FALSE"
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
 
   # count needs every membership (§5.4); three are unknown: UNKNOWN with the three issues, each naming the
   # group and the player.
-  - name: hat-count-unknown
+  - name: count-of-day-1-voters-unknown
     proposition:
       op: compare
       cmp: eq
-      left: { op: count, of: { op: group, name: wearing-hats } }
+      left: { op: count, of: { op: group, name: voted-on-day-1 } }
       right: { op: int, value: 2 }
     expect:
       verdict: UNKNOWN
       issues:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }
       absorbed: []
 
   # A complete group: every player not listed as a member is not a member (§5.5). Two members.
-  - name: bar-count-on-a-complete-group
+  - name: count-of-day-1-nominees-in-a-complete-group
     proposition:
       op: compare
       cmp: eq
-      left: { op: count, of: { op: group, name: at-the-bar } }
+      left: { op: count, of: { op: group, name: nominated-on-day-1 } }
       right: { op: int, value: 2 }
     expect: { verdict: "TRUE", absorbed: [] }
 
   # p5 is not listed in the complete group: not a member.
-  - name: p5-is-not-at-the-bar
-    proposition: { op: in, player: { op: player, id: p5 }, set: { op: group, name: at-the-bar } }
+  - name: p5-is-not-nominated-on-day-1
+    proposition: { op: in, player: { op: player, id: p5 }, set: { op: group, name: nominated-on-day-1 } }
     expect:
       verdict: "FALSE"
       absorbed: []
-      rendering: { en: 'player p5 is among the group "at-the-bar"', zh: '玩家 p5 属于 玩家组 "at-the-bar"' }
+      rendering: { en: 'player p5 is among the group "nominated-on-day-1"', zh: '玩家 p5 属于 玩家组 "nominated-on-day-1"' }
 
   # p5 is listed as neither in the incomplete group: the membership is UNKNOWN, INCOMPLETE_GROUP for p5.
-  # absorbed is not asserted: §5.7 does not say whether in also evaluates the membership of the other
-  # players.
-  - name: p5-hat-unknown
-    proposition: { op: in, player: { op: player, id: p5 }, set: { op: group, name: wearing-hats } }
-    expect: { verdict: UNKNOWN, issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }] }
+  # The memberships of p3 and p6 are unknown too, and by §5.7 ("in: the membership of that player in the
+  # set, and nothing else of the set") they are neither issues of the in nor absorbed by it: absorbed is
+  # empty.
+  - name: p5-voted-on-day-1-unknown
+    proposition: { op: in, player: { op: player, id: p5 }, set: { op: group, name: voted-on-day-1 } }
+    expect:
+      verdict: UNKNOWN
+      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }]
+      absorbed: []
 
-  # p1 is a listed member. absorbed is not asserted, as above.
-  - name: p1-wears-a-hat
-    proposition: { op: in, player: { op: player, id: p1 }, set: { op: group, name: wearing-hats } }
-    expect: { verdict: "TRUE" }
+  # p1 is a listed member: TRUE. The unknown memberships of p3, p5 and p6 are nothing of this in (§5.7):
+  # absorbed is empty.
+  - name: p1-voted-on-day-1
+    proposition: { op: in, player: { op: player, id: p1 }, set: { op: group, name: voted-on-day-1 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering: { en: 'player p1 is among the group "voted-on-day-1"', zh: '玩家 p1 属于 玩家组 "voted-on-day-1"' }
 
-  # No group "left-handed" was supplied: every membership is UNKNOWN with one issue MISSING_GROUP, which
+  # No group "voted-for-p6" was supplied: every membership is UNKNOWN with one issue MISSING_GROUP, which
   # names no player (§5.5, §6). p2, p4 and p6 are Evil: UNKNOWN and TRUE is UNKNOWN. The or is UNKNOWN. For
   # the Good players the same issue is dropped (UNKNOWN and FALSE); an issue that reaches the verdict by one
   # path is in issues only (§6).
@@ -175,13 +184,13 @@ cases:
     proposition:
       op: exists
       var: x
-      in: { op: group, name: left-handed }
+      in: { op: group, name: voted-for-p6 }
       where:
         op: compare
         cmp: eq
         left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
         right: { op: alignment, value: Evil }
-    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: left-handed }], absorbed: [] }
+    expect: { verdict: UNKNOWN, issues: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p6 }], absorbed: [] }
 
   # No player sits at seat 99, so every operand is UNKNOWN and FALSE, FALSE: the exists is FALSE and the
   # missing group is absorbed.
@@ -189,41 +198,41 @@ cases:
     proposition:
       op: exists
       var: x
-      in: { op: group, name: left-handed }
+      in: { op: group, name: voted-for-p6 }
       where: { op: compare, cmp: eq, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 99 } }
-    expect: { verdict: "FALSE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: left-handed }] }
+    expect: { verdict: "FALSE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p6 }] }
 
   # Every seat number is at least 1, so for each player not UNKNOWN or TRUE is TRUE: TRUE.
   - name: group-never-supplied-forall-of-a-truth
     proposition:
       op: forAll
       var: x
-      in: { op: group, name: left-handed }
+      in: { op: group, name: voted-for-p6 }
       where: { op: compare, cmp: ge, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 1 } }
-    expect: { verdict: "TRUE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: left-handed }] }
+    expect: { verdict: "TRUE", absorbed: [{ code: MISSING_GROUP, kind: UNKNOWN, name: voted-for-p6 }] }
 
   # A complete group with no member is the empty set: exists is FALSE and nothing is unknown.
   - name: empty-complete-group
     proposition: { op: exists, var: x, in: { op: group, name: nobody }, where: { op: bool, value: true } }
     expect: { verdict: "FALSE", absorbed: [] }
 
-  # The group "gloves" lists no member, five non-members, and is incomplete: p6's membership is UNKNOWN. min
+  # The group "voted-on-day-2" lists no member, five non-members, and is incomplete: p6's membership is UNKNOWN. min
   # needs every membership (§5.4): UNKNOWN. It is not EMPTY_AGGREGATE: the set is not known to be empty.
   - name: minimum-over-a-possibly-empty-group
     proposition:
       op: compare
       cmp: eq
-      left: { op: min, var: x, in: { op: group, name: gloves }, of: { op: seatOf, player: { op: var, name: x } } }
+      left: { op: min, var: x, in: { op: group, name: voted-on-day-2 }, of: { op: seatOf, player: { op: var, name: x } } }
       right: { op: int, value: 6 }
     expect:
       verdict: UNKNOWN
-      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: gloves, player: p6 }]
+      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-2, player: p6 }]
       absorbed: []
 
   # filter membership is (in the group) and (Evil): p4 TRUE; p1 FALSE; p2 FALSE; p3 and p5 UNKNOWN and
   # FALSE, FALSE; p6 UNKNOWN and TRUE, UNKNOWN. count is UNKNOWN on p6's membership; those of p3 and p5 are
   # absorbed.
-  - name: count-of-evil-hat-wearers
+  - name: count-of-evil-day-1-voters
     proposition:
       op: compare
       cmp: eq
@@ -232,7 +241,7 @@ cases:
         of:
           op: filter
           var: x
-          in: { op: group, name: wearing-hats }
+          in: { op: group, name: voted-on-day-1 }
           where:
             op: compare
             cmp: eq
@@ -241,14 +250,14 @@ cases:
       right: { op: int, value: 1 }
     expect:
       verdict: UNKNOWN
-      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }]
+      issues: [{ code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }]
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
 
   # With "and seat <= 4" added, p6 (seat 6) is UNKNOWN and (TRUE and FALSE), FALSE. The only member is p4:
   # the count is 1 and every unknown membership is absorbed.
-  - name: count-of-evil-hat-wearers-in-seats-up-to-4
+  - name: count-of-evil-day-1-voters-in-seats-up-to-4
     proposition:
       op: compare
       cmp: eq
@@ -257,7 +266,7 @@ cases:
         of:
           op: filter
           var: x
-          in: { op: group, name: wearing-hats }
+          in: { op: group, name: voted-on-day-1 }
           where:
             op: and
             of:
@@ -273,6 +282,6 @@ cases:
     expect:
       verdict: "TRUE"
       absorbed:
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p3 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p5 }
-        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: wearing-hats, player: p6 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p3 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p5 }
+        - { code: INCOMPLETE_GROUP, kind: UNKNOWN, name: voted-on-day-1, player: p6 }

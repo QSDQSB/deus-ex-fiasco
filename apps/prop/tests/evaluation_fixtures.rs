@@ -18,3 +18,16 @@ fn every_evaluation_fixture_holds() {
     assert!(problems.is_empty(), "{}", problems.join("\n"));
     assert!(!run.reports.is_empty(), "no evaluation fixture was found");
 }
+
+/// A fixture's tree is read into a JSON value, where YAML 1.1 would make a
+/// plain `y` a boolean; a variable named `y` must stay a name.
+#[test]
+fn a_plain_y_in_a_fixture_is_a_string() {
+    let value: serde_json::Value =
+        clocktower_prop::read_yaml("{ op: var, name: y, other: [n, on, off, yes, true] }")
+            .expect("yaml");
+    assert_eq!(
+        value,
+        serde_json::json!({ "op": "var", "name": "y", "other": ["n", "on", "off", "yes", true] })
+    );
+}

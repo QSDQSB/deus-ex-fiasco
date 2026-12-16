@@ -1,5 +1,5 @@
-# Two facts are supplied, "p2-whispered-with-p5" (true) and "the-toast-was-sincere" (false). "p1-left-the-
-# room" and "it-rained" are not supplied.
+# Two facts are supplied, "p2-whispered-with-p5" (true) and "p3-was-executed-on-day-1" (false). "p1-left-the-
+# room" and "p3-spoke-privately-with-p4" are not supplied.
 
 id: prop.external-facts
 title: 'Externally supplied facts under the Boolean operators'
@@ -33,7 +33,7 @@ scenario:
         p5: { character: hermit, alignment: Good, alive: true }
   facts:
     p2-whispered-with-p5: { value: true, source: 'Storyteller, day 1' }
-    the-toast-was-sincere: { value: false, source: 'Storyteller, day 1' }
+    p3-was-executed-on-day-1: { value: false, source: 'Storyteller, day 1' }
 cases:
 
   # Class 9. The fact was supplied as true.
@@ -46,7 +46,7 @@ cases:
 
   # The fact was supplied as false.
   - name: supplied-false
-    proposition: { op: fact, name: the-toast-was-sincere }
+    proposition: { op: fact, name: p3-was-executed-on-day-1 }
     expect: { verdict: "FALSE", absorbed: [] }
 
   # No such fact was supplied: UNKNOWN with MISSING_EXTERNAL_FACT, never FALSE (§5.5).
@@ -83,13 +83,13 @@ cases:
 
   # UNKNOWN and FALSE is FALSE; the missing fact is absorbed.
   - name: missing-and-false
-    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: the-toast-was-sincere }] }
+    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: p3-was-executed-on-day-1 }] }
     expect:
       verdict: "FALSE"
       absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
       rendering:
-        en: 'the fact "p1-left-the-room" holds and the fact "the-toast-was-sincere" holds'
-        zh: '事实 "p1-left-the-room" 成立 并且 事实 "the-toast-was-sincere" 成立'
+        en: 'the fact "p1-left-the-room" holds and the fact "p3-was-executed-on-day-1" holds'
+        zh: '事实 "p1-left-the-room" 成立 并且 事实 "p3-was-executed-on-day-1" 成立'
 
   # A missing fact or its negation: UNKNOWN or UNKNOWN is UNKNOWN. No tautology is recognised, and the fact
   # needed twice is one issue.
@@ -104,12 +104,12 @@ cases:
 
   # Two different missing facts are two issues.
   - name: two-missing-facts
-    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: it-rained }] }
+    proposition: { op: and, of: [{ op: fact, name: p1-left-the-room }, { op: fact, name: p3-spoke-privately-with-p4 }] }
     expect:
       verdict: UNKNOWN
       issues:
         - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }
-        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: it-rained }
+        - { code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p3-spoke-privately-with-p4 }
       absorbed: []
 
   # FALSE or UNKNOWN or TRUE is TRUE.
@@ -117,15 +117,15 @@ cases:
     proposition:
       op: or
       of:
-        - { op: fact, name: the-toast-was-sincere }
+        - { op: fact, name: p3-was-executed-on-day-1 }
         - { op: fact, name: p1-left-the-room }
         - { op: fact, name: p2-whispered-with-p5 }
     expect:
       verdict: "TRUE"
       absorbed: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
       rendering:
-        en: 'at least one of: the fact "the-toast-was-sincere" holds; the fact "p1-left-the-room" holds; the fact "p2-whispered-with-p5" holds'
-        zh: '以下至少一项成立：事实 "the-toast-was-sincere" 成立；事实 "p1-left-the-room" 成立；事实 "p2-whispered-with-p5" 成立'
+        en: 'at least one of: the fact "p3-was-executed-on-day-1" holds; the fact "p1-left-the-room" holds; the fact "p2-whispered-with-p5" holds'
+        zh: '以下至少一项成立：事实 "p3-was-executed-on-day-1" 成立；事实 "p1-left-the-room" 成立；事实 "p2-whispered-with-p5" 成立'
 
   # (TRUE and FALSE) or (not UNKNOWN): FALSE or UNKNOWN is UNKNOWN. Operands that are not atomic are
   # parenthesised (§7).
@@ -133,29 +133,29 @@ cases:
     proposition:
       op: or
       of:
-        - { op: and, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: the-toast-was-sincere }] }
+        - { op: and, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: p3-was-executed-on-day-1 }] }
         - { op: not, of: { op: fact, name: p1-left-the-room } }
     expect:
       verdict: UNKNOWN
       issues: [{ code: MISSING_EXTERNAL_FACT, kind: UNKNOWN, name: p1-left-the-room }]
       absorbed: []
       rendering:
-        en: 'at least one of: (the fact "p2-whispered-with-p5" holds and the fact "the-toast-was-sincere" holds); (not the fact "p1-left-the-room" holds)'
-        zh: '以下至少一项成立：(事实 "p2-whispered-with-p5" 成立 并且 事实 "the-toast-was-sincere" 成立)；(并非 事实 "p1-left-the-room" 成立)'
+        en: 'at least one of: (the fact "p2-whispered-with-p5" holds and the fact "p3-was-executed-on-day-1" holds); (not the fact "p1-left-the-room" holds)'
+        zh: '以下至少一项成立：(事实 "p2-whispered-with-p5" 成立 并且 事实 "p3-was-executed-on-day-1" 成立)；(并非 事实 "p1-left-the-room" 成立)'
 
   # (TRUE or FALSE) and (not FALSE): TRUE and TRUE.
   - name: or-inside-and
     proposition:
       op: and
       of:
-        - { op: or, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: the-toast-was-sincere }] }
-        - { op: not, of: { op: fact, name: the-toast-was-sincere } }
+        - { op: or, of: [{ op: fact, name: p2-whispered-with-p5 }, { op: fact, name: p3-was-executed-on-day-1 }] }
+        - { op: not, of: { op: fact, name: p3-was-executed-on-day-1 } }
     expect:
       verdict: "TRUE"
       absorbed: []
       rendering:
-        en: '(at least one of: the fact "p2-whispered-with-p5" holds; the fact "the-toast-was-sincere" holds) and (not the fact "the-toast-was-sincere" holds)'
-        zh: '(以下至少一项成立：事实 "p2-whispered-with-p5" 成立；事实 "the-toast-was-sincere" 成立) 并且 (并非 事实 "the-toast-was-sincere" 成立)'
+        en: '(at least one of: the fact "p2-whispered-with-p5" holds; the fact "p3-was-executed-on-day-1" holds) and (not the fact "p3-was-executed-on-day-1" holds)'
+        zh: '(以下至少一项成立：事实 "p2-whispered-with-p5" 成立；事实 "p3-was-executed-on-day-1" 成立) 并且 (并非 事实 "p3-was-executed-on-day-1" 成立)'
 
   # The literal.
   - name: literal-true

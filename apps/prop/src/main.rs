@@ -5,7 +5,7 @@ use clocktower_mapper::{Checked, MapError, MapRequest, Mapper, check};
 use clocktower_prop::bench::{self, Split};
 use clocktower_prop::model::{self, ModelMapper};
 use clocktower_prop::world::World;
-use clocktower_prop::{explain, fixtures, label};
+use clocktower_prop::{explain, fixtures, label, ledger};
 use clocktower_propositions::{
     Language, Limits, PublicVocabulary, evaluate, parse, render_both, validate,
 };
@@ -28,11 +28,15 @@ cargo prop bench [dir] --mapper model [--model ID] [--effort LEVEL] [--split dev
     Score the model mapper (needs ANTHROPIC_API_KEY; each sentence is a paid
     request). Default split dev, whose items are its own examples, so that
     score is not evidence. The held-out split prints counts only.
+cargo prop ledger [--stamp <record.yaml>]
+    The status of each operator, section and context from the review records
+    under tests/proposition-reviews; --stamp records the digest of each file
+    a review names.
 cargo prop map <scenario.yaml | game.json> \"<sentence>\" [--lang zh] [--model ID] [--effort LEVEL]
     Map a sentence with the model, show every valid reading's rendering, and
     evaluate the one you confirm by its number.
 
-用法同上：eval 对一个命题求值并解释结果，对象是一个场景，或一局已记录的暗流涌动对局（含 config、setup 和 log 的存档，只读取其当前状态）（可加 --lang zh、--json）；check 按该场景或对局的词汇表校验命题并给出规范表述；fixtures 运行求值用例（默认 tests/propositions）；bench 在映射基准上为参考短语表映射器评分（默认 tests/mapping，dev 与 heldout 两部分都评；可加 --split dev|heldout 只评其一）；bench --mapper model 为模型映射器评分（可加 --model、--effort；需要 ANTHROPIC_API_KEY，每个句子是一次付费请求；默认只评 dev，其条目就是它的示例，因此该分数不算证据；heldout 只输出计数）；map 用模型映射一个句子，列出每个合法解读的规范表述，并对你按编号确认的那个求值（可加 --lang zh、--model、--effort）。";
+用法同上：eval 对一个命题求值并解释结果，对象是一个场景，或一局已记录的暗流涌动对局（含 config、setup 和 log 的存档，只读取其当前状态）（可加 --lang zh、--json）；check 按该场景或对局的词汇表校验命题并给出规范表述；fixtures 运行求值用例（默认 tests/propositions）；bench 在映射基准上为参考短语表映射器评分（默认 tests/mapping，dev 与 heldout 两部分都评；可加 --split dev|heldout 只评其一）；bench --mapper model 为模型映射器评分（可加 --model、--effort；需要 ANTHROPIC_API_KEY，每个句子是一次付费请求；默认只评 dev，其条目就是它的示例，因此该分数不算证据；heldout 只输出计数）；map 用模型映射一个句子，列出每个合法解读的规范表述，并对你按编号确认的那个求值（可加 --lang zh、--model、--effort）；ledger 根据 tests/proposition-reviews 下的审阅记录，列出每个运算符、章节和上下文的状态，加 --stamp <record.yaml> 则为该审阅记录所列的每个文件记下摘要。";
 
 fn flag(args: &mut Vec<String>, name: &str) -> bool {
     match args.iter().position(|arg| arg == name) {
@@ -399,6 +403,57 @@ fn map(mut args: Vec<String>) -> Result<bool, String> {
     }
 }
 
+/// The status of each operator, section and context from the review records
+/// (`testing.md`, "Review of the evaluation fixtures"), or `--stamp` a record.
+fn run_ledger(mut args: Vec<String>) -> Result<bool, String> {
+    let root = root();
+    if let Some(record) = option(&mut args, "--stamp") {
+        let path = PathBuf::from(&record);
+        let text = std::fs::read_to_string(&path).map_err(|error| format!("{record}: {error}"))?;
+        let stamped = ledger::stamp(&text, &root).map_err(|error| format!("{record}: {error}"))?;
+        std::fs::write(&path, stamped).map_err(|error| format!("{record}: {error}"))?;
+        println!("stamped {record}");
+        return Ok(true);
+    }
+    let run = fixtures::run_dir(&root.join("tests/propositions"), &Limits::default());
+    let reviews = match ledger::load_reviews(&root.join("tests/proposition-reviews")) {
+        Ok(reviews) => reviews,
+        Err(errors) => return Err(errors.join("\n")),
+    };
+    let errors = ledger::check(&reviews, &run, &root);
+    for error in run.errors.iter().chain(&errors) {
+        println!("ERROR {error}");
+    }
+    let lines = ledger::ledger(&reviews, &run, &root);
+    let width = lines
+        .iter()
+        .map(|line| line.subject.len())
+        .max()
+        .unwrap_or(0);
+    for line in &lines {
+        println!(
+            "{:width$}  {:10}  {:>3} cases  {}",
+            line.subject,
+            line.status.code(),
+            line.cases,
+            line.reviews.join(", ")
+        );
+    }
+    let count = |status: ledger::Status| lines.iter().filter(|line| line.status == status).count();
+    println!(
+        "{} subjects: {} verified, {} unreviewed, {} untested, {} stale, {} disputed; {} reviews, {} failed cases",
+        lines.len(),
+        count(ledger::Status::Verified),
+        count(ledger::Status::Unreviewed),
+        count(ledger::Status::Untested),
+        count(ledger::Status::Stale),
+        count(ledger::Status::Disputed),
+        reviews.len(),
+        run.failed().len()
+    );
+    Ok(errors.is_empty() && run.passed())
+}
+
 fn main() -> ExitCode {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let command = if args.is_empty() {
@@ -412,6 +467,7 @@ fn main() -> ExitCode {
         "fixtures" => run_fixtures(&args),
         "bench" => run_bench(args),
         "map" => map(args),
+        "ledger" => run_ledger(args),
         _ => Err(String::from(USAGE)),
     };
     match result {

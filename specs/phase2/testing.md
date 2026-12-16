@@ -16,7 +16,7 @@ The same separation as for rules, for the same reason: one reader who writes bot
 
 - The source of an evaluation fixture is `proposition-language.md`. Its author works each case by hand from that file and does not read `crates/propositions`, `crates/mapper` or `apps/prop`, and does not run them. Whoever implements the evaluator does not write its independent fixtures.
 - A fixture made by running the evaluator and copying what it printed is a regression case: `independent: false`.
-- A third reader reviews the fixtures against the specification, as the `rule-reviewer` does for a rule, before an operator is called verified. In version 0.1 no operator is: the fixtures gate the build as unreviewed independent evidence, and a per-operator status with a recorded reviewer is a later stage (`roadmap.md`).
+- A third reader reviews the fixtures against the specification, as the `rule-reviewer` does for a rule, before an operator is called verified. The review is recorded ("Review of the evaluation fixtures" below) and `cargo prop ledger` reads the status of each operator and section from the records; without a record, independent fixtures gate the build as unreviewed evidence.
 - When a fixture and the evaluator disagree, the specification decides which is wrong. An expectation is never edited to make a test pass. If the specification itself is unclear on the point, that is a finding against the specification, recorded and settled there first.
 
 ## Evaluation fixtures
@@ -140,6 +140,60 @@ Reported per split and per language, each as a count over the statements:
 A vocabulary file (`tests/mapping/vocabularies/<name>.yaml`) holds what a mapper may be given and nothing else: `players`, `script`, the display `names` of the script's characters in both languages, and the `facts` and `groups` the Storyteller has declared, each with a `name` and a bilingual `description`. Probe scenarios for it are the files of `tests/mapping/probes/<name>/`, each a scenario of `proposition-language.md` §8.1 over the same players and script.
 
 No target is set before a baseline is measured (`architecture.md` §9 of the baseline specification).
+
+## Review of the evaluation fixtures
+
+A reviewer reads fixtures against the documents they were worked from and says, for each subject the fixtures exercise, whether they demand what the specification demands. The reviewer is neither the implementer of the evaluator or the adapter nor the author of the fixtures reviewed, reads no implementation (`crates/propositions/src`, `crates/game-context/src`, `crates/mapper`, `apps/prop`) and runs nothing: whether the code is right is the fixtures' job, whether the fixtures are right is the reviewer's. The reviewer is a human or the `proposition-reviewer` agent (`.claude/agents/proposition-reviewer.md`), and the record says which.
+
+### The subjects
+
+| Subject | What it covers | Cases that bear on it |
+| --- | --- | --- |
+| `op.<name>`, one for each operator of §2.1 of `proposition-language.md` | That operator's fields, sort and meaning, and its rows in §5 | Read from the fixtures: every valid case whose tree uses the operator |
+| `section.2.2`, `section.2.3`, `section.4`, `section.5.1` to `section.5.7`, `section.6`, `section.7` | Basis; time; validation; each part of evaluation; the result; the rendering | The cases a review cites for it |
+| `context.tb` | `integration-contract.md` §7: what the Trouble Brewing context answers and refuses | The cases a review cites for it |
+
+### The record
+
+One file per review under `tests/proposition-reviews/`:
+
+```yaml
+id: review.<short-name>
+reviewer:
+  kind: agent              # agent or human
+  name: proposition-reviewer   # the agent, or the person
+date: 2026-12-15
+documents:                 # what the fixtures were read against
+  - { path: specs/phase2/proposition-language.md, fnv: null }
+files:                     # every fixture file read in full
+  - { path: tests/propositions/seats.yaml, fnv: null }
+findings:                  # only cases with something to say; may be empty
+  - case: <fixture id>/<case name>
+    kind: wrong            # wrong, unsupported, unclear-spec or weak
+    note: <the expectation and the passage that disagree>
+subjects:
+  - subject: op.seatDistance
+    verdict: agrees        # agrees, disagrees or insufficient
+    cases: [<fixture id>/<case name>, ...]
+    note: <what was traced, what is not covered>
+```
+
+- A finding is `wrong` when the specification demands something else, `unsupported` when nothing in the documents demands the expectation, `unclear-spec` when the documents do not settle it (a finding against the specification, settled there first), and `weak` when the case is right but does not test what its name says.
+- `agrees` means: every case listed was traced to the passage that requires it and nothing the passage requires of the subject in those situations is missing. `disagrees` means some case contradicts the passage; `insufficient` means the cases do not cover the subject's rows in §5. A reviewer lists only cases they traced.
+- The reviewer writes `fnv: null`. Before the record is committed, `cargo prop ledger --stamp <record>` replaces each with the FNV-1a 64 digest of the file's bytes as it stands, so that the record names what was read. Whoever stamps does so before changing any file the record names.
+- A record is never edited after it is stamped, except to be withdrawn by deleting it. A later review is a new record.
+
+### The status
+
+`cargo prop ledger` prints one line for each subject:
+
+- `UNTESTED`: no valid independent case bears on it. For a section or the context, no review cites a case for it.
+- `UNREVIEWED`: independent cases bear on it and no review agrees.
+- `VERIFIED`: a review agrees and cites at least one case, every case it cites exists, is independent and passes, and no file or document the review names has changed since it was stamped.
+- `STALE`: a review agreed, and a file or document it names has changed since. A changed file is read again, by a new review.
+- `DISPUTED`: a review disagrees, or has a `wrong` or `unsupported` finding on a case that bears on the subject. A dispute outranks agreement: it is settled by correcting the fixture or the specification (never the expectation alone, to make the evaluator pass) and reviewing again.
+
+Only a stamped review whose files and documents have not changed since counts for `VERIFIED` or `DISPUTED`; an unstamped one counts for nothing. The build checks that every record is well formed: each subject exists, each case it names exists, it is stamped, and its reviewer kind is `agent` or `human`. The status itself does not gate the build; it says how far the evidence has been checked.
 
 ## What gates the build
 

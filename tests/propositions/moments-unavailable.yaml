@@ -9,11 +9,9 @@ provenance:
     Worked by hand from specs/phase2/proposition-language.md as amended at commit 07ac0df (and with the
     later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
     implementation. Sections: §5.2 (AMBIGUOUS_MOMENT, HISTORY_UNAVAILABLE, MOMENT_NOT_REACHED), §5.4, §5.6,
-    §6, §8.1 (historyComplete: false; several moments with one mark; the order of the tests for entry S).
-assumptions:
-  - >-
-    A resolved { entry: S } is recorded in the result's moments (§6); only the moments expectation of entry-
-    is-exact-where-dawn-is-ambiguous rests on it.
+    §6 (moments: "each at other than now that was resolved, an entry included"), §8.1 (historyComplete:
+    false; several moments with one mark; the order of the tests for entry S).
+assumptions: []
 scenario:
   game: mock-moments-unavailable
   stateVersion: 30

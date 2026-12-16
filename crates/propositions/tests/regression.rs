@@ -203,3 +203,34 @@ fn a_scenario_that_contradicts_itself_is_refused() {
     scenario.state_version = 5;
     assert!(scenario.check().is_err());
 }
+
+/// §5.7: an `in` is the membership of that one player. Found by the fixture
+/// `prop.membership-aggregates-and-kinds/in-unknown-beside-another-unknown-membership`:
+/// the filter under an `in` was evaluated for every player, and what it
+/// settled for another player came back as absorbed.
+#[test]
+fn an_in_takes_nothing_from_another_players_membership() {
+    let context = scenario();
+    let where_ = json!({ "op": "and", "of": [
+        { "op": "alive", "player": { "op": "var", "name": "x" }, "basis": "actual", "at": "now" },
+        { "op": "compare", "cmp": "eq", "left": { "op": "var", "name": "x" }, "right": { "op": "player", "id": "p1" } }
+    ] });
+    let set = json!({ "op": "filter", "var": "x", "in": { "op": "allPlayers" }, "where": where_ });
+    let asked = read(json!({ "op": "in", "player": { "op": "player", "id": "p1" }, "set": set }));
+    let result =
+        evaluate(&context as &dyn SemanticContext, &asked, &Limits::default()).expect("valid");
+    assert_eq!(result.verdict, Verdict::True);
+    assert!(result.absorbed.is_empty(), "{:?}", result.absorbed);
+    // The same filter under a count is evaluated for everyone: p3's unknown
+    // life is settled by the other conjunct and absorbed.
+    let counted = read(json!({ "op": "compare", "cmp": "eq",
+        "left": { "op": "count", "of": set }, "right": { "op": "int", "value": 1 } }));
+    let result = evaluate(
+        &context as &dyn SemanticContext,
+        &counted,
+        &Limits::default(),
+    )
+    .expect("valid");
+    assert_eq!(result.verdict, Verdict::True);
+    assert_eq!(result.absorbed.len(), 1, "{:?}", result.absorbed);
+}

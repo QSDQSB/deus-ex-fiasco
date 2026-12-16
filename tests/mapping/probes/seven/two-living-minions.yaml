@@ -2,7 +2,7 @@
 # Two Minions, both alive, and a living Demon; both Outsiders dead.
 # A death in every interval: Gus executed on day 1, Dev in night 2, Ann executed on day 2, Fay during day 3.
 # So "alive at dawn 2" and "alive at dusk 3" pick different players, and dawn 3 differs from now.
-# Everyone thinks they are what they are. Both facts supplied, both groups complete.
+# Everyone thinks they are what they are. Both facts supplied; no group, since the vocabulary declares none.
 # A made-up world: it follows no rule of the game. Every moment mark an accepted proposition of this
 # vocabulary can name is present: dusk and dawn of nights and days 1 to 3.
 game: probe-seven-1
@@ -97,6 +97,4 @@ moments:
 facts:
   p2-p5-private-chat-day-1: { value: true, source: "Storyteller, day 1" }
   fay-left-room-night-1: { value: false, source: "Storyteller, day 1" }
-groups:
-  wearing-hats: { members: [p1, p7], complete: true, source: "Storyteller, day 1" }
-  first-time-players: { members: [p3, p4], complete: true, source: "Storyteller, day 1" }
+groups: {}
