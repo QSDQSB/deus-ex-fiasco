@@ -7,14 +7,10 @@ provenance:
     later rewording of the perceived basis in the Chinese rendering, §7), without reading or running any
     implementation. And testing.md (the raw form of a case). Sections: §1, §2.2, §4 (the diagnostics of
     "Reading the JSON"; a proposition that cannot be read reports only that; JSON nested more than 128
-    deep), §10 (reserved ops).
-assumptions:
-  - >-
-    The fields a reserved op would take are not defined (§10 lists names only). The reserved-op cases assume
-    the op is recognised by its name and refused whatever fields accompany it.
-  - >-
-    Every case here is given as raw text, since each is refused when reading (testing.md: "text that is not
-    valid JSON for the language").
+    deep), §10 (reserved ops: "these op names are recognised and refused with UNSUPPORTED_CONSTRUCT", by
+    name, whatever fields accompany them). Every case is given as raw text (testing.md), since each is
+    refused when reading.
+assumptions: []
 scenario:
   game: mock-validation-reading
   stateVersion: 5
@@ -107,3 +103,59 @@ cases:
   - name: perceived-alignment
     raw: '{"op": "compare", "cmp": "eq", "left": {"op": "alignmentOf", "player": {"op": "player", "id": "p1"}, "basis": "perceived", "at": "now"}, "right": {"op": "alignment", "value": "Good"}}'
     expect: { invalid: [UNSUPPORTED_CONSTRUCT] }
+
+  # §2.3: an entry S that is not a non-negative integer is not a tree of the language (MALFORMED). Negative.
+  - name: entry-negative
+    raw: '{"op": "alive", "player": {"op": "player", "id": "p1"}, "basis": "actual", "at": {"entry": -1}}'
+    expect: { invalid: [MALFORMED] }
+
+  # A fractional entry (§2.3).
+  - name: entry-fractional
+    raw: '{"op": "alive", "player": {"op": "player", "id": "p1"}, "basis": "actual", "at": {"entry": 1.5}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An entry written as a string (§2.3), on a lookup that takes an at.
+  - name: entry-a-string
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "characterOf", "player": {"op": "player", "id": "p1"}, "basis": "actual", "at": {"entry": "3"}}, "right": {"op": "character", "id": "baker"}}'
+    expect: { invalid: [MALFORMED] }
+
+  # §4: a field value outside the ones listed: an unknown cmp.
+  - name: unknown-cmp
+    raw: '{"op": "compare", "cmp": "equals", "left": {"op": "int", "value": 1}, "right": {"op": "int", "value": 1}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown fn. pow is not add, sub, mul or mod.
+  - name: unknown-fn
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "arith", "fn": "pow", "left": {"op": "int", "value": 2}, "right": {"op": "int", "value": 3}}, "right": {"op": "int", "value": 8}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown basis: believed is none of actual, perceived or registered (§2.2).
+  - name: unknown-basis
+    raw: '{"op": "compare", "cmp": "eq", "left": {"op": "characterOf", "player": {"op": "player", "id": "p1"}, "basis": "believed", "at": "now"}, "right": {"op": "character", "id": "baker"}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown basis for alive, which takes actual or apparent only (§2.2): perceived is not one of them.
+  # Unlike perceived on alignmentOf, nothing makes this UNSUPPORTED_CONSTRUCT (§4).
+  - name: perceived-basis-on-alive
+    raw: '{"op": "alive", "player": {"op": "player", "id": "p1"}, "basis": "perceived", "at": "now"}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown form of at: an object whose key is none of dawn, dusk, entry (§2.3).
+  - name: unknown-form-of-at-object
+    raw: '{"op": "alive", "player": {"op": "player", "id": "p1"}, "basis": "actual", "at": {"noon": 1}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An unknown form of at: a string other than now.
+  - name: unknown-form-of-at-string
+    raw: '{"op": "alive", "player": {"op": "player", "id": "p1"}, "basis": "actual", "at": "today"}'
+    expect: { invalid: [MALFORMED] }
+
+  # An integer one above the 64-bit range (2^63) (§2: Int is a 64-bit signed integer; §4).
+  - name: integer-above-the-64-bit-range
+    raw: '{"op": "compare", "cmp": "gt", "left": {"op": "int", "value": 9223372036854775808}, "right": {"op": "int", "value": 0}}'
+    expect: { invalid: [MALFORMED] }
+
+  # An integer one below the 64-bit range (-2^63 - 1).
+  - name: integer-below-the-64-bit-range
+    raw: '{"op": "compare", "cmp": "lt", "left": {"op": "int", "value": -9223372036854775809}, "right": {"op": "int", "value": 0}}'
+    expect: { invalid: [MALFORMED] }

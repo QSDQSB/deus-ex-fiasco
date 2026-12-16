@@ -52,7 +52,7 @@ cases:
   # FALSE (where not evaluated); p4 member and Evil, TRUE; p3 and p5 are listed as neither in an incomplete
   # group, UNKNOWN membership, and are Good: UNKNOWN and FALSE is FALSE; p6 is UNKNOWN and Evil: UNKNOWN.
   # The or has a TRUE operand: TRUE. The three unknown memberships arose and are absorbed.
-  - name: a-hat-wearer-is-evil
+  - name: a-day-1-voter-is-evil
     proposition:
       op: exists
       var: x
@@ -75,7 +75,7 @@ cases:
   # Only p6 sits at seat 6, and p6's membership is unknown: UNKNOWN and TRUE is UNKNOWN. Every other operand
   # is FALSE (for p3 and p5, UNKNOWN and FALSE). The or is UNKNOWN and rests on p6's membership only; the
   # memberships of p3 and p5 are absorbed.
-  - name: a-hat-wearer-at-seat-6
+  - name: an-unlisted-day-1-voter-at-seat-6
     proposition:
       op: exists
       var: x
@@ -91,7 +91,7 @@ cases:
   # Only p2 sits at seat 2, and p2 is a known non-member. For everyone else the where is false, so each
   # operand is FALSE, the unknown memberships included: FALSE. An incomplete group does not by itself make
   # the answer unknown.
-  - name: a-hat-wearer-at-seat-2
+  - name: a-day-1-voter-at-seat-2-who-is-a-known-non-member
     proposition:
       op: exists
       var: x
@@ -106,7 +106,7 @@ cases:
 
   # forAll: for p1, not TRUE or (Good = Evil) is FALSE, which settles the and: FALSE. A known member refutes
   # it whatever the unlisted players are.
-  - name: every-hat-wearer-is-evil
+  - name: every-day-1-voter-is-evil
     proposition:
       op: forAll
       var: x
@@ -125,7 +125,7 @@ cases:
 
   # count needs every membership (§5.4); three are unknown: UNKNOWN with the three issues, each naming the
   # group and the player.
-  - name: hat-count-unknown
+  - name: count-of-day-1-voters-unknown
     proposition:
       op: compare
       cmp: eq
@@ -140,7 +140,7 @@ cases:
       absorbed: []
 
   # A complete group: every player not listed as a member is not a member (§5.5). Two members.
-  - name: bar-count-on-a-complete-group
+  - name: count-of-day-1-nominees-in-a-complete-group
     proposition:
       op: compare
       cmp: eq
@@ -160,7 +160,7 @@ cases:
   # The memberships of p3 and p6 are unknown too, and by §5.7 ("in: the membership of that player in the
   # set, and nothing else of the set") they are neither issues of the in nor absorbed by it: absorbed is
   # empty.
-  - name: p5-hat-unknown
+  - name: p5-voted-on-day-1-unknown
     proposition: { op: in, player: { op: player, id: p5 }, set: { op: group, name: voted-on-day-1 } }
     expect:
       verdict: UNKNOWN
@@ -169,7 +169,7 @@ cases:
 
   # p1 is a listed member: TRUE. The unknown memberships of p3, p5 and p6 are nothing of this in (§5.7):
   # absorbed is empty.
-  - name: p1-wears-a-hat
+  - name: p1-voted-on-day-1
     proposition: { op: in, player: { op: player, id: p1 }, set: { op: group, name: voted-on-day-1 } }
     expect:
       verdict: "TRUE"
@@ -232,7 +232,7 @@ cases:
   # filter membership is (in the group) and (Evil): p4 TRUE; p1 FALSE; p2 FALSE; p3 and p5 UNKNOWN and
   # FALSE, FALSE; p6 UNKNOWN and TRUE, UNKNOWN. count is UNKNOWN on p6's membership; those of p3 and p5 are
   # absorbed.
-  - name: count-of-evil-hat-wearers
+  - name: count-of-evil-day-1-voters
     proposition:
       op: compare
       cmp: eq
@@ -257,7 +257,7 @@ cases:
 
   # With "and seat <= 4" added, p6 (seat 6) is UNKNOWN and (TRUE and FALSE), FALSE. The only member is p4:
   # the count is 1 and every unknown membership is absorbed.
-  - name: count-of-evil-hat-wearers-in-seats-up-to-4
+  - name: count-of-evil-day-1-voters-in-seats-up-to-4
     proposition:
       op: compare
       cmp: eq

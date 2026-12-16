@@ -1,0 +1,460 @@
+# Every template of proposition-language.md §7 in one file, in English and Chinese. Each case is also
+# evaluated, so that it is a valid proposition of the scenario; the verdicts are simple on purpose.
+#
+# Six players at seats 1 to 6. Night 1 began at entry 3 (dusk 1), day 1 at entry 6 (dawn 1); now is entry 10.
+#
+#   p1  baker   Townsfolk  Good  alive throughout
+#   p2  hermit  Outsider   Good  alive throughout; thinks they are the baker
+#   p3  thug    Minion     Evil  alive throughout; registers as the baker, Townsfolk and Good for oracle-n1
+#   p4  fiend   Demon      Evil  alive throughout
+#   p5  smith   Townsfolk  Good  alive throughout
+#   p6  smith   Townsfolk  Good  alive at dusk 1; dead at dawn 1 and now, and apparently dead now
+#
+# The fact "p1-nominated-p4" is true. The group "nominated-on-day-1" is complete with the one member p4.
+
+id: prop.renderings
+title: 'The canonical rendering of every template, in both languages'
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand from specs/phase2/proposition-language.md, without reading or running any
+    implementation. The renderings follow §7 alone: the op table, the basis table, the at table, the rule
+    that an operand is wrapped in ( and ) unless it is a literal (bool, int, player, character,
+    characterType, alignment), var, allPlayers, players, group or fact, and the empty players list. The
+    cases together render every op of §2.1, every comparison and arithmetic function, the bases actual,
+    perceived and registered for characterOf and typeOf, actual and registered for alignmentOf, actual and
+    apparent for alive, all four character types, both alignments, and the four forms of at. The verdicts
+    follow §5 and §8.1 (moments resolved by their marks and seq); moments are listed as §6 asks, every at
+    other than now. The case the-example-of-section-7 is the example of §7 itself.
+assumptions: []
+scenario:
+  game: mock-renderings
+  stateVersion: 11
+  historyComplete: true
+  script:
+    id: mock
+    characters: { baker: Townsfolk, smith: Townsfolk, hermit: Outsider, thug: Minion, fiend: Demon }
+  players:
+    - { id: p1, seat: 1, name: Ann }
+    - { id: p2, seat: 2, name: Bo }
+    - { id: p3, seat: 3, name: Cy }
+    - { id: p4, seat: 4, name: Di }
+    - { id: p5, seat: 5, name: Ed }
+    - { id: p6, seat: 6, name: Flo }
+  moments:
+    - seq: 3
+      marks: [{ dusk: 1 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: hermit, alignment: Good, alive: true, perceivedCharacter: baker }
+        p3: { character: thug, alignment: Evil, alive: true }
+        p4: { character: fiend, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: true }
+        p6: { character: smith, alignment: Good, alive: true }
+    - seq: 6
+      marks: [{ dawn: 1 }]
+      players:
+        p1: { character: baker, alignment: Good, alive: true }
+        p2: { character: hermit, alignment: Good, alive: true, perceivedCharacter: baker }
+        p3: { character: thug, alignment: Evil, alive: true }
+        p4: { character: fiend, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: true }
+        p6: { character: smith, alignment: Good, alive: false }
+    - seq: 10
+      players:
+        p1: { character: baker, alignment: Good, alive: true, apparentlyAlive: true }
+        p2: { character: hermit, alignment: Good, alive: true, perceivedCharacter: baker }
+        p3: { character: thug, alignment: Evil, alive: true }
+        p4: { character: fiend, alignment: Evil, alive: true }
+        p5: { character: smith, alignment: Good, alive: true }
+        p6: { character: smith, alignment: Good, alive: false, apparentlyAlive: false }
+  determinations:
+    - id: oracle-n1
+      label: { en: 'The oracle, night 1', zh: '神谕，第 1 夜' }
+      registers:
+        p3: { character: { decided: baker }, type: { decided: Townsfolk }, alignment: { decided: Good } }
+  facts:
+    p1-nominated-p4: { value: true, source: 'Storyteller, day 1' }
+  groups:
+    nominated-on-day-1: { members: [p4], complete: true, source: 'Storyteller, day 1' }
+cases:
+
+  # The example of §7, verbatim. p3 is the thug, a Minion: FALSE. characterType Demon.
+  - name: the-example-of-section-7
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: "FALSE"
+      absorbed: []
+      rendering:
+        en: '(the actual character type of player p3 now) = Demon'
+        zh: '(玩家 p3 当前的实际角色类型) = 恶魔'
+
+  # characterOf on basis actual, at now; the character literal; =. p4 is the fiend.
+  - name: actual-character-now
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p4 }, basis: actual, at: now }
+      right: { op: character, id: fiend }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the actual character of player p4 now) = the character fiend'
+        zh: '(玩家 p4 当前的实际角色) = 角色 fiend'
+
+  # characterOf on basis perceived, at dusk N. At entry 3 (dusk 1) p2 thinks they are the baker.
+  - name: perceived-character-at-dusk
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p2 }, basis: perceived, at: { dusk: 1 } }
+      right: { op: character, id: baker }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dusk: 1 }, entry: 3 }]
+      rendering:
+        en: '(the perceived character of player p2 at the dusk of night 1) = the character baker'
+        zh: '(玩家 p2 第 1 夜黄昏时的自己以为的角色) = 角色 baker'
+
+  # characterOf on basis registered: no at. oracle-n1 settled the baker for p3.
+  - name: registered-character
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: characterOf, player: { op: player, id: p3 }, basis: { registered: { for: oracle-n1 } } }
+      right: { op: character, id: baker }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the character player p3 registers as for "oracle-n1") = the character baker'
+        zh: '(玩家 p3 针对 "oracle-n1" 被当作的角色) = 角色 baker'
+
+  # typeOf on basis actual, at dawn N. At entry 6 (dawn 1) p4 is the fiend, a Demon.
+  - name: actual-type-at-dawn
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: typeOf, player: { op: player, id: p4 }, basis: actual, at: { dawn: 1 } }
+      right: { op: characterType, value: Demon }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dawn: 1 }, entry: 6 }]
+      rendering:
+        en: '(the actual character type of player p4 at the dawn of day 1) = Demon'
+        zh: '(玩家 p4 第 1 天黎明时的实际角色类型) = 恶魔'
+
+  # typeOf on basis perceived, at entry S; !=; Outsider. At entry 10 p2 thinks they are the baker, a
+  # Townsfolk, which is not Outsider.
+  - name: perceived-type-as-of-an-entry
+    proposition:
+      op: compare
+      cmp: ne
+      left: { op: typeOf, player: { op: player, id: p2 }, basis: perceived, at: { entry: 10 } }
+      right: { op: characterType, value: Outsider }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { entry: 10 }, entry: 10 }]
+      rendering:
+        en: '(the perceived character type of player p2 as of log entry 10) != Outsider'
+        zh: '(玩家 p2 截至日志条目 10 时的自己以为的角色类型) != 外来者'
+
+  # An and of three; typeOf on basis registered; Minion, Townsfolk and Outsider. p3 is a Minion and registers
+  # as a Townsfolk; p2 is an Outsider. Each conjunct is a compare, so each is wrapped.
+  - name: three-types-in-an-and-of-three
+    proposition:
+      op: and
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p3 }, basis: actual, at: now }
+          right: { op: characterType, value: Minion }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p3 }, basis: { registered: { for: oracle-n1 } } }
+          right: { op: characterType, value: Townsfolk }
+        - op: compare
+          cmp: eq
+          left: { op: typeOf, player: { op: player, id: p2 }, basis: actual, at: now }
+          right: { op: characterType, value: Outsider }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((the actual character type of player p3 now) = Minion) and ((the character type player p3 registers as for "oracle-n1") = Townsfolk) and ((the actual character type of player p2 now) = Outsider)'
+        zh: '((玩家 p3 当前的实际角色类型) = 爪牙) 并且 ((玩家 p3 针对 "oracle-n1" 被当作的角色类型) = 镇民) 并且 ((玩家 p2 当前的实际角色类型) = 外来者)'
+
+  # An or of three; alignmentOf on basis actual (at dawn N and at now) and registered; evil and good. p4 is
+  # Evil at dawn 1: TRUE. p1 is Good now: FALSE. p3 registers as Good: TRUE.
+  - name: alignments-in-an-or-of-three
+    proposition:
+      op: or
+      of:
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p4 }, basis: actual, at: { dawn: 1 } }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p1 }, basis: actual, at: now }
+          right: { op: alignment, value: Evil }
+        - op: compare
+          cmp: eq
+          left: { op: alignmentOf, player: { op: player, id: p3 }, basis: { registered: { for: oracle-n1 } } }
+          right: { op: alignment, value: Good }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dawn: 1 }, entry: 6 }]
+      rendering:
+        en: 'at least one of: ((the actual alignment of player p4 at the dawn of day 1) = evil); ((the actual alignment of player p1 now) = evil); ((the alignment player p3 registers as for "oracle-n1") = good)'
+        zh: '以下至少一项成立：((玩家 p4 第 1 天黎明时的实际阵营) = 邪恶)；((玩家 p1 当前的实际阵营) = 邪恶)；((玩家 p3 针对 "oracle-n1" 被当作的阵营) = 善良)'
+
+  # alive on basis actual at dusk N and on basis apparent at now; not. p6 was alive at dusk 1 (entry 3) and
+  # is apparently dead now: TRUE and (not FALSE), TRUE.
+  - name: actual-and-apparent-life
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p6 }, basis: actual, at: { dusk: 1 } }
+        - op: not
+          of: { op: alive, player: { op: player, id: p6 }, basis: apparent, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      moments: [{ at: { dusk: 1 }, entry: 3 }]
+      rendering:
+        en: '(player p6 is actually alive at the dusk of night 1) and (not (player p6 is apparently alive now))'
+        zh: '(玩家 p6 第 1 夜黄昏时实际存活) 并且 (并非 (玩家 p6 当前看似存活))'
+
+  # seatOf, seatDistance and <. p2 sits at seat 2; p1 and p4 are at positions 1 and 4 of six, distance
+  # min(3, 3) = 3 (§5.4). 2 < 3.
+  - name: seat-number-less-than-seat-distance
+    proposition:
+      op: compare
+      cmp: lt
+      left: { op: seatOf, player: { op: player, id: p2 } }
+      right: { op: seatDistance, a: { op: player, id: p1 }, b: { op: player, id: p4 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the seat number of player p2) < (the circular seat distance (every seat counted) between player p1 and player p4)'
+        zh: '(玩家 p2 的座位号) < (玩家 p1 与 玩家 p4 的环形座位距离（计入所有座位）)'
+
+  # arith add and <=. 1 + 2 = 3, and 3 <= 3.
+  - name: add-at-most
+    proposition:
+      op: compare
+      cmp: le
+      left: { op: arith, fn: add, left: { op: seatOf, player: { op: player, id: p1 } }, right: { op: int, value: 2 } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((the seat number of player p1) + 2) <= 3'
+        zh: '((玩家 p1 的座位号) + 2) <= 3'
+
+  # arith sub and >. 10 - 6 = 4, and 4 > 3.
+  - name: subtract-greater-than
+    proposition:
+      op: compare
+      cmp: gt
+      left: { op: arith, fn: sub, left: { op: int, value: 10 }, right: { op: seatOf, player: { op: player, id: p6 } } }
+      right: { op: int, value: 3 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(10 - (the seat number of player p6)) > 3'
+        zh: '(10 - (玩家 p6 的座位号)) > 3'
+
+  # arith mul and >=. 2 * 7 = 14, and 14 >= 14. Both languages are the same text: arith and compare render
+  # "the same" in Chinese, and every operand is an int.
+  - name: multiply-at-least
+    proposition:
+      op: compare
+      cmp: ge
+      left: { op: arith, fn: mul, left: { op: int, value: 2 }, right: { op: int, value: 7 } }
+      right: { op: int, value: 14 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(2 * 7) >= 14'
+        zh: '(2 * 7) >= 14'
+
+  # arith mod and =. 5 mod 2 = 1.
+  - name: modulo-equals
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: arith, fn: mod, left: { op: seatOf, player: { op: player, id: p5 } }, right: { op: int, value: 2 } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '((the seat number of player p5) mod 2) = 1'
+        zh: '((玩家 p5 的座位号) mod 2) = 1'
+
+  # count of a non-empty players list: the list is atomic, so it is not wrapped. Two players.
+  - name: count-of-a-players-list
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: players, ids: [p1, p2] } }
+      right: { op: int, value: 2 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of the players {p1, p2}) = 2'
+        zh: '(玩家 {p1、p2} 的人数) = 2'
+
+  # count of the empty players list: §7's own wording for it. 0.
+  - name: count-of-the-empty-players-list
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: count, of: { op: players, ids: [] } }
+      right: { op: int, value: 0 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of the players {}) = 0'
+        zh: '(玩家 {} 的人数) = 0'
+
+  # filter over allPlayers inside count: the filter is not atomic, so it is wrapped. Five are alive now.
+  - name: count-of-a-filter
+    proposition:
+      op: compare
+      cmp: eq
+      left:
+        op: count
+        of:
+          op: filter
+          var: x
+          in: { op: allPlayers }
+          where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      right: { op: int, value: 5 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the number of (the players x among all players such that (x is actually alive now))) = 5'
+        zh: '((所有玩家 中满足 (x 当前实际存活) 的玩家 x) 的人数) = 5'
+
+  # in and group: the group is atomic. p4 is the one member of the complete group.
+  - name: in-a-group
+    proposition: { op: in, player: { op: player, id: p4 }, set: { op: group, name: nominated-on-day-1 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'player p4 is among the group "nominated-on-day-1"'
+        zh: '玩家 p4 属于 玩家组 "nominated-on-day-1"'
+
+  # exists over a players list; the var is atomic. p3 is Evil.
+  - name: exists-over-a-players-list
+    proposition:
+      op: exists
+      var: x
+      in: { op: players, ids: [p3, p4] }
+      where:
+        op: compare
+        cmp: eq
+        left: { op: alignmentOf, player: { op: var, name: x }, basis: actual, at: now }
+        right: { op: alignment, value: Evil }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'at least one player x among the players {p3, p4} satisfies ((the actual alignment of x now) = evil)'
+        zh: '玩家 {p3、p4} 中至少有一名玩家 x 满足 ((x 当前的实际阵营) = 邪恶)'
+
+  # forAll over all players. Every seat number is at least 1.
+  - name: for-all-players
+    proposition:
+      op: forAll
+      var: x
+      in: { op: allPlayers }
+      where: { op: compare, cmp: ge, left: { op: seatOf, player: { op: var, name: x } }, right: { op: int, value: 1 } }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'every player x among all players satisfies ((the seat number of x) >= 1)'
+        zh: '所有玩家 中每一名玩家 x 都满足 ((x 的座位号) >= 1)'
+
+  # min over all players of the seat number: 1.
+  - name: minimum-seat
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: min, var: x, in: { op: allPlayers }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 1 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the minimum over players x among all players of (the seat number of x)) = 1'
+        zh: '(对 所有玩家 中的玩家 x，(x 的座位号) 的最小值) = 1'
+
+  # max over a players list of the seat number: p2 and p5, so 5.
+  - name: maximum-seat
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: max, var: x, in: { op: players, ids: [p2, p5] }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 5 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the maximum over players x among the players {p2, p5} of (the seat number of x)) = 5'
+        zh: '(对 玩家 {p2、p5} 中的玩家 x，(x 的座位号) 的最大值) = 5'
+
+  # sum over all players of the seat number: 1 + 2 + 3 + 4 + 5 + 6 = 21.
+  - name: sum-of-seats
+    proposition:
+      op: compare
+      cmp: eq
+      left: { op: sum, var: x, in: { op: allPlayers }, of: { op: seatOf, player: { op: var, name: x } } }
+      right: { op: int, value: 21 }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: '(the sum over players x among all players of (the seat number of x)) = 21'
+        zh: '(对 所有玩家 中的玩家 x，(x 的座位号) 之和) = 21'
+
+  # bool false and fact in an or of two: both atomic. FALSE or TRUE is TRUE.
+  - name: false-or-a-fact
+    proposition: { op: or, of: [{ op: bool, value: false }, { op: fact, name: p1-nominated-p4 }] }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'at least one of: false; the fact "p1-nominated-p4" holds'
+        zh: '以下至少一项成立：假；事实 "p1-nominated-p4" 成立'
+
+  # bool true beside a not: true is atomic, the not is wrapped. TRUE and TRUE.
+  - name: true-and-not-false
+    proposition: { op: and, of: [{ op: bool, value: true }, { op: not, of: { op: bool, value: false } }] }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'true and (not false)'
+        zh: '真 并且 (并非 假)'

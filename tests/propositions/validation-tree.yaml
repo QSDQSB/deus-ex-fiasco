@@ -913,3 +913,129 @@ cases:
         - { op: bool, value: true }
         - { op: bool, value: true }
     expect: { invalid: [TOO_LARGE] }
+
+  # §4: a binder's variable is in scope in its where or of, not in its own in. The x inside the filter is in
+  # the in of the exists that binds x, so it has no enclosing binder of that name.
+  - name: variable-used-in-its-own-binders-in
+    proposition:
+      op: exists
+      var: x
+      in:
+        op: filter
+        var: y
+        in: { op: allPlayers }
+        where: { op: compare, cmp: eq, left: { op: var, name: y }, right: { op: var, name: x } }
+      where: { op: bool, value: true }
+    expect: { invalid: [UNBOUND_VARIABLE] }
+
+  # Its valid neighbour: a filter that binds x in the in of an exists binding x. x is not in scope in that in
+  # (§4), so the filter does not reuse a name in scope and nothing is shadowed (§2). Everyone is alive at
+  # entry 4: the filter is every player, and p1 is a witness.
+  - name: same-name-bound-in-a-binders-own-in
+    proposition:
+      op: exists
+      var: x
+      in:
+        op: filter
+        var: x
+        in: { op: allPlayers }
+        where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+      where: { op: alive, player: { op: var, name: x }, basis: actual, at: now }
+    expect:
+      verdict: "TRUE"
+      absorbed: []
+      rendering:
+        en: 'at least one player x among (the players x among all players such that (x is actually alive now)) satisfies (x is actually alive now)'
+        zh: '(所有玩家 中满足 (x 当前实际存活) 的玩家 x) 中至少有一名玩家 x 满足 (x 当前实际存活)'
+
+  # §4: diagnostics are reported together up to 64 of them. Seventy operands each name the unknown player p9:
+  # seventy UNKNOWN_PLAYER diagnostics, more than the cap. The format asserts the codes as a set, so the
+  # cap itself is not observable here; the case shows that a proposition beyond the cap is still refused
+  # with that code. 141 nodes, depth 3, cost 141: within the other limits.
+  - name: more-diagnostics-than-the-cap
+    proposition:
+      op: and
+      of:
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+        - { op: alive, player: { op: player, id: p9 }, basis: actual, at: now }
+    expect: { invalid: [UNKNOWN_PLAYER] }
+
+  # §4: TOO_DEEP is reported once, at the first node beyond the limit of 24. Two operands of an and, each 29
+  # not around true: depth 31 on both sides, fourteen nodes beyond the limit. The format asserts the codes
+  # as a set, so "once" is not observable; the case shows that many nodes beyond the limit give TOO_DEEP and
+  # nothing else (no other limit is reached: 61 nodes, no binder).
+  - name: two-branches-beyond-the-depth-limit
+    proposition:
+      op: and
+      of:
+        - { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: bool, value: true } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+        - { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: not, of: { op: bool, value: true } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+    expect: { invalid: [TOO_DEEP] }

@@ -38,9 +38,6 @@ assumptions:
   - >-
     A character is named in a proposition by the ruleset's own id, as the recording writes it (drunk,
     washerwoman, saint, baron, soldier, imp).
-  - >-
-    The present is the moment after entry 3 although that entry is a pending decision and not an event:
-    §7 defines the present by the last entry of the log, whatever its kind.
 game: recordings/five-first-night.json
 cases:
 
