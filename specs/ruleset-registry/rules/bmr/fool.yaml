@@ -1,0 +1,190 @@
+# The Fool (Bad Moon Rising). Registry only (D-arch-bmr-ruleset): no
+# vocabulary yet; it comes with the bmr-foundation item. Kept apart (D52): what
+# would kill the Fool (an attack, an execution, any other cause), which is still
+# recorded; the death that does not happen; the execution, which stands though
+# the Fool lives, and its announcement; and the ability being spent, which is
+# not the Fool losing their character. The Fool's ability is always on and has
+# no choice and no place in the night order (script-tool-nightsheet has no Fool
+# entry).
+#
+# Interactions registered here, as assigned: Innkeeper x Fool
+# (BMR-FOOL-PROTECTED-KEEPS-ABILITY, BMR-FOOL-INNKEEPER-DRUNK-EXECUTED-DIES).
+# Named as text only, registered elsewhere or not yet: Pukka x Fool (the Pukka's
+# row); the Assassin's kill, the Tea Lady, Pacifist, Devil's Advocate and
+# Sailor; the Professor's resurrection, which gives a dead Fool their ability
+# back (en-wiki-professor, Summary, third bullet; en-wiki-glossary,
+# Resurrected).
+#
+# Not registered: when the NO ABILITY reminder is removed (zh-wiki-fool,
+# 提示标记, "移除时机：弄臣死亡或离场时", Chinese only), Grimoire housekeeping
+# with no effect in play, since a dead Fool has no ability anyway
+# (GEN-DEATH-LOSES-ABILITY) and a resurrected one regains it under the
+# Professor's rule; the Virgin interaction in en-inferred-virgin (a Fool who
+# nominates the Virgin is executed and lives), whose Virgin is not on this
+# script; the Tips & Tricks and Bluffing sections, which are advice.
+
+- id: BMR-FOOL-FIRST-DEATH-PREVENTED
+  ruleset: bmr
+  title: The first time the Fool would die, for any reason, they remain alive
+  source:
+    ref: en-wiki-fool
+    locator: Summary, first bullet
+    quote: "The first time the Fool dies for any reason, the Fool remains alive. They don't learn that their ability saved their life."
+  sourceZh:
+    ref: zh-wiki-fool
+    locator: 角色简介, first bullet
+    quote: "弄臣首次因任何理由死亡时，他依然存活。弄臣不会得知是他自己的能力救了自己的命。"
+  timing: >-
+    Whenever the Fool would die, by any cause, while the Fool has their
+    ability: alive, sober and healthy (BMR-FOOL-MALFUNCTION), not yet spent
+    (BMR-FOOL-SPENT), and not protected from that death by another ability
+    (BMR-FOOL-PROTECTED-KEEPS-ABILITY). en-wiki-fool, How to Run: "If the Fool
+    would die, they remain alive." (zh-wiki-fool, 运作方式, "如果弄臣将要死亡，他依然存活。")
+  required:
+    - What would have killed the Fool (a Demon's attack, an execution, any other cause) is still recorded as what it was.
+    - The Fool does not die; no death is committed for the Fool.
+    - The ability is spent at once (BMR-FOOL-SPENT).
+    - No other player dies in the Fool's place; a night on which the Demon's attack on the Fool is the only would-be death has no death (en-wiki-fool, Examples, second example, "The Demon attacks the Fool, who remains alive. Nobody dies that night."; zh-wiki-fool, 范例, second example, "恶魔攻击了弄臣，但他依然存活。当晚无人死亡。").
+  forbidden:
+    - A death for the Fool the first time they would die while they have their ability.
+    - Telling the Fool, or any player, that the Fool's ability saved them.
+    - Announcing the Fool as dead.
+    - Using the ability when the Fool would not actually die (en-wiki-fool, Summary, second bullet, "Only the time that the Fool would actually for realsy bona fide be dead does the Fool's ability trigger."; zh-wiki-fool, 角色简介, second bullet, "只有当弄臣将要真正的死去时，他的能力才会触发。").
+  interactions:
+    - An exception to the general rule that a player who dies becomes dead (GEN-DEATH-DIES), and to the Demon's kill.
+    - An execution of the Fool is BMR-FOOL-EXECUTED-REMAINS-ALIVE.
+    - The Assassin's kill bypasses the Fool's ability (en-wiki-assassin, Examples, "Even though the Fool still has their ability, the Fool dies and stays dead."); that is the Assassin's rule, not registered here.
+    - Pukka x Fool is registered in the Pukka's row.
+  status: UNIMPLEMENTED
+
+- id: BMR-FOOL-EXECUTED-REMAINS-ALIVE
+  ruleset: bmr
+  title: An executed Fool who has their ability is executed but remains alive, and the Storyteller says so without saying why
+  source:
+    ref: en-wiki-fool
+    locator: How to Run, first paragraph
+    quote: "If the Fool was executed, declare that the player was executed but remains alive. (''Do not say why.'')"
+  sourceZh:
+    ref: zh-wiki-fool
+    locator: 运作方式, first paragraph
+    quote: "如果弄臣被处决，宣布该玩家被处决但依然存活。（不要说明原因。）"
+  timing: >-
+    At an execution of the Fool while the Fool has their ability, the first
+    time they would die (BMR-FOOL-FIRST-DEATH-PREVENTED).
+  required:
+    - The execution stands as the day's execution (GEN-EXEC-NOT-DEATH) and the day ends as after any execution (GEN-EXEC-ENDS-DAY).
+    - No death is committed for the Fool.
+    - The announcement names the player as executed and not dead (GEN-EXEC-ANNOUNCED).
+    - The ability is spent (BMR-FOOL-SPENT).
+  forbidden:
+    - The announcement saying why the player did not die, or naming the Fool's character.
+    - Undoing or not counting the execution because the Fool did not die.
+  interactions:
+    - A Fool executed a second time dies (en-wiki-fool, Examples, first example, "On the first day, the Fool is executed but remains alive. On the fourth day, the Fool is executed again. This time, they die."; zh-wiki-fool, 范例, first example); see BMR-FOOL-SPENT.
+  status: UNIMPLEMENTED
+
+- id: BMR-FOOL-SPENT
+  ruleset: bmr
+  title: Once the Fool's ability has saved them, the Fool has no ability, and the next time they would die they die
+  source:
+    ref: en-wiki-fool
+    locator: How to Run, second paragraph
+    quote: "Either way, '''the Fool loses their ability'''—mark them with the '''NO ABILITY''' reminder."
+  sourceZh:
+    ref: zh-wiki-fool
+    locator: 运作方式, second paragraph
+    quote: "无论哪种情况，弄臣都失去自己的能力——将“失去能力”提示标记放置到弄臣的角色标记旁。"
+  timing: >-
+    At once, when the Fool's ability keeps them alive, whether the cause was an
+    execution or anything else (BMR-FOOL-FIRST-DEATH-PREVENTED,
+    BMR-FOOL-EXECUTED-REMAINS-ALIVE). zh-wiki-fool, 提示标记, 失去能力,
+    放置时机: "当弄臣的能力触发时。"
+  required:
+    - The ability being spent is recorded as its own fact, and the Fool's character is still the Fool.
+    - Any later time the Fool would die, they die as any player would, including later the same night or day.
+    - 'The examples: executed again, the Fool dies (en-wiki-fool, Examples, first example); having survived the Demon''s attack, the Fool executed the next day dies (Examples, second example, "The next day, the Fool is executed by the {{Traveler|Judge}} and dies."; zh-wiki-fool, 范例, second example, "在下一个白天，弄臣被法官处决并且死亡。").'
+  forbidden:
+    - The ability saving the Fool a second time.
+    - Treating the spent ability as the Fool's death or as a change of character.
+  interactions:
+    - A resurrected Fool regains the ability (en-wiki-professor, Summary, third bullet, "The resurrected player regains their ability, even a \"once per game\" ability they used already."; en-wiki-glossary, Resurrected); that is the Professor's rule, not registered here.
+  status: UNIMPLEMENTED
+
+- id: BMR-FOOL-MALFUNCTION
+  ruleset: bmr
+  title: A drunk or poisoned Fool who would die dies
+  source:
+    ref: en-wiki-fool
+    locator: How to Run, first paragraph
+    quote: "If the Fool would die, they remain alive. (''But they die if they are drunk or poisoned.'')"
+  sourceZh:
+    ref: zh-wiki-fool
+    locator: 运作方式, first paragraph
+    quote: "如果弄臣将要死亡，他依然存活。（但是如果此时醉酒或中毒就会死亡。）"
+  timing: >-
+    When the Fool would die while drunk or poisoned at that moment ("此时"),
+    and no other ability protects them from that death. zh-wiki-fool, 提示标记,
+    失去能力, 放置条件: "只有当弄臣没有受到其他免死效果保护，且自己未醉酒中毒的状况下，即将死亡且还未放置他的“失去能力”标记时，才能放置。"
+  required:
+    - The death happens as for any player (GEN-DRUNK-POISON-NO-ABILITY), and is its own event after its cause.
+    - This holds even though the Fool had not used their ability before (en-wiki-innkeeper, Examples, first example, "even though they hadn't used their ability yet").
+  forbidden:
+    - Applying BMR-FOOL-FIRST-DEATH-PREVENTED to a Fool who is drunk or poisoned at the moment they would die.
+    - Telling the Fool they are drunk or poisoned (GEN-DRUNK-POISON-NOT-TOLD).
+  interactions:
+    - An exception to BMR-FOOL-FIRST-DEATH-PREVENTED.
+    - Drunkenness from the Innkeeper is BMR-FOOL-INNKEEPER-DRUNK-EXECUTED-DIES; poisoning from the Pukka is the Pukka's row.
+  status: UNIMPLEMENTED
+
+- id: BMR-FOOL-PROTECTED-KEEPS-ABILITY
+  ruleset: bmr
+  title: A Fool whom another ability protects from death does not die and keeps their ability
+  source:
+    ref: en-wiki-fool
+    locator: Summary, second bullet
+    quote: "If another character's ability protects the Fool from death, the Fool does not use their ability. Only the time that the Fool would actually for realsy bona fide be dead does the Fool's ability trigger."
+  sourceZh:
+    ref: zh-wiki-fool
+    locator: 角色简介, second bullet
+    quote: "如果其他角色的能力保护弄臣免于死亡，弄臣不会使用掉自己的能力。只有当弄臣将要真正的死去时，他的能力才会触发。"
+  timing: >-
+    Whenever something would kill the Fool while another character's ability
+    protects the Fool from that death. The other protection applies first, so
+    the Fool does not would-die and the Fool's ability does not trigger.
+  required:
+    - The Fool does not die, by the other ability's protection.
+    - The Fool's ability is not used and stays unspent.
+    - 'Innkeeper x Fool: a Fool the Innkeeper protected that night, attacked by the Demon, remains alive and keeps their ability; after the Innkeeper has died, the Demon''s attack on the unprotected Fool uses the ability (en-wiki-fool, Examples, third example, "after the Tea Lady has died, the Demon attacks the Fool, who is now protected by the {{Good|Innkeeper}}. The Fool remains alive and keeps their ability. Later, after the {{Good|Innkeeper}} has died, the Demon attacks the Fool, who remains alive again but uses their ability, so next time they will die."; zh-wiki-fool, 范例, third example, "恶魔攻击了弄臣，但他被旅店老板保护。弄臣依然存活，且保留着自己的能力。之后，在旅店老板死亡后，恶魔攻击了弄臣，他依旧存活但使用了自己的能力").'
+    - This holds whether or not the Fool is drunk, since the protection is the other ability's; a Fool the Innkeeper both protects and makes drunk does not die that night (en-wiki-innkeeper, How to Run, "Mark the two chosen players with '''SAFE''' reminders. One of the chosen players becomes '''drunk''' [...] The players marked '''SAFE''' cannot die tonight.").
+  forbidden:
+    - Spending the Fool's ability on a death another ability prevented.
+  interactions:
+    - The Innkeeper protects only at night, not by day (en-wiki-innkeeper, Summary, second bullet, "The Innkeeper only protects players at night, not the day."); a Fool protected the night before and executed the next day is not protected by the Innkeeper, and BMR-FOOL-EXECUTED-REMAINS-ALIVE or BMR-FOOL-MALFUNCTION applies.
+    - A drunk or poisoned Innkeeper protects nobody (en-inferred-innkeeper, innkeeper.2, with zh-wiki-innkeeper, 提示标记, 不会死亡, "若此时旅店老板醉酒中毒，不放置该标记。"), so the Fool's own ability applies.
+    - The Tea Lady's protection is the same case (en-wiki-fool, Examples, third example, first half); the Tea Lady, the Pacifist and the Devil's Advocate are their own rows and not registered here.
+  status: UNIMPLEMENTED
+
+- id: BMR-FOOL-INNKEEPER-DRUNK-EXECUTED-DIES
+  ruleset: bmr
+  title: A Fool the Innkeeper made drunk, executed the next day, dies though they had not used their ability
+  source:
+    ref: en-wiki-innkeeper
+    locator: Examples, first example
+    quote: "The Innkeeper protects the {{Good|Fool}} and the {{Good|Chambermaid}}. The Storyteller chooses that the {{Good|Fool}} becomes drunk. Tomorrow, when the {{Good|Fool}} is executed, they die, even though they hadn't used their ability yet."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 范例, first example
+    quote: "[[旅店老板]]保护了[[弄臣]]和[[侍女]]。说书人选择让[[弄臣]]醉酒。明天，当[[弄臣]]被处决时，他会死亡，即使他还没有使用自己的能力。"
+  timing: >-
+    On the day after a night on which the Innkeeper chose the Fool and the
+    Storyteller chose the Fool as the drunk one, while that drunkenness lasts
+    (until dusk: en-wiki-innkeeper, How to Run, "At dusk, remove the
+    '''DRUNK''' reminder."; ruling on innkeeper.4).
+  required:
+    - The executed Fool dies (GEN-EXEC-KILLS); the Innkeeper's protection, which ended at dawn, does not cover the execution.
+    - The death is its own event after the execution, and the announcement says the player died.
+  forbidden:
+    - Applying BMR-FOOL-EXECUTED-REMAINS-ALIVE to the Fool while that drunkenness lasts.
+  interactions:
+    - A case of BMR-FOOL-MALFUNCTION. Which player the Innkeeper makes drunk is the Storyteller's choice under the Innkeeper's own rule.
+  status: UNIMPLEMENTED
