@@ -90,6 +90,9 @@ stages:
     exit:
       en: All their rules reviewed, and change locality checked (architecture.md §6).
       zh: 它们的全部规则已复核，并检查了改动的局部性（architecture.md §6）。
+    # 2026-12-17: change locality checked (specs/designs/2026-12-17-m1b-change-locality.md,
+    # D-proc-cross-character-edits); marked out-of-reach rules count as reviewed
+    # (D-proc-m1b-exit-out-of-reach). Open until TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK is reviewed.
     rows: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman, death-and-what-a-dead-player-can-and-cannot-do, executions-and-exile, nominations, drunkenness-and-poisoning, phases-of-a-day-and-a-night]
 
   - id: M1c

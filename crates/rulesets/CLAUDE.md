@@ -25,7 +25,19 @@ Rules for the real scripts live here, one module per script. Work in this order.
 
 ## Change should stay local
 
-Adding a character should touch its own module, the vocabulary, its registry entries and its fixtures. If it forces edits to another character, or to the kernel, stop and tell the user before making them: either a shared primitive is missing or the kernel contract is wrong, and both are design decisions. Extract a primitive only when a second tested character needs the same thing.
+Adding a character should touch its own code, the vocabulary, its registry entries and its fixtures. Trouble Brewing is one module (`tb.rs`), so locality is judged per function (D-proc-cross-character-edits). Four kinds of edit to another character's code need no stop:
+
+0. The shared dispatch sites every addition goes through: `apply`, `answer`, the night-order tables, and the `Event`, `Prompt` and `Answer` enums.
+1. Replacing an explicit `Step::Unsupported` that names the interaction you are adding. Keep the new code inside that branch, and cite the added rule's ids.
+2. A behaviour-free arm the no-wildcard lint forces into an exhaustive match, returning the same mismatch or refusal as its siblings.
+3. A pure extraction: the primitive computes exactly what the inline code computed, for every state, as the diff shows. Every existing fixture passing is required but is not the test. Widening a primitive to a new cause or case is not an extraction.
+
+Anything else stops before you make it:
+
+- **An outcome change**: any edit that alters what the engine commits, offers, refuses or asks on a path that did not end in `Step::Unsupported` before. A placeholder refusal is a committed outcome. A fixture expectation (gating or not), an `independent: false` case, an out-of-reach witness or a stop test you would have to change is evidence of one. It needs a recorded decision naming the rules, fixtures re-derived by a fixture author, and each rule whose outcome changes set back to `IMPLEMENTED_UNVERIFIED`.
+- **A kernel change** (engine, domain, runtime): tell the user before making it. Either a shared primitive is missing or the kernel contract is wrong, and the owner decides.
+
+List each cross-character site and its kind (0 to 3) in your commit message and report, so the coordinating session can check it against the diff. Extract a primitive only when a second tested character needs the same thing.
 
 ## The core is `no_std`
 
