@@ -1,0 +1,206 @@
+id: tb.drunk.self-shown-other-townsfolk-evil-stays-evil
+title: The Drunk who thinks they are the Ravenkeeper is made evil by override, killed by the Imp, chooses themself and is shown the Investigator; they think they are the Investigator, stay evil, and no ShowChange follows
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. Under
+    D-rule-drunk-shown-any-townsfolk (refining D101) and
+    D-rule-drunk-may-think-fortune-teller (the Ravenkeeper route keeps
+    offering the Fortune Teller), with D56, D75, D84 and the override
+    decisions D37, D38 and D93. The game of
+    tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes (six players,
+    3/1/1/1, D75): p1 the Drunk who thinks they are the Ravenkeeper, p2
+    Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp; nobody acts on
+    night 1. At the call for nominations of day 1 the Storyteller makes p1
+    evil by override, exactly as tb.override.alignment-changed-and-shown does
+    for its Drunk (AlignmentOverridden citing no rule; ShowChange of the
+    character p1 thinks they are, the Ravenkeeper, and Evil, then ChangeShown
+    citing GEN-ALIGN-LEARNS-CHANGE; the call for nominations asked again).
+    This is the one way in Trouble Brewing to have a Drunk whose alignment is
+    not the default good of a Townsfolk, which is what makes "alignment ...
+    unchanged" observable: an engine that set the Drunk's alignment from the
+    Townsfolk shown would pass the good Drunk's fixtures and fail here. Night
+    2: the Imp kills p1 (TB-IMP-KILLS; the Imp may choose any player), the
+    Storyteller takes the night-order place, and p1, woken as the Ravenkeeper
+    (TB-RAVENKEEPER-WHEN-DRUNK), chooses themself. TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK,
+    required, first line, has no condition on alignment: the options are
+    every Townsfolk of the script (en-wiki-script-tb, zh-wiki-script-tb, D84)
+    not another player's character, the Ravenkeeper included, which with the
+    Virgin, Mayor and Soldier held leaves Chef, Empath, Fortune Teller,
+    Investigator, Librarian, Monk, Ravenkeeper, Slayer, Undertaker and
+    Washerwoman. Its forbidden first line has no condition on alignment
+    either: a character that is not a Townsfolk is refused even though p1 is
+    now evil, so the Imp is refused (TB-DRUNK-BELIEF-SCOPE, forbidden,
+    "Telling the Drunk anything that would have them think they are not a
+    Townsfolk character"; en-inferred-drunk, drunk.3, they "must keep thinking
+    they are a character within the 'scope of belief' of their current
+    character", rendering zh-wiki-drunk, 规则细节, second bullet). The
+    Storyteller shows the Investigator, a Townsfolk no player has. Required:
+    CharacterOverridden from the Drunk to the Drunk with thinks investigator,
+    citing this rule; "Their character is still the Drunk, and their
+    alignment, life and poisoning are unchanged"; "The token shown is itself
+    the telling; no ShowChange follows it" (D-rule-drunk-shown-any-townsfolk);
+    forbidden, "Changing the Drunk's character, or any state other than what
+    they think they are, because they were shown another Townsfolk". So no
+    AlignmentOverridden, no ShowChange pending and no ChangeShown; p1 is still
+    the Drunk, Evil, Dead. A character token says nothing of alignment, so
+    showing a Townsfolk to an evil Drunk does not tell them their alignment
+    changed (drunk.3, "the Storyteller cannot deceive a Drunk whose alignment
+    has not changed by saying their alignment has changed" is not engaged).
+    Dawn announces p1's death; five remain alive with the Imp, so no win.
+assumptions:
+  - "The RavenkeeperLearns options are written in ascending order of character id, as in tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk. No source fixes their order; if the engine lists the same set in another order, this fixture fails on order alone and the set should be rechecked, not the order copied."
+  - "The options and refusals for an evil Drunk are the same as for a good one. The entry states no condition on alignment, and no pinned passage gives one; a reviewer should check that this reading is right, since it is the point of the fixture that alignment changes nothing here."
+  - "The override step follows tb.override.alignment-changed-and-shown: ShowChange is a DeliveryConfirmation citing GEN-ALIGN-LEARNS-CHANGE naming the character p1 thinks they are (ravenkeeper), and after ChangeShown the withdrawn call for nominations is the only decision pending."
+  - "CharacterOverridden cites exactly TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK and immediately follows RavenkeeperShown, before Dawn, as in tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes."
+  - "No rule follows the change of alignment: no Fortune Teller's Red Herring is in play, and alignment decides no win while a Demon is alive and more than two are alive."
+  - "Opening, timing question, choice and dawn as in tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes, whose cited-rule omissions (the kind and rule of RavenkeeperLearns, the cited rules of RavenkeeperChose, RavenkeeperShown, Died and DeathAnnounced, and the timing question's `character` field) are kept."
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: The Storyteller makes the Drunk evil; they are shown the Ravenkeeper they think they are and their new alignment.
+    override:
+      reason: The Storyteller rules that p1 is evil.
+      change: { type: SetAlignment, player: p1, alignment: Evil }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: AlignmentOverridden, player: p1, from: Good, to: Evil }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p1, character: ravenkeeper, alignment: Evil } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p1, character: ravenkeeper, alignment: Evil }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: ravenkeeper, alignment: Evil, life: Alive }
+          - { player: p2 }
+          - { player: p3 }
+          - { player: p4 }
+          - { player: p5 }
+          - { player: p6 }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The evil Drunk chooses themself; the options are the same as for a good Drunk.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt:
+            type: RavenkeeperLearns
+            ravenkeeper: p1
+            target: p1
+            options: [chef, empath, fortuneteller, investigator, librarian, monk, ravenkeeper, slayer, undertaker, washerwoman]
+  - note: Being evil does not let the Drunk be shown an evil character for themself; the Imp is refused.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: imp }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Investigator is shown; p1 now thinks they are the Investigator, and stays evil, with no ShowChange.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: investigator }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperShown, ravenkeeper: p1, target: p1, character: investigator }
+        - event: { type: CharacterOverridden, player: p1, from: drunk, to: drunk, thinks: investigator }
+          rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: investigator, alignment: Evil, life: Dead, poisoned_by: null }
+          - { player: p2, character: virgin, alignment: Good }
+          - { player: p3, character: mayor, alignment: Good }
+          - { player: p4, character: soldier, alignment: Good }
+          - { player: p5, character: scarletwoman, alignment: Evil }
+          - { player: p6, character: imp, alignment: Evil }

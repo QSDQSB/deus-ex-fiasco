@@ -36,7 +36,7 @@ provenance:
     dusk or on night 2.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
   - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.killed-empath-not-woken-later and tb.override.character-changed-and-shown; Died and DeathAnnounced are matched without their cited rules."
 players:

@@ -49,8 +49,9 @@ provenance:
     (TB-BUTLER-MASTER-ENDS) and the Imp's choice is the first pending
     (zh-wiki-night-order, 其他夜晚, which has no Chef). Night 2: making p4
     the Fortune Teller is still refused (GEN-OVERRIDE-SET-CHARACTER,
-    forbidden, "Making a player the Fortune Teller ... once night 1 has
-    begun ... is refused"; the newer decision names only the Washerwoman,
+    forbidden, "Making a player the actual Fortune Teller once night 1 has
+    begun (at any point of night 1, during a day, or during a later night)
+    is refused"; the newer decision names only the Washerwoman,
     Librarian, Investigator and Chef). The Imp attacks the Empath p2, who
     dies (GEN-ABILITY-WORKS-AT-ONCE) and is not woken; the Butler, after the
     Imp, chooses again, the dead p2 among the options as in
@@ -58,7 +59,7 @@ provenance:
     death. The Chef p4, alive, is never woken.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists this change as refused (forbidden), and its required line on night 1 says \"until\" the D100 point; this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place, as GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does: its required line on night 1 has the ability work at its place only \"until\" the D100 point, and goes on, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "Decision kinds and cited rules of the Empath and the Butler as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen; the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler.chooses-same-master-two-nights; ShowChange and ChangeShown as in tb.abilities.new-character-first-night-chef-acts-at-its-place."
   - "Died and DeathAnnounced are matched without their cited rules, as in tb.abilities.killed-empath-not-woken-later."
   - "The Fortune Teller refusal's explanation is a diagnostic message, not asserted; only the code is."

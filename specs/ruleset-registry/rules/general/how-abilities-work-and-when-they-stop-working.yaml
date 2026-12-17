@@ -214,8 +214,52 @@
     - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
     - A change made too late for the night order to place the ability is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE (D-rule-first-night-ability-only-at-its-place), which the engine accepts without the ability acting.
     - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary above (D-rule-chef-told-beforehand-stands, D102)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the independent fixtures
+      tb.abilities.new-character-first-night-chef-acts-at-its-place,
+      -chef-before-night-one-acts-at-its-place,
+      -drunk-thinks-chef-acts-at-its-place,
+      -drunk-thinks-washerwoman-before-night-one, -later-pending-withdrawn,
+      -later-registration-pending-withdrawn, -answered-registration-stands,
+      -too-late-accepted-does-not-act,
+      -late-after-registration-accepted-does-not-act,
+      -late-after-chef-told-beforehand-accepted,
+      -chef-by-day-accepted-does-not-act and
+      -chef-later-night-accepted-does-not-act, and
+      tb.override.character-drunk-thinks-changed-only, against en-wiki-abilities
+      ("If the new ability normally only functions on the first night, it
+      functions tonight."), zh-wiki-important-details (二、7, "会在角色变化的当晚产生效果";
+      二、8 with en-inferred-important-details
+      how-abilities-work-and-when-they-stop-working.2 and D29),
+      zh-wiki-night-order (首个夜晚: 投毒者, 洗衣妇, 图书管理员, 调查员, 厨师,
+      共情者, 占卜师, 管家; 其他夜晚 with no place for them), and D74, D100,
+      D102, D-rule-first-night-ability-only-at-its-place and
+      D-rule-chef-told-beforehand-stands. Line 1: a Chef or a Drunk thinking
+      they are the Washerwoman made before night 1, and a Chef or a Drunk
+      thinking they are the Chef made on night 1 while only an earlier or no
+      later decision is answered, act at their place (the Drunk with the
+      Townsfolk's prompt); a later decision or registration that is pending
+      and unanswered is withdrawn and asked again after the new character; an
+      answered registration for an earlier character does not make the change
+      late and stands (D102). Line 2: changes after a later decision, a later
+      character's registration, or only the Chef's told-beforehand answer, by
+      day and on night 2 are accepted and shown and never woken, that night or
+      on night 2, the Drunk included. The third interaction: the
+      told-beforehand answer is not asked again when the Chef's reading is
+      withdrawn. Not covered: the Librarian and the Investigator acting at
+      their place (only the Chef and the Washerwoman are), and a second
+      override made after the withdrawal, which would show the told-beforehand
+      answer still counting for the boundary once its reading is withdrawn.
+      Several fixtures keep assumption notes that the registry did not yet say
+      what it now says; they decide no outcome. Line 2 is a local ruling over
+      the official "functions tonight": a human should review it before
+      release (D13). Unbuilt: no shell, so the fixtures were not run for this
+      promotion.
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
@@ -508,5 +552,39 @@
     - "A change made before night 1, or during night 1 before the decision of D100, has the ability act at its place that night (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER)."
     - "The Drunk thinking they are one of these characters has no ability (TB-DRUNK-IS-THE-DRUNK) and is likewise not woken as that Townsfolk (TB-DRUNK-ACTS-AS-TOWNSFOLK)."
     - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary in the timing (D-rule-chef-told-beforehand-stands, D102)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the independent fixtures
+      tb.abilities.new-character-first-night-too-late-accepted-does-not-act,
+      -late-after-registration-accepted-does-not-act,
+      -late-after-chef-told-beforehand-accepted,
+      -chef-by-day-accepted-does-not-act,
+      -chef-later-night-accepted-does-not-act,
+      tb.override.character-drunk-thinks-changed-only and
+      tb.override.character-refused-off-script-first-night-drunk, against
+      house rule D-rule-first-night-ability-only-at-its-place ("if it's beyond
+      his night then nothing happens, he won't be woken up"), D100, D102 and
+      D-rule-chef-told-beforehand-stands, with en-wiki-abilities,
+      zh-wiki-important-details (二、7) and zh-wiki-night-order (首个夜晚;
+      其他夜晚, which has no Washerwoman, Librarian, Investigator or Chef) for
+      the interaction. Each line is exercised: the timing's three night-1
+      boundaries (a later character's answered decision, a registration for
+      it, the Chef's told-beforehand answer), a day and a later night; every
+      change accepted, the player that character in the view and shown it
+      first; no Washerwoman, Librarian, Investigator or Chef decision pending
+      at once, later that night or on night 2, for the Drunk thinking they are
+      one too; the withdrawn decision asked again in order, the answered
+      registration and told-beforehand answer not asked again; the actual
+      Fortune Teller still refused (GEN-OVERRIDE-SET-CHARACTER). The second
+      interaction is evidenced on GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT.
+      shabaloth.1's ruling (a regurgitated first-night ability acts at the
+      Shabaloth's step) is outside Trouble Brewing and gives that ability a
+      place in the other nights' order, so it does not conflict. Several
+      fixtures keep assumption notes that the registry did not yet say what it
+      now says; they decide no outcome. This is a house rule: a human should
+      also review it before release (D13). Unbuilt: no shell, so the fixtures
+      were not run for this promotion.

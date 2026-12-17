@@ -54,7 +54,7 @@ First check what other coordinators hold (D-proc-several-coordinators): `ListAge
 
 ## 5. Work
 
-- `implementer` items: a helper through the Agent tool with `subagent_type: "general-purpose"` and `isolation: "worktree"`. Give it the item's `rules` and tell it to follow `crates/rulesets/CLAUDE.md`. It must not write fixtures and must not promote a rule.
+- `implementer` items: a helper through the Agent tool with `subagent_type: "general-purpose"` and `isolation: "worktree"`. Give it the item's `rules` and tell it to follow `crates/rulesets/CLAUDE.md`, including listing each edit to another character's code with its kind (D-proc-cross-character-edits). It must not write fixtures and must not promote a rule.
 - Every helper is also told not to edit `decisions.md`, `tracker.yaml`, `roadmap.yaml`, or any `- Ruling:` or `- Owner note:` line.
 - `fixture_author` items: a helper with `subagent_type: "fixture-author"` and `isolation: "worktree"`, given the item's `rules`. An item that names stale fixtures and a decision is a re-derivation: give it those fixture ids and the decision too.
 - `reviewer` items: a helper with `subagent_type: "rule-reviewer"` and `isolation: "worktree"`, given the item's `rules`. Offer it only the rules `cargo next` lists, which are the ones already merged on `origin/main`. Never review what this session implemented.
@@ -64,7 +64,7 @@ One helper does one role on one row or item. At most four helpers at once; launc
 
 ## 6. Land
 
-1. Merge each helper's branch into your session branch, then remove the helper's worktree and branch (`git worktree remove <path>`, `git branch -d <branch>`, both from the Agent tool result).
+1. Merge each helper's branch into your session branch, then remove the helper's worktree and branch (`git worktree remove <path>`, `git branch -d <branch>`, both from the Agent tool result). Before merging an implementer's branch, check its list of cross-character sites against the diff (D-proc-cross-character-edits): an unlisted site, or an outcome change or kernel change made without the decision or the owner's answer it needs, goes back to the implementer.
 2. If `scripts/check` fails after a helper's work, you may fix the implementation, but then you are that row's implementer: this session you write no fixtures for that row and promote nothing on it, and you do not review that row this session, nor in later sessions while your fix is unmerged. If a reviewer helper promoted rules of that row this session, revert that promotion: the code it reviewed has changed. Never edit a fixture's expectations to make it pass.
 3. For every new or changed English/Chinese pair, have a Sonnet subagent (Agent tool, `model: "sonnet"`) check the two agree (D31) before you commit. Fix what it finds.
 4. Update `specs/roadmap.yaml` for finished items (`done: true`). Then check the current stage's exit (the first stage not done; D47). An exit the repository can show is computed: read it from `cargo next` and `cargo ledger`. An exit it cannot show is judged by you. If the exit is met, set the stage `done: true` in `specs/roadmap.yaml` and give your reasons in the pull request description; the owner's merge confirms it. The first session run on this routine does this for the Tracking stage, whose exit is that a session started on the routine picks and lands work with no hand steering.
