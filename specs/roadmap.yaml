@@ -92,7 +92,10 @@ stages:
       zh: 它们的全部规则已复核，并检查了改动的局部性（architecture.md §6）。
     # 2026-12-17: change locality checked (specs/designs/2026-12-17-m1b-change-locality.md,
     # D-proc-cross-character-edits); marked out-of-reach rules count as reviewed
-    # (D-proc-m1b-exit-out-of-reach). Open until TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK is reviewed.
+    # (D-proc-m1b-exit-out-of-reach). Done 2026-12-17, when TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
+    # was reviewed: of the rows' 88 rules, 81 are VERIFIED_AGAINST_CASES and the other 7 are
+    # the rules that decision names as out of reach (GEN-EXILE-THRESHOLD still UNRESOLVED_RULING).
+    done: true
     rows: [poisoner, empath, drunk, spy, recluse, virgin, scarletwoman, death-and-what-a-dead-player-can-and-cannot-do, executions-and-exile, nominations, drunkenness-and-poisoning, phases-of-a-day-and-a-night]
 
   - id: M1c
