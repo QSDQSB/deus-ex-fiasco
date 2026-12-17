@@ -1,0 +1,133 @@
+id: tb.setup-twelve-players-fortune-teller-accepted
+title: Twelve players with a Fortune Teller among seven Townsfolk, two Outsiders, two Minions and one Demon are accepted; the game opens on the Red Herring alone, an Outsider is chosen, then dusk and Minion info
+ruleset: tb
+rules: [GEN-SETUP-TYPE-COUNTS, TB-FORTUNETELLER-RED-HERRING-SETUP]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned sources, specs/decisions.md and the vocabulary; no implementation
+    code was read and the engine was not run. The seating and characters are
+    those of tb.setup-twelve-players-accepted before D80 narrowed it (p8 the
+    Fortune Teller); its opening is derived again here, not copied.
+    GEN-SETUP-TYPE-COUNTS (script-tool-print-template, playerCountTable,
+    column 12: 7, 2, 2, 1; D75). Types from script-tool-roles "team"
+    (GEN-TYPE-TB-CHARACTERS): Washerwoman, Librarian, Investigator, Empath,
+    Fortune Teller, Undertaker, Monk Townsfolk; Saint, Butler Outsiders;
+    Scarlet Woman, Spy Minions; Imp Demon. No [square brackets]; one
+    character per player. So the setup is accepted.
+    TB-FORTUNETELLER-RED-HERRING-SETUP (en-wiki-fortuneteller, How to Run,
+    "While preparing the first night, put the Fortune Teller's RED HERRING
+    reminder token by any good character token"; zh-wiki-fortuneteller,
+    运作方式): the engine asks the Storyteller and waits. The Fortune Teller is
+    sober at setup (no Drunk, no Poisoner), so under D80 the game opens with
+    ChooseRedHerring alone, nothing committed, and CloseEyes of night 1
+    follows its answer (zh-wiki-rules-summary 二、1 before 二、2); D70's dusk
+    opening holds after it. The options are the actually good players, the
+    Fortune Teller and the Outsiders included (Summary, second bullet, "any
+    good player"), plus the Spy p11 (D83, who may register as good,
+    TB-SPY-REGISTERS-GOOD): p1, p2, p3, p5, p6, p7, p8, p10, p11, p12. The
+    Scarlet Woman p4 and the Imp p9 are evil and not the Spy, so they are
+    refused, as is a name that is no player; an EyesClosed answer is refused
+    because the night has not begun. The Storyteller picks the Saint p2, an
+    Outsider, who is good: RedHerringChosen alone, the RedHerring token on p2
+    only, still before dusk; then CloseEyes (GEN-PHASE-DUSK). After
+    EyesClosed, Dusk of night 1; no Trouble Brewing character acts at 黄昏
+    (zh-wiki-night-order, 首个夜晚, D26) and 爪牙信息 comes next with seven or
+    more players (GEN-PHASE-MINION-INFO): one confirmation for all the
+    Minions, showing the actual Demon p9 (D73). Under D4 the Red Herring
+    choice is pending although the Storyteller could pick any of ten.
+    D-rule-red-herring-rechoice-as-setup concerns a new Red Herring after one
+    turns evil and changes nothing here.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The options of ChooseRedHerring are not asserted: the entry and D83 fix the set (p1, p2, p3, p5, p6, p7, p8, p10, p11, p12) but no source fixes the order of the list, and the fixture format matches lists item by item. The set is evidenced only by refusing every player outside it and accepting one inside it; that the Spy p11 is offered is not checked here (tb.setup-thirteen-players-fortune-teller-accepted chooses the Spy)."
+  - ChooseRedHerring is a StorytellerDecision citing TB-FORTUNETELLER-RED-HERRING-SETUP, and RedHerringChosen cites that rule alone, as in tb.fortuneteller.red-herring-setup-good-players-only.
+  - An answer of another decision's type (EyesClosed) to the Red Herring decision is refused as INVALID_INPUT.
+  - The view's `players` are in seat order (the View doc comment); the Red Herring shows as one status of kind RedHerring on that player, with nothing else on any player before night 1.
+  - "ShowMinionInfo is a DeliveryConfirmation citing GEN-PHASE-MINION-INFO (the PhasePrompt doc comment). Its `minions` (p4 and p11) is not asserted, since no source fixes the order of that list."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+  - { id: p8, seat: 8, name: p8 }
+  - { id: p9, seat: 9, name: p9 }
+  - { id: p10, seat: 10, name: p10 }
+  - { id: p11, seat: 11, name: p11 }
+  - { id: p12, seat: 12, name: p12 }
+setup:
+  characters: { p1: washerwoman, p2: saint, p3: librarian, p4: scarletwoman, p5: investigator, p6: empath, p7: butler, p8: fortuneteller, p9: imp, p10: undertaker, p11: spy, p12: monk }
+steps:
+  - note: Accepted; while preparing the first night the Storyteller is asked for the Red Herring, alone, before the call to close eyes (D80).
+    expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-FORTUNETELLER-RED-HERRING-SETUP
+          prompt: { type: ChooseRedHerring, fortune_teller: p8 }
+      view:
+        phase: { kind: Setup }
+  - note: The Scarlet Woman is evil and is not the Spy.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Imp is evil.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p13 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The night cannot begin before the Red Herring is chosen.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Saint, an Outsider and good, is the Red Herring; then night 1 waits for eyes closed.
+    input:
+      decision: { rule: TB-FORTUNETELLER-RED-HERRING-SETUP }
+      answer: { type: RedHerringChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: RedHerringChosen, fortune_teller: p8, player: p2 }, rules: [TB-FORTUNETELLER-RED-HERRING-SETUP] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+      view:
+        phase: { kind: Setup }
+        players:
+          - { player: p1, statuses: [] }
+          - { player: p2, statuses: [{ kind: RedHerring }] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+          - { player: p6, statuses: [] }
+          - { player: p7, statuses: [] }
+          - { player: p8, statuses: [] }
+          - { player: p9, statuses: [] }
+          - { player: p10, statuses: [] }
+          - { player: p11, statuses: [] }
+          - { player: p12, statuses: [] }
+  - note: Dusk; Minion info is the first entry of night 1 with twelve players.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: DeliveryConfirmation
+          rule: GEN-PHASE-MINION-INFO
+          prompt: { type: ShowMinionInfo, demon: p9 }
+      view:
+        phase: { kind: Night, number: 1 }
