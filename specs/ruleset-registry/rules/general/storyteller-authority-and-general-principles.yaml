@@ -47,8 +47,35 @@
   interactions:
     - A ruling the Storyteller gives at a stop is recorded under GEN-ST-KEEP-RULING.
     - Moving past a stop is GEN-OVERRIDE-ACT and the GEN-OVERRIDE-SET-* changes.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of
+      tb.storyteller.final-decision-chef-told-beforehand-answer-applied,
+      tb.storyteller.final-decision-chef-not-told-registration-still-asked and
+      tb.storyteller.keep-ruling-recorded-at-stop-then-override-past against
+      en-wiki-glossary, Storyteller ("follows the rules of the game, and makes
+      the final decision on what happens when a situation needs
+      adjudication") and zh-wiki-glossary, 说书人 (same sense), and against
+      D-arch-storyteller-rulings-recorded, D37, D38 and D93. No decision lists
+      this rule in its Rules line. Each line is exercised: the Chef's
+      told-beforehand question asked alone as a HumanAdjudication citing
+      TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND, with answers of another type refused
+      and the answer applied (ChefToldBeforehand); with "told" the number still
+      bounded by the pairs (3 refused, 0/1/2 offered); with "not told" the
+      one-alignment rule still asking the Recluse's registration and leaving
+      only 2; with two alive Imps the engine BLOCKED with nothing pending, and
+      moved past only by a SetCharacter override, after which the other rules
+      apply. "Follows the rules of the game" in the same sentence supports the
+      second required line. Not checked: the kind of the Recluse registration
+      decision (not asserted). The fixtures that stop take the stop on
+      TB-IMP-CHOICE from what the coordinating session said about where the
+      engine stops; that is where the gap is and not this rule's outcome, and
+      a stop elsewhere fails the fixture loudly. Promotion unbuilt: no shell,
+      so the fixtures were not run.
 
 - id: GEN-ST-KEEP-RULING
   ruleset: tb
@@ -93,8 +120,36 @@
   interactions:
     - Rulings are made under GEN-ST-FINAL-DECISION.
     - RecordRuling is the one override that records rather than changes a status (GEN-OVERRIDE-ACT).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of
+      tb.storyteller.keep-ruling-recorded-at-stop-then-override-past,
+      tb.storyteller.keep-ruling-shown-with-later-stop-on-same-rule,
+      tb.storyteller.keep-ruling-refused-when-not-stopped-or-won and
+      tb.storyteller.final-decision-chef-told-beforehand-answer-applied against
+      en-inferred-important-details, storyteller-authority-and-general-principles.1,
+      with the Chinese passage it renders (zh-wiki-important-details, 一、规则特例,
+      2, "定下你的规则，并在接下来的游戏中遵守它", checked in the pinned text; no
+      pinned English page states it), and against
+      D-arch-storyteller-rulings-recorded, D37, D38, D72, D93, D94 and D96. No
+      decision lists this rule in its Rules line. Each line is exercised:
+      RecordRuling refused while a decision is pending (the pending rule, a
+      rule an event cited, at setup, at a HumanAdjudication), while stopped
+      but naming another rule or an id that is no rule, with a blank question,
+      a blank ruling or a blank reason, and after a win, announced or not;
+      accepted at the stop, committing one Ruled citing no rule, the engine
+      BLOCKED again with nothing pending (not acting on the ruling); the view
+      listing the rulings in order, still listed after a status override moves
+      past, and shown at a later stop on the same rule, where a second ruling
+      is listed after the first. Not checked: a stale state version on a
+      RecordRuling in particular (stale overrides in general are checked under
+      GEN-OVERRIDE-ACT). The stop is placed on TB-IMP-CHOICE from what the
+      coordinating session said, as noted under GEN-ST-FINAL-DECISION.
+      Promotion unbuilt: no shell, so the fixtures were not run.
 
 # Manual overrides (below): the Storyteller's explicit change to the actual state of
 # the game (D35, D37, D38, D54, D93). Registered under ruleset `tb` like the
@@ -133,8 +188,47 @@
       or the one record that changes no status, RecordRuling
       (GEN-ST-KEEP-RULING, D-arch-storyteller-rulings-recorded).
     - A refused override changes nothing.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.override.refused-stale-blank-reason-unknown-player,
+      tb.override.refused-when-nothing-changes,
+      tb.override.act-replaces-only-cited-rules,
+      tb.storyteller.override-act-replaces-rule-cited-only-by-decision,
+      tb.override.act-revived-player-killed-by-imp,
+      tb.override.act-minion-made-by-override-becomes-imp,
+      tb.override.life-imp-killed-no-scarlet-woman-good-wins-then-refused,
+      tb.override.character-minion-made-imp-final-three-evil-wins,
+      tb.override.character-changed-and-shown and
+      tb.override.character-monk-leaves-play-protection-ends against this house
+      rule and D35, D37, D38, D54, D93, D96 and
+      D-arch-storyteller-rulings-recorded, with specs/execution-semantics.md
+      "Manual override" and the override step format of
+      specs/testing-standard.md; the poisoning and protection lasting until an
+      override ends it was read in the fixtures already reviewed for
+      GEN-OVERRIDE-SET-POISONED and GEN-OVERRIDE-SET-PROTECTED and in
+      tb.storyteller.override-poisoned-outlasts-poisoner-leaving-play. No
+      decision lists this rule in its Rules line. Each line is exercised:
+      STALE_INPUT for an old state version; a blank or all-space reason, an
+      unknown player, and setting what a player already is (character,
+      alignment both ways, life, no poisoning, no protection) refused; the
+      pending decision withdrawn and asked again from the changed state (the
+      call for nominations, the Poisoner's, the Imp's and the Butler's
+      choices); the change citing no rule and its consequences their own rules
+      (PoisonEnded, ProtectionEnded, GameWon citing GEN-END-TEAM-WINS then its
+      condition); a revived player killed by the Imp and a Minion made by
+      override becoming the Imp; `replaces` refused for a registered rule never
+      cited and for an id that is no rule, accepted for a rule an event cited
+      and for one only a pending decision cited; overrides refused after good's
+      and evil's win, before and after the announcement; RecordRuling as the
+      one recording change (GEN-ST-KEEP-RULING). Not checked: causation by the
+      override entry and the recorded `replaces`, which the fixture format
+      cannot assert. This is a house rule: a human should also review it
+      before release (D13). Promotion unbuilt: no shell, so the fixtures were
+      not run.
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb
@@ -160,8 +254,57 @@
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
     - "When an override during a night withdraws the pending decision of an ability use whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the 36 independent fixtures that list this rule
+      (tb.override.character-*, tb.override.act-minion-made-by-override-becomes-imp,
+      tb.override.refused-when-nothing-changes, the eleven
+      tb.abilities.new-character-first-night-* that list it,
+      tb.character-types-override-tb-travellers-refused,
+      tb.types-override-fabled-traveller-no-type-refused,
+      tb.drunkenness.poisoned-player-made-drunk-stays-both-then-healthy-still-drunk,
+      tb.storyteller.override-poisoned-outlasts-poisoner-leaving-play) and
+      tb.drunk.self-shown-other-townsfolk-accepted for the second way of
+      telling the Drunk, against this house rule and D37, D38, D72, D76, D84,
+      D93, D94, D95, D97, D100, D101, D102,
+      D-rule-first-night-ability-only-at-its-place,
+      D-rule-drunk-may-think-fortune-teller and D-rule-drunk-shown-any-townsfolk,
+      with zh-wiki-night-order (首个夜晚, 其他夜晚) for the places. The entry
+      agrees with both decisions that list it: a first-night character
+      (or the Drunk thinking one) made too late is accepted and not woken, and
+      only the actual Fortune Teller is refused once night 1 has begun. Each
+      line is exercised: off-script, Traveller, Fabled and typeless ids refused;
+      `thinks` refused when missing for the Drunk, when given for a non-Drunk,
+      or naming an Outsider, a Traveller or another player's character;
+      CharacterOverridden citing no rule with alignment, life and poisoning
+      kept; the Drunk made the Slayer sober and the Slayer made the Drunk
+      drunk; Drunk to Drunk changing only `thinks`, with the same `thinks`
+      refused; good wins at once when the Imp is changed (no ShowChange, the
+      Scarlet Woman unchanged); evil wins at two alive when the Minion is made
+      the Imp in place of ChooseNewImp; the Poisoner's, Monk's, Butler's and
+      Fortune Teller's effects ending as leaving play, an override poisoning
+      untouched; before night 1 any character, a new Fortune Teller's Red
+      Herring chosen; on night 1 the new character or Drunk acting at its place
+      while only earlier or unanswered decisions are pending, and accepted but
+      never woken once a later decision, a registration or the Chef's
+      told-beforehand answer has been given, by day or on night 2; the spent
+      Slayer's ability unspent again; ShowChange then ChangeShown before
+      anything else; the actual Fortune Teller refused on night 1, by day and
+      on night 2, while the Drunk thinking the Fortune Teller is accepted on
+      night 1 and by day and woken with no Red Herring; D102's answered
+      registration not asked again. Not checked: drunkenness from a cause
+      other than the Drunk (none in Trouble Brewing), and causation by the
+      override entry, which the fixture format cannot assert. Nine fixtures
+      keep an assumptions line saying this entry's forbidden text still refuses
+      the change they accept; the entry no longer says so, the expectations
+      follow the current entry and decisions, and the line decides nothing, but
+      a fixture author should remove it. This is a house rule: a human should
+      also review it before release (D13). Promotion unbuilt: no shell, so the
+      fixtures were not run.
 
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb
