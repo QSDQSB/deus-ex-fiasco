@@ -1,0 +1,427 @@
+# The Zombuul (Bad Moon Rising). Registry only (D-arch-bmr-ruleset): no
+# vocabulary or code yet; the vocabulary of this row comes with the
+# bmr-foundation item.
+#
+# Kept apart: the Zombuul's choice, which is the Demon's attack (an attempted
+# kill), and the death it may cause; the Zombuul's first death, which is an
+# apparent death only (the player stays actually alive, registers as dead and
+# is announced as dead), and their second death, which is an actual death; a
+# death and an execution (executing a player who is already dead is not a
+# death); a death and its public announcement.
+#
+# Left to the general rules, not restated here: that the Demon learns its
+# Minions and three not-in-play characters on the first night; that good wins
+# when the Demon dies (GEN-END-GOOD-WINS) and evil wins with two players alive
+# (GEN-END-EVIL-WINS); that a drunk or poisoned Zombuul is woken and asked as
+# if sober (GEN-DRUNK-POISON-NOT-TOLD) and its ability does nothing
+# (GEN-DRUNK-POISON-NO-ABILITY); that a dead player cannot die again
+# (GEN-DEATH-CANNOT-DIE-AGAIN). These general rules are registered for
+# Trouble Brewing only so far; they are named here as text
+# (D-arch-general-rules-per-script).
+#
+# Not registered:
+# - The Summoner jinx (en-wiki-zombuul, Related Jinxes; script-tool-jinxes;
+#   zh-wiki-zombuul, 规则细节) and the 戏子 and 戏子（改） jinxes (zh-wiki-zombuul,
+#   规则细节; finding zombuul.3, en-inferred-zombuul): those characters are not
+#   on the Bad Moon Rising script, and Phase 1 does not combine scripts.
+# - Grimoire housekeeping with no effect in play: only one DIED TODAY reminder
+#   when several players die (zh-wiki-zombuul, 提示标记, 死于今日), and when the
+#   DIED TODAY and DEAD reminders are removed.
+# - Tips & Tricks and Fighting the Zombuul (both languages): strategy, not rules.
+
+- id: BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY
+  ruleset: bmr
+  title: Each night except the first, the Zombuul is woken to attack only if no player died during the day just ended
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, third bullet
+    quote: "The Zombuul only wakes at night to attack if nobody died that day."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, third bullet
+    quote: "如果无人在白天死亡，僵怖才会在夜晚被唤醒并发起攻击。"
+  timing: >-
+    Each night except the first ("Each night*", en-wiki-glossary; How to Run,
+    third and fourth paragraphs, "Each night except the first"), at the
+    Zombuul's place in the other nights' order (zh-wiki-night-order, D26,
+    "僵怖：如果白天无人死亡，唤醒僵怖，让他攻击一名玩家。", after the Exorcist and
+    before the Pukka). "Today" is the day phase that ended at the dusk before
+    this night: the Chinese ability says "如果今天白天没有人死亡", and the DIED
+    TODAY reminder is placed "在白天时" (zh-wiki-zombuul, 提示标记, 死于今日).
+    What counts as a death today is BMR-ZOMBUUL-DIED-TODAY-ANY-CAUSE and the
+    rules that refine it.
+  required:
+    - At the Zombuul's place, the engine determines from the recorded events whether any player died during the day just ended.
+    - If no player did, the Zombuul is woken to choose under BMR-ZOMBUUL-CHOICE (How to Run, fourth paragraph).
+    - If any player did, the Zombuul is not woken that night and makes no attack (How to Run, third paragraph, "Each night except the first, if any player is marked '''DIED TODAY''', do not wake the Zombuul."; Examples, second example, "The next day, the Tinker dies. That night, the Zombuul does not wake.").
+  forbidden:
+    - Waking the Zombuul, or recording an attack by it, on the first night.
+    - Waking the Zombuul, or recording an attack by it, on a night after a day on which a player died.
+    - Counting a death during a night as a death today.
+  interactions:
+    - A drunk or poisoned Zombuul is woken or left asleep exactly as a sober and healthy one would be (GEN-DRUNK-POISON-NOT-TOLD); its attack then kills nobody (BMR-ZOMBUUL-KILLS).
+    - A Zombuul who only looks dead is still woken under this rule (BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS); a Zombuul who has died for real is not (GEN-DEATH-NOT-WOKEN).
+    - Whether the Exorcist's choice keeps the Zombuul asleep is the Exorcist's rule.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DIED-TODAY-ANY-CAUSE
+  ruleset: bmr
+  title: A player's death during the day, by any cause, counts as a death today
+  source:
+    ref: en-wiki-zombuul
+    locator: How to Run, second paragraph
+    quote: "Each day, if a player dies, mark them with the '''DIED TODAY''' reminder."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 运作方式, second paragraph
+    quote: "每个白天，如果有玩家死亡，将“死于今日”提示标记放置到该玩家的角色标记旁。"
+  timing: During each day, whenever a player dies.
+  required:
+    - Every death during the day counts, whatever its cause, execution or any other (en-wiki-zombuul, Examples, second example, where the Tinker dies during the day and the Zombuul does not wake; zh-wiki-zombuul, 提示标记, 死于今日, "不论死亡原因为何").
+    - One death is enough; several deaths during the day count the same as one.
+  forbidden:
+    - Treating an execution, a nomination or an attack that killed nobody as a death today.
+  interactions:
+    - Executing a player who is already dead is not a death today (BMR-ZOMBUUL-DEAD-EXECUTED-NO-DEATH).
+    - The Zombuul's own apparent death during the day counts (BMR-ZOMBUUL-APPARENT-DEATH-COUNTS-TODAY).
+    - A death counts whether or not the Zombuul is drunk or poisoned when it happens (BMR-ZOMBUUL-DIED-TODAY-WHILE-DRUNK).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-EXECUTED-NO-DEATH
+  ruleset: bmr
+  title: Executing a player who is already dead is not a death today, so the Zombuul is still woken
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, third bullet
+    quote: "If a dead player is executed, the player can't die again, so the Zombuul would still wake."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, third bullet
+    quote: "如果一名已死亡的玩家被处决，该玩家无法再次死亡，因此僵怖仍然会被唤醒。"
+  timing: When a player who is actually dead is executed during the day.
+  required:
+    - The execution is recorded as an execution and adds no death today.
+    - If no other player died that day, the Zombuul is woken that night under BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY.
+  forbidden:
+    - Treating the execution of an actually dead player as a death today.
+  interactions:
+    - The general rules for executing a dead player are GEN-EXEC-DEAD-PLAYER and GEN-DEATH-CANNOT-DIE-AGAIN.
+    - A Zombuul who only looks dead is actually alive, so this rule does not apply to their execution, which is their second death (BMR-ZOMBUUL-SECOND-DEATH-REAL).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-APPARENT-DEATH-COUNTS-TODAY
+  ruleset: bmr
+  title: The Zombuul's own apparent death during the day counts as a death today, so they are not woken that night
+  source:
+    ref: en-wiki-zombuul
+    locator: How to Run, second paragraph
+    quote: "(''If the Zombuul \"dies\" by execution, they register as dead, so mark the Zombuul with the DIED TODAY reminder.'')"
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 运作方式, second paragraph
+    quote: "（如果僵怖因处决而“死亡”，会被当作已死亡，因此要给僵怖放置“死于今日”提示标记。）"
+  timing: When the Zombuul's first death (BMR-ZOMBUUL-FIRST-DEATH-LIVES) happens during the day.
+  required:
+    - The Zombuul's apparent death by execution counts as a death today, although no actual death happened.
+    - That night the Zombuul is not woken (en-wiki-zombuul, Examples, first example, "The Zombuul is executed and appears to die. They cannot attack tonight.").
+    - The reason both texts give is that the Zombuul registers as dead; the Chinese reminder text places DIED TODAY for any death during the day, the Zombuul's included, whatever the cause (zh-wiki-zombuul, 提示标记, 死于今日, "如果有玩家死亡（包括僵怖在内），不论死亡原因为何").
+  forbidden:
+    - Waking the Zombuul the night after their apparent death during the day.
+    - Recording the apparent death as an actual death in order to count it.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DIED-TODAY-WHILE-DRUNK
+  ruleset: bmr
+  title: A death during the day counts as a death today whether or not the Zombuul is drunk or poisoned at the time
+  source:
+    ref: en-inferred-zombuul
+    locator: zombuul.2
+    quote: "Placement condition: place it next to the character token of the player that died, regardless of whether the Zombuul is drunk or poisoned at that time."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 提示标记, 死于今日, 放置条件
+    quote: "放置条件：在死亡的玩家角色标记旁放置，而不论此时僵怖是否醉酒中毒。"
+  timing: When a player dies during the day while the Zombuul is drunk or poisoned.
+  required:
+    - The death counts as a death today under BMR-ZOMBUUL-DIED-TODAY-ANY-CAUSE.
+    - If the Zombuul is sober and healthy by that night, they are still not woken.
+  forbidden:
+    - Leaving a death uncounted because the Zombuul was drunk or poisoned when it happened.
+  interactions:
+    - Only the Chinese text speaks (finding zombuul.2, language-differences.md); cited through the inferred English (D25).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-NEW-ZOMBUUL-LOOKS-BACK
+  ruleset: bmr
+  title: A player who becomes the Zombuul mid-game is not woken if a player died earlier that day
+  source:
+    ref: en-inferred-zombuul
+    locator: zombuul.1
+    quote: "Special note: because the Zombuul's ability is a retroactive ability, if the Zombuul is created mid-game, the reminder token must still be placed after the fact according to the current situation, rather than waking the Zombuul at night because no reminder token was placed."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 提示标记, 死于今日, 特殊说明
+    quote: "特殊说明：由于僵怖的能力为回溯型能力，因此如果僵怖在游戏中途产生，仍然要根据当前情况补放标记，而不是因为没有放置标记便在夜晚唤醒僵怖。"
+  timing: The first night after a player becomes the Zombuul during the game, at the Zombuul's place in the night order.
+  required:
+    - Whether a player died today is judged from everything that happened during the day, including deaths before the player became the Zombuul.
+    - If a player died that day, the new Zombuul is not woken that night.
+  forbidden:
+    - Waking a new Zombuul because no death was marked while they were not yet the Zombuul.
+  interactions:
+    - Only the Chinese text speaks (finding zombuul.1, language-differences.md); cited through the inferred English (D25).
+    - How a player becomes the Zombuul is another rule's (an override is GEN-OVERRIDE-SET-CHARACTER); when a new character's ability first acts follows the general rules on new characters and the night order (GEN-ABILITY-NEW-CHARACTER).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-CHOICE
+  ruleset: bmr
+  title: When woken, the Zombuul's player chooses any player to attack
+  source:
+    ref: en-wiki-zombuul
+    locator: How to Run, fourth paragraph
+    quote: "Each night except the first, if no player is marked '''DIED TODAY''', wake the Zombuul. They point at any player. Put the Zombuul to sleep."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 运作方式, fourth paragraph
+    quote: "除了首个夜晚以外的每个夜晚，如果没有玩家标有“死于今日”，唤醒僵怖。让僵怖指向任意一名玩家。让僵怖重新入睡。"
+  timing: When the Zombuul is woken under BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY.
+  required:
+    - The engine waits for the Zombuul's choice to be recorded before anything the choice causes.
+    - Exactly one player is chosen.
+    - The choice is the Demon's attack on that player, an attempted kill. It is recorded whether or not the Zombuul's ability works at that moment and whether or not anyone dies of it.
+  permitted:
+    - The Zombuul's player chooses any player, alive or dead, themself included ("any player"; GEN-ABILITY-ANY-PLAYER).
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place.
+    - Recording no player, or more than one.
+    - Treating the attack as a death; the death is a separate event, committed only under BMR-ZOMBUUL-KILLS.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-KILLS
+  ruleset: bmr
+  title: The player the Zombuul attacks dies, unless something stops the attack
+  source:
+    ref: en-wiki-zombuul
+    locator: How to Run, fourth paragraph
+    quote: "The chosen player '''dies'''—mark them with the '''DEAD''' reminder."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 运作方式, fourth paragraph
+    quote: "所选玩家死亡——将“死亡”提示标记放置到该玩家的角色标记旁。"
+  timing: >-
+    At once, when the Zombuul's choice (BMR-ZOMBUUL-CHOICE) is recorded
+    ("When used, abilities work immediately", en-wiki-abilities). The death is
+    announced at dawn (zh-wiki-zombuul, 提示标记, 死亡, "用以提醒说书人在黎明时分宣布当晚的死亡玩家").
+  required:
+    - If the chosen player is alive, the Zombuul's ability works, and no rule stops the attack, the chosen player dies, as a death caused by the Zombuul's attack. The Chinese reminder text gives the same three conditions (zh-wiki-zombuul, 提示标记, 死亡, "僵怖选择的玩家当前存活，且能被僵怖杀死，且僵怖未醉酒中毒").
+    - The death is its own event, separate from the attack, and cites the attack as its cause.
+  forbidden:
+    - A death when the chosen player is actually dead (GEN-DEATH-CANNOT-DIE-AGAIN).
+    - A death when the Zombuul is drunk or poisoned as they choose (GEN-DRUNK-POISON-NO-ABILITY).
+  interactions:
+    - A Zombuul who only looks dead is actually alive; if they choose themself, the attack is their second death (BMR-ZOMBUUL-SECOND-DEATH-REAL). A Zombuul who has not yet died once and chooses themself has their first death (BMR-ZOMBUUL-FIRST-DEATH-LIVES).
+    - Whether another character's ability stops the attack is that character's rule.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-FIRST-DEATH-LIVES
+  ruleset: bmr
+  title: The first time a sober and healthy Zombuul would die, they stay alive, and their death is declared as if it happened
+  source:
+    ref: en-wiki-zombuul
+    locator: How to Run, first paragraph
+    quote: "The first time the Zombuul would die, they remain alive. Declare that they died, but do not add a shroud to the Zombuul."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 运作方式, first paragraph
+    quote: "当僵怖首次死亡后，他依然存活。宣布僵怖已经死亡，但是不要在魔典中给僵怖添加帷幕标记。"
+  timing: >-
+    The first time the Zombuul would die, for any reason, by day or by night
+    (en-wiki-zombuul, Summary, first bullet, "When the Zombuul would die for
+    any reason, they actually don't die, but the Storyteller acts as if they
+    died."; zh-wiki-zombuul, 角色简介, first bullet, "当僵怖因任何原因死亡后，
+    他会保持存活状态，但说书人会表现得如同僵怖死亡了一样。"): an execution, the
+    Zombuul's own attack on themself, or any other ability.
+  required:
+    - No actual death of the Zombuul is committed; they stay alive.
+    - The apparent death is recorded as its own event, distinct from an actual death, and uses up the ability's one apparent death ("The 1st time you die, you live but register as dead.", the ability line, en-wiki-zombuul and script-tool-roles).
+    - The apparent death is announced as a death, as an actual death by the same cause would be, and the Zombuul's life token on the Town Square flips (How to Run, first paragraph, "Flip the life token on the Town Square, as normal."; Summary, second bullet, "The player's life token on the Town Square flips to indicate their death.").
+    - From then on the Zombuul registers as dead (BMR-ZOMBUUL-REGISTERS-DEAD).
+  forbidden:
+    - An actual death of the Zombuul, the Demon counted as dead, or a win for good, on this first death.
+    - Announcing or showing publicly that the Zombuul did not die.
+  interactions:
+    - A drunk or poisoned Zombuul who would die dies for real (BMR-ZOMBUUL-DRUNK-DIES-FOR-REAL).
+    - Whether an ability of another character that triggers on a death, or on the Demon's death, fires on this apparent death is that character's rule (en-wiki-mastermind, Examples, first example, where the Mastermind does not trigger on the Zombuul's first execution).
+    - That the Exorcist's choice does not stop it is the Exorcist's rule (en-wiki-exorcist, Summary, "Any other Demon abilities still function—such as the Zombuul staying alive if killed").
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-REGISTERS-DEAD
+  ruleset: bmr
+  title: After their first death, the Zombuul counts as a dead player in almost every way while being actually alive
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, second bullet
+    quote: "The seemingly dead Zombuul counts as a dead player in almost every way."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, second bullet
+    quote: "看似死亡的僵怖在绝大多数情况下都算作已死亡。"
+  timing: From the Zombuul's first death (BMR-ZOMBUUL-FIRST-DEATH-LIVES) until they die for real.
+  required:
+    - The Zombuul is actually alive and registers as dead, to the game rules and to other players' abilities (the ability line, "you live but register as dead"; How to Run, first paragraph, "From now on, the Zombuul registers as dead."; en-wiki-glossary, Register).
+    - They cannot nominate (GEN-DEATH-CANNOT-NOMINATE) and lose their vote token the next time they vote (GEN-DEATH-ONE-VOTE) (Summary, second bullet, "The next time they vote, they lose their vote token. They cannot nominate").
+    - Everything else that depends on a player being alive or dead treats them as dead, except where BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS and BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES say otherwise; the Summary names these as "The only differences".
+  forbidden:
+    - Treating the Zombuul as actually dead (a shroud in the Grimoire, the Demon counted as dead, the dead player's general rules applied to their actual life).
+    - Showing publicly that the Zombuul is alive.
+  interactions:
+    - That they are not an alive neighbour for the Tea Lady is the Tea Lady's rule (Summary, second bullet); that the Devil's Advocate cannot choose them is the Devil's Advocate's rule (en-wiki-devilsadvocate, Summary); the Chambermaid's choice of alive players is the Chambermaid's rule.
+    - While the Zombuul is drunk or poisoned, what they register as is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS
+  ruleset: bmr
+  title: A Zombuul who only looks dead keeps their ability and is still woken to attack
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, second bullet
+    quote: "The only differences are that the game continues, the Zombuul still attacks, and the game continues if just two other players are alive."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, second bullet
+    quote: "不同之处是游戏还会继续，僵怖仍然能发起攻击，且游戏会在只剩两名其他存活玩家的情况下继续进行。"
+  timing: Each night except the first after the Zombuul's first death, while they have not died for real.
+  required:
+    - The Zombuul is woken under BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY and attacks under BMR-ZOMBUUL-CHOICE and BMR-ZOMBUUL-KILLS as before their first death.
+  forbidden:
+    - Leaving the Zombuul asleep, or treating their ability as lost, because they register as dead (GEN-DEATH-NOT-WOKEN and GEN-DEATH-LOSES-ABILITY concern a player who is actually dead).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES
+  ruleset: bmr
+  title: The Zombuul's apparent death does not end the game, and for how the game ends the Zombuul counts as the alive player they are
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, second bullet
+    quote: "The only differences are that the game continues, the Zombuul still attacks, and the game continues if just two other players are alive."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, second bullet
+    quote: "不同之处是游戏还会继续，僵怖仍然能发起攻击，且游戏会在只剩两名其他存活玩家的情况下继续进行。"
+  timing: At the Zombuul's first death, and whenever the game-end conditions are checked while the Zombuul only looks dead.
+  required:
+    - The Zombuul's apparent death does not end the game; good does not win by it.
+    - When two players other than the Zombuul are alive, the game continues (en-wiki-zombuul, Examples, first example, "A few days later, only two players appear alive on the Town Square. ... the game continues until one more player dies."; zh-wiki-zombuul, 范例, first example).
+    - In the count of alive players by which the game ends (GEN-END-EVIL-WINS), the Zombuul counts as alive.
+  forbidden:
+    - Ending the game, for either team, because only two players appear alive while the Zombuul only looks dead.
+  interactions:
+    - With the Zombuul and exactly one other player alive, two players are actually alive, so GEN-END-EVIL-WINS applies. The pinned Zombuul texts do not say this in words (the first example stops at "until one more player dies"); it follows from counting the Zombuul as alive here.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-SECOND-DEATH-REAL
+  ruleset: bmr
+  title: The second time the Zombuul dies, they die for real and good wins
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, first bullet
+    quote: "The second time the Zombuul dies, they die for real and good wins."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, first bullet
+    quote: "僵怖第二次死亡时，才会真正地死亡，且善良阵营获胜。"
+  timing: When a Zombuul who only looks dead would die again, for any reason, by day or by night.
+  required:
+    - The Zombuul dies, an actual death, as their own event.
+    - The Demon is dead, and good wins under GEN-END-GOOD-WINS unless another rule says otherwise.
+    - Executing a Zombuul who only looks dead is such a death, since they are actually alive (en-wiki-mastermind and zh-wiki-mastermind, Examples, first example, where the Zombuul is executed a second time and dies for real).
+  forbidden:
+    - A second apparent death; the ability gives only one.
+    - Treating the execution of a Zombuul who only looks dead as the execution of a dead player (BMR-ZOMBUUL-DEAD-EXECUTED-NO-DEATH).
+  interactions:
+    - What the Mastermind does when the Demon dies by execution is the Mastermind's rule.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DRUNK-DIES-FOR-REAL
+  ruleset: bmr
+  title: A drunk or poisoned Zombuul who would die dies for real, even the first time, and good wins
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, fourth bullet
+    quote: "If a drunk or poisoned Zombuul dies, good wins."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, fourth bullet
+    quote: "如果一个醉酒或中毒的僵怖死亡，善良阵营获胜。"
+  timing: When the Zombuul would die while drunk or poisoned, whether or not they have died once before.
+  required:
+    - The Zombuul dies, an actual death; no apparent death happens.
+    - The Demon is dead, and good wins under GEN-END-GOOD-WINS unless another rule says otherwise (en-wiki-minstrel, Examples, where the drunk Zombuul is executed and dies for the first time and good wins).
+  forbidden:
+    - An apparent death of a drunk or poisoned Zombuul.
+  interactions:
+    - The general rule is GEN-DRUNK-POISON-NO-ABILITY.
+    - What the Mastermind does when the Demon dies by execution is the Mastermind's rule.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED
+  ruleset: bmr
+  title: A Zombuul who only looks dead and becomes drunk or poisoned stays alive, and nothing announces that they are alive
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, fourth bullet
+    quote: "If a \"dead\" Zombuul becomes drunk or poisoned, do not announce that the player is alive."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, fourth bullet
+    quote: "如果一个“死亡”的僵怖醉酒或中毒，不要宣布该玩家存活。"
+  timing: When a Zombuul who only looks dead becomes drunk or poisoned, and while they stay so.
+  required:
+    - The Zombuul stays actually alive; becoming drunk or poisoned is not a death.
+    - Nothing public changes; their life token on the Town Square stays flipped.
+  forbidden:
+    - Announcing, or showing publicly, that the Zombuul is alive.
+    - A death of the Zombuul caused by their becoming drunk or poisoned.
+  interactions:
+    - What the Zombuul registers as while drunk or poisoned is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION.
+    - If they would die while drunk or poisoned, BMR-ZOMBUUL-DRUNK-DIES-FOR-REAL (and in any case BMR-ZOMBUUL-SECOND-DEATH-REAL).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION
+  ruleset: bmr
+  title: What a Zombuul who only looks dead registers as while drunk or poisoned
+  source:
+    ref: en-wiki-zombuul
+    locator: Summary, fourth bullet
+    quote: "If a \"dead\" Zombuul becomes drunk or poisoned, do not announce that the player is alive."
+  sourceZh:
+    ref: zh-wiki-zombuul
+    locator: 角色简介, fourth bullet
+    quote: "如果一个“死亡”的僵怖醉酒或中毒，不要宣布该玩家存活。"
+  timing: While a Zombuul who only looks dead is drunk or poisoned.
+  required:
+    - Until this is ruled, the engine stops and asks the Storyteller wherever an outcome depends on whether such a Zombuul registers as dead or as alive.
+  forbidden:
+    - Choosing either reading silently.
+  interactions:
+    - GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE (only the persistent part of a life-and-death interference ability stops while drunk or poisoned) would settle it if the Zombuul's ability is of that kind and its parts are named; that general rule says the character's own entry names them.
+  unresolved: >-
+    Both texts say only that the player is not announced alive. Neither the
+    English nor the Chinese Zombuul page says whether, while drunk or
+    poisoned, the Zombuul keeps registering as dead (to abilities, to the
+    nomination and vote rules) or registers by their actual life, nor whether
+    their ability is a life-and-death interference ability. The Chinese texts
+    that speak to it are not citable: zh-wiki-zombuul, 角色信息, lists the
+    ability type 互动干扰 (an index section, not a rule); zh-wiki-interference
+    (生死状态干扰及相关交互) lists the Zombuul, says "活尸与假死的状态变化是单次结算的，
+    而被当作存活与被当作死亡则是一种互动干扰效果", that for an ability that makes no
+    choice "如果干扰来源未生效，则以魔典（即实际情况）为准", that a choice follows
+    the Town Square "不考虑干扰效果是否生效", and that the game-end check ignores
+    the interference "不论僵怖是否醉酒". D30 says that page's English is inferred
+    under D25, but specs/sources/en-inferred/ has no file for it and
+    language-differences.md has no finding for it, so under
+    crates/rulesets/CLAUDE.md step 1 nothing from it may be cited until the
+    owner has its English inferred or rules. The game-end count is not open:
+    the Zombuul is actually alive, which BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES
+    already counts.
+  status: UNRESOLVED_RULING
