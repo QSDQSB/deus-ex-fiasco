@@ -328,5 +328,47 @@
     - The decision chose drunk.3 over the tips of en-wiki-drunk ("The Drunk Ravenkeeper choosing themselves will be shown the Ravenkeeper") and zh-wiki-drunk ("因为不论说其他什么答案，他都会意识到自己其实是个酒鬼"), read as advice for the usual case and not as a limit.
     - From the change on, the Drunk is woken and asked as the new Townsfolk (TB-DRUNK-ACTS-AS-TOWNSFOLK).
     - Told at any other time, the same change is the character override (GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-BELIEF-SCOPE), shown with ShowChange. D-rule-drunk-shown-any-townsfolk refines D101; these are the two ways the engine tells the Drunk they became another Townsfolk, with one record (GEN-ALIGN-LEARNS-CHANGE).
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of the eight independent fixtures that list this rule
+      (tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk,
+      tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes,
+      tb.drunk.self-shown-other-townsfolk-poisoned-stays-poisoned,
+      tb.drunk.self-shown-other-townsfolk-evil-stays-evil,
+      tb.drunk.self-shown-fortune-teller-no-red-herring,
+      tb.drunk.self-shown-townsfolk-of-dead-player-refused,
+      tb.drunk.self-shown-non-townsfolk-refused and
+      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused), with
+      tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk for the
+      Imp, Scarlet Woman and Saint refusals, against en-inferred-drunk drunk.2
+      and drunk.3 with zh-wiki-drunk 规则细节 first and second bullets, the
+      en-wiki-drunk and zh-wiki-drunk tips on the Drunk Ravenkeeper,
+      en-wiki-script-tb's 13 Townsfolk, and decisions
+      D-rule-drunk-shown-any-townsfolk (the one decision listing this rule)
+      and D-rule-drunk-may-think-fortune-teller, with D56, D84, D93 and D101.
+      required: the options are the script's Townsfolk less those other
+      players hold (ten of thirteen, the Ravenkeeper and Fortune Teller
+      included), left pending; showing the Ravenkeeper commits no
+      CharacterOverridden; showing the Washerwoman, Empath, Investigator,
+      Fortune Teller or Librarian commits RavenkeeperShown then
+      CharacterOverridden drunk to drunk citing this rule, with no ShowChange;
+      character, alignment (an evil Drunk stays evil), life and poisoning
+      (poisoned_by and the one Poisoned token kept) are unchanged. forbidden:
+      the Drunk, Recluse, Saint, Baron, Scarlet Woman, Imp (also for the
+      poisoned and the evil Drunk) and off-script Grandmother are refused; the
+      Soldier, Virgin, Mayor and a dead player's Virgin are left out and
+      refused. The fixtures' assumptions that a dead player's character is
+      still another player's, and that alignment does not change the options,
+      follow the entry's unconditional wording and drunk.2 ("always thinks
+      they are a Townsfolk"). No fixture names a superseded decision.
+      interactions: the second ("woken and asked as the new Townsfolk") is
+      exercised through the same record, CharacterOverridden drunk to drunk,
+      in tb.override.character-drunk-thinks-changed-only (woken as the Monk);
+      no fixture wakes a Drunk after this route itself, which needs a day
+      revival by override, and the Fortune Teller fixture shows only that no
+      Red Herring is asked. The third is that override fixture. Promotion
+      unbuilt: no shell, so the fixtures were not run.
