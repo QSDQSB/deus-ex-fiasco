@@ -351,6 +351,10 @@ pub struct Item {
     pub done: bool,
     #[serde(default)]
     pub needs: Vec<String>,
+    /// Row work of its stage and of every later stage waits until it is done
+    /// (D-arch-bmr-ruleset).
+    #[serde(default)]
+    pub first: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

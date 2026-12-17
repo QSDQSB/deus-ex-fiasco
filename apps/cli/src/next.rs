@@ -210,7 +210,14 @@ pub fn next(
         return Err(problems);
     }
 
+    // Row work waits while an item marked `first` of its stage or an earlier one
+    // is not done (D-arch-bmr-ruleset).
+    let mut held = stages[..at]
+        .iter()
+        .flat_map(|s| &s.items)
+        .any(|i| i.first && !i.done);
     for stage in stages.iter().skip(at).take(2) {
+        held |= stage.items.iter().any(|i| i.first && !i.done);
         for r in stage.rows.iter().filter_map(row) {
             let subject = r.id.as_str();
             let fill = [("row", subject)];
@@ -257,6 +264,9 @@ pub fn next(
                         "unresolved_why",
                     ));
                 }
+                continue;
+            }
+            if held {
                 continue;
             }
             match r.step {
@@ -440,6 +450,7 @@ mod tests {
             zh: id.into(),
             done,
             needs: needs.iter().map(ToString::to_string).collect(),
+            first: false,
         }
     }
 
@@ -630,6 +641,39 @@ mod tests {
             [(Role::FixtureAuthor, "c1"), (Role::FixtureAuthor, "c2")]
         );
         assert!(items[0].what.en.contains("f1 (D-rule-x)"));
+    }
+
+    #[test]
+    fn row_work_waits_for_a_first_item_of_its_stage_or_an_earlier_one() {
+        let mut gate = item("g", false, &[]);
+        gate.first = true;
+        let rows = [
+            row("a", Kind::Character, Step::FindingsRuled, &[]),
+            row("b", Kind::Character, Step::Registered, &[]),
+            row("c", Kind::Character, Step::Fixtures, &["c.1"]),
+        ];
+        let stages = [
+            stage("S1", false, &["a"], vec![gate.clone()]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        // Only the gate itself and the owner's finding; no row work in either stage.
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [(Role::Owner, "c"), (Role::Kernel, "g")]
+        );
+        gate.done = true;
+        let stages = [
+            stage("S1", false, &["a"], vec![gate]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [
+                (Role::Owner, "c"),
+                (Role::Implementer, "a"),
+                (Role::FixtureAuthor, "b")
+            ]
+        );
     }
 
     #[test]
