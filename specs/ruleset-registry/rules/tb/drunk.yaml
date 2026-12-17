@@ -263,8 +263,43 @@
     - A real change of the player's character or alignment is told to them under the general rule (en-wiki-states, "The player learns of changes..."), not under this rule.
     - A Drunk shown their own character may be shown any Townsfolk of the script that is not another player's character, which tells them they have become it (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, D-rule-drunk-shown-any-townsfolk, the owner, 2026-12-14). Only a Townsfolk; a character of another type there is still forbidden above.
   # Implementer's note (2026-12-14, updated on implementing TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK): where the Drunk's information is their own character (the Ravenkeeper choosing themself), the owner ruled (D-rule-drunk-shown-any-townsfolk) that the engine offers every Townsfolk of the script not held by another player, over the tips of en-wiki-drunk and zh-wiki-drunk, read as advice for the usual case. The engine does so (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK): the RavenkeeperLearns decision cites that rule, and its options are the script's Townsfolk by id less those another player has; the Drunk token, Outsiders, Minions, Demons and off-script characters are not offered and are refused as answers. Showing another Townsfolk commits CharacterOverridden (Drunk to Drunk, new `thinks`) citing that rule, and no ShowChange. The Librarian's, Investigator's and Washerwoman's pairs are limited by D108, which supersedes D99 (forbidden, above); no other TB information answer can express a belief outside the Townsfolk form.
-  status: IMPLEMENTED_UNVERIFIED
+  status: VERIFIED_AGAINST_CASES
   implementation: crates/rulesets/src/tb.rs
+  review:
+    by: agent
+    reviewer: rule-reviewer
+    basis: >-
+      Read every step of tb.drunk.belief-scope-ravenkeeper-self-shown-only-as-townsfolk,
+      tb.drunk.belief-scope-ravenkeeper-self-not-shown-drunk,
+      tb.drunk.belief-scope-ravenkeeper-self-other-townsfolk-refused,
+      tb.drunk.self-shown-non-townsfolk-refused,
+      tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes,
+      tb.drunk.belief-scope-investigator-own-seat-with-minion-refused,
+      tb.drunk.belief-scope-librarian-own-seat-with-outsider-refused,
+      tb.drunk.belief-scope-washerwoman-own-seat-with-townsfolk-refused and
+      tb.override.character-drunk-thinks-changed-only, with
+      tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk for the
+      options (it does not list this rule), against en-inferred-drunk drunk.3
+      with zh-wiki-drunk 规则细节 second bullet, the en-wiki-drunk and
+      zh-wiki-drunk tips on the Drunk Ravenkeeper, en-wiki-script-tb's 13
+      Townsfolk, and decisions D84, D99, D101, D104, D108 and
+      D-rule-drunk-shown-any-townsfolk (D-rule-drunk-may-think-fortune-teller
+      refines it and leaves the Ravenkeeper route unchanged). required: the view
+      keeps `thinks` a Townsfolk in every case. permitted: the override that
+      changes only `thinks` is accepted with ShowChange; the Ravenkeeper route
+      shows any unheld Townsfolk and records CharacterOverridden with no
+      ShowChange. forbidden: the Drunk, Saint, Recluse, Scarlet Woman, Baron,
+      Imp and off-script Grandmother are refused as a self-reading; the D108
+      pairs (own seat marked or WRONG, true included) are left out of the
+      Investigator and Librarian options and refused for all three characters.
+      The alignment clause can be expressed only through ShowChange, which shows
+      the actual alignment (Good in the override fixture) and takes no
+      Storyteller value; the Imp refusal is the one answer that would imply it.
+      No fixture names a superseded decision without its successor (those
+      naming D99 also name D108). Not checked by a dedicated fixture: the first
+      interaction (a real change told under the general rule), which only
+      points elsewhere. Promotion unbuilt: no shell, so the fixtures were not
+      run.
 
 - id: TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK
   ruleset: tb
