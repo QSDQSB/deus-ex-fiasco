@@ -14,6 +14,9 @@ use std::fs;
 pub struct FixtureReport {
     pub id: String,
     pub file: String,
+    /// The ruleset it runs against; it is evidence only for that ruleset's
+    /// rules (D-arch-general-rules-per-script).
+    pub ruleset: String,
     pub rules: Vec<String>,
     pub independent: bool,
     /// True once every rule the fixture is evidence for claims an
@@ -52,7 +55,27 @@ pub struct LedgerRow {
     /// The ruleset cannot reach the rule's situation, and why (D-proc-out-of-reach-rules).
     /// Not evidence: `evidence` is unchanged by it.
     pub out_of_reach: Option<ReachKind>,
+    /// The row of a general rule in a script of its `alsoIn`
+    /// (D-arch-general-rules-per-script): the id is then shared with the row
+    /// of the rule's own `ruleset`, and only the pair of ruleset and id is unique.
+    pub also: bool,
 }
+
+impl LedgerRow {
+    /// The row's name: its id, and its script too where the id has a row in
+    /// more than one script.
+    pub fn label(&self) -> String {
+        if self.also {
+            format!("{} in {}", self.id, self.ruleset)
+        } else {
+            self.id.clone()
+        }
+    }
+}
+
+/// A rule as the ledger keys it: by ruleset, then id
+/// (D-arch-general-rules-per-script).
+type Key<'a> = (&'a String, &'a String);
 
 #[derive(Clone, Debug)]
 pub struct ConformanceReport {
@@ -146,7 +169,11 @@ pub fn run_conformance(
     let suite = load_suite(location);
     let mut violations = suite.problems.clone();
     let mut notes = Vec::new();
-    let rules: BTreeMap<&String, &Rule> = suite.rules.iter().map(|(_, r)| (&r.id, r)).collect();
+    let rules: BTreeMap<Key, &Rule> = suite
+        .rules
+        .iter()
+        .map(|(_, r)| ((&r.ruleset, &r.id), r))
+        .collect();
     let sources: BTreeMap<&String, &SourceDoc> = suite
         .sources
         .sources
@@ -200,8 +227,14 @@ pub fn run_conformance(
             .filter_map(|source| source_text_problem(location, source)),
     );
 
-    for id in duplicates(suite.rules.iter().map(|(_, rule)| &rule.id)) {
-        violations.push(format!("rule {id} is registered more than once"));
+    let mut seen = BTreeSet::new();
+    for (_, rule) in &suite.rules {
+        if !seen.insert((&rule.ruleset, &rule.id)) {
+            violations.push(format!(
+                "rule {} is registered more than once",
+                rule.label()
+            ));
+        }
     }
     for id in duplicates(suite.fixtures.iter().map(|(_, fixture)| &fixture.id)) {
         violations.push(format!("fixture id {id} is used more than once"));
@@ -212,8 +245,29 @@ pub fn run_conformance(
         ));
     }
 
+    // A script of `alsoIn` must be a ruleset: one that can be played, or one some
+    // entry is registered for (D-arch-general-rules-per-script).
+    let known: BTreeSet<&str> = rulesets
+        .iter()
+        .map(|r| r.id())
+        .chain(
+            suite
+                .rules
+                .iter()
+                .filter(|(_, r)| !r.also)
+                .map(|(_, r)| r.ruleset.as_str()),
+        )
+        .collect();
+    for (_, rule) in suite.rules.iter().filter(|(_, r)| r.also) {
+        if !known.contains(rule.ruleset.as_str()) {
+            violations.push(format!(
+                "rule {} lists alsoIn {}, which is no ruleset",
+                rule.id, rule.ruleset
+            ));
+        }
+    }
     for (_, rule) in &suite.rules {
-        let (id, status) = (&rule.id, shown(rule.status));
+        let (id, status) = (rule.label(), shown(rule.status));
         let english = match &rule.source {
             RuleSource::Cited(citation) => citation_problem(&sources, citation, Language::En),
             RuleSource::Local(_) => None,
@@ -239,12 +293,15 @@ pub fn run_conformance(
             .source_zh
             .as_ref()
             .and_then(|citation| citation_problem(&sources, citation, Language::Zh));
-        violations.extend(
-            [english, chinese, unanchored]
-                .into_iter()
-                .flatten()
-                .map(|problem| format!("rule {id} {problem}")),
-        );
+        // The text is shared by every script's copy, so it is checked once.
+        if !rule.also {
+            violations.extend(
+                [english, chinese, unanchored]
+                    .into_iter()
+                    .flatten()
+                    .map(|problem| format!("rule {id} {problem}")),
+            );
+        }
         if claims_implementation(rule.status) {
             match &rule.implementation {
                 None => {
@@ -283,36 +340,53 @@ pub fn run_conformance(
         }
     }
 
-    let registered: BTreeSet<String> = rules.keys().map(|id| (*id).clone()).collect();
+    // The rules a fixture of each ruleset may cite: those that apply to it.
+    let mut registered: BTreeMap<&String, BTreeSet<String>> = BTreeMap::new();
+    for (ruleset, id) in rules.keys() {
+        registered.entry(ruleset).or_default().insert((*id).clone());
+    }
+    let none = BTreeSet::new();
     let fixtures: Vec<FixtureReport> = suite
         .fixtures
         .iter()
         .map(|(file, fixture)| {
             for id in &fixture.rules {
-                match rules.get(id) {
-                    None => violations.push(format!(
+                if rules.contains_key(&(&fixture.ruleset, id)) {
+                    continue;
+                }
+                let elsewhere: Vec<&str> = rules
+                    .keys()
+                    .filter(|(_, other)| *other == id)
+                    .map(|(ruleset, _)| ruleset.as_str())
+                    .collect();
+                violations.push(if elsewhere.is_empty() {
+                    format!(
                         "fixture {} cites rule {id}, which is not registered",
                         fixture.id
-                    )),
-                    Some(rule) if rule.ruleset != fixture.ruleset => violations.push(format!(
+                    )
+                } else {
+                    format!(
                         "fixture {} is for {} but cites {id} of {}",
-                        fixture.id, fixture.ruleset, rule.ruleset
-                    )),
-                    Some(_) => {}
-                }
+                        fixture.id,
+                        fixture.ruleset,
+                        elsewhere.join(", ")
+                    )
+                });
             }
             let ruleset = rulesets.iter().find(|r| r.id() == fixture.ruleset);
+            let cited = registered.get(&fixture.ruleset).unwrap_or(&none);
             FixtureReport {
                 id: fixture.id.clone(),
                 file: file.clone(),
+                ruleset: fixture.ruleset.clone(),
                 rules: fixture.rules.clone(),
                 independent: fixture.provenance.independent,
                 gating: fixture.rules.iter().all(|id| {
                     rules
-                        .get(id)
+                        .get(&(&fixture.ruleset, id))
                         .is_some_and(|rule| claims_implementation(rule.status))
                 }),
-                run: run_fixture(fixture, ruleset.map(|r| r.as_ref()), &registered),
+                run: run_fixture(fixture, ruleset.map(|r| r.as_ref()), cited),
             }
         })
         .collect();
@@ -321,9 +395,11 @@ pub fn run_conformance(
         .rules
         .iter()
         .map(|(_, rule)| {
-            let (id, status) = (&rule.id, shown(rule.status));
-            let own: Vec<&FixtureReport> =
-                fixtures.iter().filter(|f| f.rules.contains(id)).collect();
+            let (id, status) = (rule.label(), shown(rule.status));
+            let own: Vec<&FixtureReport> = fixtures
+                .iter()
+                .filter(|f| f.ruleset == rule.ruleset && f.rules.contains(&rule.id))
+                .collect();
             let has = |result| own.iter().any(|f| f.run.result == result);
             let evidence = if own.is_empty() {
                 FixtureResult::Untested
@@ -366,7 +442,7 @@ pub fn run_conformance(
                 | RuleStatus::UnresolvedRuling => {}
             }
             LedgerRow {
-                id: id.clone(),
+                id: rule.id.clone(),
                 ruleset: rule.ruleset.clone(),
                 title: rule.title.clone(),
                 status: rule.status,
@@ -382,6 +458,7 @@ pub fn run_conformance(
                 evidence,
                 fixtures: own.iter().map(|f| f.id.clone()).collect(),
                 out_of_reach: rule.out_of_reach.as_ref().map(|o| o.kind),
+                also: rule.also,
             }
         })
         .collect();
@@ -399,12 +476,13 @@ pub fn run_conformance(
 /// What is wrong with the out-of-reach claims (D-proc-out-of-reach-rules): a
 /// claim is never evidence, so it may not sit on a rule that claims code or
 /// that a fixture tests, and what it rests on must itself be built and passing.
-fn reach_problems(rules: &BTreeMap<&String, &Rule>, fixtures: &[FixtureReport]) -> Vec<String> {
+fn reach_problems(rules: &BTreeMap<Key, &Rule>, fixtures: &[FixtureReport]) -> Vec<String> {
     let mut found = Vec::new();
-    for (id, rule) in rules {
+    for ((ruleset, _), rule) in rules {
         let Some(claim) = &rule.out_of_reach else {
             continue;
         };
+        let id = rule.label();
         if claims_implementation(rule.status) {
             found.push(format!(
                 "rule {id} is {} but marked out of reach; an out-of-reach rule claims no implementation",
@@ -422,7 +500,7 @@ fn reach_problems(rules: &BTreeMap<&String, &Rule>, fixtures: &[FixtureReport]) 
             ));
         }
         for closer in &claim.closed_by {
-            match rules.get(closer) {
+            match rules.get(&(ruleset, closer)) {
                 None => found.push(format!(
                     "rule {id} is closed off by {closer}, which is not registered"
                 )),
@@ -447,10 +525,8 @@ fn reach_problems(rules: &BTreeMap<&String, &Rule>, fixtures: &[FixtureReport]) 
                     "rule {id} names witness {witness}, which is not a fixture"
                 )),
                 Some(f) => {
-                    let same_ruleset = f
-                        .rules
-                        .iter()
-                        .all(|r| rules.get(r).is_some_and(|r| r.ruleset == rule.ruleset));
+                    let same_ruleset = &f.ruleset == *ruleset
+                        && f.rules.iter().all(|r| rules.contains_key(&(ruleset, r)));
                     if !(f.independent
                         && f.gating
                         && same_ruleset
@@ -464,7 +540,10 @@ fn reach_problems(rules: &BTreeMap<&String, &Rule>, fixtures: &[FixtureReport]) 
                 }
             }
         }
-        for fixture in fixtures.iter().filter(|f| f.rules.contains(id)) {
+        for fixture in fixtures
+            .iter()
+            .filter(|f| &f.ruleset == *ruleset && f.rules.contains(&rule.id))
+        {
             found.push(format!(
                 "fixture {} cites {id}, which is marked out of reach; a case would show it can be reached",
                 fixture.id
@@ -527,11 +606,11 @@ pub fn format_ledger(report: &ConformanceReport) -> String {
         let width = |pick: &dyn Fn(&LedgerRow) -> String| {
             report.rows.iter().map(|r| pick(r).len()).max().unwrap_or(0)
         };
-        let (ids, statuses, cited) = (width(&|row| row.id.clone()), width(&status), width(&cites));
+        let (ids, statuses, cited) = (width(&LedgerRow::label), width(&status), width(&cites));
         for row in &report.rows {
             out.push(format!(
                 "{:ids$}  {:statuses$}  {:11}  {} fixture(s)  {:cited$}  {}",
-                row.id,
+                row.label(),
                 status(row),
                 shown(row.evidence),
                 row.fixtures.len(),

@@ -1476,6 +1476,7 @@ No difference found.
 - Chinese: "移除时机：当普卡的能力满足让被中毒标记的角色死亡时，在结算完该角色的“死亡触发能力”后移除，或普卡死亡或离场时移除。"
 - Chinese says the Pukka's POISONED reminder is removed when the Pukka dies or leaves play. English does not say what happens to the poisoned player when the Pukka dies or leaves play.
 - Second reading (D25): English inferred in `en-inferred-pukka`, under pukka.1.
+- Owner note: 2026-12-17, asked in session: the victim becomes healthy at once after dying; the removal after a death-triggered ability applies only to characters from other editions, as the English How to Run says (D-rule-pukka-victim-healthy-at-once).
 
 **pukka.2** · only in chinese · could change play: possibly
 

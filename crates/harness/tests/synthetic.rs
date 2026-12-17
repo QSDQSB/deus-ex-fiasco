@@ -837,3 +837,230 @@ fn an_expected_stop_that_does_not_come_fails() {
         run.failures
     );
 }
+
+/// The report for a copy of the synthetic registry and fixtures with the rules
+/// file rewritten and, if `general`, moved under `rules/general/`, and with
+/// the fixture `fixture` (a file name) rewritten by `edit_fixture`.
+fn report_per_script(
+    name: &str,
+    edit: impl Fn(String) -> String,
+    general: bool,
+    fixture: &str,
+    edit_fixture: impl Fn(String) -> String,
+) -> ConformanceReport {
+    let dir = std::env::temp_dir().join(format!("clocktower-{}-{name}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let (registry, fixtures) = (dir.join("registry"), dir.join("fixtures"));
+    copy_dir(&location().registry_dir, &registry);
+    copy_dir(&location().fixtures_dir, &fixtures);
+    let rules = registry.join("rules/synthetic.yaml");
+    let text = edit(fs::read_to_string(&rules).unwrap());
+    // One entry of a second ruleset, "other", so that it is a ruleset alsoIn may name.
+    let other = entry(&text, "SYN-GAP")
+        .replace("- id: SYN-GAP", "- id: SYN-OTHER")
+        .replace("ruleset: synthetic", "ruleset: other");
+    let text = format!("{}\n{other}", text.trim_end());
+    fs::remove_file(&rules).unwrap();
+    let target = if general {
+        fs::create_dir_all(registry.join("rules/general")).unwrap();
+        registry.join("rules/general/synthetic.yaml")
+    } else {
+        rules
+    };
+    fs::write(target, text).unwrap();
+    let path = fixtures.join(fixture);
+    fs::write(&path, edit_fixture(fs::read_to_string(&path).unwrap())).unwrap();
+    let report = run_conformance(
+        &SuiteLocation {
+            registry_dir: registry,
+            fixtures_dir: fixtures,
+            ..location()
+        },
+        &rulesets(),
+    );
+    fs::remove_dir_all(&dir).unwrap();
+    report
+}
+
+const ALSO_UNIMPLEMENTED: &str = "  alsoIn:\n    - { ruleset: other, status: UNIMPLEMENTED }\n";
+
+#[test]
+fn a_general_rule_has_a_ledger_row_per_script_with_its_own_evidence() {
+    let report = report_per_script(
+        "per-script-rows",
+        with_block("SYN-AUTO", ALSO_UNIMPLEMENTED),
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let rows: Vec<_> = report.rows.iter().filter(|r| r.id == "SYN-AUTO").collect();
+    assert_eq!(rows.len(), 2);
+    let (own, other) = (rows[0], rows[1]);
+    assert_eq!((own.ruleset.as_str(), own.also), ("synthetic", false));
+    assert_eq!(own.status, RuleStatus::VerifiedAgainstCases);
+    assert_eq!(own.evidence, FixtureResult::Pass);
+    // The synthetic fixtures are not evidence in another script.
+    assert_eq!((other.ruleset.as_str(), other.also), ("other", true));
+    assert_eq!(other.status, RuleStatus::Unimplemented);
+    assert_eq!(other.evidence, FixtureResult::Untested);
+    assert!(other.fixtures.is_empty());
+    assert!(format_ledger(&report).contains("SYN-AUTO in other"));
+}
+
+#[test]
+fn evidence_in_one_script_never_verifies_a_general_rule_in_another() {
+    let report = report_per_script(
+        "per-script-verified",
+        with_block(
+            "SYN-AUTO",
+            "  alsoIn:\n    - ruleset: other\n      status: VERIFIED_AGAINST_CASES\n      implementation: crates/synthetic/src/lib.rs\n      review: { by: agent, reviewer: test, basis: test }\n",
+        ),
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert_eq!(
+        report.violations,
+        ["rule SYN-AUTO in other is VERIFIED_AGAINST_CASES without a passing independent fixture"]
+    );
+}
+
+#[test]
+fn a_fixture_of_a_script_is_evidence_only_for_that_script() {
+    let to_other = |f: String| f.replace("ruleset: synthetic", "ruleset: other");
+    // Cited in a script the rule does not apply to.
+    let report = report_per_script(
+        "per-script-foreign",
+        |rules| rules,
+        true,
+        "run-down-and-choose.yaml",
+        to_other,
+    );
+    assert!(
+        report
+            .violations
+            .iter()
+            .any(|v| v == "fixture synthetic.run-down-and-choose is for other but cites SYN-AUTO of synthetic"),
+        "{:?}",
+        report.violations
+    );
+    // Once the rule applies to it, the fixture counts there and not in its first script.
+    let report = report_per_script(
+        "per-script-own",
+        |rules| {
+            let mut rules = rules;
+            for id in ["SYN-AUTO", "SYN-CHOICE", "SYN-END"] {
+                rules = with_block(id, ALSO_UNIMPLEMENTED)(rules);
+            }
+            rules
+        },
+        true,
+        "run-down-and-choose.yaml",
+        to_other,
+    );
+    let row = |ruleset: &str| {
+        report
+            .rows
+            .iter()
+            .find(|r| r.id == "SYN-AUTO" && r.ruleset == ruleset)
+            .unwrap()
+    };
+    assert!(
+        row("other")
+            .fixtures
+            .contains(&"synthetic.run-down-and-choose".to_string())
+    );
+    assert!(
+        !row("synthetic")
+            .fixtures
+            .contains(&"synthetic.run-down-and-choose".to_string())
+    );
+    assert_eq!(row("other").evidence, FixtureResult::Unsupported);
+}
+
+#[test]
+fn only_a_general_rule_applies_to_several_scripts_and_each_script_once() {
+    let report = report_per_script(
+        "per-script-not-general",
+        with_block("SYN-AUTO", ALSO_UNIMPLEMENTED),
+        false,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert_eq!(report.violations.len(), 1, "{:?}", report.violations);
+    assert!(report.violations[0].ends_with(
+        "registry/rules/synthetic.yaml: rule SYN-AUTO lists alsoIn, but only a general rule (rules/general/) applies to several scripts"
+    ));
+    let report = report_per_script(
+        "per-script-twice",
+        with_block(
+            "SYN-AUTO",
+            "  alsoIn:\n    - { ruleset: synthetic, status: UNIMPLEMENTED }\n",
+        ),
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert!(
+        report
+            .violations
+            .iter()
+            .any(|v| v == "rule SYN-AUTO in synthetic is registered more than once"),
+        "{:?}",
+        report.violations
+    );
+}
+
+#[test]
+fn a_script_of_also_in_must_be_a_ruleset() {
+    let report = report_per_script(
+        "per-script-typo",
+        with_block(
+            "SYN-AUTO",
+            "  alsoIn:\n    - { ruleset: synthetc, status: UNIMPLEMENTED }\n",
+        ),
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert_eq!(
+        report.violations,
+        ["rule SYN-AUTO lists alsoIn synthetc, which is no ruleset"]
+    );
+}
+
+#[test]
+fn a_game_may_cite_only_the_rules_of_its_own_script() {
+    // SYN-AUTO registered for another script only: a synthetic game that cites
+    // it cites a rule its script does not have.
+    let report = report_per_script(
+        "per-script-cited",
+        |rules| {
+            with_entry(rules, "SYN-AUTO", |entry| {
+                entry
+                    .replace("ruleset: synthetic", "ruleset: other")
+                    .replace("status: VERIFIED_AGAINST_CASES", "status: UNIMPLEMENTED")
+                    .replace("  implementation: crates/synthetic/src/lib.rs\n", "")
+                    .split("  review:")
+                    .next()
+                    .unwrap()
+                    .to_string()
+            })
+        },
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    let failures: Vec<&String> = report
+        .fixtures
+        .iter()
+        .flat_map(|f| &f.run.failures)
+        .collect();
+    assert!(
+        failures
+            .iter()
+            .any(|f| f.contains("invariant: rule \"SYN-AUTO\" is not in the registry")),
+        "{failures:?}"
+    );
+}

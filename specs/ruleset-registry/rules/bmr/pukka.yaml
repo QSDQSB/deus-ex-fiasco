@@ -1,0 +1,410 @@
+# The Pukka (Bad Moon Rising). Kept apart (D52): the Pukka's choice, which is
+# its attack; the poisoning it causes; the death of the previous victim, a
+# separate event at a later night; and the victim becoming healthy, which is a
+# separate step after that death. What being poisoned does to a player (no
+# ability, false information allowed, a use wasted) is the general rule of
+# drunkenness and poisoning and is not restated here.
+#
+# Rulings applied (language-differences.md, ### pukka): pukka.3 (Align: while
+# the Pukka is drunk its earlier victim is not poisoned but stays marked; the
+# kill looks only at the last player the Pukka successfully poisoned), pukka.4
+# (follow Chinese: the players marked with the Pukka's own POISONED reminder
+# die) and pukka.5 (Align: only poisoning by the Pukka's ability counts).
+# pukka.1 and pukka.2 are cited through their inferred English (D25).
+#
+# Left to the general rules, named as text only: that the Demon learns its
+# Minions and three bluffs on the first night (GEN-PHASE-DEMON-INFO); that a
+# dead Pukka is not woken (GEN-DEATH-NOT-WOKEN); that a dead player cannot die
+# again (GEN-DEATH-CANNOT-DIE-AGAIN); that good wins when the Demon dies; that a
+# poisoned player has no ability and may get false information
+# (GEN-DRUNK-POISON-NO-ABILITY, GEN-DRUNK-POISON-FALSE-INFO; the Chambermaid
+# example of en-wiki-pukka); that drunk and poisoned have the same effect.
+#
+# Not registered: the Summoner jinx (the Summoner is not in Bad Moon Rising)
+# and the 戏子 and 戏子（改） jinxes (pukka.6; not in Bad Moon Rising); the
+# Moonchild example as the Moonchild's own rule (its Pukka-side point, that a
+# dead player may be chosen and is poisoned, is in BMR-PUKKA-CHOICE); the
+# Exorcist stopping the Pukka from waking, which is the Exorcist's rule (its
+# Pukka-side point is BMR-PUKKA-KILL-WITHOUT-WAKING); the Pukka and the
+# Zombuul, the Goon and the Tea Lady, which appear only in Tips & Tricks; the
+# DEAD reminder's removal (Grimoire housekeeping). Innkeeper × Fool is the
+# Fool's row.
+
+- id: BMR-PUKKA-CHOICE
+  ruleset: bmr
+  title: Each night, the first night included, the Pukka's player chooses any player
+  source:
+    ref: en-wiki-pukka
+    locator: How to Run, first paragraph
+    quote: "Each night, wake the Pukka. They point at any player."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 运作方式, first paragraph
+    quote: "每个夜晚，唤醒普卡。让普卡指向任意一名玩家。"
+  timing: >-
+    Each night, the first night included (en-wiki-pukka, Summary, second
+    bullet, "Unlike other Demons, the Pukka acts during the first night.";
+    zh-wiki-pukka, 角色简介, "不同于其他恶魔，普卡在首个夜晚就会行动。"), at
+    the Pukka's place in the night order (zh-wiki-night-order, 首个夜晚 and
+    其他夜晚, D26), for a Pukka who is alive and is woken. A dead player is not
+    woken (GEN-DEATH-NOT-WOKEN).
+  required:
+    - The engine waits for the Pukka's choice to be recorded before anything the choice causes.
+    - Exactly one player is chosen.
+    - The choice is the Pukka's attack (en-wiki-pukka, Summary, first bullet, "When the Pukka attacks"). It is recorded as the Pukka's whether or not the Pukka's ability works at that moment (see BMR-PUKKA-DRUNK-CHOICE).
+  permitted:
+    - The Pukka's player chooses any player, alive or dead, themself included (GEN-ABILITY-ANY-PLAYER). A dead player chosen is poisoned (en-wiki-pukka, Examples, fourth example, "the dead Moonchild is poisoned"; zh-wiki-pukka, 范例, "因为已死亡的[[月之子]]中毒了").
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place.
+    - Recording no player, or more than one.
+    - Treating the choice as a death; the Pukka's choice kills nobody that night.
+  interactions:
+    - Its effect is BMR-PUKKA-POISONS, or nothing under BMR-PUKKA-DRUNK-CHOICE.
+    - The previous victim's death follows the choice under BMR-PUKKA-KILLS.
+    - The Pukka choosing themself is BMR-PUKKA-CHOOSES-SELF; choosing the player poisoned the night before is BMR-PUKKA-CHOOSES-PREVIOUS-VICTIM.
+    - A Pukka that is not woken (the Exorcist) makes no choice, but its kill still happens (BMR-PUKKA-KILL-WITHOUT-WAKING).
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-POISONS
+  ruleset: bmr
+  title: The player the Pukka chooses is poisoned at once, and stays poisoned until the Pukka's ability ends it
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, first bullet
+    quote: "When the Pukka attacks, their victim is poisoned immediately."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色简介, first bullet
+    quote: "当普卡攻击时，他的受害者会立即中毒。"
+  timing: >-
+    As soon as the Pukka's choice (BMR-PUKKA-CHOICE) is recorded, if the Pukka
+    is sober and healthy at that moment (zh-wiki-pukka, 提示标记, 中毒, 放置条件,
+    "普卡选择的玩家能因普卡而中毒，且普卡未醉酒中毒").
+  required:
+    - The chosen player becomes poisoned at once, as its own event after the choice, and the poisoning is the Pukka's (a poisoning by the Pukka's ability, pukka.5 ruling).
+    - The poisoning has no fixed end. It lasts until the player dies of it and becomes healthy (BMR-PUKKA-KILLS, BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH), until it is removed at the Pukka's next kill because the player is already dead or cannot be killed by the Pukka (BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE, BMR-PUKKA-INNKEEPER), or until the Pukka dies or leaves play (BMR-PUKKA-ENDS-ON-DEATH-OR-LEAVING); zh-wiki-pukka, 提示标记, 中毒, 移除时机, lists these and no other.
+    - This player is the one the Pukka's next kill looks at (pukka.3 ruling).
+  forbidden:
+    - Ending the poisoning at dusk, or at any time the rules above do not name.
+    - Treating the choice (the attack) and the poisoning (its effect) as one fact.
+  interactions:
+    - While the Pukka is drunk or poisoned, this poisoning is suspended, not ended (BMR-PUKKA-DRUNK-SUSPENDS).
+    - Whether a particular player "can be poisoned by the Pukka" (放置条件) is that player's own rule (in the Pukka's tips, the Goon); none is registered here.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-KILLS
+  ruleset: bmr
+  title: Each night except the first, just after the Pukka's choice, the player the Pukka poisoned before dies
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, first bullet
+    quote: "The next night, just after the Pukka attacks again, that player dies."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色简介, first bullet
+    quote: "在下一个夜晚，该名玩家会在普卡发起下一次攻击之后的时间点死亡。"
+  timing: >-
+    Each night except the first, at the Pukka's place in the night order, just
+    after the Pukka's choice and its poisoning (en-wiki-pukka, How to Run,
+    second paragraph, "Each night except the first, the other player marked
+    '''POISONED dies'''"; zh-wiki-pukka, 运作方式, "除了首个夜晚以外的每个夜晚，
+    其他标有普卡的“中毒”提示标记的玩家死亡"), if the Pukka is sober and healthy
+    at that moment. Follows the ruling on pukka.4 (the players marked with the
+    Pukka's own POISONED reminder) and on pukka.3 and pukka.5 (only the last
+    player the Pukka successfully poisoned, by its ability, before this
+    action).
+  required:
+    - The player carrying the Pukka's poisoning from before this night's choice dies, if alive and not prevented (GEN-DEATH-DIES), as a death caused by the Pukka's ability. The death is its own event, separate from tonight's choice, and cites the earlier poisoning as its cause.
+    - The player poisoned by tonight's choice does not die tonight.
+    - A player the Pukka chose while drunk or poisoned is not this player (BMR-PUKKA-DRUNK-CHOICE; pukka.3 ruling).
+  forbidden:
+    - Any death from the Pukka's ability on the first night.
+    - A death of a player poisoned by anything other than the Pukka's ability (pukka.5 ruling; zh-wiki-pukka, 提示标记, 死亡, "其他角色的中毒标记不会检查").
+    - A death when the Pukka is drunk or poisoned at that moment (BMR-PUKKA-DRUNK-SUSPENDS).
+    - The engine, the Storyteller or the Pukka choosing who dies; the victim is fixed by the earlier poisoning.
+  interactions:
+    - It happens even when the Pukka is not woken (BMR-PUKKA-KILL-WITHOUT-WAKING).
+    - A victim already dead or one who cannot be killed by the Pukka does not die, and the poisoning is removed (BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE, BMR-PUKKA-INNKEEPER, BMR-PUKKA-FOOL).
+    - The victim is still poisoned when they die (BMR-PUKKA-VICTIM-POISONED-AT-DEATH); when they become healthy is BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH.
+    - No kill is pending after the Pukka dies or leaves play (BMR-PUKKA-ENDS-ON-DEATH-OR-LEAVING).
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-KILL-WITHOUT-WAKING
+  ruleset: bmr
+  title: The Pukka's previous victim dies even on a night the Pukka is not woken to choose
+  source:
+    ref: en-wiki-pukka
+    locator: Examples, third example
+    quote: "The {{Good|Pacifist}} dies, but the Pukka does not wake to attack tonight."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 范例, third example
+    quote: "[[和平主义者]]死亡，但是[[普卡]]当晚没有被唤醒以发起攻击。"
+  timing: >-
+    Each night except the first, at the Pukka's place in the night order, when
+    the Pukka is alive, sober and healthy but is not woken (in the example, the
+    Exorcist chose the Pukka). zh-wiki-pukka, 提示标记, 死亡, 放置条件, states it
+    generally: "普卡未醉酒中毒时，不论普卡此次夜晚行动是否被唤醒或成功放置标记，进行以下操作".
+  required:
+    - BMR-PUKKA-KILLS is applied as on any other night, with no choice and no new poisoning.
+    - Because nobody was poisoned tonight, the next night's kill finds no victim unless an earlier poisoning still stands (pukka.3 ruling).
+  forbidden:
+    - Skipping the previous victim's death because the Pukka did not wake.
+    - Asking the Pukka for a choice, or recording one, on a night it is not woken.
+  interactions:
+    - Why the Pukka is not woken is the other character's rule (the Exorcist; en-wiki-pukka, Summary, third bullet, "The Exorcist prevents the Pukka from waking to poison a player."), not registered here.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-VICTIM-POISONED-AT-DEATH
+  ruleset: bmr
+  title: A player the Pukka kills is still poisoned at the moment of their death
+  source:
+    ref: en-wiki-pukka
+    locator: How to Run, example box
+    quote: "Players that the Pukka kills are still poisoned at their time of death."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 运作方式, note after the second paragraph
+    quote: "被普卡杀死的玩家在死亡时仍然中毒。"
+  timing: When the Pukka's previous victim dies under BMR-PUKKA-KILLS.
+  required:
+    - The death is committed while the player is poisoned by the Pukka; becoming healthy is a later, separate step.
+    - An ability of the victim that would act at the moment of their death acts as a poisoned player's ability (en-wiki-pukka, same box, "the Sage may get false information due to being poisoned by the Pukka").
+  forbidden:
+    - Making the victim healthy before, or as part of, the death event.
+  interactions:
+    - How long after the death the victim stays poisoned is BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH.
+    - What a poisoned player's ability does is the general rule of drunkenness and poisoning.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH
+  ruleset: bmr
+  title: The Pukka's victim becomes healthy at once after dying
+  source:
+    ref: en-wiki-pukka
+    locator: How to Run, second paragraph
+    quote: "Each night except the first, the other player marked '''POISONED dies'''—mark them with a '''DEAD''' reminder, then remove their '''POISONED''' reminder."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色能力
+    quote: "上个因你的能力中毒的玩家会死亡并恢复健康。"
+  timing: Just after the Pukka's previous victim dies under BMR-PUKKA-KILLS (D-rule-pukka-victim-healthy-at-once).
+  required:
+    - The victim becomes healthy at once after their death, as its own event after the death ("dies then becomes healthy", en-wiki-pukka, Summary; zh-wiki-pukka, 角色能力, "会死亡并恢复健康").
+    - A death-triggered ability of the victim resolves with the victim healthy, as the Moonchild example shows in both languages (en-wiki-moonchild, Examples, first; zh-wiki-moonchild, 范例).
+  forbidden:
+    - Keeping the victim poisoned until their death-triggered ability has resolved. The Chinese reminder text (pukka.1, en-inferred-pukka) is read, by the owner's ruling, as applying only to characters from other editions, as the English How to Run says.
+  interactions:
+    - BMR-PUKKA-VICTIM-POISONED-AT-DEATH holds up to the death.
+    - A victim chosen again the same night stays poisoned by that night's choice (BMR-PUKKA-CHOOSES-PREVIOUS-VICTIM).
+    - GEN-ABILITY-DEATH-TRIGGER-TIMING and the Moonchild's own rule.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE
+  ruleset: bmr
+  title: If the Pukka's previous victim is already dead or cannot be killed by the Pukka, nobody dies of it and the poisoning is removed
+  source:
+    ref: en-inferred-pukka
+    locator: pukka.2
+    quote: "If that player is already dead or cannot be killed by the Pukka, simply remove the POISONED reminder token."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 提示标记, 死亡, 放置条件
+    quote: "若该玩家已死亡或无法被普卡杀死，直接移除“中毒”标记。"
+  timing: >-
+    At the Pukka's kill (BMR-PUKKA-KILLS), when it is applied: the Pukka is
+    sober and healthy, woken or not. The English text agrees for a victim who
+    died before the kill (en-wiki-pukka, Examples, second example, the Fool
+    executed: "The next night, nobody dies") and for the Innkeeper
+    (BMR-PUKKA-INNKEEPER), and is otherwise silent.
+  required:
+    - The victim does not die of the Pukka's ability tonight, and no other player dies in their place.
+    - The victim's poisoning by the Pukka is removed, so they are healthy (as far as the Pukka is concerned) from then on, and the Pukka's next kill does not look at them.
+  forbidden:
+    - A second death of a dead victim (GEN-DEATH-CANNOT-DIE-AGAIN).
+    - Leaving the poisoning in place for a later night.
+    - The Pukka, the engine or the Storyteller choosing another victim instead.
+  adjudication:
+    - Whether the victim "cannot be killed by the Pukka" is decided by the rule that protects them (BMR-PUKKA-INNKEEPER here; other protections are their characters' rules). Where no registered rule settles it, the engine stops rather than decide.
+  interactions:
+    - BMR-PUKKA-INNKEEPER and BMR-PUKKA-FOOL are instances.
+    - Does not apply while the Pukka is drunk or poisoned; the poisoning is then suspended and kept (BMR-PUKKA-DRUNK-SUSPENDS).
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-ENDS-ON-DEATH-OR-LEAVING
+  ruleset: bmr
+  title: When the Pukka dies or leaves play, the player it poisoned becomes healthy and will not die of it
+  source:
+    ref: en-inferred-pukka
+    locator: pukka.1
+    quote: "When removed: when the Pukka's ability meets the condition for making the character marked with the POISONED reminder die, remove it after that character's \"death-triggered ability\" has been resolved, or remove it when the Pukka dies or leaves play."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 提示标记, 中毒, 移除时机
+    quote: "移除时机：当普卡的能力满足让被中毒标记的角色死亡时，在结算完该角色的“死亡触发能力”后移除，或普卡死亡或离场时移除。"
+  timing: >-
+    At once, when the Pukka dies or leaves play, whatever the phase. Only the
+    last clause of the passage is this rule; its first clause is open under
+    BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH. The English text is silent
+    (language-differences pukka.1).
+  required:
+    - The player carrying the Pukka's poisoning becomes healthy at once, as its own event, and the reason (the Pukka died, or left play) is recorded; a dead Pukka is still in play (en-wiki-glossary, "In play"), so the two are different causes.
+    - No death from that poisoning follows on any later night.
+  forbidden:
+    - Keeping the Pukka's poisoning after the Pukka has died or left play.
+    - Killing the former victim at the next night's Pukka place.
+  interactions:
+    - A Pukka that dies is not woken afterwards (GEN-DEATH-NOT-WOKEN), and a Demon's death may end the game; both are general rules.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-DRUNK-CHOICE
+  ruleset: bmr
+  title: A drunk or poisoned Pukka still chooses, but the chosen player is not poisoned and will not die of it
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, fourth bullet
+    quote: "If the Pukka is drunk and chooses a player, that player does not become poisoned, so does not die the following night."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色简介, fourth bullet
+    quote: "如果醉酒状态的普卡选择了一名玩家，该玩家不会中毒，也不会在下一个夜晚死亡。"
+  timing: >-
+    When the Pukka's choice (BMR-PUKKA-CHOICE) is recorded while the Pukka is
+    drunk or poisoned. Both summaries say "drunk"; zh-wiki-pukka, 提示标记,
+    中毒, 放置条件 ("且普卡未醉酒中毒") covers drunk or poisoned, as do the general
+    rules (GEN-DRUNK-POISON-WASTED).
+  required:
+    - The Pukka is woken and its choice recorded as usual; nothing tells the Pukka that the choice had no effect (GEN-DRUNK-POISON-NOT-TOLD).
+    - The chosen player does not become poisoned, and stays unpoisoned by this choice even if the Pukka becomes sober and healthy later (GEN-DRUNK-POISON-WASTED).
+    - The Pukka's next kill skips this player; it looks only at the last player the Pukka successfully poisoned (pukka.3 ruling; zh-wiki-pukka, 范例, note to the second example, "因为普卡的致死能力只看他上一个成功中毒的角色，因此会跳过修补匠").
+  forbidden:
+    - Poisoning the chosen player, or counting them as the Pukka's victim for a later kill.
+    - Revealing to the Pukka that the choice failed.
+  interactions:
+    - An exception to BMR-PUKKA-POISONS. On the same night, the earlier victim does not die (BMR-PUKKA-DRUNK-SUSPENDS).
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-DRUNK-SUSPENDS
+  ruleset: bmr
+  title: While the Pukka is drunk or poisoned its earlier victim is not poisoned and does not die, and is poisoned again and killed once the Pukka is sober and healthy
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, fifth bullet
+    quote: "If the Pukka was sober when they chose a player the previous night, but is drunk at night, that player does not die. But when the Pukka sobers up, the poison resumes and kills the player at night."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色简介, fifth bullet
+    quote: "如果普卡在上一个夜晚选择玩家时是清醒的，但是当晚醉酒了，该玩家不会死亡。但是当普卡恢复清醒，中毒效果会恢复，且会在随后的夜晚杀死该玩家。"
+  timing: >-
+    From the moment the Pukka becomes drunk or poisoned, by day or by night,
+    until it is sober and healthy again. Follows the ruling on pukka.3 (Align),
+    with zh-wiki-pukka, 范例, note to the second example, and 提示标记, 死亡,
+    放置条件 ("如果普卡已醉酒中毒，跳过此操作，且不会移除原本放置的中毒标记。").
+  required:
+    - While the Pukka is drunk or poisoned, the player it last successfully poisoned is not poisoned, but stays the Pukka's victim (the reminder stays).
+    - At the Pukka's place on such a night, the victim does not die and stays the Pukka's victim; nothing is removed.
+    - The moment the Pukka is sober and healthy again, the victim is poisoned again (GEN-DRUNK-POISON-REGAIN), as its own event.
+    - At the Pukka's place on the first night it is sober and healthy again, the victim dies under BMR-PUKKA-KILLS (en-wiki-pukka, Examples, second example, "The next night, the {{Good|Gossip}} dies because the Pukka is sober.").
+  forbidden:
+    - The victim dying, or the poisoning being removed, while the Pukka is drunk or poisoned.
+    - The victim staying poisoned while the Pukka is drunk or poisoned.
+    - Replacing the victim by a player the drunk or poisoned Pukka chose (BMR-PUKKA-DRUNK-CHOICE).
+  interactions:
+    - BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE and BMR-PUKKA-INNKEEPER are not applied on such a night, since the kill is skipped; they apply at the first kill the Pukka makes sober and healthy.
+    - BMR-PUKKA-ENDS-ON-DEATH-OR-LEAVING still applies while the Pukka is drunk or poisoned.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-INNKEEPER
+  ruleset: bmr
+  title: A Pukka victim the Innkeeper protects does not die of the Pukka, and is then no longer poisoned
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, third bullet
+    quote: "The Innkeeper prevents the Pukka from killing a poisoned player, then that player is no longer poisoned."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 角色简介, third bullet
+    quote: "旅店老板能防止普卡杀死已经中毒的玩家，随后该玩家会恢复健康。"
+  timing: >-
+    At the Pukka's kill (BMR-PUKKA-KILLS), when it is applied (the Pukka sober
+    and healthy, woken or not), on a night the Innkeeper's protection covers
+    the Pukka's victim. The Innkeeper acts before the Pukka on other nights
+    (zh-wiki-night-order, 其他夜晚, D26).
+  required:
+    - The victim does not die of the Pukka's ability tonight.
+    - Then the victim's poisoning by the Pukka is removed, as its own event after the prevented kill, and the Pukka's next kill does not look at them.
+  forbidden:
+    - The victim dying of the Pukka tonight.
+    - The victim staying poisoned by the Pukka, or dying of that poisoning on a later night.
+    - Another player dying of the Pukka in the victim's place.
+  interactions:
+    - An instance of BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE ("cannot be killed by the Pukka").
+    - Whether the Innkeeper's protection covers the player tonight (the Innkeeper's choice, and whether the Innkeeper's ability works) is the Innkeeper's rule, not this one.
+    - While the Pukka is drunk or poisoned the kill is skipped and the poisoning kept (BMR-PUKKA-DRUNK-SUSPENDS); the protection then has nothing to prevent.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-FOOL
+  ruleset: bmr
+  title: A Fool poisoned by the Pukka has no working ability, so their death is not prevented
+  source:
+    ref: en-wiki-pukka
+    locator: Examples, second example
+    quote: "The Pukka poisons the {{Good|Fool}}. The next day, the {{Good|Fool}} is executed and dies because they have no ability. The next night, nobody dies and the Pukka poisons the {{Good|Gossip}}."
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 范例, second example
+    quote: "[[普卡]]使[[弄臣]]中毒。在下个白天，[[弄臣]]被处决且死亡，因为他没有能力。在下个夜晚，无人死亡，且[[普卡]]使[[造谣者]]中毒。"
+  timing: >-
+    While the Fool is poisoned by the Pukka (BMR-PUKKA-POISONS), from the
+    Pukka's choice until the poisoning ends.
+  required:
+    - A death of the Fool while poisoned by the Pukka (by execution, as in the example) is not prevented by the Fool's ability, because the Fool has no ability (GEN-DRUNK-POISON-NO-ABILITY). The Fool dies.
+    - At the Pukka's next kill, the dead Fool does not die again and nobody dies of the Pukka that night (BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE).
+    - A Fool who dies of the Pukka's kill is poisoned at the moment of that death (BMR-PUKKA-VICTIM-POISONED-AT-DEATH), so the Fool's ability does not prevent it either.
+  forbidden:
+    - The Fool's ability preventing a death while the Fool is poisoned by the Pukka.
+  interactions:
+    - What the Fool's ability does when it works, and whether a death while the Fool is poisoned counts as the Fool's "1st time" (script-tool-roles, "The 1st time you die, you don't."), is the Fool's rule; the pinned Pukka pages do not say, and it does not arise for a Fool already dead.
+    - The Fool and the Innkeeper is the Fool's row.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-CHOOSES-SELF
+  ruleset: bmr
+  title: A Pukka who chooses themself is poisoned, kills nobody that night, and stays poisoned
+  source:
+    houseRule: D-rule-pukka-chooses-self with D68, the owner, 2026-12-17
+  timing: When the Pukka's choice (BMR-PUKKA-CHOICE) names the Pukka themself, while the Pukka is sober and healthy.
+  required:
+    - The choice is recorded (GEN-ABILITY-ANY-PLAYER), then the Pukka becomes poisoned, as any chosen player would under BMR-PUKKA-POISONS; losing the ability does not undo that poisoning (D68).
+    - That night's kill of the earlier victim (BMR-PUKKA-KILLS) does not happen, since the Pukka is now poisoned; the earlier victim stays the Pukka's marked victim but is not poisoned while the Pukka is poisoned (BMR-PUKKA-DRUNK-SUSPENDS).
+    - The Pukka stays poisoned until it dies or leaves play, or another rule ends that poisoning; no working Pukka ability is left to end it.
+  forbidden:
+    - Treating the Pukka's self-poisoning as undone because the poisoned Pukka has no working ability.
+    - Ending it at dusk by analogy with D66, which is for the Poisoner.
+  interactions:
+    - The same order as D66 for the Poisoner (TB-POISONER-CHOOSES-SELF), with the Pukka's own duration.
+  status: UNIMPLEMENTED
+
+- id: BMR-PUKKA-CHOOSES-PREVIOUS-VICTIM
+  ruleset: bmr
+  title: A victim the Pukka chooses again dies of the earlier poisoning and stays poisoned by the new one
+  source:
+    ref: en-wiki-pukka
+    locator: Summary, quotation of the ability
+    quote: "\"Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.\""
+  sourceZh:
+    ref: zh-wiki-pukka
+    locator: 提示标记, 死亡, 放置条件
+    quote: "检查在本次普卡夜晚行动之前，已放置有普卡的“中毒”标记的玩家"
+  timing: >-
+    When the Pukka, sober and healthy, chooses the player it poisoned on its
+    last successful choice, and that player is alive (D-rule-pukka-rechooses-victim).
+  required:
+    - The player is poisoned by tonight's choice (BMR-PUKKA-POISONS), then dies of the earlier poisoning (BMR-PUKKA-KILLS), in that order (D68).
+    - The kill ends only the earlier poisoning; the dead player stays poisoned by tonight's choice, and is tonight's victim for the next night (BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE).
+  forbidden:
+    - Making the player healthy of tonight's poisoning because of the earlier one's "becomes healthy".
+  interactions:
+    - A death-triggered ability of that player resolves while they are poisoned.
+    - BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH, for a victim not chosen again.
+  status: UNIMPLEMENTED

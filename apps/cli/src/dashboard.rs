@@ -262,7 +262,9 @@ fn cites_key(cites: Cites) -> &'static str {
 /// `ledger`, which the page shows in both languages (D31).
 fn ledger(report: &ConformanceReport) -> Vec<Value> {
     let row = |row: &LedgerRow| {
-        json!({"id": row.id, "ruleset": row.ruleset, "title": row.title, "status": row.status,
+        // The label names the script too where a general rule has a row in more
+        // than one (D-arch-general-rules-per-script).
+        json!({"id": row.id, "label": row.label(), "ruleset": row.ruleset, "title": row.title, "status": row.status,
             "cites": cites_key(row.cites), "evidence": row.evidence, "fixtures": row.fixtures.len()})
     };
     report.rows.iter().map(row).collect()
@@ -285,7 +287,7 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 pub fn build(
     root: &Path,
     report: &ConformanceReport,
-    merged: &dyn Fn(&str) -> Option<bool>,
+    merged: &dyn Fn(&str, &str) -> Option<bool>,
 ) -> Result<String, Vec<String>> {
     let read = |path: &str| {
         std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
@@ -551,7 +553,9 @@ mod tests {
             root: root.clone(),
         };
         let report = run_conformance(&location, &clocktower_rulesets::all());
-        let problems = build(&root, &report, &|_| None).err().unwrap_or_default();
+        let problems = build(&root, &report, &|_, _| None)
+            .err()
+            .unwrap_or_default();
         std::fs::remove_dir_all(&root).ok();
         assert!(
             problems.iter().any(|p| p.contains("nosuch.1")),

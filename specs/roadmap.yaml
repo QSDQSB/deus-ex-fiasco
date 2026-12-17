@@ -131,9 +131,22 @@ stages:
       en: "Stress-test group of architecture.md §6: Pukka, Innkeeper and Fool, where poisoning, protection and a death that does not happen interact."
       zh: "architecture.md §6 的压力测试组：普卡、旅店老板和弄臣，涉及中毒、保护与未发生的死亡之间的相互作用。"
     exit:
-      en: Every row of the batch reaches reviewed.
-      zh: 本批每一行都达到已复核。
+      en: "Its two items are done, and every row of the batch reaches reviewed."
+      zh: "本阶段的两个工作项已完成，且本批每一行都达到已复核。"
     rows: [pukka, innkeeper, fool]
+    # Both items come before any fixture of a Bad Moon Rising row (D-arch-bmr-ruleset):
+    # while a `first` item is not done, cargo next offers no row work of this stage or a later one.
+    items:
+      - id: general-rules-per-script
+        en: "A general rule applies to several scripts, with its status, implementation, review and out-of-reach kept per script (D-arch-general-rules-per-script)"
+        zh: "一条通则适用于多个剧本，其状态、实现、复核与无法触及标记按剧本分别记录（D-arch-general-rules-per-script）"
+        first: true
+        done: true
+      - id: bmr-foundation
+        en: "The Bad Moon Rising ruleset: its module, setup, view and the vocabulary of the general rules it plays, those rules marked as applying to it, and the vocabulary of its rows already registered (D-arch-bmr-ruleset)"
+        zh: "黯月初升规则集：其模块、开局设置、视图及其所用通则的词汇，将这些通则标为适用于它，以及已登记各行的词汇（D-arch-bmr-ruleset）"
+        needs: [general-rules-per-script]
+        first: true
 
   - id: M2-2
     en: "M2-2: dying twice and ending the game late"
@@ -145,6 +158,10 @@ stages:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
     rows: [zombuul, mastermind]
+    items:
+      - id: interference-inferred
+        en: "The English inferred from 生死状态干扰及相关交互 (zh-wiki-interference), so the Zombuul's registration while drunk can be registered from it (D-proc-infer-interference-page)"
+        zh: "从《生死状态干扰及相关交互》（zh-wiki-interference）推断英文，以便据此登记僵怖醉酒时的登记方式（D-proc-infer-interference-page）"
 
   - id: M2-3
     en: "M2-3: gaining and changing characters"

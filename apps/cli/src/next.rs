@@ -94,7 +94,7 @@ pub fn next(
     root: &Path,
     rows: &[Row],
     stages: &[Stage],
-    merged: &dyn Fn(&str) -> Option<bool>,
+    merged: &dyn Fn(&str, &str) -> Option<bool>,
 ) -> Result<Vec<WorkItem>, Vec<String>> {
     let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
     let at = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id));
@@ -210,7 +210,14 @@ pub fn next(
         return Err(problems);
     }
 
+    // Row work waits while an item marked `first` of its stage or an earlier one
+    // is not done (D-arch-bmr-ruleset).
+    let mut held = stages[..at]
+        .iter()
+        .flat_map(|s| &s.items)
+        .any(|i| i.first && !i.done);
     for stage in stages.iter().skip(at).take(2) {
+        held |= stage.items.iter().any(|i| i.first && !i.done);
         for r in stage.rows.iter().filter_map(row) {
             let subject = r.id.as_str();
             let fill = [("row", subject)];
@@ -259,6 +266,9 @@ pub fn next(
                 }
                 continue;
             }
+            if held {
+                continue;
+            }
             match r.step {
                 Step::NotStarted | Step::Reviewed => {}
                 Step::FindingsRuled => add(Role::Implementer, "register_what", "register_why"),
@@ -279,7 +289,8 @@ pub fn next(
                 }
                 Step::Fixtures => {}
                 Step::Implemented => {
-                    let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
+                    let on_main: Vec<Option<bool>> =
+                        r.keys.iter().map(|(rs, id)| merged(rs, id)).collect();
                     if on_main.contains(&None) {
                         owner.push(owner_item(ItemKind::Info, "main_what", "main_why"));
                     } else if on_main.iter().all(|m| *m == Some(true)) && r.stale.is_empty() {
@@ -417,6 +428,8 @@ mod tests {
             implementable: false,
             stale: Vec::new(),
             out_of_reach: Vec::new(),
+            keys: vec![("tb".into(), format!("{id}-1"))],
+            shared_findings: 0,
         }
     }
 
@@ -440,6 +453,7 @@ mod tests {
             zh: id.into(),
             done,
             needs: needs.iter().map(ToString::to_string).collect(),
+            first: false,
         }
     }
 
@@ -457,11 +471,11 @@ mod tests {
         let thread = std::thread::current();
         let name = thread.name().unwrap_or("main").replace("::", "-");
         let root = root_with(&name, "questions: []\n");
-        next(&root, rows, stages, &|_| merged).expect("items")
+        next(&root, rows, stages, &|_, _| merged).expect("items")
     }
 
     fn run_in(root: &Path, rows: &[Row], stages: &[Stage]) -> Result<Vec<WorkItem>, Vec<String>> {
-        next(root, rows, stages, &|_| Some(true))
+        next(root, rows, stages, &|_, _| Some(true))
     }
 
     fn roles(items: &[WorkItem]) -> Vec<(Role, &str)> {
@@ -585,6 +599,7 @@ mod tests {
     fn main_unreadable_is_one_owner_item_not_one_per_rule() {
         let mut a = row("a", Kind::Character, Step::Implemented, &[]);
         a.rules = vec!["r1".into(), "r2".into()];
+        a.keys = vec![("tb".into(), "r1".into()), ("tb".into(), "r2".into())];
         let stages = [stage("S", false, &["a"], vec![])];
         assert_eq!(run(&[a], &stages, None).len(), 1);
     }
@@ -630,6 +645,39 @@ mod tests {
             [(Role::FixtureAuthor, "c1"), (Role::FixtureAuthor, "c2")]
         );
         assert!(items[0].what.en.contains("f1 (D-rule-x)"));
+    }
+
+    #[test]
+    fn row_work_waits_for_a_first_item_of_its_stage_or_an_earlier_one() {
+        let mut gate = item("g", false, &[]);
+        gate.first = true;
+        let rows = [
+            row("a", Kind::Character, Step::FindingsRuled, &[]),
+            row("b", Kind::Character, Step::Registered, &[]),
+            row("c", Kind::Character, Step::Fixtures, &["c.1"]),
+        ];
+        let stages = [
+            stage("S1", false, &["a"], vec![gate.clone()]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        // Only the gate itself and the owner's finding; no row work in either stage.
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [(Role::Owner, "c"), (Role::Kernel, "g")]
+        );
+        gate.done = true;
+        let stages = [
+            stage("S1", false, &["a"], vec![gate]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [
+                (Role::Owner, "c"),
+                (Role::Implementer, "a"),
+                (Role::FixtureAuthor, "b")
+            ]
+        );
     }
 
     #[test]
@@ -727,7 +775,7 @@ mod tests {
         let m = row("m", Kind::Character, Step::Implemented, &[]);
         let stages = [stage("S", false, &["u", "m"], vec![])];
         let root = root_with("kinds", tracker);
-        let items = next(&root, &[u, m], &stages, &|_| None).expect("items");
+        let items = next(&root, &[u, m], &stages, &|_, _| None).expect("items");
         let kinds: Vec<ItemKind> = items.iter().map(|i| i.kind).collect();
         assert_eq!(
             kinds,
@@ -747,7 +795,7 @@ mod tests {
             a.pending_findings = vec![broken.clone()];
             let root = root_with("broken", "questions: []\n");
             assert!(
-                next(&root, &[a], &stages, &|_| Some(true)).is_err(),
+                next(&root, &[a], &stages, &|_, _| Some(true)).is_err(),
                 "{broken}"
             );
         }

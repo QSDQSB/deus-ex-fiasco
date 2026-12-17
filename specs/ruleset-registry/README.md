@@ -103,6 +103,16 @@ A rule whose situation the ruleset cannot reach carries `outOfReach` (D-proc-out
 
 `script` means the pinned rules of the script leave no way for it to arise. `refused` means the engine refuses the way in, at setup or by override, because what it needs is not built: a gap, stopped at its entry point. Witnesses are independent, gating, passing fixtures that show the refusal. The mark is written by a coordinating session and reviewed by a subagent; it claims no implementation, no fixture may cite the marked rule, and it is never evidence: the ledger shows it beside an evidence of `UNTESTED`. When the way in is built, the mark is removed and the rule goes through the roles.
 
+A general rule (a file under `rules/general/`) that applies to more than one script keeps one entry and one text. Its own `ruleset`, `status`, `implementation`, `unresolved`, `review` and `outOfReach` are its evidence in that script, and `alsoIn` holds the same fields for each further script (D-arch-general-rules-per-script):
+
+```yaml
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED # with implementation, unresolved, review and outOfReach as for the rule's own script
+```
+
+The build holds each script to its own claim: a fixture is evidence only for the script it runs in, and may cite a general rule only in a script the rule applies to. The ledger shows the rule once per script (`GEN-… in bmr`), and the tracker gives the topic a row in each further script, `<script>-<topic>`, which a stage of `specs/roadmap.yaml` must hold. Only a general rule may list `alsoIn`, and a script at most once.
+
 `source` must be an official or inferred English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language. A rule citing inferred English must cite, as `sourceZh`, the Chinese source that English was inferred from; locate both by the finding id that heads the passage in the inferred file. The ledger shows what each rule rests on:
 
 | Ledger | Meaning |

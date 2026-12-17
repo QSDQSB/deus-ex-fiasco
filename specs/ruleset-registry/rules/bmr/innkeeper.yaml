@@ -1,0 +1,290 @@
+# The Innkeeper (Bad Moon Rising). Kept apart (D52): the Innkeeper's choice of
+# two players; the protection it gives them, a state of each protected player,
+# and when it ends; the drunkenness the Storyteller gives one of them, and when
+# it ends; a malfunctioning Innkeeper; and the Innkeeper made drunk by their own
+# ability. Registry only (D-arch-bmr-ruleset): no vocabulary yet.
+#
+# Registered elsewhere, named here only as text: the Pukka and the Innkeeper
+# (the Pukka's row), the Fool and the Innkeeper (the Fool's row), and the
+# general rules (rules/general/). Not registered: the Leviathan and Riot jinxes
+# (innkeeper.1), whose characters are in none of the three base scripts.
+
+- id: BMR-INNKEEPER-CHOICE
+  ruleset: bmr
+  title: Each night except the first, the Innkeeper's player chooses two players
+  source:
+    ref: en-wiki-innkeeper
+    locator: How to Run, first paragraph
+    quote: "Each night except the first, wake the Innkeeper. They point at any two players."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 运作方式, first paragraph
+    quote: "除了首个夜晚以外的每个夜晚，唤醒旅店老板。让旅店老板指向任意两名玩家。"
+  timing: >-
+    Each night except the first ("Each night*", the ability line in
+    script-tool-roles and both pages), at the Innkeeper's place in the other
+    nights' order of zh-wiki-night-order (D26): after the Sailor and before the
+    Courtier, where the script tool has the Courtier first. For an Innkeeper
+    who is alive; a dead player is not woken to act, which is the general rule
+    of death (GEN-DEATH-NOT-WOKEN), not this entry's.
+  required:
+    - The engine waits for the Innkeeper's choice to be recorded before anything the choice causes.
+    - Exactly two players are chosen, and they are two different players ("any two players").
+    - The choice is recorded as the Innkeeper's, whether or not the Innkeeper's ability works at that moment (see BMR-INNKEEPER-MALFUNCTION).
+  permitted:
+    - The Innkeeper's player chooses any two players, the Innkeeper themself included (en-wiki-innkeeper, Summary, third bullet, "An Innkeeper that chooses themself"; zh-wiki-innkeeper, 角色简介, third bullet, "选择了自己的旅店老板"). Whether dead players may be chosen is the general rule of choosing "any player" at night (GEN-ABILITY-ANY-PLAYER), not settled here.
+  forbidden:
+    - The Storyteller or the engine choosing in the player's place; the ability says "choose".
+    - Recording fewer or more than two players, or the same player twice.
+    - Choosing on the first night.
+  interactions:
+    - The effect of the choice is BMR-INNKEEPER-PROTECTS and BMR-INNKEEPER-DRUNK, or neither under BMR-INNKEEPER-MALFUNCTION and BMR-INNKEEPER-MALFUNCTION-NO-DRUNK.
+    - The Innkeeper choosing themself is BMR-INNKEEPER-SELF-DRUNK if the Storyteller makes the Innkeeper the drunk one.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-PROTECTS
+  ruleset: bmr
+  title: The two chosen players cannot die that night, whatever the cause
+  source:
+    ref: en-wiki-innkeeper
+    locator: How to Run, first paragraph, last sentence
+    quote: "The players marked '''SAFE''' cannot die tonight."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 运作方式, first paragraph, last sentence
+    quote: "标有“不会死亡”的玩家当晚不会死亡。"
+  timing: >-
+    From the Innkeeper's choice (BMR-INNKEEPER-CHOICE), if the Innkeeper has
+    their ability at that moment, until BMR-INNKEEPER-PROTECTION-ENDS ends it.
+    Follows the ruling on innkeeper.5: the protected players cannot die that
+    night whatever the cause; the Summary's list of character types (the Demon,
+    Outsiders, Minions, Townsfolk, Travellers) gives examples.
+  required:
+    - Both chosen players become protected at once, the one the Storyteller makes drunk included (the ability line, "they can't die tonight, but 1 is drunk"; en-wiki-innkeeper, Examples, second example, where the drunk Assassin is one of the two protected).
+    - While the protection lasts, an attempt to kill a protected player is recorded as an attempt and causes no death, whichever character's ability makes it.
+  forbidden:
+    - A death of a protected player while the protection lasts, from any cause, except where another rule names the protection as overridden.
+    - Treating the failed attempt and a death as one fact; an attempted kill and an actual death are different events.
+    - Treating the protection as covering anything but death; the ability says only that they "can't die" (being poisoned, made drunk or changed in character or alignment is not prevented).
+  interactions:
+    - A protected player survives the Demon's attack (en-wiki-shabaloth, Examples, the Gambler "who was protected by the Innkeeper, remains alive"). Whether the attacking Demon may attack another player instead is for the Demon's own rule, not this one.
+    - A protected Tinker does not die (en-wiki-tinker, Examples, second example).
+    - The Assassin's kill, which its ability says happens "even if for some reason they could not", is the Assassin's rule, not this one.
+    - The Pukka's poisoned player protected by the Innkeeper is registered in the Pukka's row; a protected Fool is registered in the Fool's row.
+    - A dead player cannot die again (GEN-DEATH-CANNOT-DIE-AGAIN); the protection adds nothing for a dead chosen player.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-PROTECTION-ENDS
+  ruleset: bmr
+  title: The protection ends at dawn, or when the Innkeeper dies or leaves play
+  source:
+    ref: en-wiki-innkeeper
+    locator: How to Run, second paragraph
+    quote: "At dawn, remove the '''SAFE''' reminders."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 提示标记, 不会死亡, 移除时机
+    quote: "移除时机：在黎明时，或旅店老板死亡或离场时。"
+  timing: >-
+    At the first of: the next dawn; the Innkeeper dying; the Innkeeper leaving
+    play. Follows the ruling on innkeeper.4: both texts apply, combined into this
+    one rule, as for poisoner.2 and monk.3.
+  required:
+    - At dawn, the players the Innkeeper protected are no longer protected, so the next day a player the Innkeeper protected can be executed and die (en-wiki-innkeeper, Summary, second bullet, "The Innkeeper only protects players at night, not the day."; zh-wiki-innkeeper, 角色简介, second bullet, "旅店老板只在夜晚保护玩家，并不包括白天。").
+    - When the Innkeeper dies, the protection ends at once, and a protected player can die later that night (en-wiki-tinker, Examples, second example, "Later that night, the Innkeeper dies, so the Storyteller chooses to kill the Tinker too."; GEN-DEATH-LOSES-ABILITY).
+    - When the Innkeeper leaves play, the protection ends at once.
+    - The reason the protection ended (dawn, the Innkeeper's death, the Innkeeper leaving play) is recorded.
+  forbidden:
+    - The protection lasting past dawn.
+  interactions:
+    - An Innkeeper who is killed by the same ability, at the same moment, as a player they protect is BMR-INNKEEPER-DIES-WITH-PROTECTED (unresolved).
+    - The Innkeeper becoming drunk or poisoned stops the protection without ending it (BMR-INNKEEPER-LOSES-ABILITY).
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-DRUNK
+  ruleset: bmr
+  title: The Storyteller makes one of the two chosen players drunk, from then until dusk
+  source:
+    ref: en-wiki-innkeeper
+    locator: How to Run, first paragraph
+    quote: "One of the chosen players becomes '''drunk'''—mark them with the '''DRUNK''' reminder."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 运作方式, first paragraph
+    quote: "所选玩家其中一人醉酒——将“醉酒”提示标记放置到该玩家的角色标记旁。"
+  timing: >-
+    Right after the protection of BMR-INNKEEPER-PROTECTS is given, as part of the
+    same action (zh-wiki-innkeeper, 提示标记, 醉酒, 放置时机; zh-wiki-night-order,
+    其他夜晚, 旅店老板, "同时需要决定他俩其中谁因为旅店老板能力醉酒"), until
+    BMR-INNKEEPER-DRUNK-ENDS ends it: "for tonight and the next day"
+    (en-wiki-innkeeper, Summary, third bullet; zh-wiki-innkeeper, 角色简介,
+    "将在当晚和下一个白天醉酒").
+  required:
+    - Exactly one of the two chosen players becomes drunk, at once.
+    - The engine waits for the Storyteller to say which; the ability does not say "choose" for this part, so the Storyteller decides (en-wiki-innkeeper, Examples, "The Storyteller chooses that the Fool becomes drunk."; GEN-ABILITY-STORYTELLER-CHOOSES), and the decision is pending even if one answer looks obvious.
+    - The drunk player stays protected (BMR-INNKEEPER-PROTECTS).
+    - The drunk state belongs to the player, not to their character.
+  permitted:
+    - The Storyteller makes either chosen player drunk, good or evil (en-wiki-innkeeper, Summary, third bullet, "This player may be good or evil"; zh-wiki-innkeeper, 角色简介, "该玩家可以是善良的或邪恶的").
+  forbidden:
+    - Making neither or both of the chosen players drunk, or anyone else.
+    - The engine picking the drunk player.
+    - Telling the drunk player, or the Innkeeper, who is drunk (GEN-DRUNK-POISON-NOT-TOLD).
+  interactions:
+    - A drunk player has no ability (GEN-DRUNK-POISON-NO-ABILITY), so an ability they use later that night does nothing (en-wiki-innkeeper, Examples, second example, the drunk Assassin). The drunk Fool of the first example, who dies when executed the next day, illustrates this rule; the Fool's own rules are in the Fool's row.
+    - The Innkeeper made drunk by their own choice is BMR-INNKEEPER-SELF-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-DRUNK-ENDS
+  ruleset: bmr
+  title: The drunk player becomes sober at dusk, or when the Innkeeper dies or leaves play
+  source:
+    ref: en-wiki-innkeeper
+    locator: How to Run, third paragraph
+    quote: "At dusk, remove the '''DRUNK''' reminder."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 提示标记, 醉酒, 移除时机
+    quote: "移除时机：在黄昏时，或旅店老板死亡或离场时。"
+  timing: >-
+    At the first of: the next dusk (the ability line, "1 is drunk until dusk";
+    zh "其中一人会醉酒到下个黄昏"); the Innkeeper dying; the Innkeeper leaving
+    play. Follows the ruling on innkeeper.4.
+  required:
+    - At dusk, the player the Innkeeper made drunk becomes sober.
+    - When the Innkeeper dies, the player they made drunk becomes sober at once, even before dusk (GEN-DEATH-LOSES-ABILITY).
+    - When the Innkeeper leaves play, the player they made drunk becomes sober at once.
+    - The reason the drunkenness ended (dusk, the Innkeeper's death, the Innkeeper leaving play) is recorded.
+  forbidden:
+    - The drunkenness lasting past dusk.
+  interactions:
+    - A player made drunk again by the next night's choice becomes drunk again under BMR-INNKEEPER-DRUNK; sober at dusk and drunk again later that night are two events.
+    - Drunkenness from another source on the same player is not ended by this rule (GEN-DRUNK-POISON-NO-CANCEL for how the states combine).
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-MALFUNCTION
+  ruleset: bmr
+  title: A drunk or poisoned Innkeeper still chooses, but protects nobody, even after becoming sober
+  source:
+    ref: en-wiki-states
+    locator: Drunkenness and Poisoning, the example after "If an ability is triggered or used when the player is drunk or poisoned, the ability is wasted."
+    quote: "A drunk Innkeeper chooses two players to protect. They are not protected, even if the Innkeeper becomes sober later on."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 三、状态, 3.醉酒与中毒, the example after "当玩家在醉酒或中毒的状态下使用或触发了能力，他的能力就被浪费了。"
+    quote: "醉酒的[[旅店老板]]选择保护了两名玩家。这些玩家不会获得被保护的效果，即使[[旅店老板]]恢复了清醒也不会。"
+  timing: >-
+    When the Innkeeper's choice (BMR-INNKEEPER-CHOICE) is recorded while the
+    Innkeeper is drunk or poisoned. Agrees with zh-wiki-innkeeper, 提示标记,
+    不会死亡, 放置条件, "若此时旅店老板醉酒中毒，不放置该标记。" (innkeeper.2,
+    en-inferred-innkeeper).
+  required:
+    - The Innkeeper is woken and their choice is recorded as usual.
+    - Neither chosen player becomes protected, that whole night, even if the Innkeeper becomes sober and healthy later that night (GEN-DRUNK-POISON-WASTED).
+  forbidden:
+    - Protecting either chosen player for this choice.
+    - Revealing to the Innkeeper that the choice had no effect (GEN-DRUNK-POISON-NOT-TOLD).
+  interactions:
+    - An exception to BMR-INNKEEPER-PROTECTS.
+    - Whether anyone becomes drunk is BMR-INNKEEPER-MALFUNCTION-NO-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-MALFUNCTION-NO-DRUNK
+  ruleset: bmr
+  title: A drunk or poisoned Innkeeper makes nobody drunk
+  source:
+    ref: en-inferred-innkeeper
+    locator: innkeeper.3
+    quote: "When to place: after the Innkeeper's SAFE reminders have been successfully placed."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 提示标记, 醉酒, 放置时机
+    quote: "放置时机：在成功放置了旅店老板的“不会死亡”提示标记后。"
+  timing: >-
+    When the Innkeeper's choice (BMR-INNKEEPER-CHOICE) is recorded while the
+    Innkeeper is drunk or poisoned, so that no protection was given
+    (BMR-INNKEEPER-MALFUNCTION). Only the Chinese page says it of the
+    Innkeeper (innkeeper.3); it agrees with the general rule that an ability
+    used while drunk or poisoned "has no effect now, and no effect later on"
+    (en-wiki-states; GEN-DRUNK-POISON-WASTED).
+  required:
+    - Neither chosen player becomes drunk by this choice, that night or the next day, even if the Innkeeper becomes sober and healthy later.
+    - The Storyteller is not asked which chosen player becomes drunk.
+  forbidden:
+    - Making a chosen player drunk for this choice.
+    - Revealing to the Innkeeper or to the chosen players that nothing happened (GEN-DRUNK-POISON-NOT-TOLD).
+  interactions:
+    - An exception to BMR-INNKEEPER-DRUNK.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-LOSES-ABILITY
+  ruleset: bmr
+  title: If the Innkeeper becomes drunk or poisoned after a working choice, the protected players stop being protected
+  source:
+    ref: en-wiki-abilities
+    locator: '"Abilities are lost immediately on death, poisoning, or drunkenness.", third paragraph'
+    quote: "For example, if the sober Innkeeper protects the Chambermaid, but then the Innkeeper becomes drunk, the Chambermaid stops being protected."
+  sourceZh:
+    ref: zh-wiki-important-details
+    locator: 二、角色能力, 3, third paragraph
+    quote: "例如，如果清醒的[[旅店老板]]保护了[[侍女]]，但随后[[旅店老板]]醉酒，那么[[侍女]]就不再被[[旅店老板]]保护了。"
+  timing: >-
+    From the moment a sober and healthy Innkeeper, whose choice that night gave
+    its protection and drunkenness, becomes drunk or poisoned, until they are
+    sober and healthy again or the effects end under
+    BMR-INNKEEPER-PROTECTION-ENDS and BMR-INNKEEPER-DRUNK-ENDS.
+  required:
+    - While the Innkeeper is drunk or poisoned, neither player they protected is protected.
+    - While the Innkeeper is drunk or poisoned, the player they made drunk is not drunk by the Innkeeper's ability, as a persistent effect of an ability its owner has lost (en-wiki-abilities, same paragraph, "if Julian poisons Amy, and then Evin poisons Julian, then Amy is no longer poisoned"; GEN-DRUNK-POISON-NO-ABILITY).
+    - If the Innkeeper becomes sober and healthy again before those effects end, the protection and the drunkenness resume (en-wiki-states, "that ability resumes when they become sober and healthy again"; zh-wiki-important-details, 二、3, "原本已经生效的持续型效果也会继续生效"; GEN-DRUNK-POISON-REGAIN).
+    - A protected player who died while the protection was stopped stays dead.
+  forbidden:
+    - Ending the protection or the drunkenness for good because the Innkeeper became drunk or poisoned; the effects stop, and they end only under BMR-INNKEEPER-PROTECTION-ENDS and BMR-INNKEEPER-DRUNK-ENDS.
+  interactions:
+    - An exception to BMR-INNKEEPER-PROTECTS and BMR-INNKEEPER-DRUNK.
+    - The Innkeeper made drunk by their own choice is not this rule but BMR-INNKEEPER-SELF-DRUNK, where the pages say the Innkeeper stays drunk.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-SELF-DRUNK
+  ruleset: bmr
+  title: An Innkeeper who chose themself and is made drunk by it has no ability, so neither chosen player is protected
+  source:
+    ref: en-wiki-innkeeper
+    locator: Summary, third bullet, last sentence
+    quote: "An Innkeeper that chooses themself might become drunk, which means they have no ability and may die tonight—and the other player they chose to protect isn’t safe either."
+  sourceZh:
+    ref: zh-wiki-innkeeper
+    locator: 角色简介, third bullet, last sentence
+    quote: "选择了自己的旅店老板可能会醉酒，这意味着他会失去能力并且当晚可以死亡，而他保护的另一个人也不再安全。"
+  timing: >-
+    When a sober and healthy Innkeeper chooses themself and another player
+    (BMR-INNKEEPER-CHOICE) and the Storyteller makes the Innkeeper the drunk one
+    (BMR-INNKEEPER-DRUNK).
+  required:
+    - The Innkeeper becomes drunk, and stays drunk until BMR-INNKEEPER-DRUNK-ENDS ends it, although the drunkenness comes from the Innkeeper's own ability; both pages say the drunk Innkeeper "has no ability", so the general rule that a drunk player's persistent effects stop (BMR-INNKEEPER-LOSES-ABILITY) does not end this drunkenness.
+    - Neither the Innkeeper nor the other chosen player is protected that night; either can die (en-wiki-innkeeper, Examples, third example, the Pacifist "is attacked by the Demon tonight and dies"; zh-wiki-innkeeper, 范例, third example).
+  forbidden:
+    - Treating the Innkeeper as sober again because their drunkenness comes from their own ability.
+    - Protecting either chosen player while the Innkeeper is drunk this way.
+  interactions:
+    - An exception to BMR-INNKEEPER-PROTECTS and to the resumption in BMR-INNKEEPER-LOSES-ABILITY.
+  status: UNIMPLEMENTED
+
+- id: BMR-INNKEEPER-DIES-WITH-PROTECTED
+  ruleset: bmr
+  title: A protected player survives one action that kills them and the Innkeeper together
+  source:
+    houseRule: D-rule-one-action-meets-innkeeper-protection, the owner, 2026-12-17
+  timing: >-
+    When one ability attacks, in one action, the Innkeeper (not protected, or
+    not protected effectively) and a player the Innkeeper protects that night:
+    in Bad Moon Rising, a Demon that kills more than one player in one action
+    (the Shabaloth, the Po).
+  required:
+    - The attacks of that one action resolve together, against the protections in force when the action struck. The protected player does not die of it (BMR-INNKEEPER-PROTECTS); the Innkeeper dies.
+    - The protection then ends with the Innkeeper's death (BMR-INNKEEPER-PROTECTION-ENDS), for anything later that night.
+  forbidden:
+    - Resolving the attacks of the one action in a sequence that lets the Innkeeper's death end the protection before the other attack.
+  interactions:
+    - BMR-INNKEEPER-PROTECTION-ENDS, BMR-INNKEEPER-PROTECTS, and the multiple-kill rules of the Shabaloth and the Po.
+  status: UNIMPLEMENTED
