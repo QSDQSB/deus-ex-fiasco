@@ -245,6 +245,27 @@ pub fn run_conformance(
         ));
     }
 
+    // A script of `alsoIn` must be a ruleset: one that can be played, or one some
+    // entry is registered for (D-arch-general-rules-per-script).
+    let known: BTreeSet<&str> = rulesets
+        .iter()
+        .map(|r| r.id())
+        .chain(
+            suite
+                .rules
+                .iter()
+                .filter(|(_, r)| !r.also)
+                .map(|(_, r)| r.ruleset.as_str()),
+        )
+        .collect();
+    for (_, rule) in suite.rules.iter().filter(|(_, r)| r.also) {
+        if !known.contains(rule.ruleset.as_str()) {
+            violations.push(format!(
+                "rule {} lists alsoIn {}, which is no ruleset",
+                rule.id, rule.ruleset
+            ));
+        }
+    }
     for (_, rule) in &suite.rules {
         let (id, status) = (rule.label(), shown(rule.status));
         let english = match &rule.source {

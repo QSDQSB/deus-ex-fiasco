@@ -370,7 +370,7 @@ function grid() {
 function ledger() {
   $('lh').textContent = S('ledger');
   const L = D.strings.ledger, th = k => `<th>${esc(t(L.columns[k]))}</th>`;
-  $('ls').innerHTML = D.ledger.length ? `<div class="scroll"><table class="stack"><thead><tr>${['id', 'status', 'cites', 'evidence'].map(th).join('')}</tr></thead><tbody>${D.ledger.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(t(L.status[r.status]))}</td><td>${esc(t(L.cites[r.cites]))}</td><td>${esc(t(L.evidence[r.evidence]))} (${r.fixtures})</td></tr>`).join('')}</tbody></table></div>` : `<p>${esc(S('ledgerEmpty'))}</p>`;
+  $('ls').innerHTML = D.ledger.length ? `<div class="scroll"><table class="stack"><thead><tr>${['id', 'status', 'cites', 'evidence'].map(th).join('')}</tr></thead><tbody>${D.ledger.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(t(L.status[r.status]))}</td><td>${esc(t(L.cites[r.cites]))}</td><td>${esc(t(L.evidence[r.evidence]))} (${r.fixtures})</td></tr>`).join('')}</tbody></table></div>` : `<p>${esc(S('ledgerEmpty'))}</p>`;
 }
 
 // dirty is null when git could not say: then the state is unknown, never clean.

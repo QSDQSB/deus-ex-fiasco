@@ -429,6 +429,7 @@ mod tests {
             stale: Vec::new(),
             out_of_reach: Vec::new(),
             keys: vec![("tb".into(), format!("{id}-1"))],
+            shared_findings: 0,
         }
     }
 

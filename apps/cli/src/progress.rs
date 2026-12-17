@@ -12,6 +12,10 @@ const DIFFERENCES: &str = "specs/ruleset-registry/language-differences.md";
 const ROADMAP: &str = "specs/roadmap.yaml";
 const ROLES: &str = "specs/sources/script-tool/roles.json";
 const RULES: &str = "specs/ruleset-registry/rules";
+/// The script a general rule's own `ruleset` names: the general rules were
+/// registered for Trouble Brewing first, and every further script is in their
+/// `alsoIn` (D-arch-general-rules-per-script).
+const GENERAL_HOME: &str = "tb";
 /// Script id, the heading of its section in language-differences.md.
 const SCRIPTS: [(&str, &str); 3] = [
     ("tb", "Trouble Brewing"),
@@ -65,6 +69,11 @@ pub struct Row {
     /// (D-arch-general-rules-per-script).
     #[serde(skip)]
     pub keys: Vec<(String, String)>,
+    /// For a general topic's row in a further script: the findings still
+    /// pending on the topic's own row. The text is shared, so this row waits on
+    /// them too, though they are queued only once, on the topic's own row.
+    #[serde(skip)]
+    pub shared_findings: usize,
 }
 
 /// The lowest step any rule has reached; a row with no rules waits on its findings.
@@ -169,6 +178,7 @@ pub fn rows(
         stale: Vec::new(),
         out_of_reach: Vec::new(),
         keys: Vec::new(),
+        shared_findings: 0,
     };
 
     for (script, title) in SCRIPTS {
@@ -231,7 +241,17 @@ pub fn rows(
             ));
             continue;
         };
-        let row = if rule.also {
+        // A topic's own row holds its rules' evidence in the script the general
+        // rules were registered for; any other script's goes to that script's row.
+        let further_script = file.contains("/general/") && rule.ruleset != GENERAL_HOME;
+        if rule.also != further_script {
+            problems.push(format!(
+                "{file}: {}: a general rule's own ruleset is {GENERAL_HOME}, and only alsoIn names another",
+                rule.label()
+            ));
+            continue;
+        }
+        let row = if further_script {
             let id = format!("{}-{}", rule.ruleset, base.id);
             match further.iter().position(|(_, r)| r.id == id) {
                 Some(at) => &mut further[at].1,
@@ -248,7 +268,9 @@ pub fn rows(
                     row.script.clone_from(&rule.ruleset);
                     row.en = format!("{} ({en})", base.en);
                     row.zh = format!("{}（{zh}）", base.zh);
-                    // A language finding is about the text, which the scripts share.
+                    // A language finding is about the text, which the scripts share:
+                    // it is queued on the topic's own row, and holds this one too.
+                    row.shared_findings = base.pending_findings.len();
                     row.pending_findings = Vec::new();
                     row.rules = Vec::new();
                     row.keys = Vec::new();
@@ -300,7 +322,8 @@ pub fn rows(
         } else {
             &reachable
         };
-        row.step = step_of(counted, &independent, row.pending_findings.len());
+        let findings = row.pending_findings.len() + row.shared_findings;
+        row.step = step_of(counted, &independent, findings);
         row.implementable = reachable
             .iter()
             .any(|r| step_of(&[r], &independent, 0) == Step::Fixtures);
@@ -335,7 +358,7 @@ pub fn rows(
             })
             .map(|s| format!("{} ({})", s.fixture, s.decision))
             .collect();
-        row.waiting_on_owner = !row.pending_findings.is_empty()
+        row.waiting_on_owner = findings > 0
             || ledger
                 .iter()
                 .any(|r| r.status == RuleStatus::UnresolvedRuling);
@@ -632,6 +655,7 @@ mod tests {
         assert_eq!(further.keys, [("bmr".to_string(), first.id.clone())]);
         assert_eq!(further.step, Step::Registered);
         assert!(further.pending_findings.is_empty());
+        assert_eq!(further.shared_findings, own.pending_findings.len());
         assert!(further.zh.ends_with("（黯月初升）"), "{}", further.zh);
         // The topic's own row keeps only its own script's evidence.
         assert!(own.keys.iter().all(|(ruleset, _)| ruleset == "tb"));

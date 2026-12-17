@@ -855,6 +855,11 @@ fn report_per_script(
     copy_dir(&location().fixtures_dir, &fixtures);
     let rules = registry.join("rules/synthetic.yaml");
     let text = edit(fs::read_to_string(&rules).unwrap());
+    // One entry of a second ruleset, "other", so that it is a ruleset alsoIn may name.
+    let other = entry(&text, "SYN-GAP")
+        .replace("- id: SYN-GAP", "- id: SYN-OTHER")
+        .replace("ruleset: synthetic", "ruleset: other");
+    let text = format!("{}\n{other}", text.trim_end());
     fs::remove_file(&rules).unwrap();
     let target = if general {
         fs::create_dir_all(registry.join("rules/general")).unwrap();
@@ -1004,5 +1009,58 @@ fn only_a_general_rule_applies_to_several_scripts_and_each_script_once() {
             .any(|v| v == "rule SYN-AUTO in synthetic is registered more than once"),
         "{:?}",
         report.violations
+    );
+}
+
+#[test]
+fn a_script_of_also_in_must_be_a_ruleset() {
+    let report = report_per_script(
+        "per-script-typo",
+        with_block(
+            "SYN-AUTO",
+            "  alsoIn:\n    - { ruleset: synthetc, status: UNIMPLEMENTED }\n",
+        ),
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    assert_eq!(
+        report.violations,
+        ["rule SYN-AUTO lists alsoIn synthetc, which is no ruleset"]
+    );
+}
+
+#[test]
+fn a_game_may_cite_only_the_rules_of_its_own_script() {
+    // SYN-AUTO registered for another script only: a synthetic game that cites
+    // it cites a rule its script does not have.
+    let report = report_per_script(
+        "per-script-cited",
+        |rules| {
+            with_entry(rules, "SYN-AUTO", |entry| {
+                entry
+                    .replace("ruleset: synthetic", "ruleset: other")
+                    .replace("status: VERIFIED_AGAINST_CASES", "status: UNIMPLEMENTED")
+                    .replace("  implementation: crates/synthetic/src/lib.rs\n", "")
+                    .split("  review:")
+                    .next()
+                    .unwrap()
+                    .to_string()
+            })
+        },
+        true,
+        "thirteen-drops-to-zero.yaml",
+        |f| f,
+    );
+    let failures: Vec<&String> = report
+        .fixtures
+        .iter()
+        .flat_map(|f| &f.run.failures)
+        .collect();
+    assert!(
+        failures
+            .iter()
+            .any(|f| f.contains("invariant: rule \"SYN-AUTO\" is not in the registry")),
+        "{failures:?}"
     );
 }

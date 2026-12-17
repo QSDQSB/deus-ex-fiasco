@@ -262,7 +262,9 @@ fn cites_key(cites: Cites) -> &'static str {
 /// `ledger`, which the page shows in both languages (D31).
 fn ledger(report: &ConformanceReport) -> Vec<Value> {
     let row = |row: &LedgerRow| {
-        json!({"id": row.id, "ruleset": row.ruleset, "title": row.title, "status": row.status,
+        // The label names the script too where a general rule has a row in more
+        // than one (D-arch-general-rules-per-script).
+        json!({"id": row.id, "label": row.label(), "ruleset": row.ruleset, "title": row.title, "status": row.status,
             "cites": cites_key(row.cites), "evidence": row.evidence, "fixtures": row.fixtures.len()})
     };
     report.rows.iter().map(row).collect()

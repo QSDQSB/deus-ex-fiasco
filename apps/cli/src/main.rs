@@ -419,6 +419,15 @@ mod tests {
         assert_eq!(merged(&implemented, FILE, "x", "R-2"), Some(false));
         // A rule's status in one script says nothing of another (D-arch-general-rules-per-script).
         assert_eq!(merged(&implemented, FILE, "bmr", "R-1"), Some(false));
+        let general = repo(
+            "general",
+            Some(
+                "UNIMPLEMENTED\n  alsoIn:\n    - { ruleset: bmr, status: IMPLEMENTED_UNVERIFIED }",
+            ),
+        );
+        assert_eq!(merged(&general, FILE, "bmr", "R-1"), Some(true));
+        assert_eq!(merged(&general, FILE, "x", "R-1"), Some(false));
+        std::fs::remove_dir_all(general).ok();
         let verified = repo("verified", Some("VERIFIED_AGAINST_CASES"));
         assert_eq!(merged(&verified, FILE, "x", "R-1"), Some(true));
         let unimplemented = repo("unimpl", Some("UNIMPLEMENTED"));
