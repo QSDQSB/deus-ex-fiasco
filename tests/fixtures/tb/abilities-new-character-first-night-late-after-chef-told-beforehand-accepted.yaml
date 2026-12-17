@@ -67,7 +67,7 @@ provenance:
     follows, nobody died, and p6 was never woken as the Investigator.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does not yet state D-rule-chef-told-beforehand-stands; this fixture follows the decision, which lists the two GEN-ABILITY entries among its rules."
+  - "GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, the rules D-rule-chef-told-beforehand-stands lists, state it in their interactions: \"the reading is asked again and that answer stands; it is not asked again, and it still counts as answered\" for the D100 boundary. GEN-OVERRIDE-SET-CHARACTER, which the decision does not list, counts the \"told beforehand\" question as answered for that boundary (required) but does not itself say the answer stands when the Chef's decision is withdrawn; its interactions say that only of an answered registration (D102)."
   - "The re-asked registration is expected identical to the first (same Recluse, same context); its options, kind and rule are not asserted, as in tb.chef-recluse-between-evil-not-told-registers-good."
   - "Answering the registration decision with a ChefToldBeforehand answer is refused as INVALID_INPUT, as any answer of the wrong type for a pending decision is."
   - "Prompts and events of the Chef as in tb.chef-recluse-between-evil-not-told-registers-good and tb.abilities.new-character-first-night-answered-registration-stands; their kinds and cited rules are not asserted there or here."

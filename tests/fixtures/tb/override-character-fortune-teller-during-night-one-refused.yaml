@@ -44,7 +44,7 @@ assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Decision kinds and cited rules of the Poisoner and the Empath as in tb.poisoner.first-night-choice-poisons and tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen.
   - The refusal's explanation is a diagnostic message, not asserted; only the code is.
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER (forbidden) still lists the Drunk thinking they are the Fortune Teller as refused; this fixture follows D-rule-drunk-may-think-fortune-teller, which lists GEN-OVERRIDE-SET-CHARACTER among its rules."
+  - "GEN-OVERRIDE-SET-CHARACTER, forbidden, refuses making a player the actual Fortune Teller \"at any point of night 1, during a day, or during a later night\" and accepts the Drunk thinking they are the Fortune Teller, following D-rule-drunk-may-think-fortune-teller; the accepted Drunk is covered by the two fixtures named in the basis."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
