@@ -1,0 +1,191 @@
+id: tb.drunk.self-shown-fortune-teller-no-red-herring
+title: The Drunk who thinks they are the Ravenkeeper chooses themself and is shown the Fortune Teller; they now think they are the Fortune Teller, and no Red Herring is asked then or as night 3 begins
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, TB-FORTUNETELLER-DRUNK-NO-RED-HERRING]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. Under
+    D-rule-drunk-shown-any-townsfolk (refining D101) and
+    D-rule-drunk-may-think-fortune-teller, with D75 and D84. The game and
+    opening of tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes (six
+    players, 3/1/1/1, D75): p1 the Drunk who thinks they are the Ravenkeeper,
+    p2 Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp; no player is
+    the Fortune Teller. The Imp kills p1 on night 2 and p1 chooses themself.
+    The Fortune Teller is a Townsfolk of the script (en-wiki-script-tb,
+    zh-wiki-script-tb, D84) that no other player has, so it may be shown
+    (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, permitted);
+    D-rule-drunk-may-think-fortune-teller: "The Ravenkeeper route
+    (TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK) is unchanged and keeps offering the
+    Fortune Teller. From the change on, the Drunk is woken as the Fortune
+    Teller (TB-DRUNK-ACTS-AS-TOWNSFOLK) and has no Red Herring." Required:
+    RavenkeeperShown, then CharacterOverridden from the Drunk to the Drunk
+    with thinks fortuneteller citing this rule; no ShowChange follows; the
+    Drunk is still the Drunk, Good and Dead. TB-FORTUNETELLER-DRUNK-NO-RED-HERRING
+    (en-inferred-fortuneteller, fortuneteller.3, "a Drunk who thinks they are
+    the Fortune Teller does not have the Fortune Teller's ability, and so does
+    not have the RED HERRING token"; zh-wiki-fortuneteller, 规则细节, second
+    bullet), timing "for as long as the player is the Drunk", forbidden
+    "Asking the Storyteller for a Red Herring for that player": so no Red
+    Herring decision is pending after the change, and no player has a
+    RedHerring token, which the view shows as every player's `statuses`
+    being empty (nobody is poisoned or protected, and no one has voted).
+    Dawn announces p1's death; five remain alive with the Imp, so no win.
+    Day 2 has no nominations. As night 3 begins (DayEnded, Dusk) still no
+    Red Herring is asked: the first and only decision pending is the Imp's
+    (other nights' order, zh-wiki-night-order, 其他夜晚, D26: no character in
+    play acts before the Imp; the Scarlet Woman only if triggered). What
+    the dead Drunk is woken for later that night is not asserted.
+assumptions:
+  - "CharacterOverridden cites exactly TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK and immediately follows RavenkeeperShown, before Dawn, as in tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes."
+  - "No player has any reminder token at dawn of night 2: there is no Poisoner, Monk, Butler or real Fortune Teller, the Virgin and the Slayer are not in a state that spends an ability, and nobody has voted; so `statuses: []` for every player is a check that no RedHerring token was placed."
+  - "The options of the Imp's prompt on night 3 are not asserted (whether the dead p1 is among them is not what this fixture is about); only its type and Imp are."
+  - "Whether the dead Drunk, now thinking they are the Fortune Teller, is woken on night 3 after the Imp is not asserted: a dead player's waking is the general rules', not this rule's, and the fixture stops before that point."
+  - "The RavenkeeperLearns options are not asserted here (their order is not fixed by a source); tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk asserts that the Fortune Teller is among them."
+  - "Opening, timing question, choice and dawn as in tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes, whose cited-rule omissions are kept."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt: { type: RavenkeeperLearns, ravenkeeper: p1, target: p1 }
+  - note: The Fortune Teller is shown; p1 now thinks they are the Fortune Teller, and no Red Herring is asked.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: fortuneteller }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperShown, ravenkeeper: p1, target: p1, character: fortuneteller }
+        - event: { type: CharacterOverridden, player: p1, from: drunk, to: drunk, thinks: fortuneteller }
+          rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: fortuneteller, alignment: Good, life: Dead, statuses: [] }
+          - { player: p2, statuses: [] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+          - { player: p6, statuses: [] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - note: Night 3 begins with the Imp; still no Red Herring is asked.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: fortuneteller, statuses: [] }
+          - { player: p2, statuses: [] }
+          - { player: p3, statuses: [] }
+          - { player: p4, statuses: [] }
+          - { player: p5, statuses: [] }
+          - { player: p6, statuses: [] }

@@ -1,0 +1,216 @@
+id: tb.drunk.self-shown-townsfolk-of-dead-player-refused
+title: The Virgin dies on night 2; on night 3 the Drunk who thinks they are the Ravenkeeper dies and chooses themself; the dead Virgin's character is still another player's, so it is not offered and is refused
+ruleset: tb
+rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md, the vocabulary and existing fixtures;
+    no implementation code was read and the engine was not run. Under
+    D-rule-drunk-shown-any-townsfolk (refining D101) and
+    D-rule-drunk-may-think-fortune-teller (the Ravenkeeper route keeps
+    offering the Fortune Teller), with D56, D75 and D84. The game of
+    tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes (six players,
+    3/1/1/1, D75): p1 the Drunk who thinks they are the Ravenkeeper, p2
+    Virgin, p3 Mayor, p4 Soldier, p5 Scarlet Woman, p6 Imp; nobody acts on
+    night 1, and no day has nominations. Night 2: the Imp kills p2, the
+    Virgin, who has no ability on death, announced at dawn, as in
+    tb.override.act-revived-player-killed-by-imp. Night 3: the Imp kills p1,
+    the Storyteller takes the night-order place, and p1, woken as the
+    Ravenkeeper (TB-RAVENKEEPER-WHEN-DRUNK), chooses themself; the Ravenkeeper
+    may choose the dead (ravenkeeper.rs, "the dead included"), so all six are
+    options. TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK, required, first line: every
+    Townsfolk of the script (en-wiki-script-tb, zh-wiki-script-tb, D84) "that
+    is not another player's character"; forbidden, second line, "Showing
+    there a Townsfolk that is another player's character, as the override
+    that changes `thinks` does not allow it either (GEN-OVERRIDE-SET-CHARACTER,
+    D-rule-drunk-shown-any-townsfolk). The engine leaves it out of the options
+    and refuses it as an answer." Neither says "alive", nor does
+    GEN-OVERRIDE-SET-CHARACTER ("a Townsfolk of the script that is not another
+    player's character") or D56. A dead player keeps their character (the
+    view of a dead player shows it, and the Drunk is the Drunk "for the whole
+    game", en-wiki-drunk, Summary, TB-DRUNK-IS-THE-DRUNK timing, "alive or
+    dead"), so the Virgin is still p2's character: it is left out of the
+    options and refused. The options are therefore the same ten as in
+    tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk: Chef,
+    Empath, Fortune Teller, Investigator, Librarian, Monk, Ravenkeeper,
+    Slayer, Undertaker, Washerwoman. The Storyteller then shows the
+    Librarian, a Townsfolk no player has: RavenkeeperShown, then
+    CharacterOverridden from the Drunk to the Drunk with thinks librarian
+    citing this rule, no ShowChange (D-rule-drunk-shown-any-townsfolk). Dawn
+    announces p1's death; four remain alive with the Imp, so no win.
+assumptions:
+  - "A dead player's character is still \"another player's character\" for this rule. The entry and D-rule-drunk-shown-any-townsfolk do not say alive or dead; this reads them as any other player. If a reviewer finds that only living players' characters were meant, this fixture's refusal and options are wrong, and the question is an unresolved ruling to put to the owner, not a reason to change the expectation to match the engine."
+  - "The RavenkeeperLearns options are written in ascending order of character id, as in tb.drunk.self-shown-other-townsfolk-options-every-unheld-townsfolk. No source fixes their order; if the engine lists the same set in another order, this fixture fails on order alone and the set should be rechecked, not the order copied."
+  - "The options of the Imp's prompt on night 3 are not asserted (whether the dead p2 is among them is not this rule's question); only its type and Imp are."
+  - "CharacterOverridden cites exactly TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK and immediately follows RavenkeeperShown, before Dawn, as in tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes."
+  - "Phase, Imp and death steps as in tb.override.act-revived-player-killed-by-imp and tb.drunk.self-shown-other-townsfolk-accepted-thinks-changes; Died, DeathAnnounced, RavenkeeperChose and RavenkeeperShown are matched without their rules, and the kind and rule of RavenkeeperLearns and the timing question's `character` field are not asserted."
+  - "`players` is the seating; clockwise is increasing seat (D61); nothing here depends on direction."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+setup:
+  characters: { p1: drunk, p2: virgin, p3: mayor, p4: soldier, p5: scarletwoman, p6: imp }
+  drunk: [{ player: p1, townsfolk: ravenkeeper }]
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Imp kills the Virgin.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: virgin, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Alive }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p6 } }
+  - note: The Imp kills the Drunk who thinks they are the Ravenkeeper.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p6, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          rule: GEN-ABILITY-DEATH-TRIGGER-TIMING
+          prompt: { type: ChooseDeathTriggerTiming, player: p1, night_order_place_open: true }
+  - input:
+      decision: { rule: GEN-ABILITY-DEATH-TRIGGER-TIMING }
+      answer: { type: DeathTriggerTimingChosen, timing: AtNightOrderPlace }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DeathTriggerTimingChosen, player: p1, timing: AtNightOrderPlace }, rules: [GEN-ABILITY-DEATH-TRIGGER-TIMING] }
+      pending:
+        - { kind: PlayerAction, prompt: { type: RavenkeeperChooses, ravenkeeper: p1, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: The Drunk chooses themself; the dead Virgin's character is still another player's and is not offered.
+    input:
+      decision: { prompt: { type: RavenkeeperChooses } }
+      answer: { type: RavenkeeperChose, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperChose, ravenkeeper: p1, target: p1 }
+      pending:
+        - prompt:
+            type: RavenkeeperLearns
+            ravenkeeper: p1
+            target: p1
+            options: [chef, empath, fortuneteller, investigator, librarian, monk, ravenkeeper, slayer, undertaker, washerwoman]
+  - note: The Virgin is the dead p2's character, so it is refused.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: virgin }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Librarian, a Townsfolk no player has, is shown; p1 now thinks they are the Librarian.
+    input:
+      decision: { prompt: { type: RavenkeeperLearns } }
+      answer: { type: RavenkeeperShown, character: librarian }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: RavenkeeperShown, ravenkeeper: p1, target: p1, character: librarian }
+        - event: { type: CharacterOverridden, player: p1, from: drunk, to: drunk, thinks: librarian }
+          rules: [TB-DRUNK-SELF-SHOWN-OTHER-TOWNSFOLK]
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, character: drunk, thinks: librarian, alignment: Good, life: Dead }
+          - { player: p2, character: virgin, life: Dead }
+          - { player: p3, character: mayor, life: Alive }
+          - { player: p4, character: soldier, life: Alive }
+          - { player: p5, character: scarletwoman, life: Alive }
+          - { player: p6, character: imp, life: Alive }
