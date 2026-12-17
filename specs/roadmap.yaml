@@ -158,6 +158,10 @@ stages:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
     rows: [zombuul, mastermind]
+    items:
+      - id: interference-inferred
+        en: "The English inferred from 生死状态干扰及相关交互 (zh-wiki-interference), so the Zombuul's registration while drunk can be registered from it (D-proc-infer-interference-page)"
+        zh: "从《生死状态干扰及相关交互》（zh-wiki-interference）推断英文，以便据此登记僵怖醉酒时的登记方式（D-proc-infer-interference-page）"
 
   - id: M2-3
     en: "M2-3: gaining and changing characters"

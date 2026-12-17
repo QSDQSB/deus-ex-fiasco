@@ -179,42 +179,26 @@
 
 - id: BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH
   ruleset: bmr
-  title: When, after their death, the Pukka's victim becomes healthy is not settled by the pinned texts
+  title: The Pukka's victim becomes healthy at once after dying
   source:
     ref: en-wiki-pukka
     locator: How to Run, second paragraph
     quote: "Each night except the first, the other player marked '''POISONED dies'''—mark them with a '''DEAD''' reminder, then remove their '''POISONED''' reminder."
   sourceZh:
     ref: zh-wiki-pukka
-    locator: 提示标记, 中毒, 移除时机
-    quote: "移除时机：当普卡的能力满足让被中毒标记的角色死亡时，在结算完该角色的“死亡触发能力”后移除，或普卡死亡或离场时移除。"
-  timing: After the Pukka's previous victim dies under BMR-PUKKA-KILLS.
+    locator: 角色能力
+    quote: "上个因你的能力中毒的玩家会死亡并恢复健康。"
+  timing: Just after the Pukka's previous victim dies under BMR-PUKKA-KILLS (D-rule-pukka-victim-healthy-at-once).
   required:
-    - The victim becomes healthy after their death, as its own event ("dies then becomes healthy", en-wiki-pukka, Summary; zh-wiki-pukka, 角色能力, "会死亡并恢复健康").
-  adjudication:
-    - Until the owner rules, the Storyteller decides the moment the victim becomes healthy where it matters (a death-triggered ability of the victim), and the engine stops there rather than choose.
+    - The victim becomes healthy at once after their death, as its own event after the death ("dies then becomes healthy", en-wiki-pukka, Summary; zh-wiki-pukka, 角色能力, "会死亡并恢复健康").
+    - A death-triggered ability of the victim resolves with the victim healthy, as the Moonchild example shows in both languages (en-wiki-moonchild, Examples, first; zh-wiki-moonchild, 范例).
+  forbidden:
+    - Keeping the victim poisoned until their death-triggered ability has resolved. The Chinese reminder text (pukka.1, en-inferred-pukka) is read, by the owner's ruling, as applying only to characters from other editions, as the English How to Run says.
   interactions:
-    - BMR-PUKKA-VICTIM-POISONED-AT-DEATH holds in every reading.
+    - BMR-PUKKA-VICTIM-POISONED-AT-DEATH holds up to the death.
+    - A victim chosen again the same night stays poisoned by that night's choice (BMR-PUKKA-CHOOSES-PREVIOUS-VICTIM).
     - GEN-ABILITY-DEATH-TRIGGER-TIMING and the Moonchild's own rule.
-  unresolved: >-
-    English: How to Run says the player dies, "then remove their POISONED
-    reminder", and keeps it until a death ability resolves only "If you are
-    using characters from other editions" (the example is the Sage). Chinese:
-    the same paragraph and box, but 提示标记 移除时机 (pukka.1, en-inferred-pukka)
-    says, with no such condition, that the reminder is removed after that
-    character's "死亡触发能力" has resolved. Bad Moon Rising has such a
-    character: zh-wiki-moonchild, 角色信息, lists the Moonchild's ability as
-    [[死亡触发能力]], and it resolves the next day and that night. Read
-    literally, pukka.1 leaves a Moonchild killed by the Pukka poisoned when
-    their ability triggers, so the ability would be wasted; yet the Moonchild's
-    own example in both languages (en-wiki-moonchild, Examples, first;
-    zh-wiki-moonchild, 范例) has the Pukka kill the Moonchild and the
-    Moonchild's choice kill the Exorcist that night. Open: whether the victim
-    becomes healthy at once after dying (English How to Run, the Moonchild
-    example) or only after their death-triggered ability resolves (pukka.1),
-    and for which abilities. pukka.1 has a second reading (D25) but no ruling
-    on this point.
-  status: UNRESOLVED_RULING
+  status: UNIMPLEMENTED
 
 - id: BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE
   ruleset: bmr
@@ -386,67 +370,41 @@
 
 - id: BMR-PUKKA-CHOOSES-SELF
   ruleset: bmr
-  title: What happens when the Pukka chooses themself is not settled by the pinned texts
+  title: A Pukka who chooses themself is poisoned, kills nobody that night, and stays poisoned
   source:
-    ref: en-wiki-pukka
-    locator: How to Run, first paragraph
-    quote: "Each night, wake the Pukka. They point at any player. Put the Pukka to sleep. The chosen player is '''poisoned'''—mark them with a '''POISONED''' reminder."
-  sourceZh:
-    ref: zh-wiki-pukka
-    locator: 运作方式, first paragraph
-    quote: "每个夜晚，唤醒普卡。让普卡指向任意一名玩家。让普卡重新入睡。所选玩家中毒——将“中毒”提示标记放置到该玩家的角色标记旁。"
+    houseRule: D-rule-pukka-chooses-self with D68, the owner, 2026-12-17
   timing: When the Pukka's choice (BMR-PUKKA-CHOICE) names the Pukka themself, while the Pukka is sober and healthy.
   required:
-    - The choice is offered and recorded (GEN-ABILITY-ANY-PLAYER); the engine stops after it and asks the Storyteller, rather than apply BMR-PUKKA-POISONS and BMR-PUKKA-KILLS to it.
-  adjudication:
-    - Until the owner rules, the Storyteller decides the outcome.
+    - The choice is recorded (GEN-ABILITY-ANY-PLAYER), then the Pukka becomes poisoned, as any chosen player would under BMR-PUKKA-POISONS; losing the ability does not undo that poisoning (D68).
+    - That night's kill of the earlier victim (BMR-PUKKA-KILLS) does not happen, since the Pukka is now poisoned; the earlier victim stays the Pukka's marked victim but is not poisoned while the Pukka is poisoned (BMR-PUKKA-DRUNK-SUSPENDS).
+    - The Pukka stays poisoned until it dies or leaves play, or another rule ends that poisoning; no working Pukka ability is left to end it.
+  forbidden:
+    - Treating the Pukka's self-poisoning as undone because the poisoned Pukka has no working ability.
+    - Ending it at dusk by analogy with D66, which is for the Poisoner.
   interactions:
-    - D66 settles the same circle for the Poisoner only (a house rule on TB-POISONER-CHOOSES-SELF); D68's order would make the Pukka poisoned by its choice, but not what follows.
-  unresolved: >-
-    "Any player" includes the chooser (GEN-ABILITY-ANY-PLAYER), so the Pukka may
-    choose themself, and neither page says what follows. If the Pukka becomes
-    poisoned by its own choice, then by the order of D68 its kill just after
-    is skipped (提示标记, 死亡, 放置条件, a poisoned Pukka skips it), and by the
-    ruling on pukka.3 the Pukka's last successful victim, now the Pukka itself,
-    "is not poisoned" while the Pukka is poisoned; the texts go round in a
-    circle, as with the Poisoner before D66. Open: whether the Pukka is
-    poisoned by choosing themself and for how long; whether that night's kill
-    of the earlier victim happens; whether the earlier victim stays the
-    Pukka's victim or is replaced; and whether a self-poisoned Pukka can ever
-    kill again. D66 is a house rule for the Poisoner and does not extend to
-    the Pukka by itself.
-  status: UNRESOLVED_RULING
+    - The same order as D66 for the Poisoner (TB-POISONER-CHOOSES-SELF), with the Pukka's own duration.
+  status: UNIMPLEMENTED
 
 - id: BMR-PUKKA-CHOOSES-PREVIOUS-VICTIM
   ruleset: bmr
-  title: Whether the Pukka's victim, chosen again the next night, stays poisoned after dying is not settled by the pinned texts
+  title: A victim the Pukka chooses again dies of the earlier poisoning and stays poisoned by the new one
   source:
     ref: en-wiki-pukka
     locator: Summary, quotation of the ability
     quote: "\"Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.\""
   sourceZh:
     ref: zh-wiki-pukka
-    locator: 角色能力
-    quote: "上个因你的能力中毒的玩家会死亡并恢复健康。"
+    locator: 提示标记, 死亡, 放置条件
+    quote: "检查在本次普卡夜晚行动之前，已放置有普卡的“中毒”标记的玩家"
   timing: >-
     When the Pukka, sober and healthy, chooses the player it poisoned on its
-    last successful choice, and that player is alive.
+    last successful choice, and that player is alive (D-rule-pukka-rechooses-victim).
   required:
-    - The player is poisoned by tonight's choice (BMR-PUKKA-POISONS) and then dies of the earlier poisoning (BMR-PUKKA-KILLS); both texts agree up to there. The engine then stops and asks the Storyteller before making the player healthy.
-  adjudication:
-    - Until the owner rules, the Storyteller decides whether the dead player stays poisoned by tonight's choice.
+    - The player is poisoned by tonight's choice (BMR-PUKKA-POISONS), then dies of the earlier poisoning (BMR-PUKKA-KILLS), in that order (D68).
+    - The kill ends only the earlier poisoning; the dead player stays poisoned by tonight's choice, and is tonight's victim for the next night (BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE).
+  forbidden:
+    - Making the player healthy of tonight's poisoning because of the earlier one's "becomes healthy".
   interactions:
-    - BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH (when a victim becomes healthy) and BMR-PUKKA-VICTIM-DEAD-OR-UNKILLABLE (the next night, a dead victim's poisoning is removed and nobody dies).
-  unresolved: >-
-    The ability says the previous victim "dies then becomes healthy" (死亡并
-    恢复健康), which would also end the poisoning the same player received from
-    tonight's choice a moment earlier. The Chinese reminder rules treat each
-    poisoning as its own POISONED reminder (the Pukka has two,
-    script-tool-roles "reminders"), and only the one placed before this
-    action is checked and removed (提示标记, 死亡, 放置条件, "检查在本次普卡夜晚
-    行动之前，已放置有普卡的“中毒”标记的玩家"), which would leave the player
-    dead and still poisoned by tonight's choice until the next night. Neither
-    text addresses the case. Open: whether the dead player is healthy or
-    poisoned through the following day; it decides, for example, whether a
-    death-triggered ability of that player resolves while poisoned.
-  status: UNRESOLVED_RULING
+    - A death-triggered ability of that player resolves while they are poisoned.
+    - BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH, for a victim not chosen again.
+  status: UNIMPLEMENTED

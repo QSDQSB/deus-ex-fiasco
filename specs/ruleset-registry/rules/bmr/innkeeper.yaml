@@ -272,33 +272,19 @@
 
 - id: BMR-INNKEEPER-DIES-WITH-PROTECTED
   ruleset: bmr
-  title: Whether a protected player dies when one ability kills them and the Innkeeper at the same moment is not settled by the pinned sources
+  title: A protected player survives one action that kills them and the Innkeeper together
   source:
-    ref: en-wiki-innkeeper
-    locator: How to Run, second paragraph
-    quote: "At dawn, remove the '''SAFE''' reminders."
-  sourceZh:
-    ref: zh-wiki-innkeeper
-    locator: 提示标记, 不会死亡, 移除时机
-    quote: "移除时机：在黎明时，或旅店老板死亡或离场时。"
+    houseRule: D-rule-one-action-meets-innkeeper-protection, the owner, 2026-12-17
   timing: >-
-    When one ability attacks, at once, the Innkeeper (not protected, or not
-    protected effectively) and a player the Innkeeper protects that night: in
-    Bad Moon Rising, a Demon that kills more than one player in one action (the
-    Shabaloth, the Po).
+    When one ability attacks, in one action, the Innkeeper (not protected, or
+    not protected effectively) and a player the Innkeeper protects that night:
+    in Bad Moon Rising, a Demon that kills more than one player in one action
+    (the Shabaloth, the Po).
   required:
-    - The engine stops and asks the Storyteller; it does not decide whether the protected player dies.
-  adjudication:
-    - Whether the protection still holds for the protected player, given that the protection ends when the Innkeeper dies (BMR-INNKEEPER-PROTECTION-ENDS) and both deaths come from the same action.
+    - The attacks of that one action resolve together, against the protections in force when the action struck. The protected player does not die of it (BMR-INNKEEPER-PROTECTS); the Innkeeper dies.
+    - The protection then ends with the Innkeeper's death (BMR-INNKEEPER-PROTECTION-ENDS), for anything later that night.
+  forbidden:
+    - Resolving the attacks of the one action in a sequence that lets the Innkeeper's death end the protection before the other attack.
   interactions:
     - BMR-INNKEEPER-PROTECTION-ENDS, BMR-INNKEEPER-PROTECTS, and the multiple-kill rules of the Shabaloth and the Po.
-  unresolved: >-
-    Under the ruling on innkeeper.4 the protection ends when the Innkeeper dies,
-    and en-wiki-tinker (Examples, second example) shows a protected player
-    dying after the Innkeeper's death later the same night. Neither text says
-    what happens when the Innkeeper and the protected player are attacked by
-    the same action at the same moment. en-wiki-shabaloth's example ("The
-    Shabaloth attacks the Gossip, then the Gambler") narrates two attacks in a
-    sequence, but no pinned passage says the attacks of one action resolve one
-    after the other, or in which order. Raise with the owner.
-  status: UNRESOLVED_RULING
+  status: UNIMPLEMENTED
