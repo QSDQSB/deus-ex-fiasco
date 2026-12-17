@@ -33,7 +33,7 @@ provenance:
     is again offered 1; then dawn, nobody dead.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "Decision kinds and cited rules of the Empath and ShowChange as in tb.abilities.new-character-first-night-too-late-refused and tb.abilities.new-character-first-night-chef-acts-at-its-place; the Chef's decision and event are matched without kind or cited rules, as in the latter."
+  - "Decision kinds and cited rules of the Empath and ShowChange as in tb.abilities.new-character-first-night-too-late-accepted-does-not-act (which replaced the removed tb.abilities.new-character-first-night-too-late-refused) and tb.abilities.new-character-first-night-chef-acts-at-its-place; the Chef's decision and event are matched without kind or cited rules, as in the latter."
   - "The Empath's decision asked again is a new decision with the same prompt; its identity is not asserted."
 players:
   - { id: p1, seat: 1, name: p1 }

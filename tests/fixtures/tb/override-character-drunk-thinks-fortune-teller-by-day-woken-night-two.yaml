@@ -44,7 +44,7 @@ provenance:
     the Demon could not be shown. Dawn announces p3's death.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER (forbidden) still lists the Drunk thinking they are the Fortune Teller as refused once night 1 has begun; this fixture follows D-rule-drunk-may-think-fortune-teller, which lists GEN-OVERRIDE-SET-CHARACTER among its rules and governs where they differ."
+  - "GEN-OVERRIDE-SET-CHARACTER, forbidden, refuses only making a player the actual Fortune Teller once night 1 has begun, and accepts the Drunk thinking they are the Fortune Teller \"at any time under the same conditions as any other Townsfolk the Drunk may think they are\", from then on woken as the Fortune Teller, following D-rule-drunk-may-think-fortune-teller."
   - "The Drunk's prompts and events name p1 in the `fortune_teller` field (vocabulary/drunk.rs), as in tb.fortuneteller.drunk-thinks-fortune-teller-no-red-herring; the options of FortuneTellerLearns and the kinds and cited rules of the Drunk's decisions and events are not asserted."
   - "Phase, nomination, Imp and death steps as in tb.override.character-made-drunk-monk-protects-nobody: Died and DeathAnnounced are matched without their rules."
   - The refusal's explanation is a diagnostic message, not asserted; only the code is.

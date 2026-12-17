@@ -42,8 +42,9 @@ provenance:
     ChangeShown citing GEN-ALIGN-LEARNS-CHANGE); then the withdrawn call for
     nominations is asked again (GEN-OVERRIDE-ACT), as in
     tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act.
-    Refused: p2 the Fortune Teller ("Making a player the Fortune Teller ...
-    once night 1 has begun ... is refused"), and p2 the Drunk with no
+    Refused: p2 the Fortune Teller ("Making a player the actual Fortune
+    Teller once night 1 has begun (at any point of night 1, during a day, or
+    during a later night) is refused"), and p2 the Drunk with no
     `thinks` ("`thinks` is given exactly when the new character is the
     Drunk"). Accepted: p2, now the Chef, made the Drunk thinking they are the
     Investigator (a Townsfolk of the script; nobody's character, since p2
@@ -65,7 +66,7 @@ provenance:
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "`zombuul` and `scapegoat` are the script tool's ids for the Zombuul (Bad Moon Rising) and the Scapegoat (a Traveller); either way neither is a non-Traveller character of Trouble Brewing, so the outcome does not depend on the id being exact."
-  - "The registry text of GEN-OVERRIDE-SET-CHARACTER still lists making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during a day as refused (forbidden); this fixture follows D-rule-first-night-ability-only-at-its-place, which lists GEN-OVERRIDE-SET-CHARACTER among its rules, and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, already rewritten to accept."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during a day, following D-rule-first-night-ability-only-at-its-place, as GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "A player changed again and again on the same day is shown each change in turn; no entry limits how many character overrides a day may hold."
   - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
   - "The Scarlet Woman's death changes nothing else: she becomes the Demon only when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), and four players stay alive with the Imp, so no win."
