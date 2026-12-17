@@ -285,7 +285,7 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 pub fn build(
     root: &Path,
     report: &ConformanceReport,
-    merged: &dyn Fn(&str) -> Option<bool>,
+    merged: &dyn Fn(&str, &str) -> Option<bool>,
 ) -> Result<String, Vec<String>> {
     let read = |path: &str| {
         std::fs::read_to_string(root.join(path)).map_err(|e| vec![format!("{path}: {e}")])
@@ -551,7 +551,9 @@ mod tests {
             root: root.clone(),
         };
         let report = run_conformance(&location, &clocktower_rulesets::all());
-        let problems = build(&root, &report, &|_| None).err().unwrap_or_default();
+        let problems = build(&root, &report, &|_, _| None)
+            .err()
+            .unwrap_or_default();
         std::fs::remove_dir_all(&root).ok();
         assert!(
             problems.iter().any(|p| p.contains("nosuch.1")),

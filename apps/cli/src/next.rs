@@ -94,7 +94,7 @@ pub fn next(
     root: &Path,
     rows: &[Row],
     stages: &[Stage],
-    merged: &dyn Fn(&str) -> Option<bool>,
+    merged: &dyn Fn(&str, &str) -> Option<bool>,
 ) -> Result<Vec<WorkItem>, Vec<String>> {
     let phrases = Phrases(serde_saphyr::from_str(STRINGS).unwrap_or(Value::Null));
     let at = current(stages).and_then(|c| stages.iter().position(|s| s.id == c.id));
@@ -289,7 +289,8 @@ pub fn next(
                 }
                 Step::Fixtures => {}
                 Step::Implemented => {
-                    let on_main: Vec<Option<bool>> = r.rules.iter().map(|id| merged(id)).collect();
+                    let on_main: Vec<Option<bool>> =
+                        r.keys.iter().map(|(rs, id)| merged(rs, id)).collect();
                     if on_main.contains(&None) {
                         owner.push(owner_item(ItemKind::Info, "main_what", "main_why"));
                     } else if on_main.iter().all(|m| *m == Some(true)) && r.stale.is_empty() {
@@ -427,6 +428,7 @@ mod tests {
             implementable: false,
             stale: Vec::new(),
             out_of_reach: Vec::new(),
+            keys: vec![("tb".into(), format!("{id}-1"))],
         }
     }
 
@@ -468,11 +470,11 @@ mod tests {
         let thread = std::thread::current();
         let name = thread.name().unwrap_or("main").replace("::", "-");
         let root = root_with(&name, "questions: []\n");
-        next(&root, rows, stages, &|_| merged).expect("items")
+        next(&root, rows, stages, &|_, _| merged).expect("items")
     }
 
     fn run_in(root: &Path, rows: &[Row], stages: &[Stage]) -> Result<Vec<WorkItem>, Vec<String>> {
-        next(root, rows, stages, &|_| Some(true))
+        next(root, rows, stages, &|_, _| Some(true))
     }
 
     fn roles(items: &[WorkItem]) -> Vec<(Role, &str)> {
@@ -596,6 +598,7 @@ mod tests {
     fn main_unreadable_is_one_owner_item_not_one_per_rule() {
         let mut a = row("a", Kind::Character, Step::Implemented, &[]);
         a.rules = vec!["r1".into(), "r2".into()];
+        a.keys = vec![("tb".into(), "r1".into()), ("tb".into(), "r2".into())];
         let stages = [stage("S", false, &["a"], vec![])];
         assert_eq!(run(&[a], &stages, None).len(), 1);
     }
@@ -771,7 +774,7 @@ mod tests {
         let m = row("m", Kind::Character, Step::Implemented, &[]);
         let stages = [stage("S", false, &["u", "m"], vec![])];
         let root = root_with("kinds", tracker);
-        let items = next(&root, &[u, m], &stages, &|_| None).expect("items");
+        let items = next(&root, &[u, m], &stages, &|_, _| None).expect("items");
         let kinds: Vec<ItemKind> = items.iter().map(|i| i.kind).collect();
         assert_eq!(
             kinds,
@@ -791,7 +794,7 @@ mod tests {
             a.pending_findings = vec![broken.clone()];
             let root = root_with("broken", "questions: []\n");
             assert!(
-                next(&root, &[a], &stages, &|_| Some(true)).is_err(),
+                next(&root, &[a], &stages, &|_, _| Some(true)).is_err(),
                 "{broken}"
             );
         }

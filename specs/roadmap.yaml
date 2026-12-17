@@ -141,6 +141,7 @@ stages:
         en: "A general rule applies to several scripts, with its status, implementation, review and out-of-reach kept per script (D-arch-general-rules-per-script)"
         zh: "一条通则可适用于多个剧本，其状态、实现、复核与无法触及标记按剧本分别记录（D-arch-general-rules-per-script）"
         first: true
+        done: true
       - id: bmr-foundation
         en: "The Bad Moon Rising ruleset: its module, setup, view and the vocabulary of the general rules it plays, those rules marked as applying to it, and the vocabulary of its rows already registered (D-arch-bmr-ruleset)"
         zh: "黯月初升规则集：其模块、开局设置、视图及其所用通则的词汇，将这些通则标为适用于它，以及已登记各行的词汇（D-arch-bmr-ruleset）"

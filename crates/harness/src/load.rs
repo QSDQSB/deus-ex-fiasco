@@ -18,7 +18,10 @@ pub struct SuiteLocation {
 #[derive(Clone, Debug, Default)]
 pub struct Suite {
     pub sources: SourcesFile,
-    /// Each rule with the file it came from.
+    /// Each rule with the file it came from, once per script it applies to:
+    /// a general rule listing `alsoIn` appears once for its `ruleset` and once
+    /// for each of those scripts ([`Rule::per_script`]). The pair of ruleset
+    /// and id is unique; the id alone is not.
     pub rules: Vec<(String, Rule)>,
     /// Each fixture with the file it came from.
     pub fixtures: Vec<(String, Fixture)>,
@@ -69,11 +72,23 @@ pub fn load_suite(location: &SuiteLocation) -> Suite {
     for path in files {
         match read::<Vec<Rule>>(&path) {
             Ok(rules) => {
+                let general = path.starts_with(location.registry_dir.join("rules/general"));
                 for rule in rules {
                     for problem in rule.problems() {
                         suite.problems.push(format!("{}: {problem}", shown(&path)));
                     }
-                    suite.rules.push((shown(&path), rule));
+                    if !rule.also_in.is_empty() && !general {
+                        suite.problems.push(format!(
+                            "{}: rule {} lists alsoIn, but only a general rule (rules/general/) applies to several scripts",
+                            shown(&path),
+                            rule.id
+                        ));
+                    }
+                    // A general rule is held once per script it applies to
+                    // (D-arch-general-rules-per-script).
+                    for copy in rule.per_script() {
+                        suite.rules.push((shown(&path), copy));
+                    }
                 }
             }
             Err(error) => suite.problems.push(format!("{}: {error}", shown(&path))),

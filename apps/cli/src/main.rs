@@ -2,7 +2,7 @@
 //! it prints comes from a report, and everything it sends is an input.
 
 use clocktower_domain::{DecisionId, GameConfig, Input, RuleStatus, Status};
-use clocktower_harness::{SuiteLocation, format_ledger, load_suite, run_conformance};
+use clocktower_harness::{Rule, SuiteLocation, format_ledger, load_suite, run_conformance};
 use clocktower_runtime::{Playable, Report, playable};
 use clocktower_synthetic::Synthetic;
 use serde_json::Value;
@@ -46,10 +46,12 @@ fn real_report(root: PathBuf) -> clocktower_harness::ConformanceReport {
     run_conformance(&real_location(root), &clocktower_rulesets::all())
 }
 
-/// Whether a rule is implemented on `origin/main`: its file there says
-/// IMPLEMENTED_UNVERIFIED or VERIFIED_AGAINST_CASES. `None` when git or the
-/// branch cannot be read; a local `main` is never read instead, as it may be stale.
-fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
+/// Whether a rule is implemented on `origin/main` for `ruleset`: its file
+/// there says IMPLEMENTED_UNVERIFIED or VERIFIED_AGAINST_CASES for that script
+/// (a general rule keeps its status per script, D-arch-general-rules-per-script).
+/// `None` when git or the branch cannot be read; a local `main` is never read
+/// instead, as it may be stale.
+fn merged(root: &Path, file: &str, ruleset: &str, rule: &str) -> Option<bool> {
     let git = |args: &[&str]| {
         Command::new("git")
             .current_dir(root)
@@ -74,8 +76,9 @@ fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
     }
     let rules: Vec<clocktower_harness::Rule> =
         serde_saphyr::from_str(&String::from_utf8_lossy(&shown.stdout)).ok()?;
-    Some(rules.iter().any(|r| {
+    Some(rules.into_iter().flat_map(Rule::per_script).any(|r| {
         r.id == rule
+            && r.ruleset == ruleset
             && matches!(
                 r.status,
                 RuleStatus::ImplementedUnverified | RuleStatus::VerifiedAgainstCases
@@ -83,14 +86,18 @@ fn merged(root: &Path, file: &str, rule: &str) -> Option<bool> {
     }))
 }
 
-/// `merged` for each rule of the suite, by the file that registers it.
+/// `merged` for each rule of the suite, by ruleset and id, read from the file
+/// that registers it.
 fn on_main<'a>(
     root: &'a Path,
     suite: &'a clocktower_harness::Suite,
-) -> impl Fn(&str) -> Option<bool> + 'a {
-    move |rule| {
-        let (file, _) = suite.rules.iter().find(|(_, r)| r.id == rule)?;
-        merged(root, file, rule)
+) -> impl Fn(&str, &str) -> Option<bool> + 'a {
+    move |ruleset, rule| {
+        let (file, _) = suite
+            .rules
+            .iter()
+            .find(|(_, r)| r.id == rule && r.ruleset == ruleset)?;
+        merged(root, file, ruleset, rule)
     }
 }
 
@@ -408,14 +415,16 @@ mod tests {
     #[test]
     fn merged_reads_origin_main() {
         let implemented = repo("impl", Some("IMPLEMENTED_UNVERIFIED"));
-        assert_eq!(merged(&implemented, FILE, "R-1"), Some(true));
-        assert_eq!(merged(&implemented, FILE, "R-2"), Some(false));
+        assert_eq!(merged(&implemented, FILE, "x", "R-1"), Some(true));
+        assert_eq!(merged(&implemented, FILE, "x", "R-2"), Some(false));
+        // A rule's status in one script says nothing of another (D-arch-general-rules-per-script).
+        assert_eq!(merged(&implemented, FILE, "bmr", "R-1"), Some(false));
         let verified = repo("verified", Some("VERIFIED_AGAINST_CASES"));
-        assert_eq!(merged(&verified, FILE, "R-1"), Some(true));
+        assert_eq!(merged(&verified, FILE, "x", "R-1"), Some(true));
         let unimplemented = repo("unimpl", Some("UNIMPLEMENTED"));
-        assert_eq!(merged(&unimplemented, FILE, "R-1"), Some(false));
+        assert_eq!(merged(&unimplemented, FILE, "x", "R-1"), Some(false));
         let absent = repo("absent", None);
-        assert_eq!(merged(&absent, FILE, "R-1"), Some(false));
+        assert_eq!(merged(&absent, FILE, "x", "R-1"), Some(false));
         for dir in [implemented, verified, unimplemented, absent] {
             std::fs::remove_dir_all(dir).ok();
         }
@@ -425,7 +434,7 @@ mod tests {
     fn merged_is_unknown_without_origin_main_even_with_a_local_main() {
         let dir = repo("nomain", Some("IMPLEMENTED_UNVERIFIED"));
         git(&dir, &["update-ref", "-d", "refs/remotes/origin/main"]);
-        assert_eq!(merged(&dir, FILE, "R-1"), None);
+        assert_eq!(merged(&dir, FILE, "x", "R-1"), None);
         std::fs::remove_dir_all(dir).ok();
     }
 
@@ -436,7 +445,7 @@ mod tests {
         git(&dir, &["commit", "-q", "-am", "implemented"]);
         git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         git(&dir, &["reset", "-q", "--hard", "HEAD~1"]);
-        assert_eq!(merged(&dir, FILE, "R-1"), Some(true));
+        assert_eq!(merged(&dir, FILE, "x", "R-1"), Some(true));
         std::fs::remove_dir_all(dir).ok();
     }
 }

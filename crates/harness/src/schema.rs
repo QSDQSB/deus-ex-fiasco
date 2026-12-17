@@ -163,6 +163,30 @@ pub struct Rule {
     /// The ruleset cannot reach the rule's situation (D-proc-out-of-reach-rules).
     #[serde(rename = "outOfReach")]
     pub out_of_reach: Option<OutOfReach>,
+    /// A general rule's evidence in the other scripts it applies to, each kept
+    /// apart (D-arch-general-rules-per-script). The fields above hold its
+    /// evidence in `ruleset`.
+    #[serde(rename = "alsoIn", default)]
+    pub also_in: Vec<ScriptEvidence>,
+    /// Set on the copy of a general rule that [`Rule::per_script`] makes for
+    /// a script of `alsoIn`; never read from the registry.
+    #[serde(skip)]
+    pub also: bool,
+}
+
+/// A general rule's status and evidence in one more script it applies to
+/// (D-arch-general-rules-per-script): the same fields as the rule's own, for
+/// that script alone.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScriptEvidence {
+    pub ruleset: String,
+    pub status: RuleStatus,
+    pub implementation: Option<String>,
+    pub unresolved: Option<String>,
+    pub review: Option<Review>,
+    #[serde(rename = "outOfReach")]
+    pub out_of_reach: Option<OutOfReach>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -299,6 +323,40 @@ impl Rule {
             ));
         }
         found
+    }
+
+    /// The rule once for each script it applies to: itself, then a copy for
+    /// each script of `alsoIn`, with that script's status and evidence in place
+    /// of its own and `also` set (D-arch-general-rules-per-script). The copies
+    /// share the rule's id and text.
+    pub fn per_script(self) -> Vec<Rule> {
+        let mut copies: Vec<Rule> = self
+            .also_in
+            .iter()
+            .map(|script| Rule {
+                ruleset: script.ruleset.clone(),
+                status: script.status,
+                implementation: script.implementation.clone(),
+                unresolved: script.unresolved.clone(),
+                review: script.review.clone(),
+                out_of_reach: script.out_of_reach.clone(),
+                also_in: Vec::new(),
+                also: true,
+                ..self.clone()
+            })
+            .collect();
+        copies.insert(0, self);
+        copies
+    }
+
+    /// The rule's name in a message: its id, and the script too for a copy of
+    /// a general rule made for one more script.
+    pub fn label(&self) -> String {
+        if self.also {
+            format!("{} in {}", self.id, self.ruleset)
+        } else {
+            self.id.clone()
+        }
     }
 }
 

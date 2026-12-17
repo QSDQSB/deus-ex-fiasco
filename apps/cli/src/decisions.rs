@@ -205,19 +205,29 @@ pub fn check(decisions: &[Decision], suite: &Suite, files: &[(String, String)]) 
             }
         }
         for id in &d.rules {
-            match suite.rules.iter().map(|(_, r)| r).find(|r| &r.id == id) {
-                None => problems.push(format!("{at}: {id} is not a registered rule")),
+            // A general rule is held once per script it applies to, and the
+            // decision changes its one text in all of them
+            // (D-arch-general-rules-per-script).
+            let copies: Vec<_> = suite
+                .rules
+                .iter()
+                .map(|(_, r)| r)
+                .filter(|r| &r.id == id)
+                .collect();
+            if copies.is_empty() {
+                problems.push(format!("{at}: {id} is not a registered rule"));
+            }
+            for r in copies {
                 // Verified before this decision changed it: the claim no longer holds.
-                Some(r)
-                    if r.status == RuleStatus::VerifiedAgainstCases
-                        && !r.review.as_ref().is_some_and(|v| names(&v.basis, &d.id)) =>
+                if r.status == RuleStatus::VerifiedAgainstCases
+                    && !r.review.as_ref().is_some_and(|v| names(&v.basis, &d.id))
                 {
                     problems.push(format!(
-                        "{id}: verified, but its review does not name {}, which changes it; set it back to IMPLEMENTED_UNVERIFIED",
+                        "{}: verified, but its review does not name {}, which changes it; set it back to IMPLEMENTED_UNVERIFIED",
+                        r.label(),
                         d.id
                     ));
                 }
-                Some(_) => {}
             }
         }
         if matches!(d.basis.as_deref(), Some("official" | "derived")) {

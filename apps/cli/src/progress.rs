@@ -60,12 +60,17 @@ pub struct Row {
     /// (D-proc-out-of-reach-rules). They neither raise nor lower the step, and
     /// get no fixture, implementer or reviewer work.
     pub out_of_reach: Vec<String>,
+    /// Each rule of `rules` as the ledger keys it, `(ruleset, id)`: a general
+    /// rule has a ledger row per script it applies to
+    /// (D-arch-general-rules-per-script).
+    #[serde(skip)]
+    pub keys: Vec<(String, String)>,
 }
 
 /// The lowest step any rule has reached; a row with no rules waits on its findings.
 pub(crate) fn step_of(
     rules: &[&LedgerRow],
-    independent_fixture: &dyn Fn(&str) -> bool,
+    independent_fixture: &dyn Fn(&LedgerRow) -> bool,
     pending_findings: usize,
 ) -> Step {
     let one = |rule: &&LedgerRow| match rule.status {
@@ -75,7 +80,7 @@ pub(crate) fn step_of(
             Step::Implemented
         }
         RuleStatus::ImplementedUnverified | RuleStatus::Unimplemented => {
-            if independent_fixture(&rule.id) {
+            if independent_fixture(rule) {
                 Step::Fixtures
             } else {
                 Step::Registered
@@ -163,6 +168,7 @@ pub fn rows(
         implementable: false,
         stale: Vec::new(),
         out_of_reach: Vec::new(),
+        keys: Vec::new(),
     };
 
     for (script, title) in SCRIPTS {
@@ -205,31 +211,79 @@ pub fn rows(
         skeletons.push((file, row));
     }
 
+    // A general topic has a row of its own in each further script its rules
+    // apply to, `<script>-<topic>`, kept after the topic's own row
+    // (D-arch-general-rules-per-script).
+    let script_name = |id: &str| {
+        strings["scripts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|s| s["id"] == id)
+            .and_then(|s| Some((s["en"].as_str()?, s["zh"].as_str()?)))
+    };
+    let mut further: Vec<(String, Row)> = Vec::new();
     for (file, rule) in &suite.rules {
-        match skeletons.iter_mut().find(|(owned, _)| owned == file) {
-            Some((_, row)) => row.rules.push(rule.id.clone()),
-            None => problems.push(format!(
+        let key = (rule.ruleset.clone(), rule.id.clone());
+        let Some((_, base)) = skeletons.iter_mut().find(|(owned, _)| owned == file) else {
+            problems.push(format!(
                 "{file}: not a row's file ({RULES}/<script>/<character>.yaml, general/<topic>.yaml or <script>/jinxes.yaml)"
-            )),
-        }
+            ));
+            continue;
+        };
+        let row = if rule.also {
+            let id = format!("{}-{}", rule.ruleset, base.id);
+            match further.iter().position(|(_, r)| r.id == id) {
+                Some(at) => &mut further[at].1,
+                None => {
+                    let Some((en, zh)) = script_name(&rule.ruleset) else {
+                        problems.push(format!(
+                            "{file}: {} applies to {}, which is not a script of strings.yaml",
+                            rule.id, rule.ruleset
+                        ));
+                        continue;
+                    };
+                    let mut row = base.clone();
+                    row.id = id;
+                    row.script.clone_from(&rule.ruleset);
+                    row.en = format!("{} ({en})", base.en);
+                    row.zh = format!("{}（{zh}）", base.zh);
+                    // A language finding is about the text, which the scripts share.
+                    row.pending_findings = Vec::new();
+                    row.rules = Vec::new();
+                    row.keys = Vec::new();
+                    further.push((file.clone(), row));
+                    let at = further.len() - 1;
+                    &mut further[at].1
+                }
+            }
+        } else {
+            base
+        };
+        row.rules.push(rule.id.clone());
+        row.keys.push(key);
     }
+    skeletons.extend(further);
 
     // The decisions must hold before anything is listed from them.
     let (decided, refused) = crate::decisions::load(root, suite);
     problems.extend(refused);
     let stale = crate::decisions::stale(&decided, suite);
 
-    let independent = |rule: &str| {
-        report
-            .fixtures
-            .iter()
-            .any(|f| f.independent && f.rules.iter().any(|r| r == rule))
+    let independent = |rule: &LedgerRow| {
+        report.fixtures.iter().any(|f| {
+            f.independent && f.ruleset == rule.ruleset && f.rules.iter().any(|r| r == &rule.id)
+        })
     };
     let mut out = Vec::new();
     for (_, mut row) in skeletons {
         let mut ledger = Vec::new();
-        for id in &row.rules {
-            match report.rows.iter().find(|r| &r.id == id) {
+        for (ruleset, id) in &row.keys {
+            match report
+                .rows
+                .iter()
+                .find(|r| &r.id == id && &r.ruleset == ruleset)
+            {
                 Some(found) => ledger.push(found),
                 None => problems.push(format!("{id}: a rule of {} has no ledger row", row.id)),
             }
@@ -262,9 +316,23 @@ pub fn rows(
                 })
             })
             .collect();
+        let script_of = |fixture: &str| {
+            report
+                .fixtures
+                .iter()
+                .find(|f| f.id == fixture)
+                .map(|f| f.ruleset.clone())
+        };
         row.stale = stale
             .iter()
-            .filter(|s| s.rules.iter().any(|r| row.rules.contains(r)))
+            .filter(|s| {
+                let ruleset = script_of(&s.fixture);
+                s.rules.iter().any(|r| {
+                    row.keys
+                        .iter()
+                        .any(|(rs, id)| id == r && Some(rs) == ruleset.as_ref())
+                })
+            })
             .map(|s| format!("{} ({})", s.fixture, s.decision))
             .collect();
         row.waiting_on_owner = !row.pending_findings.is_empty()
@@ -302,16 +370,17 @@ pub fn bar_gaps(
                 .iter()
                 .find(|r| &r.id == row_id)
                 .ok_or_else(|| format!("stage {id} names {row_id}, which is not a row"))?;
-            for rule in &row.rules {
+            for (ruleset, rule) in &row.keys {
                 let ledger = report
                     .rows
                     .iter()
-                    .find(|r| &r.id == rule)
+                    .find(|r| &r.id == rule && &r.ruleset == ruleset)
                     .ok_or_else(|| format!("{rule} has no ledger row"))?;
                 let independent_pass = report.fixtures.iter().any(|f| {
                     f.independent
                         && f.gating
                         && f.run.result == FixtureResult::Pass
+                        && &f.ruleset == ruleset
                         && f.rules.contains(rule)
                 });
                 let at_bar = ledger.out_of_reach.is_some()
@@ -457,6 +526,7 @@ mod tests {
             evidence,
             fixtures: Vec::new(),
             out_of_reach: None,
+            also: false,
         }
     }
 
@@ -525,6 +595,47 @@ mod tests {
         let chef = found.iter().find(|r| r.id == "chef").expect("chef");
         assert!(chef.waiting_on_owner);
         assert_eq!(chef.step, Step::FindingsRuled);
+    }
+
+    #[test]
+    fn a_general_topic_has_a_row_in_each_further_script_with_that_scripts_evidence() {
+        let (mut suite, mut report) = real();
+        let topic = "phases-of-a-day-and-a-night";
+        let (file, first) = suite
+            .rules
+            .iter()
+            .find(|(file, _)| file.ends_with(&format!("general/{topic}.yaml")))
+            .cloned()
+            .expect("a rule of the topic");
+        let mut copy = first.clone();
+        copy.ruleset = "bmr".into();
+        copy.status = RuleStatus::Unimplemented;
+        copy.implementation = None;
+        copy.review = None;
+        copy.also = true;
+        suite.rules.push((file, copy));
+        let mut row = ledger_row(RuleStatus::Unimplemented, FixtureResult::Untested);
+        row.id.clone_from(&first.id);
+        row.ruleset = "bmr".into();
+        row.also = true;
+        report.rows.push(row);
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let own = found.iter().find(|r| r.id == topic).expect("the topic");
+        let further = found
+            .iter()
+            .find(|r| r.id == format!("bmr-{topic}"))
+            .expect("the topic in bmr");
+        assert_eq!(
+            (further.kind, further.script.as_str()),
+            (Kind::Topic, "bmr")
+        );
+        assert_eq!(further.keys, [("bmr".to_string(), first.id.clone())]);
+        assert_eq!(further.step, Step::Registered);
+        assert!(further.pending_findings.is_empty());
+        assert!(further.zh.ends_with("（黯月初升）"), "{}", further.zh);
+        // The topic's own row keeps only its own script's evidence.
+        assert!(own.keys.iter().all(|(ruleset, _)| ruleset == "tb"));
+        assert_ne!(own.step, Step::Registered);
     }
 
     #[test]
