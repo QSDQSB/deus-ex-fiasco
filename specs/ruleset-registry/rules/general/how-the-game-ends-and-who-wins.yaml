@@ -55,6 +55,9 @@
       by execution, by its own attack or by the Slayer; it does not win when the
       Scarlet Woman becomes the Imp, or when a Recluse registering as the Imp
       dies. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-END-EVERY-DEMON
   ruleset: tb
@@ -94,6 +97,9 @@
       Scarlet Woman only replaces a dead one), and a good Demon, which D87
       makes unreachable (the Recluse is never offered as the new Imp).
       Unbuilt: no shell, so the fixtures were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-END-EVIL-WINS
   ruleset: tb
@@ -134,6 +140,9 @@
       three. Not covered, because nothing in the Phase 1 vocabulary can produce
       them: Travellers, and one event leaving fewer than two alive. Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-END-BOTH-MET
   ruleset: tb
@@ -164,6 +173,9 @@
       zh-wiki-rules-summary, 四、游戏结束, whose own example it is: the Imp's
       execution leaves two alive, and one GameWon for Good is committed. Unbuilt:
       the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-END-TEAM-WINS
   ruleset: tb
@@ -205,6 +217,9 @@
       refused. Who wins is asserted only through the team named, not per player
       (no fixture asserts `outcome`). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-END-PENDING-AT-WIN
   ruleset: tb
@@ -232,3 +247,6 @@
       rule D72: the death that leaves two alive ends the game. The Ravenkeeper
       that death would wake is not woken, and the Storyteller is not asked whether
       to resolve it first. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

@@ -14,7 +14,7 @@ You write conformance fixtures for a deterministic rule engine. Your fixtures ar
 - Existing fixtures under `tests/fixtures/`, for format and to avoid duplicates.
 - `crates/synthetic/fixtures/` as examples of the format only. That ruleset is a made-up game and says nothing about the real rules.
 
-- The script's vocabulary: every file under `crates/rulesets/src/<script>/vocabulary/` and the script's `vocabulary.rs`: the names and fields of the events, prompts and answers your expectations must use. They hold types only.
+- The script's vocabulary: every file under `crates/rulesets/src/<script>/vocabulary/` and the script's `vocabulary.rs`: the names and fields of the events, prompts and answers your expectations must use. They hold types only. A script whose vocabulary re-exports another script's words (Bad Moon Rising's `vocabulary/general.rs` names the Trouble Brewing files it takes them from) lets you read those vocabulary files too.
 
 Do not open anything else under `crates/rulesets/src/`, and nothing under `crates/engine/`. If the vocabulary lacks a word a rule needs, do not invent one: report it, because adding to the vocabulary is the implementer's step. If you see implementation code by accident, say so in your report and mark the fixtures you wrote afterwards `independent: false`.
 

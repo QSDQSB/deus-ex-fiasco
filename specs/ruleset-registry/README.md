@@ -111,7 +111,7 @@ A general rule (a file under `rules/general/`) that applies to more than one scr
       status: UNIMPLEMENTED # with implementation, unresolved, review and outOfReach as for the rule's own script
 ```
 
-The build holds each script to its own claim: a fixture is evidence only for the script it runs in, and may cite a general rule only in a script the rule applies to. The ledger shows the rule once per script (`GEN-… in bmr`), and the tracker gives the topic a row in each further script, `<script>-<topic>`, which a stage of `specs/roadmap.yaml` must hold. Only a general rule may list `alsoIn`, and a script at most once.
+The build holds each script to its own claim: a fixture is evidence only for the script it runs in, and may cite a general rule only in a script the rule applies to. The ledger shows the rule once per script (`GEN-… in bmr`), and the tracker gives the topic a row in each further script, `<script>-<topic>`, which a stage of `specs/roadmap.yaml` must hold. Only a general rule may list `alsoIn`, and a script at most once. A general rule of one further script alone (GEN-TYPE-BMR-CHARACTERS) has that script as its own `ruleset` and names it in its id, and its row is that script's (D-arch-bmr-foundation).
 
 `source` must be an official or inferred English text and `sourceZh` an official Chinese one; the build refuses either in the wrong language. A rule citing inferred English must cite, as `sourceZh`, the Chinese source that English was inferred from; locate both by the finding id that heads the passage in the inferred file. The ledger shows what each rule rests on:
 

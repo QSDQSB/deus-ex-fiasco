@@ -53,6 +53,9 @@
       AboutToDie and NoLongerAboutToDie are their own events. Fewer, equal or
       below-threshold counts change nothing. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-TIE
   ruleset: tb
@@ -83,6 +86,9 @@
       make p2 so; a later equal count does nothing, a higher one does; nobody is
       executed at the close after an unbroken tie. Unbuilt: the build has not run
       this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-AT-CLOSE
   ruleset: tb
@@ -120,6 +126,9 @@
       player about to die, as its own event before any death. Nobody is executed
       when nobody is about to die. The Virgin's execution ends the day. Unbuilt:
       the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-ONE-PER-DAY
   ruleset: tb
@@ -151,6 +160,9 @@
       zh-wiki-glossary, Execution / 处决. After an execution, by vote or by the
       Virgin, no further nomination or close is accepted, and the player about to
       die is not also executed. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-KILLS
   ruleset: tb
@@ -186,6 +198,9 @@
       UNIMPLEMENTED and no Trouble Brewing character stops an execution's death:
       an effect stopping that death. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-NOT-DEATH
   ruleset: tb
@@ -219,6 +234,9 @@
       refused). Not reachable in Trouble Brewing, so not covered: an alive player
       who is executed and survives, since no Trouble Brewing character stops an
       execution's death. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-DEAD-PLAYER
   ruleset: tb
@@ -251,6 +269,9 @@
       execution for the Mayor. The last fixture also cites the UNIMPLEMENTED
       GEN-EXEC-NOT-DEATH, so it is not gating; the first two are. Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-ANNOUNCED
   ruleset: tb
@@ -284,6 +305,9 @@
       character field. When the execution meets a win condition it is not
       committed (D72); that is consistent across the game-end fixtures, though
       the sources do not say it. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-ENDS-DAY
   ruleset: tb
@@ -323,6 +347,9 @@
       refused after it. The no-execution timing is the entry's own inference,
       which the entry labels as such. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXILE-NOT-EXECUTION
   ruleset: tb
@@ -358,6 +385,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXILE-SUPPORT
   ruleset: tb
@@ -390,6 +420,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXILE-NO-ABILITIES
   ruleset: tb
@@ -419,6 +452,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXEC-THRESHOLD-CHANGES-MID-DAY
   ruleset: tb
@@ -467,6 +503,9 @@
       ending the game (D81 says so only for a shot that changes nothing). A house
       rule, so a human reviews it for release (D13). Unbuilt: the build has not
       run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-EXILE-THRESHOLD
   ruleset: tb
@@ -503,3 +542,6 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

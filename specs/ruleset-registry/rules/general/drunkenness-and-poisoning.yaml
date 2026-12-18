@@ -53,6 +53,9 @@
       the Drunk is poisoned as a separate state. The two are separate words in
       the vocabulary (the Drunk character and poisoned_by), so one cannot be
       recorded as the other. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-PLAYER-NOT-CHARACTER
   ruleset: tb
@@ -88,6 +91,9 @@
       is drunk, and it cannot become another character), and a swap of
       characters between two players (no Trouble Brewing character swaps).
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-NO-ABILITY
   ruleset: tb
@@ -127,6 +133,9 @@
       evil and a Minion, D78), and the poisoned Empath's number is unconstrained.
       The life-and-death interference exception is UNIMPLEMENTED and has no
       Trouble Brewing character. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-NOT-TOLD
   ruleset: tb
@@ -162,6 +171,9 @@
       their own place with their own prompt, and no event tells them of the
       poisoning (the vocabulary has none). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-FALSE-INFO
   ruleset: tb
@@ -209,6 +221,9 @@
       Fortune Teller "No", a wrong Minion) and the true one (Empath 1) are both
       accepted; a sober Empath beside a poisoned Imp is offered only the true
       count. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-TARGET-NORMAL
   ruleset: tb
@@ -244,6 +259,9 @@
       Investigators and Washerwomen looking at a poisoned player are offered only
       the true answer, and the other answers are refused. Unbuilt: the build has
       not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-NO-CANCEL
   ruleset: tb
@@ -282,6 +300,9 @@
       Brewing being the Drunk is the only drunkenness (D95), so drunkenness
       from another cause is not covered. Unbuilt: no shell, so the fixtures
       were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-REGAIN
   ruleset: tb
@@ -321,6 +342,9 @@
       then resuming (no Trouble Brewing ability is poisoned after its persistent
       effect begins, and the self-poisoned Poisoner's poisoning lasts by D66).
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-WASTED
   ruleset: tb
@@ -350,6 +374,9 @@
       poisoned Slayer's shot at the Imp is NothingHappened, and when the Poisoner
       is executed and the Slayer becomes healthy, no death of the Imp follows.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-ONCE-PER-GAME
   ruleset: tb
@@ -378,6 +405,9 @@
       zh-wiki-important-details (三、3): the poisoned shot commits
       SlayerAbilitySpent, and the healthy Slayer's shot on day 2 is only a claim
       with no effect. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-PAST-CONDITION
   ruleset: tb
@@ -408,6 +438,9 @@
       was poisoned at the execution, healthy at their wake, and is offered only
       the true character (the Imp is refused). Unbuilt: the build has not run
       this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE
   ruleset: tb
@@ -444,3 +477,6 @@
       off the script cannot be entered, at setup or by override
       (GEN-OVERRIDE-SET-CHARACTER).
     closedBy: [GEN-TYPE-TB-CHARACTERS, GEN-OVERRIDE-SET-CHARACTER]
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

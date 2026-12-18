@@ -90,6 +90,9 @@
       accepted, sixteen are refused. Not covered, because the engine runs no
       Travellers (character-types.yaml): the permitted clause on which players
       volunteer to be Travellers. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-STORYTELLER-CHOOSES-CHARACTERS
   ruleset: tb
@@ -131,6 +134,9 @@
       fixture's assumption that "No registered rule states D85 yet" is stale
       (GEN-SETUP-NO-DUPLICATE-CHARACTERS is now registered and listed) but
       decides nothing. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-NO-DUPLICATE-CHARACTERS
   ruleset: tb
@@ -156,6 +162,9 @@
       respect but gives p1 and p2 both the Chef is refused with INVALID_SETUP.
       A house rule; for a release a human also reviews it (D13). Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-TYPE-COUNTS
   ruleset: tb
@@ -207,6 +216,9 @@
       against script-tool-roles. The Baron-adjusted count was checked in
       tb.types-starting-alignment-fifteen-players-with-baron (every step read).
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-MODIFY-AT-SETUP-ONLY
   ruleset: tb
@@ -241,6 +253,9 @@
       tb.setup-drunk-counts-as-outsider-accepted (the Drunk) and
       tb.types-starting-alignment-fifteen-players-with-baron (the Baron's +2), both
       read in full. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-ONE-TOKEN-PER-PLAYER
   ruleset: tb
@@ -272,6 +287,9 @@
       both refused. A player with two characters cannot be written, since the
       setup maps each player to one character. Unbuilt: the build has not run
       this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-BAG
   ruleset: tb
@@ -306,6 +324,9 @@
       checked in tb.setup-drunk-counts-as-outsider-accepted (every step read).
       No event reveals a player's token to another. Unbuilt: the build has not
       run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-SETUP-DRUNK-TOKEN
   ruleset: tb

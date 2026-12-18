@@ -54,6 +54,9 @@
       (every step read): the dead p1 is executed with no Died. Died is matched
       without its cited rules (assumption; does not decide the outcome). Unbuilt:
       the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-LOSES-ABILITY
   ruleset: tb
@@ -91,6 +94,9 @@
       PoisonEnded against ExecutionAnnounced is an assumption the sources leave
       open and does not change the outcome. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-NOT-WOKEN
   ruleset: tb
@@ -128,6 +134,9 @@
       tb.death-poisoner-executed-poison-ends-at-once and
       tb.death-ravenkeeper-woken-once-after-death (every step read). Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-KEEPS-ABILITY
   ruleset: tb
@@ -161,6 +170,9 @@
       the Ravenkeeper killed on night 2 is woken after death and shown the Imp;
       on night 3 the dead Ravenkeeper is not woken again (the forbidden
       extension). Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-CANNOT-NOMINATE
   ruleset: tb
@@ -191,6 +203,9 @@
       of the nominators offered and their nomination is refused (INVALID_INPUT),
       while they may still be nominated. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-ONE-VOTE
   ruleset: tb
@@ -229,6 +244,9 @@
       vote and an answer counting them is refused. VoteTokenRemoved after
       VoteTallied follows zh-wiki-rules-summary and does not change the outcome.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-CANNOT-DIE-AGAIN
   ruleset: tb
@@ -263,6 +281,9 @@
       of a dead player without a death was checked in
       tb.executions-dead-player-votes-once-and-is-executed (every step read).
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-WINS-WITH-TEAM
   ruleset: tb
@@ -295,6 +316,9 @@
       Imp Evil. The vocabulary records the win by team, with no list of winners,
       so no dead player can be left out. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-CHARACTER-NOT-REVEALED
   ruleset: tb
@@ -326,6 +350,9 @@
       listed, and the only public events are ExecutionAnnounced and
       DeathAnnounced, whose vocabulary has no character field. Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-DEATH-ANNOUNCED-NOT-HOW
   ruleset: tb
@@ -363,3 +390,6 @@
       attack is not announced. DeathAnnounced has only a player field in the
       vocabulary, so it cannot carry a cause. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

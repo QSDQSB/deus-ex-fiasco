@@ -44,6 +44,9 @@
       the Storyteller. Nominations are refused at night, at dawn before the call,
       after the close and after the day ends. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-NOMINATION
   ruleset: tb
@@ -77,6 +80,9 @@
       missing either player, or naming a non-player, is refused. The Virgin
       reacts to the Nominated event. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-ONCE-EACH
   ruleset: tb
@@ -111,6 +117,9 @@
       nomination by, or of, the same player that day is refused. Dead players are
       offered as nominees, and the counts start again the next day. Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-SELF
   ruleset: tb
@@ -139,6 +148,9 @@
       zh-wiki-important-details, 一、规则特例, 1. A self-nomination is accepted by
       day, under the once-a-day limits, and refused at night like any other.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-ONE-AT-A-TIME
   ruleset: tb
@@ -166,6 +178,9 @@
       en-inferred-rules-summary, nominations.1, and zh-wiki-rules-summary, 三、2:
       while a vote is pending, a second nomination and the close are both refused.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-ABOUT-TO-DIE-MAY-NOMINATE
   ruleset: tb
@@ -194,6 +209,9 @@
       nominations.3, and zh-wiki-rules-summary, 三、2. The player about to die is
       offered as a nominator and nominates once; a second nomination is refused.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-NOM-CLOSE
   ruleset: tb
@@ -232,3 +250,6 @@
       a second call for them are refused. D71's single decision is what is
       exercised; D77 may add answers to it without changing this rule. Unbuilt:
       the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
