@@ -133,7 +133,7 @@ stages:
     exit:
       en: "Its two items are done, and every row of the batch reaches reviewed."
       zh: "本阶段的两个工作项已完成，且本批每一行都达到已复核。"
-    rows: [pukka, innkeeper, fool]
+    rows: [pukka, innkeeper, fool, bmr-how-abilities-work-and-when-they-stop-working, bmr-death-and-what-a-dead-player-can-and-cannot-do, bmr-drunkenness-and-poisoning, bmr-executions-and-exile, bmr-phases-of-a-day-and-a-night, bmr-nominations, bmr-voting, bmr-character-types, bmr-setup, bmr-alignment-and-changing-alignment-or-character]
     # Both items come before any fixture of a Bad Moon Rising row (D-arch-bmr-ruleset):
     # while a `first` item is not done, cargo next offers no row work of this stage or a later one.
     items:
@@ -147,6 +147,7 @@ stages:
         zh: "黯月初升规则集：其模块、开局设置、视图及其所用通则的词汇，将这些通则标为适用于它，以及已登记各行的词汇（D-arch-bmr-ruleset）"
         needs: [general-rules-per-script]
         first: true
+        done: true
 
   - id: M2-2
     en: "M2-2: dying twice and ending the game late"
@@ -157,7 +158,7 @@ stages:
     exit:
       en: Every row of the batch reaches reviewed.
       zh: 本批每一行都达到已复核。
-    rows: [zombuul, mastermind]
+    rows: [zombuul, mastermind, bmr-how-the-game-ends-and-who-wins, bmr-storyteller-authority-and-general-principles]
     items:
       - id: interference-inferred
         en: "The English inferred from 生死状态干扰及相关交互 (zh-wiki-interference), so the Zombuul's registration while drunk can be registered from it (D-proc-infer-interference-page)"

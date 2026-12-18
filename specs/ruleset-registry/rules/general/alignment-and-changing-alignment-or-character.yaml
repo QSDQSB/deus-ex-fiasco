@@ -53,6 +53,9 @@
       player. Alignment as team was checked in tb.death-dead-player-wins-with-team
       (every step read): GameWon names a team, and the players of that alignment
       are its members. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-REGISTERED-NOT-ACTUAL
   ruleset: tb
@@ -83,6 +86,9 @@
       cited passage in en-wiki-states and zh-wiki-important-details: the Spy
       registered as good stays evil in the view and loses with evil. Unbuilt:
       the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-INDEPENDENT-OF-CHARACTER
   ruleset: tb
@@ -116,6 +122,9 @@
       fixtures cannot tell keeping the alignment apart from re-deriving it from
       the new character; that half is not discriminated. Unbuilt: the build has
       not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-LEARNS-CHANGE
   ruleset: tb
@@ -171,6 +180,9 @@
       decision of 2026-12-15 on a Drunk thinking they are the Fortune Teller,
       absent from this branch. Unbuilt:
       no shell, so the fixtures were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-CHANGE-NOT-INFORMATION
   ruleset: tb
@@ -201,6 +213,9 @@
       en-wiki-states and zh-wiki-important-details, Alignment and Character. Not reachable in Trouble Brewing, so not covered:
       a change of alignment shown. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-NEW-EVIL-LEARNS-NO-TEAM
   ruleset: tb
@@ -237,6 +252,9 @@
       (every event of the change listed; no Minion or Demon info proposed) and
       compared it with the cited passage.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-GOOD-START-UNKNOWING
   ruleset: tb
@@ -264,6 +282,9 @@
       Read every step of tb.alignment-good-players-start-unknowing and compared
       it with the cited passage.
       Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ALIGN-YOU-MEANS-TEAM
   ruleset: tb
@@ -302,3 +323,6 @@
       win or loss is committed for one player. GameWon's cited rules are not
       asserted by either fixture. Unbuilt: no shell, so the fixtures were not
       run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

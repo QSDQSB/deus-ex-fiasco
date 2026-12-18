@@ -1,6 +1,7 @@
 # Character types: a general rule, for every script. Registered under ruleset
 # `tb` like the rules of death (D55); the ids carry no script, except
-# GEN-TYPE-TB-CHARACTERS, which lists Trouble Brewing's.
+# GEN-TYPE-TB-CHARACTERS, which lists Trouble Brewing's, and
+# GEN-TYPE-BMR-CHARACTERS, which lists Bad Moon Rising's (ruleset `bmr`).
 #
 # Kept apart (D52; CLAUDE.md, "Keep different things different"): a character's
 # type is a property of the character (Townsfolk, Outsider, Minion, Demon,
@@ -66,6 +67,9 @@
       assumption; its expectation (INVALID_SETUP) is what the entry now
       requires, so no expectation is affected. Unbuilt: no shell, so the
       fixtures were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-TYPE-TB-CHARACTERS
   ruleset: tb
@@ -105,6 +109,32 @@
       type it may register as is refused. Not covered, because the engine runs no
       Travellers (this file's header): the Traveller line. Unbuilt: the build has
       not run this promotion.
+
+- id: GEN-TYPE-BMR-CHARACTERS
+  ruleset: bmr
+  title: The type of each Bad Moon Rising character is the one the script's data gives it
+  source:
+    ref: script-tool-roles
+    locator: entries with "edition" "bmr", field "team"
+  sourceZh:
+    ref: zh-wiki-script-bmr
+    locator: sections 镇民, 外来者, 爪牙, 恶魔 and 旅行者
+    quote: "== 外来者 =="
+  timing: Always; a character's type does not depend on who has it or on their state.
+  required:
+    - "Townsfolk: Grandmother, Sailor, Chambermaid, Exorcist, Innkeeper, Gambler, Gossip, Courtier, Professor, Minstrel, Tea Lady, Pacifist, Fool (team townsfolk)."
+    - "Outsiders: Tinker, Moonchild, Goon, Lunatic (team outsider)."
+    - "Minions: Godfather, Devil's Advocate, Assassin, Mastermind (team minion)."
+    - "Demons: Zombuul, Pukka, Shabaloth, Po (team demon)."
+    - The Travellers the data lists for the edition (Judge, Matron, Voudon, Apprentice, Bishop; team traveller) are of type Traveller.
+    - A setup that gives a player a character not among these is refused; a game is contained within its script (D84).
+  forbidden:
+    - Giving a character a type from anywhere but these sources.
+    - Counting the experimental characters the Chinese page lists after the Travellers (包含于卡牌版中的实验性角色) as characters of the script; the script tool's data has no such entries for the edition.
+  interactions:
+    - How a player registers as a type to another ability is that character's registration rule, not their type.
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/bmr.rs
 
 - id: GEN-TYPE-STARTING-ALIGNMENT
   ruleset: tb
@@ -147,6 +177,10 @@
       the Demon Evil, by actual character. The Drunk (who thinks they are the
       Soldier) and the Recluse are Good, and the Spy is Evil. Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: IMPLEMENTED_UNVERIFIED
+      implementation: crates/rulesets/src/bmr.rs
 
 - id: GEN-TYPE-KEPT-ON-ALIGNMENT-CHANGE
   ruleset: tb
@@ -186,6 +220,9 @@
       Minions"); the view keeps each overridden alignment beside the unchanged
       character, so alignment is not re-derived from type either. Unbuilt: no
       shell, so the fixtures were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-TYPE-TRAVELLER-CHOSEN
   ruleset: tb
@@ -217,6 +254,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-TYPE-TRAVELLER-PUBLIC
   ruleset: tb
@@ -245,6 +285,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-TYPE-TRAVELLER-EVIL-LEARNS-DEMON
   ruleset: tb
@@ -275,6 +318,9 @@
       - tb.types-traveller-in-setup-refused
       - tb.types-override-fabled-traveller-no-type-refused
       - tb.character-types-override-tb-travellers-refused
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-TYPE-FABLED
   ruleset: tb
@@ -311,3 +357,6 @@
       script and the counts are wrong); in Trouble Brewing every Fabled is off
       the script, so no setup can isolate this rule's refusal. Unbuilt: the
       build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

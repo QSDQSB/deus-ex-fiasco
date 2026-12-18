@@ -46,6 +46,9 @@
       (夜晚): the game opens on CloseEyes for night 1, opening nominations first is
       refused, and night 1, day 1 and night 2 follow in turn. Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-DUSK
   ruleset: tb
@@ -85,6 +88,9 @@
       Brewing, so not covered: a character acting "at dusk" (none in Trouble
       Brewing does, zh-wiki-night-order 黄昏). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-NIGHT-ORDER
   ruleset: tb
@@ -126,6 +132,9 @@
       sheet order, not seat order; Minion info is one decision for two Minions;
       night 2 uses the other-nights side. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-MINION-INFO
   ruleset: tb
@@ -168,6 +177,9 @@
       Spy shown as an actual Minion was also checked in
       tb.phases-first-night-order-then-dawn (every step read). Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-DEMON-INFO
   ruleset: tb
@@ -210,6 +222,9 @@
       with six players or on night 2. Options were checked against
       script-tool-roles (edition tb). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-DAWN
   ruleset: tb
@@ -243,6 +258,9 @@
       resolved, and day 1's OpenNominations follows. Not reachable in Trouble
       Brewing, so not covered: a character acting "at dawn". Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-DAWN-ANNOUNCE
   ruleset: tb
@@ -288,6 +306,9 @@
       who becomes alive again (no Trouble Brewing character resurrects, and the
       vocabulary has no word for it). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-PHASE-DAWN-NOBODY-DIED
   ruleset: tb
@@ -317,3 +338,6 @@
       and its inferred English: after Dawn with no death, NobodyDiedAnnounced
       naming the night is its own event; its vocabulary has only the night, so
       no reason can be given. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

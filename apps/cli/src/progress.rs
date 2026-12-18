@@ -14,7 +14,9 @@ const ROLES: &str = "specs/sources/script-tool/roles.json";
 const RULES: &str = "specs/ruleset-registry/rules";
 /// The script a general rule's own `ruleset` names: the general rules were
 /// registered for Trouble Brewing first, and every further script is in their
-/// `alsoIn` (D-arch-general-rules-per-script).
+/// `alsoIn` (D-arch-general-rules-per-script). A general rule of one further
+/// script alone names that script, in its id and as its own `ruleset`
+/// (GEN-TYPE-BMR-CHARACTERS, D-arch-bmr-foundation).
 const GENERAL_HOME: &str = "tb";
 /// Script id, the heading of its section in language-differences.md.
 const SCRIPTS: [(&str, &str); 3] = [
@@ -243,10 +245,16 @@ pub fn rows(
         };
         // A topic's own row holds its rules' evidence in the script the general
         // rules were registered for; any other script's goes to that script's row.
+        // A general rule of one further script alone (GEN-TYPE-BMR-CHARACTERS)
+        // has that script as its own ruleset, names it in its id, and goes to
+        // that script's row too (D-arch-bmr-foundation).
         let further_script = file.contains("/general/") && rule.ruleset != GENERAL_HOME;
-        if rule.also != further_script {
+        let names_its_script = rule
+            .id
+            .contains(&format!("-{}-", rule.ruleset.to_ascii_uppercase()));
+        if further_script && !rule.also && !names_its_script || rule.also && !further_script {
             problems.push(format!(
-                "{file}: {}: a general rule's own ruleset is {GENERAL_HOME}, and only alsoIn names another",
+                "{file}: {}: a general rule's own ruleset is {GENERAL_HOME}, and only alsoIn names another, unless its id names its one script",
                 rule.label()
             ));
             continue;
@@ -631,7 +639,7 @@ mod tests {
             .cloned()
             .expect("a rule of the topic");
         let mut copy = first.clone();
-        copy.ruleset = "bmr".into();
+        copy.ruleset = "snv".into();
         copy.status = RuleStatus::Unimplemented;
         copy.implementation = None;
         copy.review = None;
@@ -639,27 +647,57 @@ mod tests {
         suite.rules.push((file, copy));
         let mut row = ledger_row(RuleStatus::Unimplemented, FixtureResult::Untested);
         row.id.clone_from(&first.id);
-        row.ruleset = "bmr".into();
+        row.ruleset = "snv".into();
         row.also = true;
         report.rows.push(row);
         let found = rows(&root(), &suite, &report, "B/").expect("rows");
         let own = found.iter().find(|r| r.id == topic).expect("the topic");
         let further = found
             .iter()
-            .find(|r| r.id == format!("bmr-{topic}"))
-            .expect("the topic in bmr");
+            .find(|r| r.id == format!("snv-{topic}"))
+            .expect("the topic in snv");
         assert_eq!(
             (further.kind, further.script.as_str()),
-            (Kind::Topic, "bmr")
+            (Kind::Topic, "snv")
         );
-        assert_eq!(further.keys, [("bmr".to_string(), first.id.clone())]);
+        assert_eq!(further.keys, [("snv".to_string(), first.id.clone())]);
         assert_eq!(further.step, Step::Registered);
         assert!(further.pending_findings.is_empty());
         assert_eq!(further.shared_findings, own.pending_findings.len());
-        assert!(further.zh.ends_with("（黯月初升）"), "{}", further.zh);
+        assert!(further.zh.ends_with("（梦殒春宵）"), "{}", further.zh);
         // The topic's own row keeps only its own script's evidence.
         assert!(own.keys.iter().all(|(ruleset, _)| ruleset == "tb"));
         assert_ne!(own.step, Step::Registered);
+    }
+
+    #[test]
+    fn a_general_rule_of_one_further_script_goes_to_its_row_and_names_it() {
+        let (mut suite, report) = real();
+        let found = rows(&root(), &suite, &report, "B/").expect("rows");
+        let row = found
+            .iter()
+            .find(|r| r.id == "bmr-character-types")
+            .expect("character types in bmr");
+        assert!(
+            row.keys
+                .contains(&("bmr".to_string(), "GEN-TYPE-BMR-CHARACTERS".to_string()))
+        );
+        let own = found
+            .iter()
+            .find(|r| r.id == "character-types")
+            .expect("own");
+        assert!(own.keys.iter().all(|(ruleset, _)| ruleset == "tb"));
+        // One whose id does not name its script is refused.
+        let (file, mut stray) = suite
+            .rules
+            .iter()
+            .find(|(_, r)| r.id == "GEN-TYPE-SIX-TYPES" && !r.also)
+            .cloned()
+            .expect("a general rule");
+        stray.ruleset = "bmr".into();
+        suite.rules.push((file, stray));
+        let problems = rows(&root(), &suite, &report, "B/").expect_err("a problem");
+        assert!(problems.iter().any(|p| p.contains("GEN-TYPE-SIX-TYPES")));
     }
 
     #[test]

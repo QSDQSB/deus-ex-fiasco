@@ -20,9 +20,13 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 use clocktower_runtime::Playable;
 
+pub mod bmr;
 pub mod tb;
 
 /// Every ruleset the runtime can play.
 pub fn all() -> Vec<Box<dyn Playable>> {
-    alloc::vec![clocktower_runtime::playable::<tb::Tb>()]
+    alloc::vec![
+        clocktower_runtime::playable::<tb::Tb>(),
+        clocktower_runtime::playable::<bmr::Bmr>(),
+    ]
 }

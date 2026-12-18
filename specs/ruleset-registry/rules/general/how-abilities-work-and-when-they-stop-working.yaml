@@ -57,6 +57,9 @@
       neighbour killed earlier that night; the Poisoner's death makes their
       target healthy before the Empath acts; the Monk's protection stops the
       Imp's later attack. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-OWN-INFORMATION
   ruleset: tb
@@ -98,6 +101,9 @@
       tells the protected Spy or the Monk of the protection or the attack, and
       nothing tells the others of the Baron becoming the Imp. Unbuilt: the build
       has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-STORYTELLER-CHOOSES
   ruleset: tb
@@ -127,6 +133,9 @@
       Butler's choice a player action) with en-wiki-abilities and
       zh-wiki-important-details (二、5). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-INCORRECT-USE
   ruleset: tb
@@ -155,6 +164,9 @@
       still pending, then a legal choice accepted) with en-wiki-abilities and
       zh-wiki-important-details (二、6). Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-NEW-CHARACTER
   ruleset: tb
@@ -194,6 +206,9 @@
       so not covered: re-using a "once per game" ability of the new character
       (the only character gained mid-game is the Imp). Unbuilt: the build has not
       run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT
   ruleset: tb
@@ -260,6 +275,9 @@
       the official "functions tonight": a human should review it before
       release (D13). Unbuilt: no shell, so the fixtures were not run for this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
@@ -296,6 +314,9 @@
       GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, reviewed with it. This is a house
       rule: a human should also review it before release (D13). Promotion
       unbuilt: no shell, so the fixtures were not run.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-DEATH-TRIGGER-TIMING
   ruleset: tb
@@ -345,6 +366,9 @@
       (nothing kills after the Ravenkeeper's place at night), so the single-moment
       case and its confirmation are untested. Unbuilt: the build has not run this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-BECOME-EVIL-NO-INFO
   ruleset: tb
@@ -379,6 +403,9 @@
       not-in-play characters, and dawn follows. Not reachable in Trouble Brewing,
       so not covered: becoming a Minion mid-game. Unbuilt: the build has not run
       this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-SQUARE-BRACKETS
   ruleset: tb
@@ -413,6 +440,9 @@
       1, which the fixture leaves out because no entry says whether that is
       still setup. Unbuilt: no shell, so the fixture was not run for this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-OVER-CORE-RULES
   ruleset: tb
@@ -453,6 +483,9 @@
       second), it overrides nothing and the core rules hold the vote and
       execute at the close. Not covered: any character other than the Virgin.
       Unbuilt: no shell, so the fixtures were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN
   ruleset: tb
@@ -493,6 +526,9 @@
       which a reviewer does not read; its D84 and D83 limits are evidenced on
       their own rules. Unbuilt: no shell, so the fixtures were not run for this
       promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-ANY-PLAYER
   ruleset: tb
@@ -527,6 +563,9 @@
       player is accepted. zh-wiki-poisoner's How to Run says the Poisoner points
       at "任意一名玩家", so the Trouble Brewing "choose a player" is this rule's
       "any player". Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE
   ruleset: tb
@@ -588,3 +627,6 @@
       now says; they decide no outcome. This is a house rule: a human should
       also review it before release (D13). Unbuilt: no shell, so the fixtures
       were not run for this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED

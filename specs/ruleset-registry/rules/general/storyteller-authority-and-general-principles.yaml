@@ -76,6 +76,9 @@
       engine stops; that is where the gap is and not this rule's outcome, and
       a stop elsewhere fails the fixture loudly. Promotion unbuilt: no shell,
       so the fixtures were not run.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-ST-KEEP-RULING
   ruleset: tb
@@ -150,6 +153,9 @@
       GEN-OVERRIDE-ACT). The stop is placed on TB-IMP-CHOICE from what the
       coordinating session said, as noted under GEN-ST-FINAL-DECISION.
       Promotion unbuilt: no shell, so the fixtures were not run.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 # Manual overrides (below): the Storyteller's explicit change to the actual state of
 # the game (D35, D37, D38, D54, D93). Registered under ruleset `tb` like the
@@ -162,6 +168,12 @@
 # (execution-semantics.md, "Manual override"). The event that records the
 # change itself cites no rule; what the rules then require of the changed
 # state cites those rules (D93).
+#
+# GEN-OVERRIDE-ACT applies to Bad Moon Rising too. The five GEN-OVERRIDE-SET-*
+# rules do not list it: their text names Trouble Brewing's characters and the
+# effects that end with them (the Drunk's `thinks`, the Monk's protection, the
+# Poisoner's, the Scarlet Woman, the Red Herring), so it does not hold in that
+# script as written (D-arch-bmr-foundation).
 
 - id: GEN-OVERRIDE-ACT
   ruleset: tb
@@ -229,6 +241,9 @@
       cannot assert. This is a house rule: a human should also review it
       before release (D13). Promotion unbuilt: no shell, so the fixtures were
       not run.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-OVERRIDE-SET-CHARACTER
   ruleset: tb

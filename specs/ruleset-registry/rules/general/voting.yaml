@@ -68,6 +68,9 @@
       order of may_vote: voting-alive-player-votes-on-every-nomination assumes
       seat order, the game-end fixtures counting order. Unbuilt: the build has not
       run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-VOTE-NOMINEE-MAY-VOTE
   ruleset: tb
@@ -103,6 +106,9 @@
       the ruling on voting.1. The nominee's vote counts toward being about to die;
       a dead nominee votes once with their token, and is not offered a vote
       without it. Unbuilt: the build has not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
 
 - id: GEN-VOTE-ALIVE-ANY-NUMBER
   ruleset: tb
@@ -136,3 +142,6 @@
       zh-wiki-glossary / zh-wiki-rules-summary: alive players who voted on one
       nomination are offered, and counted, on the next. Unbuilt: the build has
       not run this promotion.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
