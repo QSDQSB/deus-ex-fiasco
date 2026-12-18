@@ -106,7 +106,14 @@ def call(method, path, body=None):
     with open(f"{D}/requests.log", "a") as f: f.write(json.dumps({"method": method, "path": path, "body": body, "status": code}, ensure_ascii=False) + "\n")
     return code, out
 S = call("GET", "/api/strings")[1]
-def st(): return call("GET", "/api/state")[1]
+def st():
+    s = call("GET", "/api/state")[1]
+    # The grimoire has one current game for every client, so another page can load an old
+    # game over this run's; stop rather than play on in the wrong game.
+    mine = f"{D}/game.txt"
+    if os.path.exists(mine) and s.get("game") != open(mine).read().strip():
+        print(json.dumps({"status": "stopped", "diagnostics": f"the grimoire is showing {s.get('game')}, not this run's game {open(mine).read().strip()}: another page or client loaded it"}, ensure_ascii=False)); sys.exit(0)
+    return s
 def names(s): return {c["id"]: c["zh"] for c in s["characters"]}
 def fmt(v, cz, field=None):
     V = S.get("values", {})
@@ -415,7 +422,7 @@ a = sys.argv[1:]
 if a[0] == "new":
     setup = json.load(open(f"{D}/setup.json")); code, out = call("POST", "/api/new", dict(setup, players=len(setup["characters"])))
     if code != 200: print("HTTP", code, json.dumps(out, ensure_ascii=False)); sys.exit(1)
-    open(f"{D}/says.jsonl", "w").close(); sync(); status()
+    open(f"{D}/game.txt", "w").write(out["game"]); open(f"{D}/says.jsonl", "w").close(); sync(); status()
 elif a[0] == "status": status()
 elif a[0] == "answer":
     s = st(); d = next((x for x in s["pending"] if x["id"] == int(a[1])), None); snap = None
