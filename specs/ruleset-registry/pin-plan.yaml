@@ -42,6 +42,8 @@ zhWiki:
     - { slug: night-order, title: 夜晚行动顺序一览, authority: official }
     - { slug: jinxes, title: 相克规则, authority: official }
     - { slug: interference, title: 互动干扰, authority: official }
+    - { slug: hidden-rules, title: 钟楼谜团隐性规则汇总, authority: official }
+    - { slug: yes-but-dont, title: 哪些是“可以但不建议”, authority: official }
     - { slug: script-tb, title: 暗流涌动, authority: official }
     - { slug: script-bmr, title: 黯月初升, authority: official }
     - { slug: script-snv, title: 梦殒春宵, authority: official }

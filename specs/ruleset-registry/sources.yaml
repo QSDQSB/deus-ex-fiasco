@@ -941,6 +941,26 @@ sources:
     file: specs/sources/zh-wiki/interference.wiki
     sha256: ebcab3e118f1896e7141159bc104d1cd1878d0916b74756d9cf61b53d9507521
     notes: "Wikitext of the revision of 2026-07-01T08:24:34Z."
+  - id: zh-wiki-hidden-rules
+    title: "钟楼谜团隐性规则汇总"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3899"
+    version: "3899"
+    retrieved: 2026-12-19
+    file: specs/sources/zh-wiki/hidden-rules.wiki
+    sha256: 1a0c4110de6b07d773dd3c544e497a8e014e980f85929bfbcfd983a702be6ae8
+    notes: "Wikitext of the revision of 2024-01-24T09:12:41Z."
+  - id: zh-wiki-yes-but-dont
+    title: "哪些是“可以但不建议”"
+    authority: official
+    language: zh
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6546"
+    version: "6546"
+    retrieved: 2026-12-19
+    file: specs/sources/zh-wiki/yes-but-dont.wiki
+    sha256: 8d9533698e2e5d27f40ba88f4a5acb18b1b24140a16ec15603ffa99c9863276e
+    notes: "Wikitext of the revision of 2026-10-25T04:46:26Z."
   - id: zh-wiki-script-tb
     title: "暗流涌动"
     authority: official
@@ -2664,6 +2684,17 @@ sources:
     file: specs/sources/en-inferred/grandmother.md
     sha256: 5a5f3c41c4a349e23df3707b5e14e23106da303d1c459584145443cc7404d7c8
     notes: "1 passages, each rendered in English in this repository from zh-wiki-grandmother. Not official English text."
+  - id: en-inferred-hidden-rules
+    title: "Hidden rules (钟楼谜团隐性规则汇总): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-hidden-rules
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=3899"
+    version: "3899"
+    retrieved: 2026-12-19
+    file: specs/sources/en-inferred/hidden-rules.md
+    sha256: cb8d6be27781b2fffb0f3c8e25f0b4dcb32efd860f5cb30644ff51d87063d8f8
+    notes: "17 passages, each rendered in English in this repository from zh-wiki-hidden-rules. Not official English text."
   - id: en-inferred-imp
     title: "Imp: English inferred from the Chinese text"
     authority: inferred
