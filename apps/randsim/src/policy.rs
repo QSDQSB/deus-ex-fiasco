@@ -427,16 +427,24 @@ fn ravenkeeper(rng: &mut Rng, prompt: &RavenkeeperPrompt) -> Option<RavenkeeperA
 }
 
 fn ability(rng: &mut Rng, prompt: &AbilityPrompt) -> AbilityAnswer {
-    let AbilityPrompt::ChooseDeathTriggerTiming {
-        night_order_place_open,
-        ..
-    } = prompt;
-    let timing = if *night_order_place_open && rng.chance(0.5) {
-        DeathTriggerTiming::AtNightOrderPlace
-    } else {
-        DeathTriggerTiming::AtOnce
-    };
-    AbilityAnswer::DeathTriggerTimingChosen { timing }
+    match prompt {
+        AbilityPrompt::ChooseDeathTriggerTiming {
+            night_order_place_open,
+            ..
+        } => {
+            let timing = if *night_order_place_open && rng.chance(0.5) {
+                DeathTriggerTiming::AtNightOrderPlace
+            } else {
+                DeathTriggerTiming::AtOnce
+            };
+            AbilityAnswer::DeathTriggerTimingChosen { timing }
+        }
+        AbilityPrompt::OrderInformationAbilities { players, .. } => {
+            let mut order = players.clone();
+            rng.shuffle(&mut order);
+            AbilityAnswer::InformationAbilitiesOrdered { order }
+        }
+    }
 }
 
 fn scarlet_woman(prompt: &ScarletWomanPrompt) -> ScarletWomanAnswer {

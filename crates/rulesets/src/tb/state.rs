@@ -227,10 +227,22 @@ pub struct State {
     pub acted: BTreeSet<PlayerId>,
     /// Players made by override a character with a first-night ability only
     /// (or the Drunk thinking they are one) once its place on night 1 had
-    /// passed, by day or on a later night: that ability does not act, and
-    /// they are not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
-    /// Kept until their character changes again.
+    /// passed, or on a later night once 信息类角色行动开始 had passed: that
+    /// ability does not act, and they are not woken for it
+    /// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE). Kept until their
+    /// character changes again.
     pub first_night_ability_lapsed: BTreeSet<PlayerId>,
+    /// Players made by override a character with a first-night information
+    /// ability only (or the Drunk thinking they are one) by day, or on a
+    /// night other than the first before 信息类角色行动开始 had passed, with
+    /// the night on which that ability acts at that place
+    /// (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE). Read only on that
+    /// night; kept until their character changes again.
+    pub information_place_due: BTreeMap<PlayerId, u32>,
+    /// The order the Storyteller decided tonight for the abilities acting at
+    /// 信息类角色行动开始, first to act first
+    /// (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER). Cleared at dusk.
+    pub information_order: Vec<PlayerId>,
     /// Each Spy or Recluse alignment registration this night, with the
     /// determination it was for.
     pub registrations: Vec<(PlayerId, RegistrationContext, RegisteredAlignment)>,
@@ -390,6 +402,8 @@ impl State {
                 choices: Vec::new(),
                 acted: BTreeSet::new(),
                 first_night_ability_lapsed: BTreeSet::new(),
+                information_place_due: BTreeMap::new(),
+                information_order: Vec::new(),
                 registrations: Vec::new(),
                 minion_registrations: Vec::new(),
                 character_registrations: Vec::new(),

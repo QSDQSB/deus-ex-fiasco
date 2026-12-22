@@ -31,6 +31,7 @@ const FORMS = {
     type: 'DeathTriggerTimingChosen',
     fields: { timing: { pick: p => (p.night_order_place_open ? ['AtOnce', 'AtNightOrderPlace'] : ['AtOnce']) } },
   }],
+  OrderInformationAbilities: [{ type: 'InformationAbilitiesOrdered', fields: { order: { seats: 'players' } } }],
   ButlerChooses: [{ type: 'ButlerChose', fields: { target: { seat: 'options' } } }],
   ChefToldBeforehand: [{ type: 'ChefToldBeforehand', fields: { told: { pick: () => [true, false] } } }],
   ChefLearns: [{ type: 'ChefShown', fields: { number: { pick: 'options' } } }],
