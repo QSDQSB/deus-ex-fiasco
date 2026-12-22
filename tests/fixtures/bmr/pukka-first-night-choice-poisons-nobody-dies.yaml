@@ -1,0 +1,181 @@
+id: bmr.pukka.first-night-choice-poisons-nobody-dies
+title: On the first night the Pukka chooses any one player, who is poisoned at once; nobody dies, and the poisoning outlasts the day and the next dusk
+ruleset: bmr
+rules: [BMR-PUKKA-CHOICE, BMR-PUKKA-POISONS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    (specs/ruleset-registry/rules/bmr/pukka.yaml), the pinned passages,
+    specs/decisions.md and the Bad Moon Rising vocabulary; no implementation
+    code was read and the engine was not run. Seven players (5/0/1/1, D75):
+    p1 Fool, p2 Minstrel, p3 Pacifist, p4 Pukka, p5 Tea Lady, p6 Mastermind,
+    p7 Innkeeper. The game opens with the dusk of night 1 (D70). With seven
+    players the first night gives Minion info, then Demon info
+    (zh-wiki-night-order, 首个夜晚, "如果有七名或更多玩家", D26); the Demon learns
+    its Minion and three good characters not in play. Of the characters here
+    only the Pukka has a first-night entry after those (zh-wiki-night-order,
+    首个夜晚, 普卡, "唤醒普卡，让他选择一名玩家，那名玩家中毒。"); the Innkeeper acts
+    "Each night*" (script-tool-roles). BMR-PUKKA-CHOICE: "Each night, wake the
+    Pukka. They point at any player." (en-wiki-pukka, How to Run; zh-wiki-pukka,
+    运作方式, "让普卡指向任意一名玩家"), and the Pukka acts on the first night
+    (en-wiki-pukka, Summary, "Unlike other Demons, the Pukka acts during the
+    first night."; zh-wiki-pukka, 角色简介). "Any player" includes the chooser
+    (GEN-ABILITY-ANY-PLAYER), so the options are all seven players. Exactly one
+    player is recorded, so a name that is not a player, an answer naming no
+    player, an answer naming two, and another character's answer are refused.
+    BMR-PUKKA-POISONS: "When the Pukka attacks, their victim is poisoned
+    immediately." (en-wiki-pukka, Summary; zh-wiki-pukka, 角色简介), as its own
+    event after the choice (D68). The choice kills nobody that night
+    (BMR-PUKKA-CHOICE forbidden; BMR-PUKKA-KILLS, "Each night except the
+    first"), so dawn announces that nobody died. The poisoning has no fixed end
+    (zh-wiki-pukka, 提示标记, 中毒, 移除时机, lists only the kill, the Pukka's death
+    and its leaving play), so it is not ended by the day or by the dusk of
+    night 2 (BMR-PUKKA-POISONS forbidden, "Ending the poisoning at dusk"). After
+    the choice, a second Pukka answer is refused: one player a night.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). Seven players of five Townsfolk, one Minion and one Demon are an accepted Bad Moon Rising setup; seven is used because the minimum for this script is not registered (D-arch-bmr-foundation)."
+  - The Minstrel, Pacifist, Tea Lady, Fool and Mastermind have no night-order entry (script-tool-roles has no night reminder for them) and none of their abilities is triggered here. The Tea Lady sits between the two evil players, so both her alive neighbours are never good.
+  - PukkaChooses is a PlayerAction decision citing BMR-PUKKA-CHOICE, its options in seat order. PukkaChose cites exactly BMR-PUKKA-CHOICE and PoisonedByPukka exactly BMR-PUKKA-POISONS, the rules their doc comments name.
+  - ShowMinionInfo is a DeliveryConfirmation citing GEN-PHASE-MINION-INFO and ShowDemonInfo a StorytellerDecision citing GEN-PHASE-DEMON-INFO, as in tb.phases-minion-and-demon-info-seven-players; ShowDemonInfo's options are not asserted. Chambermaid, Exorcist and Sailor are good Bad Moon Rising characters not in play.
+  - The Pukka's POISONED reminder shows in the view as a status of kind Poisoned with `by` the Pukka's player and `character` pukka (common.rs, PlayerStatus).
+  - An answer that does not deserialise as the prompt's answer (no target, a list of targets, another character's answer) is refused as INVALID_INPUT.
+  - The night-2 InnkeeperChooses prompt is matched by type and Innkeeper only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
+  - { id: p7, seat: 7, name: p7 }
+setup:
+  characters: { p1: fool, p2: minstrel, p3: pacifist, p4: pukka, p5: tealady, p6: mastermind, p7: innkeeper }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-PHASE-MINION-INFO, prompt: { type: ShowMinionInfo, minions: [p6], demon: p4 } }
+  - input:
+      decision: { rule: GEN-PHASE-MINION-INFO }
+      answer: { type: MinionInfoShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: MinionInfoShown, minions: [p6], demon: p4 }, rules: [GEN-PHASE-MINION-INFO] }
+      pending:
+        - { kind: StorytellerDecision, rule: GEN-PHASE-DEMON-INFO, prompt: { type: ShowDemonInfo, demon: p4, minions: [p6] } }
+  - note: After Demon info the Pukka is woken on the first night, with every player as an option, themself included.
+    input:
+      decision: { rule: GEN-PHASE-DEMON-INFO }
+      answer: { type: DemonInfoShown, bluffs: [chambermaid, exorcist, sailor] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DemonInfoShown, demon: p4, minions: [p6], bluffs: [chambermaid, exorcist, sailor] }, rules: [GEN-PHASE-DEMON-INFO] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p4, options: [p1, p2, p3, p4, p5, p6, p7] } }
+  - note: Nobody of that name is in the game.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A choice must name a player.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: A choice names one player, not two.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: [p2, p3] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Another character's answer does not answer the Pukka's choice.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: InnkeeperChose, players: [p2, p3] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The choice, then the poisoning, as two events; nobody dies on the first night.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p4, target: p2 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p2, pukka: p4 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, character: fool, alignment: Good, life: Alive, poisoned: false }
+          - { player: p2, character: minstrel, alignment: Good, life: Alive, poisoned: true, statuses: [{ kind: Poisoned, by: p4, character: pukka }] }
+          - { player: p3, life: Alive, poisoned: false }
+          - { player: p4, character: pukka, alignment: Evil, life: Alive, poisoned: false }
+          - { player: p5, life: Alive, poisoned: false }
+          - { player: p6, character: mastermind, alignment: Evil, life: Alive, poisoned: false }
+          - { player: p7, life: Alive, poisoned: false }
+  - note: The Pukka chooses once a night; a second choice answers nothing pending.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: PukkaChose, target: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, poisoned: false }
+          - { player: p2, life: Alive, poisoned: true }
+          - { player: p3, poisoned: false }
+          - { player: p4, poisoned: false }
+          - { player: p5, poisoned: false }
+          - { player: p6, poisoned: false }
+          - { player: p7, poisoned: false }
+  - note: The Pukka's poisoning does not end at dusk; nothing of the Pukka is committed before its place.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p7 } }
+      view:
+        players:
+          - { player: p1, poisoned: false }
+          - { player: p2, life: Alive, poisoned: true, statuses: [{ kind: Poisoned, by: p4, character: pukka }] }
+          - { player: p3, poisoned: false }
+          - { player: p4, poisoned: false }
+          - { player: p5, poisoned: false }
+          - { player: p6, poisoned: false }
+          - { player: p7, poisoned: false }

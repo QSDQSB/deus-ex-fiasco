@@ -1,0 +1,242 @@
+id: tb.abilities.new-character-first-night-later-night-two-act-at-information-place-in-chosen-order
+title: On night 2, before 信息类角色行动开始, a player made the Chef and another made the Investigator are shown the change; after the Imp the Storyteller is asked their order, an incomplete or repeated order is refused, and they act in the order given
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Written by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place (superseding
+    D-rule-first-night-ability-only-at-its-place), with D93, from the registry
+    entries, zh-wiki-night-order (其他夜晚, 信息类角色行动开始) with its
+    inference en-inferred-night-order
+    (night-order.other-nights.information-abilities-start) and the vocabulary;
+    no implementation code was read and the engine was not run. It replaces
+    the case of tb.abilities.new-character-first-night-chef-later-night-accepted-does-not-act
+    (the same table, the same two overrides at the same moment), whose
+    expectation that neither new character acts the new decision reverses;
+    that id now holds a change made after the place has passed. Five players
+    (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier, p5 Scarlet
+    Woman; night 1 and day 1 as in tb.abilities.killed-empath-not-woken-later.
+    Night 2, the Imp's choice pending: the Storyteller makes p4 the Chef and
+    then p2 the Investigator. The Imp's place comes before
+    信息类角色行动开始, which in the other nights' order comes after the
+    Ravenkeeper and just before the Empath (zh-wiki-night-order, 其他夜晚), and
+    nothing after it has been answered, so the place has not passed.
+    GEN-OVERRIDE-SET-CHARACTER, required, for each: CharacterOverridden citing
+    no rule (D93), thinks null; the Soldier and Virgin have no persistent
+    effect to end; the Imp lives; ShowChange, then ChangeShown citing
+    GEN-ALIGN-LEARNS-CHANGE, before anything else; then the withdrawn Imp's
+    choice is asked again (GEN-OVERRIDE-ACT), not the Chef or the Investigator
+    (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, forbidden, "Waking the
+    player for the ability at once"). The Imp attacks the Empath p1, who dies
+    at once and is not woken (GEN-ABILITY-WORKS-AT-ONCE, GEN-DEATH-NOT-WOKEN).
+    At 信息类角色行动开始 two are still to act: "如果有多项能力在同一个夜晚被触发，则由说书人来决定这些能力的触发顺序。"
+    ("If several abilities are triggered on the same night, the Storyteller
+    decides the order"). GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER,
+    required: before the first acts, OrderInformationAbilities naming p2 and
+    p4 in seat order; "the answer names each of them exactly once, or it is
+    refused": [p4] (one missing), [p4, p4] (repeated) and [p4, p2, p1] (a
+    player not named) are refused. The Storyteller answers p4 then p2, not
+    seat order (forbidden: the engine choosing by seat), and
+    InformationAbilitiesOrdered records it. Then each acts with its own
+    prompts and events (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE,
+    required, "as on night 1"). The Chef p4, sober and healthy: evil players
+    p3 and p5 do not sit next to each other (p4, good, is between them), and
+    the dead p1 is good and still counted (TB-CHEF-DEAD-NEIGHBORS-COUNT), so 0
+    is the only legal number (TB-CHEF-PAIRS). The Investigator p2, sober and
+    healthy: the one Minion is the Scarlet Woman p5, so she is the only player
+    who may be marked MINION, shown as herself, and "no Minions" may not be
+    told (TB-INVESTIGATOR-LEARNS); WRONG is p4, another player than the
+    Investigator (TB-INVESTIGATOR-YBD-NOT-IN-PAIR). The Empath is dead, and
+    no other character on this table acts on night 2, so dawn announces p1's
+    death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "OrderInformationAbilities is a StorytellerDecision (vocabulary/abilities.rs says so); the rule it cites and the rules of InformationAbilitiesOrdered are not asserted, since no entry says whether GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE is cited beside GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER."
+  - "A refused order answer is INVALID_INPUT and leaves the same decision pending, as any refused answer does."
+  - "The Chef's and the Investigator's decisions and events at 信息类角色行动开始 are the same prompts and events as on night 1, selected by prompt and matched without their kinds or cited rules; whether they also cite GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE is not stated by any entry."
+  - "The Investigator's options list the true Minion with her own character only, as for a sober Investigator in tb.abilities.new-character-first-night-late-after-registration-accepted-does-not-act (p5 shown as [scarletwoman])."
+  - "Decision kinds and cited rules of the phases, the Imp and ShowChange as in tb.abilities.killed-empath-not-woken-later and tb.override.character-changed-and-shown; Died and DeathAnnounced are matched without their cited rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 2, before 信息类角色行动开始; p4 is made the Chef.
+    override:
+      reason: The Storyteller rules that p4 is the Chef.
+      change: { type: SetCharacter, player: p4, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 2 }
+        players:
+          - { player: p1, character: empath }
+          - { player: p2, character: virgin }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p5, character: scarletwoman }
+  - note: Shown; the Imp's withdrawn choice is asked again, not the Chef at once.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: p2 is made the Investigator, still before 信息类角色行动开始.
+    override:
+      reason: The Storyteller rules that p2 is the Investigator.
+      change: { type: SetCharacter, player: p2, character: investigator }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: investigator, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: investigator, alignment: Good } }
+  - input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p2, character: investigator, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: The Imp kills the Empath; at 信息类角色行动开始 two are to act, so the Storyteller is asked their order, the players named in seat order.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: OrderInformationAbilities, night: 2, players: [p2, p4] }
+  - note: An order that leaves a player out is refused.
+    input:
+      decision: { prompt: { type: OrderInformationAbilities } }
+      answer: { type: InformationAbilitiesOrdered, order: [p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: An order that names a player twice is refused.
+    input:
+      decision: { prompt: { type: OrderInformationAbilities } }
+      answer: { type: InformationAbilitiesOrdered, order: [p4, p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: An order that names a player not in the prompt is refused.
+    input:
+      decision: { prompt: { type: OrderInformationAbilities } }
+      answer: { type: InformationAbilitiesOrdered, order: [p4, p2, p1] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Storyteller puts the Chef first, against seat order; the Chef acts first.
+    input:
+      decision: { prompt: { type: OrderInformationAbilities } }
+      answer: { type: InformationAbilitiesOrdered, order: [p4, p2] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InformationAbilitiesOrdered, night: 2, order: [p4, p2] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p4, options: [0] }
+  - note: Then the Investigator, second in the order.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p4 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p4, number: 0 }
+      pending:
+        - prompt:
+            type: InvestigatorLearns
+            investigator: p2
+            options:
+              - { marked: p5, characters: [scarletwoman] }
+            no_minions: false
+  - note: The Empath is dead and not woken; dawn follows.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p2 } }
+      answer: { type: InvestigatorShown, shown: { marked: p5, wrong: p4, character: scarletwoman } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p2, shown: { marked: p5, wrong: p4, character: scarletwoman } }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, character: investigator, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, character: chef, life: Alive }
+          - { player: p5, life: Alive }

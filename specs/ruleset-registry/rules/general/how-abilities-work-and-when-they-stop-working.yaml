@@ -221,99 +221,107 @@
     ref: zh-wiki-important-details
     locator: 二、角色能力, 7
     quote: "如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。"
-  timing: The night of the change of character.
+  timing: The night of the change of character; for a change made during a day, the night that follows it.
   required:
-    - "A player made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one (GEN-OVERRIDE-SET-CHARACTER), before night 1, or during night 1 before a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), has the ability work on night 1; the Drunk, who has no ability (TB-DRUNK-IS-THE-DRUNK), is instead woken as that Townsfolk at its place (TB-DRUNK-ACTS-AS-TOWNSFOLK). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted."
-    - "A player made one of these characters during night 1 once a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), during a day, or during a later night: the change is accepted and the ability does not act, that night or later; the player is not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, D-rule-first-night-ability-only-at-its-place, a local ruling over the official \"functions tonight\")."
+    - "A player made the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one (GEN-OVERRIDE-SET-CHARACTER), before night 1, or during night 1 before a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), has the ability work on night 1 at that character's place (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER); the Drunk, who has no ability (TB-DRUNK-IS-THE-DRUNK), is instead woken as that Townsfolk at its place (TB-DRUNK-ACTS-AS-TOWNSFOLK). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted."
+    - "A player made one of these characters during a day, or during a night other than the first before 信息类角色行动开始 has passed (a decision of the ability of a character after that place in the other nights' order has been answered, a registration for it included), has the ability work that night (for a change by day, the night that follows) at 信息类角色行动开始 (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, D-rule-first-night-ability-at-information-place); the Drunk is instead woken there as that Townsfolk. A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again in order."
+    - "A player made one of these characters during night 1 once a decision of the ability of a character after that character's place in the first night's order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100), or during a later night once 信息类角色行动开始 has passed: the change is accepted and the ability does not act, that night or later; the player is not woken for it (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, D-rule-first-night-ability-at-information-place, a local ruling over the official \"functions tonight\")."
   interactions:
-    - When that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER.
-    - A change made too late for the night order to place the ability is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE (D-rule-first-night-ability-only-at-its-place), which the engine accepts without the ability acting.
+    - Where that night it is resolved is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER on night 1 and GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE on a later night; the order of several at 信息类角色行动开始 is GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER.
+    - A change made too late for the night order to place the ability is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE (D-rule-first-night-ability-at-information-place), which the engine accepts without the ability acting.
     - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary above (D-rule-chef-told-beforehand-stands, D102)."
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of the independent fixtures
-      tb.abilities.new-character-first-night-chef-acts-at-its-place,
-      -chef-before-night-one-acts-at-its-place,
-      -drunk-thinks-chef-acts-at-its-place,
-      -drunk-thinks-washerwoman-before-night-one, -later-pending-withdrawn,
-      -later-registration-pending-withdrawn, -answered-registration-stands,
-      -too-late-accepted-does-not-act,
-      -late-after-registration-accepted-does-not-act,
-      -late-after-chef-told-beforehand-accepted,
-      -chef-by-day-accepted-does-not-act and
-      -chef-later-night-accepted-does-not-act, and
-      tb.override.character-drunk-thinks-changed-only, against en-wiki-abilities
-      ("If the new ability normally only functions on the first night, it
-      functions tonight."), zh-wiki-important-details (二、7, "会在角色变化的当晚产生效果";
-      二、8 with en-inferred-important-details
-      how-abilities-work-and-when-they-stop-working.2 and D29),
-      zh-wiki-night-order (首个夜晚: 投毒者, 洗衣妇, 图书管理员, 调查员, 厨师,
-      共情者, 占卜师, 管家; 其他夜晚 with no place for them), and D74, D100,
-      D102, D-rule-first-night-ability-only-at-its-place and
-      D-rule-chef-told-beforehand-stands. Line 1: a Chef or a Drunk thinking
-      they are the Washerwoman made before night 1, and a Chef or a Drunk
-      thinking they are the Chef made on night 1 while only an earlier or no
-      later decision is answered, act at their place (the Drunk with the
-      Townsfolk's prompt); a later decision or registration that is pending
-      and unanswered is withdrawn and asked again after the new character; an
-      answered registration for an earlier character does not make the change
-      late and stands (D102). Line 2: changes after a later decision, a later
-      character's registration, or only the Chef's told-beforehand answer, by
-      day and on night 2 are accepted and shown and never woken, that night or
-      on night 2, the Drunk included. The third interaction: the
-      told-beforehand answer is not asked again when the Chef's reading is
-      withdrawn. Not covered: the Librarian and the Investigator acting at
-      their place (only the Chef and the Washerwoman are), and a second
-      override made after the withdrawal, which would show the told-beforehand
-      answer still counting for the boundary once its reading is withdrawn.
-      Several fixtures keep assumption notes that the registry did not yet say
-      what it now says; they decide no outcome. Line 2 is a local ruling over
-      the official "functions tonight": a human should review it before
-      release (D13). Unbuilt: no shell, so the fixtures were not run for this
-      promotion.
   alsoIn:
     - ruleset: bmr
       status: UNIMPLEMENTED
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER
   ruleset: tb
-  title: A character created during the game acts at its own place in the night order
+  title: On night 1 a character created during the game acts at its own place in the first night's order
   source:
-    houseRule: D74, the owner, 2026-12-12
-  timing: The night a character with a first-night ability is created mid-game (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT).
+    houseRule: D74, the owner, 2026-12-12, for night 1 (D-rule-first-night-ability-at-information-place, the owner, 2026-12-22)
+  timing: Night 1, for a character with a first-night ability created before night 1, or during night 1 before its place has passed (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, D100).
   required:
-    - The ability is resolved at that character's place in the night order (GEN-PHASE-NIGHT-ORDER), as any other ability is.
+    - The ability is resolved at that character's place in the first night's order (GEN-PHASE-NIGHT-ORDER), as any other ability is.
   forbidden:
-    - Moving it elsewhere in the night because it gains information, or asking the Storyteller when to resolve it.
+    - Moving it elsewhere in night 1 because it gains information, or asking the Storyteller when to resolve it.
   interactions:
-    - "zh-wiki-important-details (二、角色能力, 8, \"但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。\"; inferred in en-inferred-important-details, how-abilities-work-and-when-they-stop-working.2, \"But note that the great majority of abilities that gain information should be resolved after all effects that cause death.\") names no exception to \"the great majority\", and the sentence before it, only in the Chinese text that the owner ruled applies (D29), has such an ability resolved \"as soon as possible\" (\"这些角色会尽可能快地进行进场能力的效果结算\") with no place in the night order given. This local ruling settles it by the night order, as D57 and D68 do, and is not an official rule."
-    - 'In Trouble Brewing the only character an ability creates mid-game is the Imp (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts "Each night*", not on the first night. A character with a first-night ability (the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one) is created mid-game only by an override (GEN-OVERRIDE-SET-CHARACTER), and its ability acts only when the change is made before night 1 or during night 1 before a decision of the ability of a character after that character''s place in the first night''s order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT); a later change is accepted but the ability does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, D-rule-first-night-ability-only-at-its-place). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted.'
-  # Implementer's note (2026-12-13): the new first-night character is woken by the ordinary first-night loop at its own place; a player's turn already taken tonight as their old character is forgotten on the change (state.acted), so the new character still acts at its place. Only a change before night 1 or on night 1 before that place reaches it; a later one is never woken for the ability (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, 2026-12-14).
-  status: VERIFIED_AGAINST_CASES
+    - "zh-wiki-important-details (二、角色能力, 8, \"但仍需注意，绝大部分获取信息的能力应该在所有会造成死亡的效果之后结算。\"; inferred in en-inferred-important-details, how-abilities-work-and-when-they-stop-working.2, \"But note that the great majority of abilities that gain information should be resolved after all effects that cause death.\") names no exception to \"the great majority\", and the sentence before it, only in the Chinese text that the owner ruled applies (D29), has such an ability resolved \"as soon as possible\" (\"这些角色会尽可能快地进行进场能力的效果结算\") with no place in the night order given. This local ruling settles it on night 1 by the first night's order, as D57 and D68 do, and is not an official rule."
+    - "On a night other than the first the ability has a place of its own in the other nights' order, 信息类角色行动开始 (zh-wiki-night-order, 其他夜晚), and acts there (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, D-rule-first-night-ability-at-information-place); this rule does not apply then."
+    - 'In Trouble Brewing the only character an ability creates mid-game is the Imp (TB-IMP-SELF-KILL, TB-SCARLETWOMAN-BECOMES-DEMON), whose ability acts "Each night*", not on the first night. A character with a first-night ability (the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one) is created mid-game only by an override (GEN-OVERRIDE-SET-CHARACTER), and its ability acts at its place on night 1 only when the change is made before night 1 or during night 1 before a decision of the ability of a character after that character''s place in the first night''s order has been answered, a registration for it and the question whether the Chef was told beforehand included (D100, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT); a later change on night 1 is accepted but the ability does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, D-rule-first-night-ability-at-information-place). A decision that is pending but unanswered does not count: the override withdraws it, and it is asked again after the new character has acted.'
+  # Implementer's note (2026-12-13, 2026-12-22): the new first-night character is woken by the ordinary first-night loop at its own place; a player's turn already taken tonight as their old character is forgotten on the change (state.acted), so the new character still acts at its place. Only a change before night 1 or on night 1 before that place reaches it; a change by day or on a later night acts at 信息类角色行动开始 instead (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE) or not at all (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of tb.abilities.new-character-first-night-chef-acts-at-its-place,
-      -chef-before-night-one-acts-at-its-place,
-      -drunk-thinks-chef-acts-at-its-place,
-      -drunk-thinks-washerwoman-before-night-one, -later-pending-withdrawn and
-      -later-registration-pending-withdrawn against house rule D74, D100 and
-      zh-wiki-night-order 首个夜晚, with zh-wiki-important-details 二、8 for the
-      interaction. Each line is exercised: the new Chef, Washerwoman, Drunk-Chef
-      and Drunk-Washerwoman act at their own place, after the Poisoner (asked
-      again first when its choice was withdrawn) and before the Empath or the
-      Investigator's registration, not at once and with no question about when;
-      made before night 1, they act at that place on night 1. The engine's
-      acceptance window and its refusals are those of
-      GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, reviewed with it. This is a house
-      rule: a human should also review it before release (D13). Promotion
-      unbuilt: no shell, so the fixtures were not run.
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE
+  ruleset: tb
+  title: On a night other than the first, a first-night information ability gained during the game acts at 信息类角色行动开始
+  source:
+    ref: en-inferred-night-order
+    locator: night-order.other-nights.information-abilities-start
+    quote: "if an ability gains information on the first night, and partway through the game a change of character or the gaining of an ability means that it needs to trigger on a night other than the first, it triggers at this point."
+  sourceZh:
+    ref: zh-wiki-night-order
+    locator: 其他夜晚, 信息类角色行动开始
+    quote: "如果是一项首夜会获取信息的能力，且在游戏中途由于角色变化或获得能力而导致该能力需要在非首夜触发，则该能力会在此时被触发。"
+  timing: >-
+    A night other than the first, at 信息类角色行动开始, which in Trouble
+    Brewing's other nights' order (zh-wiki-night-order, 其他夜晚) comes after
+    the Ravenkeeper's place and just before the Empath's. For a player made by
+    override (GEN-OVERRIDE-SET-CHARACTER) the Washerwoman, Librarian,
+    Investigator or Chef, or the Drunk thinking they are one, during a day (the
+    night that follows), or during a night other than the first before that
+    place has passed (that night). The place has passed once a decision of the
+    ability of a character after it in the other nights' order has been
+    answered, a registration for it included (D-rule-first-night-ability-at-information-place,
+    as D100 marks it on night 1); a decision that is pending but unanswered
+    does not count: the override withdraws it, and it is asked again in order.
+  required:
+    - "The ability acts at that place that night, with that character's own prompts and events, as on night 1, under that character's own rules; the Drunk thinking they are one, who has no ability (TB-DRUNK-IS-THE-DRUNK), is woken there as that Townsfolk (TB-DRUNK-ACTS-AS-TOWNSFOLK)."
+    - "It acts there on that night only: not on a later night, and not at any other place."
+    - "A player dead when that place comes is not woken (GEN-DEATH-NOT-WOKEN)."
+    - "When two or more act there the same night, the Storyteller decides their order (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER)."
+  forbidden:
+    - "Waking the player for the ability at once, at the character's place in the first night's order, or anywhere but 信息类角色行动开始 that night."
+  interactions:
+    - "en-wiki-abilities (\"If the new ability normally only functions on the first night, it functions tonight.\") and zh-wiki-important-details (二、7, \"会在角色变化的当晚产生效果\") agree and give no place; the official English night sheet has no such entry, so this rule cites the English inferred from the Chinese passage (D25)."
+    - "When the place has passed is not stated by the passage: D-rule-first-night-ability-at-information-place assumes it passes as D100 marks it on night 1. A change after it on a later night is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, a local ruling."
+    - "A change before night 1, or during night 1, is GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER or GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE: the first night's order has no 信息类角色行动开始."
+    - "When an override during that night withdraws the pending decision of one of these abilities whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
+  alsoIn:
+    - ruleset: bmr
+      status: UNIMPLEMENTED
+
+- id: GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER
+  ruleset: tb
+  title: When several first-night information abilities act at 信息类角色行动开始 the same night, the Storyteller decides their order
+  source:
+    ref: en-inferred-night-order
+    locator: night-order.other-nights.information-abilities-start
+    quote: "If several abilities are triggered on the same night, the Storyteller decides the order in which they trigger."
+  sourceZh:
+    ref: zh-wiki-night-order
+    locator: 其他夜晚, 信息类角色行动开始
+    quote: "如果有多项能力在同一个夜晚被触发，则由说书人来决定这些能力的触发顺序。"
+  timing: At 信息类角色行动开始 on a night other than the first, when two or more players are still to act there that night (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE) and no order decided that night covers them all.
+  required:
+    - "Before the first of them acts, the engine asks the Storyteller the order (OrderInformationAbilities, naming those players in seat order), even when the Storyteller's answer seems obvious (D4); the answer names each of them exactly once, or it is refused. It is recorded (InformationAbilitiesOrdered) and they act in that order."
+    - "If an override that night adds a player to act there whom the order does not cover, the order is asked again among those still to act; those who have acted keep their turn. A player the order covers who no longer acts there (their character changed, or they died) is passed over."
+    - "With only one still to act there is no order to decide, and that ability acts with nothing asked."
+  permitted:
+    - Any order of those players.
+  forbidden:
+    - "The engine choosing the order itself, by seat, by the order of the overrides, or otherwise."
+  interactions:
+    - "On night 1 such an ability acts at its own place in the first night's order, and no order is asked (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER)."
+  status: IMPLEMENTED_UNVERIFIED
+  implementation: crates/rulesets/src/tb.rs
   alsoIn:
     - ruleset: bmr
       status: UNIMPLEMENTED
@@ -569,9 +577,9 @@
 
 - id: GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE
   ruleset: tb
-  title: A first-night ability gained after its place on night 1, by day, or on a later night does not act
+  title: A first-night ability gained after its place on night 1, or after 信息类角色行动开始 on a later night, does not act
   source:
-    houseRule: D-rule-first-night-ability-only-at-its-place, the owner, 2026-12-14
+    houseRule: D-rule-first-night-ability-at-information-place, the owner, 2026-12-22
   timing: >-
     A player becomes a character whose ability works only on the first night
     (in Trouble Brewing the Washerwoman, Librarian, Investigator or Chef, or
@@ -579,54 +587,23 @@
     during night 1 once a decision of the ability of a character after that
     character's place in the first night's order has been answered, a
     registration for it and the question whether the Chef was told beforehand
-    included (D100), during a day, or during a later night. A decision that is
-    pending but unanswered does not count.
+    included (D100), or during a night other than the first once
+    信息类角色行动开始 has passed: a decision of the ability of a character
+    after that place in the other nights' order has been answered, a
+    registration for it included. A decision that is pending but unanswered
+    does not count.
   required:
     - The change is accepted, and the player is that character from then on (GEN-OVERRIDE-SET-CHARACTER); it is not refused.
-    - "The ability does not act: the player is not woken for it, neither that night nor on any later night (D-rule-first-night-ability-only-at-its-place: \"if it's beyond his night then nothing happens, he won't be woken up\")."
+    - "The ability does not act: the player is not woken for it, neither that night nor on any later night (D-rule-first-night-ability-at-information-place, carried over as a local ruling)."
   forbidden:
-    - "Waking the player for the ability out of the night order: at once, at another place that night, or on a later night."
+    - "Waking the player for the ability out of the night order: at once, at another place that night, at 信息类角色行动开始 that night, or on a later night."
   interactions:
-    - "en-wiki-abilities (\"If a player becomes a new character, they gain the new character’s ability immediately.\") says \"If the new ability normally only functions on the first night, it functions tonight.\", and zh-wiki-important-details (二、角色能力, 7) \"如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。\" The other nights' order (zh-wiki-night-order, 其他夜晚) has no place for such an ability, and on night 1 its place has passed. This rule is a local ruling over the official \"functions tonight\" in these cases (D-rule-first-night-ability-only-at-its-place, refining D74 and D100), and is not an official rule."
-    - "A change made before night 1, or during night 1 before the decision of D100, has the ability act at its place that night (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER)."
+    - "en-wiki-abilities (\"If a player becomes a new character, they gain the new character’s ability immediately.\") says \"If the new ability normally only functions on the first night, it functions tonight.\", and zh-wiki-important-details (二、角色能力, 7) \"如果新的能力原本只在游戏的首个夜晚产生效果，那么它会在角色变化的当晚产生效果。\" On night 1 the character's place in the first night's order has passed, and the first night's order has no 信息类角色行动开始; on a later night 信息类角色行动开始 (zh-wiki-night-order, 其他夜晚) has passed. This rule is a local ruling over the official \"functions tonight\" in these cases (D-rule-first-night-ability-at-information-place, refining D74 and D100), and is not an official rule."
+    - "A change made before night 1, or during night 1 before the decision of D100, has the ability act at its place that night (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER); one made during a day, or during a later night before 信息类角色行动开始 has passed, has it act there that night (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE)."
     - "The Drunk thinking they are one of these characters has no ability (TB-DRUNK-IS-THE-DRUNK) and is likewise not woken as that Townsfolk (TB-DRUNK-ACTS-AS-TOWNSFOLK)."
-    - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the boundary in the timing (D-rule-chef-told-beforehand-stands, D102)."
-  status: VERIFIED_AGAINST_CASES
+    - "When an override withdraws the pending decision of the Chef's reading after the Storyteller has answered whether the players were told beforehand (TB-CHEF-PER-PAIR-IF-TOLD-BEFOREHAND), the reading is asked again and that answer stands; it is not asked again, and it still counts as answered for the night 1 boundary in the timing (D-rule-chef-told-beforehand-stands, D102)."
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of the independent fixtures
-      tb.abilities.new-character-first-night-too-late-accepted-does-not-act,
-      -late-after-registration-accepted-does-not-act,
-      -late-after-chef-told-beforehand-accepted,
-      -chef-by-day-accepted-does-not-act,
-      -chef-later-night-accepted-does-not-act,
-      tb.override.character-drunk-thinks-changed-only and
-      tb.override.character-refused-off-script-first-night-drunk, against
-      house rule D-rule-first-night-ability-only-at-its-place ("if it's beyond
-      his night then nothing happens, he won't be woken up"), D100, D102 and
-      D-rule-chef-told-beforehand-stands, with en-wiki-abilities,
-      zh-wiki-important-details (二、7) and zh-wiki-night-order (首个夜晚;
-      其他夜晚, which has no Washerwoman, Librarian, Investigator or Chef) for
-      the interaction. Each line is exercised: the timing's three night-1
-      boundaries (a later character's answered decision, a registration for
-      it, the Chef's told-beforehand answer), a day and a later night; every
-      change accepted, the player that character in the view and shown it
-      first; no Washerwoman, Librarian, Investigator or Chef decision pending
-      at once, later that night or on night 2, for the Drunk thinking they are
-      one too; the withdrawn decision asked again in order, the answered
-      registration and told-beforehand answer not asked again; the actual
-      Fortune Teller still refused (GEN-OVERRIDE-SET-CHARACTER). The second
-      interaction is evidenced on GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT.
-      shabaloth.1's ruling (a regurgitated first-night ability acts at the
-      Shabaloth's step) is outside Trouble Brewing and gives that ability a
-      place in the other nights' order, so it does not conflict. Several
-      fixtures keep assumption notes that the registry did not yet say what it
-      now says; they decide no outcome. This is a house rule: a human should
-      also review it before release (D13). Unbuilt: no shell, so the fixtures
-      were not run for this promotion.
   alsoIn:
     - ruleset: bmr
       status: UNIMPLEMENTED

@@ -274,6 +274,7 @@ ANSWERS = {
     "MayorWouldDie": '{"type":"MayorDies"} or {"type":"SubstituteDies","player":one of options}',
     "ChooseNewImp": '{"type":"NewImpChosen","player":one of options}',
     "ChooseDeathTriggerTiming": '{"type":"DeathTriggerTimingChosen","timing":"AtOnce"|"AtNightOrderPlace"}',
+    "OrderInformationAbilities": '{"type":"InformationAbilitiesOrdered","order":every player of players, each once, first to act first}',
     "PendingAtWin": '{"type":"ResolvePendingFirst"} or {"type":"EndNow"}',
 }
 ANSWERS = {k: v.replace("TWO", '{"marked":an option\'s marked,"wrong":any other player,"character":one of that option\'s characters}')

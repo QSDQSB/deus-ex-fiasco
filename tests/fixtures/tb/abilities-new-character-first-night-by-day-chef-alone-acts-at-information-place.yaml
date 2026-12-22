@@ -1,0 +1,221 @@
+id: tb.abilities.new-character-first-night-by-day-chef-alone-acts-at-information-place
+title: A player made the Chef on day 1 is woken on night 2 at 信息类角色行动开始, after the Imp and before the Empath, with no order asked since the Chef acts alone, and is not woken again on night 3
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Written by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place (superseding
+    D-rule-first-night-ability-only-at-its-place), with D93, from the
+    registry entries, zh-wiki-night-order (其他夜晚, 信息类角色行动开始) with
+    en-inferred-night-order
+    (night-order.other-nights.information-abilities-start) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    With tb.abilities.new-character-first-night-by-day-chef-and-drunk-washerwoman-act-at-information-place
+    it replaces tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act.
+    Five players (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier,
+    p5 Scarlet Woman; night 1 as in tb.abilities.killed-empath-not-woken-later.
+    Day 1: the Storyteller makes p4 the Chef. GEN-OVERRIDE-SET-CHARACTER,
+    required: CharacterOverridden citing no rule (D93), thinks null; no
+    persistent effect ends; the Imp lives; ShowChange, then ChangeShown
+    citing GEN-ALIGN-LEARNS-CHANGE; then the call for nominations again
+    (GEN-OVERRIDE-ACT). No Chef decision by day. Night 2: the other nights'
+    order (zh-wiki-night-order, 其他夜晚) has, of these characters, 小恶魔,
+    then 信息类角色行动开始, then 共情者. The Imp attacks the Virgin p2, who
+    dies at once. At 信息类角色行动开始 the Chef alone is to act:
+    GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, required, "With only
+    one still to act there is no order to decide, and that ability acts with
+    nothing asked", so no OrderInformationAbilities is pending and ChefLearns
+    follows the Imp directly. The evil p3 and p5 are not neighbours (p4 is
+    between them) and the dead p2 is good and still counted
+    (TB-CHEF-DEAD-NEIGHBORS-COUNT), so 0 (TB-CHEF-PAIRS). Then the Empath p1:
+    alive neighbours at dawn (TB-EMPATH-ALIVE-NEIGHBORS, TB-EMPATH-AT-DAWN, as
+    in tb.empath.at-dawn-neighbor-killed-tonight-skipped) are p3 (clockwise,
+    p2 being dead) and p5, both evil, so 2. Dawn announces p2's death. Day 2:
+    no nominations. Night 3: "It acts there on that night only: not on a
+    later night" (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, required).
+    The Imp attacks the Scarlet Woman p5, its own Minion
+    (GEN-ABILITY-ANY-PLAYER), who dies; no ChefLearns follows; the Empath p1
+    counts p3 (evil) and p4 (the Chef, good; p5 being dead), so 1. Dawn
+    announces p5's death; three are alive with the Imp, so no win.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "The Chef's decision and event are matched without their kind or cited rules, as on night 1; on nights 2 and 3 the Empath's decision is selected by its prompt and its kind and rule are not asserted, as in tb.empath.at-dawn-neighbor-killed-tonight-skipped."
+  - "The Imp's options on night 3 include the dead p2, as \"any player, the chooser and the dead included\" (GEN-ABILITY-ANY-PLAYER)."
+  - "The Scarlet Woman's death changes nothing else: she becomes the Demon only when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON)."
+  - "Decision kinds and cited rules of the phases, the Imp and ShowChange as in tb.abilities.killed-empath-not-woken-later; Died and DeathAnnounced are matched without their cited rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - note: During a day; p4 is made the Chef.
+    override:
+      reason: The Storyteller rules that p4 is the Chef.
+      change: { type: SetCharacter, player: p4, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
+  - note: Shown; the call for nominations is asked again, and no Chef decision by day.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: Night 2 begins with the Imp, not the Chef.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: At 信息类角色行动开始 the Chef acts alone, with no order asked.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - prompt: { type: ChefLearns, chef: p4, options: [0] }
+  - note: Then the Empath, whose place follows 信息类角色行动开始.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p4 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p4, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [2] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - note: Night 3; the Chef is not woken again, and the Empath follows the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p5 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p5 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p4, options: [1] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 1 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, character: chef, life: Alive }
+          - { player: p5, life: Dead }

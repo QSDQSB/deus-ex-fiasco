@@ -1,6 +1,6 @@
-# The Zombuul (Bad Moon Rising). Registry only (D-arch-bmr-ruleset): no
-# vocabulary or code yet; the vocabulary of this row comes with the
-# bmr-foundation item.
+# The Zombuul (Bad Moon Rising). Registered, not implemented: the `bmr`
+# ruleset plays nothing past setup (D-arch-bmr-foundation). The vocabulary of
+# this row is crates/rulesets/src/bmr/vocabulary/zombuul.rs.
 #
 # Kept apart: the Zombuul's choice, which is the Demon's attack (an attempted
 # kill), and the death it may cause; the Zombuul's first death, which is an
@@ -15,9 +15,9 @@
 # (GEN-END-EVIL-WINS); that a drunk or poisoned Zombuul is woken and asked as
 # if sober (GEN-DRUNK-POISON-NOT-TOLD) and its ability does nothing
 # (GEN-DRUNK-POISON-NO-ABILITY); that a dead player cannot die again
-# (GEN-DEATH-CANNOT-DIE-AGAIN). These general rules are registered for
-# Trouble Brewing only so far; they are named here as text
-# (D-arch-general-rules-per-script).
+# (GEN-DEATH-CANNOT-DIE-AGAIN). These general rules apply to Bad Moon Rising
+# too, each with its own status there (`alsoIn`;
+# D-arch-general-rules-per-script, D-arch-bmr-foundation).
 #
 # Not registered:
 # - The Summoner jinx (en-wiki-zombuul, Related Jinxes; script-tool-jinxes;
@@ -28,6 +28,13 @@
 #   when several players die (zh-wiki-zombuul, 提示标记, 死于今日), and when the
 #   DIED TODAY and DEAD reminders are removed.
 # - Tips & Tricks and Fighting the Zombuul (both languages): strategy, not rules.
+# - From zh-wiki-interference (生死状态干扰及相关交互; en-inferred-interference):
+#   the "living corpse" (活尸) state and its notes (interference.life-and-death.4
+#   to .4.5, and the living-corpse halves of .1.example.2, .5.1 and .5.2), and a
+#   player in both states at once (.7 and its 穷奇 example). The page lists the
+#   Zombuul as its only Bad Moon Rising character (相关角色), and the Zombuul's
+#   ability makes a player look dead, not a living corpse. Also the online
+#   equivalents (.8): the engine assists an in-person game.
 
 - id: BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY
   ruleset: bmr
@@ -270,13 +277,13 @@
   required:
     - The Zombuul is actually alive and registers as dead, to the game rules and to other players' abilities (the ability line, "you live but register as dead"; How to Run, first paragraph, "From now on, the Zombuul registers as dead."; en-wiki-glossary, Register).
     - They cannot nominate (GEN-DEATH-CANNOT-NOMINATE) and lose their vote token the next time they vote (GEN-DEATH-ONE-VOTE) (Summary, second bullet, "The next time they vote, they lose their vote token. They cannot nominate").
-    - Everything else that depends on a player being alive or dead treats them as dead, except where BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS and BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES say otherwise; the Summary names these as "The only differences".
+    - Everything else that depends on a player being alive or dead treats them as dead, except where BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS and BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES say otherwise; the Summary names these as "The only differences". While the Zombuul is drunk or poisoned, the rules named under interactions say where this changes.
   forbidden:
     - Treating the Zombuul as actually dead (a shroud in the Grimoire, the Demon counted as dead, the dead player's general rules applied to their actual life).
     - Showing publicly that the Zombuul is alive.
   interactions:
     - That they are not an alive neighbour for the Tea Lady is the Tea Lady's rule (Summary, second bullet); that the Devil's Advocate cannot choose them is the Devil's Advocate's rule (en-wiki-devilsadvocate, Summary); the Chambermaid's choice of alive players is the Chambermaid's rule.
-    - While the Zombuul is drunk or poisoned, what they register as is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION.
+    - While the Zombuul is drunk or poisoned, what they count as is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-GAME-END (the end of the game), BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-TRIGGERS (whether an ability triggers), BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE (choices), BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE (abilities that make no choice) and, still unruled, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION (nominating and voting).
   status: UNIMPLEMENTED
 
 - id: BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS
@@ -383,47 +390,151 @@
     - Announcing, or showing publicly, that the Zombuul is alive.
     - A death of the Zombuul caused by their becoming drunk or poisoned.
   interactions:
-    - What the Zombuul registers as while drunk or poisoned is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION.
+    - What the Zombuul counts as while drunk or poisoned is BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-GAME-END, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-TRIGGERS, BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE and BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION.
     - If they would die while drunk or poisoned, BMR-ZOMBUUL-DRUNK-DIES-FOR-REAL (and in any case BMR-ZOMBUUL-SECOND-DEATH-REAL).
+  status: UNIMPLEMENTED
+
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-GAME-END
+  ruleset: bmr
+  title: Whether or not a Zombuul who only looks dead is drunk or poisoned, the end of the game counts them as the alive player they are
+  source:
+    ref: en-inferred-interference
+    locator: interference.life-and-death.1.example.1
+    quote: "Only 2 players are alive in play, but there is an \"apparently dead\" (假死) Zombuul: whether or not the Zombuul is drunk, the game continues."
+  sourceZh:
+    ref: zh-wiki-interference
+    locator: 生死状态干扰及相关交互, first item, first example (interference.life-and-death.1.example.1)
+    quote: "场上只有2人存活，但有“假死”[[僵怖]]，不论僵怖是否醉酒，游戏继续。"
+  timing: Whenever the conditions by which the game ends are checked while the Zombuul only looks dead and is drunk or poisoned.
+  required:
+    - In those conditions the Zombuul counts as alive, as they do while sober and healthy (BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES). The rule the example illustrates says the interference never takes effect there, whatever the state of its source (interference.life-and-death.1, "In the conditions, which belong to the basic rules, that judge whether the game ends, the interference effect never takes effect."; zh-wiki-interference, "与基础规则有关的，判断游戏是否结束的条件中，干扰效果一定不生效。"), so a poisoned Zombuul counts the same as the drunk one of the example.
+    - With only two players other than the Zombuul alive, the game continues.
+  forbidden:
+    - Ending the game, for either team, because only two players appear alive while the Zombuul only looks dead, whether or not the Zombuul is drunk or poisoned.
+    - Counting the Zombuul as dead in those conditions.
+  interactions:
+    - Only the Chinese text speaks to a drunk or poisoned Zombuul here; the English page says the game continues with two other players alive (en-wiki-zombuul, Summary, second bullet) and says nothing of drunkenness, so the rule cites the inferred English (D25).
+    - The Zombuul's ability is a life-and-death interference ability (interference.intro.3; interference.life-and-death.4.1, "being treated as alive and being treated as dead are an interaction-interference effect", "被当作存活与被当作死亡则是一种互动干扰效果"), of the kind GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE names. Where being treated as dead applies while the Zombuul is drunk or poisoned is said case by case, by this rule, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-TRIGGERS, BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE and BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE; the apparent death itself stays (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED).
+    - With the Zombuul and one other player alive, GEN-END-EVIL-WINS applies, as BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES says.
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-TRIGGERS
+  ruleset: bmr
+  title: In a condition that decides whether an ability triggers, a Zombuul who only looks dead counts as dead while sober and healthy, and as alive while drunk or poisoned
+  source:
+    ref: en-inferred-interference
+    locator: interference.life-and-death.2
+    quote: "In the conditions, which belong to a character's ability, that judge whether an ability triggers, the interference effect takes effect while the ability of the source of the interference is working normally, and does not take effect when that source has lost its ability."
+  sourceZh:
+    ref: zh-wiki-interference
+    locator: 生死状态干扰及相关交互, second item (interference.life-and-death.2)
+    quote: "与角色能力有关的，判断能力是否触发的条件中，干扰效果在干扰来源能力正常时生效，在失去能力时失效。"
+  timing: Whenever a condition of a character's ability that decides whether the ability triggers judges whether players are alive or dead, while the Zombuul only looks dead.
+  required:
+    - While the Zombuul is sober and healthy, so their ability works, they count as dead in that condition.
+    - While the Zombuul is drunk or poisoned, so they have no ability (GEN-DRUNK-POISON-NO-ABILITY), they count as alive in that condition, which is their actual life.
+    - The pinned example (interference.life-and-death.2.example, "场上有3人存活且有“假死”[[僵怖]]，此时能触发[[镇长]]的特殊胜利能力。（如果只有2人存活但“假死”僵怖醉酒，也能触发。）") has the Mayor's win trigger with three players alive and an apparently dead Zombuul, and also with only two alive when the apparently dead Zombuul is drunk.
+  forbidden:
+    - Counting a sober and healthy Zombuul who only looks dead as alive, or a drunk or poisoned one as dead, in such a condition.
+  interactions:
+    - Counting the Zombuul alive here shows nothing publicly (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED).
+    - The example's Mayor is not on the Bad Moon Rising script. Which abilities have such a condition, and whether a condition decides a trigger (this rule) or belongs to an ability that makes no choice (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE), is each character's rule; the two give the Zombuul the same count.
+    - The end of the game is not such a condition (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-GAME-END), and a choice is not (BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE).
+    - Only the Chinese text speaks (the English Zombuul page says nothing of what a drunk or poisoned Zombuul who only looks dead counts as); cited through the inferred English (D25).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE
+  ruleset: bmr
+  title: A choice that may only be of alive players, or only of dead players, counts a Zombuul who only looks dead as dead, whether or not they are drunk or poisoned
+  source:
+    ref: en-inferred-interference
+    locator: interference.life-and-death.3
+    quote: "When a player makes a choice and the condition of the choice includes a judgement of alive or dead, it always follows what is on the Town Square, whether or not the interference effect is taking effect."
+  sourceZh:
+    ref: zh-wiki-interference
+    locator: 生死状态干扰及相关交互, third item (interference.life-and-death.3)
+    quote: "对于在进行玩家选择时，选择条件中带有存活或死亡的判断时，始终以城镇广场上的情况为准，不考虑干扰效果是否生效。"
+  timing: Whenever a player makes a choice whose condition judges alive or dead, while the Zombuul only looks dead.
+  required:
+    - The condition follows the Town Square, where the Zombuul's life token is flipped (BMR-ZOMBUUL-FIRST-DEATH-LIVES), so the Zombuul counts as dead, whether or not they are drunk or poisoned.
+    - A choice that must be of an alive player cannot be of the Zombuul (interference.life-and-death.5.1, "In this case the player cannot choose an \"apparently dead\" player."; "在这种情况下玩家不能选择“假死”玩家。").
+    - A choice that must be of a dead player may be of the Zombuul, and the player is not made to choose again, whether or not the Zombuul's ability is working (interference.life-and-death.5.2, "If the player chosen is an \"apparently dead\" player, whether or not the source of the interference is working, the player should not be made to choose again."; "如果选择到的是“假死”玩家，不论能力干扰来源是否生效，都不应该让玩家重新选择。").
+  forbidden:
+    - Accepting the Zombuul as the choice of an alive player, or refusing them as the choice of a dead player, because they are actually alive or because they are drunk or poisoned.
+  interactions:
+    - What the choice then does to a player who is actually alive is the choosing character's rule; the pinned example is the Professor, who may choose the apparently dead Zombuul but cannot resurrect them (interference.life-and-death.3.example.3).
+    - That the Devil's Advocate cannot choose a Zombuul who registers as dead is the Devil's Advocate's rule (en-wiki-devilsadvocate and zh-wiki-devilsadvocate, Summary, which say the same); that the Chambermaid is not woken without two alive players to choose is the Chambermaid's rule (en-wiki-chambermaid and zh-wiki-chambermaid, How to Run).
+    - The Zombuul's own choice is of any player and has no such condition (BMR-ZOMBUUL-CHOICE).
+    - Whether a nomination is such a choice is not said (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION).
+    - Only the Chinese text speaks to a drunk or poisoned Zombuul here; cited through the inferred English (D25). For a sober and healthy one, both Zombuul pages agree that they count as dead (BMR-ZOMBUUL-REGISTERS-DEAD).
+  status: UNIMPLEMENTED
+
+- id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE
+  ruleset: bmr
+  title: For an ability that makes no choice, a Zombuul who only looks dead counts as dead while sober and healthy, and as alive while drunk or poisoned
+  source:
+    ref: en-inferred-interference
+    locator: interference.life-and-death.6
+    quote: "For an ability that requires no choice by a player, when the ability includes a judgement of alive or dead: if the source of the interference is working normally, it follows what is on the Town Square. If the source of the interference is not working, it follows the Grimoire (that is, the actual situation)."
+  sourceZh:
+    ref: zh-wiki-interference
+    locator: 生死状态干扰及相关交互, sixth item (interference.life-and-death.6)
+    quote: "对于不需要玩家进行选择的能力，能力中带有存活或死亡的判断时，如果干扰来源正常生效，则以城镇广场上的情况为准。如果干扰来源未生效，则以魔典（即实际情况）为准。"
+  timing: Whenever an ability that makes no choice judges whether players are alive or dead, while the Zombuul only looks dead.
+  required:
+    - While the Zombuul is sober and healthy, the judgement follows the Town Square, and the Zombuul counts as dead.
+    - While the Zombuul is drunk or poisoned, the judgement follows the Grimoire, the actual situation, and the Zombuul counts as alive.
+  forbidden:
+    - Counting a sober and healthy Zombuul who only looks dead as alive, or a drunk or poisoned one as dead, in such a judgement.
+  interactions:
+    - Counting the Zombuul alive here shows nothing publicly (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED).
+    - That a Zombuul who only looks dead is not an alive neighbour for the Tea Lady (both Zombuul pages, Summary, second bullet, without a word on drunkenness) is the Tea Lady's rule; this rule gives the drunk or poisoned case.
+    - Only the Chinese text speaks to a drunk or poisoned Zombuul here; cited through the inferred English (D25).
   status: UNIMPLEMENTED
 
 - id: BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-REGISTRATION
   ruleset: bmr
-  title: What a Zombuul who only looks dead registers as while drunk or poisoned
+  title: Whether a Zombuul who only looks dead may nominate, and how they vote, while drunk or poisoned
   source:
     ref: en-wiki-zombuul
-    locator: Summary, fourth bullet
-    quote: "If a \"dead\" Zombuul becomes drunk or poisoned, do not announce that the player is alive."
+    locator: Summary, second bullet
+    quote: "The next time they vote, they lose their vote token."
   sourceZh:
     ref: zh-wiki-zombuul
-    locator: 角色简介, fourth bullet
-    quote: "如果一个“死亡”的僵怖醉酒或中毒，不要宣布该玩家存活。"
-  timing: While a Zombuul who only looks dead is drunk or poisoned.
+    locator: 角色简介, second bullet
+    quote: "下一次该玩家投票时，会失去投票标记。"
+  timing: While a Zombuul who only looks dead is drunk or poisoned, when they would nominate or vote.
   required:
-    - Until this is ruled, the engine stops and asks the Storyteller wherever an outcome depends on whether such a Zombuul registers as dead or as alive.
+    - Until this is ruled, the engine stops and asks the Storyteller wherever an outcome depends on whether such a Zombuul may nominate (GEN-DEATH-CANNOT-NOMINATE) or whether their vote is a dead player's vote that spends their vote token (GEN-DEATH-ONE-VOTE).
   forbidden:
     - Choosing either reading silently.
-  interactions:
-    - GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE (only the persistent part of a life-and-death interference ability stops while drunk or poisoned) would settle it if the Zombuul's ability is of that kind and its parts are named; that general rule says the character's own entry names them.
+    - Announcing, or showing publicly, that the Zombuul is alive (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED).
   unresolved: >-
-    Both texts say only that the player is not announced alive. Neither the
-    English nor the Chinese Zombuul page says whether, while drunk or
-    poisoned, the Zombuul keeps registering as dead (to abilities, to the
-    nomination and vote rules) or registers by their actual life, nor whether
-    their ability is a life-and-death interference ability. The Chinese texts
-    that speak to it are not citable: zh-wiki-zombuul, 角色信息, lists the
-    ability type 互动干扰 (an index section, not a rule); zh-wiki-interference
-    (生死状态干扰及相关交互) lists the Zombuul, says "活尸与假死的状态变化是单次结算的，
-    而被当作存活与被当作死亡则是一种互动干扰效果", that for an ability that makes no
-    choice "如果干扰来源未生效，则以魔典（即实际情况）为准", that a choice follows
-    the Town Square "不考虑干扰效果是否生效", and that the game-end check ignores
-    the interference "不论僵怖是否醉酒". D30 says that page's English is inferred
-    under D25, but specs/sources/en-inferred/ has no file for it and
-    language-differences.md has no finding for it, so under
-    crates/rulesets/CLAUDE.md step 1 nothing from it may be cited until the
-    owner has its English inferred or rules. The game-end count is not open:
-    the Zombuul is actually alive, which BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES
-    already counts. The owner chose, on 2026-12-17, to have that page's
-    English inferred (D-proc-infer-interference-page), the interference-inferred
-    item of M2-2; the rule is registered again from it.
+    Both Zombuul pages say that a Zombuul who only looks dead cannot nominate
+    and loses their vote token the next time they vote (Summary, 角色简介,
+    second bullet), and say of drunkenness only that the player is not
+    announced alive (fourth bullet). zh-wiki-interference, now citable through
+    en-inferred-interference (D-proc-infer-interference-page), settles the end
+    of the game (interference.life-and-death.1,
+    BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-GAME-END), the conditions by which an
+    ability triggers (.2, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-TRIGGERS), a player's
+    choice of alive or dead players (.3, .5.1, .5.2,
+    BMR-ZOMBUUL-DEAD-LOOKING-CHOICES-FOLLOW-TOWN-SQUARE) and abilities that
+    make no choice (.6, BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NO-CHOICE). Of the
+    basic rules it names only the end of the game. It does not say whether a
+    drunk or poisoned Zombuul who only looks dead may nominate or votes as a
+    dead player: .3 speaks of a condition on the player chosen, while these
+    rules concern the nominator and the voter, and it is not said whether a
+    nomination is "a choice" in its sense. Nor does
+    GEN-DRUNK-POISON-LIFE-AND-DEATH-INTERFERENCE settle it: it stops the
+    persistent part of such an ability while drunk or poisoned, and .4.1 calls
+    being treated as dead the interference effect, but the page itself keeps
+    that effect for choices (.3) whatever the state of its source, so the page
+    does not apply one answer to every case, and which of its cases a
+    nomination or a vote follows is not said. Also not said: a judgement of
+    alive or dead in the effect, as opposed to the choice, of an ability that
+    makes a choice, beyond the Professor's example (.3.example.3, where the
+    actual life decides). Nothing here was compared with an official English
+    text that speaks to it, since none does.
   status: UNRESOLVED_RULING

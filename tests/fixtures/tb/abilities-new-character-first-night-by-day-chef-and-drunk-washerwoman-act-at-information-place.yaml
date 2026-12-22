@@ -1,43 +1,55 @@
-id: tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act
-title: On day 1 a player made the Chef, and another made the Drunk thinking they are the Washerwoman, are accepted and shown the change; neither is woken on night 2
+id: tb.abilities.new-character-first-night-by-day-chef-and-drunk-washerwoman-act-at-information-place
+title: On day 1 a player made the Chef, and another made the Drunk thinking they are the Washerwoman, are shown the change; on night 2, after the Imp, the Storyteller is asked their order and each acts at 信息类角色行动开始
 ruleset: tb
-rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+rules: [GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER, TB-DRUNK-ACTS-AS-TOWNSFOLK]
 provenance:
   independent: true
   basis: >-
-    Worked by hand by the fixture-author agent under
-    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), with
-    D93 and D95, from the registry entries, the pinned passages and the
-    vocabulary; no implementation code was read and the engine was not run.
-    It takes the "during a day" case of the old
-    tb.abilities.new-character-first-night-too-late-refused, now accepted.
-    Five players (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier,
-    p5 Scarlet Woman; night 1 and day 1 as in
-    tb.abilities.killed-empath-not-woken-later (the Empath is shown 1). At
-    the call for nominations of day 1 the Storyteller makes p4 the Chef, and
-    then p2 the Drunk thinking they are the Washerwoman (a Townsfolk of the
-    script no player has). GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, timing
-    "during a day", required: "The change is accepted, and the player is that
-    character from then on"; "The ability does not act: the player is not
-    woken for it, neither that night nor on any later night"; interactions:
-    the Drunk thinking they are one "is likewise not woken as that
-    Townsfolk". GEN-OVERRIDE-SET-CHARACTER, required, for each:
+    Written by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place (superseding
+    D-rule-first-night-ability-only-at-its-place), with D93, D95 and D108,
+    from the registry entries, zh-wiki-night-order (其他夜晚,
+    信息类角色行动开始) with en-inferred-night-order
+    (night-order.other-nights.information-abilities-start), en-wiki-abilities
+    ("If the new ability normally only functions on the first night, it
+    functions tonight.") and the vocabulary; no implementation code was read
+    and the engine was not run. It replaces
+    tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act
+    (same table, same two overrides at the same moment), which expected
+    neither player woken on night 2; the new decision, (1): a player who
+    gains such an ability "during a day ... has it act that night at
+    信息类角色行动开始". That file is to be deleted. Five players (3/0/1/1,
+    D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier, p5 Scarlet Woman; night 1
+    and day 1 as in tb.abilities.killed-empath-not-woken-later. At the call for
+    nominations of day 1 the Storyteller makes p4 the Chef, then p2 the
+    Drunk thinking they are the Washerwoman (a Townsfolk of the script no
+    player has). GEN-OVERRIDE-SET-CHARACTER, required, for each:
     CharacterOverridden citing no rule (D93), `thinks` null for the Chef and
-    the Washerwoman for the Drunk; the Soldier and Virgin have no persistent
-    effect to end; the Imp lives; ShowChange of what the player now thinks
-    they are and Good, then ChangeShown citing GEN-ALIGN-LEARNS-CHANGE, before
-    anything else; then the withdrawn call for nominations is asked again
-    (GEN-OVERRIDE-ACT), as in tb.override.character-changed-and-shown. No
-    nominations; night 2 (zh-wiki-night-order, 其他夜晚: 小恶魔 before 共情者,
-    no Chef or Washerwoman): the Imp attacks the Empath p1, who dies at once
-    and is not woken (GEN-ABILITY-WORKS-AT-ONCE); nothing else acts and dawn
-    announces p1's death. Neither the Chef p4 nor the Drunk p2 is woken: no
-    ChefLearns and no WasherwomanLearns is pending at any point, by day, at
-    dusk or on night 2.
+    the Washerwoman for the Drunk; no persistent effect ends; the Imp lives;
+    ShowChange of what the player now thinks they are and Good, then
+    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE; then the withdrawn call for
+    nominations is asked again (GEN-OVERRIDE-ACT). Nobody is woken by day
+    (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, forbidden, "Waking the
+    player for the ability at once"). Night 2: the Imp's place comes before
+    信息类角色行动开始 (zh-wiki-night-order, 其他夜晚), so the Imp is asked
+    first; it attacks the Empath p1, who dies at once and is not woken. At
+    信息类角色行动开始 two are to act, the Chef and the Drunk "woken there as
+    that Townsfolk" (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, required;
+    TB-DRUNK-ACTS-AS-TOWNSFOLK), so the Storyteller is asked their order with
+    p2 and p4 named in seat order (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER,
+    required), and answers p2 then p4. The Drunk is asked with the
+    Washerwoman's prompt and may be shown true or false information of its
+    form (TB-DRUNK-FALSE-INFO), not including their own seat (D108); the
+    Storyteller shows p4 and p5 with the Chef. The Chef p4 is sober and
+    healthy: the evil p3 and p5 are not neighbours, and the dead p1 is good
+    and still counted (TB-CHEF-DEAD-NEIGHBORS-COUNT), so 0 (TB-CHEF-PAIRS).
+    The Empath is dead and nobody else acts, so dawn announces p1's death.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
+  - "OrderInformationAbilities is a StorytellerDecision (vocabulary/abilities.rs); its cited rule and those of InformationAbilitiesOrdered are not asserted."
+  - "The options of the Drunk's WasherwomanLearns are not asserted, nor its kind or cited rules, as in tb.abilities.new-character-first-night-drunk-thinks-washerwoman-before-night-one; the answer and event are the Washerwoman's naming p2 as `washerwoman`."
+  - "The Chef's decision and event are matched without their kind or cited rules, as on night 1."
   - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.killed-empath-not-woken-later and tb.override.character-changed-and-shown; Died and DeathAnnounced are matched without their cited rules."
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -75,7 +87,7 @@ steps:
         - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
       pending:
         - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
-  - note: During a day; the change is accepted (D-rule-first-night-ability-only-at-its-place).
+  - note: During a day; p4 is made the Chef.
     override:
       reason: The Storyteller rules that p4 is the Chef.
       change: { type: SetCharacter, player: p4, character: chef }
@@ -86,13 +98,14 @@ steps:
       pending:
         - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
       view:
+        phase: { kind: Day, number: 1 }
         players:
           - { player: p1, character: empath }
           - { player: p2, character: virgin }
           - { player: p3, character: imp }
           - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
           - { player: p5, character: scarletwoman }
-  - note: Shown; the call for nominations is asked again, and no Chef decision.
+  - note: Shown; the call for nominations is asked again, and no Chef decision by day.
     input:
       decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
       answer: { type: ChangeShown }
@@ -102,7 +115,7 @@ steps:
         - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
       pending:
         - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
-  - note: The Drunk thinking they are the Washerwoman, by day; accepted and shown the Washerwoman.
+  - note: The Drunk thinking they are the Washerwoman, by day; shown the Washerwoman.
     override:
       reason: The Storyteller rules that p2 is the Drunk who thinks they are the Washerwoman.
       change: { type: SetCharacter, player: p2, character: drunk, thinks: washerwoman }
@@ -146,7 +159,7 @@ steps:
         - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
-  - note: Night 2 begins with the Imp; neither the Chef nor the Drunk-Washerwoman is woken.
+  - note: Night 2 begins with the Imp, whose place is before 信息类角色行动开始.
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -157,7 +170,8 @@ steps:
         - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
-  - input:
+  - note: The Imp kills the Empath; two are to act at 信息类角色行动开始, so their order is asked.
+    input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p1 }
     expect:
@@ -165,6 +179,37 @@ steps:
       events:
         - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
         - event: { type: Died, player: p1 }
+      pending:
+        - kind: StorytellerDecision
+          prompt: { type: OrderInformationAbilities, night: 2, players: [p2, p4] }
+  - note: The Storyteller puts the Drunk first; they are woken with the Washerwoman's prompt.
+    input:
+      decision: { prompt: { type: OrderInformationAbilities } }
+      answer: { type: InformationAbilitiesOrdered, order: [p2, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InformationAbilitiesOrdered, night: 2, order: [p2, p4] }
+      pending:
+        - prompt: { type: WasherwomanLearns, washerwoman: p2 }
+  - note: Then the Chef.
+    input:
+      decision: { prompt: { type: WasherwomanLearns, washerwoman: p2 } }
+      answer: { type: WasherwomanShown, shown: { marked: p4, wrong: p5, character: chef } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: WasherwomanShown, washerwoman: p2, shown: { marked: p4, wrong: p5, character: chef } }
+      pending:
+        - prompt: { type: ChefLearns, chef: p4, options: [0] }
+  - note: The Empath is dead and not woken; dawn follows.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p4 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p4, number: 0 }
         - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
         - event: { type: DeathAnnounced, player: p1 }
       pending:

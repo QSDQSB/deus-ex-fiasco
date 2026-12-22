@@ -40,6 +40,14 @@ provenance:
     rule would give that Fortune Teller a Red Herring. The game is
     unchanged: the Poisoner chooses p2, and the Empath p3 is asked next with
     one evil alive neighbour (p4), so 1 (TB-EMPATH-COUNT).
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place and refines
+    D-rule-drunk-may-think-fortune-teller. The new decision concerns only the
+    Washerwoman, Librarian, Investigator and Chef (or the Drunk thinking they
+    are one) and leaves GEN-OVERRIDE-SET-CHARACTER's refusal of the actual
+    Fortune Teller once night 1 has begun as it was (forbidden, unchanged in
+    the entry). No step or expectation changed; only this basis did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - Decision kinds and cited rules of the Poisoner and the Empath as in tb.poisoner.first-night-choice-poisons and tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen.

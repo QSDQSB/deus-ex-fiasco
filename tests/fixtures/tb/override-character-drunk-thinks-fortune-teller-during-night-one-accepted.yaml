@@ -50,6 +50,16 @@ provenance:
     "yes", which TB-DRUNK-FALSE-INFO allows ("the Storyteller may give them
     false information instead") and which a sober Fortune Teller with no
     Red Herring among the chosen could not be shown. Dawn: nobody died.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place and refines
+    D-rule-drunk-may-think-fortune-teller. The new decision concerns only a
+    first-night information ability (the Washerwoman, Librarian,
+    Investigator or Chef, or the Drunk thinking they are one) gained by day
+    or on a later night, and says a change during night 1 is unchanged
+    (D74, D100); the Fortune Teller acts each night, the first included, at
+    its own place, and this change is made on night 1. No step or
+    expectation changed; only this basis did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "GEN-OVERRIDE-SET-CHARACTER, forbidden, refuses only making a player the actual Fortune Teller once night 1 has begun, and accepts the Drunk thinking they are the Fortune Teller \"at any time under the same conditions as any other Townsfolk the Drunk may think they are\", from then on woken as the Fortune Teller, following D-rule-drunk-may-think-fortune-teller."

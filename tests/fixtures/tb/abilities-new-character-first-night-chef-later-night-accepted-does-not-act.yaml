@@ -1,54 +1,78 @@
 id: tb.abilities.new-character-first-night-chef-later-night-accepted-does-not-act
-title: On night 2 a player made the Chef, and another made the Investigator, are accepted and shown the change; the Imp is asked again, the Empath acts, and neither new character is woken that night
+title: On night 2, once the Empath has answered after 信息类角色行动开始, a player made the Chef is accepted and shown the change; the Butler is asked again, and the Chef is woken neither that night nor on night 3
 ruleset: tb
-rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+rules: [GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-OVERRIDE-SET-CHARACTER]
 provenance:
   independent: true
   basis: >-
-    Worked by hand by the fixture-author agent under
-    D-rule-first-night-ability-only-at-its-place (refining D74 and D100), with
-    D93, from the registry entries, the pinned passages and the vocabulary;
-    no implementation code was read and the engine was not run. It takes the
-    "during a later night" case of the old
-    tb.abilities.new-character-first-night-too-late-refused, now accepted.
-    Five players (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier,
-    p5 Scarlet Woman; night 1 and day 1 as in
-    tb.abilities.killed-empath-not-woken-later. At night 2, with the Imp's
-    choice pending, the Storyteller makes p4 the Chef and then p2 the
-    Investigator. GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, timing "during
-    a later night", required: "The change is accepted"; "The ability does
-    not act: the player is not woken for it, neither that night nor on any
-    later night"; forbidden: "Waking the player for the ability out of the
-    night order: at once, at another place that night". The decision's
-    reason: "the other nights' order (zh-wiki-night-order, 其他夜晚) has no
-    place for it". GEN-OVERRIDE-SET-CHARACTER, required, for each:
-    CharacterOverridden citing no rule (D93), thinks null; the Soldier and
-    Virgin have no persistent effect to end; the Imp lives; ShowChange, then
-    ChangeShown citing GEN-ALIGN-LEARNS-CHANGE, before anything else; then
-    the withdrawn Imp's choice is asked again with the same options
-    (GEN-OVERRIDE-ACT). The Imp attacks the Scarlet Woman p5, who dies at
-    once (GEN-ABILITY-WORKS-AT-ONCE); she is the Imp's own Minion, which the
-    Imp may choose (GEN-ABILITY-ANY-PLAYER). The Imp remains, so no win, and
-    four are alive. At the Empath's place (小恶魔 before 共情者) the Empath p1
-    counts alive neighbours at dawn (TB-EMPATH-ALIVE-NEIGHBORS,
-    TB-EMPATH-AT-DAWN, as in tb.empath.at-dawn-neighbor-killed-tonight-skipped):
-    clockwise p2 (the Investigator, good) and, p5 being dead, counterclockwise
-    p4 (the Chef, good), so 0, the only legal number for a sober Empath.
-    Nothing else acts; dawn announces p5's death. No ChefLearns and no
-    InvestigatorLearns is pending at any point.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place, with D93, from the registry
+    entries, zh-wiki-night-order (其他夜晚, 信息类角色行动开始) with
+    en-inferred-night-order
+    (night-order.other-nights.information-abilities-start) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    What changed, and why the case changed: the earlier version made p4 the
+    Chef and p2 the Investigator on night 2 while the Imp's choice was
+    pending, and expected neither woken because "the other nights' order
+    (zh-wiki-night-order, 其他夜晚) has no place for it". The new decision
+    finds that place, 信息类角色行动开始, after the Ravenkeeper and just
+    before the Empath, and has an ability gained on a later night before it
+    act there (part 1). The Imp's place is before it, so that case now acts
+    and is tested under the new id
+    tb.abilities.new-character-first-night-later-night-two-act-at-information-place-in-chosen-order.
+    This id still names a true outcome under part 3 of the decision, a change
+    "during a later night after 信息类角色行动开始 has passed ... is accepted
+    and the ability does not act, that night or later", so the file is
+    rewritten for that case on a new table, and no expectation of the old
+    version is carried over. The place has passed "once a decision of an
+    ability after that place in the other nights' order has been answered"
+    (the decision's assumption, as D100 marks it on night 1;
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, timing). The game, as in
+    tb.abilities.new-character-first-night-too-late-accepted-does-not-act:
+    six players (3/1/1/1, D75): p1 Butler, p2 Empath, p3 Imp, p4 Soldier, p5
+    Mayor, p6 Scarlet Woman. Night 1: the Empath is shown 1, the Butler
+    chooses p4. Day 1: no nominations. Night 2: at dusk the Master ends
+    (TB-BUTLER-MASTER-ENDS); the Imp attacks the Scarlet Woman p6, its own
+    Minion (GEN-ABILITY-ANY-PLAYER), who dies at once; nobody is due at
+    信息类角色行动开始; the Empath p2 (alive neighbours p3, evil, and p1,
+    good) is shown 1. That answer is a decision of the Empath (共情者), after
+    the place, so the place has passed; the Butler (管家, after the Empath) is
+    pending. The Storyteller makes p4 the Chef.
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, required: "The change is
+    accepted"; "The ability does not act: the player is not woken for it,
+    neither that night nor on any later night"; forbidden: waking the player
+    "at once, at another place that night, at 信息类角色行动开始 that night,
+    or on a later night". GEN-OVERRIDE-SET-CHARACTER, required:
+    CharacterOverridden citing no rule (D93), thinks null; the Soldier has
+    no persistent effect to end; the Imp lives; ShowChange, then ChangeShown
+    citing GEN-ALIGN-LEARNS-CHANGE; then the withdrawn Butler choice is asked
+    again with the same options (GEN-OVERRIDE-ACT), the dead p6 among them as
+    in tb.butler-master-ends-at-dusk-dead-master-chosen. The Butler chooses
+    p4; dawn announces p6's death. Day 2: no nominations. Night 3: the Master
+    ends at dusk; the Imp attacks the Butler p1, who dies at once and is not
+    woken. At 信息类角色行动开始 nobody acts: the Chef's ability does not act
+    on a later night (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE) and
+    GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE has an ability act there on
+    the night of the change only ("It acts there on that night only"). The
+    Empath p2 counts alive neighbours p3 (evil) and, p1 and p6 being dead,
+    p5 (good), so 1. Dawn announces p1's death; four are alive, so no win.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
-  - "The Imp's attack on the Scarlet Woman kills her and triggers nothing: no entry read here gives the Scarlet Woman an ability on her own death."
-  - "Decision kinds and cited rules, and the night-2 Empath decision selected by its prompt with its kind and rule not asserted, as in tb.abilities.killed-empath-not-woken-later and tb.empath.at-dawn-neighbor-killed-tonight-skipped; Died and DeathAnnounced are matched without their cited rules."
+  - "The decision's own assumption is taken as the boundary: the place has passed on night 2 once the Empath's decision has been answered, though the Butler's is still pending."
+  - "The Imp's options on night 3 include the dead p6, as \"any player, the chooser and the dead included\" (GEN-ABILITY-ANY-PLAYER); the Butler's on night 2 include the dead p6, as in tb.butler-master-ends-at-dusk-dead-master-chosen."
+  - "The Butler killed on night 3 has no Master left to end (it ended at that dusk), so no MasterEnded follows the death."
+  - "The Scarlet Woman's death changes nothing else: she becomes the Demon only when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON)."
+  - "Decision kinds and cited rules of the Empath and the Butler as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen on night 1; on nights 2 and 3 the Empath's decision is selected by its prompt and its kind and rule are not asserted, as in tb.empath.at-dawn-neighbor-killed-tonight-skipped; the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler.chooses-same-master-two-nights; Died and DeathAnnounced are matched without their cited rules."
 players:
   - { id: p1, seat: 1, name: p1 }
   - { id: p2, seat: 2, name: p2 }
   - { id: p3, seat: 3, name: p3 }
   - { id: p4, seat: 4, name: p4 }
   - { id: p5, seat: 5, name: p5 }
+  - { id: p6, seat: 6, name: p6 }
 setup:
-  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+  characters: { p1: butler, p2: empath, p3: imp, p4: soldier, p5: mayor, p6: scarletwoman }
 steps:
   - expect:
       status: SUSPENDED
@@ -65,14 +89,26 @@ steps:
       pending:
         - kind: StorytellerDecision
           rule: TB-EMPATH-COUNT
-          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+          prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [1] }
   - input:
       decision: { rule: TB-EMPATH-COUNT }
       answer: { type: EmpathShown, number: 1 }
     expect:
       status: SUSPENDED
       events:
-        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: EmpathShown, empath: p2, number: 1 }, rules: [TB-EMPATH-COUNT] }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - input:
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ButlerChose, butler: p1, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p1 }, rules: [TB-BUTLER-MASTER] }
         - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
         - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
       pending:
@@ -103,9 +139,32 @@ steps:
       events:
         - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
         - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MasterEnded, master: p4, butler: p1, reason: Dusk }, rules: [TB-BUTLER-MASTER-ENDS] }
       pending:
-        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
-  - note: During a later night; the change is accepted (D-rule-first-night-ability-only-at-its-place).
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5, p6] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p6 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p6 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p6 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p1, options: [1] }
+  - note: The Empath, after 信息类角色行动开始, answers; the place has passed.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p2 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p2, number: 1 }
+      pending:
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - note: Night 2 after 信息类角色行动开始 has passed; the change is accepted (D-rule-first-night-ability-at-information-place, part 3).
     override:
       reason: The Storyteller rules that p4 is the Chef.
       change: { type: SetCharacter, player: p4, character: chef }
@@ -118,12 +177,13 @@ steps:
       view:
         phase: { kind: Night, number: 2 }
         players:
-          - { player: p1, character: empath }
-          - { player: p2, character: virgin }
+          - { player: p1, character: butler }
+          - { player: p2, character: empath }
           - { player: p3, character: imp }
           - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
-          - { player: p5, character: scarletwoman }
-  - note: Shown; the Imp's withdrawn choice is asked again, not the Chef.
+          - { player: p5, character: mayor }
+          - { player: p6, character: scarletwoman, life: Dead }
+  - note: Shown; the withdrawn Butler choice is asked again, and no Chef decision.
     input:
       decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
       answer: { type: ChangeShown }
@@ -132,52 +192,79 @@ steps:
       events:
         - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
       pending:
-        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
-  - override:
-      reason: The Storyteller rules that p2 is the Investigator.
-      change: { type: SetCharacter, player: p2, character: investigator }
-    expect:
-      status: SUSPENDED
-      events:
-        - { event: { type: CharacterOverridden, player: p2, from: virgin, to: investigator, thinks: null }, rules: [] }
-      pending:
-        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p2, character: investigator, alignment: Good } }
-  - input:
-      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
-      answer: { type: ChangeShown }
-    expect:
-      status: SUSPENDED
-      events:
-        - { event: { type: ChangeShown, player: p2, character: investigator, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
-      pending:
-        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
-  - note: The Imp kills the Scarlet Woman; the Empath, at its place, counts the new Investigator and Chef as good.
+        - kind: PlayerAction
+          rule: TB-BUTLER-CHOICE
+          prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
+  - note: The Butler is the last of the night; dawn follows with no Chef woken.
     input:
-      decision: { rule: TB-IMP-CHOICE }
-      answer: { type: ImpAttacked, target: p5 }
+      decision: { rule: TB-BUTLER-CHOICE }
+      answer: { type: ButlerChose, target: p4 }
     expect:
       status: SUSPENDED
       events:
-        - { event: { type: ImpAttacked, imp: p3, target: p5 }, rules: [TB-IMP-CHOICE] }
-        - event: { type: Died, player: p5 }
-      pending:
-        - prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p4, options: [0] }
-  - note: Nothing else acts; neither new character is woken before dawn.
-    input:
-      decision: { prompt: { type: EmpathLearns, empath: p1 } }
-      answer: { type: EmpathShown, number: 0 }
-    expect:
-      status: SUSPENDED
-      events:
-        - event: { type: EmpathShown, empath: p1, number: 0 }
+        - { event: { type: ButlerChose, butler: p1, target: p4 }, rules: [TB-BUTLER-CHOICE] }
+        - { event: { type: MasterChosen, master: p4, butler: p1 }, rules: [TB-BUTLER-MASTER] }
         - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
-        - event: { type: DeathAnnounced, player: p5 }
+        - event: { type: DeathAnnounced, player: p6 }
       pending:
         - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: MasterEnded, master: p4, butler: p1, reason: Dusk }, rules: [TB-BUTLER-MASTER-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5, p6] } }
+  - note: Night 3; nobody acts at 信息类角色行动开始, and the Empath follows the Imp.
+    input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p1 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p1 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p2, clockwise: p3, counterclockwise: p5, options: [1] }
+  - note: The Butler is dead and not woken; dawn follows, the Chef never woken.
+    input:
+      decision: { prompt: { type: EmpathLearns, empath: p2 } }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p2, number: 1 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p1 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
       view:
         players:
-          - { player: p1, life: Alive }
-          - { player: p2, character: investigator, life: Alive }
+          - { player: p1, life: Dead }
+          - { player: p2, life: Alive }
           - { player: p3, life: Alive }
           - { player: p4, character: chef, life: Alive }
-          - { player: p5, life: Dead }
+          - { player: p5, life: Alive }
+          - { player: p6, life: Dead }

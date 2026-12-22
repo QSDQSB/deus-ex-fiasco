@@ -2728,6 +2728,17 @@ sources:
     file: specs/sources/en-inferred/innkeeper.md
     sha256: 707e443dbd8ec239e079b9200b7434fce0f951dc317604780a5cb3b8f29178ce
     notes: "2 passages, each rendered in English in this repository from zh-wiki-innkeeper. Not official English text."
+  - id: en-inferred-interference
+    title: "Interaction interference (互动干扰): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-interference
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6296"
+    version: "6296"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/interference.md
+    sha256: dce93ac515412b3635a8f442ec01c0ccab75a4bb21cd6a803820d686763c900c
+    notes: "38 passages, each rendered in English in this repository from zh-wiki-interference. Not official English text."
   - id: en-inferred-investigator
     title: "Investigator: English inferred from the Chinese text"
     authority: inferred
@@ -2827,6 +2838,17 @@ sources:
     file: specs/sources/en-inferred/monk.md
     sha256: 5b4cd62496f1fa7b0695cf6da3b753d811caf04d9fa23d593f62d2148637772d
     notes: "1 passages, each rendered in English in this repository from zh-wiki-monk. Not official English text."
+  - id: en-inferred-night-order
+    title: "Night order (夜晚行动顺序一览): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-night-order
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6544"
+    version: "6544"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/night-order.md
+    sha256: fe5bbc13623f0f9800e1d78d7d3e74669ab7c8dba82c1195a115f1e35efaaead
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-night-order. Not official English text."
   - id: en-inferred-nodashii
     title: "No Dashii: English inferred from the Chinese text"
     authority: inferred
