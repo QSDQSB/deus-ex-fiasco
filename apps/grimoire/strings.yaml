@@ -276,6 +276,7 @@ prompts:
   AnnounceWin: { en: "Announce that {team} wins", zh: "宣布{team}阵营获胜" }
   PendingAtWin: { en: "{team}'s win condition is met while an effect is still to resolve: resolve it first?", zh: "{team}阵营已满足获胜条件，但仍有效果尚待结算：是否先结算？" }
   ChooseDeathTriggerTiming: { en: "{player} died and the {character} ability triggers: when is it resolved?", zh: "{player}死亡，{character}的能力被触发：何时结算？" }
+  OrderInformationAbilities: { en: "Night {night}, information abilities begin: choose the order in which {players} act", zh: "第{night}夜，信息类角色行动开始：决定{players}的行动顺序" }
   ButlerChooses: { en: "The Butler, {butler}, chooses their Master", zh: "管家{butler}选择主人" }
   ChefToldBeforehand: { en: "Were the players told beforehand that a player may register differently in each pair? (Chef {chef})", zh: "是否事先告知玩家：一名玩家在每对中可能登记不同？（厨师{chef}）" }
   ChefLearns: { en: "Show the Chef, {chef}, a number", zh: "向厨师{chef}展示一个数字" }
@@ -319,6 +320,7 @@ answers:
   ResolvePendingFirst: { en: "Resolve the effect first", zh: "先结算该效果" }
   EndNow: { en: "End the game now", zh: "立即结束游戏" }
   DeathTriggerTimingChosen: { en: "Resolve the ability", zh: "结算能力" }
+  InformationAbilitiesOrdered: { en: "Act in this order", zh: "按此顺序行动" }
   ButlerChose: { en: "Master chosen", zh: "选定主人" }
   ChefToldBeforehand: { en: "Told beforehand", zh: "事先告知" }
   ChefShown: { en: "Show the Chef", zh: "向厨师展示" }
@@ -374,6 +376,7 @@ events:
   GameWon: { en: "{team} won: the game is over", zh: "{team}阵营获胜：游戏结束", channel: actual }
   WinAnnounced: { en: "Announced: {team} wins", zh: "宣布：{team}阵营获胜", channel: public }
   DeathTriggerTimingChosen: { en: "{player}'s {character} ability, triggered by their death, resolves {timing}", zh: "{player}因死亡触发的{character}能力：{timing}结算", channel: actual }
+  InformationAbilitiesOrdered: { en: "Night {night}: the information abilities act in the order {order}", zh: "第{night}夜：信息类能力按{order}的顺序行动", channel: actual }
   ButlerChose: { en: "The Butler, {butler}, chose {target}", zh: "管家{butler}选择了{target}", channel: actual }
   MasterChosen: { en: "{master} is the Master of the Butler, {butler}", zh: "{master}成为管家{butler}的主人", channel: actual }
   MasterEnded: { en: "{master} is no longer the Master of the Butler, {butler} ({reason})", zh: "{master}不再是管家{butler}的主人（{reason}）", channel: actual }

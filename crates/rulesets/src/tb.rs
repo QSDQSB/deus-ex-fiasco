@@ -206,6 +206,14 @@ const OTHER_NIGHTS: [&str; 10] = [
     "spy",
 ];
 
+/// zh-wiki-night-order, 其他夜晚, 信息类角色行动开始: the place, in every
+/// other night's order, where a first-night information ability gained during
+/// the game acts (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE). It is no
+/// character's entry, so it is not in [`OTHER_NIGHTS`]; in that page it comes
+/// after the Ravenkeeper (守鸦人) and just before the Empath (共情者), so it
+/// stands just before this entry.
+const INFORMATION_ABILITIES_START_BEFORE: &str = "empath";
+
 /// zh-wiki-night-order, 首个夜晚, 爪牙信息 and 恶魔信息: "如果有七名或更多玩家".
 const EVIL_INFO_FROM: usize = 7;
 
@@ -857,7 +865,32 @@ fn death_trigger_timing(state: &State, player: &PlayerState) -> TbStep {
 /// unanswered decision does not count; an override withdraws it and it is
 /// asked again in order.
 fn place_passed(state: &State, order: &[&str], character: &str) -> bool {
-    let later = || order.iter().skip_while(move |c| **c != character).skip(1);
+    let later = order
+        .iter()
+        .position(|c| *c == character)
+        .and_then(|at| order.get(at + 1..))
+        .unwrap_or_default();
+    entries_begun(state, later)
+}
+
+/// Whether tonight has gone past 信息类角色行动开始, which stands just before
+/// [`INFORMATION_ABILITIES_START_BEFORE`] in the other nights' order: a player
+/// woken by that entry or a later one has begun to act, as [`place_passed`]
+/// reads it (D-rule-first-night-ability-at-information-place, as D100 on night
+/// 1). Read on a night other than the first.
+fn information_place_passed(state: &State) -> bool {
+    let later = OTHER_NIGHTS
+        .iter()
+        .position(|c| *c == INFORMATION_ABILITIES_START_BEFORE)
+        .and_then(|at| OTHER_NIGHTS.get(at..))
+        .unwrap_or_default();
+    entries_begun(state, later)
+}
+
+/// Whether a player woken by one of `later` has begun to act tonight: a
+/// decision of their ability has been answered, a registration for it
+/// included (D100).
+fn entries_begun(state: &State, later: &[&str]) -> bool {
     let begun = |id: &PlayerId| {
         state.acted.contains(id)
             || state.fortune_teller_choices.contains_key(id)
@@ -879,7 +912,7 @@ fn place_passed(state: &State, order: &[&str], character: &str) -> bool {
     state
         .players
         .iter()
-        .any(|p| later().any(|character| *character == p.wakes_as()) && begun(&p.id))
+        .any(|p| later.contains(&p.wakes_as()) && begun(&p.id))
 }
 
 /// The characters a character token shown to `of` (as `character`) for
@@ -1521,6 +1554,14 @@ fn night_step(state: &State, night: u32) -> TbStep {
         }
     }
     for character in order {
+        // 信息类角色行动开始, just before this entry on every night but the
+        // first (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE).
+        if night > 1
+            && *character == INFORMATION_ABILITIES_START_BEFORE
+            && let Some(step) = information_abilities_step(state, night)
+        {
+            return step;
+        }
         if *character == "imp"
             && let Some(step) = new_imp_step(state)
         {
@@ -1647,6 +1688,60 @@ fn night_step(state: &State, night: u32) -> TbStep {
         events.push(announced);
     }
     Step::Commit(events)
+}
+
+/// 信息类角色行动开始 on night `night`, not the first: the next first-night
+/// information ability gained during the game to act here tonight, or the
+/// Storyteller's order of them first when two or more are still to act and the
+/// order decided tonight does not cover them all
+/// (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE,
+/// GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER); `None` once none is
+/// left. A dead player is not woken (GEN-DEATH-NOT-WOKEN).
+fn information_abilities_step(state: &State, night: u32) -> Option<TbStep> {
+    let waiting: Vec<&PlayerState> = state
+        .players
+        .iter()
+        .filter(|p| {
+            state.information_place_due.get(&p.id) == Some(&night)
+                && p.life == Life::Alive
+                && !state.acted.contains(&p.id)
+        })
+        .collect();
+    let next = match waiting.as_slice() {
+        [] => return None,
+        [only] => *only,
+        several => {
+            let ordered = several
+                .iter()
+                .all(|p| state.information_order.contains(&p.id));
+            let first = state
+                .information_order
+                .iter()
+                .find_map(|id| several.iter().find(|p| &p.id == id));
+            match first {
+                Some(first) if ordered => *first,
+                Some(_) | None => {
+                    return Some(storyteller(
+                        "GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER",
+                        Prompt::Ability(AbilityPrompt::OrderInformationAbilities {
+                            night,
+                            players: several.iter().map(|p| p.id.clone()).collect(),
+                        }),
+                    ));
+                }
+            }
+        }
+    };
+    Some(match next.wakes_as() {
+        "washerwoman" => washerwoman_turn(state, next),
+        "librarian" => librarian_turn(state, next),
+        "investigator" => investigator_turn(state, next),
+        "chef" => chef_turn(state, next),
+        _ => unsupported(
+            Some("GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE"),
+            "A first-night ability acting at 信息类角色行动开始 other than the Washerwoman's, Librarian's, Investigator's or Chef's is not implemented. Storyteller, decide. / 在“信息类角色行动开始”发动的首夜能力，除洗衣妇、图书管理员、调查员和厨师外尚未实现。请说书人裁定。",
+        ),
+    })
 }
 
 /// While preparing the first night, before the call to close eyes (D80): each
@@ -2613,32 +2708,65 @@ fn changed(event: OverrideEvent) -> EventDraft<Event> {
     }
 }
 
-/// Characters whose ability works only on the first night. A player made one
-/// of them where [`first_night_place_ahead`] does not allow it is accepted,
-/// and the ability does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+/// Characters whose ability works only on the first night, each an ability
+/// that gains information (zh-wiki-night-order, 信息类角色行动开始). A
+/// player made one of them acts as [`gained_first_night_ability`] says.
 const FIRST_NIGHT_ONLY: [&str; 4] = ["washerwoman", "librarian", "investigator", "chef"];
 
-/// Whether a player made `character`, or the Drunk thinking they are
-/// `thinks`, now has a first-night ability that does not act: the change
-/// comes after its place on night 1 (D100), by day, or on a later night
-/// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
-/// D-rule-first-night-ability-only-at-its-place). Read from the state before
-/// the change, as the override was validated.
-fn first_night_ability_lapses(
+/// When a first-night ability gained by override acts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum GainedFirstNightAbility {
+    /// At the character's own place on night 1
+    /// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74, D100).
+    AtItsPlace,
+    /// At 信息类角色行动开始 on this night
+    /// (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE).
+    AtInformationPlace(u32),
+    /// Never (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
+    Lapses,
+}
+
+/// When the ability of a player made `character`, or the Drunk thinking they
+/// are `thinks`, acts, if it works only on the first night
+/// (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
+/// D-rule-first-night-ability-at-information-place): before night 1, or during
+/// night 1 before the night has passed its place (D100), at its place on night
+/// 1; by day, at 信息类角色行动开始 on the night that follows; during a later
+/// night, there that night, unless the night has passed it; otherwise never.
+/// Read from the state before the change, as the override was validated.
+fn gained_first_night_ability(
     state: &State,
     character: &CharacterId,
     thinks: Option<&CharacterId>,
-) -> bool {
+) -> Option<GainedFirstNightAbility> {
     let wakes_as = thinks.unwrap_or(character);
-    FIRST_NIGHT_ONLY.contains(&wakes_as.0.as_str()) && !first_night_place_ahead(state, wakes_as)
+    if !FIRST_NIGHT_ONLY.contains(&wakes_as.0.as_str()) {
+        return None;
+    }
+    Some(match state.phase {
+        Phase::Start => GainedFirstNightAbility::AtItsPlace,
+        Phase::Night(1) => {
+            if place_passed(state, &FIRST_NIGHT, &wakes_as.0) {
+                GainedFirstNightAbility::Lapses
+            } else {
+                GainedFirstNightAbility::AtItsPlace
+            }
+        }
+        Phase::Day(day, _) => GainedFirstNightAbility::AtInformationPlace(day.saturating_add(1)),
+        Phase::Night(night) => {
+            if information_place_passed(state) {
+                GainedFirstNightAbility::Lapses
+            } else {
+                GainedFirstNightAbility::AtInformationPlace(night)
+            }
+        }
+    })
 }
 
-/// Whether a player made `new` now gets its first-night ability at its place
-/// in the night order (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT,
-/// GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-ORDER, D74): before night 1, or
-/// during night 1 before the night has passed that place. Later, the ability
-/// does not act (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE), and a new
-/// Fortune Teller's Red Herring has no rule.
+/// Whether a player made `new` would act at its place on night 1: before
+/// night 1, or during night 1 before the night has passed that place (D100).
+/// Read for the Fortune Teller only: once night 1 has begun, a new Fortune
+/// Teller's Red Herring has no rule (GEN-OVERRIDE-SET-CHARACTER).
 fn first_night_place_ahead(state: &State, new: &CharacterId) -> bool {
     match state.phase {
         Phase::Start => true,
@@ -3018,6 +3146,7 @@ impl Ruleset for Tb {
                 state.died_tonight.clear();
                 state.death_triggers.clear();
                 state.fortune_teller_choices.clear();
+                state.information_order.clear();
             }
             Event::FortuneTeller(FortuneTellerEvent::RedHerringChosen {
                 fortune_teller,
@@ -3184,6 +3313,9 @@ impl Ruleset for Tb {
             Event::Ability(AbilityEvent::DeathTriggerTimingChosen { player, timing, .. }) => {
                 state.death_triggers.push((player.clone(), *timing));
             }
+            Event::Ability(AbilityEvent::InformationAbilitiesOrdered { order, .. }) => {
+                state.information_order = order.clone();
+            }
             Event::Monk(MonkEvent::ProtectedByMonk { player, monk }) => {
                 if let Some(target) = state.player_mut(player) {
                     target.protected_by = Some(monk.clone());
@@ -3255,11 +3387,18 @@ impl Ruleset for Tb {
                 player, to, thinks, ..
             }) => {
                 // Decided before the change, as the override was validated
-                // (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE).
-                if first_night_ability_lapses(state, to, thinks.as_ref()) {
-                    state.first_night_ability_lapsed.insert(player.clone());
-                } else {
-                    state.first_night_ability_lapsed.remove(player);
+                // (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE,
+                // GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE).
+                state.first_night_ability_lapsed.remove(player);
+                state.information_place_due.remove(player);
+                match gained_first_night_ability(state, to, thinks.as_ref()) {
+                    Some(GainedFirstNightAbility::Lapses) => {
+                        state.first_night_ability_lapsed.insert(player.clone());
+                    }
+                    Some(GainedFirstNightAbility::AtInformationPlace(night)) => {
+                        state.information_place_due.insert(player.clone(), night);
+                    }
+                    Some(GainedFirstNightAbility::AtItsPlace) | None => {}
                 }
                 if let Some(changed) = state.player_mut(player) {
                     changed.character = to.clone();
@@ -3649,6 +3788,27 @@ impl Ruleset for Tb {
                     player: player.clone(),
                     character: character.clone(),
                     timing: *timing,
+                }))
+            }
+            Prompt::Ability(AbilityPrompt::OrderInformationAbilities { night, players }) => {
+                let Answer::Ability(AbilityAnswer::InformationAbilitiesOrdered { order }) = answer
+                else {
+                    return mismatched();
+                };
+                // Every player of the prompt, each once
+                // (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER).
+                let each_once = order.len() == players.len()
+                    && players
+                        .iter()
+                        .all(|p| order.iter().filter(|o| *o == p).count() == 1);
+                if !each_once {
+                    return Err(String::from(
+                        "The order must name every player of the prompt exactly once. / 顺序必须恰好包含提示中的每名玩家各一次。",
+                    ));
+                }
+                one(Event::Ability(AbilityEvent::InformationAbilitiesOrdered {
+                    night: *night,
+                    order: order.clone(),
                 }))
             }
             Prompt::Ravenkeeper(RavenkeeperPrompt::RavenkeeperChooses {
@@ -4295,6 +4455,83 @@ mod tests {
         assert!(options.iter().all(|o| o.marked != p(0)));
         assert!(check_one_of_two(&state, &p(0), &options, &shown(0, "monk")).is_err());
         assert!(check_one_of_two(&state, &p(0), &options, &shown(2, "monk")).is_ok());
+    }
+
+    #[test]
+    fn a_first_night_ability_gained_later_acts_at_the_information_place() {
+        let Some(mut state) = game(["soldier", "mayor", "empath", "poisoner", "imp"], None) else {
+            return;
+        };
+        let chef = CharacterId(String::from("chef"));
+        let drunk = CharacterId(String::from("drunk"));
+        let teller = CharacterId(String::from("fortuneteller"));
+        let gained = |state: &State, c: &CharacterId, t: Option<&CharacterId>| {
+            gained_first_night_ability(state, c, t)
+        };
+        assert_eq!(
+            gained(&state, &chef, None),
+            Some(GainedFirstNightAbility::AtItsPlace)
+        );
+        assert_eq!(gained(&state, &teller, None), None);
+        state.phase = Phase::Day(1, Nominations::NotOpened);
+        assert_eq!(
+            gained(&state, &chef, None),
+            Some(GainedFirstNightAbility::AtInformationPlace(2))
+        );
+        assert_eq!(
+            gained(&state, &drunk, Some(&chef)),
+            Some(GainedFirstNightAbility::AtInformationPlace(2))
+        );
+        state.phase = Phase::Night(2);
+        assert_eq!(
+            gained(&state, &chef, None),
+            Some(GainedFirstNightAbility::AtInformationPlace(2))
+        );
+        // The Poisoner, before the place, has acted: not passed.
+        state.acted.insert(PlayerId(String::from("p3")));
+        assert!(!information_place_passed(&state));
+        // The Empath, just after it, has been shown their number.
+        state.acted.insert(PlayerId(String::from("p2")));
+        assert!(information_place_passed(&state));
+        assert_eq!(
+            gained(&state, &chef, None),
+            Some(GainedFirstNightAbility::Lapses)
+        );
+    }
+
+    #[test]
+    fn several_at_the_information_place_wait_for_the_storyteller_order() {
+        let Some(mut state) = game(["chef", "washerwoman", "empath", "poisoner", "imp"], None)
+        else {
+            return;
+        };
+        let p = |i: usize| PlayerId(alloc::format!("p{i}"));
+        state.phase = Phase::Night(2);
+        assert!(information_abilities_step(&state, 2).is_none());
+        state.information_place_due.insert(p(0), 2);
+        state.information_place_due.insert(p(1), 2);
+        let asked = |state: &State| match information_abilities_step(state, 2) {
+            Some(Step::Suspend(drafts)) => drafts.into_iter().map(|d| d.prompt).collect(),
+            Some(Step::Commit(_) | Step::Unsupported { .. } | Step::Terminal(_)) | None => {
+                Vec::new()
+            }
+        };
+        assert_eq!(
+            asked(&state),
+            vec![Prompt::Ability(AbilityPrompt::OrderInformationAbilities {
+                night: 2,
+                players: vec![p(0), p(1)],
+            })]
+        );
+        state.information_order = vec![p(1), p(0)];
+        assert!(matches!(
+            asked(&state).first(),
+            Some(Prompt::Washerwoman(_))
+        ));
+        state.acted.insert(p(1));
+        assert!(matches!(asked(&state).first(), Some(Prompt::Chef(_))));
+        // Not on another night.
+        assert!(information_abilities_step(&state, 3).is_none());
     }
 
     #[test]
