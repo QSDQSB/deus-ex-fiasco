@@ -269,58 +269,8 @@
   interactions:
     - "The Scarlet Woman becomes the Demon when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), not when the Demon's character is changed."
     - "When an override during a night withdraws the pending decision of an ability use whose registration has already been answered, the decision is asked again and that registration holds; it is not asked again (D102, D76)."
-  status: VERIFIED_AGAINST_CASES
+  status: IMPLEMENTED_UNVERIFIED
   implementation: crates/rulesets/src/tb.rs
-  review:
-    by: agent
-    reviewer: rule-reviewer
-    basis: >-
-      Read every step of the 36 independent fixtures that list this rule
-      (tb.override.character-*, tb.override.act-minion-made-by-override-becomes-imp,
-      tb.override.refused-when-nothing-changes, the eleven
-      tb.abilities.new-character-first-night-* that list it,
-      tb.character-types-override-tb-travellers-refused,
-      tb.types-override-fabled-traveller-no-type-refused,
-      tb.drunkenness.poisoned-player-made-drunk-stays-both-then-healthy-still-drunk,
-      tb.storyteller.override-poisoned-outlasts-poisoner-leaving-play) and
-      tb.drunk.self-shown-other-townsfolk-accepted for the second way of
-      telling the Drunk, against this house rule and D37, D38, D72, D76, D84,
-      D93, D94, D95, D97, D100, D101, D102,
-      D-rule-first-night-ability-only-at-its-place,
-      D-rule-drunk-may-think-fortune-teller and D-rule-drunk-shown-any-townsfolk,
-      with zh-wiki-night-order (首个夜晚, 其他夜晚) for the places. The entry
-      agrees with both decisions that list it: a first-night character
-      (or the Drunk thinking one) made too late is accepted and not woken, and
-      only the actual Fortune Teller is refused once night 1 has begun. Each
-      line is exercised: off-script, Traveller, Fabled and typeless ids refused;
-      `thinks` refused when missing for the Drunk, when given for a non-Drunk,
-      or naming an Outsider, a Traveller or another player's character;
-      CharacterOverridden citing no rule with alignment, life and poisoning
-      kept; the Drunk made the Slayer sober and the Slayer made the Drunk
-      drunk; Drunk to Drunk changing only `thinks`, with the same `thinks`
-      refused; good wins at once when the Imp is changed (no ShowChange, the
-      Scarlet Woman unchanged); evil wins at two alive when the Minion is made
-      the Imp in place of ChooseNewImp; the Poisoner's, Monk's, Butler's and
-      Fortune Teller's effects ending as leaving play, an override poisoning
-      untouched; before night 1 any character, a new Fortune Teller's Red
-      Herring chosen; on night 1 the new character or Drunk acting at its place
-      while only earlier or unanswered decisions are pending, and accepted but
-      never woken once a later decision, a registration or the Chef's
-      told-beforehand answer has been given, by day or on night 2; the spent
-      Slayer's ability unspent again; ShowChange then ChangeShown before
-      anything else; the actual Fortune Teller refused on night 1, by day and
-      on night 2, while the Drunk thinking the Fortune Teller is accepted on
-      night 1 and by day and woken with no Red Herring; D102's answered
-      registration not asked again. Not checked: drunkenness from a cause
-      other than the Drunk (none in Trouble Brewing), and causation by the
-      override entry, which the fixture format cannot assert. Nine fixtures
-      keep an assumptions line saying this entry's forbidden text still refuses
-      the change they accept; the entry no longer says so, the expectations
-      follow the current entry and decisions, and the line decides nothing, but
-      a fixture author should remove it. This is a house rule: a human should
-      also review it before release (D13). Promotion unbuilt: no shell, so the
-      fixtures were not run.
-
 - id: GEN-OVERRIDE-SET-ALIGNMENT
   ruleset: tb
   title: An override changes a player's actual alignment, and the player learns it

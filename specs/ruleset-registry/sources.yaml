@@ -2838,6 +2838,17 @@ sources:
     file: specs/sources/en-inferred/monk.md
     sha256: 5b4cd62496f1fa7b0695cf6da3b753d811caf04d9fa23d593f62d2148637772d
     notes: "1 passages, each rendered in English in this repository from zh-wiki-monk. Not official English text."
+  - id: en-inferred-night-order
+    title: "Night order (夜晚行动顺序一览): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-night-order
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6544"
+    version: "6544"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/night-order.md
+    sha256: fe5bbc13623f0f9800e1d78d7d3e74669ab7c8dba82c1195a115f1e35efaaead
+    notes: "1 passages, each rendered in English in this repository from zh-wiki-night-order. Not official English text."
   - id: en-inferred-nodashii
     title: "No Dashii: English inferred from the Chinese text"
     authority: inferred
