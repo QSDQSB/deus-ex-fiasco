@@ -1,0 +1,208 @@
+id: bmr.fool.demon-attack-survives-then-executed-dies
+title: The Zombuul attacks the Fool, who remains alive and loses their ability, nobody dies that night, and the next day the executed Fool dies
+ruleset: bmr
+rules: [BMR-FOOL-FIRST-DEATH-PREVENTED, BMR-FOOL-SPENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    (specs/ruleset-registry/rules/bmr/fool.yaml, innkeeper.yaml, zombuul.yaml
+    and the general rules), the pinned passages, specs/decisions.md and the
+    Bad Moon Rising vocabulary (with the Trouble Brewing files general.rs
+    re-exports); no implementation code was read and the engine was not run.
+    Decisions used: D-arch-bmr-ruleset, D-arch-bmr-foundation and
+    D-arch-general-rules-per-script (a bmr fixture in the script's own words,
+    citing the general rules that apply to it), D75 (five players: 3
+    Townsfolk, 0 Outsiders, 1 Minion, 1 Demon), D61 (seat order), D26 (the
+    night order of zh-wiki-night-order), D71 (NominationsOpen), D52 (the
+    attempt, the prevented death and the spent ability kept apart). Five
+    players: p1 Fool, p2 Innkeeper, p3 Minstrel, p4 Mastermind, p5 Zombuul.
+    Night 1: with five players there is no Minion or Demon info
+    (GEN-PHASE-MINION-INFO, GEN-PHASE-DEMON-INFO, seven or more), the
+    Innkeeper and the Zombuul act each night except the first, and the Fool,
+    Minstrel and Mastermind have no night-sheet entry (script-tool-nightsheet;
+    zh-wiki-night-order), so the night passes with nobody woken. Day 1 has no
+    nomination. Night 2: the Innkeeper (before the Zombuul, zh-wiki-night-order
+    其他夜晚) chooses p3 and p4, who are protected; the Storyteller makes p3
+    drunk. No player died on day 1, so the Zombuul is woken
+    (BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY) and attacks p1, the Fool, who is
+    sober, healthy and not protected. BMR-FOOL-FIRST-DEATH-PREVENTED,
+    en-wiki-fool Summary first bullet: "The first time the Fool dies for any
+    reason, the Fool remains alive. They don't learn that their ability saved
+    their life." (zh-wiki-fool, 角色简介); How to Run, "If the Fool would die,
+    they remain alive." So the attack is recorded, FoolSurvived replaces the
+    death, and the ability is spent at once (BMR-FOOL-SPENT, How to Run, "Either
+    way, the Fool loses their ability"; zh 提示标记 放置时机 "当弄臣的能力触发时").
+    No other player dies, and dawn announces nobody died (en-wiki-fool,
+    Examples, second example, "The Demon attacks the Fool, who remains alive.
+    Nobody dies that night."; zh-wiki-fool, 范例, "当晚无人死亡"). The Fool is
+    still the Fool, alive, with the AbilitySpent reminder, and nothing has
+    been told to anyone. Day 2: the second example continues "The next day,
+    the Fool is executed by the Judge and dies."; BMR-FOOL-SPENT requires that
+    any later time the Fool would die they die as any player would. Here the
+    execution is an ordinary one (no Traveller is in play): p4 nominates p1,
+    p2, p3 and p4 vote, 3 of the 3 needed with five alive
+    (GEN-EXEC-ABOUT-TO-DIE); at the close p1 is executed (GEN-EXEC-AT-CLOSE)
+    and dies (GEN-EXEC-KILLS), the execution is announced as a death
+    (GEN-EXEC-ANNOUNCED), and the day ends (GEN-EXEC-ENDS-DAY). Four players
+    are alive and the Demon lives, so nobody wins.
+assumptions:
+  - A five-player Bad Moon Rising game is accepted. The script's minimum number of players is not registered (D-arch-bmr-foundation, the two texts differ); five avoids two further Townsfolk without vocabulary, all of whom would wake at night.
+  - The Minstrel and the Mastermind are on the script (script-tool-roles, edition bmr), have no night-sheet entry, and their abilities have nothing to act on here (no Minion and no Demon is executed); they have no vocabulary and are assumed to commit nothing.
+  - The Innkeeper's choice commits InnkeeperChose and then ProtectedByInnkeeper for each chosen player in the order chosen, before the Storyteller is asked which one is drunk (BMR-INNKEEPER-PROTECTS, "Both chosen players become protected at once"; zh-wiki-innkeeper 醉酒 放置时机, after the SAFE reminders). The protections end right after Dawn in the order chosen, before the dawn announcement, as the Monk's ProtectionEnded does in Trouble Brewing.
+  - InnkeeperChooses and ZombuulChooses are PlayerAction decisions and ChooseInnkeeperDrunk is a StorytellerDecision, citing BMR-INNKEEPER-CHOICE, BMR-ZOMBUUL-CHOICE and BMR-INNKEEPER-DRUNK.
+  - FoolSurvived and then FoolAbilitySpent follow the attack at once, before Dawn, in that order ("they remain alive ... Either way, the Fool loses their ability").
+  - Died is matched without its rules, since its citation (GEN-EXEC-KILLS, the spent Fool's rule, or both) is not fixed by the entries.
+  - The view's `told` holds only information delivered for an ability or setup step; nothing of that kind happens in this game, so it stays empty. The AbilitySpent status is not asserted after the Fool's death, since when the NO ABILITY reminder is removed is not registered (fool.yaml header).
+  - RecordVote is matched without may_vote, whose order the sources do not fix; the NominationsOpen lists are as in the Trouble Brewing fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fool, p2: innkeeper, p3: minstrel, p4: mastermind, p5: zombuul }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: Nobody wakes on the first night with five players.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p2, options: [p1, p2, p3, p4, p5] } }
+  - note: The Innkeeper protects p3 and p4, not the Fool.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p2, players: [p3, p4] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p2 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p4, innkeeper: p2 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p2, players: [p3, p4] } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p3, innkeeper: p2 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The sober, healthy, unprotected Fool would die; they remain alive, the ability is spent, and nobody dies.
+    input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p1 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - { event: { type: FoolSurvived, player: p1 }, rules: [BMR-FOOL-FIRST-DEATH-PREVENTED] }
+        - { event: { type: FoolAbilitySpent, player: p1 }, rules: [BMR-FOOL-SPENT] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: InnkeeperProtectionEnded, player: p3, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: InnkeeperProtectionEnded, player: p4, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        phase: { kind: Day, number: 2 }
+        alive: 5
+        told: []
+        players:
+          - { player: p1, character: fool, alignment: Good, life: Alive, shown: Alive, drunk: false, poisoned: false, protected: false, statuses: [{ kind: AbilitySpent, character: fool }] }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p5], nominees: [p2, p3, p4, p5] } }
+  - note: The ability is spent, so the executed Fool dies as any player would.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, character: fool, life: Dead, shown: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }

@@ -1,0 +1,224 @@
+id: bmr.fool.executed-remains-alive-then-executed-again-dies
+title: The Fool executed on day 1 is declared executed but alive and loses their ability, the execution still ends the day, and executed again on day 2 they die
+ruleset: bmr
+rules: [BMR-FOOL-EXECUTED-REMAINS-ALIVE, BMR-FOOL-FIRST-DEATH-PREVENTED, BMR-FOOL-SPENT]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries
+    (specs/ruleset-registry/rules/bmr/fool.yaml, innkeeper.yaml, zombuul.yaml
+    and the general rules), the pinned passages, specs/decisions.md and the
+    Bad Moon Rising vocabulary (with the Trouble Brewing files general.rs
+    re-exports); no implementation code was read and the engine was not run.
+    Decisions used: D-arch-bmr-ruleset, D-arch-bmr-foundation,
+    D-arch-general-rules-per-script, D75 (five players 3/0/1/1), D61, D26,
+    D71, D52. Five players: p1 Fool, p2 Innkeeper, p3 Minstrel, p4
+    Mastermind, p5 Zombuul; night 1 passes with nobody woken, as in
+    bmr.fool.demon-attack-survives-then-executed-dies. Day 1: p4 nominates
+    p1; p2, p3 and p4 vote, 3 of the 3 needed with five alive, so p1 is about
+    to die (GEN-EXEC-ABOUT-TO-DIE) and is executed at the close
+    (GEN-EXEC-AT-CLOSE). BMR-FOOL-EXECUTED-REMAINS-ALIVE, en-wiki-fool How to
+    Run: "If the Fool was executed, declare that the player was executed but
+    remains alive. (Do not say why.)" (zh-wiki-fool, 运作方式, "宣布该玩家被处决但依然存活。（不要说明原因。）").
+    So the execution stands (GEN-EXEC-NOT-DEATH), FoolSurvived replaces the
+    death (BMR-FOOL-FIRST-DEATH-PREVENTED, "for any reason"), the ability is
+    spent (BMR-FOOL-SPENT, "Either way, the Fool loses their ability"), the
+    announcement says executed and not dead, an event with no cause or
+    character field, and the day ends at once (GEN-EXEC-ENDS-DAY). A
+    nomination after that is refused: the execution is not undone or
+    uncounted because the Fool lived (fool.yaml, forbidden). Night 2: the
+    Innkeeper protects p3 and p4 and the Storyteller makes p3 drunk. Nobody
+    died on day 1 (the execution killed nobody, which BMR-ZOMBUUL-DIED-TODAY-ANY-CAUSE
+    forbids counting), so the Zombuul is woken; it attacks p4, whom the
+    Innkeeper protects, so nobody dies (BMR-INNKEEPER-PROTECTS). Day 2: p4
+    nominates p1 again; p2, p3 and p4 vote; p1 is executed and, the ability
+    being spent, dies (en-wiki-fool, Examples, first example, "On the first
+    day, the Fool is executed but remains alive. On the fourth day, the Fool
+    is executed again. This time, they die."; zh-wiki-fool, 范例, first
+    example; the second execution is moved from the fourth day to the second,
+    which the rule does not distinguish). The execution is announced as a
+    death and the day ends; four are alive and the Demon lives, so no win.
+assumptions:
+  - A five-player Bad Moon Rising game is accepted; the script's minimum number of players is not registered (D-arch-bmr-foundation).
+  - The Minstrel and the Mastermind have no night-sheet entry and nothing to act on here (no Minion and no Demon is executed); they are assumed to commit nothing.
+  - FoolSurvived and FoolAbilitySpent come right after Executed, in that order, before ExecutionAnnounced, in the place a Died event would take (GEN-EXEC-ANNOUNCED, "After the execution and the death it causes, if any"). FoolSurvived and the died-false ExecutionAnnounced are matched without their rules, since whether they also cite BMR-FOOL-EXECUTED-REMAINS-ALIVE is not fixed by the entries; Died likewise.
+  - The Innkeeper's events and decisions, and the place of the protection-end events after Dawn, are as in bmr.fool.demon-attack-survives-then-executed-dies. A Zombuul attack on an Innkeeper-protected player commits only the attack.
+  - The refused nomination is sent against the pending CloseEyes decision, as in tb.executions-dead-player-votes-once-and-is-executed; refusal is the expectation whatever decision it is sent against.
+  - "`told` stays empty: nothing in this game is information for an ability or setup step."
+  - RecordVote is matched without may_vote; the NominationsOpen lists are as in the Trouble Brewing fixtures.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fool, p2: innkeeper, p3: minstrel, p4: mastermind, p5: zombuul }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p5], nominees: [p2, p3, p4, p5] } }
+  - note: The Fool is executed and remains alive; the announcement says executed and not dead, and the day ends.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: FoolSurvived, player: p1 }
+        - { event: { type: FoolAbilitySpent, player: p1 }, rules: [BMR-FOOL-SPENT] }
+        - event: { type: ExecutionAnnounced, player: p1, died: false }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        alive: 5
+        told: []
+        players:
+          - { player: p1, character: fool, alignment: Good, life: Alive, shown: Alive, drunk: false, poisoned: false, protected: false, statuses: [{ kind: AbilitySpent, character: fool }] }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+  - note: The execution counts though the Fool lived; the day is over and no further nomination is accepted.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p2, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p2, players: [p3, p4] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p2 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p4, innkeeper: p2 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p2, players: [p3, p4] } }
+  - note: Nobody died on day 1, so the Zombuul is woken.
+    input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p3, innkeeper: p2 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Zombuul attacks the protected p4; nobody dies.
+    input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p4 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: InnkeeperProtectionEnded, player: p3, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: InnkeeperProtectionEnded, player: p4, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p4, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p4, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p5], nominees: [p2, p3, p4, p5] } }
+  - note: Executed a second time, the Fool dies; the spent ability does not save them again.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, character: fool, life: Dead, shown: Dead }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
