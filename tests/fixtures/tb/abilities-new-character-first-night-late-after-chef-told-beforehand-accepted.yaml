@@ -65,6 +65,19 @@ provenance:
     table acts on night 1 (the Imp, Scarlet Woman and Recluse have no
     first-night place, and six players get no Minion or Demon info), so dawn
     follows, nobody died, and p6 was never woken as the Investigator.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place and refines
+    D-rule-chef-told-beforehand-stands. Its part 3 keeps this case: a player
+    made one of these characters "during night 1 after the character's own
+    place (D100) ... the change is accepted and the ability does not act,
+    that night or later, as before", a local ruling carried over; and the
+    first night's order has no 信息类角色行动开始 at which the Investigator
+    could act instead (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE,
+    interactions). GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, timing and
+    interactions, still count the answered "told beforehand" question for
+    the night-1 boundary and keep the answer standing. No step or
+    expectation changed; only this basis did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT and GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, the rules D-rule-chef-told-beforehand-stands lists, state it in their interactions: \"the reading is asked again and that answer stands; it is not asked again, and it still counts as answered\" for the D100 boundary. GEN-OVERRIDE-SET-CHARACTER, which the decision does not list, counts the \"told beforehand\" question as answered for that boundary (required) but does not itself say the answer stands when the Chef's decision is withdrawn; its interactions say that only of an answered registration (D102)."

@@ -42,6 +42,19 @@ provenance:
     p1 chooses p3 and p5, the Imp; the Storyteller shows "no", which
     TB-DRUNK-FALSE-INFO allows and which a sober Fortune Teller who chose
     the Demon could not be shown. Dawn announces p3's death.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place and refines
+    D-rule-drunk-may-think-fortune-teller. The new decision moves only a
+    first-night information ability (in Trouble Brewing the Washerwoman,
+    Librarian, Investigator or Chef, or the Drunk thinking they are one) to
+    信息类角色行动开始; the Fortune Teller acts each night
+    (TB-FORTUNETELLER-CHOICE), so the Drunk thinking they are the Fortune
+    Teller is woken at the Fortune Teller's own place (占卜师, after 共情者,
+    zh-wiki-night-order, 其他夜晚), as before, and nobody is due at
+    信息类角色行动开始 on night 2 (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE,
+    timing, names only those four). The refusal of the actual Fortune Teller
+    is unchanged. No step or expectation changed; only this basis did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "GEN-OVERRIDE-SET-CHARACTER, forbidden, refuses only making a player the actual Fortune Teller once night 1 has begun, and accepts the Drunk thinking they are the Fortune Teller \"at any time under the same conditions as any other Townsfolk the Drunk may think they are\", from then on woken as the Fortune Teller, following D-rule-drunk-may-think-fortune-teller."

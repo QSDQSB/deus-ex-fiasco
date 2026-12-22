@@ -1,0 +1,164 @@
+id: tb.abilities.new-character-first-night-later-night-pending-empath-withdrawn-chef-acts-first
+title: On night 2, with the Empath's decision pending but unanswered, a player made the Chef is shown the change, then acts at 信息类角色行动开始 before the withdrawn Empath decision is asked again
+ruleset: tb
+rules: [GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-OVERRIDE-SET-CHARACTER]
+provenance:
+  independent: true
+  basis: >-
+    Written by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place (superseding
+    D-rule-first-night-ability-only-at-its-place), with D93, from the
+    registry entries, zh-wiki-night-order (其他夜晚, 信息类角色行动开始) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    The later-night counterpart of
+    tb.abilities.new-character-first-night-later-pending-withdrawn (night 1).
+    Five players (3/0/1/1, D75): p1 Empath, p2 Virgin, p3 Imp, p4 Soldier, p5
+    Scarlet Woman; nights 1 and 2 as in
+    tb.empath.at-dawn-neighbor-killed-tonight-skipped up to the Empath's
+    night-2 decision: the Imp kills p2, and EmpathLearns is pending with p3
+    and p5, so 2. The Empath (共情者) comes just after
+    信息类角色行动开始 in the other nights' order, so its decision is a
+    decision of a character after that place; but it is pending and
+    unanswered. GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, timing: "a
+    decision that is pending but unanswered does not count: the override
+    withdraws it, and it is asked again in order" (the same in
+    GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, second required line, and
+    GEN-OVERRIDE-SET-CHARACTER). The decision's assumption marks the place
+    passed only "once a decision of an ability after that place ... has been
+    answered". So the Storyteller making p4 the Chef: CharacterOverridden
+    citing no rule (D93), thinks null; ShowChange, then ChangeShown citing
+    GEN-ALIGN-LEARNS-CHANGE; then, in order, 信息类角色行动开始 with the Chef
+    alone (no order asked, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER),
+    before the Empath. The evil p3 and p5 are not neighbours and the dead p2
+    is good and still counted (TB-CHEF-DEAD-NEIGHBORS-COUNT), so 0
+    (TB-CHEF-PAIRS). Then the Empath is asked again, unchanged, since p4's
+    alignment is unchanged (GEN-OVERRIDE-SET-CHARACTER, required): 2. Dawn
+    announces p2's death.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - "On night 2 the Empath's decision is selected by its prompt and its kind and rule are not asserted, as in tb.empath.at-dawn-neighbor-killed-tonight-skipped; the re-asked decision is expected identical to the first."
+  - "The Chef's decision and event are matched without their kind or cited rules, as on night 1."
+  - "Decision kinds and cited rules of the phases, the Imp and ShowChange as in tb.abilities.killed-empath-not-woken-later; Died and DeathAnnounced are matched without their cited rules."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: empath, p2: virgin, p3: imp, p4: soldier, p5: scarletwoman }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: StorytellerDecision
+          rule: TB-EMPATH-COUNT
+          prompt: { type: EmpathLearns, empath: p1, clockwise: p2, counterclockwise: p5, options: [1] }
+  - input:
+      decision: { rule: TB-EMPATH-COUNT }
+      answer: { type: EmpathShown, number: 1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: EmpathShown, empath: p1, number: 1 }, rules: [TB-EMPATH-COUNT] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p3, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: TB-IMP-CHOICE }
+      answer: { type: ImpAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ImpAttacked, imp: p3, target: p2 }, rules: [TB-IMP-CHOICE] }
+        - event: { type: Died, player: p2 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [2] }
+  - note: The Empath's decision, after 信息类角色行动开始, is pending and unanswered; p4 is made the Chef.
+    override:
+      reason: The Storyteller rules that p4 is the Chef.
+      change: { type: SetCharacter, player: p4, character: chef }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: CharacterOverridden, player: p4, from: soldier, to: chef, thinks: null }, rules: [] }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-ALIGN-LEARNS-CHANGE, prompt: { type: ShowChange, player: p4, character: chef, alignment: Good } }
+      view:
+        phase: { kind: Night, number: 2 }
+        players:
+          - { player: p1, character: empath }
+          - { player: p2, character: virgin, life: Dead }
+          - { player: p3, character: imp }
+          - { player: p4, character: chef, thinks: null, alignment: Good, life: Alive }
+          - { player: p5, character: scarletwoman }
+  - note: The withdrawn Empath decision waits; the Chef acts first, at 信息类角色行动开始.
+    input:
+      decision: { rule: GEN-ALIGN-LEARNS-CHANGE }
+      answer: { type: ChangeShown }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ChangeShown, player: p4, character: chef, alignment: Good }, rules: [GEN-ALIGN-LEARNS-CHANGE] }
+      pending:
+        - prompt: { type: ChefLearns, chef: p4, options: [0] }
+  - note: Then the Empath is asked again.
+    input:
+      decision: { prompt: { type: ChefLearns, chef: p4 } }
+      answer: { type: ChefShown, number: 0 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: ChefShown, chef: p4, number: 0 }
+      pending:
+        - prompt: { type: EmpathLearns, empath: p1, clockwise: p3, counterclockwise: p5, options: [2] }
+  - input:
+      decision: { prompt: { type: EmpathLearns, empath: p1 } }
+      answer: { type: EmpathShown, number: 2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: EmpathShown, empath: p1, number: 2 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }

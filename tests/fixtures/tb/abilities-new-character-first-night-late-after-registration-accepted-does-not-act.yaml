@@ -43,9 +43,20 @@ provenance:
     fixture of D102). No other character on this table acts on night 1 and
     six players get no Minion or Demon info, so dawn follows, nobody died,
     and p2 was never woken as the Washerwoman or the Librarian.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place. Its part 3 keeps this
+    case: gained "during night 1 after the character's own place (D100) ...
+    the change is accepted and the ability does not act, that night or
+    later, as before" (a local ruling carried over); the first night's order
+    has no 信息类角色行动开始 at which it could act instead
+    (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, interactions). Only the
+    change by day or on a later night before that place moved to the new
+    place, and no step here is one. No step or expectation changed; the
+    basis and the assumption quoting GEN-OVERRIDE-SET-CHARACTER did.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\", a registration for the later character counting as answered (D100); its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-at-information-place: required, \"Made one of them later (during night 1 once such a decision has been answered, or during a later night once 信息类角色行动开始 has passed), the player is accepted as that character and the ability does not act: they are not woken for it, that night or later\", a registration for the later character counting as answered (D100); its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "Kinds, rules and the InvestigatorLearns prompt as in tb.investigator.recluse-registers-as-minion-shown-as-it and tb.abilities.new-character-first-night-answered-registration-stands; the re-asked decision is expected identical to the first each time."
   - "Overrides changing one player's character twice more in the same night are each accepted as the first was; no entry limits their number."
   - "The dawn events and the day-1 decision as in tb.investigator.recluse-registers-as-minion-shown-as-it."

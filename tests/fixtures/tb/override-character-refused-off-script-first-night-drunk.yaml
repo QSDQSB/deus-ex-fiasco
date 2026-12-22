@@ -1,7 +1,7 @@
 id: tb.override.character-refused-off-script-first-night-drunk
-title: During day 1, an override making a player a character outside the script, a Traveller, the Fortune Teller, or the Drunk with a missing or illegal belief, is refused and changes nothing; making them the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are the Investigator, is accepted and shown, and none of these is woken on night 2
+title: During day 1, an override making a player a character outside the script, a Traveller, the Fortune Teller, or the Drunk with a missing or illegal belief, is refused and changes nothing; making them the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are the Investigator, is accepted and shown; on night 2 only what the player last became, the Drunk thinking they are the Investigator, is woken, at 信息类角色行动开始 with no order asked
 ruleset: tb
-rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE]
+rules: [GEN-OVERRIDE-SET-CHARACTER, GEN-OVERRIDE-ACT, GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, TB-DRUNK-ACTS-AS-TOWNSFOLK]
 provenance:
   independent: true
   basis: >-
@@ -63,14 +63,50 @@ provenance:
     and dawn announces p4's death. p2 is never woken, and no
     WasherwomanLearns, LibrarianLearns, InvestigatorLearns or ChefLearns is
     pending at any point.
+    Re-derived again by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place, from the registry entries,
+    zh-wiki-night-order (其他夜晚, 信息类角色行动开始) with
+    en-inferred-night-order
+    (night-order.other-nights.information-abilities-start) and the
+    vocabulary; no implementation code was read and the engine was not run.
+    What changed, and why: the night-2 reading above. The other nights'
+    order does have a place for these abilities, 信息类角色行动开始, after
+    the Ravenkeeper and just before the Empath, and the new decision's part 1
+    has an ability gained "during a day" act there the night that follows;
+    the Drunk thinking they are one "is instead woken there as that
+    Townsfolk" (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT, second required line;
+    GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, required). Every day-1 step
+    keeps its expectation: the refusals are untouched, and each accepted
+    change is still shown with the call for nominations asked again, nobody
+    being woken by day (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE,
+    forbidden, "Waking the player for the ability at once"). By night 2, p2
+    is only the Drunk thinking they are the Investigator; the Washerwoman,
+    Librarian, Investigator and Chef they were in turn were lost at each
+    change (GEN-ABILITY-NEW-CHARACTER), so only the Investigator's prompt is
+    due at the place, for one player alone: "With only one still to act
+    there is no order to decide, and that ability acts with nothing asked"
+    (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER). So after the Imp's
+    attack p2 is woken with InvestigatorLearns (TB-DRUNK-ACTS-AS-TOWNSFOLK),
+    no OrderInformationAbilities being asked and no other first-night prompt
+    pending. The Drunk may be shown information of the Investigator's form,
+    true or false (TB-DRUNK-FALSE-INFO), not including their own seat
+    (TB-DRUNK-BELIEF-SCOPE, D108): the Storyteller shows p3 as the
+    Poisoner, with p1 WRONG, which is false. Then nobody else acts, and dawn
+    announces p4's death. GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE is taken
+    out of `rules`, since no change here is late, and the rules of the place
+    and TB-DRUNK-ACTS-AS-TOWNSFOLK are added; the title, the last note and
+    the night-2 steps changed with it.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
   - "`zombuul` and `scapegoat` are the script tool's ids for the Zombuul (Bad Moon Rising) and the Scapegoat (a Traveller); either way neither is a non-Traveller character of Trouble Brewing, so the outcome does not depend on the id being exact."
-  - "GEN-OVERRIDE-SET-CHARACTER accepts making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during a day, following D-rule-first-night-ability-only-at-its-place, as GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does: required, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts making a player the Washerwoman, Librarian, Investigator or Chef, or the Drunk thinking they are one, during a day, following D-rule-first-night-ability-at-information-place: required, \"Made one of them during a day ... the player has the ability work that night (for a change by day, the night that follows) at 信息类角色行动开始\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
+  - "Only the character the player holds when night 2 reaches 信息类角色行动开始 is woken there; the first-night characters p2 held earlier on day 1 and lost by a later override are not. No entry states this in words; it is read from GEN-ABILITY-NEW-CHARACTER (the old ability lost at the change) and from GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE-ORDER, which passes over a player \"who no longer acts there (their character changed ...)\". A reviewer should check this reading."
+  - "The options of the Drunk's InvestigatorLearns are not asserted, nor its kind or cited rules, as in tb.investigator.drunk-thinks-investigator-shown-true; the answer and event are the Investigator's naming p2 as `investigator`."
   - "A player changed again and again on the same day is shown each change in turn; no entry limits how many character overrides a day may hold."
   - "Making p2 the Drunk adds an Outsider the 3/0/1/1 count did not provide; no entry checks the counts on a character override after setup."
   - "The Scarlet Woman's death changes nothing else: she becomes the Demon only when the Demon dies (TB-SCARLETWOMAN-BECOMES-DEMON), and four players stay alive with the Imp, so no win."
-  - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act; Died and DeathAnnounced are matched without their cited rules."
+  - "Decision kinds and cited rules, and the day and night-2 events, as in tb.abilities.new-character-first-night-by-day-chef-and-drunk-washerwoman-act-at-information-place (which replaces tb.abilities.new-character-first-night-chef-by-day-accepted-does-not-act, named in the basis above); Died and DeathAnnounced are matched without their cited rules."
   - The refusals' explanations are diagnostic messages, not asserted; only the code is.
 players:
   - { id: p1, seat: 1, name: p1 }
@@ -107,7 +143,7 @@ steps:
       reason: Testing a Traveller.
       change: { type: SetCharacter, player: p2, character: scapegoat }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: First-night characters during a day are accepted (D-rule-first-night-ability-only-at-its-place); the Virgin becomes the Washerwoman.
+  - note: First-night characters during a day are accepted (D-rule-first-night-ability-at-information-place); the Virgin becomes the Washerwoman.
     override:
       reason: Testing a first-night character.
       change: { type: SetCharacter, player: p2, character: washerwoman }
@@ -221,7 +257,7 @@ steps:
       reason: Testing the Drunk without a belief.
       change: { type: SetCharacter, player: p2, character: drunk }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Drunk thinking they are a first-night character, during a day; accepted (D-rule-first-night-ability-only-at-its-place).
+  - note: The Drunk thinking they are a first-night character, during a day; accepted (D-rule-first-night-ability-at-information-place).
     override:
       reason: Testing the Drunk thinking they are a first-night character.
       change: { type: SetCharacter, player: p2, character: drunk, thinks: investigator }
@@ -286,7 +322,7 @@ steps:
         - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
       pending:
         - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
-  - note: Night 2 begins with the Imp; the Drunk thinking they are the Investigator is not woken.
+  - note: Night 2 begins with the Imp, whose place is before 信息类角色行动开始.
     input:
       decision: { rule: GEN-PHASE-DUSK }
       answer: { type: EyesClosed }
@@ -297,7 +333,7 @@ steps:
         - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
       pending:
         - { kind: PlayerAction, rule: TB-IMP-CHOICE, prompt: { type: ImpChooses, imp: p5, options: [p1, p2, p3, p4, p5] } }
-  - note: After the Imp nothing else acts; dawn follows with p2 never woken.
+  - note: At 信息类角色行动开始 the Drunk alone is woken, as the Investigator, with no order asked.
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p4 }
@@ -306,6 +342,16 @@ steps:
       events:
         - { event: { type: ImpAttacked, imp: p5, target: p4 }, rules: [TB-IMP-CHOICE] }
         - event: { type: Died, player: p4 }
+      pending:
+        - prompt: { type: InvestigatorLearns, investigator: p2 }
+  - note: The Drunk is shown false information; nothing else acts, and dawn follows.
+    input:
+      decision: { prompt: { type: InvestigatorLearns, investigator: p2 } }
+      answer: { type: InvestigatorShown, shown: { marked: p3, wrong: p1, character: poisoner } }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InvestigatorShown, investigator: p2, shown: { marked: p3, wrong: p1, character: poisoner } }
         - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
         - event: { type: DeathAnnounced, player: p4 }
       pending:

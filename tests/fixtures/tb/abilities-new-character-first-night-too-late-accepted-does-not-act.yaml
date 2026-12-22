@@ -47,7 +47,8 @@ provenance:
     (TB-BUTLER-CHOICE, TB-BUTLER-MASTER); dawn, nobody died. Day 1: no
     nominations; at the dusk of night 2 the Master ends
     (TB-BUTLER-MASTER-ENDS) and the Imp's choice is the first pending
-    (zh-wiki-night-order, 其他夜晚, which has no Chef). Night 2: making p4
+    (zh-wiki-night-order, 其他夜晚: 小恶魔 comes before 信息类角色行动开始,
+    and the Chef has no place of its own there). Night 2: making p4
     the Fortune Teller is still refused (GEN-OVERRIDE-SET-CHARACTER,
     forbidden, "Making a player the actual Fortune Teller once night 1 has
     begun (at any point of night 1, during a day, or during a later night)
@@ -57,9 +58,36 @@ provenance:
     Imp, chooses again, the dead p2 among the options as in
     tb.butler-master-ends-at-dusk-dead-master-chosen; dawn announces p2's
     death. The Chef p4, alive, is never woken.
+    Re-derived by the fixture-author agent under
+    D-rule-first-night-ability-at-information-place, which supersedes
+    D-rule-first-night-ability-only-at-its-place. Its part 3 keeps this
+    case: gained "during night 1 after the character's own place (D100) ...
+    the change is accepted and the ability does not act, that night or
+    later, as before". On night 2 the other nights' order has
+    信息类角色行动开始 between the Imp and the Butler, but an ability acts
+    there only when gained during a day or during a night other than the
+    first before it (GEN-ABILITY-NEW-CHARACTER-INFORMATION-PLACE, timing);
+    this Chef was gained on night 1, so it is not woken there either
+    (GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE, forbidden, "at
+    信息类角色行动开始 that night, or on a later night"), and the Butler
+    follows the Imp. The Fortune Teller refusal is untouched: the new
+    decision names only the Washerwoman, Librarian, Investigator and Chef
+    and refines D-rule-drunk-may-think-fortune-teller without changing the
+    refusal. No step or expectation changed. What changed: the basis's
+    reading of night 2, which said the other nights' order "has no Chef",
+    the names of the replaced fixtures (the by-day case is now
+    tb.abilities.new-character-first-night-by-day-chef-and-drunk-washerwoman-act-at-information-place
+    and tb.abilities.new-character-first-night-by-day-chef-alone-acts-at-information-place;
+    the later-night case before the place is
+    tb.abilities.new-character-first-night-later-night-two-act-at-information-place-in-chosen-order,
+    and -chef-later-night-accepted-does-not-act now holds a change after the
+    place), and the assumption quoting GEN-OVERRIDE-SET-CHARACTER. The
+    earlier references in this basis to -chef-by-day-accepted-does-not-act
+    and -chef-later-night-accepted-does-not-act as covering the by-day and
+    night-2 changes are out of date for that reason.
 assumptions:
   - "`players` is the seating; clockwise is increasing seat (D61)."
-  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-only-at-its-place, as GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does: its required line on night 1 has the ability work at its place only \"until\" the D100 point, and goes on, \"Made one of them later (during night 1 once such a decision has been answered, during a day, or during a later night), the player is accepted as that character and the ability does not act: they are not woken for it\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
+  - "GEN-OVERRIDE-SET-CHARACTER accepts this change, following D-rule-first-night-ability-at-information-place, as GEN-ABILITY-NEW-CHARACTER-FIRST-NIGHT-LATE does: its required line on night 1 has the ability work at its place only \"until\" the D100 point, and goes on, \"Made one of them later (during night 1 once such a decision has been answered, or during a later night once 信息类角色行动开始 has passed), the player is accepted as that character and the ability does not act: they are not woken for it, that night or later\"; its forbidden lines refuse only the same character with the same `thinks` and the actual Fortune Teller once night 1 has begun."
   - "Decision kinds and cited rules of the Empath and the Butler as in tb.abilities.storyteller-decides-empath-butler-choice-refused-then-chosen; the dusk order (DayEnded, Dusk, MasterEnded) as in tb.butler.chooses-same-master-two-nights; ShowChange and ChangeShown as in tb.abilities.new-character-first-night-chef-acts-at-its-place."
   - "Died and DeathAnnounced are matched without their cited rules, as in tb.abilities.killed-empath-not-woken-later."
   - "The Fortune Teller refusal's explanation is a diagnostic message, not asserted; only the code is."
@@ -101,7 +129,7 @@ steps:
         - kind: PlayerAction
           rule: TB-BUTLER-CHOICE
           prompt: { type: ButlerChooses, butler: p1, options: [p2, p3, p4, p5, p6] }
-  - note: Night 1, after the Chef's place has passed; the change is accepted (D-rule-first-night-ability-only-at-its-place).
+  - note: Night 1, after the Chef's place has passed; the change is accepted (D-rule-first-night-ability-at-information-place, part 3).
     override:
       reason: The Storyteller rules that p4 is the Chef.
       change: { type: SetCharacter, player: p4, character: chef }
@@ -187,7 +215,7 @@ steps:
       reason: The Storyteller rules that p4 is the Fortune Teller.
       change: { type: SetCharacter, player: p4, character: fortuneteller }
     expect: { accepted: false, diagnostics: [INVALID_INPUT] }
-  - note: The Imp kills the Empath; then the Butler; the Chef is not woken on a later night.
+  - note: The Imp kills the Empath; then the Butler; the Chef, gained on night 1 after its place, is not woken at 信息类角色行动开始 on a later night.
     input:
       decision: { rule: TB-IMP-CHOICE }
       answer: { type: ImpAttacked, target: p2 }
