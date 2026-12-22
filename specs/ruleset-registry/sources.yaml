@@ -2728,6 +2728,17 @@ sources:
     file: specs/sources/en-inferred/innkeeper.md
     sha256: 707e443dbd8ec239e079b9200b7434fce0f951dc317604780a5cb3b8f29178ce
     notes: "2 passages, each rendered in English in this repository from zh-wiki-innkeeper. Not official English text."
+  - id: en-inferred-interference
+    title: "Interaction interference (互动干扰): English inferred from the Chinese text"
+    authority: inferred
+    language: en
+    inferredFrom: zh-wiki-interference
+    url: "https://clocktower-wiki.gstonegames.com/index.php?oldid=6296"
+    version: "6296"
+    retrieved: 2026-12-11
+    file: specs/sources/en-inferred/interference.md
+    sha256: dce93ac515412b3635a8f442ec01c0ccab75a4bb21cd6a803820d686763c900c
+    notes: "38 passages, each rendered in English in this repository from zh-wiki-interference. Not official English text."
   - id: en-inferred-investigator
     title: "Investigator: English inferred from the Chinese text"
     authority: inferred
