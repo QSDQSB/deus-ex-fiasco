@@ -1,0 +1,245 @@
+id: bmr.abilities.any-player-self-and-dead-innkeeper-pukka
+title: The Innkeeper and the Pukka may choose themself or a dead player; choices their abilities do not allow are refused and asked again; the Pukka's poison and kill take effect at once
+ruleset: bmr
+rules: [GEN-ABILITY-ANY-PLAYER, GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN, GEN-ABILITY-INCORRECT-USE, GEN-ABILITY-WORKS-AT-ONCE, GEN-ABILITY-OWN-INFORMATION]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from the registry entries, the
+    pinned passages, specs/decisions.md and the bmr vocabulary (with the
+    Trouble Brewing files bmr/vocabulary/general.rs re-exports). No
+    implementation code was read and the engine was not run. Bad Moon Rising
+    game (D-arch-general-rules-per-script, D-arch-bmr-foundation). Five players
+    (3/0/1/1, D75): p1 Innkeeper, p2 Minstrel, p3 Fool, p4 Mastermind, p5
+    Pukka. GEN-ABILITY-ANY-PLAYER (en-inferred-important-details,
+    how-abilities-work-and-when-they-stop-working.5, with zh-wiki-important-details,
+    一、规则特例, 1, "没错，在夜晚选择“任意玩家”，意思就是可以选择自己或是选择已死亡的玩家。"):
+    the Pukka points at "any player" (en-wiki-pukka, How to Run, "They point at
+    any player."; zh-wiki-pukka, 运作方式, "任意一名玩家") and the Innkeeper at
+    "any two players" (en-wiki-innkeeper, How to Run; zh-wiki-innkeeper,
+    运作方式, "任意两名玩家"), and neither text excludes the chooser or the
+    dead, so both prompts offer every player, the chooser and the dead
+    included. Night 1 (zh-wiki-night-order, 首个夜晚; five players, no Minion
+    or Demon info): the Pukka is the only entry; a choice of a non-player is
+    refused and asked again (GEN-ABILITY-INCORRECT-USE, en-wiki-abilities, "If
+    a player tries to use their ability incorrectly, let them know.";
+    zh-wiki-important-details, 二、角色能力, 6). The Pukka chooses p4, who is
+    poisoned at once, right after the choice (GEN-ABILITY-WORKS-AT-ONCE;
+    BMR-PUKKA-POISONS, "When the Pukka attacks, their victim is poisoned
+    immediately."), and nobody dies on night 1 (BMR-PUKKA-KILLS). Day 1: p1
+    nominates p2, three of five vote (needed 3), p2 is executed at the close
+    and dies (GEN-EXEC-KILLS); the Minstrel's ability concerns a Minion's
+    execution and does not trigger. Night 2 (其他夜晚, 旅店老板 before 普卡):
+    the Innkeeper is offered all five players, the dead p2 and the Innkeeper
+    included. Choices the ability does not allow ("Exactly two players are
+    chosen, and they are two different players", BMR-INNKEEPER-CHOICE) are
+    refused and leave the same decision pending: the same player twice, one
+    player, three players, and a non-player. The Innkeeper then chooses
+    themself and the dead p2, which no registered rule forbids
+    (GEN-ABILITY-ALLOWED-UNLESS-FORBIDDEN, en-inferred-important-details,
+    how-abilities-work-and-when-they-stop-working.4, with
+    zh-wiki-important-details, 一、规则特例, 1; BMR-INNKEEPER-CHOICE, permitted,
+    "the Innkeeper themself included"), and both become protected
+    (BMR-INNKEEPER-PROTECTS, "Both chosen players become protected at once").
+    The Storyteller, whose decision it is, refuses an answer outside the two
+    and makes p2 drunk (BMR-INNKEEPER-DRUNK, permitted, either chosen player).
+    The Pukka is offered all five, chooses the dead p2, who is poisoned
+    (BMR-PUKKA-CHOICE, permitted, "A dead player chosen is poisoned";
+    en-wiki-pukka, Examples, "the dead Moonchild is poisoned"); then, at once
+    and in this order (D68; BMR-PUKKA-KILLS, "just after the Pukka attacks
+    again"), the Pukka's ability strikes p4, who dies and becomes healthy at
+    once (BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH, D-rule-pukka-victim-healthy-at-once).
+    At dawn the Innkeeper's protection ends and p4's death is announced,
+    naming who died and not how (GEN-ABILITY-OWN-INFORMATION, "they only learn
+    which players died, not how"; GEN-DEATH-ANNOUNCED-NOT-HOW). Nobody is
+    told anything for an ability, so `told` stays empty. Decisions named: D68,
+    D-rule-pukka-victim-healthy-at-once, D-arch-general-rules-per-script,
+    D-arch-bmr-foundation, D75, D61.
+assumptions:
+  - "The supporting Minstrel (p2) and Mastermind (p4), the decision kinds, the cited rules, the seat order of options and the order of events at dawn are as in bmr.abilities.innkeeper-protection-works-before-zombuul-attack and its assumptions. PukkaChooses is a PlayerAction citing BMR-PUKKA-CHOICE; PukkaChose, PoisonedByPukka and PukkaKillStruck cite BMR-PUKKA-CHOICE, BMR-PUKKA-POISONS and BMR-PUKKA-KILLS, and PukkaPoisonEnded with reason DiedOfIt cites BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH, as their doc comments name. Died is matched without its rules."
+  - "The vote and execution events and prompts follow the Trouble Brewing fixtures whose words bmr re-exports (tb.death-poisoner-executed-poison-ends-at-once); RecordVote is matched by type and nominee only, NominationsOpen by type and day only. With the execution on day 1, the dusk step of night 2 commits Dusk only."
+  - "A dead player the Innkeeper chooses is committed as protected (ProtectedByInnkeeper) like a living one, and that protection ends at dawn with InnkeeperProtectionEnded. BMR-INNKEEPER-PROTECTS sets no condition on the chosen player being alive and says the protection 'adds nothing for a dead chosen player'; if the engine records no protection for a dead player, the events for p2 would not appear, and a reviewer should check that reading against the entry."
+  - "The dead p2 chosen by the Pukka is poisoned (PoisonedByPukka), and the view shows them poisoned; p4, who died of the Pukka, is no longer poisoned after PukkaPoisonEnded."
+  - "Poisoning the previous victim p4 (the Mastermind) and killing them at night triggers nothing: the Mastermind's ability concerns the Demon's execution."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: innkeeper, p2: minstrel, p3: fool, p4: mastermind, p5: pukka }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - note: The Pukka acts on the first night and may choose any player, themself included.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: BMR-PUKKA-CHOICE
+          prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] }
+  - note: Nobody of that name is in the game; the choice is refused and asked again.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p9 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The poisoning follows the choice at once; nobody dies of the Pukka on the first night.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p4 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p4, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+      view:
+        players:
+          - { player: p1, poisoned: false }
+          - { player: p2, poisoned: false }
+          - { player: p3, poisoned: false }
+          - { player: p4, life: Alive, poisoned: true }
+          - { player: p5, poisoned: false }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The Innkeeper is offered every player, themself and the dead p2 included.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - kind: PlayerAction
+          rule: BMR-INNKEEPER-CHOICE
+          prompt: { type: InnkeeperChooses, innkeeper: p1, options: [p1, p2, p3, p4, p5] }
+  - note: The same player twice is not two players; refused, and the same decision stays pending.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p1, p1] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: One player is not two; refused.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p3] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Three players are not two; refused.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p1, p3, p4] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Nobody of that name is in the game; refused.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p1, p9] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: Themself and a dead player; nothing forbids either, so the choice is accepted.
+    input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p1, p2] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p1, players: [p1, p2] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p1, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - kind: StorytellerDecision
+          rule: BMR-INNKEEPER-DRUNK
+          prompt: { type: ChooseInnkeeperDrunk, innkeeper: p1, players: [p1, p2] }
+  - note: Only one of the two chosen players may be made drunk; refused.
+    input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p4 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The Pukka is offered every player, themself and the dead p2 included.
+    input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - kind: PlayerAction
+          rule: BMR-PUKKA-CHOICE
+          prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] }
+  - note: The dead p2 is chosen and poisoned; then, at once, the previous victim p4 dies and becomes healthy.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p2 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p2, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: PukkaKillStruck, pukka: p5, victim: p4 }, rules: [BMR-PUKKA-KILLS] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: PukkaPoisonEnded, player: p4, reason: DiedOfIt }, rules: [BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: InnkeeperProtectionEnded, player: p1, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: InnkeeperProtectionEnded, player: p2, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive, protected: false }
+          - { player: p2, life: Dead, poisoned: true }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Dead, shown: Dead, poisoned: false }
+          - { player: p5, life: Alive }
+        alive: 3
+        told: []
