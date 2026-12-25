@@ -1,0 +1,261 @@
+id: bmr.pukka.sobers-by-day-victim-poisoned-again-at-once
+title: A Pukka made drunk by the Innkeeper becomes sober by day when the Innkeeper is executed; its earlier victim is poisoned again at that moment, not at dusk, and dies at the Pukka's next kill, while the player it chose drunk is never poisoned
+ruleset: bmr
+rules: [BMR-PUKKA-DRUNK-SUSPENDS, BMR-PUKKA-DRUNK-CHOICE, BMR-PUKKA-KILLS]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from
+    specs/ruleset-registry/rules/bmr/pukka.yaml, the pinned passages,
+    specs/decisions.md and the vocabulary; no implementation code was read and
+    the engine was not run. It covers the timing condition of
+    BMR-PUKKA-DRUNK-SUSPENDS that bmr.pukka.drunk-choice-wasted-victim-dies-when-sober
+    leaves open: the suspension lasts "From the moment the Pukka becomes drunk
+    or poisoned, by day or by night, until it is sober and healthy again", and
+    "The moment the Pukka is sober and healthy again, the victim is poisoned
+    again (GEN-DRUNK-POISON-REGAIN), as its own event"; zh-wiki-pukka, 范例,
+    note to the second example, "在普卡恢复清醒的时候立刻让原本选择的造谣者重新中毒";
+    en-wiki-pukka, Summary, fifth bullet, "But when the Pukka sobers up, the
+    poison resumes and kills the player at night." Five players, so no Minion
+    or Demon info on night 1 (as in bmr.innkeeper.executed-by-day-drunk-ends-before-dusk):
+    p1 Innkeeper, p2 Minstrel, p3 Fool, p4 Mastermind, p5 Pukka. Night 1: the
+    Pukka acts on the first night (en-wiki-pukka, Summary, second bullet) and
+    the Innkeeper does not; the Pukka poisons p2 (BMR-PUKKA-POISONS) and nobody
+    dies. Night 2 (other nights, zh-wiki-night-order, D26: 旅店老板 before
+    普卡): the Innkeeper chooses p3 and p5, and the Storyteller makes the Pukka
+    p5 drunk. From that moment p2 is not poisoned but keeps the Pukka's
+    reminder (BMR-PUKKA-DRUNK-SUSPENDS, pukka.3 ruling; zh-wiki-pukka, 范例
+    note, "虽然造谣者不再中毒，但不会因此移除造谣者的中毒标记"). The drunk Pukka is
+    woken and chooses p3; the choice is recorded and poisons nobody
+    (BMR-PUKKA-DRUNK-CHOICE; en-wiki-pukka, Summary, fourth bullet;
+    zh-wiki-pukka, 提示标记, 中毒, 放置条件, "且普卡未醉酒中毒"), and the kill is
+    skipped with nothing removed (zh-wiki-pukka, 提示标记, 死亡, "如果普卡已醉酒中毒，
+    跳过此操作，且不会移除原本放置的中毒标记"), so dawn announces nobody died. Day 2:
+    p2 nominates the Innkeeper p1; p2, p3 and p4 vote, 3 of the 5 alive, and p1
+    is executed at the close and dies. The Innkeeper's drunkenness of p5 ends
+    at once with the Innkeeper's death (BMR-INNKEEPER-DRUNK-ENDS, reason
+    InnkeeperDied), so the Pukka is sober and healthy by day, and at that
+    moment, as its own event after the event that sobers it (D68), p2 is
+    poisoned again (PukkaPoisonResumed); p3, chosen while the Pukka was drunk,
+    stays unpoisoned (BMR-PUKKA-DRUNK-CHOICE, "stays unpoisoned by this choice
+    even if the Pukka becomes sober and healthy later"). Dusk of night 3 has
+    nothing to end. The dead Innkeeper is not woken (GEN-DEATH-NOT-WOKEN). The
+    sober Pukka chooses p4, who is poisoned; then the kill looks at the last
+    player the Pukka successfully poisoned, p2, skipping p3 (zh-wiki-pukka,
+    范例 note, "因为普卡的致死能力只看他上一个成功中毒的角色，因此会跳过修补匠"): p2 is
+    struck and dies, then becomes healthy (BMR-PUKKA-KILLS,
+    BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH, D-rule-pukka-victim-healthy-at-once).
+    Three players are left alive and the Pukka lives, so the game goes on.
+    Decisions used: D26, D61, D68, D-rule-pukka-victim-healthy-at-once.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61)."
+  - Night 1 with five players has no Minion or Demon info, as in bmr.innkeeper.executed-by-day-drunk-ends-before-dusk; there the Innkeeper's prompt lists options, here it is matched by type and Innkeeper.
+  - The Innkeeper's words are matched without their cited rules and are not what this fixture evidences; at dawn the protections end with reason Dawn after the Dawn event and before the announcement, in the order chosen, as in bmr.pukka.previous-victim-dies-then-healthy.
+  - "The vote and execution follow bmr.innkeeper.executed-by-day-drunk-ends-before-dusk, which puts InnkeeperDrunkEnded directly after Died and before ExecutionAnnounced. PukkaPoisonResumed follows InnkeeperDrunkEnded directly (D68: a consequence after the step that causes it), still before the announcement. It cites exactly BMR-PUKKA-DRUNK-SUSPENDS, the rule its doc comment names. Died is matched without its rules, RecordVote by type and nominee only."
+  - The Minstrel (a Minion's execution), the Mastermind (the Demon's execution) and the Fool (their own death) do not bear on this game; the Fool p3 is never struck.
+  - The suspension of p2's poisoning while the Pukka is drunk shows only in the view (`poisoned` false, the reminder kept), as pukka.rs says.
+  - A dead player who has not voted has no status, so p2's statuses are empty once the poisoning ends; p3's protection ended at dawn of night 2, so p3 has no status.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: innkeeper, p2: minstrel, p3: fool, p4: mastermind, p5: pukka }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p2 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p2, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p1 } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p3, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: InnkeeperChose, innkeeper: p1, players: [p3, p5] }
+        - event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p1 }
+        - event: { type: ProtectedByInnkeeper, player: p5, innkeeper: p1 }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p1, players: [p3, p5] } }
+  - note: The Pukka becomes drunk; its victim p2 stops being poisoned but keeps the Pukka's reminder.
+    input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - event: { type: DrunkByInnkeeper, player: p5, innkeeper: p1 }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] } }
+      view:
+        players:
+          - { player: p1, poisoned: false }
+          - { player: p2, life: Alive, poisoned: false, statuses: [{ kind: Poisoned, by: p5, character: pukka }] }
+          - { player: p3, poisoned: false }
+          - { player: p4, poisoned: false }
+          - { player: p5, drunk: true, poisoned: false }
+  - note: The drunk Pukka's choice of p3 is recorded and poisons nobody; the kill is skipped and nobody dies.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p3 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: InnkeeperProtectionEnded, player: p3, reason: Dawn }
+        - event: { type: InnkeeperProtectionEnded, player: p5, reason: Dawn }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive, poisoned: false, statuses: [{ kind: Poisoned, by: p5, character: pukka }] }
+          - { player: p3, life: Alive, poisoned: false, statuses: [] }
+          - { player: p4, life: Alive, poisoned: false }
+          - { player: p5, life: Alive, drunk: true }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - note: By day the Pukka is still drunk and p2 is still not poisoned.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive, poisoned: false, statuses: [{ kind: Poisoned, by: p5, character: pukka }] }
+          - { player: p3, poisoned: false }
+          - { player: p4, poisoned: false }
+          - { player: p5, drunk: true }
+  - note: The Innkeeper dies by execution; the Pukka is sober at once, by day, and at that moment p2 is poisoned again. p3, chosen while the Pukka was drunk, is not.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p1 }
+        - event: { type: InnkeeperDrunkEnded, player: p5, reason: InnkeeperDied }
+        - { event: { type: PukkaPoisonResumed, player: p2, pukka: p5 }, rules: [BMR-PUKKA-DRUNK-SUSPENDS] }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        players:
+          - { player: p1, character: innkeeper, life: Dead }
+          - { player: p2, life: Alive, poisoned: true, statuses: [{ kind: Poisoned, by: p5, character: pukka }] }
+          - { player: p3, life: Alive, poisoned: false, statuses: [] }
+          - { player: p4, life: Alive, poisoned: false }
+          - { player: p5, life: Alive, drunk: false, poisoned: false }
+  - note: Nothing is left to end at dusk; the dead Innkeeper is not woken, and the Pukka is.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The sober Pukka poisons p4; its last successful victim p2 dies and then becomes healthy. p3 is skipped.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p4 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p4, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: PukkaKillStruck, pukka: p5, victim: p2 }, rules: [BMR-PUKKA-KILLS] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: PukkaPoisonEnded, player: p2, reason: DiedOfIt }, rules: [BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH] }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p2 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, life: Dead }
+          - { player: p2, character: minstrel, life: Dead, poisoned: false, statuses: [] }
+          - { player: p3, life: Alive, poisoned: false, statuses: [] }
+          - { player: p4, life: Alive, poisoned: true, statuses: [{ kind: Poisoned, by: p5, character: pukka }] }
+          - { player: p5, life: Alive, drunk: false }

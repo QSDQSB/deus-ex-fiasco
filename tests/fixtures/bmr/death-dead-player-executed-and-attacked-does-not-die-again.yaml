@@ -1,0 +1,202 @@
+id: bmr.death.dead-player-executed-and-attacked-does-not-die-again
+title: The Innkeeper dies on day 1; on day 2 the dead Innkeeper is executed and does not die again, and on night 3 the Zombuul's attack on them kills nobody and nothing is announced
+ruleset: bmr
+rules: [GEN-DEATH-CANNOT-DIE-AGAIN, GEN-DEATH-NOT-WOKEN]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from
+    specs/ruleset-registry/rules/general/death-and-what-a-dead-player-can-and-cannot-do.yaml,
+    the bmr entries it touches (zombuul.yaml, innkeeper.yaml), the general
+    rules of executions, the pinned passages, specs/decisions.md and the bmr
+    vocabulary (with the Trouble Brewing files bmr/vocabulary/general.rs
+    re-exports); no implementation code was read and the engine was not run.
+    Bad Moon Rising game (D-arch-general-rules-per-script,
+    D-arch-bmr-foundation); five players (3/0/1/1, D75): p1 Fool, p2 Innkeeper,
+    p3 Minstrel, p4 Mastermind, p5 Zombuul. Night 1 nobody acts. Day 1: p2 is
+    executed and dies, as in bmr.death.dead-player-votes-once-and-cannot-nominate.
+    Night 2: the dead Innkeeper is not woken (GEN-DEATH-NOT-WOKEN,
+    en-wiki-abilities and zh-wiki-rules-summary, 三, "他也不会在夜晚被唤醒以执行行动"),
+    and after a death today the Zombuul is not woken either. Day 2: p1
+    nominates the dead p2; p1 and p3 vote, two of four alive (needed 2), so p2
+    is about to die and is executed at the close. GEN-DEATH-CANNOT-DIE-AGAIN
+    (en-wiki-states, Life and Death, "they do not die again, and the group does
+    not learn that they died last night"; zh-wiki-important-details, 三、1), with
+    its interaction "A dead player may still be executed ... the execution
+    causes no death under this rule" (en-wiki-states, "even dead players may be
+    executed again"): no Died follows, and the execution is announced as one in
+    which nobody died (GEN-EXEC-ANNOUNCED). Night 3: no player died on day 2
+    (BMR-ZOMBUUL-DEAD-EXECUTED-NO-DEATH, en-wiki-zombuul, Summary, "If a dead
+    player is executed, the player can't die again, so the Zombuul would still
+    wake"), so the Zombuul is woken, and the dead Innkeeper still is not. The
+    Zombuul may choose any player, the dead included (BMR-ZOMBUUL-CHOICE), and
+    attacks the dead p2: the attack is recorded, no death is committed (the
+    entry's forbidden "A second death event for the same player while they stay
+    dead"; BMR-ZOMBUUL-KILLS, forbidden, "A death when the chosen player is
+    actually dead") and nothing is announced about it (required, "Nothing is
+    announced about it"), so dawn announces that nobody died. Decisions named:
+    D-arch-general-rules-per-script, D-arch-bmr-foundation, D75, D26, D61, D71.
+assumptions:
+  - Day 1, night 2, the cited rules and the decision kinds are as in bmr.death.dead-player-votes-once-and-cannot-nominate and its assumptions.
+  - Executed of the dead p2 is matched without its rules (GEN-EXEC-AT-CLOSE and perhaps GEN-EXEC-DEAD-PLAYER), and its announcement says `died` false, as in tb.executions-dead-player-votes-once-and-is-executed.
+  - RecordVote for the nominee p2 is matched without may_vote, because counting order and seat order differ there.
+  - With an execution on day 2, DayEnded comes right after the announcement, and the dusk step of night 3 commits Dusk only.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fool, p2: innkeeper, p3: minstrel, p4: mastermind, p5: zombuul }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The dead Innkeeper is not woken; nor is the Zombuul, after a death today.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: ZombuulNotWoken, zombuul: p5 }, rules: [BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3], votes: 2, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 2 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p3, p4, p5], nominees: [p1, p3, p4, p5] } }
+  - note: The dead p2 is executed; no death follows, and the announcement says nobody died.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - event: { type: Executed, player: p2 }
+        - { event: { type: ExecutionAnnounced, player: p2, died: false }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead, shown: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+        alive: 4
+  - note: Nobody died today, so the Zombuul is woken; the dead Innkeeper is not.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The attack on the dead p2 is recorded; p2 does not die again, and the group does not learn of it.
+    input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p2 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 3 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Dead, shown: Dead }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+        alive: 4
+        told: []

@@ -1,0 +1,307 @@
+id: bmr.zombuul.self-attack-appears-to-die-then-self-attack-dies-good-wins
+title: The Zombuul attacks itself on night 2 and only appears to die; that was at night, so it is woken on night 3 and kills; on night 4 it attacks itself again, dies for real, and good wins
+ruleset: bmr
+rules:
+  - BMR-ZOMBUUL-CHOICE
+  - BMR-ZOMBUUL-KILLS
+  - BMR-ZOMBUUL-FIRST-DEATH-LIVES
+  - BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS
+  - BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES
+  - BMR-ZOMBUUL-SECOND-DEATH-REAL
+  - BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY
+  - BMR-INNKEEPER-CHOICE
+  - BMR-INNKEEPER-PROTECTS
+  - BMR-INNKEEPER-DRUNK
+  - BMR-INNKEEPER-PROTECTION-ENDS
+  - BMR-INNKEEPER-DRUNK-ENDS
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from
+    specs/ruleset-registry/rules/bmr/zombuul.yaml (and innkeeper.yaml, and
+    GEN-END-GOOD-WINS and GEN-END-TEAM-WINS for the win), the pinned passages
+    en-wiki-zombuul and zh-wiki-zombuul, specs/decisions.md and the bmr
+    vocabulary (with the Trouble Brewing files general.rs re-exports). No
+    implementation code was read and the engine was not run. Decisions used:
+    D-arch-bmr-ruleset, D-arch-bmr-foundation, D-arch-general-rules-per-script,
+    D75, D61, D26, D68, D71, D72. Five players: p1 Innkeeper, p2 Minstrel, p3
+    Fool, p4 Mastermind, p5 Zombuul. Night 2: the Innkeeper protects p2 and p3
+    (not the Zombuul) and makes p2 drunk; the Zombuul may choose any player,
+    itself included (BMR-ZOMBUUL-CHOICE, permitted), and chooses itself. It is
+    alive, sober and unprotected, so its attack would kill it
+    (BMR-ZOMBUUL-KILLS, interactions, "A Zombuul who has not yet died once and
+    chooses themself has their first death"); this is its first death, "for
+    any reason, by day or by night" (BMR-ZOMBUUL-FIRST-DEATH-LIVES, timing),
+    so it stays alive: an AppearedToDie, no Died, and it is announced dead at
+    dawn as an actual death would be (required, third line). The apparent
+    death ends nothing (BMR-ZOMBUUL-DEAD-LOOKING-GAME-CONTINUES). Day 2 has no
+    nomination; the Zombuul, registering as dead, is not a nominator. Night 3:
+    the apparent death was during the night, so nobody died today
+    (BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY, forbidden, third line); the
+    Zombuul who only looks dead is woken and attacks
+    (BMR-ZOMBUUL-DEAD-LOOKING-STILL-ATTACKS); it kills the Mastermind p4. Day 3
+    has no nomination. Night 4: the Zombuul is woken again and chooses itself.
+    It is actually alive and only looks dead, so the attack is its second
+    death (BMR-ZOMBUUL-KILLS, interactions; BMR-ZOMBUUL-SECOND-DEATH-REAL,
+    "The second time the Zombuul dies, they die for real and good wins."):
+    Died, no second AppearedToDie, and the only Demon is dead, so good wins at
+    once (GEN-END-GOOD-WINS; D72, the game ends as soon as a win condition is
+    met, so no Dawn follows). The Mastermind's ability concerns the Demon dying
+    by execution and the Mastermind is dead anyway; the protections of night 4
+    would have ended at dawn, which is never reached.
+assumptions:
+  - "A five-player Bad Moon Rising game (3/0/1/1, D75) is accepted; the script's minimum number of players is not registered (D-arch-bmr-foundation)."
+  - "The Minstrel and the Mastermind have no night-sheet entry and nothing to act on here; they commit nothing. No Minion is executed. The Mastermind is dead before the Demon dies, so its ability cannot bear on the win (GEN-DEATH-LOSES-ABILITY); its own rules are not registered."
+  - "Phase, nomination, death and Innkeeper events and decisions take the shapes, kinds, cited rules and order of the existing bmr fixtures (bmr.fool.innkeeper-drunk-and-protected-survives-then-sober-uses-ability). AppearedToDie comes where Died would, directly after the attack; the Zombuul's apparent death is announced by DeathAnnounced after Dawn and the protection-end events (zombuul.rs)."
+  - "AppearedToDie, Died, DeathAnnounced and GameWon are matched without their rules. GameWon follows the death directly and AnnounceWin is the only pending decision, a DeliveryConfirmation citing GEN-END-TEAM-WINS, as in tb.game-end-good-wins-imp-executed; once confirmed the game is TERMINAL."
+  - "ZombuulChooses is a PlayerAction citing BMR-ZOMBUUL-CHOICE with every player in seat order as options."
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: innkeeper, p2: minstrel, p3: fool, p4: mastermind, p5: zombuul }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p1, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p1, players: [p2, p3] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p1, players: [p2, p3] } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Zombuul attacks itself; its first death leaves it alive, announced as dead at dawn.
+    input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p5 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - event: { type: AppearedToDie, player: p5 }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: InnkeeperProtectionEnded, player: p2, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: InnkeeperProtectionEnded, player: p3, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - event: { type: DeathAnnounced, player: p5 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        alive: 5
+        players:
+          - { player: p1, life: Alive, shown: Alive }
+          - { player: p2, life: Alive, shown: Alive }
+          - { player: p3, life: Alive, shown: Alive }
+          - { player: p4, life: Alive, shown: Alive }
+          - { player: p5, character: zombuul, life: Alive, shown: Dead }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p2, p3, p4], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 3 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 2 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 3 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: InnkeeperDrunkEnded, player: p2, reason: Dusk }, rules: [BMR-INNKEEPER-DRUNK-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p1 } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p1, players: [p2, p3] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p1, players: [p2, p3] } }
+  - note: The apparent death was at night, not today, so the Zombuul who only looks dead is woken.
+    input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p3, innkeeper: p1 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p4 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: Dawn, night: 3 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: InnkeeperProtectionEnded, player: p2, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - { event: { type: InnkeeperProtectionEnded, player: p3, reason: Dawn }, rules: [BMR-INNKEEPER-PROTECTION-ENDS] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 3 } }
+      view:
+        alive: 4
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Dead, shown: Dead }
+          - { player: p5, life: Alive, shown: Dead }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 3 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 3, nominators: [p1, p2, p3], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 3 }, rules: [GEN-NOM-CLOSE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 4 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DayEnded, day: 3 }, rules: [GEN-EXEC-ENDS-DAY] }
+        - { event: { type: Dusk, night: 4 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: InnkeeperDrunkEnded, player: p3, reason: Dusk }, rules: [BMR-INNKEEPER-DRUNK-ENDS] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-INNKEEPER-CHOICE, prompt: { type: InnkeeperChooses, innkeeper: p1 } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-CHOICE }
+      answer: { type: InnkeeperChose, players: [p2, p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: InnkeeperChose, innkeeper: p1, players: [p2, p3] }, rules: [BMR-INNKEEPER-CHOICE] }
+        - { event: { type: ProtectedByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+        - { event: { type: ProtectedByInnkeeper, player: p3, innkeeper: p1 }, rules: [BMR-INNKEEPER-PROTECTS] }
+      pending:
+        - { kind: StorytellerDecision, rule: BMR-INNKEEPER-DRUNK, prompt: { type: ChooseInnkeeperDrunk, innkeeper: p1, players: [p2, p3] } }
+  - input:
+      decision: { rule: BMR-INNKEEPER-DRUNK }
+      answer: { type: InnkeeperDrunkChosen, player: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: DrunkByInnkeeper, player: p2, innkeeper: p1 }, rules: [BMR-INNKEEPER-DRUNK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-ZOMBUUL-CHOICE, prompt: { type: ZombuulChooses, zombuul: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The second death is real; the only Demon dies and good wins at once.
+    input:
+      decision: { rule: BMR-ZOMBUUL-CHOICE }
+      answer: { type: ZombuulAttacked, target: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: ZombuulAttacked, zombuul: p5, target: p5 }, rules: [BMR-ZOMBUUL-CHOICE] }
+        - event: { type: Died, player: p5 }
+        - event: { type: GameWon, team: Good }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Good } }
+      view:
+        alive: 3
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, life: Alive }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Dead }
+          - { player: p5, character: zombuul, life: Dead, shown: Dead }
+  - note: The game is over; no dawn follows the win.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: EyesClosed }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Good }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
