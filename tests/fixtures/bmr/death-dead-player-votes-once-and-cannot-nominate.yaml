@@ -1,0 +1,202 @@
+id: bmr.death.dead-player-votes-once-and-cannot-nominate
+title: The Innkeeper is executed and dies on day 1; on day 2 the dead Innkeeper may not nominate, votes once with their vote token, and a second vote by them is refused
+ruleset: bmr
+rules: [GEN-DEATH-DIES, GEN-DEATH-CANNOT-NOMINATE, GEN-DEATH-ONE-VOTE, GEN-DEATH-CHARACTER-NOT-REVEALED]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from
+    specs/ruleset-registry/rules/general/death-and-what-a-dead-player-can-and-cannot-do.yaml,
+    the bmr entries it touches (innkeeper.yaml, zombuul.yaml), the pinned
+    passages, specs/decisions.md and the bmr vocabulary (with the Trouble
+    Brewing files bmr/vocabulary/general.rs re-exports); no implementation code
+    was read and the engine was not run. Bad Moon Rising game
+    (D-arch-general-rules-per-script, D-arch-bmr-foundation); five players
+    (3/0/1/1, D75): p1 Fool, p2 Innkeeper, p3 Minstrel, p4 Mastermind, p5
+    Zombuul. Night 1 nobody acts. Day 1: p1 nominates p2, three of five vote
+    (needed 3), p2 is executed at the close and dies (GEN-EXEC-KILLS); the
+    death is its own event after the execution and p2 is dead from then on
+    with a vote token (GEN-DEATH-DIES, en-wiki-glossary, Dead, "they gain a
+    vote token"); the announcement is the execution's, naming the player and
+    not the character (GEN-DEATH-CHARACTER-NOT-REVEALED, zh-wiki-rules-summary,
+    三、3, "死亡玩家的角色不会公开。", with its inferred English). Night 2: the dead
+    Innkeeper is not woken (GEN-DEATH-NOT-WOKEN), and a player died on day 1,
+    so the Zombuul is not woken (BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY).
+    Day 2: the dead p2 is left out of the nominators and their nomination is
+    refused (GEN-DEATH-CANNOT-NOMINATE, en-wiki-rules-explanation, Before the
+    First Nomination, "you may no longer nominate"; zh-wiki-rules-explanation,
+    在首次提名之前, "你不再能发起提名"), while p2 may still be nominated. p1
+    nominates p5; p2 is among those who may vote, and votes alone: the vote
+    counts (1, against half of four alive, 2, so nobody is about to die) and
+    p2's token is removed after the count (GEN-DEATH-ONE-VOTE, en-wiki-glossary,
+    Vote token, "When this dead player votes, they remove their vote token and
+    cannot vote for the rest of the game"; zh-wiki-glossary, 投票标记), which the
+    Grimoire shows as p2's DeadVoteUsed reminder. p3 nominates p4; a vote
+    counting p2's hand is refused (GEN-DEATH-ONE-VOTE, forbidden, "A dead
+    player voting a second time after their token is removed"), and p3 alone
+    votes. Decisions named: D-arch-general-rules-per-script,
+    D-arch-bmr-foundation, D75, D26, D61, D71.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). The Minstrel, the Fool and the Mastermind have no night entry, and nothing here triggers them: no Minion is executed, the Fool is never executed or attacked, the Demon is not executed."
+  - The vote and execution events, prompts and their citations follow tb.executions-dead-player-votes-once-and-is-executed, whose words bmr re-exports. Died is matched without its rules. VoteTokenRemoved comes after VoteTallied (zh-wiki-rules-summary, 三、3, "在计票后移除他的投票标记"; GEN-DEATH-ONE-VOTE says the order does not change the outcome).
+  - RecordVote's may_vote is asserted only when the nominee is p5, where counting order (clockwise ending with the nominee) and seat order agree; for the nominee p4 it is not asserted.
+  - A voter named in Voted who may not vote makes the whole answer refused (INVALID_INPUT), not silently dropped, as in the Trouble Brewing fixture.
+  - NominationsOpen lists the players who may nominate and be nominated now, in seat order (GEN-NOM-ONCE-EACH, D71).
+  - The spent vote token shows in the bmr view as a DeadVoteUsed reminder whose `character` is the player's own (common.rs, PlayerStatus); its `by` is not asserted.
+  - ZombuulNotWoken cites BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY and comes between Dusk and Dawn, as in bmr.innkeeper.executed-by-day-drunk-ends-before-dusk.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: fool, p2: innkeeper, p3: minstrel, p4: mastermind, p5: zombuul }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p1, p2, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p1, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p1, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1, nominators: [p2, p3, p4, p5], nominees: [p1, p3, p4, p5] } }
+  - note: The Innkeeper is executed and dies; the death is its own event, and the announcement names no character.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - { event: { type: ExecutionAnnounced, player: p2, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+      view:
+        players:
+          - { player: p1, life: Alive }
+          - { player: p2, character: innkeeper, life: Dead, shown: Dead, statuses: [] }
+          - { player: p3, life: Alive }
+          - { player: p4, life: Alive }
+          - { player: p5, life: Alive }
+        alive: 4
+        votes_needed: 2
+        told: []
+  - note: The dead Innkeeper is not woken; nor is the Zombuul, after a death today.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+        - { event: { type: ZombuulNotWoken, zombuul: p5 }, rules: [BMR-ZOMBUUL-WAKES-ONLY-IF-NO-DEATH-TODAY] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 2 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+  - note: The dead p2 may be nominated but may not nominate.
+    input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p1, p3, p4, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - note: A dead player's nomination is refused.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p3 }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - note: The dead p2 still has their vote token and may vote.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p1, nominee: p5 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p1, nominee: p5 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p5, may_vote: [p1, p2, p3, p4, p5] } }
+  - note: The dead p2 votes; the vote counts, and the token is removed after the count.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p5, voters: [p2], votes: 1, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: VoteTokenRemoved, player: p2 }, rules: [GEN-DEATH-ONE-VOTE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p3, p4, p5], nominees: [p1, p2, p3, p4] } }
+      view:
+        players:
+          - { player: p1, life: Alive, statuses: [] }
+          - { player: p2, life: Dead, statuses: [{ kind: DeadVoteUsed, character: innkeeper }] }
+          - { player: p3, life: Alive, statuses: [] }
+          - { player: p4, life: Alive, statuses: [] }
+          - { player: p5, life: Alive, statuses: [] }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p4 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p4 } }
+  - note: The dead p2 has no vote token left; a vote counting their hand is refused.
+    input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3] }
+    expect: { accepted: false, diagnostics: [INVALID_INPUT] }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p4, voters: [p3], votes: 1, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p4, p5], nominees: [p1, p2, p3] } }
