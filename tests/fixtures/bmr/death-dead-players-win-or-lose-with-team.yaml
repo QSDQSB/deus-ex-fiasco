@@ -1,0 +1,207 @@
+id: bmr.death.dead-players-win-or-lose-with-team
+title: The Innkeeper is executed on day 1, the Pukka kills the Mastermind on night 2, and the Minstrel's execution on day 2 leaves two alive; evil wins, the dead Mastermind with it, and the dead Innkeeper and Minstrel lose with good
+ruleset: bmr
+rules: [GEN-DEATH-WINS-WITH-TEAM]
+provenance:
+  independent: true
+  basis: >-
+    Worked by hand by the fixture-author agent from
+    specs/ruleset-registry/rules/general/death-and-what-a-dead-player-can-and-cannot-do.yaml,
+    the general rules of the end of the game, the bmr Pukka entries
+    (pukka.yaml), the pinned passages, specs/decisions.md and the bmr
+    vocabulary (with the Trouble Brewing files bmr/vocabulary/general.rs
+    re-exports); no implementation code was read and the engine was not run.
+    Bad Moon Rising game (D-arch-general-rules-per-script,
+    D-arch-bmr-foundation); five players (3/0/1/1, D75): p1 Innkeeper, p2
+    Minstrel, p3 Fool, p4 Mastermind, p5 Pukka. Night 1 (zh-wiki-night-order,
+    首个夜晚; no Minion or Demon info with five players): the Pukka chooses p4,
+    who is poisoned (BMR-PUKKA-POISONS), and nobody dies. Day 1: p2 nominates
+    p1, three of five vote, p1 is executed and dies. Night 2: the dead
+    Innkeeper is not woken (GEN-DEATH-NOT-WOKEN); the Pukka chooses p3, who is
+    poisoned, and then the Pukka's ability strikes p4, who dies and becomes
+    healthy (BMR-PUKKA-KILLS, BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH,
+    D-rule-pukka-victim-healthy-at-once, D68), and dawn announces p4. Day 2,
+    three alive (needed 2): p3 nominates p2, p3 and p5 vote, p2 is executed at
+    the close and dies, leaving two alive, so evil wins (GEN-END-EVIL-WINS,
+    en-wiki-glossary, Win, "Evil wins when there are only two alive players")
+    at once after the death (GEN-END-PENDING-AT-WIN, house rule D72).
+    GEN-DEATH-WINS-WITH-TEAM (en-wiki-rules-explanation, Before the Game
+    Starts, "you still win or lose when your team wins or loses";
+    zh-wiki-rules-explanation, 在游戏开始之前, "你会与你的阵营一同获胜或落败"):
+    the win names the team, and every player whose actual alignment is that
+    team wins, alive or dead (GameWon's doc comment; GEN-END-TEAM-WINS). At the
+    end the dead Mastermind p4 is still Evil and wins with the alive Pukka; the
+    dead Innkeeper p1 and the dead Minstrel p2 are still Good and lose with the
+    alive Fool p3. Forbidden, leaving a player out because they are dead: no
+    player's alignment changes at death. Decisions named:
+    D-arch-general-rules-per-script, D-arch-bmr-foundation, D75, D26, D61, D68,
+    D71, D72, D-rule-pukka-victim-healthy-at-once.
+assumptions:
+  - "`players` is the seating; clockwise is increasing seat (D61). The Minstrel, the Fool and the Mastermind have no night entry, and nothing here triggers them: no Minion is executed (the Mastermind dies at night), the Fool is never executed or attacked, and the Demon is not executed."
+  - The Pukka's prompts and events, their kinds and citations, are as in bmr.abilities.any-player-self-and-dead-innkeeper-pukka and its assumptions. Died, DeathAnnounced and GameWon are matched without their rules.
+  - "When the death meets the win condition, GameWon follows the death directly; no ExecutionAnnounced or DayEnded is committed (D72; GameWon's doc comment, \"Nothing follows but WinAnnounced\"), as in tb.game-end-evil-wins-execution-leaves-two. AnnounceWin is a DeliveryConfirmation citing GEN-END-TEAM-WINS, and once confirmed the game is TERMINAL with nothing pending."
+  - "The only record of who wins is GameWon's team together with each player's actual alignment in the view; the vocabulary has no list of winners. Alignments are the starting ones by character type (GEN-TYPE-STARTING-ALIGNMENT, D-arch-bmr-foundation)."
+  - RecordVote is matched without may_vote, and NominationsOpen by type and day only where its lists are not needed.
+players:
+  - { id: p1, seat: 1, name: p1 }
+  - { id: p2, seat: 2, name: p2 }
+  - { id: p3, seat: 3, name: p3 }
+  - { id: p4, seat: 4, name: p4 }
+  - { id: p5, seat: 5, name: p5 }
+setup:
+  characters: { p1: innkeeper, p2: minstrel, p3: fool, p4: mastermind, p5: pukka }
+steps:
+  - expect:
+      status: SUSPENDED
+      events: []
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 1 } }
+  - input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 1 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p4 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p4 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p4, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: Dawn, night: 1 }, rules: [GEN-PHASE-DAWN] }
+        - { event: { type: NobodyDiedAnnounced, night: 1 }, rules: [GEN-PHASE-DAWN-NOBODY-DIED] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 1 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p2, nominee: p1 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p2, nominee: p1 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p1 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p2, p3, p4] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p1, voters: [p2, p3, p4], votes: 3, needed: 3 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p1, votes: 3 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 1 } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 1 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p1 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p1 }
+        - { event: { type: ExecutionAnnounced, player: p1, died: true }, rules: [GEN-EXEC-ANNOUNCED] }
+        - { event: { type: DayEnded, day: 1 }, rules: [GEN-EXEC-ENDS-DAY] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-PHASE-DUSK, prompt: { type: CloseEyes, night: 2 } }
+  - note: The dead Innkeeper is not woken; the Pukka is asked.
+    input:
+      decision: { rule: GEN-PHASE-DUSK }
+      answer: { type: EyesClosed }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Dusk, night: 2 }, rules: [GEN-PHASE-DUSK] }
+      pending:
+        - { kind: PlayerAction, rule: BMR-PUKKA-CHOICE, prompt: { type: PukkaChooses, pukka: p5, options: [p1, p2, p3, p4, p5] } }
+  - note: The Pukka poisons p3; its ability then kills p4, who becomes healthy.
+    input:
+      decision: { rule: BMR-PUKKA-CHOICE }
+      answer: { type: PukkaChose, target: p3 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: PukkaChose, pukka: p5, target: p3 }, rules: [BMR-PUKKA-CHOICE] }
+        - { event: { type: PoisonedByPukka, player: p3, pukka: p5 }, rules: [BMR-PUKKA-POISONS] }
+        - { event: { type: PukkaKillStruck, pukka: p5, victim: p4 }, rules: [BMR-PUKKA-KILLS] }
+        - event: { type: Died, player: p4 }
+        - { event: { type: PukkaPoisonEnded, player: p4, reason: DiedOfIt }, rules: [BMR-PUKKA-VICTIM-HEALTHY-AFTER-DEATH] }
+        - { event: { type: Dawn, night: 2 }, rules: [GEN-PHASE-DAWN] }
+        - event: { type: DeathAnnounced, player: p4 }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-OPEN, prompt: { type: OpenNominations, day: 2 } }
+      view:
+        alive: 3
+        votes_needed: 2
+  - input:
+      decision: { rule: GEN-NOM-OPEN }
+      answer: { type: OpenNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsOpened, day: 2 }, rules: [GEN-NOM-OPEN] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2, nominators: [p2, p3, p5], nominees: [p1, p2, p3, p4, p5] } }
+  - input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: Nominated, nominator: p3, nominee: p2 }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: Nominated, nominator: p3, nominee: p2 }, rules: [GEN-NOM-NOMINATION] }
+      pending:
+        - { kind: PlayerAction, rule: GEN-VOTE-COUNT, prompt: { type: RecordVote, nominee: p2 } }
+  - input:
+      decision: { rule: GEN-VOTE-COUNT }
+      answer: { type: Voted, voters: [p3, p5] }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: VoteTallied, nominee: p2, voters: [p3, p5], votes: 2, needed: 2 }, rules: [GEN-VOTE-COUNT] }
+        - { event: { type: AboutToDie, player: p2, votes: 2 }, rules: [GEN-EXEC-ABOUT-TO-DIE] }
+      pending:
+        - { kind: PhaseControl, rule: GEN-NOM-CLOSE, prompt: { type: NominationsOpen, day: 2 } }
+  - note: The Minstrel's death leaves two alive; evil wins at once.
+    input:
+      decision: { rule: GEN-NOM-CLOSE }
+      answer: { type: CloseNominations }
+    expect:
+      status: SUSPENDED
+      events:
+        - { event: { type: NominationsClosed, day: 2 }, rules: [GEN-NOM-CLOSE] }
+        - { event: { type: Executed, player: p2 }, rules: [GEN-EXEC-AT-CLOSE] }
+        - event: { type: Died, player: p2 }
+        - event: { type: GameWon, team: Evil }
+      pending:
+        - { kind: DeliveryConfirmation, rule: GEN-END-TEAM-WINS, prompt: { type: AnnounceWin, team: Evil } }
+  - note: The dead Mastermind is on the winning team; the dead Innkeeper and Minstrel on the losing one.
+    input:
+      decision: { rule: GEN-END-TEAM-WINS }
+      answer: { type: WinAnnounced }
+    expect:
+      status: TERMINAL
+      events:
+        - { event: { type: WinAnnounced, team: Evil }, rules: [GEN-END-TEAM-WINS] }
+      pending: []
+      view:
+        players:
+          - { player: p1, character: innkeeper, alignment: Good, life: Dead }
+          - { player: p2, character: minstrel, alignment: Good, life: Dead }
+          - { player: p3, character: fool, alignment: Good, life: Alive }
+          - { player: p4, character: mastermind, alignment: Evil, life: Dead }
+          - { player: p5, character: pukka, alignment: Evil, life: Alive }
+        alive: 2
