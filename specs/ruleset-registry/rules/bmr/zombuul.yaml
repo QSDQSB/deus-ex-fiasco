@@ -506,7 +506,7 @@
     quote: "下一次该玩家投票时，会失去投票标记。"
   timing: While a Zombuul who only looks dead is drunk or poisoned, when they would nominate or vote.
   required:
-    - Until this is ruled, the engine stops and asks the Storyteller wherever an outcome depends on whether such a Zombuul may nominate (GEN-DEATH-CANNOT-NOMINATE) or whether their vote is a dead player's vote that spends their vote token (GEN-DEATH-ONE-VOTE).
+    - Until this is ruled, the engine stops and asks the Storyteller wherever an outcome depends on whether such a Zombuul may nominate (GEN-DEATH-CANNOT-NOMINATE) or whether their vote is a dead player's vote that spends their vote token (GEN-DEATH-ONE-VOTE), or whether they count among the alive players for the votes an execution needs (GEN-EXEC-ABOUT-TO-DIE).
   forbidden:
     - Choosing either reading silently.
     - Announcing, or showing publicly, that the Zombuul is alive (BMR-ZOMBUUL-DEAD-LOOKING-DRUNK-NOT-ANNOUNCED).
@@ -535,6 +535,8 @@
     nomination or a vote follows is not said. Also not said: a judgement of
     alive or dead in the effect, as opposed to the choice, of an ability that
     makes a choice, beyond the Professor's example (.3.example.3, where the
-    actual life decides). Nothing here was compared with an official English
+    actual life decides). Nor is it said whether such a Zombuul counts among
+    the alive players whose half an execution needs (GEN-EXEC-ABOUT-TO-DIE).
+    Nothing here was compared with an official English
     text that speaks to it, since none does.
   status: UNRESOLVED_RULING
