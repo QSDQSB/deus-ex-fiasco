@@ -2,7 +2,7 @@
 # two players; the protection it gives them, a state of each protected player,
 # and when it ends; the drunkenness the Storyteller gives one of them, and when
 # it ends; a malfunctioning Innkeeper; and the Innkeeper made drunk by their own
-# ability. Registry only (D-arch-bmr-ruleset): no vocabulary yet.
+# ability. Vocabulary in crates/rulesets/src/bmr/vocabulary/innkeeper.rs.
 #
 # Registered elsewhere, named here only as text: the Pukka and the Innkeeper
 # (the Pukka's row), the Fool and the Innkeeper (the Fool's row), and the

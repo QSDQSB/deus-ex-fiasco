@@ -85,6 +85,15 @@ pub enum InnkeeperPrompt {
         innkeeper: PlayerId,
         players: Vec<PlayerId>,
     },
+    /// A `StorytellerDecision`: one action of `attacker`'s ability attacks
+    /// every player in `targets`, the Innkeeper `innkeeper` and a player the
+    /// Innkeeper protects tonight among them; choose the order in which those
+    /// attacks resolve, one after another (BMR-INNKEEPER-DIES-WITH-PROTECTED).
+    OrderAttacksOnInnkeeperAndProtected {
+        attacker: PlayerId,
+        innkeeper: PlayerId,
+        targets: Vec<PlayerId>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,4 +103,7 @@ pub enum InnkeeperAnswer {
     InnkeeperChose { players: Vec<PlayerId> },
     /// One of the prompt's two `players`.
     InnkeeperDrunkChosen { player: PlayerId },
+    /// The prompt's `targets`, each once, in the order their attacks resolve:
+    /// the first resolves first.
+    AttacksOrdered { targets: Vec<PlayerId> },
 }
