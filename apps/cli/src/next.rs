@@ -216,8 +216,15 @@ pub fn next(
         .iter()
         .flat_map(|s| &s.items)
         .any(|i| i.first && !i.done);
+    // Implementing waits while an item marked `hold` of its stage or an earlier
+    // one is not done (D-proc-bmr-play-before-characters).
+    let mut holding = stages[..at]
+        .iter()
+        .flat_map(|s| &s.items)
+        .any(|i| i.hold && !i.done);
     for stage in stages.iter().skip(at).take(2) {
         held |= stage.items.iter().any(|i| i.first && !i.done);
+        holding |= stage.items.iter().any(|i| i.hold && !i.done);
         for r in stage.rows.iter().filter_map(row) {
             let subject = r.id.as_str();
             let fill = [("row", subject)];
@@ -275,7 +282,7 @@ pub fn next(
                 Step::Registered => {
                     add(Role::FixtureAuthor, "fixtures_what", "fixtures_why");
                     // Fixtures the vocabulary cannot yet express wait on the implementer (D59).
-                    if r.implementable && r.stale.is_empty() {
+                    if r.implementable && r.stale.is_empty() && !holding {
                         add(
                             Role::Implementer,
                             "implement_some_what",
@@ -284,7 +291,7 @@ pub fn next(
                     }
                 }
                 // A stale fixture is re-derived before anyone implements to it.
-                Step::Fixtures if r.stale.is_empty() => {
+                Step::Fixtures if r.stale.is_empty() && !holding => {
                     add(Role::Implementer, "implement_what", "implement_why");
                 }
                 Step::Fixtures => {}
@@ -454,6 +461,7 @@ mod tests {
             done,
             needs: needs.iter().map(ToString::to_string).collect(),
             first: false,
+            hold: false,
         }
     }
 
@@ -676,6 +684,45 @@ mod tests {
                 (Role::Owner, "c"),
                 (Role::Implementer, "a"),
                 (Role::FixtureAuthor, "b")
+            ]
+        );
+    }
+
+    #[test]
+    fn implementing_waits_for_a_hold_item_but_other_row_work_does_not() {
+        let mut gate = item("g", false, &[]);
+        gate.hold = true;
+        let mut b = row("b", Kind::Character, Step::Registered, &[]);
+        b.implementable = true;
+        let rows = [
+            row("a", Kind::Character, Step::FindingsRuled, &[]),
+            b,
+            row("c", Kind::Character, Step::Fixtures, &[]),
+        ];
+        let stages = [
+            stage("S1", false, &["a"], vec![gate.clone()]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [
+                (Role::Implementer, "a"),
+                (Role::Kernel, "g"),
+                (Role::FixtureAuthor, "b")
+            ]
+        );
+        gate.done = true;
+        let stages = [
+            stage("S1", false, &["a"], vec![gate]),
+            stage("S2", false, &["b", "c"], vec![]),
+        ];
+        assert_eq!(
+            roles(&run(&rows, &stages, Some(true))),
+            [
+                (Role::Implementer, "a"),
+                (Role::FixtureAuthor, "b"),
+                (Role::Implementer, "b"),
+                (Role::Implementer, "c")
             ]
         );
     }

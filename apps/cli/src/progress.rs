@@ -455,6 +455,11 @@ pub struct Item {
     /// (D-arch-bmr-ruleset).
     #[serde(default)]
     pub first: bool,
+    /// Implementing a row's rules, of its stage and of every later stage, waits
+    /// until it is done; registration, fixtures and review do not
+    /// (D-proc-bmr-play-before-characters).
+    #[serde(default)]
+    pub hold: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
